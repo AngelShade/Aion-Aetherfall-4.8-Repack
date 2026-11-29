@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.17)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.18)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,15 +18,16 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.17
+## ✨ What's new in 0.98.18
 
-World Event boss battles, companion inventory use and post-pass loot rolls, classic Codex shortcut, graphics and GPU improvements, Chanter mantra swapping, and bug fixes.
+Faster companion menus, bag cleanup, companion purchases, unrestricted Central Market, live tooltip prices, event countdowns, and bug fixes.
 
-- Companions now have an After Pass loot roll option in Equipment rules that waits for players before rolling on class items.
-- Use consumables such as XP amulets, scrolls, potions, and titles directly from a companion or alt's bag in the Companions window.
-- A Codex button now appears on the classic interface shortcut bar next to Wardrobe.
+- Sell companion junk, party junk, or individual sellable items directly from the Companions window without a nearby merchant.
+- Open safe reward boxes in batches and discard unwanted breakable items with confirmation from a companion's Inventory tab.
+- Buy unequipped items directly from your companions (including Ticket Recruits) in the Companions window at their live Central Market price.
+- Hovering items in game now shows live Central Market reference price, lowest Sell listing, and highest Buy order directly inside the item tooltip.
 
-**[See everything in 0.98.17](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.17)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.18](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.18)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
