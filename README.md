@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.18)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.19)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,16 +18,17 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.18
+## ✨ What's new in 0.98.19
 
-Faster companion menus, bag cleanup, companion purchases, unrestricted Central Market, live tooltip prices, event countdowns, and bug fixes.
+Solorius Festival and Frozen Magic, Aetherfall Hub Mods Config editor and presets, optional forward auto-targeting and [F] interact with in-game Key Mapping, Simplified Chinese search, and gameplay fixes.
 
-- Sell companion junk, party junk, or individual sellable items directly from the Companions window without a nearby merchant.
-- Open safe reward boxes in batches and discard unwanted breakable items with confirmation from a companion's Inventory tab.
-- Buy unequipped items directly from your companions (including Ticket Recruits) in the Companions window at their live Central Market price.
-- Hovering items in game now shows live Central Market reference price, lowest Sell listing, and highest Buy order directly inside the item tooltip.
+- Solorius Festival and Frozen Magic now replace Halloween through January 11, bringing festive cities, snowball enchanting, Granker King, and daily December Advent survey gifts.
+- Aetherfall Hub now includes a Mods Config editor with Default, Vanilla+, and Hardcore Grind presets for server mods, prices, and rates.
+- Server hosts can now toggle custom stores, scale store prices, cap Road Merchant gear, hide crafted bot gear, and toggle low-level drop penalties.
+- Optional Aion 2-style forward auto-targeting and nearby F-key interact prompts can now be toggled on or off in Interface Controls.
+- NPC dialogue windows now support rebindable option selection, interact/confirm, and back keys directly in the game's Options -> Key Mapping menu.
 
-**[See everything in 0.98.18](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.18)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.19](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.19)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
