@@ -1,22 +1,28 @@
 {
   "schema": 1,
   "product": "Aion Aetherfall Repack",
-  "version": "0.98.18",
-  "patchFile": "Aetherfall-Patch-0.98.18.json",
-  "patchBytes": 149590882,
-  "patchSha256": "6d9d60989d6b4619736556f0e002ca97a4d568624640ebf6746b4c6094d2393b",
-  "patchUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.18/Aetherfall-Patch-0.98.18.json",
+  "version": "0.98.19",
+  "patchFile": "Aetherfall-Patch-0.98.19.json",
+  "patchBytes": 149600032,
+  "patchSha256": "993c15efd3aebaa8c04e912ba48ea794f81c793f19741b4c273cdda5c08122be",
+  "patchUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.19/Aetherfall-Patch-0.98.19.json",
   "patchFormat": "chunked-v1",
-  "downloadBytes": 4477923174,
-  "assetCount": 442,
-  "filesChanged": 195712,
+  "downloadBytes": 4479117499,
+  "assetCount": 443,
+  "filesChanged": 195730,
   "filesRemoved": 190071,
-  "setupExeUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.18/Aetherfall-Setup.exe",
-  "setupExeBytes": 5718528,
-  "setupExeSha256": "ea34da9c2e4bed612a36fb64f56d0b786e374c2e67543e3ec5137ae9f8d0ffcf",
-  "setupVersion": "0.90.1116.1",
-  "languageAssets": [],
-  "downloaderUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.18/Aetherfall-Downloader.zip",
-  "downloaderBytes": 8696275,
-  "downloaderSha256": "1e95b492fa32db706e11cd08ce51f604ce9e871ce947fdab796b6abc5c112848"
+  "setupExeUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.19/Aetherfall-Setup.exe",
+  "setupExeBytes": 5763584,
+  "setupExeSha256": "393980a14c2e39aa7132f5227394dac8b377d91dd62f441559c406b8d13a1b51",
+  "setupVersion": "0.90.1205.1",
+  "languageAssets": [
+    {
+      "file": "Aetherfall-Language-chs-text-0.98.19.zip",
+      "bytes": 70597595,
+      "sha256": "3f55ffbabb16401bb322b88b98868f186b3530a86a2b908b05eba9883619509b"
+    }
+  ],
+  "downloaderUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.19/Aetherfall-Downloader.zip",
+  "downloaderBytes": 8712608,
+  "downloaderSha256": "d1ecf394922ce263b88e9ade9b082ab99b2e686e1bae630f8bba7c39ec216927"
 }
