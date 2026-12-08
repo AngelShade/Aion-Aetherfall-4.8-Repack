@@ -4,7 +4,7 @@
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
-[![Download Aetherfall Setup](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_DOWNLOAD-Aetherfall_Setup_(7.7_MB)-E5AF41?style=for-the-badge&labelColor=12161E)](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.13/Aetherfall-Downloader-0.98.13-Interface-1.4.18.zip)
+[![Download Aetherfall Setup](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_DOWNLOAD-Aetherfall_Setup-E5AF41?style=for-the-badge&labelColor=12161E)](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Downloader.zip)
 [![MEGA Mirror](https://img.shields.io/badge/%E2%9A%A1_MEGA_MIRROR-Full_Archive_(36.3_GB)-D9272E?style=for-the-badge&labelColor=12161E)](https://mega.nz/file/hJt0hYTC#fr0RDjsLl4CriZ5dw8MljBhrlP6nD4oYkaErD2iW-vQ)
 [![Google Drive Mirror](https://img.shields.io/badge/%E2%98%81%EF%B8%8F_GOOGLE_DRIVE-Full_Archive_(36.3_GB)-3B82F6?style=for-the-badge&labelColor=12161E)](https://drive.google.com/file/d/1kzr5xNIezRPlFHVDQrV1P6B7nNScS_R2/view?usp=sharing)
 [![Join Discord Community](https://img.shields.io/badge/%F0%9F%92%AC_DISCORD-Join_Community_Server-5865F2?style=for-the-badge&labelColor=12161E)](https://discord.gg/DAnAjx3tY2)
@@ -46,7 +46,7 @@ Have questions, want to share your party screenshots, report bugs, or get notifi
 Everything—the **Aion 4.8 NA Aethefall**, **MariaDB Database**, **Java 25 Runtime**, **Game/Login/Chat Servers**, and **64-Bit Vulkan Renderer**—is 100% portable and pre-configured inside this repack. You do **not** need to install Java, MySQL, or edit any config files.
 
 ### **Step 1 — Download `Aetherfall-Downloader.zip`**
-1. Click **[Download `Aetherfall-Downloader.zip` (7.7 MB)](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.13/Aetherfall-Downloader-0.98.13-Interface-1.4.18.zip)** (or download it directly from the file list above).
+1. Click **[Download `Aetherfall-Downloader.zip`](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Downloader.zip)** (always downloads the latest release).
 2. Extract the zip anywhere on your PC and double-click **`Aetherfall Setup.exe`**.
 
 <p align="center">
@@ -110,13 +110,13 @@ When a new version (e.g., `v0.87`) is released:
 | File | Size | SHA-256 Checksum |
 | :--- | :--- | :--- |
 | **`Aetherfall-0.86.7z`** | `36.35 GiB` (`39,030,688,343` bytes) | `7b5599837887a49d2b2bebb2ef73f4a9435b42b9686da62aec6354f9954af885` |
-| **`Aetherfall-0.86.torrent`** | `182 KiB` (`infoHash: ac60eed8...ce740f`) | `4d35d825f8d4e1549970a1c7ecbc33c5d9996b59df602e157fa87fa232bd60be` |
+| **`Aetherfall-0.86.torrent`** | `182 KiB` (`infoHash: ac60eed8...ce740f`) | `87b5abad9ee86212e8f2f2f718c8cce402e07e04bce931b0313e324877980867` |
 
 ---
 
 <div align="center">
 
 ### 🌟 Ready to Spread Your Wings?
-**[⬇️ Download Aetherfall Setup (`Aetherfall-Downloader.zip`)](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.13/Aetherfall-Downloader-0.98.13-Interface-1.4.18.zip)** • **[☁️ Google Drive Mirror](https://drive.google.com/file/d/1kzr5xNIezRPlFHVDQrV1P6B7nNScS_R2/view?usp=sharing)** • **[💬 Join the Discord](https://discord.gg/DAnAjx3tY2)**
+**[⬇️ Download Aetherfall Setup (`Aetherfall-Downloader.zip`)](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Downloader.zip)** • **[☁️ Google Drive Mirror](https://drive.google.com/file/d/1kzr5xNIezRPlFHVDQrV1P6B7nNScS_R2/view?usp=sharing)** • **[💬 Join the Discord](https://discord.gg/DAnAjx3tY2)**
 
 </div>
