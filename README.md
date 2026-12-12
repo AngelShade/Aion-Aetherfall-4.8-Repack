@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.19)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.20)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,17 +18,16 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.19
+## ✨ What's new in 0.98.20
 
-Solorius Festival and Frozen Magic, Aetherfall Hub Mods Config editor and presets, optional forward auto-targeting and [F] interact with in-game Key Mapping, Simplified Chinese search, and gameplay fixes.
+Solorius Christmas Season Pass, rebindable Companion Commands in Key Mapping, Market Warehouse stacking, broader Central Market stock, Hub server port controls, Spiritmaster companion improvements, and quick-loot and targeting fixes.
 
-- Solorius Festival and Frozen Magic now replace Halloween through January 11, bringing festive cities, snowball enchanting, Granker King, and daily December Advent survey gifts.
-- Aetherfall Hub now includes a Mods Config editor with Default, Vanilla+, and Hardcore Grind presets for server mods, prices, and rates.
-- Server hosts can now toggle custom stores, scale store prices, cap Road Merchant gear, hide crafted bot gear, and toggle low-level drop penalties.
-- Optional Aion 2-style forward auto-targeting and nearby F-key interact prompts can now be toggled on or off in Interface Controls.
-- NPC dialogue windows now support rebindable option selection, interact/confirm, and back keys directly in the game's Options -> Key Mapping menu.
+- Added all 18 Companion Commands to Options -> Key Mapping, working even with the Companion bar collapsed and showing bound keys in button tooltips.
+- Rebuilt the Solorius Starlight Season Pass (through January 31) with painted artwork, rarity-framed rewards, reworked 90-slot Solorius prizes, and 15M/35M Kinah passes without instant-level skips.
+- Stackable items now merge automatically in Market Warehouse when transferred, collected, or cancelled, and existing split stacks consolidate on startup.
+- Aetherfall Hub now includes a Server Ports tab to customize login, game, chat, bridge, and web ports without editing config files by hand.
 
-**[See everything in 0.98.19](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.19)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.20](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.20)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
