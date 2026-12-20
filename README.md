@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.20)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.21)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,16 +18,18 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.20
+## ✨ What's new in 0.98.21
 
-Solorius Christmas Season Pass, rebindable Companion Commands in Key Mapping, Market Warehouse stacking, broader Central Market stock, Hub server port controls, Spiritmaster companion improvements, and quick-loot and targeting fixes.
+Full 48v48 playerbot fortress sieges with siege weapons and Panesterra Belus, 114 Aion 5.x hairstyles, expanded female Chest slider and real-time bust physics, Asmodian warm skin tones and back mane/tail toggles, optional In-Combat PvE DP, Hub Mods Config search, Spiritmaster AI and target-mark improvements, Central Market and Item Shop speedups, Dredgion navigation fixes, resolution/HUD save and mouse-stutter fixes, and Character Creation and boss-combat fixes.
 
-- Added all 18 Companion Commands to Options -> Key Mapping, working even with the Companion bar collapsed and showing bound keys in button tooltips.
-- Rebuilt the Solorius Starlight Season Pass (through January 31) with painted artwork, rarity-framed rewards, reworked 90-slot Solorius prizes, and 15M/35M Kinah passes without instant-level skips.
-- Stackable items now merge automatically in Market Warehouse when transferred, collected, or cancelled, and existing split stacks consolidate on startup.
-- Aetherfall Hub now includes a Server Ports tab to customize login, game, chat, bridge, and web ports without editing config files by hand.
+- Added 114 Aion 5.x hairstyles (43 female and 14 male per race) with models, textures, physics, and icons to Character Creation and Plastic Surgery.
+- Expanded Asmodian skin tones in Character Creation and Plastic Surgery to include warmer shades alongside existing cool tones.
+- Asmodians can now hide or show their back mane and tail in Character Creation, Plastic Surgery, Game Options, Wardrobe, or with .mane.
+- Added a Fear target mark for Spiritmaster companions using the party Skull brand or .bot mark fear.
+- Expanded the female Chest slider up to 5.0 with rounded, lifted proportional scaling while keeping the neutral midpoint unchanged.
+- Added real-time spring-damper bust physics driven by movement, animations, and breathing with size-based bounce weight (opt-out via environment flag).
 
-**[See everything in 0.98.20](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.20)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.21](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.21)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
