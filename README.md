@@ -4,6 +4,7 @@
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
+[![Official Website](https://img.shields.io/badge/%F0%9F%8C%90_WEBSITE-Aetherfall_Portal-0E7490?style=for-the-badge&labelColor=12161E)](https://aetherfall-website.vercel.app)
 [![Download Aetherfall 0.98.14 (Google Drive)](https://img.shields.io/badge/%E2%98%81%EF%B8%8F_DOWNLOAD-Aetherfall_0.98.14_(37.6_GB)-16A34A?style=for-the-badge&labelColor=12161E)](https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing)
 [![Updater Setup EXE](https://img.shields.io/badge/%F0%9F%94%84_UPDATER-Setup_EXE_(Existing_Installs)-E5AF41?style=for-the-badge&labelColor=12161E)](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Setup.exe)
 [![Join Discord Community](https://img.shields.io/badge/%F0%9F%92%AC_DISCORD-Join_Community_Server-5865F2?style=for-the-badge&labelColor=12161E)](https://discord.gg/DAnAjx3tY2)
@@ -119,6 +120,6 @@ When a new version (e.g., `v0.87`) is released:
 <div align="center">
 
 ### 🌟 Ready to Spread Your Wings?
-**[☁️ Download Aetherfall 0.98.14 (Google Drive)](https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing)** • **[🔄 Updater (`Aetherfall-Setup.exe`)](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Setup.exe)** • **[💬 Join the Discord](https://discord.gg/DAnAjx3tY2)**
+**[🌐 Website](https://aetherfall-website.vercel.app/download)** • **[☁️ Download Aetherfall 0.98.14 (Google Drive)](https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing)** • **[🔄 Updater (`Aetherfall-Setup.exe`)](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Setup.exe)** • **[💬 Join the Discord](https://discord.gg/DAnAjx3tY2)**
 
 </div>
