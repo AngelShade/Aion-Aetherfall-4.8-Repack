@@ -1,20 +1,20 @@
 {
   "schema": 1,
   "product": "Aion Aetherfall Repack",
-  "version": "0.86",
-  "installFolder": "Aetherfall-0.86",
+  "version": "0.98.14",
+  "installFolder": "Aetherfall-0.98.14",
   "torrentFolder": "",
-  "torrentFile": "Aetherfall-0.86.torrent",
-  "torrentSha256": "87b5abad9ee86212e8f2f2f718c8cce402e07e04bce931b0313e324877980867",
-  "infoHash": "ac60eed8cc0438ebd3e8f237fa3cf27700ce740f",
-  "archiveBytes": 39030688343,
-  "installedBytes": 39028973223,
-  "packageFilesIndexSha256": "dc105a2d27aecdb68708c5611a22566e537455bdba483e270f4b0d00cf9e3401",
+  "torrentFile": "Aetherfall-0.98.14.torrent",
+  "torrentSha256": "323abb4072577c10c984cc8c963d9f86749ddf0d328d28d34c5aaf670bf92ab8",
+  "infoHash": "0f7e43cf1790df351af1bd15da91ef3e0a5d0939",
+  "archiveBytes": 40395288956,
+  "installedBytes": 40393377522,
+  "packageFilesIndexSha256": "34a5dc8d8089dc594ddf46233218b7a51c6b189966a274ba1c13f9f87d9e42a0",
   "files": [
     {
-      "name": "Aetherfall-0.86.7z",
-      "bytes": 39030688343,
-      "sha256": "7b5599837887a49d2b2bebb2ef73f4a9435b42b9686da62aec6354f9954af885"
+      "name": "Aetherfall-0.98.14.7z",
+      "bytes": 40395288956,
+      "sha256": "b06ba5653e4a30aeffb4af8839ac93f295432ede92c1e5f71231660caa8c9eca"
     }
   ]
 }
