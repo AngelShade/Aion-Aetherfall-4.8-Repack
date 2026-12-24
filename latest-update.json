@@ -1,22 +1,28 @@
 {
   "schema": 1,
   "product": "Aion Aetherfall Repack",
-  "version": "0.98.22",
-  "patchFile": "Aetherfall-Patch-0.98.22.json",
-  "patchBytes": 150028072,
-  "patchSha256": "a33f49909ed1ebcef5e33944e8bf4e2f049e37a9ecc55dfdba05ae06e5fe5a00",
-  "patchUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.22/Aetherfall-Patch-0.98.22.json",
+  "version": "0.98.23",
+  "patchFile": "Aetherfall-Patch-0.98.23.json",
+  "patchBytes": 150028992,
+  "patchSha256": "1aec7e7c2632fd681a9ad700b7a9f0f68a861d1f8b1982ee84ec79cc16539e13",
+  "patchUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.23/Aetherfall-Patch-0.98.23.json",
   "patchFormat": "chunked-v1",
-  "downloadBytes": 4691402836,
+  "downloadBytes": 4705815271,
   "assetCount": 524,
-  "filesChanged": 196578,
+  "filesChanged": 196580,
   "filesRemoved": 190085,
-  "setupExeUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.22/Aetherfall-Setup.exe",
-  "setupExeBytes": 5810688,
-  "setupExeSha256": "e32bea82c83be49c7f956c5921e5fdf8714bfa397572b9029d3210f781ae59c5",
-  "setupVersion": "0.90.1220.1",
-  "languageAssets": [],
-  "downloaderUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.22/Aetherfall-Downloader.zip",
-  "downloaderBytes": 8732538,
-  "downloaderSha256": "3cc0e098d97eb3ab658ca3823742ba1d5355567bbfb20d55b8e44fd1fc27deb5"
+  "setupExeUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.23/Aetherfall-Setup.exe",
+  "setupExeBytes": 5837312,
+  "setupExeSha256": "f7d32a9aff28d78fa6eb92700a5027670454a02759d77797e9504dddc6c5c17c",
+  "setupVersion": "0.90.1224.1",
+  "languageAssets": [
+    {
+      "file": "Aetherfall-Language-deu-voice-0.98.23.zip",
+      "bytes": 574177428,
+      "sha256": "4bf5c6836224eb59c3d7849ce143c4d5f3c908aaaf32750f0434abf23cbe09c0"
+    }
+  ],
+  "downloaderUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.23/Aetherfall-Downloader.zip",
+  "downloaderBytes": 8743365,
+  "downloaderSha256": "ea7bbd21a4ef765d94b28cf89a4a08f5b5e7474f6bc01dd9ee1092fddced7a3f"
 }
