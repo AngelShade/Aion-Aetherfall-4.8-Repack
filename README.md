@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.22)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.23)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,18 +18,18 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.22
+## ✨ What's new in 0.98.23
 
-Companion web-window and Wine launcher fixes, full-ecosystem playerbot sieges, smoother navigation and combat responsiveness, new party chat commands, and major server scaling and stability improvements.
+Enhancement auras for weapons and shields, new Aetherfall Hub controls for dungeon XP, inventory slots, housing rent, and admin access, an optional German voice pack, per-tier scaling, and gameplay fixes.
 
-- Faster companion combat reactions (250 ms), mid-cast stopcasting for dead targets or emergencies, PvE instant casts while moving, and quicker animation-lock recovery (180 ms).
-- Relaxed healer DPS weaving above 70% HP, matched PvP chains and supplies, safe default companion AoE, and zero deliberate cast mistakes by default.
-- Added companion party and whisper commands (focus heal, healer dps, save mana, flee) plus natural commands for owned alts and Temporary Bots.
-- Added rate-limited companion callouts (pull, low MP, resurrection), occasional town greetings and emotes, and higher open-world bot party caps (6/map, 16/race).
-- Improved companion following with 1.5x catch-up, leader movement prediction, smoother formation spacing, prompt corner pathing, target-velocity chase lead, and single-pass water checks.
-- Smoother bot movement with fewer collision checks, pre-sent corners, widened navmesh snaps, AoE avoidance, 20 m ranged kiting, and 3D Abyss flight steering.
+- Added a Dungeon XP Multiplier in Aetherfall Hub to raise, lower, or disable XP earned inside instances, excluding personal studios.
+- Added Aetherfall Hub sliders for starting and maximum inventory cube slots, with extra Kinah expander tiers and non-destructive downsizing on login.
+- Added a Remove Admin button beside Make Admin in Aetherfall Hub to return an admin account to normal player status.
+- Added an Aetherfall Hub toggle to enable or disable +X weapon and shield enhancement visual auras.
+- Added Aetherfall Hub housing rent controls for weekly, monthly, or off billing with overdue grace days and four-month monthly prepaying.
+- Added +3 to +20+ weapon and shield enhancement auras with glowing blades, flowing energy coils, swing trails, and tooltip details.
 
-**[See everything in 0.98.22](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.22)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.23](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.23)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
