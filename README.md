@@ -58,9 +58,9 @@ Everything—the **Aion 4.8 NA Aethefall**, **MariaDB Database**, **Java 25 Runt
   <img src="screenshots/setup-hub.png" alt="Aetherfall Setup Hub" width="92%" />
 </p>
 
-### **Step 2 — Extract with 7-Zip & Update to v0.98.22**
+### **Step 2 — Extract with 7-Zip & Update to v0.98.23**
 - Extract `Aetherfall-0.98.14.7z` with **7-Zip** (keep `Client`, `Server`, and `Control` together).
-- Open **`Aetherfall Hub.exe`** (or **`Aetherfall Setup.exe`**) inside the extracted folder and click **`Update Repack`** to update straight to **`v0.98.22`**. *(If Setup restarts after updating itself, click **`Update Repack`** again.)*
+- Open **`Aetherfall Hub.exe`** (or **`Aetherfall Setup.exe`**) inside the extracted folder and click **`Update Repack`** to update straight to **`v0.98.23`**. *(If Setup restarts after updating itself, click **`Update Repack`** again.)*
 
 ### **Step 3 — Start Server & Play!**
 Using the **Server Control & Play** panel right inside **`Aetherfall Setup.exe`** (or inside your extracted game folder):
