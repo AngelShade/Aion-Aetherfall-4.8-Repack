@@ -1,0 +1,305 @@
+{
+  "slug": "assassin_skill_011",
+  "group": "AF_AssassinSkill011",
+  "stack": "AF_AssassinSkill011",
+  "name": "Savage Back Kick",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to up to 4 enemies within 4m and inflicts Stumble.",
+  "string_id": 2903440,
+  "cooldown_id": 3087,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 30,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2assassinskill011",
+    "client_name": "A2AssassinSkill011",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill011_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill011_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill011_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill011_AM.uasset",
+    "animation_length": 1.4,
+    "hitpoint_time": 0.57
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill011",
+    "new_prt": "sk_FC_AF_Assassin_ef17",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      227,
+      86,
+      28
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_as_backslash",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weaponbody",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "hit_fx_ex1_suffix": "G1.hit_ex",
+    "trail_tex": "fxtrail_skill_fgt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5517,
+      "learn_id": 5517,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 231,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155064
+        }
+      ],
+      "item": {
+        "item_id": 169950517,
+        "string_id": 2903450,
+        "name": "Skill Book: Savage Back Kick I",
+        "description": "Learn the Assassin skill Savage Back Kick I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5518,
+      "learn_id": 5518,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 351,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155064
+        }
+      ],
+      "item": {
+        "item_id": 169950518,
+        "string_id": 2903452,
+        "name": "Skill Book: Savage Back Kick II",
+        "description": "Learn the Assassin skill Savage Back Kick II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5519,
+      "learn_id": 5519,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 471,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155064
+        }
+      ],
+      "item": {
+        "item_id": 169950519,
+        "string_id": 2903454,
+        "name": "Skill Book: Savage Back Kick III",
+        "description": "Learn the Assassin skill Savage Back Kick III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5520,
+      "learn_id": 5520,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 591,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155064
+        }
+      ],
+      "item": {
+        "item_id": 169950520,
+        "string_id": 2903456,
+        "name": "Skill Book: Savage Back Kick IV",
+        "description": "Learn the Assassin skill Savage Back Kick IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5521,
+      "learn_id": 5521,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 711,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155064
+        }
+      ],
+      "item": {
+        "item_id": 169950521,
+        "string_id": 2903458,
+        "name": "Skill Book: Savage Back Kick V",
+        "description": "Learn the Assassin skill Savage Back Kick V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5522,
+      "learn_id": 5522,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 832,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155064
+        }
+      ],
+      "item": {
+        "item_id": 169950522,
+        "string_id": 2903460,
+        "name": "Skill Book: Savage Back Kick VI",
+        "description": "Learn the Assassin skill Savage Back Kick VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13110000,
+    "class": "ASSASSIN",
+    "slot": 11,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_011.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill011.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill011_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill011_Hit_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill011_Hit_01_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill011_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill011_Hit_02_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 31.8,
+      "max_jump_z_cm": 111.3,
+      "has_flip": true,
+      "flags": [
+        "leap",
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Knocked off balance.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

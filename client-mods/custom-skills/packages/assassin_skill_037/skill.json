@@ -1,0 +1,308 @@
+{
+  "slug": "assassin_skill_037",
+  "group": "AF_AssassinSkill037",
+  "stack": "AF_AssassinSkill037",
+  "name": "Evasion Contract",
+  "description": "Heightens agility and concealment, increasing Evasion and Move Speed for 15s.",
+  "string_id": 2904320,
+  "cooldown_id": 3109,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2assassinskill037",
+    "client_name": "A2AssassinSkill037",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill037_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill037_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill037_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill037_AM.uasset",
+    "animation_length": 1.733333,
+    "hitpoint_time": 0.27
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill037",
+    "new_prt": "sk_FC_AF_Assassin_28a0",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      137,
+      213,
+      255
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_as_senseboost",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "ground"
+  },
+  "ranks": [
+    {
+      "skill_id": 5649,
+      "learn_id": 5649,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 180
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 20
+            }
+          ],
+          "effectid": 155023
+        }
+      ],
+      "item": {
+        "item_id": 169950649,
+        "string_id": 2904330,
+        "name": "Skill Book: Evasion Contract I",
+        "description": "Learn the Assassin skill Evasion Contract I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5650,
+      "learn_id": 5650,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 215
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 22
+            }
+          ],
+          "effectid": 155023
+        }
+      ],
+      "item": {
+        "item_id": 169950650,
+        "string_id": 2904332,
+        "name": "Skill Book: Evasion Contract II",
+        "description": "Learn the Assassin skill Evasion Contract II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5651,
+      "learn_id": 5651,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 250
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 24
+            }
+          ],
+          "effectid": 155023
+        }
+      ],
+      "item": {
+        "item_id": 169950651,
+        "string_id": 2904334,
+        "name": "Skill Book: Evasion Contract III",
+        "description": "Learn the Assassin skill Evasion Contract III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5652,
+      "learn_id": 5652,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 285
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 26
+            }
+          ],
+          "effectid": 155023
+        }
+      ],
+      "item": {
+        "item_id": 169950652,
+        "string_id": 2904336,
+        "name": "Skill Book: Evasion Contract IV",
+        "description": "Learn the Assassin skill Evasion Contract IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5653,
+      "learn_id": 5653,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 320
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 28
+            }
+          ],
+          "effectid": 155023
+        }
+      ],
+      "item": {
+        "item_id": 169950653,
+        "string_id": 2904338,
+        "name": "Skill Book: Evasion Contract V",
+        "description": "Learn the Assassin skill Evasion Contract V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5654,
+      "learn_id": 5654,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 355
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 30
+            }
+          ],
+          "effectid": 155023
+        }
+      ],
+      "item": {
+        "item_id": 169950654,
+        "string_id": 2904340,
+        "name": "Skill Book: Evasion Contract VI",
+        "description": "Learn the Assassin skill Evasion Contract VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13370000,
+    "class": "ASSASSIN",
+    "slot": 37,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_037.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill037.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill037_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 6.2,
+      "max_jump_z_cm": 0.1,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Evasion and Move Speed increased."
+}

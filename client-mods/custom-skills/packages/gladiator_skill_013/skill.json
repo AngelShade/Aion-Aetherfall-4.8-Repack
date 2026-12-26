@@ -1,0 +1,263 @@
+{
+  "slug": "gladiator_skill_013",
+  "group": "AF_GladiatorSkill013",
+  "stack": "AF_GladiatorSkill013",
+  "name": "Armor of Balance",
+  "description": "Creates a protective barrier around the caster that absorbs up to [%e1.Shield.ShieldValue] damage for 15s.",
+  "string_id": 2900760,
+  "cooldown_id": 3020,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2gladiatorskill013",
+    "client_name": "A2GladiatorSkill013",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill013_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill013_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill013_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill013_AM.uasset",
+    "animation_length": 1.666667,
+    "hitpoint_time": 0.34
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill013",
+    "new_prt": "sk_FC_AF_Gladiato_5826",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      111,
+      199,
+      235
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_WA_ArmorBreak",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "trail_tex": "fxtrail_WA"
+  },
+  "ranks": [
+    {
+      "skill_id": 5115,
+      "learn_id": 5115,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 795,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155006
+        }
+      ],
+      "item": {
+        "item_id": 169950115,
+        "string_id": 2900770,
+        "name": "Skill Book: Armor of Balance I",
+        "description": "Learn the Gladiator skill Armor of Balance I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5116,
+      "learn_id": 5116,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1208,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155006
+        }
+      ],
+      "item": {
+        "item_id": 169950116,
+        "string_id": 2900772,
+        "name": "Skill Book: Armor of Balance II",
+        "description": "Learn the Gladiator skill Armor of Balance II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5117,
+      "learn_id": 5117,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1622,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155006
+        }
+      ],
+      "item": {
+        "item_id": 169950117,
+        "string_id": 2900774,
+        "name": "Skill Book: Armor of Balance III",
+        "description": "Learn the Gladiator skill Armor of Balance III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5118,
+      "learn_id": 5118,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2035,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155006
+        }
+      ],
+      "item": {
+        "item_id": 169950118,
+        "string_id": 2900776,
+        "name": "Skill Book: Armor of Balance IV",
+        "description": "Learn the Gladiator skill Armor of Balance IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5119,
+      "learn_id": 5119,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2449,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155006
+        }
+      ],
+      "item": {
+        "item_id": 169950119,
+        "string_id": 2900778,
+        "name": "Skill Book: Armor of Balance V",
+        "description": "Learn the Gladiator skill Armor of Balance V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5120,
+      "learn_id": 5120,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2862,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155006
+        }
+      ],
+      "item": {
+        "item_id": 169950120,
+        "string_id": 2900780,
+        "name": "Skill Book: Armor of Balance VI",
+        "description": "Learn the Gladiator skill Armor of Balance VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11130000,
+    "class": "GLADIATOR",
+    "slot": 13,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_013.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill013.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill013_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 23.5,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Protected by a damage-absorbing barrier."
+}

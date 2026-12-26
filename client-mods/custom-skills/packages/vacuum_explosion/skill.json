@@ -1,0 +1,240 @@
+{
+  "slug": "vacuum_explosion",
+  "group": "AF_VacuumExplosion",
+  "stack": "AF_VacuumExplosion",
+  "name": "Vacuum Explosion",
+  "description": "Implodes the air around a target within [%First_Target_Valid_Distance]m, dealing [%e1.SpellATK_Instant.FixDamage] Wind damage to up to 4 enemies within 4m.",
+  "string_id": 2906920,
+  "cooldown_id": 3174,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 75,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2vacuumexplosion",
+    "client_name": "A2VacuumExplosion",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill003_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill003_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill003_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill003_AM.uasset",
+    "animation_length": 1.333333,
+    "hitpoint_time": 0.48
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_VacuumExplosion",
+    "new_prt": "sk_FC_AF_VacuumEx_ef6a",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      190,
+      104
+    ],
+    "scale_mul": 1.2,
+    "fxc_scale_mul": 1.15,
+    "texture_colorize": true,
+    "donor_fxc": "FC_EL_Bind",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_pos",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6039,
+      "learn_id": 6039,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 275,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951039,
+        "string_id": 2906930,
+        "name": "Skill Book: Vacuum Explosion I",
+        "description": "Learn the Spirit Master skill Vacuum Explosion I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6040,
+      "learn_id": 6040,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 418,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951040,
+        "string_id": 2906932,
+        "name": "Skill Book: Vacuum Explosion II",
+        "description": "Learn the Spirit Master skill Vacuum Explosion II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6041,
+      "learn_id": 6041,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 561,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951041,
+        "string_id": 2906934,
+        "name": "Skill Book: Vacuum Explosion III",
+        "description": "Learn the Spirit Master skill Vacuum Explosion III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6042,
+      "learn_id": 6042,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 704,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951042,
+        "string_id": 2906936,
+        "name": "Skill Book: Vacuum Explosion IV",
+        "description": "Learn the Spirit Master skill Vacuum Explosion IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6043,
+      "learn_id": 6043,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 847,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951043,
+        "string_id": 2906938,
+        "name": "Skill Book: Vacuum Explosion V",
+        "description": "Learn the Spirit Master skill Vacuum Explosion V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6044,
+      "learn_id": 6044,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 115,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 990,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951044,
+        "string_id": 2906940,
+        "name": "Skill Book: Vacuum Explosion VI",
+        "description": "Learn the Spirit Master skill Vacuum Explosion VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16030000,
+    "class": "SPIRIT_MASTER",
+    "slot": 3,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_003.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill003.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill003_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill003_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill003_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 22.2,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "return_eased",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

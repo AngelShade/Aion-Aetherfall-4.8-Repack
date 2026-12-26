@@ -1,0 +1,343 @@
+{
+  "slug": "assassin_skill_025",
+  "group": "AF_AssassinSkill025",
+  "stack": "AF_AssassinSkill025",
+  "name": "Smoke Bomb",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and weakens enemy accuracy and defenses for 6s.",
+  "string_id": 2903960,
+  "cooldown_id": 3100,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 300,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 10,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2assassinskill025",
+    "client_name": "A2AssassinSkill025",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill025_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill025_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill025_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill025_AM.uasset",
+    "animation_length": 1.133333,
+    "hitpoint_time": 0.255943
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill025",
+    "new_prt": "sk_FC_AF_Assassin_78cd",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      96,
+      28
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_AS_FlashBomb",
+    "fire_fx_suffix": "FlashBomb.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "ammo_fx_suffix": "FlashBomb.ammo",
+    "ammo_bone": "FX_HIT_pos",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5595,
+      "learn_id": 5595,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 366,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155072
+        }
+      ],
+      "item": {
+        "item_id": 169950595,
+        "string_id": 2903970,
+        "name": "Skill Book: Smoke Bomb I",
+        "description": "Learn the Assassin skill Smoke Bomb I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5596,
+      "learn_id": 5596,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 556,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155072
+        }
+      ],
+      "item": {
+        "item_id": 169950596,
+        "string_id": 2903972,
+        "name": "Skill Book: Smoke Bomb II",
+        "description": "Learn the Assassin skill Smoke Bomb II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5597,
+      "learn_id": 5597,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 747,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155072
+        }
+      ],
+      "item": {
+        "item_id": 169950597,
+        "string_id": 2903974,
+        "name": "Skill Book: Smoke Bomb III",
+        "description": "Learn the Assassin skill Smoke Bomb III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5598,
+      "learn_id": 5598,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 937,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155072
+        }
+      ],
+      "item": {
+        "item_id": 169950598,
+        "string_id": 2903976,
+        "name": "Skill Book: Smoke Bomb IV",
+        "description": "Learn the Assassin skill Smoke Bomb IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5599,
+      "learn_id": 5599,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1127,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155072
+        }
+      ],
+      "item": {
+        "item_id": 169950599,
+        "string_id": 2903978,
+        "name": "Skill Book: Smoke Bomb V",
+        "description": "Learn the Assassin skill Smoke Bomb V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5600,
+      "learn_id": 5600,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1318,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155072
+        }
+      ],
+      "item": {
+        "item_id": 169950600,
+        "string_id": 2903980,
+        "name": "Skill Book: Smoke Bomb VI",
+        "description": "Learn the Assassin skill Smoke Bomb VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13250000,
+    "class": "ASSASSIN",
+    "slot": 25,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_025.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill025.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill025_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Assassin_Skill025.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill025_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill025_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 33.1,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Combat accuracy and defense reduced.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

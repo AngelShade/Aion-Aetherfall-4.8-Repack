@@ -1,0 +1,310 @@
+{
+  "slug": "cleric_skill_043",
+  "group": "AF_ClericSkill043",
+  "stack": "AF_ClericSkill043",
+  "name": "Prayer of Amplification",
+  "description": "Empowers the caster with surging aether, increasing Attack and Accuracy for 15s.",
+  "string_id": 2908800,
+  "cooldown_id": 3221,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill043",
+    "client_name": "A2ClericSkill043",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill043_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill043_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill043_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill043_AM.uasset",
+    "animation_length": 1.866667,
+    "hitpoint_time": 0.246805
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill043",
+    "new_prt": "skill_FC_AF_ClericSkill043",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      171,
+      205,
+      239
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_PR_Sacrificeheal",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 6321,
+      "learn_id": 6321,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 65
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 100
+            }
+          ],
+          "effectid": 155103
+        }
+      ],
+      "item": {
+        "item_id": 169951321,
+        "string_id": 2908810,
+        "name": "Skill Book: Prayer of Amplification I",
+        "description": "Learn the Cleric skill Prayer of Amplification I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6322,
+      "learn_id": 6322,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 90
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155103
+        }
+      ],
+      "item": {
+        "item_id": 169951322,
+        "string_id": 2908812,
+        "name": "Skill Book: Prayer of Amplification II",
+        "description": "Learn the Cleric skill Prayer of Amplification II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6323,
+      "learn_id": 6323,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 115
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 140
+            }
+          ],
+          "effectid": 155103
+        }
+      ],
+      "item": {
+        "item_id": 169951323,
+        "string_id": 2908814,
+        "name": "Skill Book: Prayer of Amplification III",
+        "description": "Learn the Cleric skill Prayer of Amplification III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6324,
+      "learn_id": 6324,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 140
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 160
+            }
+          ],
+          "effectid": 155103
+        }
+      ],
+      "item": {
+        "item_id": 169951324,
+        "string_id": 2908816,
+        "name": "Skill Book: Prayer of Amplification IV",
+        "description": "Learn the Cleric skill Prayer of Amplification IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6325,
+      "learn_id": 6325,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 165
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 180
+            }
+          ],
+          "effectid": 155103
+        }
+      ],
+      "item": {
+        "item_id": 169951325,
+        "string_id": 2908818,
+        "name": "Skill Book: Prayer of Amplification V",
+        "description": "Learn the Cleric skill Prayer of Amplification V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6326,
+      "learn_id": 6326,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 190
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 200
+            }
+          ],
+          "effectid": 155103
+        }
+      ],
+      "item": {
+        "item_id": 169951326,
+        "string_id": 2908820,
+        "name": "Skill Book: Prayer of Amplification VI",
+        "description": "Learn the Cleric skill Prayer of Amplification VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17430000,
+    "class": "CLERIC",
+    "slot": 43,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_043.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill043.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill043_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_notify",
+      "raw_max_horiz_cm": 12.9,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Attack and Accuracy increased.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

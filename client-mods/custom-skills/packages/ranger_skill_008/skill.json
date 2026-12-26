@@ -1,0 +1,312 @@
+{
+  "slug": "ranger_skill_008",
+  "group": "AF_RangerSkill008",
+  "stack": "AF_RangerSkill008",
+  "name": "Burst Arrow",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to up to 4 enemies within 4m and inflicts Root for 4s.",
+  "string_id": 2904600,
+  "cooldown_id": 3116,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "BOW"
+  ],
+  "move_casting": true,
+  "cooldown": 200,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2rangerskill008",
+    "client_name": "A2RangerSkill008",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill008_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill008_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill008_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill008_AM.uasset",
+    "animation_length": 1.566667,
+    "hitpoint_time": 0.55,
+    "attach_arrow": true
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill008",
+    "new_prt": "skill_FC_AF_RangerSkill008",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      249,
+      124,
+      48
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_RA_Spiralblast",
+    "fire_fx_suffix": "Spiralblast.fire",
+    "fire_fx_bone": "Bboxtop",
+    "ammo_fx_suffix": "Spiralblast.ammo",
+    "ammo_bone": "Bboxtop",
+    "hit_fx_suffix": "Spiralblast.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5691,
+      "learn_id": 5691,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 384,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155123
+        }
+      ],
+      "item": {
+        "item_id": 169950691,
+        "string_id": 2904610,
+        "name": "Skill Book: Burst Arrow I",
+        "description": "Learn the Ranger skill Burst Arrow I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5692,
+      "learn_id": 5692,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 584,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155123
+        }
+      ],
+      "item": {
+        "item_id": 169950692,
+        "string_id": 2904612,
+        "name": "Skill Book: Burst Arrow II",
+        "description": "Learn the Ranger skill Burst Arrow II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5693,
+      "learn_id": 5693,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 783,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155123
+        }
+      ],
+      "item": {
+        "item_id": 169950693,
+        "string_id": 2904614,
+        "name": "Skill Book: Burst Arrow III",
+        "description": "Learn the Ranger skill Burst Arrow III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5694,
+      "learn_id": 5694,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 983,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155123
+        }
+      ],
+      "item": {
+        "item_id": 169950694,
+        "string_id": 2904616,
+        "name": "Skill Book: Burst Arrow IV",
+        "description": "Learn the Ranger skill Burst Arrow IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5695,
+      "learn_id": 5695,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1183,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155123
+        }
+      ],
+      "item": {
+        "item_id": 169950695,
+        "string_id": 2904618,
+        "name": "Skill Book: Burst Arrow V",
+        "description": "Learn the Ranger skill Burst Arrow V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5696,
+      "learn_id": 5696,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1382,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155123
+        }
+      ],
+      "item": {
+        "item_id": 169950696,
+        "string_id": 2904620,
+        "name": "Skill Book: Burst Arrow VI",
+        "description": "Learn the Ranger skill Burst Arrow VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14080000,
+    "class": "RANGER",
+    "slot": 8,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_008.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill008.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill008_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DynamicParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Ranger_Skill008.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Ranger_Skill008_Splash.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill008_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill008_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 30.3,
+      "max_jump_z_cm": 3.8,
+      "has_flip": false,
+      "flags": [
+        "return_eased",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Immobilized and unable to move.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

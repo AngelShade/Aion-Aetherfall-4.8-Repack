@@ -1,0 +1,315 @@
+{
+  "slug": "spirit_master_skill_022",
+  "group": "AF_SpiritMasterSkill022",
+  "stack": "AF_SpiritMasterSkill022",
+  "name": "Cursed Cloud",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Dark damage to up to 4 enemies within 4m and inflicts burning damage over 6s.",
+  "string_id": 2907400,
+  "cooldown_id": 3186,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 450,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2spiritmasterskill022",
+    "client_name": "A2SpiritMasterSkill022",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill022_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill022_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill022_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill022_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill022_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill022_Casting_AM.uasset",
+    "animation_length": 1.5,
+    "hitpoint_time": 0.969685
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SpiritMasterSkill022",
+    "new_prt": "sk_FC_AF_SpiritMa_2ddb",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      229,
+      127,
+      222
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_el_CursedTouchFire",
+    "cast_fx_suffix": "G1.cast",
+    "cast_fx_bone": "GB_FINGER",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 6111,
+      "learn_id": 6111,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 312,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 92,
+          "duration2": 6000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155157
+        }
+      ],
+      "item": {
+        "item_id": 169951111,
+        "string_id": 2907410,
+        "name": "Skill Book: Cursed Cloud I",
+        "description": "Learn the Spirit Master skill Cursed Cloud I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6112,
+      "learn_id": 6112,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 474,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 124,
+          "duration2": 6000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155157
+        }
+      ],
+      "item": {
+        "item_id": 169951112,
+        "string_id": 2907412,
+        "name": "Skill Book: Cursed Cloud II",
+        "description": "Learn the Spirit Master skill Cursed Cloud II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6113,
+      "learn_id": 6113,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 636,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 156,
+          "duration2": 6000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155157
+        }
+      ],
+      "item": {
+        "item_id": 169951113,
+        "string_id": 2907414,
+        "name": "Skill Book: Cursed Cloud III",
+        "description": "Learn the Spirit Master skill Cursed Cloud III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6114,
+      "learn_id": 6114,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 799,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 189,
+          "duration2": 6000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155157
+        }
+      ],
+      "item": {
+        "item_id": 169951114,
+        "string_id": 2907416,
+        "name": "Skill Book: Cursed Cloud IV",
+        "description": "Learn the Spirit Master skill Cursed Cloud IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6115,
+      "learn_id": 6115,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 961,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 221,
+          "duration2": 6000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155157
+        }
+      ],
+      "item": {
+        "item_id": 169951115,
+        "string_id": 2907418,
+        "name": "Skill Book: Cursed Cloud V",
+        "description": "Learn the Spirit Master skill Cursed Cloud V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6116,
+      "learn_id": 6116,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1123,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 253,
+          "duration2": 6000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155157
+        }
+      ],
+      "item": {
+        "item_id": 169951116,
+        "string_id": 2907420,
+        "name": "Skill Book: Cursed Cloud VI",
+        "description": "Learn the Spirit Master skill Cursed Cloud VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16220000,
+    "class": "SPIRIT_MASTER",
+    "slot": 22,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_022.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill022.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill022_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill022.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill022_01.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill022_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill022_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_shoot",
+      "raw_max_horiz_cm": 34.9,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Taking periodic elemental damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

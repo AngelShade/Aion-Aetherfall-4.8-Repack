@@ -1,0 +1,295 @@
+{
+  "slug": "ranger_skill_023",
+  "group": "AF_RangerSkill023",
+  "stack": "AF_RangerSkill023",
+  "name": "Assault Smite",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and inflicts Stumble.",
+  "string_id": 2905120,
+  "cooldown_id": 3129,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "BOW"
+  ],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill023",
+    "client_name": "A2RangerSkill023",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill023_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill023_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "animation_length": 1.4,
+    "hitpoint_time": 0.374976,
+    "attach_arrow": true
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill023",
+    "new_prt": "skill_FC_AF_RangerSkill023",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      112,
+      53
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_RA_heavyshot",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "Bip01 L Finger2",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "Bip01 R Finger2",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5769,
+      "learn_id": 5769,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 285,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155131
+        }
+      ],
+      "item": {
+        "item_id": 169950769,
+        "string_id": 2905130,
+        "name": "Skill Book: Assault Smite I",
+        "description": "Learn the Ranger skill Assault Smite I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5770,
+      "learn_id": 5770,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 433,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155131
+        }
+      ],
+      "item": {
+        "item_id": 169950770,
+        "string_id": 2905132,
+        "name": "Skill Book: Assault Smite II",
+        "description": "Learn the Ranger skill Assault Smite II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5771,
+      "learn_id": 5771,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 581,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155131
+        }
+      ],
+      "item": {
+        "item_id": 169950771,
+        "string_id": 2905134,
+        "name": "Skill Book: Assault Smite III",
+        "description": "Learn the Ranger skill Assault Smite III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5772,
+      "learn_id": 5772,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 730,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155131
+        }
+      ],
+      "item": {
+        "item_id": 169950772,
+        "string_id": 2905136,
+        "name": "Skill Book: Assault Smite IV",
+        "description": "Learn the Ranger skill Assault Smite IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5773,
+      "learn_id": 5773,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 878,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155131
+        }
+      ],
+      "item": {
+        "item_id": 169950773,
+        "string_id": 2905138,
+        "name": "Skill Book: Assault Smite V",
+        "description": "Learn the Ranger skill Assault Smite V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5774,
+      "learn_id": 5774,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1026,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155131
+        }
+      ],
+      "item": {
+        "item_id": 169950774,
+        "string_id": 2905140,
+        "name": "Skill Book: Assault Smite VI",
+        "description": "Learn the Ranger skill Assault Smite VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14230000,
+    "class": "RANGER",
+    "slot": 23,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_023.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill023.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill023_Sound.uasset",
+    "fx_task_types": [
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Ranger_Skill023.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill023_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill023_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill023_Hit_Dot_Clean.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_shoot",
+      "raw_max_horiz_cm": 73.0,
+      "max_jump_z_cm": 0.7,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Knocked off balance.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

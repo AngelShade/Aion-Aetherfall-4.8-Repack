@@ -1,0 +1,253 @@
+{
+  "slug": "assassin_skill_009",
+  "group": "AF_AssassinSkill009",
+  "stack": "AF_AssassinSkill009",
+  "name": "Shadowblade Pursuit",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Dark damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2903360,
+  "cooldown_id": 3085,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 60,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2assassinskill009",
+    "client_name": "A2AssassinSkill009",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill009_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill009_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill009_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill009_AM.uasset",
+    "animation_length": 1.266667,
+    "hitpoint_time": 0.4
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill009",
+    "new_prt": "sk_FC_AF_Assassin_5664",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      122,
+      105
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_AS_Darkness",
+    "fire_fx_suffix": "Darkness.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "Darkness.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "trail_tex": "fxtrail_skill_fgt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5505,
+      "learn_id": 5505,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 195,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950505,
+        "string_id": 2903370,
+        "name": "Skill Book: Shadowblade Pursuit I",
+        "description": "Learn the Assassin skill Shadowblade Pursuit I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5506,
+      "learn_id": 5506,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 296,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950506,
+        "string_id": 2903372,
+        "name": "Skill Book: Shadowblade Pursuit II",
+        "description": "Learn the Assassin skill Shadowblade Pursuit II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5507,
+      "learn_id": 5507,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 398,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950507,
+        "string_id": 2903374,
+        "name": "Skill Book: Shadowblade Pursuit III",
+        "description": "Learn the Assassin skill Shadowblade Pursuit III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5508,
+      "learn_id": 5508,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 499,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950508,
+        "string_id": 2903376,
+        "name": "Skill Book: Shadowblade Pursuit IV",
+        "description": "Learn the Assassin skill Shadowblade Pursuit IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5509,
+      "learn_id": 5509,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 601,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950509,
+        "string_id": 2903378,
+        "name": "Skill Book: Shadowblade Pursuit V",
+        "description": "Learn the Assassin skill Shadowblade Pursuit V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5510,
+      "learn_id": 5510,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 702,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950510,
+        "string_id": 2903380,
+        "name": "Skill Book: Shadowblade Pursuit VI",
+        "description": "Learn the Assassin skill Shadowblade Pursuit VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13090000,
+    "class": "ASSASSIN",
+    "slot": 9,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_009.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill009.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill009_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill009_A_Hit_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill009_A_Hit_01_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill009_A_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill009_A_Hit_02_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill009_B_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill009_B_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill009_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill009_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 66.0,
+      "max_jump_z_cm": 1.4,
+      "has_flip": false,
+      "flags": [
+        "return_eased",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

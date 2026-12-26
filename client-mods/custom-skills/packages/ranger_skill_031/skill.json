@@ -1,0 +1,246 @@
+{
+  "slug": "ranger_skill_031",
+  "group": "AF_RangerSkill031",
+  "stack": "AF_RangerSkill031",
+  "name": "Vaizel's Authority",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Dark damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2905360,
+  "cooldown_id": 3135,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "BOW"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill031",
+    "client_name": "A2RangerSkill031",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill031_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill031_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill031_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill031_AM.uasset",
+    "animation_length": 2.066667,
+    "hitpoint_time": 0.26,
+    "attach_arrow": true
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill031",
+    "new_prt": "skill_FC_AF_RangerSkill031",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      145,
+      46,
+      225
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_RA_mindseye",
+    "fire_fx_suffix": "mindseye.fire",
+    "fire_fx_bone": "Bboxtop",
+    "ammo_fx": "fc_ra_aimshot.G1.ammo",
+    "ammo_bone": "bip01 r finger11",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5805,
+      "learn_id": 5805,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 312,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950805,
+        "string_id": 2905370,
+        "name": "Skill Book: Vaizel's Authority I",
+        "description": "Learn the Ranger skill Vaizel's Authority I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5806,
+      "learn_id": 5806,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 474,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950806,
+        "string_id": 2905372,
+        "name": "Skill Book: Vaizel's Authority II",
+        "description": "Learn the Ranger skill Vaizel's Authority II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5807,
+      "learn_id": 5807,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 636,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950807,
+        "string_id": 2905374,
+        "name": "Skill Book: Vaizel's Authority III",
+        "description": "Learn the Ranger skill Vaizel's Authority III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5808,
+      "learn_id": 5808,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 799,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950808,
+        "string_id": 2905376,
+        "name": "Skill Book: Vaizel's Authority IV",
+        "description": "Learn the Ranger skill Vaizel's Authority IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5809,
+      "learn_id": 5809,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 961,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950809,
+        "string_id": 2905378,
+        "name": "Skill Book: Vaizel's Authority V",
+        "description": "Learn the Ranger skill Vaizel's Authority V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5810,
+      "learn_id": 5810,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1123,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950810,
+        "string_id": 2905380,
+        "name": "Skill Book: Vaizel's Authority VI",
+        "description": "Learn the Ranger skill Vaizel's Authority VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14310000,
+    "class": "RANGER",
+    "slot": 31,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_031.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill031.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill031_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Snapshot"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill031_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill031_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 30.4,
+      "max_jump_z_cm": 5.1,
+      "has_flip": true,
+      "flags": [
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

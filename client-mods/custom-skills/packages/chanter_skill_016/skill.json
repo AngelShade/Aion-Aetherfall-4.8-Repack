@@ -1,0 +1,231 @@
+{
+  "slug": "chanter_skill_016",
+  "group": "AF_ChanterSkill016",
+  "stack": "AF_ChanterSkill016",
+  "name": "Sprint Mantra",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2909440,
+  "cooldown_id": 3237,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2chanterskill016",
+    "client_name": "A2ChanterSkill016",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill013_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill013_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill013_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill013_AM.uasset",
+    "animation_length": 1.066667,
+    "hitpoint_time": 0.4
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill016",
+    "new_prt": "sk_FC_AF_ChanterS_e749",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      209,
+      122
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_CH_SpritualBear",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6417,
+      "learn_id": 6417,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 450,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951417,
+        "string_id": 2909450,
+        "name": "Skill Book: Sprint Mantra I",
+        "description": "Learn the Chanter skill Sprint Mantra I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6418,
+      "learn_id": 6418,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 684,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951418,
+        "string_id": 2909452,
+        "name": "Skill Book: Sprint Mantra II",
+        "description": "Learn the Chanter skill Sprint Mantra II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6419,
+      "learn_id": 6419,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 918,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951419,
+        "string_id": 2909454,
+        "name": "Skill Book: Sprint Mantra III",
+        "description": "Learn the Chanter skill Sprint Mantra III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6420,
+      "learn_id": 6420,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1152,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951420,
+        "string_id": 2909456,
+        "name": "Skill Book: Sprint Mantra IV",
+        "description": "Learn the Chanter skill Sprint Mantra IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6421,
+      "learn_id": 6421,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1386,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951421,
+        "string_id": 2909458,
+        "name": "Skill Book: Sprint Mantra V",
+        "description": "Learn the Chanter skill Sprint Mantra V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6422,
+      "learn_id": 6422,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1620,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951422,
+        "string_id": 2909460,
+        "name": "Skill Book: Sprint Mantra VI",
+        "description": "Learn the Chanter skill Sprint Mantra VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18160000,
+    "class": "CHANTER",
+    "slot": 16,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_016.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill016.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill016_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 7.4,
+      "max_jump_z_cm": 0.7,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL"
+}

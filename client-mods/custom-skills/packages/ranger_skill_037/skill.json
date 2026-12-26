@@ -1,0 +1,299 @@
+{
+  "slug": "ranger_skill_037",
+  "group": "AF_RangerSkill037",
+  "stack": "AF_RangerSkill037",
+  "name": "Lightning Arrow",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to a target within [%First_Target_Valid_Distance]m and inflicts Stun for 3s.",
+  "string_id": 2905600,
+  "cooldown_id": 3141,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "BOW"
+  ],
+  "move_casting": true,
+  "cooldown": 40,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill037",
+    "client_name": "A2RangerSkill037",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill037_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill037_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill037_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill037_AM.uasset",
+    "animation_length": 2.0,
+    "hitpoint_time": 0.4,
+    "attach_arrow": true
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill037",
+    "new_prt": "skill_FC_AF_RangerSkill037",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      184,
+      60,
+      255
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_ra_lightningshot",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "Bip01 L Finger2",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "Bip01 R Finger2",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5841,
+      "learn_id": 5841,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 213,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155137
+        }
+      ],
+      "item": {
+        "item_id": 169950841,
+        "string_id": 2905610,
+        "name": "Skill Book: Lightning Arrow I",
+        "description": "Learn the Ranger skill Lightning Arrow I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5842,
+      "learn_id": 5842,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 324,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155137
+        }
+      ],
+      "item": {
+        "item_id": 169950842,
+        "string_id": 2905612,
+        "name": "Skill Book: Lightning Arrow II",
+        "description": "Learn the Ranger skill Lightning Arrow II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5843,
+      "learn_id": 5843,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 435,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155137
+        }
+      ],
+      "item": {
+        "item_id": 169950843,
+        "string_id": 2905614,
+        "name": "Skill Book: Lightning Arrow III",
+        "description": "Learn the Ranger skill Lightning Arrow III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5844,
+      "learn_id": 5844,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 545,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155137
+        }
+      ],
+      "item": {
+        "item_id": 169950844,
+        "string_id": 2905616,
+        "name": "Skill Book: Lightning Arrow IV",
+        "description": "Learn the Ranger skill Lightning Arrow IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5845,
+      "learn_id": 5845,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 656,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155137
+        }
+      ],
+      "item": {
+        "item_id": 169950845,
+        "string_id": 2905618,
+        "name": "Skill Book: Lightning Arrow V",
+        "description": "Learn the Ranger skill Lightning Arrow V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5846,
+      "learn_id": 5846,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155137
+        }
+      ],
+      "item": {
+        "item_id": 169950846,
+        "string_id": 2905620,
+        "name": "Skill Book: Lightning Arrow VI",
+        "description": "Learn the Ranger skill Lightning Arrow VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14370000,
+    "class": "RANGER",
+    "slot": 37,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_037.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill037.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill037_Sound.uasset",
+    "fx_task_types": [
+      "BeamParticle",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Ranger_Skill037.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill037_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill037_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 56.8,
+      "max_jump_z_cm": 0.4,
+      "has_flip": false,
+      "flags": [
+        "beam",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 60,
+  "abnormal_description": "Stunned and unable to act.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

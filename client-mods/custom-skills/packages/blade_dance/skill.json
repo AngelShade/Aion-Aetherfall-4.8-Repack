@@ -1,0 +1,262 @@
+{
+  "slug": "blade_dance",
+  "group": "AF_BladeDance",
+  "stack": "AF_BladeDance",
+  "name": "Blade Dance",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Water damage to up to 4 enemies within 4m.",
+  "string_id": 2900640,
+  "cooldown_id": 3017,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 20,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2bladedance",
+    "client_name": "A2BladeDance",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill009_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill009_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill009_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill009_AM.uasset",
+    "animation_length": 1.7,
+    "hitpoint_time": 0.28
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_BladeDance",
+    "new_prt": "skill_FC_AF_BladeDance",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      174,
+      222,
+      251
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_WA_FGT1stBlade",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "FX_HIT_pos",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "trail_tex": "fxtrail_skill_fgt",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5097,
+      "learn_id": 5097,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 195,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950097,
+        "string_id": 2900650,
+        "name": "Skill Book: Blade Dance I",
+        "description": "Learn the Gladiator skill Blade Dance I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5098,
+      "learn_id": 5098,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 296,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950098,
+        "string_id": 2900652,
+        "name": "Skill Book: Blade Dance II",
+        "description": "Learn the Gladiator skill Blade Dance II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5099,
+      "learn_id": 5099,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 398,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950099,
+        "string_id": 2900654,
+        "name": "Skill Book: Blade Dance III",
+        "description": "Learn the Gladiator skill Blade Dance III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5100,
+      "learn_id": 5100,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 499,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950100,
+        "string_id": 2900656,
+        "name": "Skill Book: Blade Dance IV",
+        "description": "Learn the Gladiator skill Blade Dance IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5101,
+      "learn_id": 5101,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 601,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950101,
+        "string_id": 2900658,
+        "name": "Skill Book: Blade Dance V",
+        "description": "Learn the Gladiator skill Blade Dance V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5102,
+      "learn_id": 5102,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 702,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950102,
+        "string_id": 2900660,
+        "name": "Skill Book: Blade Dance VI",
+        "description": "Learn the Gladiator skill Blade Dance VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11090000,
+    "class": "GLADIATOR",
+    "slot": 9,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_009.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill009.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill009_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "DynamicParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Gladiator_Skill009.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Gladiator_Skill009_02.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill009_B_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill009_B_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill009_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill009_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 19.3,
+      "max_jump_z_cm": 0.9,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

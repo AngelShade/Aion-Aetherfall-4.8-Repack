@@ -1,0 +1,258 @@
+{
+  "slug": "gladiator_skill_034",
+  "group": "AF_GladiatorSkill034",
+  "stack": "AF_GladiatorSkill034",
+  "name": "Lifestealing Blade",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to up to 4 enemies within 4m.",
+  "string_id": 2901440,
+  "cooldown_id": 3037,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2gladiatorskill034",
+    "client_name": "A2GladiatorSkill034",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill034_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill034_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill034_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill034_AM.uasset",
+    "animation_length": 2.166667,
+    "hitpoint_time": 0.20009
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill034",
+    "new_prt": "sk_FC_AF_Gladiato_af07",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      215,
+      239,
+      138
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_FI_Warflag",
+    "fire_fx_suffix": "G1.FlagFire",
+    "fire_fx_bone": "Foot",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "foot",
+    "trail_tex": "fxtrail_skill_fgt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5217,
+      "learn_id": 5217,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 366,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950217,
+        "string_id": 2901450,
+        "name": "Skill Book: Lifestealing Blade I",
+        "description": "Learn the Gladiator skill Lifestealing Blade I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5218,
+      "learn_id": 5218,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 556,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950218,
+        "string_id": 2901452,
+        "name": "Skill Book: Lifestealing Blade II",
+        "description": "Learn the Gladiator skill Lifestealing Blade II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5219,
+      "learn_id": 5219,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 747,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950219,
+        "string_id": 2901454,
+        "name": "Skill Book: Lifestealing Blade III",
+        "description": "Learn the Gladiator skill Lifestealing Blade III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5220,
+      "learn_id": 5220,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 937,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950220,
+        "string_id": 2901456,
+        "name": "Skill Book: Lifestealing Blade IV",
+        "description": "Learn the Gladiator skill Lifestealing Blade IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5221,
+      "learn_id": 5221,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1127,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950221,
+        "string_id": 2901458,
+        "name": "Skill Book: Lifestealing Blade V",
+        "description": "Learn the Gladiator skill Lifestealing Blade V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5222,
+      "learn_id": 5222,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1318,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950222,
+        "string_id": 2901460,
+        "name": "Skill Book: Lifestealing Blade VI",
+        "description": "Learn the Gladiator skill Lifestealing Blade VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11340000,
+    "class": "GLADIATOR",
+    "slot": 34,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_034.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill034.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill034_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "DynamicParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "Snapshot"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill034_B_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill034_B_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill034_C_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill034_C_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill034_D_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill034_D_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill034_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill034_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 31.9,
+      "max_jump_z_cm": 5.2,
+      "has_flip": true,
+      "flags": [
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

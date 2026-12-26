@@ -1,0 +1,235 @@
+{
+  "slug": "spirit_master_skill_007",
+  "group": "AF_SpiritMasterSkill007",
+  "stack": "AF_SpiritMasterSkill007",
+  "name": "Soul's Cry",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Dark damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2907080,
+  "cooldown_id": 3178,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 450,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2spiritmasterskill007",
+    "client_name": "A2SpiritMasterSkill007",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill007_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill007_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill007_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill007_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill007_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill007_Casting_AM.uasset",
+    "animation_length": 2.0,
+    "hitpoint_time": 0.519465
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SpiritMasterSkill007",
+    "new_prt": "sk_FC_AF_SpiritMa_bbd6",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      82,
+      255
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_EL_SoulProtect",
+    "cast_fx_suffix": "G1.cast",
+    "cast_fx_bone": "Lhand_bone",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "Lhand_bone",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "ground"
+  },
+  "ranks": [
+    {
+      "skill_id": 6063,
+      "learn_id": 6063,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 366,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951063,
+        "string_id": 2907090,
+        "name": "Skill Book: Soul's Cry I",
+        "description": "Learn the Spirit Master skill Soul's Cry I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6064,
+      "learn_id": 6064,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 556,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951064,
+        "string_id": 2907092,
+        "name": "Skill Book: Soul's Cry II",
+        "description": "Learn the Spirit Master skill Soul's Cry II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6065,
+      "learn_id": 6065,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 747,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951065,
+        "string_id": 2907094,
+        "name": "Skill Book: Soul's Cry III",
+        "description": "Learn the Spirit Master skill Soul's Cry III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6066,
+      "learn_id": 6066,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 937,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951066,
+        "string_id": 2907096,
+        "name": "Skill Book: Soul's Cry IV",
+        "description": "Learn the Spirit Master skill Soul's Cry IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6067,
+      "learn_id": 6067,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1127,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951067,
+        "string_id": 2907098,
+        "name": "Skill Book: Soul's Cry V",
+        "description": "Learn the Spirit Master skill Soul's Cry V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6068,
+      "learn_id": 6068,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1318,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951068,
+        "string_id": 2907100,
+        "name": "Skill Book: Soul's Cry VI",
+        "description": "Learn the Spirit Master skill Soul's Cry VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16070000,
+    "class": "SPIRIT_MASTER",
+    "slot": 7,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_007.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill007.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill007_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill007_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill007_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 16.8,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

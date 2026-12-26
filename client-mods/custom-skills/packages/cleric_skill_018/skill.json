@@ -1,0 +1,229 @@
+{
+  "slug": "cleric_skill_018",
+  "group": "AF_ClericSkill018",
+  "stack": "AF_ClericSkill018",
+  "name": "Flash of Recovery",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2908200,
+  "cooldown_id": 3206,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill018",
+    "client_name": "A2ClericSkill018",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill018_JustBlock_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill018_JustBlock_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "animation_length": 0.933333,
+    "hitpoint_time": 0.266
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill018",
+    "new_prt": "skill_FC_AF_ClericSkill018",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      166,
+      90
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_sanctuary",
+    "fire_fx_suffix": "Divine.fire",
+    "fire_fx_bone": "fx_hit",
+    "hit_fx_suffix": "Divine.hit",
+    "hit_fx_bone": "fx_hit",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6231,
+      "learn_id": 6231,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 520,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951231,
+        "string_id": 2908210,
+        "name": "Skill Book: Flash of Recovery I",
+        "description": "Learn the Cleric skill Flash of Recovery I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6232,
+      "learn_id": 6232,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 790,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951232,
+        "string_id": 2908212,
+        "name": "Skill Book: Flash of Recovery II",
+        "description": "Learn the Cleric skill Flash of Recovery II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6233,
+      "learn_id": 6233,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1061,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951233,
+        "string_id": 2908214,
+        "name": "Skill Book: Flash of Recovery III",
+        "description": "Learn the Cleric skill Flash of Recovery III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6234,
+      "learn_id": 6234,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1331,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951234,
+        "string_id": 2908216,
+        "name": "Skill Book: Flash of Recovery IV",
+        "description": "Learn the Cleric skill Flash of Recovery IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6235,
+      "learn_id": 6235,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1602,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951235,
+        "string_id": 2908218,
+        "name": "Skill Book: Flash of Recovery V",
+        "description": "Learn the Cleric skill Flash of Recovery V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6236,
+      "learn_id": 6236,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1872,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951236,
+        "string_id": 2908220,
+        "name": "Skill Book: Flash of Recovery VI",
+        "description": "Learn the Cleric skill Flash of Recovery VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17180000,
+    "class": "CLERIC",
+    "slot": 18,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_018.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill018.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill018_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_fx",
+      "raw_max_horiz_cm": 11.2,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL"
+}

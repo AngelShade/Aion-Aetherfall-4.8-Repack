@@ -1,0 +1,309 @@
+{
+  "slug": "chanter_skill_019",
+  "group": "AF_ChanterSkill019",
+  "stack": "AF_ChanterSkill019",
+  "name": "Undefeated Mantra",
+  "description": "Fortifies defensive posture, increasing Physical Defense and Magical Resist for 15s.",
+  "string_id": 2909520,
+  "cooldown_id": 3239,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2chanterskill019",
+    "client_name": "A2ChanterSkill019",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill013_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill013_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill013_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill013_AM.uasset",
+    "animation_length": 1.066667,
+    "hitpoint_time": 0.363903
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill019",
+    "new_prt": "sk_FC_AF_ChanterS_fad8",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      251,
+      83,
+      86
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_ch_blessprotect",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6429,
+      "learn_id": 6429,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 220
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155041
+        }
+      ],
+      "item": {
+        "item_id": 169951429,
+        "string_id": 2909530,
+        "name": "Skill Book: Undefeated Mantra I",
+        "description": "Learn the Chanter skill Undefeated Mantra I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6430,
+      "learn_id": 6430,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 275
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 145
+            }
+          ],
+          "effectid": 155041
+        }
+      ],
+      "item": {
+        "item_id": 169951430,
+        "string_id": 2909532,
+        "name": "Skill Book: Undefeated Mantra II",
+        "description": "Learn the Chanter skill Undefeated Mantra II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6431,
+      "learn_id": 6431,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 330
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 170
+            }
+          ],
+          "effectid": 155041
+        }
+      ],
+      "item": {
+        "item_id": 169951431,
+        "string_id": 2909534,
+        "name": "Skill Book: Undefeated Mantra III",
+        "description": "Learn the Chanter skill Undefeated Mantra III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6432,
+      "learn_id": 6432,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 385
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 195
+            }
+          ],
+          "effectid": 155041
+        }
+      ],
+      "item": {
+        "item_id": 169951432,
+        "string_id": 2909536,
+        "name": "Skill Book: Undefeated Mantra IV",
+        "description": "Learn the Chanter skill Undefeated Mantra IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6433,
+      "learn_id": 6433,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 440
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 220
+            }
+          ],
+          "effectid": 155041
+        }
+      ],
+      "item": {
+        "item_id": 169951433,
+        "string_id": 2909538,
+        "name": "Skill Book: Undefeated Mantra V",
+        "description": "Learn the Chanter skill Undefeated Mantra V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6434,
+      "learn_id": 6434,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 495
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 245
+            }
+          ],
+          "effectid": 155041
+        }
+      ],
+      "item": {
+        "item_id": 169951434,
+        "string_id": 2909540,
+        "name": "Skill Book: Undefeated Mantra VI",
+        "description": "Learn the Chanter skill Undefeated Mantra VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18190000,
+    "class": "CHANTER",
+    "slot": 19,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_019.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill019.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill019_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 7.4,
+      "max_jump_z_cm": 0.7,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Physical Defense and Magical Resist increased."
+}

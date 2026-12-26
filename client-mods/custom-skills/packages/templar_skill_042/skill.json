@@ -1,0 +1,307 @@
+{
+  "slug": "templar_skill_042",
+  "group": "AF_TemplarSkill042",
+  "stack": "AF_TemplarSkill042",
+  "name": "Blade Storm",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to up to 4 enemies within 5m and inflicts Stun for 3s.",
+  "string_id": 2903000,
+  "cooldown_id": 3076,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 10,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 5,
+    "effective_altitude": 5
+  },
+  "motion": {
+    "name": "a2templarskill042",
+    "client_name": "A2TemplarSkill042",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill042_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill042_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/Fly/AM/GF_Fly_Templar_SW_Skill042_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/Fly/AM/GM_Fly_Templar_SW_Skill042_AM.uasset",
+    "animation_length": 2.08,
+    "hitpoint_time": 0.757112,
+    "max_duration": 2.08
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_TemplarSkill042",
+    "new_prt": "sk_FC_AF_TemplarS_feba",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      155,
+      46,
+      243
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_KN_AvngBlade",
+    "fire_fx_suffix": "G2.fire",
+    "fire_fx_bone": "shield_bone",
+    "hit_fx_suffix": "G2.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "trail_tex": "fxtrail_skill_knt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5451,
+      "learn_id": 5451,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 348,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155170
+        }
+      ],
+      "item": {
+        "item_id": 169950451,
+        "string_id": 2903010,
+        "name": "Skill Book: Blade Storm I",
+        "description": "Learn the Templar skill Blade Storm I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5452,
+      "learn_id": 5452,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 529,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155170
+        }
+      ],
+      "item": {
+        "item_id": 169950452,
+        "string_id": 2903012,
+        "name": "Skill Book: Blade Storm II",
+        "description": "Learn the Templar skill Blade Storm II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5453,
+      "learn_id": 5453,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 710,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155170
+        }
+      ],
+      "item": {
+        "item_id": 169950453,
+        "string_id": 2903014,
+        "name": "Skill Book: Blade Storm III",
+        "description": "Learn the Templar skill Blade Storm III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5454,
+      "learn_id": 5454,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 891,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155170
+        }
+      ],
+      "item": {
+        "item_id": 169950454,
+        "string_id": 2903016,
+        "name": "Skill Book: Blade Storm IV",
+        "description": "Learn the Templar skill Blade Storm IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5455,
+      "learn_id": 5455,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1072,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155170
+        }
+      ],
+      "item": {
+        "item_id": 169950455,
+        "string_id": 2903018,
+        "name": "Skill Book: Blade Storm V",
+        "description": "Learn the Templar skill Blade Storm V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5456,
+      "learn_id": 5456,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1253,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155170
+        }
+      ],
+      "item": {
+        "item_id": 169950456,
+        "string_id": 2903020,
+        "name": "Skill Book: Blade Storm VI",
+        "description": "Learn the Templar skill Blade Storm VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12420000,
+    "class": "TEMPLAR",
+    "slot": 42,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_042.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill042.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/08_Templar/SW/Templar_Skill042_Sound.uasset",
+    "fx_task_types": [
+      "BeamParticle",
+      "CameraShake",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill042_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill042_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 91.9,
+      "max_jump_z_cm": 2.7,
+      "has_flip": false,
+      "flags": [
+        "dash_root_clamped",
+        "return_eased",
+        "tail_trimmed",
+        "beam",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Stunned and unable to act.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

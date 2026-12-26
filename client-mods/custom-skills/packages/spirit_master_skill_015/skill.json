@@ -1,0 +1,331 @@
+{
+  "slug": "spirit_master_skill_015",
+  "group": "AF_SpiritMasterSkill015",
+  "stack": "AF_SpiritMasterSkill015",
+  "name": "Jointstrike: Corrode",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Earth damage to up to 4 enemies within 4m and inflicts Poison for 6s.",
+  "string_id": 2907240,
+  "cooldown_id": 3182,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2spiritmasterskill015",
+    "client_name": "A2SpiritMasterSkill015",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill015_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill015_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill015_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill015_AM.uasset",
+    "animation_length": 1.666667,
+    "hitpoint_time": 0.45
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SpiritMasterSkill015",
+    "new_prt": "sk_FC_AF_SpiritMa_ebbb",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      239,
+      109,
+      51
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_el_stormblade",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "Lhip_bone",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "ground",
+    "merge_cast_into_fire": true,
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 6087,
+      "learn_id": 6087,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 348,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "poison",
+          "checktime": 1000,
+          "value": 52,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155155
+        }
+      ],
+      "item": {
+        "item_id": 169951087,
+        "string_id": 2907250,
+        "name": "Skill Book: Jointstrike: Corrode I",
+        "description": "Learn the Spirit Master skill Jointstrike: Corrode I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6088,
+      "learn_id": 6088,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 529,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "poison",
+          "checktime": 1000,
+          "value": 70,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155155
+        }
+      ],
+      "item": {
+        "item_id": 169951088,
+        "string_id": 2907252,
+        "name": "Skill Book: Jointstrike: Corrode II",
+        "description": "Learn the Spirit Master skill Jointstrike: Corrode II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6089,
+      "learn_id": 6089,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 710,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "poison",
+          "checktime": 1000,
+          "value": 88,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155155
+        }
+      ],
+      "item": {
+        "item_id": 169951089,
+        "string_id": 2907254,
+        "name": "Skill Book: Jointstrike: Corrode III",
+        "description": "Learn the Spirit Master skill Jointstrike: Corrode III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6090,
+      "learn_id": 6090,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 891,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "poison",
+          "checktime": 1000,
+          "value": 107,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155155
+        }
+      ],
+      "item": {
+        "item_id": 169951090,
+        "string_id": 2907256,
+        "name": "Skill Book: Jointstrike: Corrode IV",
+        "description": "Learn the Spirit Master skill Jointstrike: Corrode IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6091,
+      "learn_id": 6091,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1072,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "poison",
+          "checktime": 1000,
+          "value": 125,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155155
+        }
+      ],
+      "item": {
+        "item_id": 169951091,
+        "string_id": 2907258,
+        "name": "Skill Book: Jointstrike: Corrode V",
+        "description": "Learn the Spirit Master skill Jointstrike: Corrode V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6092,
+      "learn_id": 6092,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1253,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "poison",
+          "checktime": 1000,
+          "value": 143,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155155
+        }
+      ],
+      "item": {
+        "item_id": 169951092,
+        "string_id": 2907260,
+        "name": "Skill Book: Jointstrike: Corrode VI",
+        "description": "Learn the Spirit Master skill Jointstrike: Corrode VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16150000,
+    "class": "SPIRIT_MASTER",
+    "slot": 15,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_015.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill015.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill015_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Ancient_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Ancient_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Water_Lv1.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Water_Lv2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Water_Lv3.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Water_Lv4.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Wind_Lv1.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Wind_Lv2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Wind_Lv3.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill015_Wind_Lv4.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Ancient_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Ancient_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Earth_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Earth_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Fire_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Fire_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Water_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Water_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Wind_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill015_Wind_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 25.8,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Poisoned and taking Earth damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

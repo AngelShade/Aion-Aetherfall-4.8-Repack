@@ -1,0 +1,290 @@
+{
+  "slug": "ranger_skill_021",
+  "group": "AF_RangerSkill021",
+  "stack": "AF_RangerSkill021",
+  "name": "Eye of Rapid Burst",
+  "description": "Sharpens lethal focus, increasing Critical Hit and combat power for 15s.",
+  "string_id": 2910480,
+  "cooldown_id": 3263,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "buff"
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill021",
+    "new_prt": "skill_FC_AF_RangerSkill021",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      94,
+      80
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_RA_Rapidbow",
+    "fire_fx_suffix": "Rapidbow.fire",
+    "fire_fx_bone": "ground"
+  },
+  "ranks": [
+    {
+      "skill_id": 6573,
+      "learn_id": 6573,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 120
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 18
+            }
+          ],
+          "effectid": 155053
+        }
+      ],
+      "item": {
+        "item_id": 169951573,
+        "string_id": 2910490,
+        "name": "Skill Book: Eye of Rapid Burst I",
+        "description": "Learn the Ranger skill Eye of Rapid Burst I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6574,
+      "learn_id": 6574,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 145
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 25
+            }
+          ],
+          "effectid": 155053
+        }
+      ],
+      "item": {
+        "item_id": 169951574,
+        "string_id": 2910492,
+        "name": "Skill Book: Eye of Rapid Burst II",
+        "description": "Learn the Ranger skill Eye of Rapid Burst II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6575,
+      "learn_id": 6575,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 170
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 32
+            }
+          ],
+          "effectid": 155053
+        }
+      ],
+      "item": {
+        "item_id": 169951575,
+        "string_id": 2910494,
+        "name": "Skill Book: Eye of Rapid Burst III",
+        "description": "Learn the Ranger skill Eye of Rapid Burst III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6576,
+      "learn_id": 6576,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 195
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 39
+            }
+          ],
+          "effectid": 155053
+        }
+      ],
+      "item": {
+        "item_id": 169951576,
+        "string_id": 2910496,
+        "name": "Skill Book: Eye of Rapid Burst IV",
+        "description": "Learn the Ranger skill Eye of Rapid Burst IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6577,
+      "learn_id": 6577,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 220
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 46
+            }
+          ],
+          "effectid": 155053
+        }
+      ],
+      "item": {
+        "item_id": 169951577,
+        "string_id": 2910498,
+        "name": "Skill Book: Eye of Rapid Burst V",
+        "description": "Learn the Ranger skill Eye of Rapid Burst V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6578,
+      "learn_id": 6578,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 245
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 53
+            }
+          ],
+          "effectid": 155053
+        }
+      ],
+      "item": {
+        "item_id": 169951578,
+        "string_id": 2910500,
+        "name": "Skill Book: Eye of Rapid Burst VI",
+        "description": "Learn the Ranger skill Eye of Rapid Burst VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14210000,
+    "class": "RANGER",
+    "slot": 21,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_021.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill021.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill021_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": null,
+      "raw_max_horiz_cm": null,
+      "max_jump_z_cm": null,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Critical Hit and combat power increased."
+}

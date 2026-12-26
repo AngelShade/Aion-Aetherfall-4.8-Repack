@@ -1,0 +1,290 @@
+{
+  "slug": "cleric_skill_046",
+  "group": "AF_ClericSkill046",
+  "stack": "AF_ClericSkill046",
+  "name": "Sanctified Aura",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m and regenerates additional HP over 10s.",
+  "string_id": 2908880,
+  "cooldown_id": 3223,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill046",
+    "client_name": "A2ClericSkill046",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill046_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill046_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill046_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill046_AM.uasset",
+    "animation_length": 1.866667,
+    "hitpoint_time": 0.196941
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill046",
+    "new_prt": "skill_FC_AF_ClericSkill046",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      239,
+      55,
+      35
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_offensivemode",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "FX_HIT",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "foot"
+  },
+  "ranks": [
+    {
+      "skill_id": 6333,
+      "learn_id": 6333,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 520,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 110,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155104
+        }
+      ],
+      "item": {
+        "item_id": 169951333,
+        "string_id": 2908890,
+        "name": "Skill Book: Sanctified Aura I",
+        "description": "Learn the Cleric skill Sanctified Aura I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6334,
+      "learn_id": 6334,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 790,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 148,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155104
+        }
+      ],
+      "item": {
+        "item_id": 169951334,
+        "string_id": 2908892,
+        "name": "Skill Book: Sanctified Aura II",
+        "description": "Learn the Cleric skill Sanctified Aura II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6335,
+      "learn_id": 6335,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1061,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 187,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155104
+        }
+      ],
+      "item": {
+        "item_id": 169951335,
+        "string_id": 2908894,
+        "name": "Skill Book: Sanctified Aura III",
+        "description": "Learn the Cleric skill Sanctified Aura III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6336,
+      "learn_id": 6336,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1331,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 225,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155104
+        }
+      ],
+      "item": {
+        "item_id": 169951336,
+        "string_id": 2908896,
+        "name": "Skill Book: Sanctified Aura IV",
+        "description": "Learn the Cleric skill Sanctified Aura IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6337,
+      "learn_id": 6337,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1602,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 264,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155104
+        }
+      ],
+      "item": {
+        "item_id": 169951337,
+        "string_id": 2908898,
+        "name": "Skill Book: Sanctified Aura V",
+        "description": "Learn the Cleric skill Sanctified Aura V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6338,
+      "learn_id": 6338,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1872,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 302,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155104
+        }
+      ],
+      "item": {
+        "item_id": 169951338,
+        "string_id": 2908900,
+        "name": "Skill Book: Sanctified Aura VI",
+        "description": "Learn the Cleric skill Sanctified Aura VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17460000,
+    "class": "CLERIC",
+    "slot": 46,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_046.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill046.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill046_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Cleric_Skill046.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill046_Hit.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 23.8,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Regenerating HP every 2s.",
+  "skill_category": "HEAL",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

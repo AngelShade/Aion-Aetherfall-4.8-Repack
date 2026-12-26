@@ -1,0 +1,296 @@
+{
+  "slug": "templar_skill_014",
+  "group": "AF_TemplarSkill014",
+  "stack": "AF_TemplarSkill014",
+  "name": "Vengeance Strike",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and inflicts Stumble.",
+  "string_id": 2902280,
+  "cooldown_id": 3058,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 60,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 4,
+    "awr": true
+  },
+  "motion": {
+    "name": "a2templarskill014",
+    "client_name": "A2TemplarSkill014",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill017_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill017_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "animation_length": 1.466667,
+    "hitpoint_time": 0.360266
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_TemplarSkill014",
+    "new_prt": "sk_FC_AF_TemplarS_afca",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      110,
+      51
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_KN_Jment",
+    "fire_fx_suffix": "divine.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "divine.hit",
+    "hit_fx_bone": "ground",
+    "trail_tex": "fxtrail_WA"
+  },
+  "ranks": [
+    {
+      "skill_id": 5343,
+      "learn_id": 5343,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 285,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155163
+        }
+      ],
+      "item": {
+        "item_id": 169950343,
+        "string_id": 2902290,
+        "name": "Skill Book: Vengeance Strike I",
+        "description": "Learn the Templar skill Vengeance Strike I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5344,
+      "learn_id": 5344,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 433,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155163
+        }
+      ],
+      "item": {
+        "item_id": 169950344,
+        "string_id": 2902292,
+        "name": "Skill Book: Vengeance Strike II",
+        "description": "Learn the Templar skill Vengeance Strike II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5345,
+      "learn_id": 5345,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 581,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155163
+        }
+      ],
+      "item": {
+        "item_id": 169950345,
+        "string_id": 2902294,
+        "name": "Skill Book: Vengeance Strike III",
+        "description": "Learn the Templar skill Vengeance Strike III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5346,
+      "learn_id": 5346,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 730,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155163
+        }
+      ],
+      "item": {
+        "item_id": 169950346,
+        "string_id": 2902296,
+        "name": "Skill Book: Vengeance Strike IV",
+        "description": "Learn the Templar skill Vengeance Strike IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5347,
+      "learn_id": 5347,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 878,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155163
+        }
+      ],
+      "item": {
+        "item_id": 169950347,
+        "string_id": 2902298,
+        "name": "Skill Book: Vengeance Strike V",
+        "description": "Learn the Templar skill Vengeance Strike V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5348,
+      "learn_id": 5348,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1026,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155163
+        }
+      ],
+      "item": {
+        "item_id": 169950348,
+        "string_id": 2902300,
+        "name": "Skill Book: Vengeance Strike VI",
+        "description": "Learn the Templar skill Vengeance Strike VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12140000,
+    "class": "TEMPLAR",
+    "slot": 14,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_014.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill014.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/08_Templar/SW/Templar_Skill014_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill014_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill014_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 25.2,
+      "max_jump_z_cm": 2.3,
+      "has_flip": true,
+      "flags": [
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Knocked off balance.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

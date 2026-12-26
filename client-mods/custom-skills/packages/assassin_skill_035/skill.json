@@ -1,0 +1,317 @@
+{
+  "slug": "assassin_skill_035",
+  "group": "AF_AssassinSkill035",
+  "stack": "AF_AssassinSkill035",
+  "name": "Heart Gore",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to up to 4 enemies within 4m and inflicts Bleed for 6s.",
+  "string_id": 2904240,
+  "cooldown_id": 3107,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2assassinskill035",
+    "client_name": "A2AssassinSkill035",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill035_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill035_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill035_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill035_AM.uasset",
+    "animation_length": 1.2,
+    "hitpoint_time": 0.18
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill035",
+    "new_prt": "sk_FC_AF_Assassin_498c",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      237,
+      131,
+      78
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_AS_Assault",
+    "fire_fx_suffix": "divine.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "divine.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "trail_tex": "fxtrail_skill_knt",
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 5637,
+      "learn_id": 5637,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 339,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 55,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155074
+        }
+      ],
+      "item": {
+        "item_id": 169950637,
+        "string_id": 2904250,
+        "name": "Skill Book: Heart Gore I",
+        "description": "Learn the Assassin skill Heart Gore I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5638,
+      "learn_id": 5638,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 515,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 74,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155074
+        }
+      ],
+      "item": {
+        "item_id": 169950638,
+        "string_id": 2904252,
+        "name": "Skill Book: Heart Gore II",
+        "description": "Learn the Assassin skill Heart Gore II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5639,
+      "learn_id": 5639,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 692,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 94,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155074
+        }
+      ],
+      "item": {
+        "item_id": 169950639,
+        "string_id": 2904254,
+        "name": "Skill Book: Heart Gore III",
+        "description": "Learn the Assassin skill Heart Gore III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5640,
+      "learn_id": 5640,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 868,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 113,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155074
+        }
+      ],
+      "item": {
+        "item_id": 169950640,
+        "string_id": 2904256,
+        "name": "Skill Book: Heart Gore IV",
+        "description": "Learn the Assassin skill Heart Gore IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5641,
+      "learn_id": 5641,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1044,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 132,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155074
+        }
+      ],
+      "item": {
+        "item_id": 169950641,
+        "string_id": 2904258,
+        "name": "Skill Book: Heart Gore V",
+        "description": "Learn the Assassin skill Heart Gore V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5642,
+      "learn_id": 5642,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1220,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 151,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155074
+        }
+      ],
+      "item": {
+        "item_id": 169950642,
+        "string_id": 2904260,
+        "name": "Skill Book: Heart Gore VI",
+        "description": "Learn the Assassin skill Heart Gore VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13350000,
+    "class": "ASSASSIN",
+    "slot": 35,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_035.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill035.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill035_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill035_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill035_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 103.7,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "dash_root_clamped",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Bleeding and taking periodic damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

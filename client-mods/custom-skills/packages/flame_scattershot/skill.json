@@ -1,0 +1,229 @@
+{
+  "slug": "flame_scattershot",
+  "group": "AF_FlameScattershot",
+  "stack": "AF_FlameScattershot",
+  "name": "Flame Scattershot",
+  "description": "Hurls a scatterburst of arcane flame at a target within [%First_Target_Valid_Distance]m, dealing [%e1.SpellATK_Instant.FixDamage] Fire damage to up to 4 enemies within 4m.",
+  "string_id": 2900200,
+  "cooldown_id": 3006,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 40,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2flamescattershot",
+    "client_name": "A2FlameScattershot",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill001_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill001_AM.uasset",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill001_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill001_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "animation_length": 2.6,
+    "hitpoint_time": 0.583
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_FlameScattershot",
+    "new_prt": "skill_AF_FlameScatter",
+    "clone_all_prts": true,
+    "color_mul": [
+      1.18,
+      0.92,
+      0.68,
+      1.0
+    ],
+    "scale_mul": 1.2,
+    "fxc_scale_mul": 1.15,
+    "texture_colorize": true,
+    "donor_fxc": "FC_WI_MagicalFlame",
+    "cast_fx_suffix": "G1.cast",
+    "cast_fx_bone": "GB_FINGER",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "ground",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "ground",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5031,
+      "learn_id": 5031,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 60,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 260,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950031,
+        "string_id": 2900210,
+        "name": "Skill Book: Flame Scattershot I",
+        "description": "Learn the Sorcerer skill Flame Scattershot I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5032,
+      "learn_id": 5032,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 70,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 395,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950032,
+        "string_id": 2900212,
+        "name": "Skill Book: Flame Scattershot II",
+        "description": "Learn the Sorcerer skill Flame Scattershot II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5033,
+      "learn_id": 5033,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 80,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 530,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950033,
+        "string_id": 2900214,
+        "name": "Skill Book: Flame Scattershot III",
+        "description": "Learn the Sorcerer skill Flame Scattershot III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5034,
+      "learn_id": 5034,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 90,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 666,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950034,
+        "string_id": 2900216,
+        "name": "Skill Book: Flame Scattershot IV",
+        "description": "Learn the Sorcerer skill Flame Scattershot IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5035,
+      "learn_id": 5035,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 100,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 801,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950035,
+        "string_id": 2900218,
+        "name": "Skill Book: Flame Scattershot V",
+        "description": "Learn the Sorcerer skill Flame Scattershot V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5036,
+      "learn_id": 5036,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 110,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 936,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950036,
+        "string_id": 2900220,
+        "name": "Skill Book: Flame Scattershot VI",
+        "description": "Learn the Sorcerer skill Flame Scattershot VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15010000,
+    "class": "SORCERER",
+    "slot": 1,
+    "passive": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_001.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill001.uasset",
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill001_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill001_Hit_Add.uasset"
+    ],
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

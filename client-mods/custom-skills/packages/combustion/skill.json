@@ -1,0 +1,314 @@
+{
+  "slug": "combustion",
+  "group": "AF_Combustion",
+  "stack": "AF_Combustion",
+  "name": "Combustion",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to up to 4 enemies within 4m and inflicts burning damage over 6s.",
+  "string_id": 2906960,
+  "cooldown_id": 3175,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 60,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2combustion",
+    "client_name": "A2Combustion",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill004_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill004_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill004_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill004_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill004_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill004_Casting_AM.uasset",
+    "animation_length": 1.333333,
+    "hitpoint_time": 0.34
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_Combustion",
+    "new_prt": "skill_FC_AF_Combustion",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      237,
+      198,
+      69
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_el_soulsteal",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "Rwaist_bone",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1,
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 6045,
+      "learn_id": 6045,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 267,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 92,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155153
+        }
+      ],
+      "item": {
+        "item_id": 169951045,
+        "string_id": 2906970,
+        "name": "Skill Book: Combustion I",
+        "description": "Learn the Spirit Master skill Combustion I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6046,
+      "learn_id": 6046,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 406,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 124,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155153
+        }
+      ],
+      "item": {
+        "item_id": 169951046,
+        "string_id": 2906972,
+        "name": "Skill Book: Combustion II",
+        "description": "Learn the Spirit Master skill Combustion II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6047,
+      "learn_id": 6047,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 545,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 156,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155153
+        }
+      ],
+      "item": {
+        "item_id": 169951047,
+        "string_id": 2906974,
+        "name": "Skill Book: Combustion III",
+        "description": "Learn the Spirit Master skill Combustion III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6048,
+      "learn_id": 6048,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 684,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 189,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155153
+        }
+      ],
+      "item": {
+        "item_id": 169951048,
+        "string_id": 2906976,
+        "name": "Skill Book: Combustion IV",
+        "description": "Learn the Spirit Master skill Combustion IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6049,
+      "learn_id": 6049,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 822,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 221,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155153
+        }
+      ],
+      "item": {
+        "item_id": 169951049,
+        "string_id": 2906978,
+        "name": "Skill Book: Combustion V",
+        "description": "Learn the Spirit Master skill Combustion V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6050,
+      "learn_id": 6050,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 961,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 253,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155153
+        }
+      ],
+      "item": {
+        "item_id": 169951050,
+        "string_id": 2906980,
+        "name": "Skill Book: Combustion VI",
+        "description": "Learn the Spirit Master skill Combustion VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16040000,
+    "class": "SPIRIT_MASTER",
+    "slot": 4,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_004.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill004.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill004_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "DynamicParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill004_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill004_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 21.8,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Taking periodic elemental damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

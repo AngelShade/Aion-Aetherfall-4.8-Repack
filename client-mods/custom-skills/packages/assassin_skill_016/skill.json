@@ -1,0 +1,301 @@
+{
+  "slug": "assassin_skill_016",
+  "group": "AF_AssassinSkill016",
+  "stack": "AF_AssassinSkill016",
+  "name": "Apply Poison",
+  "description": "Empowers the caster with surging aether, increasing Attack and Accuracy for 15s.",
+  "string_id": 2903640,
+  "cooldown_id": 3092,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2assassinskill016",
+    "client_name": "A2AssassinSkill016",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill016_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill016_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "animation_length": 0.833333,
+    "hitpoint_time": 0.155483
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill016",
+    "new_prt": "sk_FC_AF_Assassin_7ab4",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      174,
+      236,
+      255
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_as_defendroar",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "bip01 spine1_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5547,
+      "learn_id": 5547,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 24
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 100
+            }
+          ],
+          "effectid": 155020
+        }
+      ],
+      "item": {
+        "item_id": 169950547,
+        "string_id": 2903650,
+        "name": "Skill Book: Apply Poison I",
+        "description": "Learn the Assassin skill Apply Poison I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5548,
+      "learn_id": 5548,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 33
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155020
+        }
+      ],
+      "item": {
+        "item_id": 169950548,
+        "string_id": 2903652,
+        "name": "Skill Book: Apply Poison II",
+        "description": "Learn the Assassin skill Apply Poison II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5549,
+      "learn_id": 5549,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 42
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 140
+            }
+          ],
+          "effectid": 155020
+        }
+      ],
+      "item": {
+        "item_id": 169950549,
+        "string_id": 2903654,
+        "name": "Skill Book: Apply Poison III",
+        "description": "Learn the Assassin skill Apply Poison III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5550,
+      "learn_id": 5550,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 51
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 160
+            }
+          ],
+          "effectid": 155020
+        }
+      ],
+      "item": {
+        "item_id": 169950550,
+        "string_id": 2903656,
+        "name": "Skill Book: Apply Poison IV",
+        "description": "Learn the Assassin skill Apply Poison IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5551,
+      "learn_id": 5551,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 60
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 180
+            }
+          ],
+          "effectid": 155020
+        }
+      ],
+      "item": {
+        "item_id": 169950551,
+        "string_id": 2903658,
+        "name": "Skill Book: Apply Poison V",
+        "description": "Learn the Assassin skill Apply Poison V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5552,
+      "learn_id": 5552,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 69
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 200
+            }
+          ],
+          "effectid": 155020
+        }
+      ],
+      "item": {
+        "item_id": 169950552,
+        "string_id": 2903660,
+        "name": "Skill Book: Apply Poison VI",
+        "description": "Learn the Assassin skill Apply Poison VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13160000,
+    "class": "ASSASSIN",
+    "slot": 16,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_016.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill016.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill016_Sound.uasset",
+    "fx_task_types": [
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 13.8,
+      "max_jump_z_cm": 0.4,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Attack and Accuracy increased."
+}

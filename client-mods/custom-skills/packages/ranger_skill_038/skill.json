@@ -1,0 +1,243 @@
+{
+  "slug": "ranger_skill_038",
+  "group": "AF_RangerSkill038",
+  "stack": "AF_RangerSkill038",
+  "name": "Supporting Fire",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2905640,
+  "cooldown_id": 3142,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "BOW"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill038",
+    "client_name": "A2RangerSkill038",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill038_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill038_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill038_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill038_AM.uasset",
+    "animation_length": 1.233333,
+    "hitpoint_time": 0.185631,
+    "attach_arrow": true
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill038",
+    "new_prt": "skill_FC_AF_RangerSkill038",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      50,
+      46
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_RA_Arrowrain",
+    "fire_fx_suffix": "Arrowrain.fire",
+    "fire_fx_bone": "bip01 r finger11",
+    "ammo_fx_suffix": "Arrowrain.ammo",
+    "ammo_bone": "bip01 r finger11",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1,
+    "hit_fx_suffix": "Arrowrain.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5847,
+      "learn_id": 5847,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 276,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950847,
+        "string_id": 2905650,
+        "name": "Skill Book: Supporting Fire I",
+        "description": "Learn the Ranger skill Supporting Fire I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5848,
+      "learn_id": 5848,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 420,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950848,
+        "string_id": 2905652,
+        "name": "Skill Book: Supporting Fire II",
+        "description": "Learn the Ranger skill Supporting Fire II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5849,
+      "learn_id": 5849,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 563,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950849,
+        "string_id": 2905654,
+        "name": "Skill Book: Supporting Fire III",
+        "description": "Learn the Ranger skill Supporting Fire III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5850,
+      "learn_id": 5850,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 707,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950850,
+        "string_id": 2905656,
+        "name": "Skill Book: Supporting Fire IV",
+        "description": "Learn the Ranger skill Supporting Fire IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5851,
+      "learn_id": 5851,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 850,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950851,
+        "string_id": 2905658,
+        "name": "Skill Book: Supporting Fire V",
+        "description": "Learn the Ranger skill Supporting Fire V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5852,
+      "learn_id": 5852,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 994,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950852,
+        "string_id": 2905660,
+        "name": "Skill Book: Supporting Fire VI",
+        "description": "Learn the Ranger skill Supporting Fire VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14380000,
+    "class": "RANGER",
+    "slot": 38,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_038.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill038.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill038_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Ranger_Skill038.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill038_Hit.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 14.5,
+      "max_jump_z_cm": 0.6,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

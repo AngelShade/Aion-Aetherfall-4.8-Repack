@@ -1,0 +1,234 @@
+{
+  "slug": "cleric_skill_039",
+  "group": "AF_ClericSkill039",
+  "stack": "AF_ClericSkill039",
+  "name": "Summon Resurrection",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Earth damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2908640,
+  "cooldown_id": 3217,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 450,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 25,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill039",
+    "client_name": "A2ClericSkill039",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill039_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill039_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill039_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill039_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill012_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill012_Casting_AM.uasset",
+    "animation_length": 1.7,
+    "hitpoint_time": 0.66,
+    "max_duration": 1.7
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill039",
+    "new_prt": "skill_FC_AF_ClericSkill039",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      249,
+      219,
+      114
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_painlinks",
+    "cast_fx_suffix": "PainLinks.cast",
+    "cast_fx_bone": "ground",
+    "fire_fx_suffix": "PainLinks.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "PainLinks.hit",
+    "hit_fx_bone": "ground"
+  },
+  "ranks": [
+    {
+      "skill_id": 6297,
+      "learn_id": 6297,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 294,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951297,
+        "string_id": 2908650,
+        "name": "Skill Book: Summon Resurrection I",
+        "description": "Learn the Cleric skill Summon Resurrection I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6298,
+      "learn_id": 6298,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 447,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951298,
+        "string_id": 2908652,
+        "name": "Skill Book: Summon Resurrection II",
+        "description": "Learn the Cleric skill Summon Resurrection II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6299,
+      "learn_id": 6299,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 600,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951299,
+        "string_id": 2908654,
+        "name": "Skill Book: Summon Resurrection III",
+        "description": "Learn the Cleric skill Summon Resurrection III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6300,
+      "learn_id": 6300,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 753,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951300,
+        "string_id": 2908656,
+        "name": "Skill Book: Summon Resurrection IV",
+        "description": "Learn the Cleric skill Summon Resurrection IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6301,
+      "learn_id": 6301,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 906,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951301,
+        "string_id": 2908658,
+        "name": "Skill Book: Summon Resurrection V",
+        "description": "Learn the Cleric skill Summon Resurrection V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6302,
+      "learn_id": 6302,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1058,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951302,
+        "string_id": 2908660,
+        "name": "Skill Book: Summon Resurrection VI",
+        "description": "Learn the Cleric skill Summon Resurrection VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17390000,
+    "class": "CLERIC",
+    "slot": 39,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_039.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill039.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill039_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill039_Hit.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 18.9,
+      "max_jump_z_cm": 2.6,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

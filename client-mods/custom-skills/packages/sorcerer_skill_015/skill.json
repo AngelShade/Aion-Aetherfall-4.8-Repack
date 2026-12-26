@@ -1,0 +1,346 @@
+{
+  "slug": "sorcerer_skill_015",
+  "group": "AF_SorcererSkill015",
+  "stack": "AF_SorcererSkill015",
+  "name": "Frost",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Water damage to up to 4 enemies within 4m and slows Move Speed by 40% for 5s.",
+  "string_id": 2906160,
+  "cooldown_id": 3155,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 300,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2sorcererskill015",
+    "client_name": "A2SorcererSkill015",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill015_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill015_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill015_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill015_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill015_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill015_Casting_AM.uasset",
+    "animation_length": 1.333333,
+    "hitpoint_time": 0.229717
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill015",
+    "new_prt": "sk_FC_AF_Sorcerer_786b",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      140,
+      192,
+      227
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_wi_frostpillar",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5925,
+      "learn_id": 5925,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 348,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155146
+        }
+      ],
+      "item": {
+        "item_id": 169950925,
+        "string_id": 2906170,
+        "name": "Skill Book: Frost I",
+        "description": "Learn the Sorcerer skill Frost I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5926,
+      "learn_id": 5926,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 529,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155146
+        }
+      ],
+      "item": {
+        "item_id": 169950926,
+        "string_id": 2906172,
+        "name": "Skill Book: Frost II",
+        "description": "Learn the Sorcerer skill Frost II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5927,
+      "learn_id": 5927,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 710,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155146
+        }
+      ],
+      "item": {
+        "item_id": 169950927,
+        "string_id": 2906174,
+        "name": "Skill Book: Frost III",
+        "description": "Learn the Sorcerer skill Frost III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5928,
+      "learn_id": 5928,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 891,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155146
+        }
+      ],
+      "item": {
+        "item_id": 169950928,
+        "string_id": 2906176,
+        "name": "Skill Book: Frost IV",
+        "description": "Learn the Sorcerer skill Frost IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5929,
+      "learn_id": 5929,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1072,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155146
+        }
+      ],
+      "item": {
+        "item_id": 169950929,
+        "string_id": 2906178,
+        "name": "Skill Book: Frost V",
+        "description": "Learn the Sorcerer skill Frost V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5930,
+      "learn_id": 5930,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1253,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155146
+        }
+      ],
+      "item": {
+        "item_id": 169950930,
+        "string_id": 2906180,
+        "name": "Skill Book: Frost VI",
+        "description": "Learn the Sorcerer skill Frost VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15150000,
+    "class": "SORCERER",
+    "slot": 15,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_015.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill015.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill015_Sound.uasset",
+    "fx_task_types": [
+      "DynamicParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill015.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill015_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill015_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 13.6,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Move Speed reduced by 40%.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

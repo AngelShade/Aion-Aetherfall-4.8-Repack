@@ -1,0 +1,237 @@
+{
+  "slug": "spirit_master_skill_009",
+  "group": "AF_SpiritMasterSkill009",
+  "stack": "AF_SpiritMasterSkill009",
+  "name": "Magic Backflow",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2907160,
+  "cooldown_id": 3180,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2spiritmasterskill009",
+    "client_name": "A2SpiritMasterSkill009",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill009_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill009_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill009_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill009_AM.uasset",
+    "animation_length": 1.733333,
+    "hitpoint_time": 0.85
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SpiritMasterSkill009",
+    "new_prt": "sk_FC_AF_SpiritMa_96d1",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      194,
+      120
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_el_magicalbreakdown",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "fx_hit_fix",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6075,
+      "learn_id": 6075,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 240,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951075,
+        "string_id": 2907170,
+        "name": "Skill Book: Magic Backflow I",
+        "description": "Learn the Spirit Master skill Magic Backflow I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6076,
+      "learn_id": 6076,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 365,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951076,
+        "string_id": 2907172,
+        "name": "Skill Book: Magic Backflow II",
+        "description": "Learn the Spirit Master skill Magic Backflow II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6077,
+      "learn_id": 6077,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 490,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951077,
+        "string_id": 2907174,
+        "name": "Skill Book: Magic Backflow III",
+        "description": "Learn the Spirit Master skill Magic Backflow III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6078,
+      "learn_id": 6078,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 614,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951078,
+        "string_id": 2907176,
+        "name": "Skill Book: Magic Backflow IV",
+        "description": "Learn the Spirit Master skill Magic Backflow IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6079,
+      "learn_id": 6079,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 739,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951079,
+        "string_id": 2907178,
+        "name": "Skill Book: Magic Backflow V",
+        "description": "Learn the Spirit Master skill Magic Backflow V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6080,
+      "learn_id": 6080,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 864,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951080,
+        "string_id": 2907180,
+        "name": "Skill Book: Magic Backflow VI",
+        "description": "Learn the Spirit Master skill Magic Backflow VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16090000,
+    "class": "SPIRIT_MASTER",
+    "slot": 9,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_009.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill009.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill009_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill009_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill009_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 9.5,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

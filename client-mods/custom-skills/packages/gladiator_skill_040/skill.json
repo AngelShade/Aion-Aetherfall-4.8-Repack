@@ -1,0 +1,246 @@
+{
+  "slug": "gladiator_skill_040",
+  "group": "AF_GladiatorSkill040",
+  "stack": "AF_GladiatorSkill040",
+  "name": "Lunge Stance",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2901600,
+  "cooldown_id": 3041,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 4,
+    "awr": true
+  },
+  "motion": {
+    "name": "a2gladiatorskill040",
+    "client_name": "A2GladiatorSkill040",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill0040_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill040_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill040_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill040_AM.uasset",
+    "animation_length": 1.783333,
+    "hitpoint_time": 0.232843
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill040",
+    "new_prt": "sk_FC_AF_Gladiato_fdd9",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      97,
+      58
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_FI_RobustCrash",
+    "fire_fx_suffix": "G2.fire",
+    "fire_fx_bone": "ground",
+    "hit_fx_suffix": "G2.hit",
+    "hit_fx_bone": "ground",
+    "trail_tex": "fxtrail_skill_fgt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5241,
+      "learn_id": 5241,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 312,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950241,
+        "string_id": 2901610,
+        "name": "Skill Book: Lunge Stance I",
+        "description": "Learn the Gladiator skill Lunge Stance I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5242,
+      "learn_id": 5242,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 474,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950242,
+        "string_id": 2901612,
+        "name": "Skill Book: Lunge Stance II",
+        "description": "Learn the Gladiator skill Lunge Stance II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5243,
+      "learn_id": 5243,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 636,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950243,
+        "string_id": 2901614,
+        "name": "Skill Book: Lunge Stance III",
+        "description": "Learn the Gladiator skill Lunge Stance III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5244,
+      "learn_id": 5244,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 799,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950244,
+        "string_id": 2901616,
+        "name": "Skill Book: Lunge Stance IV",
+        "description": "Learn the Gladiator skill Lunge Stance IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5245,
+      "learn_id": 5245,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 961,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950245,
+        "string_id": 2901618,
+        "name": "Skill Book: Lunge Stance V",
+        "description": "Learn the Gladiator skill Lunge Stance V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5246,
+      "learn_id": 5246,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1123,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950246,
+        "string_id": 2901620,
+        "name": "Skill Book: Lunge Stance VI",
+        "description": "Learn the Gladiator skill Lunge Stance VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11400000,
+    "class": "GLADIATOR",
+    "slot": 40,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_040.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill040.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill040_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill040_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill040_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 62.9,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

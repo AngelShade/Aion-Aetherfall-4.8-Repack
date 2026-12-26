@@ -1,0 +1,334 @@
+{
+  "slug": "chanter_skill_013",
+  "group": "AF_ChanterSkill013",
+  "stack": "AF_ChanterSkill013",
+  "name": "Fracturing Blow",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to a target within [%First_Target_Valid_Distance]m and weakens enemy accuracy and defenses for 6s.",
+  "string_id": 2909320,
+  "cooldown_id": 3234,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2chanterskill013",
+    "client_name": "A2ChanterSkill013",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill013_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill013_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill013_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill013_AM.uasset",
+    "animation_length": 1.066667,
+    "hitpoint_time": 0.16724
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill013",
+    "new_prt": "sk_FC_AF_ChanterS_13c6",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      114,
+      255,
+      193
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_ch_windywings",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "foot",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "foot",
+    "trail_tex": "fxtrail_skill_c"
+  },
+  "ranks": [
+    {
+      "skill_id": 6399,
+      "learn_id": 6399,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 312,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155038
+        }
+      ],
+      "item": {
+        "item_id": 169951399,
+        "string_id": 2909330,
+        "name": "Skill Book: Fracturing Blow I",
+        "description": "Learn the Chanter skill Fracturing Blow I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6400,
+      "learn_id": 6400,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 474,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155038
+        }
+      ],
+      "item": {
+        "item_id": 169951400,
+        "string_id": 2909332,
+        "name": "Skill Book: Fracturing Blow II",
+        "description": "Learn the Chanter skill Fracturing Blow II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6401,
+      "learn_id": 6401,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 636,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155038
+        }
+      ],
+      "item": {
+        "item_id": 169951401,
+        "string_id": 2909334,
+        "name": "Skill Book: Fracturing Blow III",
+        "description": "Learn the Chanter skill Fracturing Blow III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6402,
+      "learn_id": 6402,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 799,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155038
+        }
+      ],
+      "item": {
+        "item_id": 169951402,
+        "string_id": 2909336,
+        "name": "Skill Book: Fracturing Blow IV",
+        "description": "Learn the Chanter skill Fracturing Blow IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6403,
+      "learn_id": 6403,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 961,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155038
+        }
+      ],
+      "item": {
+        "item_id": 169951403,
+        "string_id": 2909338,
+        "name": "Skill Book: Fracturing Blow V",
+        "description": "Learn the Chanter skill Fracturing Blow V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6404,
+      "learn_id": 6404,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1123,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155038
+        }
+      ],
+      "item": {
+        "item_id": 169951404,
+        "string_id": 2909340,
+        "name": "Skill Book: Fracturing Blow VI",
+        "description": "Learn the Chanter skill Fracturing Blow VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18130000,
+    "class": "CHANTER",
+    "slot": 13,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_013.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill013.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill013_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_notify",
+      "raw_max_horiz_cm": 7.4,
+      "max_jump_z_cm": 0.7,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Combat accuracy and defense reduced."
+}

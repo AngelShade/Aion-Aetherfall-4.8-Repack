@@ -1,0 +1,241 @@
+{
+  "slug": "sorcerer_skill_036",
+  "group": "AF_SorcererSkill036",
+  "stack": "AF_SorcererSkill036",
+  "name": "Divine Burst",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2906720,
+  "cooldown_id": 3169,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2sorcererskill036",
+    "client_name": "A2SorcererSkill036",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill036_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill036_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill036_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill036_AM.uasset",
+    "animation_length": 2.2,
+    "hitpoint_time": 0.25
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill036",
+    "new_prt": "sk_FC_AF_Sorcerer_4b53",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      86,
+      66
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_WI_MagmaExplosion",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6009,
+      "learn_id": 6009,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 240,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951009,
+        "string_id": 2906730,
+        "name": "Skill Book: Divine Burst I",
+        "description": "Learn the Sorcerer skill Divine Burst I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6010,
+      "learn_id": 6010,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 365,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951010,
+        "string_id": 2906732,
+        "name": "Skill Book: Divine Burst II",
+        "description": "Learn the Sorcerer skill Divine Burst II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6011,
+      "learn_id": 6011,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 490,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951011,
+        "string_id": 2906734,
+        "name": "Skill Book: Divine Burst III",
+        "description": "Learn the Sorcerer skill Divine Burst III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6012,
+      "learn_id": 6012,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 614,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951012,
+        "string_id": 2906736,
+        "name": "Skill Book: Divine Burst IV",
+        "description": "Learn the Sorcerer skill Divine Burst IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6013,
+      "learn_id": 6013,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 739,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951013,
+        "string_id": 2906738,
+        "name": "Skill Book: Divine Burst V",
+        "description": "Learn the Sorcerer skill Divine Burst V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6014,
+      "learn_id": 6014,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 864,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951014,
+        "string_id": 2906740,
+        "name": "Skill Book: Divine Burst VI",
+        "description": "Learn the Sorcerer skill Divine Burst VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15360000,
+    "class": "SORCERER",
+    "slot": 36,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_036.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill036.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill036_Sound.uasset",
+    "fx_task_types": [
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill036_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill036_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 317.4,
+      "max_jump_z_cm": 208.7,
+      "has_flip": false,
+      "flags": [
+        "dash_root_clamped",
+        "return_eased",
+        "leap",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

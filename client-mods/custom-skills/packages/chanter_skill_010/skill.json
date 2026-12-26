@@ -1,0 +1,304 @@
+{
+  "slug": "chanter_skill_010",
+  "group": "AF_ChanterSkill010",
+  "stack": "AF_ChanterSkill010",
+  "name": "Dark Crush",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and inflicts Stumble.",
+  "string_id": 2909240,
+  "cooldown_id": 3232,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2chanterskill010",
+    "client_name": "A2ChanterSkill010",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill010_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill010_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill010_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill010_AM.uasset",
+    "animation_length": 1.26,
+    "hitpoint_time": 0.56,
+    "max_duration": 1.26
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill010",
+    "new_prt": "sk_FC_AF_ChanterS_427c",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      50,
+      28
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_CH_Sonic",
+    "fire_fx_suffix": "G2.chainatk1_fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G2.chainatk1_hit",
+    "hit_fx_bone": "bip01 spine1_pos",
+    "trail_tex": "fxtrail_skill_c"
+  },
+  "ranks": [
+    {
+      "skill_id": 6387,
+      "learn_id": 6387,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 213,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155080
+        }
+      ],
+      "item": {
+        "item_id": 169951387,
+        "string_id": 2909250,
+        "name": "Skill Book: Dark Crush I",
+        "description": "Learn the Chanter skill Dark Crush I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6388,
+      "learn_id": 6388,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 324,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155080
+        }
+      ],
+      "item": {
+        "item_id": 169951388,
+        "string_id": 2909252,
+        "name": "Skill Book: Dark Crush II",
+        "description": "Learn the Chanter skill Dark Crush II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6389,
+      "learn_id": 6389,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 435,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155080
+        }
+      ],
+      "item": {
+        "item_id": 169951389,
+        "string_id": 2909254,
+        "name": "Skill Book: Dark Crush III",
+        "description": "Learn the Chanter skill Dark Crush III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6390,
+      "learn_id": 6390,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 545,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155080
+        }
+      ],
+      "item": {
+        "item_id": 169951390,
+        "string_id": 2909256,
+        "name": "Skill Book: Dark Crush IV",
+        "description": "Learn the Chanter skill Dark Crush IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6391,
+      "learn_id": 6391,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 656,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155080
+        }
+      ],
+      "item": {
+        "item_id": 169951391,
+        "string_id": 2909258,
+        "name": "Skill Book: Dark Crush V",
+        "description": "Learn the Chanter skill Dark Crush V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6392,
+      "learn_id": 6392,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155080
+        }
+      ],
+      "item": {
+        "item_id": 169951392,
+        "string_id": 2909260,
+        "name": "Skill Book: Dark Crush VI",
+        "description": "Learn the Chanter skill Dark Crush VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18100000,
+    "class": "CHANTER",
+    "slot": 10,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_010.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill010.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill010_Sound.uasset",
+    "fx_task_types": [
+      "BeamParticle",
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill010_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill010_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 68.5,
+      "max_jump_z_cm": 0.7,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed",
+        "beam",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Knocked off balance.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

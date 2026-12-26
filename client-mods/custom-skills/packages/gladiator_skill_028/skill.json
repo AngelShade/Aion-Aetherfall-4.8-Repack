@@ -1,0 +1,250 @@
+{
+  "slug": "gladiator_skill_028",
+  "group": "AF_GladiatorSkill028",
+  "stack": "AF_GladiatorSkill028",
+  "name": "Sword Aura Rampage",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Water damage to up to 4 enemies within 4m.",
+  "string_id": 2901360,
+  "cooldown_id": 3035,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2gladiatorskill028",
+    "client_name": "A2GladiatorSkill028",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill028_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill028_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill028_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill028_AM.uasset",
+    "animation_length": 1.666667,
+    "hitpoint_time": 0.255313
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill028",
+    "new_prt": "sk_FC_AF_Gladiato_d26d",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      130,
+      110,
+      237
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_fi_drainsword",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "ground",
+    "trail_tex": "fxtrail_skill_fgt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5205,
+      "learn_id": 5205,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 213,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950205,
+        "string_id": 2901370,
+        "name": "Skill Book: Sword Aura Rampage I",
+        "description": "Learn the Gladiator skill Sword Aura Rampage I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5206,
+      "learn_id": 5206,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 324,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950206,
+        "string_id": 2901372,
+        "name": "Skill Book: Sword Aura Rampage II",
+        "description": "Learn the Gladiator skill Sword Aura Rampage II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5207,
+      "learn_id": 5207,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 435,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950207,
+        "string_id": 2901374,
+        "name": "Skill Book: Sword Aura Rampage III",
+        "description": "Learn the Gladiator skill Sword Aura Rampage III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5208,
+      "learn_id": 5208,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 545,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950208,
+        "string_id": 2901376,
+        "name": "Skill Book: Sword Aura Rampage IV",
+        "description": "Learn the Gladiator skill Sword Aura Rampage IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5209,
+      "learn_id": 5209,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 656,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950209,
+        "string_id": 2901378,
+        "name": "Skill Book: Sword Aura Rampage V",
+        "description": "Learn the Gladiator skill Sword Aura Rampage V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5210,
+      "learn_id": 5210,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950210,
+        "string_id": 2901380,
+        "name": "Skill Book: Sword Aura Rampage VI",
+        "description": "Learn the Gladiator skill Sword Aura Rampage VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11280000,
+    "class": "GLADIATOR",
+    "slot": 28,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_028.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill028.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill028_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill028_B_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill028_B_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill028_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill028_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 32.5,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

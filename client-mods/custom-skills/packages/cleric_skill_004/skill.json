@@ -1,0 +1,245 @@
+{
+  "slug": "cleric_skill_004",
+  "group": "AF_ClericSkill004",
+  "stack": "AF_ClericSkill004",
+  "name": "Judgment Thunder",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Wind damage to up to 4 enemies within 4m.",
+  "string_id": 2907760,
+  "cooldown_id": 3195,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 60,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2clericskill004",
+    "client_name": "A2ClericSkill004",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill004_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill004_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill004_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill004_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill004_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill004_Casting_AM.uasset",
+    "animation_length": 1.47,
+    "hitpoint_time": 0.795539,
+    "max_duration": 1.47
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill004",
+    "new_prt": "skill_FC_AF_ClericSkill004",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      237,
+      129,
+      69
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_thunderofpunishment",
+    "cast_fx_suffix": "G1.cast",
+    "cast_fx_bone": "GB_FINGER",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_pos"
+  },
+  "ranks": [
+    {
+      "skill_id": 6165,
+      "learn_id": 6165,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 267,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951165,
+        "string_id": 2907770,
+        "name": "Skill Book: Judgment Thunder I",
+        "description": "Learn the Cleric skill Judgment Thunder I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6166,
+      "learn_id": 6166,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 406,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951166,
+        "string_id": 2907772,
+        "name": "Skill Book: Judgment Thunder II",
+        "description": "Learn the Cleric skill Judgment Thunder II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6167,
+      "learn_id": 6167,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 545,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951167,
+        "string_id": 2907774,
+        "name": "Skill Book: Judgment Thunder III",
+        "description": "Learn the Cleric skill Judgment Thunder III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6168,
+      "learn_id": 6168,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 684,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951168,
+        "string_id": 2907776,
+        "name": "Skill Book: Judgment Thunder IV",
+        "description": "Learn the Cleric skill Judgment Thunder IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6169,
+      "learn_id": 6169,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 822,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951169,
+        "string_id": 2907778,
+        "name": "Skill Book: Judgment Thunder V",
+        "description": "Learn the Cleric skill Judgment Thunder V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6170,
+      "learn_id": 6170,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 961,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951170,
+        "string_id": 2907780,
+        "name": "Skill Book: Judgment Thunder VI",
+        "description": "Learn the Cleric skill Judgment Thunder VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17040000,
+    "class": "CLERIC",
+    "slot": 4,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_004.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill004.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill004_Sound.uasset",
+    "fx_task_types": [
+      "BeamParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill004_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill004_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 30.2,
+      "max_jump_z_cm": 0.5,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed",
+        "beam",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

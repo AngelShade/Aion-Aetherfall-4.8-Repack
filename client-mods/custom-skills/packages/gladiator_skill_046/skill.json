@@ -1,0 +1,299 @@
+{
+  "slug": "gladiator_skill_046",
+  "group": "AF_GladiatorSkill046",
+  "stack": "AF_GladiatorSkill046",
+  "name": "Destructive Rush",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and inflicts Root for 4s.",
+  "string_id": 2901840,
+  "cooldown_id": 3047,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 20,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 4,
+    "awr": true
+  },
+  "motion": {
+    "name": "a2gladiatorskill046",
+    "client_name": "A2GladiatorSkill046",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill046_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill046_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill046_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill046_AM.uasset",
+    "animation_length": 1.633333,
+    "hitpoint_time": 0.252946
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill046",
+    "new_prt": "sk_FC_AF_Gladiato_58ec",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      239,
+      106,
+      28
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_fi_tripleslash",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weaponbody",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "trail_tex": "fxtrail_WA"
+  },
+  "ranks": [
+    {
+      "skill_id": 5277,
+      "learn_id": 5277,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 213,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155120
+        }
+      ],
+      "item": {
+        "item_id": 169950277,
+        "string_id": 2901850,
+        "name": "Skill Book: Destructive Rush I",
+        "description": "Learn the Gladiator skill Destructive Rush I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5278,
+      "learn_id": 5278,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 324,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155120
+        }
+      ],
+      "item": {
+        "item_id": 169950278,
+        "string_id": 2901852,
+        "name": "Skill Book: Destructive Rush II",
+        "description": "Learn the Gladiator skill Destructive Rush II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5279,
+      "learn_id": 5279,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 435,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155120
+        }
+      ],
+      "item": {
+        "item_id": 169950279,
+        "string_id": 2901854,
+        "name": "Skill Book: Destructive Rush III",
+        "description": "Learn the Gladiator skill Destructive Rush III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5280,
+      "learn_id": 5280,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 545,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155120
+        }
+      ],
+      "item": {
+        "item_id": 169950280,
+        "string_id": 2901856,
+        "name": "Skill Book: Destructive Rush IV",
+        "description": "Learn the Gladiator skill Destructive Rush IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5281,
+      "learn_id": 5281,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 656,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155120
+        }
+      ],
+      "item": {
+        "item_id": 169950281,
+        "string_id": 2901858,
+        "name": "Skill Book: Destructive Rush V",
+        "description": "Learn the Gladiator skill Destructive Rush V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5282,
+      "learn_id": 5282,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155120
+        }
+      ],
+      "item": {
+        "item_id": 169950282,
+        "string_id": 2901860,
+        "name": "Skill Book: Destructive Rush VI",
+        "description": "Learn the Gladiator skill Destructive Rush VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11460000,
+    "class": "GLADIATOR",
+    "slot": 46,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_046.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill046.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill046_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill046_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill046_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 1055.1,
+      "max_jump_z_cm": 0.4,
+      "has_flip": false,
+      "flags": [
+        "dash_root_clamped",
+        "return_eased",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Immobilized and unable to move.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

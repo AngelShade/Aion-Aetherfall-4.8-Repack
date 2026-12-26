@@ -1,0 +1,342 @@
+{
+  "slug": "chanter_skill_021",
+  "group": "AF_ChanterSkill021",
+  "stack": "AF_ChanterSkill021",
+  "name": "Tremor Crush",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Earth damage to a target within [%First_Target_Valid_Distance]m and slows Move Speed by 40% for 5s.",
+  "string_id": 2909560,
+  "cooldown_id": 3240,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 200,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 10,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2chanterskill021",
+    "client_name": "A2ChanterSkill021",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill021_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill021_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill021_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill021_AM.uasset",
+    "animation_length": 2.066667,
+    "hitpoint_time": 0.5
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill021",
+    "new_prt": "sk_FC_AF_ChanterS_2129",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      111,
+      121,
+      255
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_ch_soaredrock",
+    "fire_fx_suffix": "SoaredRock.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "SoaredRock.hit",
+    "hit_fx_bone": "ground",
+    "trail_tex": "fxtrail_skill_c"
+  },
+  "ranks": [
+    {
+      "skill_id": 6435,
+      "learn_id": 6435,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 294,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155082
+        }
+      ],
+      "item": {
+        "item_id": 169951435,
+        "string_id": 2909570,
+        "name": "Skill Book: Tremor Crush I",
+        "description": "Learn the Chanter skill Tremor Crush I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6436,
+      "learn_id": 6436,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 447,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155082
+        }
+      ],
+      "item": {
+        "item_id": 169951436,
+        "string_id": 2909572,
+        "name": "Skill Book: Tremor Crush II",
+        "description": "Learn the Chanter skill Tremor Crush II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6437,
+      "learn_id": 6437,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 600,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155082
+        }
+      ],
+      "item": {
+        "item_id": 169951437,
+        "string_id": 2909574,
+        "name": "Skill Book: Tremor Crush III",
+        "description": "Learn the Chanter skill Tremor Crush III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6438,
+      "learn_id": 6438,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 753,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155082
+        }
+      ],
+      "item": {
+        "item_id": 169951438,
+        "string_id": 2909576,
+        "name": "Skill Book: Tremor Crush IV",
+        "description": "Learn the Chanter skill Tremor Crush IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6439,
+      "learn_id": 6439,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 906,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155082
+        }
+      ],
+      "item": {
+        "item_id": 169951439,
+        "string_id": 2909578,
+        "name": "Skill Book: Tremor Crush V",
+        "description": "Learn the Chanter skill Tremor Crush V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6440,
+      "learn_id": 6440,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1058,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155082
+        }
+      ],
+      "item": {
+        "item_id": 169951440,
+        "string_id": 2909580,
+        "name": "Skill Book: Tremor Crush VI",
+        "description": "Learn the Chanter skill Tremor Crush VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18210000,
+    "class": "CHANTER",
+    "slot": 21,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_021.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill021.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill021_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill021_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill021_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 59.8,
+      "max_jump_z_cm": 249.4,
+      "has_flip": true,
+      "flags": [
+        "return_eased",
+        "leap",
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Move Speed reduced by 40%.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

@@ -1,0 +1,283 @@
+{
+  "slug": "light_of_regeneration",
+  "group": "AF_LightOfRegeneration",
+  "stack": "AF_LightOfRegeneration",
+  "name": "Light of Regeneration",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m and regenerates additional HP over 10s.",
+  "string_id": 2907920,
+  "cooldown_id": 3199,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 300,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2lightofregeneration",
+    "client_name": "A2LightOfRegeneration",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill009_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill009_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill009_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill009_AM.uasset",
+    "animation_length": 1.25,
+    "hitpoint_time": 0.242782
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_LightOfRegeneration",
+    "new_prt": "sk_FC_AF_LightOfR_0db6",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      95,
+      255,
+      218
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_holylightwave",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "FX_HIT",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "foot",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6189,
+      "learn_id": 6189,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 450,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 155,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155091
+        }
+      ],
+      "item": {
+        "item_id": 169951189,
+        "string_id": 2907930,
+        "name": "Skill Book: Light of Regeneration I",
+        "description": "Learn the Cleric skill Light of Regeneration I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6190,
+      "learn_id": 6190,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 684,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 209,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155091
+        }
+      ],
+      "item": {
+        "item_id": 169951190,
+        "string_id": 2907932,
+        "name": "Skill Book: Light of Regeneration II",
+        "description": "Learn the Cleric skill Light of Regeneration II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6191,
+      "learn_id": 6191,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 918,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 264,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155091
+        }
+      ],
+      "item": {
+        "item_id": 169951191,
+        "string_id": 2907934,
+        "name": "Skill Book: Light of Regeneration III",
+        "description": "Learn the Cleric skill Light of Regeneration III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6192,
+      "learn_id": 6192,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1152,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 318,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155091
+        }
+      ],
+      "item": {
+        "item_id": 169951192,
+        "string_id": 2907936,
+        "name": "Skill Book: Light of Regeneration IV",
+        "description": "Learn the Cleric skill Light of Regeneration IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6193,
+      "learn_id": 6193,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1386,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 372,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155091
+        }
+      ],
+      "item": {
+        "item_id": 169951193,
+        "string_id": 2907938,
+        "name": "Skill Book: Light of Regeneration V",
+        "description": "Learn the Cleric skill Light of Regeneration V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6194,
+      "learn_id": 6194,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1620,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 426,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155091
+        }
+      ],
+      "item": {
+        "item_id": 169951194,
+        "string_id": 2907940,
+        "name": "Skill Book: Light of Regeneration VI",
+        "description": "Learn the Cleric skill Light of Regeneration VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17090000,
+    "class": "CLERIC",
+    "slot": 9,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_009.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill009.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill009_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_notify",
+      "raw_max_horiz_cm": 12.4,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL",
+  "abnormal_description": "Regenerating HP every 2s.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

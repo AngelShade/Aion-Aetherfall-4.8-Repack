@@ -1,0 +1,240 @@
+{
+  "slug": "spirit_master_skill_017",
+  "group": "AF_SpiritMasterSkill017",
+  "stack": "AF_SpiritMasterSkill017",
+  "name": "Command: Proxy",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Light damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2907280,
+  "cooldown_id": 3183,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 25,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2spiritmasterskill017",
+    "client_name": "A2SpiritMasterSkill017",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill017_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill017_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill017_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill017_AM.uasset",
+    "animation_length": 1.6,
+    "hitpoint_time": 0.484274
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SpiritMasterSkill017",
+    "new_prt": "sk_FC_AF_SpiritMa_8a97",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      230,
+      247,
+      255
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_EL_EnergySink",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_pos",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6093,
+      "learn_id": 6093,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 384,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951093,
+        "string_id": 2907290,
+        "name": "Skill Book: Command: Proxy I",
+        "description": "Learn the Spirit Master skill Command: Proxy I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6094,
+      "learn_id": 6094,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 584,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951094,
+        "string_id": 2907292,
+        "name": "Skill Book: Command: Proxy II",
+        "description": "Learn the Spirit Master skill Command: Proxy II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6095,
+      "learn_id": 6095,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 783,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951095,
+        "string_id": 2907294,
+        "name": "Skill Book: Command: Proxy III",
+        "description": "Learn the Spirit Master skill Command: Proxy III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6096,
+      "learn_id": 6096,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 983,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951096,
+        "string_id": 2907296,
+        "name": "Skill Book: Command: Proxy IV",
+        "description": "Learn the Spirit Master skill Command: Proxy IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6097,
+      "learn_id": 6097,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1183,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951097,
+        "string_id": 2907298,
+        "name": "Skill Book: Command: Proxy V",
+        "description": "Learn the Spirit Master skill Command: Proxy V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6098,
+      "learn_id": 6098,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1382,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951098,
+        "string_id": 2907300,
+        "name": "Skill Book: Command: Proxy VI",
+        "description": "Learn the Spirit Master skill Command: Proxy VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16170000,
+    "class": "SPIRIT_MASTER",
+    "slot": 17,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_017.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill017.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill017_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill017_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill017_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_shoot",
+      "raw_max_horiz_cm": 17.3,
+      "max_jump_z_cm": 0.5,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

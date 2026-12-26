@@ -1,0 +1,310 @@
+{
+  "slug": "assassin_skill_039",
+  "group": "AF_AssassinSkill039",
+  "stack": "AF_AssassinSkill039",
+  "name": "Swift Contract",
+  "description": "Empowers the caster with surging aether, increasing Attack and Accuracy for 15s.",
+  "string_id": 2904400,
+  "cooldown_id": 3111,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2assassinskill039",
+    "client_name": "A2AssassinSkill039",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill039_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill039_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill039_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill039_AM.uasset",
+    "animation_length": 1.4,
+    "hitpoint_time": 0.260398
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill039",
+    "new_prt": "sk_FC_AF_Assassin_05a7",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      76,
+      255,
+      239
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_as_repeatevade",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "ground"
+  },
+  "ranks": [
+    {
+      "skill_id": 5661,
+      "learn_id": 5661,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 24
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 100
+            }
+          ],
+          "effectid": 155024
+        }
+      ],
+      "item": {
+        "item_id": 169950661,
+        "string_id": 2904410,
+        "name": "Skill Book: Swift Contract I",
+        "description": "Learn the Assassin skill Swift Contract I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5662,
+      "learn_id": 5662,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 33
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155024
+        }
+      ],
+      "item": {
+        "item_id": 169950662,
+        "string_id": 2904412,
+        "name": "Skill Book: Swift Contract II",
+        "description": "Learn the Assassin skill Swift Contract II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5663,
+      "learn_id": 5663,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 42
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 140
+            }
+          ],
+          "effectid": 155024
+        }
+      ],
+      "item": {
+        "item_id": 169950663,
+        "string_id": 2904414,
+        "name": "Skill Book: Swift Contract III",
+        "description": "Learn the Assassin skill Swift Contract III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5664,
+      "learn_id": 5664,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 51
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 160
+            }
+          ],
+          "effectid": 155024
+        }
+      ],
+      "item": {
+        "item_id": 169950664,
+        "string_id": 2904416,
+        "name": "Skill Book: Swift Contract IV",
+        "description": "Learn the Assassin skill Swift Contract IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5665,
+      "learn_id": 5665,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 60
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 180
+            }
+          ],
+          "effectid": 155024
+        }
+      ],
+      "item": {
+        "item_id": 169950665,
+        "string_id": 2904418,
+        "name": "Skill Book: Swift Contract V",
+        "description": "Learn the Assassin skill Swift Contract V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5666,
+      "learn_id": 5666,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 69
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 200
+            }
+          ],
+          "effectid": 155024
+        }
+      ],
+      "item": {
+        "item_id": 169950666,
+        "string_id": 2904420,
+        "name": "Skill Book: Swift Contract VI",
+        "description": "Learn the Assassin skill Swift Contract VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13390000,
+    "class": "ASSASSIN",
+    "slot": 39,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_039.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill039.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill039_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 32.5,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "return_eased"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Attack and Accuracy increased."
+}

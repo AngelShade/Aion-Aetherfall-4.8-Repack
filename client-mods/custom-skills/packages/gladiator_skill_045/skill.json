@@ -1,0 +1,299 @@
+{
+  "slug": "gladiator_skill_045",
+  "group": "AF_GladiatorSkill045",
+  "stack": "AF_GladiatorSkill045",
+  "name": "Fracturing Rush",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and inflicts Root for 4s.",
+  "string_id": 2901800,
+  "cooldown_id": 3046,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 4,
+    "awr": true
+  },
+  "motion": {
+    "name": "a2gladiatorskill045",
+    "client_name": "A2GladiatorSkill045",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill045_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill045_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill045_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill045_AM.uasset",
+    "animation_length": 1.4,
+    "hitpoint_time": 0.288425
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill045",
+    "new_prt": "sk_FC_AF_Gladiato_0956",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      124,
+      59
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_FI_RobustImpulse",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "ground",
+    "trail_tex": "fxtrail_skill_fgt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5271,
+      "learn_id": 5271,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 240,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155119
+        }
+      ],
+      "item": {
+        "item_id": 169950271,
+        "string_id": 2901810,
+        "name": "Skill Book: Fracturing Rush I",
+        "description": "Learn the Gladiator skill Fracturing Rush I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5272,
+      "learn_id": 5272,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 365,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155119
+        }
+      ],
+      "item": {
+        "item_id": 169950272,
+        "string_id": 2901812,
+        "name": "Skill Book: Fracturing Rush II",
+        "description": "Learn the Gladiator skill Fracturing Rush II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5273,
+      "learn_id": 5273,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 490,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155119
+        }
+      ],
+      "item": {
+        "item_id": 169950273,
+        "string_id": 2901814,
+        "name": "Skill Book: Fracturing Rush III",
+        "description": "Learn the Gladiator skill Fracturing Rush III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5274,
+      "learn_id": 5274,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 614,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155119
+        }
+      ],
+      "item": {
+        "item_id": 169950274,
+        "string_id": 2901816,
+        "name": "Skill Book: Fracturing Rush IV",
+        "description": "Learn the Gladiator skill Fracturing Rush IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5275,
+      "learn_id": 5275,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 739,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155119
+        }
+      ],
+      "item": {
+        "item_id": 169950275,
+        "string_id": 2901818,
+        "name": "Skill Book: Fracturing Rush V",
+        "description": "Learn the Gladiator skill Fracturing Rush V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5276,
+      "learn_id": 5276,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 864,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155119
+        }
+      ],
+      "item": {
+        "item_id": 169950276,
+        "string_id": 2901820,
+        "name": "Skill Book: Fracturing Rush VI",
+        "description": "Learn the Gladiator skill Fracturing Rush VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11450000,
+    "class": "GLADIATOR",
+    "slot": 45,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_045.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill045.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill045_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill045_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill045_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 1028.2,
+      "max_jump_z_cm": 3.6,
+      "has_flip": false,
+      "flags": [
+        "dash_root_clamped",
+        "return_eased",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Immobilized and unable to move.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

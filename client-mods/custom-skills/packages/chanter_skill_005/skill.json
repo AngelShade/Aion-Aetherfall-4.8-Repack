@@ -1,0 +1,258 @@
+{
+  "slug": "chanter_skill_005",
+  "group": "AF_ChanterSkill005",
+  "stack": "AF_ChanterSkill005",
+  "name": "Bursting Blow",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to up to 4 enemies within 4m.",
+  "string_id": 2909080,
+  "cooldown_id": 3228,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 20,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2chanterskill005",
+    "client_name": "A2ChanterSkill005",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill005_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill005_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill005_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill005_AM.uasset",
+    "animation_length": 1.51,
+    "hitpoint_time": 0.562854,
+    "max_duration": 1.51
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill005",
+    "new_prt": "sk_FC_AF_ChanterS_87b2",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      143,
+      65
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_CH_Tornado",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "foot",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT",
+    "trail_tex": "fxtrail_skill_c"
+  },
+  "ranks": [
+    {
+      "skill_id": 6363,
+      "learn_id": 6363,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 285,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951363,
+        "string_id": 2909090,
+        "name": "Skill Book: Bursting Blow I",
+        "description": "Learn the Chanter skill Bursting Blow I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6364,
+      "learn_id": 6364,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 433,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951364,
+        "string_id": 2909092,
+        "name": "Skill Book: Bursting Blow II",
+        "description": "Learn the Chanter skill Bursting Blow II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6365,
+      "learn_id": 6365,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 581,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951365,
+        "string_id": 2909094,
+        "name": "Skill Book: Bursting Blow III",
+        "description": "Learn the Chanter skill Bursting Blow III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6366,
+      "learn_id": 6366,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 730,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951366,
+        "string_id": 2909096,
+        "name": "Skill Book: Bursting Blow IV",
+        "description": "Learn the Chanter skill Bursting Blow IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6367,
+      "learn_id": 6367,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 878,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951367,
+        "string_id": 2909098,
+        "name": "Skill Book: Bursting Blow V",
+        "description": "Learn the Chanter skill Bursting Blow V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6368,
+      "learn_id": 6368,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1026,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951368,
+        "string_id": 2909100,
+        "name": "Skill Book: Bursting Blow VI",
+        "description": "Learn the Chanter skill Bursting Blow VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18050000,
+    "class": "CHANTER",
+    "slot": 5,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_005.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill005.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill005_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "DynamicParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill005_Hit_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill005_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill005_Hit_Add_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill005_Hit_Add_02.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 78.4,
+      "max_jump_z_cm": 130.8,
+      "has_flip": true,
+      "flags": [
+        "return_eased",
+        "leap",
+        "acrobatic_flip",
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

@@ -1,0 +1,310 @@
+{
+  "slug": "chanter_skill_022",
+  "group": "AF_ChanterSkill022",
+  "stack": "AF_ChanterSkill022",
+  "name": "Obliterate",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to up to 4 enemies within 4m and inflicts Stumble.",
+  "string_id": 2909600,
+  "cooldown_id": 3241,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2chanterskill022",
+    "client_name": "A2ChanterSkill022",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill022_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill022_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill022_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill022_AM.uasset",
+    "animation_length": 2.1,
+    "hitpoint_time": 0.286295,
+    "max_duration": 2.1
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill022",
+    "new_prt": "sk_FC_AF_ChanterS_7093",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      229,
+      139,
+      120
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_CH_EnergySink",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "trail_tex": "fxtrail_skill_c",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6441,
+      "learn_id": 6441,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 312,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155083
+        }
+      ],
+      "item": {
+        "item_id": 169951441,
+        "string_id": 2909610,
+        "name": "Skill Book: Obliterate I",
+        "description": "Learn the Chanter skill Obliterate I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6442,
+      "learn_id": 6442,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 474,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155083
+        }
+      ],
+      "item": {
+        "item_id": 169951442,
+        "string_id": 2909612,
+        "name": "Skill Book: Obliterate II",
+        "description": "Learn the Chanter skill Obliterate II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6443,
+      "learn_id": 6443,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 636,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155083
+        }
+      ],
+      "item": {
+        "item_id": 169951443,
+        "string_id": 2909614,
+        "name": "Skill Book: Obliterate III",
+        "description": "Learn the Chanter skill Obliterate III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6444,
+      "learn_id": 6444,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 799,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155083
+        }
+      ],
+      "item": {
+        "item_id": 169951444,
+        "string_id": 2909616,
+        "name": "Skill Book: Obliterate IV",
+        "description": "Learn the Chanter skill Obliterate IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6445,
+      "learn_id": 6445,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 961,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155083
+        }
+      ],
+      "item": {
+        "item_id": 169951445,
+        "string_id": 2909618,
+        "name": "Skill Book: Obliterate V",
+        "description": "Learn the Chanter skill Obliterate V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6446,
+      "learn_id": 6446,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1123,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155083
+        }
+      ],
+      "item": {
+        "item_id": 169951446,
+        "string_id": 2909620,
+        "name": "Skill Book: Obliterate VI",
+        "description": "Learn the Chanter skill Obliterate VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18220000,
+    "class": "CHANTER",
+    "slot": 22,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_022.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill022.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill022_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Snapshot"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill022_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill022_Hit_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill022_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill022_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill022_Hit_Add_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill022_Hit_Add_02.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 48.4,
+      "max_jump_z_cm": 1.0,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Knocked off balance.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

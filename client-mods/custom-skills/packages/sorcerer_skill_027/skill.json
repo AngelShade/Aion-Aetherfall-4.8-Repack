@@ -1,0 +1,235 @@
+{
+  "slug": "sorcerer_skill_027",
+  "group": "AF_SorcererSkill027",
+  "stack": "AF_SorcererSkill027",
+  "name": "Summon Flame",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2906520,
+  "cooldown_id": 3164,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 40,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2sorcererskill027",
+    "client_name": "A2SorcererSkill027",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill027_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill027_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "animation_length": 1.666667,
+    "hitpoint_time": 0.610421
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill027",
+    "new_prt": "sk_FC_AF_Sorcerer_4a84",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      218,
+      126,
+      241
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_wi_FlameShower",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5979,
+      "learn_id": 5979,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 195,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950979,
+        "string_id": 2906530,
+        "name": "Skill Book: Summon Flame I",
+        "description": "Learn the Sorcerer skill Summon Flame I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5980,
+      "learn_id": 5980,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 296,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950980,
+        "string_id": 2906532,
+        "name": "Skill Book: Summon Flame II",
+        "description": "Learn the Sorcerer skill Summon Flame II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5981,
+      "learn_id": 5981,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 398,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950981,
+        "string_id": 2906534,
+        "name": "Skill Book: Summon Flame III",
+        "description": "Learn the Sorcerer skill Summon Flame III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5982,
+      "learn_id": 5982,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 499,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950982,
+        "string_id": 2906536,
+        "name": "Skill Book: Summon Flame IV",
+        "description": "Learn the Sorcerer skill Summon Flame IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5983,
+      "learn_id": 5983,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 601,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950983,
+        "string_id": 2906538,
+        "name": "Skill Book: Summon Flame V",
+        "description": "Learn the Sorcerer skill Summon Flame V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5984,
+      "learn_id": 5984,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 702,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950984,
+        "string_id": 2906540,
+        "name": "Skill Book: Summon Flame VI",
+        "description": "Learn the Sorcerer skill Summon Flame VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15270000,
+    "class": "SORCERER",
+    "slot": 27,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_027.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill027.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill027_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "MaterialDynamicParameter",
+      "Particle",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill027_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill027_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 25.3,
+      "max_jump_z_cm": 0.1,
+      "has_flip": true,
+      "flags": [
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

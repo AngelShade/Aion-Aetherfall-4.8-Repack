@@ -1,0 +1,354 @@
+{
+  "slug": "cleric_skill_030",
+  "group": "AF_ClericSkill030",
+  "stack": "AF_ClericSkill030",
+  "name": "Voice of Doom",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Water damage to up to 4 enemies within 4m and reduces Incoming Heal by 50% for 6s.",
+  "string_id": 2908480,
+  "cooldown_id": 3213,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2clericskill030",
+    "client_name": "A2ClericSkill030",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill030_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill030_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill030_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill030_AM.uasset",
+    "animation_length": 2.3,
+    "hitpoint_time": 1.33,
+    "max_duration": 2.3
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill030",
+    "new_prt": "skill_FC_AF_ClericSkill030",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      202,
+      241,
+      89
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_punishinglight",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "GB_FINGER",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1,
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6273,
+      "learn_id": 6273,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 294,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155099
+        }
+      ],
+      "item": {
+        "item_id": 169951273,
+        "string_id": 2908490,
+        "name": "Skill Book: Voice of Doom I",
+        "description": "Learn the Cleric skill Voice of Doom I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6274,
+      "learn_id": 6274,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 447,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155099
+        }
+      ],
+      "item": {
+        "item_id": 169951274,
+        "string_id": 2908492,
+        "name": "Skill Book: Voice of Doom II",
+        "description": "Learn the Cleric skill Voice of Doom II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6275,
+      "learn_id": 6275,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 600,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155099
+        }
+      ],
+      "item": {
+        "item_id": 169951275,
+        "string_id": 2908494,
+        "name": "Skill Book: Voice of Doom III",
+        "description": "Learn the Cleric skill Voice of Doom III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6276,
+      "learn_id": 6276,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 753,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155099
+        }
+      ],
+      "item": {
+        "item_id": 169951276,
+        "string_id": 2908496,
+        "name": "Skill Book: Voice of Doom IV",
+        "description": "Learn the Cleric skill Voice of Doom IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6277,
+      "learn_id": 6277,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 906,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155099
+        }
+      ],
+      "item": {
+        "item_id": 169951277,
+        "string_id": 2908498,
+        "name": "Skill Book: Voice of Doom V",
+        "description": "Learn the Cleric skill Voice of Doom V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6278,
+      "learn_id": 6278,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1058,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155099
+        }
+      ],
+      "item": {
+        "item_id": 169951278,
+        "string_id": 2908500,
+        "name": "Skill Book: Voice of Doom VI",
+        "description": "Learn the Cleric skill Voice of Doom VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17300000,
+    "class": "CLERIC",
+    "slot": 30,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_030.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill030.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill030_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Snapshot"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Cleric_Skill030_SplashHit.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill030_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill030_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill030_Hit_NoEffect.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 33.7,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Incoming healing reduced by 50%.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

@@ -1,0 +1,249 @@
+{
+  "slug": "templar_skill_024",
+  "group": "AF_TemplarSkill024",
+  "stack": "AF_TemplarSkill024",
+  "name": "Judgment",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Water damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2902640,
+  "cooldown_id": 3067,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 4,
+    "awr": true
+  },
+  "motion": {
+    "name": "a2templarskill024",
+    "client_name": "A2TemplarSkill024",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill024_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill024_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/Fly/AM/GF_Fly_Templar_SW_Skill024_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/Fly/AM/GM_Fly_Templar_SW_Skill024_AM.uasset",
+    "animation_length": 1.983333,
+    "hitpoint_time": 0.378369
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_TemplarSkill024",
+    "new_prt": "sk_FC_AF_TemplarS_fc09",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      85,
+      255,
+      220
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_KN_JudgeMent",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "trail_tex": "fxtrail_skill_knt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5397,
+      "learn_id": 5397,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 303,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950397,
+        "string_id": 2902650,
+        "name": "Skill Book: Judgment I",
+        "description": "Learn the Templar skill Judgment I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5398,
+      "learn_id": 5398,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 461,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950398,
+        "string_id": 2902652,
+        "name": "Skill Book: Judgment II",
+        "description": "Learn the Templar skill Judgment II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5399,
+      "learn_id": 5399,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 618,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950399,
+        "string_id": 2902654,
+        "name": "Skill Book: Judgment III",
+        "description": "Learn the Templar skill Judgment III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5400,
+      "learn_id": 5400,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 776,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950400,
+        "string_id": 2902656,
+        "name": "Skill Book: Judgment IV",
+        "description": "Learn the Templar skill Judgment IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5401,
+      "learn_id": 5401,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 933,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950401,
+        "string_id": 2902658,
+        "name": "Skill Book: Judgment V",
+        "description": "Learn the Templar skill Judgment V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5402,
+      "learn_id": 5402,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1091,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950402,
+        "string_id": 2902660,
+        "name": "Skill Book: Judgment VI",
+        "description": "Learn the Templar skill Judgment VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12240000,
+    "class": "TEMPLAR",
+    "slot": 24,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_024.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill024.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/08_Templar/SW/Templar_Skill024_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill024_C_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill024_C_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill024_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill024_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 26.5,
+      "max_jump_z_cm": 3.3,
+      "has_flip": true,
+      "flags": [
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

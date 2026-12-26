@@ -1,0 +1,234 @@
+{
+  "slug": "cleric_skill_005",
+  "group": "AF_ClericSkill005",
+  "stack": "AF_ClericSkill005",
+  "name": "Divine Punishment",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Wind damage to up to 4 enemies within 4m.",
+  "string_id": 2907800,
+  "cooldown_id": 3196,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 20,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2clericskill005",
+    "client_name": "A2ClericSkill005",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill005_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill005_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill005_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill005_AM.uasset",
+    "animation_length": 1.5,
+    "hitpoint_time": 0.7,
+    "max_duration": 1.5
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill005",
+    "new_prt": "skill_FC_AF_ClericSkill005",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      163,
+      116
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_PR_DivineTouch",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 6171,
+      "learn_id": 6171,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 285,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951171,
+        "string_id": 2907810,
+        "name": "Skill Book: Divine Punishment I",
+        "description": "Learn the Cleric skill Divine Punishment I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6172,
+      "learn_id": 6172,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 433,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951172,
+        "string_id": 2907812,
+        "name": "Skill Book: Divine Punishment II",
+        "description": "Learn the Cleric skill Divine Punishment II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6173,
+      "learn_id": 6173,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 581,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951173,
+        "string_id": 2907814,
+        "name": "Skill Book: Divine Punishment III",
+        "description": "Learn the Cleric skill Divine Punishment III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6174,
+      "learn_id": 6174,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 730,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951174,
+        "string_id": 2907816,
+        "name": "Skill Book: Divine Punishment IV",
+        "description": "Learn the Cleric skill Divine Punishment IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6175,
+      "learn_id": 6175,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 878,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951175,
+        "string_id": 2907818,
+        "name": "Skill Book: Divine Punishment V",
+        "description": "Learn the Cleric skill Divine Punishment V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6176,
+      "learn_id": 6176,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1026,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951176,
+        "string_id": 2907820,
+        "name": "Skill Book: Divine Punishment VI",
+        "description": "Learn the Cleric skill Divine Punishment VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17050000,
+    "class": "CLERIC",
+    "slot": 5,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_005.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill005.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill005_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill005_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill005_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 29.9,
+      "max_jump_z_cm": 1.7,
+      "has_flip": true,
+      "flags": [
+        "acrobatic_flip",
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

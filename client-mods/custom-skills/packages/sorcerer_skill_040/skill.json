@@ -1,0 +1,309 @@
+{
+  "slug": "sorcerer_skill_040",
+  "group": "AF_SorcererSkill040",
+  "stack": "AF_SorcererSkill040",
+  "name": "Element Enhancement",
+  "description": "Empowers the caster with surging aether, increasing Attack and Accuracy for 15s.",
+  "string_id": 2906840,
+  "cooldown_id": 3172,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2sorcererskill040",
+    "client_name": "A2SorcererSkill040",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill040_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill040_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill040_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill040_AM.uasset",
+    "animation_length": 1.733333,
+    "hitpoint_time": 0.849401
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill040",
+    "new_prt": "sk_FC_AF_Sorcerer_78a1",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      167,
+      58
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_wi_elementalseal",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER"
+  },
+  "ranks": [
+    {
+      "skill_id": 6027,
+      "learn_id": 6027,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 65
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 100
+            }
+          ],
+          "effectid": 155035
+        }
+      ],
+      "item": {
+        "item_id": 169951027,
+        "string_id": 2906850,
+        "name": "Skill Book: Element Enhancement I",
+        "description": "Learn the Sorcerer skill Element Enhancement I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6028,
+      "learn_id": 6028,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 90
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155035
+        }
+      ],
+      "item": {
+        "item_id": 169951028,
+        "string_id": 2906852,
+        "name": "Skill Book: Element Enhancement II",
+        "description": "Learn the Sorcerer skill Element Enhancement II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6029,
+      "learn_id": 6029,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 115
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 140
+            }
+          ],
+          "effectid": 155035
+        }
+      ],
+      "item": {
+        "item_id": 169951029,
+        "string_id": 2906854,
+        "name": "Skill Book: Element Enhancement III",
+        "description": "Learn the Sorcerer skill Element Enhancement III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6030,
+      "learn_id": 6030,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 140
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 160
+            }
+          ],
+          "effectid": 155035
+        }
+      ],
+      "item": {
+        "item_id": 169951030,
+        "string_id": 2906856,
+        "name": "Skill Book: Element Enhancement IV",
+        "description": "Learn the Sorcerer skill Element Enhancement IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6031,
+      "learn_id": 6031,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 165
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 180
+            }
+          ],
+          "effectid": 155035
+        }
+      ],
+      "item": {
+        "item_id": 169951031,
+        "string_id": 2906858,
+        "name": "Skill Book: Element Enhancement V",
+        "description": "Learn the Sorcerer skill Element Enhancement V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6032,
+      "learn_id": 6032,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 190
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 200
+            }
+          ],
+          "effectid": 155035
+        }
+      ],
+      "item": {
+        "item_id": 169951032,
+        "string_id": 2906860,
+        "name": "Skill Book: Element Enhancement VI",
+        "description": "Learn the Sorcerer skill Element Enhancement VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15400000,
+    "class": "SORCERER",
+    "slot": 40,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_040.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill040.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill040_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_notify",
+      "raw_max_horiz_cm": 20.8,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "return_eased"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Attack and Accuracy increased."
+}

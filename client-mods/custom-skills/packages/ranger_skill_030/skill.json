@@ -1,0 +1,347 @@
+{
+  "slug": "ranger_skill_030",
+  "group": "AF_RangerSkill030",
+  "stack": "AF_RangerSkill030",
+  "name": "Dust Arrow",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and weakens enemy accuracy and defenses for 6s.",
+  "string_id": 2905320,
+  "cooldown_id": 3134,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "BOW"
+  ],
+  "move_casting": true,
+  "cooldown": 20,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill030",
+    "client_name": "A2RangerSkill030",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill030_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill030_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill030_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill030_AM.uasset",
+    "animation_length": 2.95,
+    "hitpoint_time": 1.722214,
+    "max_duration": 2.95,
+    "attach_arrow": true
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill030",
+    "new_prt": "skill_FC_AF_RangerSkill030",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      253,
+      85,
+      47
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_ra_shadowarrow",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "bip01 r finger11",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "bip01 r finger11",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "ammo_fx_type": 1,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5799,
+      "learn_id": 5799,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 249,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155133
+        }
+      ],
+      "item": {
+        "item_id": 169950799,
+        "string_id": 2905330,
+        "name": "Skill Book: Dust Arrow I",
+        "description": "Learn the Ranger skill Dust Arrow I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5800,
+      "learn_id": 5800,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 378,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155133
+        }
+      ],
+      "item": {
+        "item_id": 169950800,
+        "string_id": 2905332,
+        "name": "Skill Book: Dust Arrow II",
+        "description": "Learn the Ranger skill Dust Arrow II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5801,
+      "learn_id": 5801,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 508,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155133
+        }
+      ],
+      "item": {
+        "item_id": 169950801,
+        "string_id": 2905334,
+        "name": "Skill Book: Dust Arrow III",
+        "description": "Learn the Ranger skill Dust Arrow III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5802,
+      "learn_id": 5802,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 637,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155133
+        }
+      ],
+      "item": {
+        "item_id": 169950802,
+        "string_id": 2905336,
+        "name": "Skill Book: Dust Arrow IV",
+        "description": "Learn the Ranger skill Dust Arrow IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5803,
+      "learn_id": 5803,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155133
+        }
+      ],
+      "item": {
+        "item_id": 169950803,
+        "string_id": 2905338,
+        "name": "Skill Book: Dust Arrow V",
+        "description": "Learn the Ranger skill Dust Arrow V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5804,
+      "learn_id": 5804,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 896,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155133
+        }
+      ],
+      "item": {
+        "item_id": 169950804,
+        "string_id": 2905340,
+        "name": "Skill Book: Dust Arrow VI",
+        "description": "Learn the Ranger skill Dust Arrow VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14300000,
+    "class": "RANGER",
+    "slot": 30,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_030.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill030.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill030_Sound.uasset",
+    "fx_task_types": [
+      "BeamParticle",
+      "CameraShake",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Snapshot"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Ranger_Skill030.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill030_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill030_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_shoot",
+      "raw_max_horiz_cm": 78.0,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed",
+        "beam",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 60,
+  "abnormal_description": "Combat accuracy and defense reduced.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

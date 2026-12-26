@@ -1,0 +1,306 @@
+{
+  "slug": "chanter_skill_041",
+  "group": "AF_ChanterSkill041",
+  "stack": "AF_ChanterSkill041",
+  "name": "Crushing Strike",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Dark damage to a target within [%First_Target_Valid_Distance]m and inflicts Stun for 3s.",
+  "string_id": 2910000,
+  "cooldown_id": 3251,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 30,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 4,
+    "awr": true
+  },
+  "motion": {
+    "name": "a2chanterskill041",
+    "client_name": "A2ChanterSkill041",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill041_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill041_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill041_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill041_AM.uasset",
+    "animation_length": 1.4,
+    "hitpoint_time": 0.385035,
+    "max_duration": 1.4
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill041",
+    "new_prt": "sk_FC_AF_ChanterS_86af",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      178,
+      72,
+      247
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_CH_TearingCrash",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "foot",
+    "trail_tex": "fxtrail_skill_c"
+  },
+  "ranks": [
+    {
+      "skill_id": 6501,
+      "learn_id": 6501,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 285,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155086
+        }
+      ],
+      "item": {
+        "item_id": 169951501,
+        "string_id": 2910010,
+        "name": "Skill Book: Crushing Strike I",
+        "description": "Learn the Chanter skill Crushing Strike I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6502,
+      "learn_id": 6502,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 433,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155086
+        }
+      ],
+      "item": {
+        "item_id": 169951502,
+        "string_id": 2910012,
+        "name": "Skill Book: Crushing Strike II",
+        "description": "Learn the Chanter skill Crushing Strike II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6503,
+      "learn_id": 6503,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 581,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155086
+        }
+      ],
+      "item": {
+        "item_id": 169951503,
+        "string_id": 2910014,
+        "name": "Skill Book: Crushing Strike III",
+        "description": "Learn the Chanter skill Crushing Strike III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6504,
+      "learn_id": 6504,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 730,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155086
+        }
+      ],
+      "item": {
+        "item_id": 169951504,
+        "string_id": 2910016,
+        "name": "Skill Book: Crushing Strike IV",
+        "description": "Learn the Chanter skill Crushing Strike IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6505,
+      "learn_id": 6505,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 878,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155086
+        }
+      ],
+      "item": {
+        "item_id": 169951505,
+        "string_id": 2910018,
+        "name": "Skill Book: Crushing Strike V",
+        "description": "Learn the Chanter skill Crushing Strike V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6506,
+      "learn_id": 6506,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1026,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155086
+        }
+      ],
+      "item": {
+        "item_id": 169951506,
+        "string_id": 2910020,
+        "name": "Skill Book: Crushing Strike VI",
+        "description": "Learn the Chanter skill Crushing Strike VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18410000,
+    "class": "CHANTER",
+    "slot": 41,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_041.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill041.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill041_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "DynamicParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill041_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill041_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 29.3,
+      "max_jump_z_cm": 0.8,
+      "has_flip": true,
+      "flags": [
+        "return_eased",
+        "acrobatic_flip",
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Stunned and unable to act.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

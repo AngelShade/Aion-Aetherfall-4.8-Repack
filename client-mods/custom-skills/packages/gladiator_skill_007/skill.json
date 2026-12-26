@@ -1,0 +1,346 @@
+{
+  "slug": "gladiator_skill_007",
+  "group": "AF_GladiatorSkill007",
+  "stack": "AF_GladiatorSkill007",
+  "name": "Wrath Burst",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to up to 4 enemies within 4m and weakens enemy accuracy and defenses for 6s.",
+  "string_id": 2900560,
+  "cooldown_id": 3015,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 40,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2gladiatorskill007",
+    "client_name": "A2GladiatorSkill007",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill007_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill007_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "animation_length": 2.4,
+    "hitpoint_time": 1.171144
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill007",
+    "new_prt": "sk_FC_AF_Gladiato_ad7e",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      240,
+      107,
+      255
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_fi_rageburst",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "ground",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "trail_tex": "fxtrail_skill_fgt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5085,
+      "learn_id": 5085,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 321,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155107
+        }
+      ],
+      "item": {
+        "item_id": 169950085,
+        "string_id": 2900570,
+        "name": "Skill Book: Wrath Burst I",
+        "description": "Learn the Gladiator skill Wrath Burst I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5086,
+      "learn_id": 5086,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 488,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155107
+        }
+      ],
+      "item": {
+        "item_id": 169950086,
+        "string_id": 2900572,
+        "name": "Skill Book: Wrath Burst II",
+        "description": "Learn the Gladiator skill Wrath Burst II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5087,
+      "learn_id": 5087,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 655,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155107
+        }
+      ],
+      "item": {
+        "item_id": 169950087,
+        "string_id": 2900574,
+        "name": "Skill Book: Wrath Burst III",
+        "description": "Learn the Gladiator skill Wrath Burst III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5088,
+      "learn_id": 5088,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 822,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155107
+        }
+      ],
+      "item": {
+        "item_id": 169950088,
+        "string_id": 2900576,
+        "name": "Skill Book: Wrath Burst IV",
+        "description": "Learn the Gladiator skill Wrath Burst IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5089,
+      "learn_id": 5089,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 989,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155107
+        }
+      ],
+      "item": {
+        "item_id": 169950089,
+        "string_id": 2900578,
+        "name": "Skill Book: Wrath Burst V",
+        "description": "Learn the Gladiator skill Wrath Burst V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5090,
+      "learn_id": 5090,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1156,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155107
+        }
+      ],
+      "item": {
+        "item_id": 169950090,
+        "string_id": 2900580,
+        "name": "Skill Book: Wrath Burst VI",
+        "description": "Learn the Gladiator skill Wrath Burst VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11070000,
+    "class": "GLADIATOR",
+    "slot": 7,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_007.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill007.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill007_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "DynamicParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill007_Hit_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill007_Hit_01_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill007_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill007_Hit_02_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 51.8,
+      "max_jump_z_cm": 248.9,
+      "has_flip": true,
+      "flags": [
+        "leap",
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Combat accuracy and defense reduced.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

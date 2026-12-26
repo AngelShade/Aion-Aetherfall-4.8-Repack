@@ -1,0 +1,316 @@
+{
+  "slug": "gladiator_skill_041",
+  "group": "AF_GladiatorSkill041",
+  "stack": "AF_GladiatorSkill041",
+  "name": "Wave Armor",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to up to 4 enemies within 3m and inflicts burning damage over 6s.",
+  "string_id": 2901640,
+  "cooldown_id": 3042,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 3,
+    "effective_altitude": 3
+  },
+  "motion": {
+    "name": "a2gladiatorskill041",
+    "client_name": "A2GladiatorSkill041",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill0041_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill041_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill041_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill041_AM.uasset",
+    "animation_length": 1.466667,
+    "hitpoint_time": 0.37
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill041",
+    "new_prt": "sk_FC_AF_Gladiato_cd4f",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      111,
+      43
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_fi_flyingslash",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "foot",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "trail_tex": "fxtrail_skill_fgt",
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 5247,
+      "learn_id": 5247,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 330,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 100,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155117
+        }
+      ],
+      "item": {
+        "item_id": 169950247,
+        "string_id": 2901650,
+        "name": "Skill Book: Wave Armor I",
+        "description": "Learn the Gladiator skill Wave Armor I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5248,
+      "learn_id": 5248,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 502,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 135,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155117
+        }
+      ],
+      "item": {
+        "item_id": 169950248,
+        "string_id": 2901652,
+        "name": "Skill Book: Wave Armor II",
+        "description": "Learn the Gladiator skill Wave Armor II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5249,
+      "learn_id": 5249,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 673,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 170,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155117
+        }
+      ],
+      "item": {
+        "item_id": 169950249,
+        "string_id": 2901654,
+        "name": "Skill Book: Wave Armor III",
+        "description": "Learn the Gladiator skill Wave Armor III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5250,
+      "learn_id": 5250,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 845,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 205,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155117
+        }
+      ],
+      "item": {
+        "item_id": 169950250,
+        "string_id": 2901656,
+        "name": "Skill Book: Wave Armor IV",
+        "description": "Learn the Gladiator skill Wave Armor IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5251,
+      "learn_id": 5251,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1016,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 240,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155117
+        }
+      ],
+      "item": {
+        "item_id": 169950251,
+        "string_id": 2901658,
+        "name": "Skill Book: Wave Armor V",
+        "description": "Learn the Gladiator skill Wave Armor V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5252,
+      "learn_id": 5252,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1188,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 275,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155117
+        }
+      ],
+      "item": {
+        "item_id": 169950252,
+        "string_id": 2901660,
+        "name": "Skill Book: Wave Armor VI",
+        "description": "Learn the Gladiator skill Wave Armor VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11410000,
+    "class": "GLADIATOR",
+    "slot": 41,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_041.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill041.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill041_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "DynamicParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill041_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill041_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 34.4,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Taking periodic elemental damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

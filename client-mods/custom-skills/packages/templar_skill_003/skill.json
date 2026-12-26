@@ -1,0 +1,278 @@
+{
+  "slug": "templar_skill_003",
+  "group": "AF_TemplarSkill003",
+  "stack": "AF_TemplarSkill003",
+  "name": "Desperate Strike",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Water damage to up to 4 enemies within 4m and restores 150 MP.",
+  "string_id": 2902000,
+  "cooldown_id": 3051,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2templarskill003",
+    "client_name": "A2TemplarSkill003",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill003_T1_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill003_T1_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/Fly/AM/GF_Fly_Templar_SW_Skill003_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/Fly/AM/GM_Fly_Templar_SW_Skill003_AM.uasset",
+    "animation_length": 1.633333,
+    "hitpoint_time": 0.4
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_TemplarSkill003",
+    "new_prt": "sk_FC_AF_TemplarS_0b28",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      40,
+      170,
+      255
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_kn_fortitudewave",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "foot",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_pos",
+    "trail_tex": "fxtrail_skill_knt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5301,
+      "learn_id": 5301,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 249,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 150
+        }
+      ],
+      "item": {
+        "item_id": 169950301,
+        "string_id": 2902010,
+        "name": "Skill Book: Desperate Strike I",
+        "description": "Learn the Templar skill Desperate Strike I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5302,
+      "learn_id": 5302,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 378,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 188
+        }
+      ],
+      "item": {
+        "item_id": 169950302,
+        "string_id": 2902012,
+        "name": "Skill Book: Desperate Strike II",
+        "description": "Learn the Templar skill Desperate Strike II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5303,
+      "learn_id": 5303,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 508,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 225
+        }
+      ],
+      "item": {
+        "item_id": 169950303,
+        "string_id": 2902014,
+        "name": "Skill Book: Desperate Strike III",
+        "description": "Learn the Templar skill Desperate Strike III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5304,
+      "learn_id": 5304,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 637,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 262
+        }
+      ],
+      "item": {
+        "item_id": 169950304,
+        "string_id": 2902016,
+        "name": "Skill Book: Desperate Strike IV",
+        "description": "Learn the Templar skill Desperate Strike IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5305,
+      "learn_id": 5305,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 300
+        }
+      ],
+      "item": {
+        "item_id": 169950305,
+        "string_id": 2902018,
+        "name": "Skill Book: Desperate Strike V",
+        "description": "Learn the Templar skill Desperate Strike V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5306,
+      "learn_id": 5306,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 896,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 338
+        }
+      ],
+      "item": {
+        "item_id": 169950306,
+        "string_id": 2902020,
+        "name": "Skill Book: Desperate Strike VI",
+        "description": "Learn the Templar skill Desperate Strike VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12030000,
+    "class": "TEMPLAR",
+    "slot": 3,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_003.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill003.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/08_Templar/SW/Templar_Skill003_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill003_Hit_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill003_Hit_01_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill003_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill003_Hit_02_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill003_Hit_03.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill003_Hit_03_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 72.6,
+      "max_jump_z_cm": 110.6,
+      "has_flip": true,
+      "flags": [
+        "return_eased",
+        "leap",
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

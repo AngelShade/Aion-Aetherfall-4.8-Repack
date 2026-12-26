@@ -1,0 +1,322 @@
+{
+  "slug": "rending_blow",
+  "group": "AF_RendingBlow",
+  "stack": "AF_RendingBlow",
+  "name": "Rending Blow",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to up to 4 enemies within 4m and inflicts Bleed for 6s.",
+  "string_id": 2900360,
+  "cooldown_id": 3010,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 30,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2rendingblow",
+    "client_name": "A2RendingBlow",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill001_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill001_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill001_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill001_AM.uasset",
+    "animation_length": 1.933333,
+    "hitpoint_time": 0.514154
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RendingBlow",
+    "new_prt": "skill_FC_AF_RendingBlow",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      127,
+      54
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_fi_cruelblow",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "hit_fx_ex1_suffix": "G1.hit_Ex",
+    "trail_tex": "fxtrail_skill_fgt",
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 5055,
+      "learn_id": 5055,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 40,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 213,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 63,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155105
+        }
+      ],
+      "item": {
+        "item_id": 169950055,
+        "string_id": 2900370,
+        "name": "Skill Book: Rending Blow I",
+        "description": "Learn the Gladiator skill Rending Blow I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5056,
+      "learn_id": 5056,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 50,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 324,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 85,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155105
+        }
+      ],
+      "item": {
+        "item_id": 169950056,
+        "string_id": 2900372,
+        "name": "Skill Book: Rending Blow II",
+        "description": "Learn the Gladiator skill Rending Blow II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5057,
+      "learn_id": 5057,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 60,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 435,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 107,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155105
+        }
+      ],
+      "item": {
+        "item_id": 169950057,
+        "string_id": 2900374,
+        "name": "Skill Book: Rending Blow III",
+        "description": "Learn the Gladiator skill Rending Blow III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5058,
+      "learn_id": 5058,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 70,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 545,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 129,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155105
+        }
+      ],
+      "item": {
+        "item_id": 169950058,
+        "string_id": 2900376,
+        "name": "Skill Book: Rending Blow IV",
+        "description": "Learn the Gladiator skill Rending Blow IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5059,
+      "learn_id": 5059,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 80,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 656,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 151,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155105
+        }
+      ],
+      "item": {
+        "item_id": 169950059,
+        "string_id": 2900378,
+        "name": "Skill Book: Rending Blow V",
+        "description": "Learn the Gladiator skill Rending Blow V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5060,
+      "learn_id": 5060,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 90,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 173,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155105
+        }
+      ],
+      "item": {
+        "item_id": 169950060,
+        "string_id": 2900380,
+        "name": "Skill Book: Rending Blow VI",
+        "description": "Learn the Gladiator skill Rending Blow VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11010000,
+    "class": "GLADIATOR",
+    "slot": 1,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_001.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill001.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill001_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_B_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_B_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_C_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_C_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_D_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_D_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_E_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_E_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill001_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 40.9,
+      "max_jump_z_cm": 2.3,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Bleeding and taking periodic damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

@@ -1,0 +1,339 @@
+{
+  "slug": "assassin_skill_036",
+  "group": "AF_AssassinSkill036",
+  "stack": "AF_AssassinSkill036",
+  "name": "Infiltrate",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Dark damage to a target within [%First_Target_Valid_Distance]m and weakens enemy accuracy and defenses for 6s.",
+  "string_id": 2904280,
+  "cooldown_id": 3108,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 200,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 10,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2assassinskill036",
+    "client_name": "A2AssassinSkill036",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill036_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill036_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill036_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill036_AM.uasset",
+    "animation_length": 1.55,
+    "hitpoint_time": 0.85238,
+    "max_duration": 1.55
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill036",
+    "new_prt": "sk_FC_AF_Assassin_1836",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      188,
+      247
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_as_venomslash",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weaponbody",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "hit_fx_ex1_suffix": "G1.hit_ex",
+    "trail_tex": "fxtrail_skill_fgt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5643,
+      "learn_id": 5643,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 240,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155075
+        }
+      ],
+      "item": {
+        "item_id": 169950643,
+        "string_id": 2904290,
+        "name": "Skill Book: Infiltrate I",
+        "description": "Learn the Assassin skill Infiltrate I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5644,
+      "learn_id": 5644,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 365,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155075
+        }
+      ],
+      "item": {
+        "item_id": 169950644,
+        "string_id": 2904292,
+        "name": "Skill Book: Infiltrate II",
+        "description": "Learn the Assassin skill Infiltrate II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5645,
+      "learn_id": 5645,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 490,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155075
+        }
+      ],
+      "item": {
+        "item_id": 169950645,
+        "string_id": 2904294,
+        "name": "Skill Book: Infiltrate III",
+        "description": "Learn the Assassin skill Infiltrate III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5646,
+      "learn_id": 5646,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 614,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155075
+        }
+      ],
+      "item": {
+        "item_id": 169950646,
+        "string_id": 2904296,
+        "name": "Skill Book: Infiltrate IV",
+        "description": "Learn the Assassin skill Infiltrate IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5647,
+      "learn_id": 5647,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 739,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155075
+        }
+      ],
+      "item": {
+        "item_id": 169950647,
+        "string_id": 2904298,
+        "name": "Skill Book: Infiltrate V",
+        "description": "Learn the Assassin skill Infiltrate V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5648,
+      "learn_id": 5648,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 864,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155075
+        }
+      ],
+      "item": {
+        "item_id": 169950648,
+        "string_id": 2904300,
+        "name": "Skill Book: Infiltrate VI",
+        "description": "Learn the Assassin skill Infiltrate VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13360000,
+    "class": "ASSASSIN",
+    "slot": 36,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_036.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill036.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill036_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill036_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill036_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 25.3,
+      "max_jump_z_cm": 151.7,
+      "has_flip": true,
+      "flags": [
+        "return_eased",
+        "leap",
+        "acrobatic_flip",
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Combat accuracy and defense reduced.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

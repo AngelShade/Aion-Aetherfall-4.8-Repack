@@ -1,0 +1,289 @@
+{
+  "slug": "chanter_skill_012",
+  "group": "AF_ChanterSkill012",
+  "stack": "AF_ChanterSkill012",
+  "name": "Recuperation",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m and regenerates additional HP over 10s.",
+  "string_id": 2909280,
+  "cooldown_id": 3233,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 150,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2chanterskill012",
+    "client_name": "A2ChanterSkill012",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill012_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill012_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill012_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill012_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill012_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill012_Casting_AM.uasset",
+    "animation_length": 1.933333,
+    "hitpoint_time": 0.579859
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill012",
+    "new_prt": "sk_FC_AF_ChanterS_2350",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      104,
+      255,
+      168
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_ch_surperiorheal",
+    "cast_fx_suffix": "G1.cast",
+    "cast_fx_bone": "Rwaist_bone",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "FX_HIT",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "foot"
+  },
+  "ranks": [
+    {
+      "skill_id": 6393,
+      "learn_id": 6393,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 555,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 125,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155081
+        }
+      ],
+      "item": {
+        "item_id": 169951393,
+        "string_id": 2909290,
+        "name": "Skill Book: Recuperation I",
+        "description": "Learn the Chanter skill Recuperation I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6394,
+      "learn_id": 6394,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 844,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 169,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155081
+        }
+      ],
+      "item": {
+        "item_id": 169951394,
+        "string_id": 2909292,
+        "name": "Skill Book: Recuperation II",
+        "description": "Learn the Chanter skill Recuperation II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6395,
+      "learn_id": 6395,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1132,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 212,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155081
+        }
+      ],
+      "item": {
+        "item_id": 169951395,
+        "string_id": 2909294,
+        "name": "Skill Book: Recuperation III",
+        "description": "Learn the Chanter skill Recuperation III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6396,
+      "learn_id": 6396,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1421,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 256,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155081
+        }
+      ],
+      "item": {
+        "item_id": 169951396,
+        "string_id": 2909296,
+        "name": "Skill Book: Recuperation IV",
+        "description": "Learn the Chanter skill Recuperation IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6397,
+      "learn_id": 6397,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1709,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 300,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155081
+        }
+      ],
+      "item": {
+        "item_id": 169951397,
+        "string_id": 2909298,
+        "name": "Skill Book: Recuperation V",
+        "description": "Learn the Chanter skill Recuperation V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6398,
+      "learn_id": 6398,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1998,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 344,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155081
+        }
+      ],
+      "item": {
+        "item_id": 169951398,
+        "string_id": 2909300,
+        "name": "Skill Book: Recuperation VI",
+        "description": "Learn the Chanter skill Recuperation VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18120000,
+    "class": "CHANTER",
+    "slot": 12,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_012.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill012.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill012_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 22.5,
+      "max_jump_z_cm": 0.4,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL",
+  "abnormal_description": "Regenerating HP every 2s.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

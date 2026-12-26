@@ -1,0 +1,267 @@
+{
+  "slug": "cleric_skill_026",
+  "group": "AF_ClericSkill026",
+  "stack": "AF_ClericSkill026",
+  "name": "Blessed Shield",
+  "description": "Creates a protective barrier around the caster that absorbs up to [%e1.Shield.ShieldValue] damage for 15s.",
+  "string_id": 2908320,
+  "cooldown_id": 3209,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 120,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill026",
+    "client_name": "A2ClericSkill026",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill026_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill026_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill026_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill026_Casting_AM.uasset",
+    "animation_length": 1.75,
+    "hitpoint_time": 0.282162,
+    "max_duration": 1.75
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill026",
+    "new_prt": "skill_FC_AF_ClericSkill026",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      41,
+      243,
+      216
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_tranquility",
+    "cast_fx_suffix": "Tranquility.cast",
+    "cast_fx_bone": "ground",
+    "fire_fx_suffix": "Tranquility.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "Tranquility.hit",
+    "hit_fx_bone": "ground"
+  },
+  "ranks": [
+    {
+      "skill_id": 6249,
+      "learn_id": 6249,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 630,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155098
+        }
+      ],
+      "item": {
+        "item_id": 169951249,
+        "string_id": 2908330,
+        "name": "Skill Book: Blessed Shield I",
+        "description": "Learn the Cleric skill Blessed Shield I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6250,
+      "learn_id": 6250,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 958,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155098
+        }
+      ],
+      "item": {
+        "item_id": 169951250,
+        "string_id": 2908332,
+        "name": "Skill Book: Blessed Shield II",
+        "description": "Learn the Cleric skill Blessed Shield II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6251,
+      "learn_id": 6251,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1285,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155098
+        }
+      ],
+      "item": {
+        "item_id": 169951251,
+        "string_id": 2908334,
+        "name": "Skill Book: Blessed Shield III",
+        "description": "Learn the Cleric skill Blessed Shield III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6252,
+      "learn_id": 6252,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1613,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155098
+        }
+      ],
+      "item": {
+        "item_id": 169951252,
+        "string_id": 2908336,
+        "name": "Skill Book: Blessed Shield IV",
+        "description": "Learn the Cleric skill Blessed Shield IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6253,
+      "learn_id": 6253,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1940,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155098
+        }
+      ],
+      "item": {
+        "item_id": 169951253,
+        "string_id": 2908338,
+        "name": "Skill Book: Blessed Shield V",
+        "description": "Learn the Cleric skill Blessed Shield V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6254,
+      "learn_id": 6254,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2268,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155098
+        }
+      ],
+      "item": {
+        "item_id": 169951254,
+        "string_id": 2908340,
+        "name": "Skill Book: Blessed Shield VI",
+        "description": "Learn the Cleric skill Blessed Shield VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17260000,
+    "class": "CLERIC",
+    "slot": 26,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_026.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill026.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill026_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill026_Hit.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 28.4,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Protected by a damage-absorbing barrier.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

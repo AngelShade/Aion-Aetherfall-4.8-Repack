@@ -1,0 +1,289 @@
+{
+  "slug": "spirit_master_skill_019",
+  "group": "AF_SpiritMasterSkill019",
+  "stack": "AF_SpiritMasterSkill019",
+  "name": "Enhance: Spirit's Benediction",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m and regenerates additional HP over 10s.",
+  "string_id": 2907320,
+  "cooldown_id": 3184,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2spiritmasterskill019",
+    "client_name": "A2SpiritMasterSkill019",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill019_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill019_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill019_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill019_AM.uasset",
+    "animation_length": 1.266667,
+    "hitpoint_time": 0.160001
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SpiritMasterSkill019",
+    "new_prt": "sk_FC_AF_SpiritMa_a790",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      112,
+      231,
+      110
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_el_sleepingspirit",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6099,
+      "learn_id": 6099,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 555,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 155,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155036
+        }
+      ],
+      "item": {
+        "item_id": 169951099,
+        "string_id": 2907330,
+        "name": "Skill Book: Enhance: Spirit's Benediction I",
+        "description": "Learn the Spirit Master skill Enhance: Spirit's Benediction I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6100,
+      "learn_id": 6100,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 844,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 209,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155036
+        }
+      ],
+      "item": {
+        "item_id": 169951100,
+        "string_id": 2907332,
+        "name": "Skill Book: Enhance: Spirit's Benediction II",
+        "description": "Learn the Spirit Master skill Enhance: Spirit's Benediction II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6101,
+      "learn_id": 6101,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1132,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 264,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155036
+        }
+      ],
+      "item": {
+        "item_id": 169951101,
+        "string_id": 2907334,
+        "name": "Skill Book: Enhance: Spirit's Benediction III",
+        "description": "Learn the Spirit Master skill Enhance: Spirit's Benediction III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6102,
+      "learn_id": 6102,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1421,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 318,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155036
+        }
+      ],
+      "item": {
+        "item_id": 169951102,
+        "string_id": 2907336,
+        "name": "Skill Book: Enhance: Spirit's Benediction IV",
+        "description": "Learn the Spirit Master skill Enhance: Spirit's Benediction IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6103,
+      "learn_id": 6103,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1709,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 372,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155036
+        }
+      ],
+      "item": {
+        "item_id": 169951103,
+        "string_id": 2907338,
+        "name": "Skill Book: Enhance: Spirit's Benediction V",
+        "description": "Learn the Spirit Master skill Enhance: Spirit's Benediction V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6104,
+      "learn_id": 6104,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1998,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 426,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155036
+        }
+      ],
+      "item": {
+        "item_id": 169951104,
+        "string_id": 2907340,
+        "name": "Skill Book: Enhance: Spirit's Benediction VI",
+        "description": "Learn the Spirit Master skill Enhance: Spirit's Benediction VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16190000,
+    "class": "SPIRIT_MASTER",
+    "slot": 19,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_019.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill019.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill019_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_shoot",
+      "raw_max_horiz_cm": 73.6,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "return_eased"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Regenerating HP every 2s.",
+  "skill_category": "HEAL"
+}

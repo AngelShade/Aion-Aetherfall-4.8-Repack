@@ -1,0 +1,297 @@
+{
+  "slug": "flash_slice",
+  "group": "AF_FlashSlice",
+  "stack": "AF_FlashSlice",
+  "name": "Flash Slice",
+  "description": "Slashes through up to 4 enemies within 4m in a blinding flash, dealing [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] damage and inflicting Bleed for 6s.",
+  "string_id": 2900120,
+  "cooldown_id": 3004,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 70,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2flashslice",
+    "client_name": "A2FlashSlice",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill005_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill005_AM.uasset",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill005_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill005_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "animation_length": 1.566667,
+    "hitpoint_time": 0.219
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_FlashSlice",
+    "new_prt": "skill_AF_FlashSlice",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      75,
+      215,
+      255
+    ],
+    "scale_mul": 1.2,
+    "fxc_scale_mul": 1.15,
+    "texture_colorize": true,
+    "donor_fxc": "FC_AS_dagger",
+    "fire_fx_suffix": "DeathBringer.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "DeathBringer.hit",
+    "hit_fx_bone": "ground",
+    "hit_fx_ex1_suffix": "DeathBringer.hit_ex",
+    "trail_tex": "fxtrail_skill_fgt",
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 5019,
+      "learn_id": 5019,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 50,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 245,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 40,
+          "duration2": 6000,
+          "effectid": 155003,
+          "accmod2": 300,
+          "element": "DARK",
+          "preeffect": 1
+        }
+      ],
+      "item": {
+        "item_id": 169950019,
+        "string_id": 2900130,
+        "name": "Skill Book: Flash Slice I",
+        "description": "Learn the Assassin skill Flash Slice I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5020,
+      "learn_id": 5020,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 60,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 372,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 54,
+          "duration2": 6000,
+          "effectid": 155003,
+          "accmod2": 300,
+          "element": "DARK",
+          "preeffect": 1
+        }
+      ],
+      "item": {
+        "item_id": 169950020,
+        "string_id": 2900132,
+        "name": "Skill Book: Flash Slice II",
+        "description": "Learn the Assassin skill Flash Slice II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5021,
+      "learn_id": 5021,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 70,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 500,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 68,
+          "duration2": 6000,
+          "effectid": 155003,
+          "accmod2": 300,
+          "element": "DARK",
+          "preeffect": 1
+        }
+      ],
+      "item": {
+        "item_id": 169950021,
+        "string_id": 2900134,
+        "name": "Skill Book: Flash Slice III",
+        "description": "Learn the Assassin skill Flash Slice III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5022,
+      "learn_id": 5022,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 80,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 627,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 82,
+          "duration2": 6000,
+          "effectid": 155003,
+          "accmod2": 300,
+          "element": "DARK",
+          "preeffect": 1
+        }
+      ],
+      "item": {
+        "item_id": 169950022,
+        "string_id": 2900136,
+        "name": "Skill Book: Flash Slice IV",
+        "description": "Learn the Assassin skill Flash Slice IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5023,
+      "learn_id": 5023,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 90,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 755,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 96,
+          "duration2": 6000,
+          "effectid": 155003,
+          "accmod2": 300,
+          "element": "DARK",
+          "preeffect": 1
+        }
+      ],
+      "item": {
+        "item_id": 169950023,
+        "string_id": 2900138,
+        "name": "Skill Book: Flash Slice V",
+        "description": "Learn the Assassin skill Flash Slice V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5024,
+      "learn_id": 5024,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 100,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 882,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 110,
+          "duration2": 6000,
+          "effectid": 155003,
+          "accmod2": 300,
+          "element": "DARK",
+          "preeffect": 1
+        }
+      ],
+      "item": {
+        "item_id": 169950024,
+        "string_id": 2900140,
+        "name": "Skill Book: Flash Slice VI",
+        "description": "Learn the Assassin skill Flash Slice VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13050000,
+    "class": "ASSASSIN",
+    "slot": 5,
+    "passive": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_005.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill005.uasset",
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill005_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill005_Hit_Add.uasset"
+    ],
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Suffering shadow laceration damage every 1s."
+}

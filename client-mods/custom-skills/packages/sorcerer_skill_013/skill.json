@@ -1,0 +1,240 @@
+{
+  "slug": "sorcerer_skill_013",
+  "group": "AF_SorcererSkill013",
+  "stack": "AF_SorcererSkill013",
+  "name": "Soul Freeze",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Water damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2906080,
+  "cooldown_id": 3153,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 450,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2sorcererskill013",
+    "client_name": "A2SorcererSkill013",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill013_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill013_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill013_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill013_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill013_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill013_Casting_AM.uasset",
+    "animation_length": 2.166667,
+    "hitpoint_time": 0.49
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill013",
+    "new_prt": "sk_FC_AF_Sorcerer_dd5e",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      125,
+      58,
+      235
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_WI_SoulFreeze",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5913,
+      "learn_id": 5913,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 312,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950913,
+        "string_id": 2906090,
+        "name": "Skill Book: Soul Freeze I",
+        "description": "Learn the Sorcerer skill Soul Freeze I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5914,
+      "learn_id": 5914,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 474,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950914,
+        "string_id": 2906092,
+        "name": "Skill Book: Soul Freeze II",
+        "description": "Learn the Sorcerer skill Soul Freeze II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5915,
+      "learn_id": 5915,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 636,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950915,
+        "string_id": 2906094,
+        "name": "Skill Book: Soul Freeze III",
+        "description": "Learn the Sorcerer skill Soul Freeze III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5916,
+      "learn_id": 5916,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 799,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950916,
+        "string_id": 2906096,
+        "name": "Skill Book: Soul Freeze IV",
+        "description": "Learn the Sorcerer skill Soul Freeze IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5917,
+      "learn_id": 5917,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 961,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950917,
+        "string_id": 2906098,
+        "name": "Skill Book: Soul Freeze V",
+        "description": "Learn the Sorcerer skill Soul Freeze V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5918,
+      "learn_id": 5918,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1123,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950918,
+        "string_id": 2906100,
+        "name": "Skill Book: Soul Freeze VI",
+        "description": "Learn the Sorcerer skill Soul Freeze VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15130000,
+    "class": "SORCERER",
+    "slot": 13,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_013.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill013.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill013_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill013_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill013_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 41.1,
+      "max_jump_z_cm": 0.2,
+      "has_flip": false,
+      "flags": [
+        "return_eased",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

@@ -1,0 +1,316 @@
+{
+  "slug": "cleric_skill_008",
+  "group": "AF_ClericSkill008",
+  "stack": "AF_ClericSkill008",
+  "name": "Debilitating Mark",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Wind damage to up to 4 enemies within 4m and inflicts burning damage over 6s.",
+  "string_id": 2907880,
+  "cooldown_id": 3198,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 100,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2clericskill008",
+    "client_name": "A2ClericSkill008",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill008_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill008_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill008_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill008_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill008_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill008_Casting_AM.uasset",
+    "animation_length": 1.49,
+    "hitpoint_time": 0.7,
+    "max_duration": 1.49
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill008",
+    "new_prt": "skill_FC_AF_ClericSkill008",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      142,
+      127,
+      255
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_godsvoice",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "FX_HIT",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 0,
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 6183,
+      "learn_id": 6183,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 339,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 76,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155090
+        }
+      ],
+      "item": {
+        "item_id": 169951183,
+        "string_id": 2907890,
+        "name": "Skill Book: Debilitating Mark I",
+        "description": "Learn the Cleric skill Debilitating Mark I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6184,
+      "learn_id": 6184,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 515,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 103,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155090
+        }
+      ],
+      "item": {
+        "item_id": 169951184,
+        "string_id": 2907892,
+        "name": "Skill Book: Debilitating Mark II",
+        "description": "Learn the Cleric skill Debilitating Mark II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6185,
+      "learn_id": 6185,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 692,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 129,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155090
+        }
+      ],
+      "item": {
+        "item_id": 169951185,
+        "string_id": 2907894,
+        "name": "Skill Book: Debilitating Mark III",
+        "description": "Learn the Cleric skill Debilitating Mark III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6186,
+      "learn_id": 6186,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 868,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 156,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155090
+        }
+      ],
+      "item": {
+        "item_id": 169951186,
+        "string_id": 2907896,
+        "name": "Skill Book: Debilitating Mark IV",
+        "description": "Learn the Cleric skill Debilitating Mark IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6187,
+      "learn_id": 6187,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1044,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 182,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155090
+        }
+      ],
+      "item": {
+        "item_id": 169951187,
+        "string_id": 2907898,
+        "name": "Skill Book: Debilitating Mark V",
+        "description": "Learn the Cleric skill Debilitating Mark V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6188,
+      "learn_id": 6188,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1220,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 209,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155090
+        }
+      ],
+      "item": {
+        "item_id": 169951188,
+        "string_id": 2907900,
+        "name": "Skill Book: Debilitating Mark VI",
+        "description": "Learn the Cleric skill Debilitating Mark VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17080000,
+    "class": "CLERIC",
+    "slot": 8,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_008.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill008.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill008_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Cleric_Skill008.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill008_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill008_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 25.6,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Taking periodic elemental damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

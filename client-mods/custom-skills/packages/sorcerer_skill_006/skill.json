@@ -1,0 +1,268 @@
+{
+  "slug": "sorcerer_skill_006",
+  "group": "AF_SorcererSkill006",
+  "stack": "AF_SorcererSkill006",
+  "name": "Hellfire",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to up to 4 enemies within 4m.",
+  "string_id": 2905840,
+  "cooldown_id": 3147,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 450,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2sorcererskill006",
+    "client_name": "A2SorcererSkill006",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill006_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill006_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill006_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill006_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill006_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill006_Casting_AM.uasset",
+    "animation_length": 1.747,
+    "hitpoint_time": 0.244897,
+    "max_duration": 1.747
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill006",
+    "new_prt": "sk_FC_AF_Sorcerer_1890",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      243,
+      144,
+      54
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_wi_magicalchain",
+    "cast_fx_suffix": "G1.cast",
+    "cast_fx_bone": "Bip01 R finger11",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "bip01 r finger11",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "bip01 r finger11",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "fx_hit_fix",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5877,
+      "learn_id": 5877,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 348,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950877,
+        "string_id": 2905850,
+        "name": "Skill Book: Hellfire I",
+        "description": "Learn the Sorcerer skill Hellfire I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5878,
+      "learn_id": 5878,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 529,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950878,
+        "string_id": 2905852,
+        "name": "Skill Book: Hellfire II",
+        "description": "Learn the Sorcerer skill Hellfire II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5879,
+      "learn_id": 5879,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 710,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950879,
+        "string_id": 2905854,
+        "name": "Skill Book: Hellfire III",
+        "description": "Learn the Sorcerer skill Hellfire III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5880,
+      "learn_id": 5880,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 891,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950880,
+        "string_id": 2905856,
+        "name": "Skill Book: Hellfire IV",
+        "description": "Learn the Sorcerer skill Hellfire IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5881,
+      "learn_id": 5881,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1072,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950881,
+        "string_id": 2905858,
+        "name": "Skill Book: Hellfire V",
+        "description": "Learn the Sorcerer skill Hellfire V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5882,
+      "learn_id": 5882,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1253,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950882,
+        "string_id": 2905860,
+        "name": "Skill Book: Hellfire VI",
+        "description": "Learn the Sorcerer skill Hellfire VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15060000,
+    "class": "SORCERER",
+    "slot": 6,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_006.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill006.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill006_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill006.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill006_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill006_02_A1.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill006_03.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill006_03_A1.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill006_A1.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Full_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Full_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Full_Hit_02_A2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Full_Hit_A2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Full_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Full_Hit_Add_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Full_Hit_Add_02_A2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Full_Hit_Add_A2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Hit_A2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill006_Hit_Add_A2.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 28.9,
+      "max_jump_z_cm": 2.8,
+      "has_flip": true,
+      "flags": [
+        "acrobatic_flip",
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

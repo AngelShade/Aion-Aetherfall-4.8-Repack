@@ -1,0 +1,351 @@
+{
+  "slug": "templar_skill_008",
+  "group": "AF_TemplarSkill008",
+  "stack": "AF_TemplarSkill008",
+  "name": "Assault Fury",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to up to 4 enemies within 4m and slows Move Speed by 40% for 5s.",
+  "string_id": 2902080,
+  "cooldown_id": 3053,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 15,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2templarskill008",
+    "client_name": "A2TemplarSkill008",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill008_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill008_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "animation_length": 2.3,
+    "hitpoint_time": 0.947762
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_TemplarSkill008",
+    "new_prt": "sk_FC_AF_TemplarS_d2a0",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      217,
+      255,
+      100
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_KN_WindSnatcher",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "weapongroup",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1,
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5313,
+      "learn_id": 5313,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 339,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155159
+        }
+      ],
+      "item": {
+        "item_id": 169950313,
+        "string_id": 2902090,
+        "name": "Skill Book: Assault Fury I",
+        "description": "Learn the Templar skill Assault Fury I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5314,
+      "learn_id": 5314,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 515,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155159
+        }
+      ],
+      "item": {
+        "item_id": 169950314,
+        "string_id": 2902092,
+        "name": "Skill Book: Assault Fury II",
+        "description": "Learn the Templar skill Assault Fury II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5315,
+      "learn_id": 5315,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 692,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155159
+        }
+      ],
+      "item": {
+        "item_id": 169950315,
+        "string_id": 2902094,
+        "name": "Skill Book: Assault Fury III",
+        "description": "Learn the Templar skill Assault Fury III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5316,
+      "learn_id": 5316,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 868,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155159
+        }
+      ],
+      "item": {
+        "item_id": 169950316,
+        "string_id": 2902096,
+        "name": "Skill Book: Assault Fury IV",
+        "description": "Learn the Templar skill Assault Fury IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5317,
+      "learn_id": 5317,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1044,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155159
+        }
+      ],
+      "item": {
+        "item_id": 169950317,
+        "string_id": 2902098,
+        "name": "Skill Book: Assault Fury V",
+        "description": "Learn the Templar skill Assault Fury V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5318,
+      "learn_id": 5318,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1220,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155159
+        }
+      ],
+      "item": {
+        "item_id": 169950318,
+        "string_id": 2902100,
+        "name": "Skill Book: Assault Fury VI",
+        "description": "Learn the Templar skill Assault Fury VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12080000,
+    "class": "TEMPLAR",
+    "slot": 8,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_008.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill008.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/08_Templar/SW/Templar_Skill008_Sound.uasset",
+    "fx_task_types": [
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Templar_Skill008.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill008_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill008_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 18.8,
+      "max_jump_z_cm": 1.8,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Move Speed reduced by 40%.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

@@ -1,0 +1,240 @@
+{
+  "slug": "templar_skill_028",
+  "group": "AF_TemplarSkill028",
+  "stack": "AF_TemplarSkill028",
+  "name": "Empyrean Fury",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Light damage to a target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2902760,
+  "cooldown_id": 3070,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 4,
+    "awr": true
+  },
+  "motion": {
+    "name": "a2templarskill028",
+    "client_name": "A2TemplarSkill028",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill028_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill028_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "animation_length": 1.0,
+    "hitpoint_time": 0.153795
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_TemplarSkill028",
+    "new_prt": "sk_FC_AF_TemplarS_b022",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      147,
+      85,
+      237
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_kn_slashdown",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "ground",
+    "hit_fx_ex1_suffix": "G1.hit_ex1",
+    "trail_tex": "fxtrail_skill_knt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5415,
+      "learn_id": 5415,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 213,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950415,
+        "string_id": 2902770,
+        "name": "Skill Book: Empyrean Fury I",
+        "description": "Learn the Templar skill Empyrean Fury I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5416,
+      "learn_id": 5416,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 324,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950416,
+        "string_id": 2902772,
+        "name": "Skill Book: Empyrean Fury II",
+        "description": "Learn the Templar skill Empyrean Fury II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5417,
+      "learn_id": 5417,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 435,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950417,
+        "string_id": 2902774,
+        "name": "Skill Book: Empyrean Fury III",
+        "description": "Learn the Templar skill Empyrean Fury III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5418,
+      "learn_id": 5418,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 545,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950418,
+        "string_id": 2902776,
+        "name": "Skill Book: Empyrean Fury IV",
+        "description": "Learn the Templar skill Empyrean Fury IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5419,
+      "learn_id": 5419,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 656,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950419,
+        "string_id": 2902778,
+        "name": "Skill Book: Empyrean Fury V",
+        "description": "Learn the Templar skill Empyrean Fury V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5420,
+      "learn_id": 5420,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950420,
+        "string_id": 2902780,
+        "name": "Skill Book: Empyrean Fury VI",
+        "description": "Learn the Templar skill Empyrean Fury VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12280000,
+    "class": "TEMPLAR",
+    "slot": 28,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_028.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill028.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/08_Templar/SW/Templar_Skill028_Sound.uasset",
+    "fx_task_types": [
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill028_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill028_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 20.5,
+      "max_jump_z_cm": 0.2,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

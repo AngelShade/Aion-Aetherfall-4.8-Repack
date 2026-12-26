@@ -1,0 +1,308 @@
+{
+  "slug": "impactful_crush",
+  "group": "AF_ImpactfulCrush",
+  "stack": "AF_ImpactfulCrush",
+  "name": "Impactful Crush",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Dark damage to a target within [%First_Target_Valid_Distance]m and inflicts Stun for 3s.",
+  "string_id": 2909120,
+  "cooldown_id": 3229,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 150,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2impactfulcrush",
+    "client_name": "A2ImpactfulCrush",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill006_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill006_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill006_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill006_AM.uasset",
+    "animation_length": 1.783333,
+    "hitpoint_time": 0.274368
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ImpactfulCrush",
+    "new_prt": "skill_FC_AF_ImpactfulCrush",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      146,
+      108,
+      255
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_CH_Strike",
+    "fire_fx_suffix": "mortal.fire",
+    "fire_fx_bone": "weapongroup",
+    "ammo_fx_suffix": "mortal.ammo",
+    "ammo_bone": "ground",
+    "hit_fx_suffix": "mortal.hit",
+    "hit_fx_bone": "ground",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 6369,
+      "learn_id": 6369,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 348,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155077
+        }
+      ],
+      "item": {
+        "item_id": 169951369,
+        "string_id": 2909130,
+        "name": "Skill Book: Impactful Crush I",
+        "description": "Learn the Chanter skill Impactful Crush I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6370,
+      "learn_id": 6370,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 529,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155077
+        }
+      ],
+      "item": {
+        "item_id": 169951370,
+        "string_id": 2909132,
+        "name": "Skill Book: Impactful Crush II",
+        "description": "Learn the Chanter skill Impactful Crush II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6371,
+      "learn_id": 6371,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 710,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155077
+        }
+      ],
+      "item": {
+        "item_id": 169951371,
+        "string_id": 2909134,
+        "name": "Skill Book: Impactful Crush III",
+        "description": "Learn the Chanter skill Impactful Crush III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6372,
+      "learn_id": 6372,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 891,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155077
+        }
+      ],
+      "item": {
+        "item_id": 169951372,
+        "string_id": 2909136,
+        "name": "Skill Book: Impactful Crush IV",
+        "description": "Learn the Chanter skill Impactful Crush IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6373,
+      "learn_id": 6373,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1072,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155077
+        }
+      ],
+      "item": {
+        "item_id": 169951373,
+        "string_id": 2909138,
+        "name": "Skill Book: Impactful Crush V",
+        "description": "Learn the Chanter skill Impactful Crush V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6374,
+      "learn_id": 6374,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1253,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155077
+        }
+      ],
+      "item": {
+        "item_id": 169951374,
+        "string_id": 2909140,
+        "name": "Skill Book: Impactful Crush VI",
+        "description": "Learn the Chanter skill Impactful Crush VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18060000,
+    "class": "CHANTER",
+    "slot": 6,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_006.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill006.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill006_Sound.uasset",
+    "fx_task_types": [
+      "BeamParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Chanter_Skill006.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill006_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill006_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 30.6,
+      "max_jump_z_cm": 0.4,
+      "has_flip": false,
+      "flags": [
+        "return_eased",
+        "beam",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 60,
+  "abnormal_description": "Stunned and unable to act.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

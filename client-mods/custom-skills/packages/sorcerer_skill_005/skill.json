@@ -1,0 +1,309 @@
+{
+  "slug": "sorcerer_skill_005",
+  "group": "AF_SorcererSkill005",
+  "stack": "AF_SorcererSkill005",
+  "name": "Blaze",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and inflicts burning damage over 6s.",
+  "string_id": 2905800,
+  "cooldown_id": 3146,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2sorcererskill005",
+    "client_name": "A2SorcererSkill005",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill005_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill005_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill005_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill005_AM.uasset",
+    "animation_length": 1.833333,
+    "hitpoint_time": 0.266667
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill005",
+    "new_prt": "sk_FC_AF_Sorcerer_492a",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      159,
+      132
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_WI_AbysalStalker",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "bip01 r finger11",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "Rwaist_bone",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "fx_hit_fix",
+    "hit_fx_ex1_suffix": "G1.hit_ex1",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1,
+    "merge_cast_into_fire": true,
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 5871,
+      "learn_id": 5871,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 285,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 100,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155139
+        }
+      ],
+      "item": {
+        "item_id": 169950871,
+        "string_id": 2905810,
+        "name": "Skill Book: Blaze I",
+        "description": "Learn the Sorcerer skill Blaze I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5872,
+      "learn_id": 5872,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 433,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 135,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155139
+        }
+      ],
+      "item": {
+        "item_id": 169950872,
+        "string_id": 2905812,
+        "name": "Skill Book: Blaze II",
+        "description": "Learn the Sorcerer skill Blaze II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5873,
+      "learn_id": 5873,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 581,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 170,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155139
+        }
+      ],
+      "item": {
+        "item_id": 169950873,
+        "string_id": 2905814,
+        "name": "Skill Book: Blaze III",
+        "description": "Learn the Sorcerer skill Blaze III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5874,
+      "learn_id": 5874,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 730,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 205,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155139
+        }
+      ],
+      "item": {
+        "item_id": 169950874,
+        "string_id": 2905816,
+        "name": "Skill Book: Blaze IV",
+        "description": "Learn the Sorcerer skill Blaze IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5875,
+      "learn_id": 5875,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 878,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 240,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155139
+        }
+      ],
+      "item": {
+        "item_id": 169950875,
+        "string_id": 2905818,
+        "name": "Skill Book: Blaze V",
+        "description": "Learn the Sorcerer skill Blaze V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5876,
+      "learn_id": 5876,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1026,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 275,
+          "duration2": 6000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155139
+        }
+      ],
+      "item": {
+        "item_id": 169950876,
+        "string_id": 2905820,
+        "name": "Skill Book: Blaze VI",
+        "description": "Learn the Sorcerer skill Blaze VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15050000,
+    "class": "SORCERER",
+    "slot": 5,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_005.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill005.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill005_Sound.uasset",
+    "fx_task_types": [
+      "DynamicParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill005_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill005_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "hand_extension",
+      "raw_max_horiz_cm": 9.4,
+      "max_jump_z_cm": 0.7,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Taking periodic elemental damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

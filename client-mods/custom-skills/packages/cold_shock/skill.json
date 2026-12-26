@@ -1,0 +1,225 @@
+{
+  "slug": "cold_shock",
+  "group": "AF_ColdShock",
+  "stack": "AF_ColdShock",
+  "name": "Cold Shock",
+  "description": "Blasts a target within [%First_Target_Valid_Distance]m with freezing aether, dealing [%e1.SpellATK_Instant.FixDamage] Water damage.",
+  "string_id": 2900240,
+  "cooldown_id": 3007,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 40,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2coldshock",
+    "client_name": "A2ColdShock",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill001_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill001_AM.uasset",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill001_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill001_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "animation_length": 1.333333,
+    "hitpoint_time": 0.222
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ColdShock",
+    "new_prt": "skill_AF_ColdShock",
+    "clone_all_prts": true,
+    "color_mul": [
+      0.85,
+      1.12,
+      1.25,
+      1.0
+    ],
+    "scale_mul": 1.2,
+    "fxc_scale_mul": 1.15,
+    "texture_colorize": true,
+    "merge_cast_into_fire": true,
+    "donor_fxc": "FC_WI_ZeroPoint",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "bip01 r finger11",
+    "ammo_fx": "FC_WI_IceLance.G1.ammo",
+    "ammo_bone": "bip01 r finger11",
+    "ammo_fx_type": 0,
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5037,
+      "learn_id": 5037,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 245,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950037,
+        "string_id": 2900250,
+        "name": "Skill Book: Cold Shock I",
+        "description": "Learn the Spirit Master skill Cold Shock I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5038,
+      "learn_id": 5038,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 372,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950038,
+        "string_id": 2900252,
+        "name": "Skill Book: Cold Shock II",
+        "description": "Learn the Spirit Master skill Cold Shock II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5039,
+      "learn_id": 5039,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 500,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950039,
+        "string_id": 2900254,
+        "name": "Skill Book: Cold Shock III",
+        "description": "Learn the Spirit Master skill Cold Shock III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5040,
+      "learn_id": 5040,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 627,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950040,
+        "string_id": 2900256,
+        "name": "Skill Book: Cold Shock IV",
+        "description": "Learn the Spirit Master skill Cold Shock IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5041,
+      "learn_id": 5041,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 755,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950041,
+        "string_id": 2900258,
+        "name": "Skill Book: Cold Shock V",
+        "description": "Learn the Spirit Master skill Cold Shock V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5042,
+      "learn_id": 5042,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 882,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950042,
+        "string_id": 2900260,
+        "name": "Skill Book: Cold Shock VI",
+        "description": "Learn the Spirit Master skill Cold Shock VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16010000,
+    "class": "SPIRIT_MASTER",
+    "slot": 1,
+    "passive": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_001.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill001.uasset",
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill001_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill001_Hit_Add.uasset"
+    ],
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

@@ -1,0 +1,301 @@
+{
+  "slug": "bolt",
+  "group": "AF_Bolt",
+  "stack": "AF_Bolt",
+  "name": "Bolt",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Wind damage to up to 4 enemies within 4m and inflicts Stun for 3s.",
+  "string_id": 2910720,
+  "cooldown_id": 3269,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2bolt",
+    "client_name": "A2Bolt",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill006_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill006_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill006_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill006_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill006_Charging_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill006_Charging_AM.uasset",
+    "animation_length": 2.22,
+    "hitpoint_time": 1.3,
+    "max_duration": 2.22
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_Bolt",
+    "new_prt": "skill_FC_AF_Bolt",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      243,
+      70,
+      66
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_PR_LightningBolt",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 6609,
+      "learn_id": 6609,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 418,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155059
+        }
+      ],
+      "item": {
+        "item_id": 169951609,
+        "string_id": 2910730,
+        "name": "Skill Book: Bolt I",
+        "description": "Learn the Cleric skill Bolt I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6610,
+      "learn_id": 6610,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 635,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155059
+        }
+      ],
+      "item": {
+        "item_id": 169951610,
+        "string_id": 2910732,
+        "name": "Skill Book: Bolt II",
+        "description": "Learn the Cleric skill Bolt II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6611,
+      "learn_id": 6611,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 853,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155059
+        }
+      ],
+      "item": {
+        "item_id": 169951611,
+        "string_id": 2910734,
+        "name": "Skill Book: Bolt III",
+        "description": "Learn the Cleric skill Bolt III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6612,
+      "learn_id": 6612,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1070,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155059
+        }
+      ],
+      "item": {
+        "item_id": 169951612,
+        "string_id": 2910736,
+        "name": "Skill Book: Bolt IV",
+        "description": "Learn the Cleric skill Bolt IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6613,
+      "learn_id": 6613,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1287,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155059
+        }
+      ],
+      "item": {
+        "item_id": 169951613,
+        "string_id": 2910738,
+        "name": "Skill Book: Bolt V",
+        "description": "Learn the Cleric skill Bolt V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6614,
+      "learn_id": 6614,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1505,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stun",
+          "duration2": 3000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155059
+        }
+      ],
+      "item": {
+        "item_id": 169951614,
+        "string_id": 2910740,
+        "name": "Skill Book: Bolt VI",
+        "description": "Learn the Cleric skill Bolt VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17060000,
+    "class": "CLERIC",
+    "slot": 6,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_006.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill006.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill006_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill006_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill006_Hit_A.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill006_Hit_A_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill006_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill006_Hit_B.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill006_Hit_B_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill006_Hit_C.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill006_Hit_C_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 19.1,
+      "max_jump_z_cm": 2.1,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed",
+        "charge",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Stunned and unable to act."
+}

@@ -1,0 +1,309 @@
+{
+  "slug": "cleric_skill_041",
+  "group": "AF_ClericSkill041",
+  "stack": "AF_ClericSkill041",
+  "name": "Light of Protection",
+  "description": "Fortifies defensive posture, increasing Physical Defense and Magical Resist for 15s.",
+  "string_id": 2908720,
+  "cooldown_id": 3219,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill041",
+    "client_name": "A2ClericSkill041",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill041_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill041_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill041_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill041_AM.uasset",
+    "animation_length": 1.7,
+    "hitpoint_time": 0.226906
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill041",
+    "new_prt": "skill_FC_AF_ClericSkill041",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      195,
+      251,
+      125
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_restorelife",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "FX_HIT",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "ground"
+  },
+  "ranks": [
+    {
+      "skill_id": 6309,
+      "learn_id": 6309,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 220
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155101
+        }
+      ],
+      "item": {
+        "item_id": 169951309,
+        "string_id": 2908730,
+        "name": "Skill Book: Light of Protection I",
+        "description": "Learn the Cleric skill Light of Protection I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6310,
+      "learn_id": 6310,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 275
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 145
+            }
+          ],
+          "effectid": 155101
+        }
+      ],
+      "item": {
+        "item_id": 169951310,
+        "string_id": 2908732,
+        "name": "Skill Book: Light of Protection II",
+        "description": "Learn the Cleric skill Light of Protection II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6311,
+      "learn_id": 6311,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 330
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 170
+            }
+          ],
+          "effectid": 155101
+        }
+      ],
+      "item": {
+        "item_id": 169951311,
+        "string_id": 2908734,
+        "name": "Skill Book: Light of Protection III",
+        "description": "Learn the Cleric skill Light of Protection III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6312,
+      "learn_id": 6312,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 385
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 195
+            }
+          ],
+          "effectid": 155101
+        }
+      ],
+      "item": {
+        "item_id": 169951312,
+        "string_id": 2908736,
+        "name": "Skill Book: Light of Protection IV",
+        "description": "Learn the Cleric skill Light of Protection IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6313,
+      "learn_id": 6313,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 440
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 220
+            }
+          ],
+          "effectid": 155101
+        }
+      ],
+      "item": {
+        "item_id": 169951313,
+        "string_id": 2908738,
+        "name": "Skill Book: Light of Protection V",
+        "description": "Learn the Cleric skill Light of Protection V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6314,
+      "learn_id": 6314,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 495
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 245
+            }
+          ],
+          "effectid": 155101
+        }
+      ],
+      "item": {
+        "item_id": 169951314,
+        "string_id": 2908740,
+        "name": "Skill Book: Light of Protection VI",
+        "description": "Learn the Cleric skill Light of Protection VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17410000,
+    "class": "CLERIC",
+    "slot": 41,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_041.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill041.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill041_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_notify",
+      "raw_max_horiz_cm": 10.2,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Physical Defense and Magical Resist increased.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

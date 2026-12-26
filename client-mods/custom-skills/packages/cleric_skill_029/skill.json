@@ -1,0 +1,235 @@
+{
+  "slug": "cleric_skill_029",
+  "group": "AF_ClericSkill029",
+  "stack": "AF_ClericSkill029",
+  "name": "Absolution",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2908440,
+  "cooldown_id": 3212,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill029",
+    "client_name": "A2ClericSkill029",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill029_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill029_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill029_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill029_AM.uasset",
+    "animation_length": 2.1,
+    "hitpoint_time": 0.15
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill029",
+    "new_prt": "skill_FC_AF_ClericSkill029",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      95,
+      42
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_PR_AreaResurrection",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "Lhip_bone",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_pos",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6267,
+      "learn_id": 6267,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 415,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951267,
+        "string_id": 2908450,
+        "name": "Skill Book: Absolution I",
+        "description": "Learn the Cleric skill Absolution I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6268,
+      "learn_id": 6268,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 631,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951268,
+        "string_id": 2908452,
+        "name": "Skill Book: Absolution II",
+        "description": "Learn the Cleric skill Absolution II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6269,
+      "learn_id": 6269,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 847,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951269,
+        "string_id": 2908454,
+        "name": "Skill Book: Absolution III",
+        "description": "Learn the Cleric skill Absolution III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6270,
+      "learn_id": 6270,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1062,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951270,
+        "string_id": 2908456,
+        "name": "Skill Book: Absolution IV",
+        "description": "Learn the Cleric skill Absolution IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6271,
+      "learn_id": 6271,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1278,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951271,
+        "string_id": 2908458,
+        "name": "Skill Book: Absolution V",
+        "description": "Learn the Cleric skill Absolution V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6272,
+      "learn_id": 6272,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1494,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951272,
+        "string_id": 2908460,
+        "name": "Skill Book: Absolution VI",
+        "description": "Learn the Cleric skill Absolution VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17290000,
+    "class": "CLERIC",
+    "slot": 29,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_029.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill029.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill029_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess",
+      "Snapshot"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 19.3,
+      "max_jump_z_cm": 0.8,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL"
+}

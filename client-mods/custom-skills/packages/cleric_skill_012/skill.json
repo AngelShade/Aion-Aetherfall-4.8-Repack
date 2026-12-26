@@ -1,0 +1,242 @@
+{
+  "slug": "cleric_skill_012",
+  "group": "AF_ClericSkill012",
+  "stack": "AF_ClericSkill012",
+  "name": "Radiant Recovery",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2908000,
+  "cooldown_id": 3201,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 120,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill012",
+    "client_name": "A2ClericSkill012",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill012_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill012_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill012_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill012_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill012_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill012_Casting_AM.uasset",
+    "animation_length": 1.47,
+    "hitpoint_time": 0.4769,
+    "max_duration": 1.47
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill012",
+    "new_prt": "skill_FC_AF_ClericSkill012",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      89,
+      255,
+      206
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_PR_HolyGrail",
+    "cast_fx_suffix": "G1.Cast",
+    "cast_fx_bone": "foot",
+    "fire_fx_suffix": "G1.Fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.Hit",
+    "hit_fx_bone": "foot"
+  },
+  "ranks": [
+    {
+      "skill_id": 6201,
+      "learn_id": 6201,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 555,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951201,
+        "string_id": 2908010,
+        "name": "Skill Book: Radiant Recovery I",
+        "description": "Learn the Cleric skill Radiant Recovery I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6202,
+      "learn_id": 6202,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 844,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951202,
+        "string_id": 2908012,
+        "name": "Skill Book: Radiant Recovery II",
+        "description": "Learn the Cleric skill Radiant Recovery II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6203,
+      "learn_id": 6203,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1132,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951203,
+        "string_id": 2908014,
+        "name": "Skill Book: Radiant Recovery III",
+        "description": "Learn the Cleric skill Radiant Recovery III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6204,
+      "learn_id": 6204,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1421,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951204,
+        "string_id": 2908016,
+        "name": "Skill Book: Radiant Recovery IV",
+        "description": "Learn the Cleric skill Radiant Recovery IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6205,
+      "learn_id": 6205,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1709,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951205,
+        "string_id": 2908018,
+        "name": "Skill Book: Radiant Recovery V",
+        "description": "Learn the Cleric skill Radiant Recovery V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6206,
+      "learn_id": 6206,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1998,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951206,
+        "string_id": 2908020,
+        "name": "Skill Book: Radiant Recovery VI",
+        "description": "Learn the Cleric skill Radiant Recovery VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17120000,
+    "class": "CLERIC",
+    "slot": 12,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_012.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill012.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill012_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 71.4,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "return_eased",
+        "tail_trimmed"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL"
+}

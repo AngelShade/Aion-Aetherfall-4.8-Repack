@@ -1,0 +1,263 @@
+{
+  "slug": "firebomb",
+  "group": "AF_Firebomb",
+  "stack": "AF_Firebomb",
+  "name": "Flame Burst",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and restores 150 MP.",
+  "string_id": 2905720,
+  "cooldown_id": 3144,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2firebomb",
+    "client_name": "A2Firebomb",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill003_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill003_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill003_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill003_AM.uasset",
+    "animation_length": 1.933333,
+    "hitpoint_time": 0.236042
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_Firebomb",
+    "new_prt": "skill_FC_AF_Firebomb",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      92,
+      57
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_wi_flamestrike",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 5859,
+      "learn_id": 5859,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 70,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 249,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 150
+        }
+      ],
+      "item": {
+        "item_id": 169950859,
+        "string_id": 2905730,
+        "name": "Skill Book: Flame Burst I",
+        "description": "Learn the Sorcerer skill Flame Burst I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5860,
+      "learn_id": 5860,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 80,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 378,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 188
+        }
+      ],
+      "item": {
+        "item_id": 169950860,
+        "string_id": 2905732,
+        "name": "Skill Book: Flame Burst II",
+        "description": "Learn the Sorcerer skill Flame Burst II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5861,
+      "learn_id": 5861,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 90,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 508,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 225
+        }
+      ],
+      "item": {
+        "item_id": 169950861,
+        "string_id": 2905734,
+        "name": "Skill Book: Flame Burst III",
+        "description": "Learn the Sorcerer skill Flame Burst III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5862,
+      "learn_id": 5862,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 100,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 637,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 262
+        }
+      ],
+      "item": {
+        "item_id": 169950862,
+        "string_id": 2905736,
+        "name": "Skill Book: Flame Burst IV",
+        "description": "Learn the Sorcerer skill Flame Burst IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5863,
+      "learn_id": 5863,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 110,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 767,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 300
+        }
+      ],
+      "item": {
+        "item_id": 169950863,
+        "string_id": 2905738,
+        "name": "Skill Book: Flame Burst V",
+        "description": "Learn the Sorcerer skill Flame Burst V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5864,
+      "learn_id": 5864,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 120,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 896,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 338
+        }
+      ],
+      "item": {
+        "item_id": 169950864,
+        "string_id": 2905740,
+        "name": "Skill Book: Flame Burst VI",
+        "description": "Learn the Sorcerer skill Flame Burst VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15030000,
+    "class": "SORCERER",
+    "slot": 3,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_003.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill003.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill003_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "Streak"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill003.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill003_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill003_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 33.9,
+      "max_jump_z_cm": 1.0,
+      "has_flip": false,
+      "flags": [
+        "return_eased",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

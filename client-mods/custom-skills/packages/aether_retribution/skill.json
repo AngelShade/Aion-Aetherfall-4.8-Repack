@@ -1,0 +1,243 @@
+{
+  "slug": "aether_retribution",
+  "group": "AF_AetherRetribution",
+  "stack": "AF_AetherRetribution",
+  "name": "Aether Retribution",
+  "description": "Calls down earthen judgment upon a target within [%First_Target_Valid_Distance]m, dealing [%e1.SpellATK_Instant.FixDamage] Earth damage.",
+  "string_id": 2907680,
+  "cooldown_id": 3193,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 40,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2aetherretribution",
+    "client_name": "A2AetherRetribution",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill001_NoCasting_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill001_NoCasting_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill001_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill001_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill001_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill001_Casting_AM.uasset",
+    "animation_length": 1.816667,
+    "hitpoint_time": 0.49
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AetherRetribution",
+    "new_prt": "sk_FC_AF_AetherRe_85cb",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      70,
+      176,
+      255
+    ],
+    "scale_mul": 1.2,
+    "fxc_scale_mul": 1.15,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_holyexplosion",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "Bip01 R Hand",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 6153,
+      "learn_id": 6153,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 50,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 235,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951153,
+        "string_id": 2907690,
+        "name": "Skill Book: Aether Retribution I",
+        "description": "Learn the Cleric skill Aether Retribution I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6154,
+      "learn_id": 6154,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 60,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 357,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951154,
+        "string_id": 2907692,
+        "name": "Skill Book: Aether Retribution II",
+        "description": "Learn the Cleric skill Aether Retribution II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6155,
+      "learn_id": 6155,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 70,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 479,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951155,
+        "string_id": 2907694,
+        "name": "Skill Book: Aether Retribution III",
+        "description": "Learn the Cleric skill Aether Retribution III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6156,
+      "learn_id": 6156,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 80,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 602,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951156,
+        "string_id": 2907696,
+        "name": "Skill Book: Aether Retribution IV",
+        "description": "Learn the Cleric skill Aether Retribution IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6157,
+      "learn_id": 6157,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 90,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 724,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951157,
+        "string_id": 2907698,
+        "name": "Skill Book: Aether Retribution V",
+        "description": "Learn the Cleric skill Aether Retribution V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6158,
+      "learn_id": 6158,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 100,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 846,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169951158,
+        "string_id": 2907700,
+        "name": "Skill Book: Aether Retribution VI",
+        "description": "Learn the Cleric skill Aether Retribution VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17010000,
+    "class": "CLERIC",
+    "slot": 1,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_001.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill001.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill001_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Cleric_Skill001.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill001_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill001_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 21.8,
+      "max_jump_z_cm": 0.9,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

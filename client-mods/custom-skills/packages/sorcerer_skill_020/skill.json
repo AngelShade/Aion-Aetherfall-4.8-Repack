@@ -1,0 +1,316 @@
+{
+  "slug": "sorcerer_skill_020",
+  "group": "AF_SorcererSkill020",
+  "stack": "AF_SorcererSkill020",
+  "name": "Cold Storm",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Water damage to up to 4 enemies within 5m and inflicts burning damage over 6s.",
+  "string_id": 2906320,
+  "cooldown_id": 3159,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 5,
+    "effective_altitude": 5
+  },
+  "motion": {
+    "name": "a2sorcererskill020",
+    "client_name": "A2SorcererSkill020",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill020_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill020_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill020_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill020_AM.uasset",
+    "animation_length": 2.05,
+    "hitpoint_time": 0.92,
+    "max_duration": 2.05
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill020",
+    "new_prt": "sk_FC_AF_Sorcerer_df27",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      161,
+      55
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_wi_raisingstorm",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "foot",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "fx_hit_fix",
+    "merge_cast_into_fire": true,
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 5949,
+      "learn_id": 5949,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 276,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 76,
+          "duration2": 6000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155148
+        }
+      ],
+      "item": {
+        "item_id": 169950949,
+        "string_id": 2906330,
+        "name": "Skill Book: Cold Storm I",
+        "description": "Learn the Sorcerer skill Cold Storm I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5950,
+      "learn_id": 5950,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 420,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 103,
+          "duration2": 6000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155148
+        }
+      ],
+      "item": {
+        "item_id": 169950950,
+        "string_id": 2906332,
+        "name": "Skill Book: Cold Storm II",
+        "description": "Learn the Sorcerer skill Cold Storm II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5951,
+      "learn_id": 5951,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 563,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 129,
+          "duration2": 6000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155148
+        }
+      ],
+      "item": {
+        "item_id": 169950951,
+        "string_id": 2906334,
+        "name": "Skill Book: Cold Storm III",
+        "description": "Learn the Sorcerer skill Cold Storm III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5952,
+      "learn_id": 5952,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 707,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 156,
+          "duration2": 6000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155148
+        }
+      ],
+      "item": {
+        "item_id": 169950952,
+        "string_id": 2906336,
+        "name": "Skill Book: Cold Storm IV",
+        "description": "Learn the Sorcerer skill Cold Storm IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5953,
+      "learn_id": 5953,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 850,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 182,
+          "duration2": 6000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155148
+        }
+      ],
+      "item": {
+        "item_id": 169950953,
+        "string_id": 2906338,
+        "name": "Skill Book: Cold Storm V",
+        "description": "Learn the Sorcerer skill Cold Storm V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5954,
+      "learn_id": 5954,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 994,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 209,
+          "duration2": 6000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155148
+        }
+      ],
+      "item": {
+        "item_id": 169950954,
+        "string_id": 2906340,
+        "name": "Skill Book: Cold Storm VI",
+        "description": "Learn the Sorcerer skill Cold Storm VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15200000,
+    "class": "SORCERER",
+    "slot": 20,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_020.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill020.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill020_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "DynamicParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Snapshot",
+      "Streak"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill020_SplashHit.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill020_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill020_SP_Hit.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 29.6,
+      "max_jump_z_cm": 0.6,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Taking periodic elemental damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

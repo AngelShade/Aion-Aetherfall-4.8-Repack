@@ -1,0 +1,308 @@
+{
+  "slug": "assassin_skill_023",
+  "group": "AF_AssassinSkill023",
+  "stack": "AF_AssassinSkill023",
+  "name": "Aerial Bind",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Water damage to a target within [%First_Target_Valid_Distance]m and inflicts Root for 4s.",
+  "string_id": 2903880,
+  "cooldown_id": 3098,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 4,
+    "awr": true
+  },
+  "motion": {
+    "name": "a2assassinskill023",
+    "client_name": "A2AssassinSkill023",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill023_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill023_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill023_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill023_AM.uasset",
+    "animation_length": 2.333333,
+    "hitpoint_time": 0.83
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill023",
+    "new_prt": "sk_FC_AF_Assassin_ddf8",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      92,
+      229,
+      225
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_AS_CloseAerial",
+    "fire_fx_suffix": "CloseAerial.fire",
+    "fire_fx_bone": "ground",
+    "hit_fx_suffix": "CloseAerial.hit",
+    "hit_fx_bone": "ground",
+    "trail_tex": "fxtrail_skill_s"
+  },
+  "ranks": [
+    {
+      "skill_id": 5583,
+      "learn_id": 5583,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 330,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155070
+        }
+      ],
+      "item": {
+        "item_id": 169950583,
+        "string_id": 2903890,
+        "name": "Skill Book: Aerial Bind I",
+        "description": "Learn the Assassin skill Aerial Bind I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5584,
+      "learn_id": 5584,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 502,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155070
+        }
+      ],
+      "item": {
+        "item_id": 169950584,
+        "string_id": 2903892,
+        "name": "Skill Book: Aerial Bind II",
+        "description": "Learn the Assassin skill Aerial Bind II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5585,
+      "learn_id": 5585,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 673,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155070
+        }
+      ],
+      "item": {
+        "item_id": 169950585,
+        "string_id": 2903894,
+        "name": "Skill Book: Aerial Bind III",
+        "description": "Learn the Assassin skill Aerial Bind III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5586,
+      "learn_id": 5586,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 845,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155070
+        }
+      ],
+      "item": {
+        "item_id": 169950586,
+        "string_id": 2903896,
+        "name": "Skill Book: Aerial Bind IV",
+        "description": "Learn the Assassin skill Aerial Bind IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5587,
+      "learn_id": 5587,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1016,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155070
+        }
+      ],
+      "item": {
+        "item_id": 169950587,
+        "string_id": 2903898,
+        "name": "Skill Book: Aerial Bind V",
+        "description": "Learn the Assassin skill Aerial Bind V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5588,
+      "learn_id": 5588,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1188,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155070
+        }
+      ],
+      "item": {
+        "item_id": 169950588,
+        "string_id": 2903900,
+        "name": "Skill Book: Aerial Bind VI",
+        "description": "Learn the Assassin skill Aerial Bind VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13230000,
+    "class": "ASSASSIN",
+    "slot": 23,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_023.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill023.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill023_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess",
+      "Snapshot",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill023_Hit_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill023_Hit_01_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill023_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill023_Hit_02_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 26.3,
+      "max_jump_z_cm": 229.8,
+      "has_flip": true,
+      "flags": [
+        "leap",
+        "acrobatic_flip",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Immobilized and unable to move.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

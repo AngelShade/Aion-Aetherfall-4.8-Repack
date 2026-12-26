@@ -1,0 +1,310 @@
+{
+  "slug": "assassin_skill_018",
+  "group": "AF_AssassinSkill018",
+  "stack": "AF_AssassinSkill018",
+  "name": "Shadow Walk",
+  "description": "Heightens agility and concealment, increasing Evasion and Move Speed for 15s.",
+  "string_id": 2903720,
+  "cooldown_id": 3094,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2assassinskill018",
+    "client_name": "A2AssassinSkill018",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill018_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill018_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill018_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill018_AM.uasset",
+    "animation_length": 1.033333,
+    "hitpoint_time": 0.166
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill018",
+    "new_prt": "sk_FC_AF_Assassin_57b3",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      70,
+      39
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_AS_ShadowWalk",
+    "fire_fx_suffix": "ShadowWalk.fire",
+    "fire_fx_bone": "GB_FOOT"
+  },
+  "ranks": [
+    {
+      "skill_id": 5559,
+      "learn_id": 5559,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 180
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 20
+            }
+          ],
+          "effectid": 155021
+        }
+      ],
+      "item": {
+        "item_id": 169950559,
+        "string_id": 2903730,
+        "name": "Skill Book: Shadow Walk I",
+        "description": "Learn the Assassin skill Shadow Walk I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5560,
+      "learn_id": 5560,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 215
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 22
+            }
+          ],
+          "effectid": 155021
+        }
+      ],
+      "item": {
+        "item_id": 169950560,
+        "string_id": 2903732,
+        "name": "Skill Book: Shadow Walk II",
+        "description": "Learn the Assassin skill Shadow Walk II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5561,
+      "learn_id": 5561,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 250
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 24
+            }
+          ],
+          "effectid": 155021
+        }
+      ],
+      "item": {
+        "item_id": 169950561,
+        "string_id": 2903734,
+        "name": "Skill Book: Shadow Walk III",
+        "description": "Learn the Assassin skill Shadow Walk III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5562,
+      "learn_id": 5562,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 285
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 26
+            }
+          ],
+          "effectid": 155021
+        }
+      ],
+      "item": {
+        "item_id": 169950562,
+        "string_id": 2903736,
+        "name": "Skill Book: Shadow Walk IV",
+        "description": "Learn the Assassin skill Shadow Walk IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5563,
+      "learn_id": 5563,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 320
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 28
+            }
+          ],
+          "effectid": 155021
+        }
+      ],
+      "item": {
+        "item_id": 169950563,
+        "string_id": 2903738,
+        "name": "Skill Book: Shadow Walk V",
+        "description": "Learn the Assassin skill Shadow Walk V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5564,
+      "learn_id": 5564,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "EVASION",
+              "func": "ADD",
+              "value": 355
+            },
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": 30
+            }
+          ],
+          "effectid": 155021
+        }
+      ],
+      "item": {
+        "item_id": 169950564,
+        "string_id": 2903740,
+        "name": "Skill Book: Shadow Walk VI",
+        "description": "Learn the Assassin skill Shadow Walk VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13180000,
+    "class": "ASSASSIN",
+    "slot": 18,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_018.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill018.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill018_Sound.uasset",
+    "fx_task_types": [
+      "BeamParticle",
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_fx",
+      "raw_max_horiz_cm": 5.1,
+      "max_jump_z_cm": 0.2,
+      "has_flip": false,
+      "flags": [
+        "beam"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Evasion and Move Speed increased."
+}

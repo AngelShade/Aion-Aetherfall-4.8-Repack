@@ -1,0 +1,258 @@
+{
+  "slug": "gladiator_skill_011",
+  "group": "AF_GladiatorSkill011",
+  "stack": "AF_GladiatorSkill011",
+  "name": "Focused Block",
+  "description": "Creates a protective barrier around the caster that absorbs up to [%e1.Shield.ShieldValue] damage for 15s.",
+  "string_id": 2900680,
+  "cooldown_id": 3018,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 200,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2gladiatorskill011",
+    "client_name": "A2GladiatorSkill011",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill011_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill011_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill011_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill011_AM.uasset",
+    "animation_length": 0.5,
+    "hitpoint_time": 0.166667
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill011",
+    "new_prt": "sk_FC_AF_Gladiato_390a",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      56,
+      225,
+      243
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_fi_parryfocus",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "bip01 spine1_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5103,
+      "learn_id": 5103,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 685,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155005
+        }
+      ],
+      "item": {
+        "item_id": 169950103,
+        "string_id": 2900690,
+        "name": "Skill Book: Focused Block I",
+        "description": "Learn the Gladiator skill Focused Block I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5104,
+      "learn_id": 5104,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1041,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155005
+        }
+      ],
+      "item": {
+        "item_id": 169950104,
+        "string_id": 2900692,
+        "name": "Skill Book: Focused Block II",
+        "description": "Learn the Gladiator skill Focused Block II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5105,
+      "learn_id": 5105,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1397,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155005
+        }
+      ],
+      "item": {
+        "item_id": 169950105,
+        "string_id": 2900694,
+        "name": "Skill Book: Focused Block III",
+        "description": "Learn the Gladiator skill Focused Block III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5106,
+      "learn_id": 5106,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1754,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155005
+        }
+      ],
+      "item": {
+        "item_id": 169950106,
+        "string_id": 2900696,
+        "name": "Skill Book: Focused Block IV",
+        "description": "Learn the Gladiator skill Focused Block IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5107,
+      "learn_id": 5107,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2110,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155005
+        }
+      ],
+      "item": {
+        "item_id": 169950107,
+        "string_id": 2900698,
+        "name": "Skill Book: Focused Block V",
+        "description": "Learn the Gladiator skill Focused Block V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5108,
+      "learn_id": 5108,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2466,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155005
+        }
+      ],
+      "item": {
+        "item_id": 169950108,
+        "string_id": 2900700,
+        "name": "Skill Book: Focused Block VI",
+        "description": "Learn the Gladiator skill Focused Block VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11110000,
+    "class": "GLADIATOR",
+    "slot": 11,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_011.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill011.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill011_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "hand_extension",
+      "raw_max_horiz_cm": 13.1,
+      "max_jump_z_cm": 0.2,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Protected by a damage-absorbing barrier."
+}

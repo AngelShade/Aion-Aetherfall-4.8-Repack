@@ -1,0 +1,257 @@
+{
+  "slug": "sorcerer_skill_029",
+  "group": "AF_SorcererSkill029",
+  "stack": "AF_SorcererSkill029",
+  "name": "Illusion",
+  "description": "Creates a protective barrier around the caster that absorbs up to [%e1.Shield.ShieldValue] damage for 15s.",
+  "string_id": 2906600,
+  "cooldown_id": 3166,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2sorcererskill029",
+    "client_name": "A2SorcererSkill029",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill029_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill029_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "animation_length": 2.0,
+    "hitpoint_time": 0.448712
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill029",
+    "new_prt": "sk_FC_AF_Sorcerer_6783",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      132,
+      77
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_wi_illusionstorm",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "foot",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "fx_hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5991,
+      "learn_id": 5991,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 795,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155033
+        }
+      ],
+      "item": {
+        "item_id": 169950991,
+        "string_id": 2906610,
+        "name": "Skill Book: Illusion I",
+        "description": "Learn the Sorcerer skill Illusion I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5992,
+      "learn_id": 5992,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1208,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155033
+        }
+      ],
+      "item": {
+        "item_id": 169950992,
+        "string_id": 2906612,
+        "name": "Skill Book: Illusion II",
+        "description": "Learn the Sorcerer skill Illusion II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5993,
+      "learn_id": 5993,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1622,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155033
+        }
+      ],
+      "item": {
+        "item_id": 169950993,
+        "string_id": 2906614,
+        "name": "Skill Book: Illusion III",
+        "description": "Learn the Sorcerer skill Illusion III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5994,
+      "learn_id": 5994,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2035,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155033
+        }
+      ],
+      "item": {
+        "item_id": 169950994,
+        "string_id": 2906616,
+        "name": "Skill Book: Illusion IV",
+        "description": "Learn the Sorcerer skill Illusion IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5995,
+      "learn_id": 5995,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2449,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155033
+        }
+      ],
+      "item": {
+        "item_id": 169950995,
+        "string_id": 2906618,
+        "name": "Skill Book: Illusion V",
+        "description": "Learn the Sorcerer skill Illusion V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5996,
+      "learn_id": 5996,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2862,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155033
+        }
+      ],
+      "item": {
+        "item_id": 169950996,
+        "string_id": 2906620,
+        "name": "Skill Book: Illusion VI",
+        "description": "Learn the Sorcerer skill Illusion VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15290000,
+    "class": "SORCERER",
+    "slot": 29,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_029.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill029.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill029_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 28.9,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Protected by a damage-absorbing barrier."
+}

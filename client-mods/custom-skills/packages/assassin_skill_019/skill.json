@@ -1,0 +1,314 @@
+{
+  "slug": "assassin_skill_019",
+  "group": "AF_AssassinSkill019",
+  "stack": "AF_AssassinSkill019",
+  "name": "Spiral Slice",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to up to 4 enemies within 4m and inflicts Bleed for 6s.",
+  "string_id": 2903760,
+  "cooldown_id": 3095,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 60,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2assassinskill019",
+    "client_name": "A2AssassinSkill019",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill019_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill019_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "animation_length": 1.333333,
+    "hitpoint_time": 0.358936
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill019",
+    "new_prt": "sk_FC_AF_Assassin_6725",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      202,
+      74,
+      255
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_AS_SpiralStab",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "trail_tex": "fxtrail_skill_fgt",
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 5565,
+      "learn_id": 5565,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 213,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 87,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155067
+        }
+      ],
+      "item": {
+        "item_id": 169950565,
+        "string_id": 2903770,
+        "name": "Skill Book: Spiral Slice I",
+        "description": "Learn the Assassin skill Spiral Slice I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5566,
+      "learn_id": 5566,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 324,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 117,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155067
+        }
+      ],
+      "item": {
+        "item_id": 169950566,
+        "string_id": 2903772,
+        "name": "Skill Book: Spiral Slice II",
+        "description": "Learn the Assassin skill Spiral Slice II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5567,
+      "learn_id": 5567,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 435,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 148,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155067
+        }
+      ],
+      "item": {
+        "item_id": 169950567,
+        "string_id": 2903774,
+        "name": "Skill Book: Spiral Slice III",
+        "description": "Learn the Assassin skill Spiral Slice III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5568,
+      "learn_id": 5568,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 545,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 178,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155067
+        }
+      ],
+      "item": {
+        "item_id": 169950568,
+        "string_id": 2903776,
+        "name": "Skill Book: Spiral Slice IV",
+        "description": "Learn the Assassin skill Spiral Slice IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5569,
+      "learn_id": 5569,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 656,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 209,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155067
+        }
+      ],
+      "item": {
+        "item_id": 169950569,
+        "string_id": 2903778,
+        "name": "Skill Book: Spiral Slice V",
+        "description": "Learn the Assassin skill Spiral Slice V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5570,
+      "learn_id": 5570,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "bleed",
+          "checktime": 1000,
+          "value": 239,
+          "duration2": 6000,
+          "element": "WIND",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155067
+        }
+      ],
+      "item": {
+        "item_id": 169950570,
+        "string_id": 2903780,
+        "name": "Skill Book: Spiral Slice VI",
+        "description": "Learn the Assassin skill Spiral Slice VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13190000,
+    "class": "ASSASSIN",
+    "slot": 19,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_019.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill019.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill019_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Snapshot",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill019_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill019_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 6.2,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Bleeding and taking periodic damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

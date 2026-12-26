@@ -1,0 +1,306 @@
+{
+  "slug": "ranger_skill_022",
+  "group": "AF_RangerSkill022",
+  "stack": "AF_RangerSkill022",
+  "name": "Bow of Blessing",
+  "description": "Sharpens lethal focus, increasing Critical Hit and combat power for 15s.",
+  "string_id": 2905080,
+  "cooldown_id": 3128,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill022",
+    "client_name": "A2RangerSkill022",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill022_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill022_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill022_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill022_AM.uasset",
+    "animation_length": 1.166667,
+    "hitpoint_time": 0.361631
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill022",
+    "new_prt": "skill_FC_AF_RangerSkill022",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      229,
+      90,
+      67
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_ra_enchantbow",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "ground"
+  },
+  "ranks": [
+    {
+      "skill_id": 5763,
+      "learn_id": 5763,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 120
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 18
+            }
+          ],
+          "effectid": 155026
+        }
+      ],
+      "item": {
+        "item_id": 169950763,
+        "string_id": 2905090,
+        "name": "Skill Book: Bow of Blessing I",
+        "description": "Learn the Ranger skill Bow of Blessing I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5764,
+      "learn_id": 5764,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 145
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 25
+            }
+          ],
+          "effectid": 155026
+        }
+      ],
+      "item": {
+        "item_id": 169950764,
+        "string_id": 2905092,
+        "name": "Skill Book: Bow of Blessing II",
+        "description": "Learn the Ranger skill Bow of Blessing II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5765,
+      "learn_id": 5765,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 170
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 32
+            }
+          ],
+          "effectid": 155026
+        }
+      ],
+      "item": {
+        "item_id": 169950765,
+        "string_id": 2905094,
+        "name": "Skill Book: Bow of Blessing III",
+        "description": "Learn the Ranger skill Bow of Blessing III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5766,
+      "learn_id": 5766,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 195
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 39
+            }
+          ],
+          "effectid": 155026
+        }
+      ],
+      "item": {
+        "item_id": 169950766,
+        "string_id": 2905096,
+        "name": "Skill Book: Bow of Blessing IV",
+        "description": "Learn the Ranger skill Bow of Blessing IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5767,
+      "learn_id": 5767,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 220
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 46
+            }
+          ],
+          "effectid": 155026
+        }
+      ],
+      "item": {
+        "item_id": 169950767,
+        "string_id": 2905098,
+        "name": "Skill Book: Bow of Blessing V",
+        "description": "Learn the Ranger skill Bow of Blessing V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5768,
+      "learn_id": 5768,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_CRITICAL",
+              "func": "ADD",
+              "value": 245
+            },
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 53
+            }
+          ],
+          "effectid": 155026
+        }
+      ],
+      "item": {
+        "item_id": 169950768,
+        "string_id": 2905100,
+        "name": "Skill Book: Bow of Blessing VI",
+        "description": "Learn the Ranger skill Bow of Blessing VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14220000,
+    "class": "RANGER",
+    "slot": 22,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_022.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill022.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill022_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 21.1,
+      "max_jump_z_cm": 0.7,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Critical Hit and combat power increased."
+}

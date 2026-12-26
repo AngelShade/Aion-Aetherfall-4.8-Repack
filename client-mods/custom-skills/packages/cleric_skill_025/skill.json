@@ -1,0 +1,330 @@
+{
+  "slug": "cleric_skill_025",
+  "group": "AF_ClericSkill025",
+  "stack": "AF_ClericSkill025",
+  "name": "Hallowed Strike",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and reduces Incoming Heal by 50% for 6s.",
+  "string_id": 2910840,
+  "cooldown_id": 3272,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 20,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill025",
+    "client_name": "A2ClericSkill025",
+    "custom_motion": true,
+    "aion2_female": "AION2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill025_AM.uasset",
+    "aion2_male": "AION2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill025_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "animation_length": 1.6,
+    "hitpoint_time": 0.474096
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill025",
+    "new_prt": "skill_FC_AF_ClericSkill025",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      165,
+      63
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_PR_RevengeHealing",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6627,
+      "learn_id": 6627,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 321,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155097
+        }
+      ],
+      "item": {
+        "item_id": 169951627,
+        "string_id": 2910850,
+        "name": "Skill Book: Hallowed Strike I",
+        "description": "Learn the Cleric skill Hallowed Strike I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6628,
+      "learn_id": 6628,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 488,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155097
+        }
+      ],
+      "item": {
+        "item_id": 169951628,
+        "string_id": 2910852,
+        "name": "Skill Book: Hallowed Strike II",
+        "description": "Learn the Cleric skill Hallowed Strike II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6629,
+      "learn_id": 6629,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 655,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155097
+        }
+      ],
+      "item": {
+        "item_id": 169951629,
+        "string_id": 2910854,
+        "name": "Skill Book: Hallowed Strike III",
+        "description": "Learn the Cleric skill Hallowed Strike III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6630,
+      "learn_id": 6630,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 822,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155097
+        }
+      ],
+      "item": {
+        "item_id": 169951630,
+        "string_id": 2910856,
+        "name": "Skill Book: Hallowed Strike IV",
+        "description": "Learn the Cleric skill Hallowed Strike IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6631,
+      "learn_id": 6631,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 989,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155097
+        }
+      ],
+      "item": {
+        "item_id": 169951631,
+        "string_id": 2910858,
+        "name": "Skill Book: Hallowed Strike V",
+        "description": "Learn the Cleric skill Hallowed Strike V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6632,
+      "learn_id": 6632,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1156,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "FIRE",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155097
+        }
+      ],
+      "item": {
+        "item_id": 169951632,
+        "string_id": 2910860,
+        "name": "Skill Book: Hallowed Strike VI",
+        "description": "Learn the Cleric skill Hallowed Strike VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17250000,
+    "class": "CLERIC",
+    "slot": 25,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_025.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill025.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill025_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill025_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill025_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 41.7,
+      "max_jump_z_cm": 0.1,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Incoming healing reduced by 50%.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

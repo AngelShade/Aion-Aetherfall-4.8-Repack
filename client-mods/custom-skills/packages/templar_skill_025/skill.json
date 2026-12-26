@@ -1,0 +1,304 @@
+{
+  "slug": "templar_skill_025",
+  "group": "AF_TemplarSkill025",
+  "stack": "AF_TemplarSkill025",
+  "name": "Comrade in Arms",
+  "description": "Fortifies defensive posture, increasing Physical Defense and Magical Resist for 15s.",
+  "string_id": 2902680,
+  "cooldown_id": 3068,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2templarskill025",
+    "client_name": "A2TemplarSkill025",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill025_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill025_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/Fly/AM/GF_Fly_Templar_SW_SKill025_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/Fly/AM/GM_Fly_Templar_SW_SKill025_AM.uasset",
+    "animation_length": 1.566667,
+    "hitpoint_time": 0.4
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_TemplarSkill025",
+    "new_prt": "sk_FC_AF_TemplarS_cc9f",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      206,
+      130,
+      249
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_KN_Advent",
+    "fire_fx_suffix": "G1_L.fire",
+    "fire_fx_bone": "bip01 spine1_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5403,
+      "learn_id": 5403,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 220
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155018
+        }
+      ],
+      "item": {
+        "item_id": 169950403,
+        "string_id": 2902690,
+        "name": "Skill Book: Comrade in Arms I",
+        "description": "Learn the Templar skill Comrade in Arms I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5404,
+      "learn_id": 5404,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 275
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 145
+            }
+          ],
+          "effectid": 155018
+        }
+      ],
+      "item": {
+        "item_id": 169950404,
+        "string_id": 2902692,
+        "name": "Skill Book: Comrade in Arms II",
+        "description": "Learn the Templar skill Comrade in Arms II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5405,
+      "learn_id": 5405,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 330
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 170
+            }
+          ],
+          "effectid": 155018
+        }
+      ],
+      "item": {
+        "item_id": 169950405,
+        "string_id": 2902694,
+        "name": "Skill Book: Comrade in Arms III",
+        "description": "Learn the Templar skill Comrade in Arms III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5406,
+      "learn_id": 5406,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 385
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 195
+            }
+          ],
+          "effectid": 155018
+        }
+      ],
+      "item": {
+        "item_id": 169950406,
+        "string_id": 2902696,
+        "name": "Skill Book: Comrade in Arms IV",
+        "description": "Learn the Templar skill Comrade in Arms IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5407,
+      "learn_id": 5407,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 440
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 220
+            }
+          ],
+          "effectid": 155018
+        }
+      ],
+      "item": {
+        "item_id": 169950407,
+        "string_id": 2902698,
+        "name": "Skill Book: Comrade in Arms V",
+        "description": "Learn the Templar skill Comrade in Arms V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5408,
+      "learn_id": 5408,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 495
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 245
+            }
+          ],
+          "effectid": 155018
+        }
+      ],
+      "item": {
+        "item_id": 169950408,
+        "string_id": 2902700,
+        "name": "Skill Book: Comrade in Arms VI",
+        "description": "Learn the Templar skill Comrade in Arms VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12250000,
+    "class": "TEMPLAR",
+    "slot": 25,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_025.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill025.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/08_Templar/SW/Templar_Skill025_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 20.1,
+      "max_jump_z_cm": 0.8,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Physical Defense and Magical Resist increased."
+}

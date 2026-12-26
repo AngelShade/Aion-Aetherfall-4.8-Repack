@@ -1,0 +1,255 @@
+{
+  "slug": "ranger_skill_024",
+  "group": "AF_RangerSkill024",
+  "stack": "AF_RangerSkill024",
+  "name": "Afterimage",
+  "description": "Creates a protective barrier around the caster that absorbs up to [%e1.Shield.ShieldValue] damage for 15s.",
+  "string_id": 2905160,
+  "cooldown_id": 3130,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill024",
+    "client_name": "A2RangerSkill024",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill024_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill024_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "animation_length": 1.0,
+    "hitpoint_time": 0.184
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill024",
+    "new_prt": "skill_FC_AF_RangerSkill024",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      235,
+      178,
+      65
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_ra_panthermove",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "bip01 spine1_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5775,
+      "learn_id": 5775,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 520,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155027
+        }
+      ],
+      "item": {
+        "item_id": 169950775,
+        "string_id": 2905170,
+        "name": "Skill Book: Afterimage I",
+        "description": "Learn the Ranger skill Afterimage I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5776,
+      "learn_id": 5776,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 790,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155027
+        }
+      ],
+      "item": {
+        "item_id": 169950776,
+        "string_id": 2905172,
+        "name": "Skill Book: Afterimage II",
+        "description": "Learn the Ranger skill Afterimage II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5777,
+      "learn_id": 5777,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1061,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155027
+        }
+      ],
+      "item": {
+        "item_id": 169950777,
+        "string_id": 2905174,
+        "name": "Skill Book: Afterimage III",
+        "description": "Learn the Ranger skill Afterimage III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5778,
+      "learn_id": 5778,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1331,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155027
+        }
+      ],
+      "item": {
+        "item_id": 169950778,
+        "string_id": 2905176,
+        "name": "Skill Book: Afterimage IV",
+        "description": "Learn the Ranger skill Afterimage IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5779,
+      "learn_id": 5779,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1602,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155027
+        }
+      ],
+      "item": {
+        "item_id": 169950779,
+        "string_id": 2905178,
+        "name": "Skill Book: Afterimage V",
+        "description": "Learn the Ranger skill Afterimage V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5780,
+      "learn_id": 5780,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1872,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155027
+        }
+      ],
+      "item": {
+        "item_id": 169950780,
+        "string_id": 2905180,
+        "name": "Skill Book: Afterimage VI",
+        "description": "Learn the Ranger skill Afterimage VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14240000,
+    "class": "RANGER",
+    "slot": 24,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_024.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill024.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill024_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_fx",
+      "raw_max_horiz_cm": 9.5,
+      "max_jump_z_cm": 0.4,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Protected by a damage-absorbing barrier."
+}

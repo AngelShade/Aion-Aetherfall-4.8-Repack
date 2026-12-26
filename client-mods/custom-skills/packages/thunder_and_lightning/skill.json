@@ -1,0 +1,246 @@
+{
+  "slug": "thunder_and_lightning",
+  "group": "AF_ThunderAndLightning",
+  "stack": "AF_ThunderAndLightning",
+  "name": "Thunder and Lightning",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Wind damage to a target within [%First_Target_Valid_Distance]m and restores 130 MP.",
+  "string_id": 2900280,
+  "cooldown_id": 3008,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 40,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2thunderandlightning",
+    "client_name": "A2ThunderAndLightning",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill002_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill002_AM.uasset",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill002_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill002_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "animation_length": 2.033333,
+    "hitpoint_time": 0.274
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ThunderAndLightning",
+    "new_prt": "skill_AF_ThunderLtn",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      28,
+      137,
+      255
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_calllightning",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_pos",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 5043,
+      "learn_id": 5043,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 60,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 231,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 130
+        }
+      ],
+      "item": {
+        "item_id": 169950043,
+        "string_id": 2900290,
+        "name": "Skill Book: Thunder and Lightning I",
+        "description": "Learn the Cleric skill Thunder and Lightning I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5044,
+      "learn_id": 5044,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 70,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 351,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 162
+        }
+      ],
+      "item": {
+        "item_id": 169950044,
+        "string_id": 2900292,
+        "name": "Skill Book: Thunder and Lightning II",
+        "description": "Learn the Cleric skill Thunder and Lightning II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5045,
+      "learn_id": 5045,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 80,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 471,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 195
+        }
+      ],
+      "item": {
+        "item_id": 169950045,
+        "string_id": 2900294,
+        "name": "Skill Book: Thunder and Lightning III",
+        "description": "Learn the Cleric skill Thunder and Lightning III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5046,
+      "learn_id": 5046,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 90,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 591,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 228
+        }
+      ],
+      "item": {
+        "item_id": 169950046,
+        "string_id": 2900296,
+        "name": "Skill Book: Thunder and Lightning IV",
+        "description": "Learn the Cleric skill Thunder and Lightning IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5047,
+      "learn_id": 5047,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 100,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 711,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 260
+        }
+      ],
+      "item": {
+        "item_id": 169950047,
+        "string_id": 2900298,
+        "name": "Skill Book: Thunder and Lightning V",
+        "description": "Learn the Cleric skill Thunder and Lightning V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5048,
+      "learn_id": 5048,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 110,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 832,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 292
+        }
+      ],
+      "item": {
+        "item_id": 169950048,
+        "string_id": 2900300,
+        "name": "Skill Book: Thunder and Lightning VI",
+        "description": "Learn the Cleric skill Thunder and Lightning VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17020000,
+    "class": "CLERIC",
+    "slot": 2,
+    "passive": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_002.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill002.uasset",
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Cleric_Skill002.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill002_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill002_Hit_Add.uasset"
+    ],
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

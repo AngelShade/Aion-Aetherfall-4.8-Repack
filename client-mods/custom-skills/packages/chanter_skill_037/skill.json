@@ -1,0 +1,275 @@
+{
+  "slug": "chanter_skill_037",
+  "group": "AF_ChanterSkill037",
+  "stack": "AF_ChanterSkill037",
+  "name": "Storm Chain",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to up to 4 enemies within 4m and restores 110 MP.",
+  "string_id": 2909880,
+  "cooldown_id": 3248,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 40,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2chanterskill037",
+    "client_name": "A2ChanterSkill037",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill037_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill037_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill037_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill037_AM.uasset",
+    "animation_length": 1.733333,
+    "hitpoint_time": 0.45
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill037",
+    "new_prt": "sk_FC_AF_ChanterS_b55d",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      65,
+      183,
+      255
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_CH_violentswing",
+    "fire_fx_suffix": "G2.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G2.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "trail_tex": "fxtrail_skill_c"
+  },
+  "ranks": [
+    {
+      "skill_id": 6483,
+      "learn_id": 6483,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 213,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 110
+        }
+      ],
+      "item": {
+        "item_id": 169951483,
+        "string_id": 2909890,
+        "name": "Skill Book: Storm Chain I",
+        "description": "Learn the Chanter skill Storm Chain I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6484,
+      "learn_id": 6484,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 324,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 138
+        }
+      ],
+      "item": {
+        "item_id": 169951484,
+        "string_id": 2909892,
+        "name": "Skill Book: Storm Chain II",
+        "description": "Learn the Chanter skill Storm Chain II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6485,
+      "learn_id": 6485,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 435,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 165
+        }
+      ],
+      "item": {
+        "item_id": 169951485,
+        "string_id": 2909894,
+        "name": "Skill Book: Storm Chain III",
+        "description": "Learn the Chanter skill Storm Chain III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6486,
+      "learn_id": 6486,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 545,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 192
+        }
+      ],
+      "item": {
+        "item_id": 169951486,
+        "string_id": 2909896,
+        "name": "Skill Book: Storm Chain IV",
+        "description": "Learn the Chanter skill Storm Chain IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6487,
+      "learn_id": 6487,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 656,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 220
+        }
+      ],
+      "item": {
+        "item_id": 169951487,
+        "string_id": 2909898,
+        "name": "Skill Book: Storm Chain V",
+        "description": "Learn the Chanter skill Storm Chain V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6488,
+      "learn_id": 6488,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 767,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 248
+        }
+      ],
+      "item": {
+        "item_id": 169951488,
+        "string_id": 2909900,
+        "name": "Skill Book: Storm Chain VI",
+        "description": "Learn the Chanter skill Storm Chain VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18370000,
+    "class": "CHANTER",
+    "slot": 37,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_037.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill037.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill037_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill037_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Chanter_Skill037_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 48.6,
+      "max_jump_z_cm": 2.9,
+      "has_flip": false,
+      "flags": [
+        "return_eased",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

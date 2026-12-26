@@ -1,0 +1,307 @@
+{
+  "slug": "gladiator_skill_023",
+  "group": "AF_GladiatorSkill023",
+  "stack": "AF_GladiatorSkill023",
+  "name": "Rush",
+  "description": "Empowers the caster with surging aether, increasing Attack and Accuracy for 15s.",
+  "string_id": 2901160,
+  "cooldown_id": 3030,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2gladiatorskill023",
+    "client_name": "A2GladiatorSkill023",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill023_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill023_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "animation_length": 1.0,
+    "hitpoint_time": 0.35
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill023",
+    "new_prt": "sk_FC_AF_Gladiato_0be5",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      134,
+      60
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_FI_GateCrush",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "hit_fx_ex1_suffix": "G1.hit_Ex",
+    "trail_tex": "fxtrail_WA"
+  },
+  "ranks": [
+    {
+      "skill_id": 5175,
+      "learn_id": 5175,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 24
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 100
+            }
+          ],
+          "effectid": 155009
+        }
+      ],
+      "item": {
+        "item_id": 169950175,
+        "string_id": 2901170,
+        "name": "Skill Book: Rush I",
+        "description": "Learn the Gladiator skill Rush I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5176,
+      "learn_id": 5176,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 33
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155009
+        }
+      ],
+      "item": {
+        "item_id": 169950176,
+        "string_id": 2901172,
+        "name": "Skill Book: Rush II",
+        "description": "Learn the Gladiator skill Rush II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5177,
+      "learn_id": 5177,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 42
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 140
+            }
+          ],
+          "effectid": 155009
+        }
+      ],
+      "item": {
+        "item_id": 169950177,
+        "string_id": 2901174,
+        "name": "Skill Book: Rush III",
+        "description": "Learn the Gladiator skill Rush III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5178,
+      "learn_id": 5178,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 51
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 160
+            }
+          ],
+          "effectid": 155009
+        }
+      ],
+      "item": {
+        "item_id": 169950178,
+        "string_id": 2901176,
+        "name": "Skill Book: Rush IV",
+        "description": "Learn the Gladiator skill Rush IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5179,
+      "learn_id": 5179,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 60
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 180
+            }
+          ],
+          "effectid": 155009
+        }
+      ],
+      "item": {
+        "item_id": 169950179,
+        "string_id": 2901178,
+        "name": "Skill Book: Rush V",
+        "description": "Learn the Gladiator skill Rush V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5180,
+      "learn_id": 5180,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 69
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 200
+            }
+          ],
+          "effectid": 155009
+        }
+      ],
+      "item": {
+        "item_id": 169950180,
+        "string_id": 2901180,
+        "name": "Skill Book: Rush VI",
+        "description": "Learn the Gladiator skill Rush VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11230000,
+    "class": "GLADIATOR",
+    "slot": 23,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_023.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill023.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill023_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_fx",
+      "raw_max_horiz_cm": 5.3,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Attack and Accuracy increased."
+}

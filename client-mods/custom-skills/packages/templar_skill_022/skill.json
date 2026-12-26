@@ -1,0 +1,313 @@
+{
+  "slug": "templar_skill_022",
+  "group": "AF_TemplarSkill022",
+  "stack": "AF_TemplarSkill022",
+  "name": "Grapple",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Water damage to up to 4 enemies within 7m and inflicts Root for 4s.",
+  "string_id": 2902560,
+  "cooldown_id": 3065,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 7,
+    "effective_altitude": 7
+  },
+  "motion": {
+    "name": "a2templarskill022",
+    "client_name": "A2TemplarSkill022",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill022_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill022_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/Fly/AM/GF_Fly_Templar_SW_SKill022_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/Fly/AM/GM_Fly_Templar_SW_SKill022_AM.uasset",
+    "animation_length": 1.133333,
+    "hitpoint_time": 0.21
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_TemplarSkill022",
+    "new_prt": "sk_FC_AF_TemplarS_593c",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      119,
+      245,
+      253
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_kn_brainstorm",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "foot",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "foot",
+    "trail_tex": "fxtrail_skill_knt",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 5385,
+      "learn_id": 5385,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 312,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155165
+        }
+      ],
+      "item": {
+        "item_id": 169950385,
+        "string_id": 2902570,
+        "name": "Skill Book: Grapple I",
+        "description": "Learn the Templar skill Grapple I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5386,
+      "learn_id": 5386,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 474,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155165
+        }
+      ],
+      "item": {
+        "item_id": 169950386,
+        "string_id": 2902572,
+        "name": "Skill Book: Grapple II",
+        "description": "Learn the Templar skill Grapple II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5387,
+      "learn_id": 5387,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 636,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155165
+        }
+      ],
+      "item": {
+        "item_id": 169950387,
+        "string_id": 2902574,
+        "name": "Skill Book: Grapple III",
+        "description": "Learn the Templar skill Grapple III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5388,
+      "learn_id": 5388,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 799,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155165
+        }
+      ],
+      "item": {
+        "item_id": 169950388,
+        "string_id": 2902576,
+        "name": "Skill Book: Grapple IV",
+        "description": "Learn the Templar skill Grapple IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5389,
+      "learn_id": 5389,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 961,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155165
+        }
+      ],
+      "item": {
+        "item_id": 169950389,
+        "string_id": 2902578,
+        "name": "Skill Book: Grapple V",
+        "description": "Learn the Templar skill Grapple V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5390,
+      "learn_id": 5390,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1123,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155165
+        }
+      ],
+      "item": {
+        "item_id": 169950390,
+        "string_id": 2902580,
+        "name": "Skill Book: Grapple VI",
+        "description": "Learn the Templar skill Grapple VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12220000,
+    "class": "TEMPLAR",
+    "slot": 22,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_022.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill022.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/08_Templar/SW/Templar_Skill022_Sound.uasset",
+    "fx_task_types": [
+      "BeamParticle",
+      "CameraShake",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Templar_Skill022.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill022_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill022_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 37.1,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "beam",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 60,
+  "abnormal_description": "Immobilized and unable to move.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

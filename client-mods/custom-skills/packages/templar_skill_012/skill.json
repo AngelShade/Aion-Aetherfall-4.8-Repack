@@ -1,0 +1,341 @@
+{
+  "slug": "templar_skill_012",
+  "group": "AF_TemplarSkill012",
+  "stack": "AF_TemplarSkill012",
+  "name": "Taunt",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Dark damage to a target within [%First_Target_Valid_Distance]m and weakens enemy accuracy and defenses for 6s.",
+  "string_id": 2902200,
+  "cooldown_id": 3056,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 300,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2templarskill012",
+    "client_name": "A2TemplarSkill012",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill012_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill012_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/Fly/AM/GF_Fly_Templar_SW_Skill012_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/Fly/AM/GM_Fly_Templar_SW_Skill012_AM.uasset",
+    "animation_length": 1.333333,
+    "hitpoint_time": 0.4
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_TemplarSkill012",
+    "new_prt": "sk_FC_AF_TemplarS_0aff",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      179,
+      99,
+      239
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_KN_DrainSword",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "trail_tex": "fxtrail_skill_knt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5331,
+      "learn_id": 5331,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 294,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155161
+        }
+      ],
+      "item": {
+        "item_id": 169950331,
+        "string_id": 2902210,
+        "name": "Skill Book: Taunt I",
+        "description": "Learn the Templar skill Taunt I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5332,
+      "learn_id": 5332,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 447,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155161
+        }
+      ],
+      "item": {
+        "item_id": 169950332,
+        "string_id": 2902212,
+        "name": "Skill Book: Taunt II",
+        "description": "Learn the Templar skill Taunt II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5333,
+      "learn_id": 5333,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 600,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155161
+        }
+      ],
+      "item": {
+        "item_id": 169950333,
+        "string_id": 2902214,
+        "name": "Skill Book: Taunt III",
+        "description": "Learn the Templar skill Taunt III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5334,
+      "learn_id": 5334,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 753,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155161
+        }
+      ],
+      "item": {
+        "item_id": 169950334,
+        "string_id": 2902216,
+        "name": "Skill Book: Taunt IV",
+        "description": "Learn the Templar skill Taunt IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5335,
+      "learn_id": 5335,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 906,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155161
+        }
+      ],
+      "item": {
+        "item_id": 169950335,
+        "string_id": 2902218,
+        "name": "Skill Book: Taunt V",
+        "description": "Learn the Templar skill Taunt V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5336,
+      "learn_id": 5336,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1058,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "DARK",
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155161
+        }
+      ],
+      "item": {
+        "item_id": 169950336,
+        "string_id": 2902220,
+        "name": "Skill Book: Taunt VI",
+        "description": "Learn the Templar skill Taunt VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12120000,
+    "class": "TEMPLAR",
+    "slot": 12,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_012.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill012.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/08_Templar/SW/Templar_Skill012_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill012_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill012_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 21.0,
+      "max_jump_z_cm": 0.2,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Combat accuracy and defense reduced.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

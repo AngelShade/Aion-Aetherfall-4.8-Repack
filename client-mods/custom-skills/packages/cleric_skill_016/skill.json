@@ -1,0 +1,288 @@
+{
+  "slug": "cleric_skill_016",
+  "group": "AF_ClericSkill016",
+  "stack": "AF_ClericSkill016",
+  "name": "Benevolence",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m and regenerates additional HP over 10s.",
+  "string_id": 2908120,
+  "cooldown_id": 3204,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": false,
+  "cooldown": 450,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill016",
+    "client_name": "A2ClericSkill016",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill016_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill016_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill016_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill016_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill016_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill016_Casting_AM.uasset",
+    "animation_length": 2.166667,
+    "hitpoint_time": 0.468669
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill016",
+    "new_prt": "skill_FC_AF_ClericSkill016",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      93,
+      255,
+      255
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_healershand",
+    "cast_fx_suffix": "G1.cast",
+    "cast_fx_bone": "Rwaist_bone",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "FX_HIT",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "foot"
+  },
+  "ranks": [
+    {
+      "skill_id": 6219,
+      "learn_id": 6219,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 450,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 110,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155092
+        }
+      ],
+      "item": {
+        "item_id": 169951219,
+        "string_id": 2908130,
+        "name": "Skill Book: Benevolence I",
+        "description": "Learn the Cleric skill Benevolence I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6220,
+      "learn_id": 6220,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 684,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 148,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155092
+        }
+      ],
+      "item": {
+        "item_id": 169951220,
+        "string_id": 2908132,
+        "name": "Skill Book: Benevolence II",
+        "description": "Learn the Cleric skill Benevolence II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6221,
+      "learn_id": 6221,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 918,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 187,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155092
+        }
+      ],
+      "item": {
+        "item_id": 169951221,
+        "string_id": 2908134,
+        "name": "Skill Book: Benevolence III",
+        "description": "Learn the Cleric skill Benevolence III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6222,
+      "learn_id": 6222,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1152,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 225,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155092
+        }
+      ],
+      "item": {
+        "item_id": 169951222,
+        "string_id": 2908136,
+        "name": "Skill Book: Benevolence IV",
+        "description": "Learn the Cleric skill Benevolence IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6223,
+      "learn_id": 6223,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1386,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 264,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155092
+        }
+      ],
+      "item": {
+        "item_id": 169951223,
+        "string_id": 2908138,
+        "name": "Skill Book: Benevolence V",
+        "description": "Learn the Cleric skill Benevolence V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6224,
+      "learn_id": 6224,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1620,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 302,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155092
+        }
+      ],
+      "item": {
+        "item_id": 169951224,
+        "string_id": 2908140,
+        "name": "Skill Book: Benevolence VI",
+        "description": "Learn the Cleric skill Benevolence VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17160000,
+    "class": "CLERIC",
+    "slot": 16,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_016.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill016.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill016_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 22.8,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL",
+  "abnormal_description": "Regenerating HP every 2s.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

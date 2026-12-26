@@ -1,0 +1,305 @@
+{
+  "slug": "gladiator_skill_022",
+  "group": "AF_GladiatorSkill022",
+  "stack": "AF_GladiatorSkill022",
+  "name": "Forced Fall",
+  "description": "Empowers the caster with surging aether, increasing Attack and Accuracy for 15s.",
+  "string_id": 2901120,
+  "cooldown_id": 3029,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2gladiatorskill022",
+    "client_name": "A2GladiatorSkill022",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill022_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill022_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "animation_length": 1.0,
+    "hitpoint_time": 0.300091
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill022",
+    "new_prt": "sk_FC_AF_Gladiato_3b73",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      143,
+      245,
+      161
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_fi_magicalbarrier",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "ground",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "ground"
+  },
+  "ranks": [
+    {
+      "skill_id": 5169,
+      "learn_id": 5169,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 24
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 100
+            }
+          ],
+          "effectid": 155008
+        }
+      ],
+      "item": {
+        "item_id": 169950169,
+        "string_id": 2901130,
+        "name": "Skill Book: Forced Fall I",
+        "description": "Learn the Gladiator skill Forced Fall I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5170,
+      "learn_id": 5170,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 33
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155008
+        }
+      ],
+      "item": {
+        "item_id": 169950170,
+        "string_id": 2901132,
+        "name": "Skill Book: Forced Fall II",
+        "description": "Learn the Gladiator skill Forced Fall II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5171,
+      "learn_id": 5171,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 42
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 140
+            }
+          ],
+          "effectid": 155008
+        }
+      ],
+      "item": {
+        "item_id": 169950171,
+        "string_id": 2901134,
+        "name": "Skill Book: Forced Fall III",
+        "description": "Learn the Gladiator skill Forced Fall III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5172,
+      "learn_id": 5172,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 51
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 160
+            }
+          ],
+          "effectid": 155008
+        }
+      ],
+      "item": {
+        "item_id": 169950172,
+        "string_id": 2901136,
+        "name": "Skill Book: Forced Fall IV",
+        "description": "Learn the Gladiator skill Forced Fall IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5173,
+      "learn_id": 5173,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 60
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 180
+            }
+          ],
+          "effectid": 155008
+        }
+      ],
+      "item": {
+        "item_id": 169950173,
+        "string_id": 2901138,
+        "name": "Skill Book: Forced Fall V",
+        "description": "Learn the Gladiator skill Forced Fall V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5174,
+      "learn_id": 5174,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 69
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 200
+            }
+          ],
+          "effectid": 155008
+        }
+      ],
+      "item": {
+        "item_id": 169950174,
+        "string_id": 2901140,
+        "name": "Skill Book: Forced Fall VI",
+        "description": "Learn the Gladiator skill Forced Fall VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11220000,
+    "class": "GLADIATOR",
+    "slot": 22,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_022.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill022.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill022_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 5.3,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Attack and Accuracy increased."
+}

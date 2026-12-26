@@ -1,0 +1,314 @@
+{
+  "slug": "cleric_skill_042",
+  "group": "AF_ClericSkill042",
+  "stack": "AF_ClericSkill042",
+  "name": "Yustiel's Power",
+  "description": "Fortifies defensive posture, increasing Physical Defense and Magical Resist for 15s.",
+  "string_id": 2908760,
+  "cooldown_id": 3220,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill042",
+    "client_name": "A2ClericSkill042",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill042_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill042_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill042_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill042_AM.uasset",
+    "animation_length": 2.166667,
+    "hitpoint_time": 0.177505
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill042",
+    "new_prt": "skill_FC_AF_ClericSkill042",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      122,
+      235,
+      76
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_holyempower",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "GB_FINGER",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1,
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 6315,
+      "learn_id": 6315,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 220
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155102
+        }
+      ],
+      "item": {
+        "item_id": 169951315,
+        "string_id": 2908770,
+        "name": "Skill Book: Yustiel's Power I",
+        "description": "Learn the Cleric skill Yustiel's Power I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6316,
+      "learn_id": 6316,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 275
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 145
+            }
+          ],
+          "effectid": 155102
+        }
+      ],
+      "item": {
+        "item_id": 169951316,
+        "string_id": 2908772,
+        "name": "Skill Book: Yustiel's Power II",
+        "description": "Learn the Cleric skill Yustiel's Power II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6317,
+      "learn_id": 6317,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 330
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 170
+            }
+          ],
+          "effectid": 155102
+        }
+      ],
+      "item": {
+        "item_id": 169951317,
+        "string_id": 2908774,
+        "name": "Skill Book: Yustiel's Power III",
+        "description": "Learn the Cleric skill Yustiel's Power III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6318,
+      "learn_id": 6318,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 385
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 195
+            }
+          ],
+          "effectid": 155102
+        }
+      ],
+      "item": {
+        "item_id": 169951318,
+        "string_id": 2908776,
+        "name": "Skill Book: Yustiel's Power IV",
+        "description": "Learn the Cleric skill Yustiel's Power IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6319,
+      "learn_id": 6319,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 440
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 220
+            }
+          ],
+          "effectid": 155102
+        }
+      ],
+      "item": {
+        "item_id": 169951319,
+        "string_id": 2908778,
+        "name": "Skill Book: Yustiel's Power V",
+        "description": "Learn the Cleric skill Yustiel's Power V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6320,
+      "learn_id": 6320,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 495
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 245
+            }
+          ],
+          "effectid": 155102
+        }
+      ],
+      "item": {
+        "item_id": 169951320,
+        "string_id": 2908780,
+        "name": "Skill Book: Yustiel's Power VI",
+        "description": "Learn the Cleric skill Yustiel's Power VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17420000,
+    "class": "CLERIC",
+    "slot": 42,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_042.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill042.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill042_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 29.0,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Physical Defense and Magical Resist increased.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

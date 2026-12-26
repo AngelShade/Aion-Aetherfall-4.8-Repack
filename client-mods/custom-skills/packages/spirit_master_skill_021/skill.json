@@ -1,0 +1,290 @@
+{
+  "slug": "spirit_master_skill_021",
+  "group": "AF_SpiritMasterSkill021",
+  "stack": "AF_SpiritMasterSkill021",
+  "name": "Curse of Despair",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Dark damage to a target within [%First_Target_Valid_Distance]m and inflicts Root for 4s.",
+  "string_id": 2907360,
+  "cooldown_id": 3185,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2spiritmasterskill021",
+    "client_name": "A2SpiritMasterSkill021",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill021_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill021_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill021_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill021_AM.uasset",
+    "animation_length": 1.266667,
+    "hitpoint_time": 0.341867
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SpiritMasterSkill021",
+    "new_prt": "sk_FC_AF_SpiritMa_7c61",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      191,
+      97,
+      255
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_el_despaircurse",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 6105,
+      "learn_id": 6105,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 294,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155156
+        }
+      ],
+      "item": {
+        "item_id": 169951105,
+        "string_id": 2907370,
+        "name": "Skill Book: Curse of Despair I",
+        "description": "Learn the Spirit Master skill Curse of Despair I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6106,
+      "learn_id": 6106,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 447,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155156
+        }
+      ],
+      "item": {
+        "item_id": 169951106,
+        "string_id": 2907372,
+        "name": "Skill Book: Curse of Despair II",
+        "description": "Learn the Spirit Master skill Curse of Despair II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6107,
+      "learn_id": 6107,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 600,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155156
+        }
+      ],
+      "item": {
+        "item_id": 169951107,
+        "string_id": 2907374,
+        "name": "Skill Book: Curse of Despair III",
+        "description": "Learn the Spirit Master skill Curse of Despair III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6108,
+      "learn_id": 6108,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 753,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155156
+        }
+      ],
+      "item": {
+        "item_id": 169951108,
+        "string_id": 2907376,
+        "name": "Skill Book: Curse of Despair IV",
+        "description": "Learn the Spirit Master skill Curse of Despair IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6109,
+      "learn_id": 6109,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 906,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155156
+        }
+      ],
+      "item": {
+        "item_id": 169951109,
+        "string_id": 2907378,
+        "name": "Skill Book: Curse of Despair V",
+        "description": "Learn the Spirit Master skill Curse of Despair V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6110,
+      "learn_id": 6110,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1058,
+          "element": "DARK",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "root",
+          "duration2": 4000,
+          "value": 100,
+          "element": "DARK",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155156
+        }
+      ],
+      "item": {
+        "item_id": 169951110,
+        "string_id": 2907380,
+        "name": "Skill Book: Curse of Despair VI",
+        "description": "Learn the Spirit Master skill Curse of Despair VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16210000,
+    "class": "SPIRIT_MASTER",
+    "slot": 21,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_021.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill021.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill021_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill021_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill021_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_shoot",
+      "raw_max_horiz_cm": 15.4,
+      "max_jump_z_cm": 0.0,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Immobilized and unable to move.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

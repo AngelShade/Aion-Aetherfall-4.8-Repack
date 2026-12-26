@@ -1,0 +1,270 @@
+{
+  "slug": "ranger_skill_004",
+  "group": "AF_RangerSkill004",
+  "stack": "AF_RangerSkill004",
+  "name": "Spiral Arrow",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to a target within [%First_Target_Valid_Distance]m and restores 90 MP.",
+  "string_id": 2904520,
+  "cooldown_id": 3114,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "BOW"
+  ],
+  "move_casting": true,
+  "cooldown": 60,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill004",
+    "client_name": "A2RangerSkill004",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill004_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill004_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill004_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill004_AM.uasset",
+    "animation_length": 1.833333,
+    "hitpoint_time": 0.5,
+    "attach_arrow": true
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill004",
+    "new_prt": "skill_FC_AF_RangerSkill004",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      28,
+      204,
+      255
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_RA_Spiralarrow",
+    "fire_fx_suffix": "spirialarrow.fire",
+    "fire_fx_bone": "Bboxtop",
+    "ammo_fx_suffix": "spirialarrow.ammo",
+    "ammo_bone": "bip01 r finger11",
+    "hit_fx_suffix": "spirialarrow.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5679,
+      "learn_id": 5679,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 267,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 90
+        }
+      ],
+      "item": {
+        "item_id": 169950679,
+        "string_id": 2904530,
+        "name": "Skill Book: Spiral Arrow I",
+        "description": "Learn the Ranger skill Spiral Arrow I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5680,
+      "learn_id": 5680,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 406,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 112
+        }
+      ],
+      "item": {
+        "item_id": 169950680,
+        "string_id": 2904532,
+        "name": "Skill Book: Spiral Arrow II",
+        "description": "Learn the Ranger skill Spiral Arrow II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5681,
+      "learn_id": 5681,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 545,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 135
+        }
+      ],
+      "item": {
+        "item_id": 169950681,
+        "string_id": 2904534,
+        "name": "Skill Book: Spiral Arrow III",
+        "description": "Learn the Ranger skill Spiral Arrow III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5682,
+      "learn_id": 5682,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 684,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 158
+        }
+      ],
+      "item": {
+        "item_id": 169950682,
+        "string_id": 2904536,
+        "name": "Skill Book: Spiral Arrow IV",
+        "description": "Learn the Ranger skill Spiral Arrow IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5683,
+      "learn_id": 5683,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 822,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 180
+        }
+      ],
+      "item": {
+        "item_id": 169950683,
+        "string_id": 2904538,
+        "name": "Skill Book: Spiral Arrow V",
+        "description": "Learn the Ranger skill Spiral Arrow V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5684,
+      "learn_id": 5684,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 961,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "mphealinstant",
+          "value": 202
+        }
+      ],
+      "item": {
+        "item_id": 169950684,
+        "string_id": 2904540,
+        "name": "Skill Book: Spiral Arrow VI",
+        "description": "Learn the Ranger skill Spiral Arrow VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14040000,
+    "class": "RANGER",
+    "slot": 4,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_004.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill004.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill004_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Ranger_Skill004.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill004_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill004_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 116.9,
+      "max_jump_z_cm": 2.6,
+      "has_flip": false,
+      "flags": [
+        "dash_root_clamped",
+        "return_eased",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45
+}

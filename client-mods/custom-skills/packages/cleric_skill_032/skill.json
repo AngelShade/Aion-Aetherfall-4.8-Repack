@@ -1,0 +1,286 @@
+{
+  "slug": "cleric_skill_032",
+  "group": "AF_ClericSkill032",
+  "stack": "AF_ClericSkill032",
+  "name": "Blessing of Regeneration",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m and regenerates additional HP over 10s.",
+  "string_id": 2908520,
+  "cooldown_id": 3214,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2clericskill032",
+    "client_name": "A2ClericSkill032",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill032_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill032_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill032_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill032_AM.uasset",
+    "animation_length": 1.666667,
+    "hitpoint_time": 0.12
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill032",
+    "new_prt": "skill_FC_AF_ClericSkill032",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      199,
+      255,
+      93
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_PR_ImmortalBlessing",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6279,
+      "learn_id": 6279,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 520,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 125,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155100
+        }
+      ],
+      "item": {
+        "item_id": 169951279,
+        "string_id": 2908530,
+        "name": "Skill Book: Blessing of Regeneration I",
+        "description": "Learn the Cleric skill Blessing of Regeneration I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6280,
+      "learn_id": 6280,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 790,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 169,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155100
+        }
+      ],
+      "item": {
+        "item_id": 169951280,
+        "string_id": 2908532,
+        "name": "Skill Book: Blessing of Regeneration II",
+        "description": "Learn the Cleric skill Blessing of Regeneration II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6281,
+      "learn_id": 6281,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1061,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 212,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155100
+        }
+      ],
+      "item": {
+        "item_id": 169951281,
+        "string_id": 2908534,
+        "name": "Skill Book: Blessing of Regeneration III",
+        "description": "Learn the Cleric skill Blessing of Regeneration III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6282,
+      "learn_id": 6282,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1331,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 256,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155100
+        }
+      ],
+      "item": {
+        "item_id": 169951282,
+        "string_id": 2908536,
+        "name": "Skill Book: Blessing of Regeneration IV",
+        "description": "Learn the Cleric skill Blessing of Regeneration IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6283,
+      "learn_id": 6283,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1602,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 300,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155100
+        }
+      ],
+      "item": {
+        "item_id": 169951283,
+        "string_id": 2908538,
+        "name": "Skill Book: Blessing of Regeneration V",
+        "description": "Learn the Cleric skill Blessing of Regeneration V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6284,
+      "learn_id": 6284,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1872,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 344,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155100
+        }
+      ],
+      "item": {
+        "item_id": 169951284,
+        "string_id": 2908540,
+        "name": "Skill Book: Blessing of Regeneration VI",
+        "description": "Learn the Cleric skill Blessing of Regeneration VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17320000,
+    "class": "CLERIC",
+    "slot": 32,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_032.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill032.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill032_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 18.4,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL",
+  "abnormal_description": "Regenerating HP every 2s.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

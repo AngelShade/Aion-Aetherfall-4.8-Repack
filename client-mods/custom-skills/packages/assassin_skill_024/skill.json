@@ -1,0 +1,305 @@
+{
+  "slug": "assassin_skill_024",
+  "group": "AF_AssassinSkill024",
+  "stack": "AF_AssassinSkill024",
+  "name": "Aerial Slaughter",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Water damage to a target within [%First_Target_Valid_Distance]m and inflicts Stumble.",
+  "string_id": 2903920,
+  "cooldown_id": 3099,
+  "class": "ASSASSIN",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 60,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 4,
+    "awr": true
+  },
+  "motion": {
+    "name": "a2assassinskill024",
+    "client_name": "A2AssassinSkill024",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/AM/GF_Assassin_DA_Skill024_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/AM/GM_Assassin_DA_Skill024_AM.uasset",
+    "donor_motion": "HurtATK2",
+    "donor_weapon": "dagger",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Assassin/DA/Fly/AM/GF_DA_Fly_Skill024_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Assassin/DA/Fly/AM/GM_DA_Fly_Skill024_AM.uasset",
+    "animation_length": 2.05,
+    "hitpoint_time": 0.48047,
+    "max_duration": 2.05
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_AssassinSkill024",
+    "new_prt": "sk_FC_AF_Assassin_485b",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      28,
+      255,
+      211
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_AS_OpenAerial",
+    "fire_fx_suffix": "OpenAerial.fire",
+    "fire_fx_bone": "ground",
+    "hit_fx_suffix": "OpenAerial.hit",
+    "hit_fx_bone": "ground",
+    "trail_tex": "fxtrail_skill_s"
+  },
+  "ranks": [
+    {
+      "skill_id": 5589,
+      "learn_id": 5589,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 303,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155071
+        }
+      ],
+      "item": {
+        "item_id": 169950589,
+        "string_id": 2903930,
+        "name": "Skill Book: Aerial Slaughter I",
+        "description": "Learn the Assassin skill Aerial Slaughter I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5590,
+      "learn_id": 5590,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 461,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155071
+        }
+      ],
+      "item": {
+        "item_id": 169950590,
+        "string_id": 2903932,
+        "name": "Skill Book: Aerial Slaughter II",
+        "description": "Learn the Assassin skill Aerial Slaughter II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5591,
+      "learn_id": 5591,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 618,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155071
+        }
+      ],
+      "item": {
+        "item_id": 169950591,
+        "string_id": 2903934,
+        "name": "Skill Book: Aerial Slaughter III",
+        "description": "Learn the Assassin skill Aerial Slaughter III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5592,
+      "learn_id": 5592,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 776,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155071
+        }
+      ],
+      "item": {
+        "item_id": 169950592,
+        "string_id": 2903936,
+        "name": "Skill Book: Aerial Slaughter IV",
+        "description": "Learn the Assassin skill Aerial Slaughter IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5593,
+      "learn_id": 5593,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 933,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155071
+        }
+      ],
+      "item": {
+        "item_id": 169950593,
+        "string_id": 2903938,
+        "name": "Skill Book: Aerial Slaughter V",
+        "description": "Learn the Assassin skill Aerial Slaughter V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5594,
+      "learn_id": 5594,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1091,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155071
+        }
+      ],
+      "item": {
+        "item_id": 169950594,
+        "string_id": 2903940,
+        "name": "Skill Book: Aerial Slaughter VI",
+        "description": "Learn the Assassin skill Aerial Slaughter VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 13240000,
+    "class": "ASSASSIN",
+    "slot": 24,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_AS_SKILL_024.uasset",
+    "act_asset": "AION2/Content/Act/Player/09_Assassin/DA/Assassin_Skill024.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/09_Assassin/DA/Assassin_Skill024_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_01_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_02_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_03.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_03_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_04.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_04_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_05.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Assassin_Skill024_Hit_05_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 535.8,
+      "max_jump_z_cm": 430.0,
+      "has_flip": true,
+      "flags": [
+        "dash_root_clamped",
+        "return_eased",
+        "leap",
+        "acrobatic_flip",
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Knocked off balance.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

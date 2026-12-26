@@ -1,0 +1,340 @@
+{
+  "slug": "ranger_skill_015",
+  "group": "AF_RangerSkill015",
+  "stack": "AF_RangerSkill015",
+  "name": "Illusory Arrow",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Wind damage to a target within [%First_Target_Valid_Distance]m and weakens enemy accuracy and defenses for 6s.",
+  "string_id": 2904840,
+  "cooldown_id": 3122,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "BOW"
+  ],
+  "move_casting": true,
+  "cooldown": 300,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill015",
+    "client_name": "A2RangerSkill015",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill015_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill015_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill015_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill015_AM.uasset",
+    "animation_length": 1.2,
+    "hitpoint_time": 0.45,
+    "attach_arrow": true
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill015",
+    "new_prt": "skill_FC_AF_RangerSkill015",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      112,
+      40,
+      227
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_RA_Freeshot",
+    "fire_fx_suffix": "Freeshot.fire",
+    "fire_fx_bone": "bip01 r finger11",
+    "ammo_fx_suffix": "Freeshot.ammo",
+    "ammo_bone": "bip01 r finger11",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1,
+    "hit_fx_suffix": "Freeshot.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5727,
+      "learn_id": 5727,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 348,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155127
+        }
+      ],
+      "item": {
+        "item_id": 169950727,
+        "string_id": 2904850,
+        "name": "Skill Book: Illusory Arrow I",
+        "description": "Learn the Ranger skill Illusory Arrow I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5728,
+      "learn_id": 5728,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 529,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155127
+        }
+      ],
+      "item": {
+        "item_id": 169950728,
+        "string_id": 2904852,
+        "name": "Skill Book: Illusory Arrow II",
+        "description": "Learn the Ranger skill Illusory Arrow II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5729,
+      "learn_id": 5729,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 710,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155127
+        }
+      ],
+      "item": {
+        "item_id": 169950729,
+        "string_id": 2904854,
+        "name": "Skill Book: Illusory Arrow III",
+        "description": "Learn the Ranger skill Illusory Arrow III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5730,
+      "learn_id": 5730,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 891,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155127
+        }
+      ],
+      "item": {
+        "item_id": 169950730,
+        "string_id": 2904856,
+        "name": "Skill Book: Illusory Arrow IV",
+        "description": "Learn the Ranger skill Illusory Arrow IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5731,
+      "learn_id": 5731,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1072,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155127
+        }
+      ],
+      "item": {
+        "item_id": 169950731,
+        "string_id": 2904858,
+        "name": "Skill Book: Illusory Arrow V",
+        "description": "Learn the Ranger skill Illusory Arrow V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5732,
+      "learn_id": 5732,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1253,
+          "element": "WIND",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "statdown",
+          "duration2": 6000,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WIND",
+          "changes": [
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "PERCENT",
+              "value": -25
+            }
+          ],
+          "effectid": 155127
+        }
+      ],
+      "item": {
+        "item_id": 169950732,
+        "string_id": 2904860,
+        "name": "Skill Book: Illusory Arrow VI",
+        "description": "Learn the Ranger skill Illusory Arrow VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14150000,
+    "class": "RANGER",
+    "slot": 15,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_015.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill015.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill015_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Ranger_Skill015.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill015_Hit.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 26.6,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Combat accuracy and defense reduced.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

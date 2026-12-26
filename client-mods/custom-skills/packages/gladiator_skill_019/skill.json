@@ -1,0 +1,302 @@
+{
+  "slug": "gladiator_skill_019",
+  "group": "AF_GladiatorSkill019",
+  "stack": "AF_GladiatorSkill019",
+  "name": "Leaping Slam",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Water damage to a target within [%First_Target_Valid_Distance]m and inflicts Stumble.",
+  "string_id": 2901000,
+  "cooldown_id": 3026,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 150,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2gladiatorskill019",
+    "client_name": "A2GladiatorSkill019",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill019_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill019_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill019_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill019_AM.uasset",
+    "animation_length": 1.9,
+    "hitpoint_time": 0.34
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill019",
+    "new_prt": "sk_FC_AF_Gladiato_b138",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      153,
+      195,
+      255
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_fi_burserklance",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "foot",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "trail_tex": "fxtrail_skill_fgt",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 5151,
+      "learn_id": 5151,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 258,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155113
+        }
+      ],
+      "item": {
+        "item_id": 169950151,
+        "string_id": 2901010,
+        "name": "Skill Book: Leaping Slam I",
+        "description": "Learn the Gladiator skill Leaping Slam I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5152,
+      "learn_id": 5152,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 392,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155113
+        }
+      ],
+      "item": {
+        "item_id": 169950152,
+        "string_id": 2901012,
+        "name": "Skill Book: Leaping Slam II",
+        "description": "Learn the Gladiator skill Leaping Slam II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5153,
+      "learn_id": 5153,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 526,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155113
+        }
+      ],
+      "item": {
+        "item_id": 169950153,
+        "string_id": 2901014,
+        "name": "Skill Book: Leaping Slam III",
+        "description": "Learn the Gladiator skill Leaping Slam III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5154,
+      "learn_id": 5154,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 660,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155113
+        }
+      ],
+      "item": {
+        "item_id": 169950154,
+        "string_id": 2901016,
+        "name": "Skill Book: Leaping Slam IV",
+        "description": "Learn the Gladiator skill Leaping Slam IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5155,
+      "learn_id": 5155,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 795,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155113
+        }
+      ],
+      "item": {
+        "item_id": 169950155,
+        "string_id": 2901018,
+        "name": "Skill Book: Leaping Slam V",
+        "description": "Learn the Gladiator skill Leaping Slam V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5156,
+      "learn_id": 5156,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 929,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155113
+        }
+      ],
+      "item": {
+        "item_id": 169950156,
+        "string_id": 2901020,
+        "name": "Skill Book: Leaping Slam VI",
+        "description": "Learn the Gladiator skill Leaping Slam VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11190000,
+    "class": "GLADIATOR",
+    "slot": 19,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_019.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill019.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill019_Sound.uasset",
+    "fx_task_types": [
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill019_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill019_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 49.7,
+      "max_jump_z_cm": 180.1,
+      "has_flip": false,
+      "flags": [
+        "return_eased",
+        "leap",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Knocked off balance.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

@@ -1,0 +1,347 @@
+{
+  "slug": "jointstrike_destructive_attack",
+  "group": "AF_JointstrikeDestructiveAttack",
+  "stack": "AF_JointstrikeDestructiveAttack",
+  "name": "Jointstrike: Destructive Attack",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Fire damage to a target within [%First_Target_Valid_Distance]m and inflicts Stumble.",
+  "string_id": 2910640,
+  "cooldown_id": 3267,
+  "class": "SPIRIT_MASTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 1000,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2sp24jointstrikedestruc",
+    "client_name": "A2Sp24JointstrikeDestruc",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill024_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill024_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/Fly/AM/GF_Fly_Elementalist_OR_Skill024_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/Fly/AM/GM_Fly_Elementalist_OR_Skill024_AM.uasset",
+    "aion2_cast_female": "Aion2/Content/Character/Player/GF/Ani/Elementalist/OR/AM/GF_Elementalist_OR_Skill024_Casting_AM.uasset",
+    "aion2_cast_male": "Aion2/Content/Character/Player/GM/Ani/Elementalist/OR/AM/GM_Elementalist_OR_Skill024_Casting_AM.uasset",
+    "animation_length": 2.4,
+    "hitpoint_time": 0.58131
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_JointstrikeDestructiveAttack",
+    "new_prt": "sk_FC_AF_Jointstr_9e6d",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      235,
+      112,
+      71
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "fc_el_fireaid",
+    "cast_fx_suffix": "G1.cast",
+    "cast_fx_bone": "GB_FINGER",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 6597,
+      "learn_id": 6597,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 418,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155057
+        }
+      ],
+      "item": {
+        "item_id": 169951597,
+        "string_id": 2910650,
+        "name": "Skill Book: Jointstrike: Destructive Attack I",
+        "description": "Learn the Spirit Master skill Jointstrike: Destructive Attack I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6598,
+      "learn_id": 6598,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 635,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155057
+        }
+      ],
+      "item": {
+        "item_id": 169951598,
+        "string_id": 2910652,
+        "name": "Skill Book: Jointstrike: Destructive Attack II",
+        "description": "Learn the Spirit Master skill Jointstrike: Destructive Attack II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6599,
+      "learn_id": 6599,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 853,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155057
+        }
+      ],
+      "item": {
+        "item_id": 169951599,
+        "string_id": 2910654,
+        "name": "Skill Book: Jointstrike: Destructive Attack III",
+        "description": "Learn the Spirit Master skill Jointstrike: Destructive Attack III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6600,
+      "learn_id": 6600,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1070,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155057
+        }
+      ],
+      "item": {
+        "item_id": 169951600,
+        "string_id": 2910656,
+        "name": "Skill Book: Jointstrike: Destructive Attack IV",
+        "description": "Learn the Spirit Master skill Jointstrike: Destructive Attack IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6601,
+      "learn_id": 6601,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1287,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155057
+        }
+      ],
+      "item": {
+        "item_id": 169951601,
+        "string_id": 2910658,
+        "name": "Skill Book: Jointstrike: Destructive Attack V",
+        "description": "Learn the Spirit Master skill Jointstrike: Destructive Attack V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6602,
+      "learn_id": 6602,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1505,
+          "element": "FIRE",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "stumble",
+          "duration2": 3000,
+          "element": "FIRE",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155057
+        }
+      ],
+      "item": {
+        "item_id": 169951602,
+        "string_id": 2910660,
+        "name": "Skill Book: Jointstrike: Destructive Attack VI",
+        "description": "Learn the Spirit Master skill Jointstrike: Destructive Attack VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 16240000,
+    "class": "SPIRIT_MASTER",
+    "slot": 24,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_EL_SKILL_024.uasset",
+    "act_asset": "AION2/Content/Act/Player/12_Elementalist/OR/Elementalist_Skill024.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/12_Elementalist/OR/Elementalist_Skill024_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Ancient.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Fire_Lv1.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Fire_Lv2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Fire_Lv3.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Fire_Lv4.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Water_Lv1.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Water_Lv2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Water_Lv3.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Water_Lv4.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Wind_Lv1.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Wind_Lv2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Wind_Lv3.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Elementalist_Skill024_Wind_Lv4.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Ancient_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Ancient_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Earth_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Earth_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Fire_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Fire_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Hit_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Hit_03.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Hit_Add_01.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Hit_Add_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Hit_Add_03.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Hit_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Hit_Add_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv1_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv1_Hit_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv1_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv1_Hit_Add_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv2_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv2_Hit_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv2_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv2_Hit_Add_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv3_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv3_Hit_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv3_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv3_Hit_Add_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv4_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv4_Hit_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv4_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Water_Lv4_Hit_Add_2.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Wind_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Elementalist_Skill024_Wind_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 36.6,
+      "max_jump_z_cm": 6.6,
+      "has_flip": true,
+      "flags": [
+        "return_eased",
+        "acrobatic_flip",
+        "charge",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Knocked off balance."
+}

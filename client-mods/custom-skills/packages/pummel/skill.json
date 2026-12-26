@@ -1,0 +1,238 @@
+{
+  "slug": "pummel",
+  "group": "AF_Pummel",
+  "stack": "AF_Pummel",
+  "name": "Pummel",
+  "description": "Pummels up to 4 enemies within 4m, dealing [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] physical damage and increasing enmity.",
+  "string_id": 2900080,
+  "cooldown_id": 3003,
+  "class": "TEMPLAR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 60,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 4,
+    "awr": true,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2pummel",
+    "client_name": "A2Pummel",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/AM/GF_Templar_SW_Skill004_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/AM/GM_Templar_SW_Skill004_AM.uasset",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Templar/SW/Fly/AM/GF_Fly_Templar_SW_Skill004_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Templar/SW/Fly/AM/GM_Fly_Templar_SW_Skill004_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "1hand",
+    "animation_length": 1.733333,
+    "hitpoint_time": 0.404
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_Pummel",
+    "new_prt": "skill_AF_Pummel",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      165,
+      85
+    ],
+    "scale_mul": 1.2,
+    "fxc_scale_mul": 1.15,
+    "texture_colorize": true,
+    "donor_fxc": "FC_KN_GodPunishment",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "hit_fx_ex1_suffix": "HStg.hit",
+    "trail_tex": "fxtrail_skill_knt"
+  },
+  "ranks": [
+    {
+      "skill_id": 5013,
+      "learn_id": 5013,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 50,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 230,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950013,
+        "string_id": 2900090,
+        "name": "Skill Book: Pummel I",
+        "description": "Learn the Templar skill Pummel I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5014,
+      "learn_id": 5014,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 60,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 350,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950014,
+        "string_id": 2900092,
+        "name": "Skill Book: Pummel II",
+        "description": "Learn the Templar skill Pummel II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5015,
+      "learn_id": 5015,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 70,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 469,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950015,
+        "string_id": 2900094,
+        "name": "Skill Book: Pummel III",
+        "description": "Learn the Templar skill Pummel III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5016,
+      "learn_id": 5016,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 80,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 589,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950016,
+        "string_id": 2900096,
+        "name": "Skill Book: Pummel IV",
+        "description": "Learn the Templar skill Pummel IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5017,
+      "learn_id": 5017,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 90,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 708,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950017,
+        "string_id": 2900098,
+        "name": "Skill Book: Pummel V",
+        "description": "Learn the Templar skill Pummel V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5018,
+      "learn_id": 5018,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 100,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 828,
+          "element": "LIGHT",
+          "hoptype": "DAMAGE"
+        }
+      ],
+      "item": {
+        "item_id": 169950018,
+        "string_id": 2900100,
+        "name": "Skill Book: Pummel VI",
+        "description": "Learn the Templar skill Pummel VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 12040000,
+    "class": "TEMPLAR",
+    "slot": 4,
+    "passive": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_TE_SKILL_004.uasset",
+    "act_asset": "AION2/Content/Act/Player/08_Templar/SW/Templar_Skill004.uasset",
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit_03.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit_04.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit_05.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit_Add.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit_Add_02.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit_Add_03.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit_Add_04.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Templar_Skill004_Hit_Add_05.uasset"
+    ],
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  }
+}

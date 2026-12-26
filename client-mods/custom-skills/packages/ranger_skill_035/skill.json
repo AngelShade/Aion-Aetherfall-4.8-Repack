@@ -1,0 +1,260 @@
+{
+  "slug": "ranger_skill_035",
+  "group": "AF_RangerSkill035",
+  "stack": "AF_RangerSkill035",
+  "name": "Mother Nature's Breath",
+  "description": "Creates a protective barrier around the caster that absorbs up to [%e1.Shield.ShieldValue] damage for 15s.",
+  "string_id": 2905520,
+  "cooldown_id": 3139,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2rangerskill035",
+    "client_name": "A2RangerSkill035",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill035_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill035_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill035_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill035_AM.uasset",
+    "animation_length": 2.0,
+    "hitpoint_time": 0.15
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_RangerSkill035",
+    "new_prt": "skill_FC_AF_RangerSkill035",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      94,
+      255,
+      229
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_ra_restorewing",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "FX_HIT_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5829,
+      "learn_id": 5829,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 685,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155135
+        }
+      ],
+      "item": {
+        "item_id": 169950829,
+        "string_id": 2905530,
+        "name": "Skill Book: Mother Nature's Breath I",
+        "description": "Learn the Ranger skill Mother Nature's Breath I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5830,
+      "learn_id": 5830,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1041,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155135
+        }
+      ],
+      "item": {
+        "item_id": 169950830,
+        "string_id": 2905532,
+        "name": "Skill Book: Mother Nature's Breath II",
+        "description": "Learn the Ranger skill Mother Nature's Breath II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5831,
+      "learn_id": 5831,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1397,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155135
+        }
+      ],
+      "item": {
+        "item_id": 169950831,
+        "string_id": 2905534,
+        "name": "Skill Book: Mother Nature's Breath III",
+        "description": "Learn the Ranger skill Mother Nature's Breath III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5832,
+      "learn_id": 5832,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 1754,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155135
+        }
+      ],
+      "item": {
+        "item_id": 169950832,
+        "string_id": 2905536,
+        "name": "Skill Book: Mother Nature's Breath IV",
+        "description": "Learn the Ranger skill Mother Nature's Breath IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5833,
+      "learn_id": 5833,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2110,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155135
+        }
+      ],
+      "item": {
+        "item_id": 169950833,
+        "string_id": 2905538,
+        "name": "Skill Book: Mother Nature's Breath V",
+        "description": "Learn the Ranger skill Mother Nature's Breath V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5834,
+      "learn_id": 5834,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "shield",
+          "value": 2466,
+          "hitvalue": 100,
+          "percent": true,
+          "hittype": "EVERYHIT",
+          "duration2": 15000,
+          "noresist": true,
+          "effectid": 155135
+        }
+      ],
+      "item": {
+        "item_id": 169950834,
+        "string_id": 2905540,
+        "name": "Skill Book: Mother Nature's Breath VI",
+        "description": "Learn the Ranger skill Mother Nature's Breath VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 14350000,
+    "class": "RANGER",
+    "slot": 35,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_RA_SKILL_035.uasset",
+    "act_asset": "AION2/Content/Act/Player/10_Ranger/BW/Ranger_Skill035.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/10_Ranger/BW/Ranger_Skill035_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Ranger_Skill035_Hit_01.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 13.6,
+      "max_jump_z_cm": 0.4,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Protected by a damage-absorbing barrier.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

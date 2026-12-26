@@ -1,0 +1,217 @@
+{
+  "slug": "drill_dart",
+  "group": "AF_DrillDart",
+  "stack": "AF_DrillDart",
+  "name": "Drill Dart",
+  "description": "Fires a blazing piercing dart at a target within [%First_Target_Valid_Distance]m, dealing [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Fire damage to up to 4 enemies within 4m, inflicting Fire Bleed for 6s, and reducing incoming healing by 60%.",
+  "abnormal_description": "Suffering Fire Bleed damage every 1s and 60% reduced incoming healing.",
+  "string_id": 2900000,
+  "cooldown_id": 3001,
+  "class": "RANGER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "hostile_type": "DIRECT",
+  "weapon": ["BOW"],
+  "ammospeed": 45,
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "apply_magical_skill_boost_bonus": true,
+  "apply_magical_critical": true,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2drilldart",
+    "client_name": "A2DrillDart",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/AM/GF_Ranger_BW_Skill005_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/AM/GM_Ranger_BW_Skill005_AM.uasset",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Ranger/BW/Fly/AM/GF_Fly_Ranger_BW_Skill005_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Ranger/BW/Fly/AM/GM_Fly_Ranger_BW_Skill005_AM.uasset",
+    "donor_motion": "ThroughShot",
+    "donor_weapon": "bow",
+    "animation_length": 2.0,
+    "hitpoint_time": 0.408014,
+    "attach_arrow": true
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_DrillDart",
+    "donor_fxc": "fc_ra_explosionarrow",
+    "new_prt": "skill_AF_DrillDart",
+    "clone_all_prts": true,
+    "color_mul": [1.18, 0.72, 0.42, 1.0],
+    "scale_mul": 1.15,
+    "texture_colorize": true,
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1,
+    "fire_fx_suffix": "G1.Fire",
+    "fire_fx_bone": "bip01 r finger11",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "bip01 r finger11",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_Hit_fix",
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 5001,
+      "learn_id": 5001,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        { "type": "skillatk", "value": 210, "element": "FIRE", "hoptype": "DAMAGE" },
+        { "type": "bleed", "checktime": 1000, "value": 45, "duration2": 6000, "effectid": 155001, "accmod2": 300, "element": "FIRE", "preeffect": 1 },
+        {
+          "type": "deboostheal", "duration2": 6000, "effectid": 155002, "noresist": true, "accmod2": 300, "element": "FIRE", "preeffect": 1,
+          "changes": [{ "stat": "HEAL_SKILL_DEBOOST", "func": "PERCENT", "value": -60 }]
+        }
+      ],
+      "item": {
+        "item_id": 169950001,
+        "string_id": 2900010,
+        "name": "Skill Book: Drill Dart I",
+        "description": "Learn the Ranger skill Drill Dart I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5002,
+      "learn_id": 5002,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        { "type": "skillatk", "value": 320, "element": "FIRE", "hoptype": "DAMAGE" },
+        { "type": "bleed", "checktime": 1000, "value": 60, "duration2": 6000, "effectid": 155001, "accmod2": 300, "element": "FIRE", "preeffect": 1 },
+        {
+          "type": "deboostheal", "duration2": 6000, "effectid": 155002, "noresist": true, "accmod2": 300, "element": "FIRE", "preeffect": 1,
+          "changes": [{ "stat": "HEAL_SKILL_DEBOOST", "func": "PERCENT", "value": -60 }]
+        }
+      ],
+      "item": {
+        "item_id": 169950002,
+        "string_id": 2900012,
+        "name": "Skill Book: Drill Dart II",
+        "description": "Learn the Ranger skill Drill Dart II.",
+        "price": 12000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5003,
+      "learn_id": 5003,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        { "type": "skillatk", "value": 440, "element": "FIRE", "hoptype": "DAMAGE" },
+        { "type": "bleed", "checktime": 1000, "value": 75, "duration2": 6000, "effectid": 155001, "accmod2": 300, "element": "FIRE", "preeffect": 1 },
+        {
+          "type": "deboostheal", "duration2": 6000, "effectid": 155002, "noresist": true, "accmod2": 300, "element": "FIRE", "preeffect": 1,
+          "changes": [{ "stat": "HEAL_SKILL_DEBOOST", "func": "PERCENT", "value": -60 }]
+        }
+      ],
+      "item": {
+        "item_id": 169950003,
+        "string_id": 2900014,
+        "name": "Skill Book: Drill Dart III",
+        "description": "Learn the Ranger skill Drill Dart III.",
+        "price": 25000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5004,
+      "learn_id": 5004,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        { "type": "skillatk", "value": 570, "element": "FIRE", "hoptype": "DAMAGE" },
+        { "type": "bleed", "checktime": 1000, "value": 90, "duration2": 6000, "effectid": 155001, "accmod2": 300, "element": "FIRE", "preeffect": 1 },
+        {
+          "type": "deboostheal", "duration2": 6000, "effectid": 155002, "noresist": true, "accmod2": 300, "element": "FIRE", "preeffect": 1,
+          "changes": [{ "stat": "HEAL_SKILL_DEBOOST", "func": "PERCENT", "value": -60 }]
+        }
+      ],
+      "item": {
+        "item_id": 169950004,
+        "string_id": 2900016,
+        "name": "Skill Book: Drill Dart IV",
+        "description": "Learn the Ranger skill Drill Dart IV.",
+        "price": 45000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5005,
+      "learn_id": 5005,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        { "type": "skillatk", "value": 710, "element": "FIRE", "hoptype": "DAMAGE" },
+        { "type": "bleed", "checktime": 1000, "value": 110, "duration2": 6000, "effectid": 155001, "accmod2": 300, "element": "FIRE", "preeffect": 1 },
+        {
+          "type": "deboostheal", "duration2": 6000, "effectid": 155002, "noresist": true, "accmod2": 300, "element": "FIRE", "preeffect": 1,
+          "changes": [{ "stat": "HEAL_SKILL_DEBOOST", "func": "PERCENT", "value": -60 }]
+        }
+      ],
+      "item": {
+        "item_id": 169950005,
+        "string_id": 2900018,
+        "name": "Skill Book: Drill Dart V",
+        "description": "Learn the Ranger skill Drill Dart V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5006,
+      "learn_id": 5006,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        { "type": "skillatk", "value": 860, "element": "FIRE", "hoptype": "DAMAGE" },
+        { "type": "bleed", "checktime": 1000, "value": 130, "duration2": 6000, "effectid": 155001, "accmod2": 300, "element": "FIRE", "preeffect": 1 },
+        {
+          "type": "deboostheal", "duration2": 6000, "effectid": 155002, "noresist": true, "accmod2": 300, "element": "FIRE", "preeffect": 1,
+          "changes": [{ "stat": "HEAL_SKILL_DEBOOST", "func": "PERCENT", "value": -60 }]
+        }
+      ],
+      "item": {
+        "item_id": 169950006,
+        "string_id": 2900020,
+        "name": "Skill Book: Drill Dart VI",
+        "description": "Learn the Ranger skill Drill Dart VI.",
+        "price": 120000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ]
+}

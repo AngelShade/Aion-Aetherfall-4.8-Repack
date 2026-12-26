@@ -1,0 +1,335 @@
+{
+  "slug": "sorcerer_skill_022",
+  "group": "AF_SorcererSkill022",
+  "stack": "AF_SorcererSkill022",
+  "name": "Frost Burst",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Water damage to up to 4 enemies within 4m and slows Move Speed by 40% for 5s.",
+  "string_id": 2906400,
+  "cooldown_id": 3161,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 100,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2sorcererskill022",
+    "client_name": "A2SorcererSkill022",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill022_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill022_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill022_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill022_AM.uasset",
+    "animation_length": 1.3,
+    "hitpoint_time": 0.34
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill022",
+    "new_prt": "sk_FC_AF_Sorcerer_be0b",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      137,
+      218,
+      255
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_wi_zeropoint",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "bip01 r finger11",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "fx_hit_fix",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 5961,
+      "learn_id": 5961,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 267,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155031
+        }
+      ],
+      "item": {
+        "item_id": 169950961,
+        "string_id": 2906410,
+        "name": "Skill Book: Frost Burst I",
+        "description": "Learn the Sorcerer skill Frost Burst I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5962,
+      "learn_id": 5962,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 406,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155031
+        }
+      ],
+      "item": {
+        "item_id": 169950962,
+        "string_id": 2906412,
+        "name": "Skill Book: Frost Burst II",
+        "description": "Learn the Sorcerer skill Frost Burst II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5963,
+      "learn_id": 5963,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 545,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155031
+        }
+      ],
+      "item": {
+        "item_id": 169950963,
+        "string_id": 2906414,
+        "name": "Skill Book: Frost Burst III",
+        "description": "Learn the Sorcerer skill Frost Burst III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5964,
+      "learn_id": 5964,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 684,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155031
+        }
+      ],
+      "item": {
+        "item_id": 169950964,
+        "string_id": 2906416,
+        "name": "Skill Book: Frost Burst IV",
+        "description": "Learn the Sorcerer skill Frost Burst IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5965,
+      "learn_id": 5965,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 822,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155031
+        }
+      ],
+      "item": {
+        "item_id": 169950965,
+        "string_id": 2906418,
+        "name": "Skill Book: Frost Burst V",
+        "description": "Learn the Sorcerer skill Frost Burst V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5966,
+      "learn_id": 5966,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 961,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155031
+        }
+      ],
+      "item": {
+        "item_id": 169950966,
+        "string_id": 2906420,
+        "name": "Skill Book: Frost Burst VI",
+        "description": "Learn the Sorcerer skill Frost Burst VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15220000,
+    "class": "SORCERER",
+    "slot": 22,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_022.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill022.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill022_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 13.0,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Move Speed reduced by 40%.",
+  "ammospeed": 48
+}

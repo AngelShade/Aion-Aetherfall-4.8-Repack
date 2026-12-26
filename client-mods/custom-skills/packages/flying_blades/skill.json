@@ -1,0 +1,354 @@
+{
+  "slug": "flying_blades",
+  "group": "AF_FlyingBlades",
+  "stack": "AF_FlyingBlades",
+  "name": "Blade Toss",
+  "description": "Deals [%e1.SkillATK_Instant.MinDamage]-[%e1.SkillATK_Instant.MaxDamage] Water damage to a target within [%First_Target_Valid_Distance]m and reduces Incoming Heal by 50% for 6s.",
+  "string_id": 2900600,
+  "cooldown_id": 3016,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "PHYSICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [
+    "GREATSWORD",
+    "DAGGER",
+    "MACE",
+    "POLEARM",
+    "STAFF",
+    "SWORD"
+  ],
+  "move_casting": true,
+  "cooldown": 200,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2flyingblades",
+    "client_name": "A2FlyingBlades",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill008_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill008_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/Fly/AM/GF_GS_Fly_Skill008_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/Fly/AM/GM_GS_Fly_Skill008_AM.uasset",
+    "animation_length": 1.282051,
+    "hitpoint_time": 0.28
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_FlyingBlades",
+    "new_prt": "skill_FC_AF_FlyingBlades",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      130,
+      231,
+      255
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "FC_FI_ForceBlade",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "ammo_fx_suffix": "G1.Ammo",
+    "ammo_bone": "FX_HIT_pos",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 1
+  },
+  "ranks": [
+    {
+      "skill_id": 5091,
+      "learn_id": 5091,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 384,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155108
+        }
+      ],
+      "item": {
+        "item_id": 169950091,
+        "string_id": 2900610,
+        "name": "Skill Book: Blade Toss I",
+        "description": "Learn the Gladiator skill Blade Toss I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5092,
+      "learn_id": 5092,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 584,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155108
+        }
+      ],
+      "item": {
+        "item_id": 169950092,
+        "string_id": 2900612,
+        "name": "Skill Book: Blade Toss II",
+        "description": "Learn the Gladiator skill Blade Toss II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5093,
+      "learn_id": 5093,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 783,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155108
+        }
+      ],
+      "item": {
+        "item_id": 169950093,
+        "string_id": 2900614,
+        "name": "Skill Book: Blade Toss III",
+        "description": "Learn the Gladiator skill Blade Toss III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5094,
+      "learn_id": 5094,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 983,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155108
+        }
+      ],
+      "item": {
+        "item_id": 169950094,
+        "string_id": 2900616,
+        "name": "Skill Book: Blade Toss IV",
+        "description": "Learn the Gladiator skill Blade Toss IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5095,
+      "learn_id": 5095,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1183,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155108
+        }
+      ],
+      "item": {
+        "item_id": 169950095,
+        "string_id": 2900618,
+        "name": "Skill Book: Blade Toss V",
+        "description": "Learn the Gladiator skill Blade Toss V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5096,
+      "learn_id": 5096,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "skillatk",
+          "value": 1382,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "deboostheal",
+          "duration2": 6000,
+          "noresist": true,
+          "accmod2": 300,
+          "preeffect": 1,
+          "element": "WATER",
+          "changes": [
+            {
+              "stat": "HEAL_SKILL_DEBOOST",
+              "func": "PERCENT",
+              "value": -50
+            }
+          ],
+          "effectid": 155108
+        }
+      ],
+      "item": {
+        "item_id": 169950096,
+        "string_id": 2900620,
+        "name": "Skill Book: Blade Toss VI",
+        "description": "Learn the Gladiator skill Blade Toss VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11080000,
+    "class": "GLADIATOR",
+    "slot": 8,
+    "passive": false,
+    "catalog_matched": true,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_008.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill008.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill008_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DynamicParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Gladiator_Skill008.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill008_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Gladiator_Skill008_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 28.2,
+      "max_jump_z_cm": 0.6,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Incoming healing reduced by 50%.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_PHYSICAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

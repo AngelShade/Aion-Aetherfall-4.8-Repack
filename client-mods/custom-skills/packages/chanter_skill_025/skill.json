@@ -1,0 +1,314 @@
+{
+  "slug": "chanter_skill_025",
+  "group": "AF_ChanterSkill025",
+  "stack": "AF_ChanterSkill025",
+  "name": "Power of the Storm",
+  "description": "Empowers the caster with surging aether, increasing Attack and Accuracy for 15s.",
+  "string_id": 2909720,
+  "cooldown_id": 3244,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2chanterskill025",
+    "client_name": "A2ChanterSkill025",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill025_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill025_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill025_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill025_AM.uasset",
+    "animation_length": 1.816667,
+    "hitpoint_time": 0.49
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill025",
+    "new_prt": "sk_FC_AF_ChanterS_e530",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      255,
+      125,
+      32
+    ],
+    "scale_mul": 1.17,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_CH_WordofPower",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "weapongroup",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6459,
+      "learn_id": 6459,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 24
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 100
+            }
+          ],
+          "effectid": 155043
+        }
+      ],
+      "item": {
+        "item_id": 169951459,
+        "string_id": 2909730,
+        "name": "Skill Book: Power of the Storm I",
+        "description": "Learn the Chanter skill Power of the Storm I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6460,
+      "learn_id": 6460,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 33
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155043
+        }
+      ],
+      "item": {
+        "item_id": 169951460,
+        "string_id": 2909732,
+        "name": "Skill Book: Power of the Storm II",
+        "description": "Learn the Chanter skill Power of the Storm II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6461,
+      "learn_id": 6461,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 42
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 140
+            }
+          ],
+          "effectid": 155043
+        }
+      ],
+      "item": {
+        "item_id": 169951461,
+        "string_id": 2909734,
+        "name": "Skill Book: Power of the Storm III",
+        "description": "Learn the Chanter skill Power of the Storm III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6462,
+      "learn_id": 6462,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 51
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 160
+            }
+          ],
+          "effectid": 155043
+        }
+      ],
+      "item": {
+        "item_id": 169951462,
+        "string_id": 2909736,
+        "name": "Skill Book: Power of the Storm IV",
+        "description": "Learn the Chanter skill Power of the Storm IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6463,
+      "learn_id": 6463,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 60
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 180
+            }
+          ],
+          "effectid": 155043
+        }
+      ],
+      "item": {
+        "item_id": 169951463,
+        "string_id": 2909738,
+        "name": "Skill Book: Power of the Storm V",
+        "description": "Learn the Chanter skill Power of the Storm V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6464,
+      "learn_id": 6464,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_ATTACK",
+              "func": "ADD",
+              "value": 69
+            },
+            {
+              "stat": "PHYSICAL_ACCURACY",
+              "func": "ADD",
+              "value": 200
+            }
+          ],
+          "effectid": 155043
+        }
+      ],
+      "item": {
+        "item_id": 169951464,
+        "string_id": 2909740,
+        "name": "Skill Book: Power of the Storm VI",
+        "description": "Learn the Chanter skill Power of the Storm VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18250000,
+    "class": "CHANTER",
+    "slot": 25,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_025.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill025.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill025_Sound.uasset",
+    "fx_task_types": [
+      "BeamParticle",
+      "CameraShake",
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 13.4,
+      "max_jump_z_cm": 2.2,
+      "has_flip": true,
+      "flags": [
+        "acrobatic_flip",
+        "beam"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Attack and Accuracy increased."
+}

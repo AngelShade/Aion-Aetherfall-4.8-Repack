@@ -1,0 +1,302 @@
+{
+  "slug": "gladiator_skill_026",
+  "group": "AF_GladiatorSkill026",
+  "stack": "AF_GladiatorSkill026",
+  "name": "Defiance",
+  "description": "Fortifies defensive posture, increasing Physical Defense and Magical Resist for 15s.",
+  "string_id": 2901280,
+  "cooldown_id": 3033,
+  "class": "GLADIATOR",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2gladiatorskill026",
+    "client_name": "A2GladiatorSkill026",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Gladiator/GS/AM/GF_Gladiator_GS_Skill026_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Gladiator/GS/AM/GM_Gladiator_GS_Skill026_AM.uasset",
+    "donor_motion": "ChainATK1",
+    "donor_weapon": "2hand",
+    "animation_length": 1.166667,
+    "hitpoint_time": 0.168919
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_GladiatorSkill026",
+    "new_prt": "sk_FC_AF_Gladiato_ff6a",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      241,
+      108,
+      103
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_fi_survivorstance",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "bip01 spine1_fix"
+  },
+  "ranks": [
+    {
+      "skill_id": 5193,
+      "learn_id": 5193,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 220
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155011
+        }
+      ],
+      "item": {
+        "item_id": 169950193,
+        "string_id": 2901290,
+        "name": "Skill Book: Defiance I",
+        "description": "Learn the Gladiator skill Defiance I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5194,
+      "learn_id": 5194,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 275
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 145
+            }
+          ],
+          "effectid": 155011
+        }
+      ],
+      "item": {
+        "item_id": 169950194,
+        "string_id": 2901292,
+        "name": "Skill Book: Defiance II",
+        "description": "Learn the Gladiator skill Defiance II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5195,
+      "learn_id": 5195,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 330
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 170
+            }
+          ],
+          "effectid": 155011
+        }
+      ],
+      "item": {
+        "item_id": 169950195,
+        "string_id": 2901294,
+        "name": "Skill Book: Defiance III",
+        "description": "Learn the Gladiator skill Defiance III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5196,
+      "learn_id": 5196,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 385
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 195
+            }
+          ],
+          "effectid": 155011
+        }
+      ],
+      "item": {
+        "item_id": 169950196,
+        "string_id": 2901296,
+        "name": "Skill Book: Defiance IV",
+        "description": "Learn the Gladiator skill Defiance IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5197,
+      "learn_id": 5197,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 440
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 220
+            }
+          ],
+          "effectid": 155011
+        }
+      ],
+      "item": {
+        "item_id": 169950197,
+        "string_id": 2901298,
+        "name": "Skill Book: Defiance V",
+        "description": "Learn the Gladiator skill Defiance V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5198,
+      "learn_id": 5198,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "PHYSICAL_DEFENSE",
+              "func": "ADD",
+              "value": 495
+            },
+            {
+              "stat": "MAGICAL_RESIST",
+              "func": "ADD",
+              "value": 245
+            }
+          ],
+          "effectid": 155011
+        }
+      ],
+      "item": {
+        "item_id": 169950198,
+        "string_id": 2901300,
+        "name": "Skill Book: Defiance VI",
+        "description": "Learn the Gladiator skill Defiance VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 11260000,
+    "class": "GLADIATOR",
+    "slot": 26,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_GL_SKILL_026.uasset",
+    "act_asset": "AION2/Content/Act/Player/05_Gladiator/GS/Gladiator_Skill026.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/05_Gladiator/GS/Gladiator_Skill026_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 13.7,
+      "max_jump_z_cm": 1.0,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Physical Defense and Magical Resist increased."
+}

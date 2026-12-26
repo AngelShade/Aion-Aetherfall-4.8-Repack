@@ -1,0 +1,291 @@
+{
+  "slug": "sorcerer_skill_026",
+  "group": "AF_SorcererSkill026",
+  "stack": "AF_SorcererSkill026",
+  "name": "Wish of Concentration",
+  "description": "Empowers the caster with surging aether, increasing Attack and Accuracy for 15s.",
+  "string_id": 2910520,
+  "cooldown_id": 3264,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "BUFF",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "ME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 0,
+    "awr": false
+  },
+  "motion": {
+    "name": "buff"
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill026",
+    "new_prt": "sk_FC_AF_Sorcerer_7a12",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      241,
+      202,
+      130
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_wi_illusiondance",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "foot",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6579,
+      "learn_id": 6579,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 65
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 100
+            }
+          ],
+          "effectid": 155054
+        }
+      ],
+      "item": {
+        "item_id": 169951579,
+        "string_id": 2910530,
+        "name": "Skill Book: Wish of Concentration I",
+        "description": "Learn the Sorcerer skill Wish of Concentration I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6580,
+      "learn_id": 6580,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 90
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 120
+            }
+          ],
+          "effectid": 155054
+        }
+      ],
+      "item": {
+        "item_id": 169951580,
+        "string_id": 2910532,
+        "name": "Skill Book: Wish of Concentration II",
+        "description": "Learn the Sorcerer skill Wish of Concentration II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6581,
+      "learn_id": 6581,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 115
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 140
+            }
+          ],
+          "effectid": 155054
+        }
+      ],
+      "item": {
+        "item_id": 169951581,
+        "string_id": 2910534,
+        "name": "Skill Book: Wish of Concentration III",
+        "description": "Learn the Sorcerer skill Wish of Concentration III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6582,
+      "learn_id": 6582,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 140
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 160
+            }
+          ],
+          "effectid": 155054
+        }
+      ],
+      "item": {
+        "item_id": 169951582,
+        "string_id": 2910536,
+        "name": "Skill Book: Wish of Concentration IV",
+        "description": "Learn the Sorcerer skill Wish of Concentration IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6583,
+      "learn_id": 6583,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 165
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 180
+            }
+          ],
+          "effectid": 155054
+        }
+      ],
+      "item": {
+        "item_id": 169951583,
+        "string_id": 2910538,
+        "name": "Skill Book: Wish of Concentration V",
+        "description": "Learn the Sorcerer skill Wish of Concentration V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6584,
+      "learn_id": 6584,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "statup",
+          "duration2": 15000,
+          "noresist": true,
+          "changes": [
+            {
+              "stat": "BOOST_MAGICAL_SKILL",
+              "func": "ADD",
+              "value": 190
+            },
+            {
+              "stat": "MAGICAL_ACCURACY",
+              "func": "ADD",
+              "value": 200
+            }
+          ],
+          "effectid": 155054
+        }
+      ],
+      "item": {
+        "item_id": 169951584,
+        "string_id": 2910540,
+        "name": "Skill Book: Wish of Concentration VI",
+        "description": "Learn the Sorcerer skill Wish of Concentration VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15260000,
+    "class": "SORCERER",
+    "slot": 26,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_026.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill026.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill026_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": null,
+      "raw_max_horiz_cm": null,
+      "max_jump_z_cm": null,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10,
+  "abnormal_description": "Attack and Accuracy increased."
+}

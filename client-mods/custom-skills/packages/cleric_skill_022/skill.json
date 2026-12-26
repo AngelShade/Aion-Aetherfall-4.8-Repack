@@ -1,0 +1,270 @@
+{
+  "slug": "cleric_skill_022",
+  "group": "AF_ClericSkill022",
+  "stack": "AF_ClericSkill022",
+  "name": "Splendor of Rebirth",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m and regenerates additional HP over 10s.",
+  "string_id": 2910760,
+  "cooldown_id": 3270,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 120,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "buff"
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill022",
+    "new_prt": "skill_FC_AF_ClericSkill022",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      229,
+      169,
+      98
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "fc_pr_regeneraitionshine",
+    "fire_fx_suffix": "shine.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "shine.hit",
+    "hit_fx_bone": "ground",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6615,
+      "learn_id": 6615,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 415,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 125,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155096
+        }
+      ],
+      "item": {
+        "item_id": 169951615,
+        "string_id": 2910770,
+        "name": "Skill Book: Splendor of Rebirth I",
+        "description": "Learn the Cleric skill Splendor of Rebirth I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6616,
+      "learn_id": 6616,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 631,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 169,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155096
+        }
+      ],
+      "item": {
+        "item_id": 169951616,
+        "string_id": 2910772,
+        "name": "Skill Book: Splendor of Rebirth II",
+        "description": "Learn the Cleric skill Splendor of Rebirth II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6617,
+      "learn_id": 6617,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 847,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 212,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155096
+        }
+      ],
+      "item": {
+        "item_id": 169951617,
+        "string_id": 2910774,
+        "name": "Skill Book: Splendor of Rebirth III",
+        "description": "Learn the Cleric skill Splendor of Rebirth III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6618,
+      "learn_id": 6618,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1062,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 256,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155096
+        }
+      ],
+      "item": {
+        "item_id": 169951618,
+        "string_id": 2910776,
+        "name": "Skill Book: Splendor of Rebirth IV",
+        "description": "Learn the Cleric skill Splendor of Rebirth IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6619,
+      "learn_id": 6619,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1278,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 300,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155096
+        }
+      ],
+      "item": {
+        "item_id": 169951619,
+        "string_id": 2910778,
+        "name": "Skill Book: Splendor of Rebirth V",
+        "description": "Learn the Cleric skill Splendor of Rebirth V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6620,
+      "learn_id": 6620,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1494,
+          "element": "WATER",
+          "noresist": true
+        },
+        {
+          "type": "heal",
+          "checktime": 2000,
+          "value": 344,
+          "duration2": 10000,
+          "noresist": true,
+          "effectid": 155096
+        }
+      ],
+      "item": {
+        "item_id": 169951620,
+        "string_id": 2910780,
+        "name": "Skill Book: Splendor of Rebirth VI",
+        "description": "Learn the Cleric skill Splendor of Rebirth VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17220000,
+    "class": "CLERIC",
+    "slot": 22,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_022.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill022.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill022_Sound.uasset",
+    "fx_task_types": [],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": null,
+      "raw_max_horiz_cm": null,
+      "max_jump_z_cm": null,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL",
+  "abnormal_description": "Regenerating HP every 2s.",
+  "tslot": "BUFF",
+  "dispel_category": "BUFF",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

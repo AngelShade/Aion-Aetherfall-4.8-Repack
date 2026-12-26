@@ -1,0 +1,312 @@
+{
+  "slug": "cleric_skill_007",
+  "group": "AF_ClericSkill007",
+  "stack": "AF_ClericSkill007",
+  "name": "Chain of Torment",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Earth damage to up to 4 enemies within 4m and inflicts burning damage over 6s.",
+  "string_id": 2907840,
+  "cooldown_id": 3197,
+  "class": "CLERIC",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 200,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "AREA",
+    "range": 20,
+    "awr": false,
+    "maxcount": 4,
+    "effective_range": 4,
+    "effective_altitude": 4
+  },
+  "motion": {
+    "name": "a2clericskill007",
+    "client_name": "A2ClericSkill007",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/AM/GF_Cleric_MA_Skill007_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/AM/GM_Cleric_MA_Skill007_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "mace",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Cleric/MA/Fly/AM/GF_Fly_Cleric_MA_Skill007_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Cleric/MA/Fly/AM/GM_Fly_Cleric_MA_Skill007_AM.uasset",
+    "animation_length": 1.35,
+    "hitpoint_time": 0.448156,
+    "max_duration": 1.35
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ClericSkill007",
+    "new_prt": "skill_FC_AF_ClericSkill007",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      179,
+      67,
+      255
+    ],
+    "scale_mul": 1.27,
+    "fxc_scale_mul": 1.13,
+    "texture_colorize": true,
+    "donor_fxc": "FC_PR_Tremor",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "GB_FINGER",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "ground",
+    "merge_cast_into_fire": true,
+    "interval_hit_fx": "FC_STS.sts.Bleed_int",
+    "interval_hit_fx_bone": "FX_HIT"
+  },
+  "ranks": [
+    {
+      "skill_id": 6177,
+      "learn_id": 6177,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 366,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 68,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155089
+        }
+      ],
+      "item": {
+        "item_id": 169951177,
+        "string_id": 2907850,
+        "name": "Skill Book: Chain of Torment I",
+        "description": "Learn the Cleric skill Chain of Torment I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6178,
+      "learn_id": 6178,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 556,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 92,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155089
+        }
+      ],
+      "item": {
+        "item_id": 169951178,
+        "string_id": 2907852,
+        "name": "Skill Book: Chain of Torment II",
+        "description": "Learn the Cleric skill Chain of Torment II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6179,
+      "learn_id": 6179,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 747,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 116,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155089
+        }
+      ],
+      "item": {
+        "item_id": 169951179,
+        "string_id": 2907854,
+        "name": "Skill Book: Chain of Torment III",
+        "description": "Learn the Cleric skill Chain of Torment III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6180,
+      "learn_id": 6180,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 937,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 139,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155089
+        }
+      ],
+      "item": {
+        "item_id": 169951180,
+        "string_id": 2907856,
+        "name": "Skill Book: Chain of Torment IV",
+        "description": "Learn the Cleric skill Chain of Torment IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6181,
+      "learn_id": 6181,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1127,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 163,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155089
+        }
+      ],
+      "item": {
+        "item_id": 169951181,
+        "string_id": 2907858,
+        "name": "Skill Book: Chain of Torment V",
+        "description": "Learn the Cleric skill Chain of Torment V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6182,
+      "learn_id": 6182,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1318,
+          "element": "EARTH",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "spellatk",
+          "checktime": 1000,
+          "value": 187,
+          "duration2": 6000,
+          "element": "EARTH",
+          "accmod2": 300,
+          "preeffect": 1,
+          "effectid": 155089
+        }
+      ],
+      "item": {
+        "item_id": 169951182,
+        "string_id": 2907860,
+        "name": "Skill Book: Chain of Torment VI",
+        "description": "Learn the Cleric skill Chain of Torment VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 17070000,
+    "class": "CLERIC",
+    "slot": 7,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CL_SKILL_007.uasset",
+    "act_asset": "AION2/Content/Act/Player/06_Cleric/MA/Cleric_Skill007.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/06_Cleric/MA/Cleric_Skill007_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill007_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Cleric_Skill007_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 33.2,
+      "max_jump_z_cm": 0.5,
+      "has_flip": false,
+      "flags": [
+        "tail_trimmed",
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "abnormal_description": "Taking periodic elemental damage every 1s.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}

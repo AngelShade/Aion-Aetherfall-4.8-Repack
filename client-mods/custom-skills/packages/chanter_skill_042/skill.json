@@ -1,0 +1,237 @@
+{
+  "slug": "chanter_skill_042",
+  "group": "AF_ChanterSkill042",
+  "stack": "AF_ChanterSkill042",
+  "name": "Guardian Blessing",
+  "description": "Restores [%e1.Heal_Instant.Heal] HP to a friendly target within [%First_Target_Valid_Distance]m.",
+  "string_id": 2910040,
+  "cooldown_id": 3252,
+  "class": "CHANTER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "HEAL",
+  "hostile_type": "INDIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 450,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGETORME",
+    "relation": "FRIEND",
+    "type": "ONLYONE",
+    "range": 23,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2chanterskill042",
+    "client_name": "A2ChanterSkill042",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/AM/GF_Chanter_ST_Skill042_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/AM/GM_Chanter_ST_Skill042_AM.uasset",
+    "donor_motion": "HackATK",
+    "donor_weapon": "staff",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Chanter/ST/Fly/AM/GF_Fly_Chanter_ST_Skill042_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Chanter/ST/Fly/AM/GM_ST_Fly_Skill042_AM.uasset",
+    "animation_length": 1.666667,
+    "hitpoint_time": 0.44
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_ChanterSkill042",
+    "new_prt": "sk_FC_AF_ChanterS_d715",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      139,
+      235,
+      107
+    ],
+    "scale_mul": 1.22,
+    "fxc_scale_mul": 1.08,
+    "texture_colorize": true,
+    "donor_fxc": "FC_CH_Providence",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "ground",
+    "hit_fx_suffix": "G1.Hit",
+    "hit_fx_bone": "ground",
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 6507,
+      "learn_id": 6507,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 380,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951507,
+        "string_id": 2910050,
+        "name": "Skill Book: Guardian Blessing I",
+        "description": "Learn the Chanter skill Guardian Blessing I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6508,
+      "learn_id": 6508,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 578,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951508,
+        "string_id": 2910052,
+        "name": "Skill Book: Guardian Blessing II",
+        "description": "Learn the Chanter skill Guardian Blessing II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6509,
+      "learn_id": 6509,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 775,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951509,
+        "string_id": 2910054,
+        "name": "Skill Book: Guardian Blessing III",
+        "description": "Learn the Chanter skill Guardian Blessing III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6510,
+      "learn_id": 6510,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 973,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951510,
+        "string_id": 2910056,
+        "name": "Skill Book: Guardian Blessing IV",
+        "description": "Learn the Chanter skill Guardian Blessing IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6511,
+      "learn_id": 6511,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1170,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951511,
+        "string_id": 2910058,
+        "name": "Skill Book: Guardian Blessing V",
+        "description": "Learn the Chanter skill Guardian Blessing V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 6512,
+      "learn_id": 6512,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 105,
+      "effects": [
+        {
+          "type": "healinstant",
+          "value": 1368,
+          "element": "WATER",
+          "noresist": true
+        }
+      ],
+      "item": {
+        "item_id": 169951512,
+        "string_id": 2910060,
+        "name": "Skill Book: Guardian Blessing VI",
+        "description": "Learn the Chanter skill Guardian Blessing VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 18420000,
+    "class": "CHANTER",
+    "slot": 42,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_CH_SKILL_042.uasset",
+    "act_asset": "AION2/Content/Act/Player/11_Chanter/ST/Chanter_Skill042.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/11_Chanter/ST/Chanter_Skill042_Sound.uasset",
+    "fx_task_types": [
+      "CameraShake",
+      "DecalParticle",
+      "GeoParticle",
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "PostProcMaterial",
+      "PostProcess",
+      "Streak"
+    ],
+    "projectile_assets": [],
+    "hit_assets": [],
+    "anim_audit": {
+      "hitpoint_source": "aion2_sound",
+      "raw_max_horiz_cm": 33.9,
+      "max_jump_z_cm": 0.2,
+      "has_flip": false,
+      "flags": []
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "skill_category": "HEAL"
+}

@@ -1,0 +1,345 @@
+{
+  "slug": "sorcerer_skill_008",
+  "group": "AF_SorcererSkill008",
+  "stack": "AF_SorcererSkill008",
+  "name": "Cold Snap",
+  "description": "Deals [%e1.SpellATK_Instant.FixDamage] Water damage to a target within [%First_Target_Valid_Distance]m and slows Move Speed by 40% for 5s.",
+  "string_id": 2905880,
+  "cooldown_id": 3148,
+  "class": "SORCERER",
+  "race": "ALL",
+  "acquisition": "autolearn+skillbook",
+  "skill_type": "MAGICAL",
+  "sub_type": "ATTACK",
+  "hostile_type": "DIRECT",
+  "weapon": [],
+  "move_casting": true,
+  "cooldown": 50,
+  "cast_duration": 0,
+  "target": {
+    "first_target": "TARGET",
+    "relation": "ENEMY",
+    "type": "ONLYONE",
+    "range": 20,
+    "awr": false
+  },
+  "motion": {
+    "name": "a2sorcererskill008",
+    "client_name": "A2SorcererSkill008",
+    "custom_motion": true,
+    "aion2_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/AM/GF_Sorcerer_MB_Skill008_AM.uasset",
+    "aion2_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/AM/GM_Sorcerer_MB_Skill008_AM.uasset",
+    "donor_motion": "NormalFire",
+    "donor_weapon": "orb",
+    "aion2_fly_female": "Aion2/Content/Character/Player/GF/Ani/Sorcerer/MB/Fly/AM/GF_MB_Fly_Skill008_AM.uasset",
+    "aion2_fly_male": "Aion2/Content/Character/Player/GM/Ani/Sorcerer/MB/Fly/AM/GM_MB_Fly_Skill008_AM.uasset",
+    "animation_length": 1.866667,
+    "hitpoint_time": 0.226054
+  },
+  "icon": "icon.png",
+  "vfx": {
+    "fxc_stem": "FC_AF_SorcererSkill008",
+    "new_prt": "sk_FC_AF_Sorcerer_3597",
+    "clone_all_prts": true,
+    "colorize_rgb": [
+      100,
+      220,
+      255
+    ],
+    "scale_mul": 1.12,
+    "fxc_scale_mul": 1.18,
+    "texture_colorize": true,
+    "donor_fxc": "fc_wi_icelance",
+    "fire_fx_suffix": "G1.fire",
+    "fire_fx_bone": "Rwaist_bone",
+    "ammo_fx_suffix": "G1.ammo",
+    "ammo_bone": "Rwaist_bone",
+    "hit_fx_suffix": "G1.hit",
+    "hit_fx_bone": "FX_HIT_fix",
+    "ammo_fx_type": 0,
+    "hit_fx_attacker_oriented": 0,
+    "merge_cast_into_fire": true
+  },
+  "ranks": [
+    {
+      "skill_id": 5883,
+      "learn_id": 5883,
+      "rank": 1,
+      "min_level": 10,
+      "mp": 45,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 339,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155140
+        }
+      ],
+      "item": {
+        "item_id": 169950883,
+        "string_id": 2905890,
+        "name": "Skill Book: Cold Snap I",
+        "description": "Learn the Sorcerer skill Cold Snap I.",
+        "price": 5000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5884,
+      "learn_id": 5884,
+      "rank": 2,
+      "min_level": 20,
+      "mp": 55,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 515,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155140
+        }
+      ],
+      "item": {
+        "item_id": 169950884,
+        "string_id": 2905892,
+        "name": "Skill Book: Cold Snap II",
+        "description": "Learn the Sorcerer skill Cold Snap II.",
+        "price": 10000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5885,
+      "learn_id": 5885,
+      "rank": 3,
+      "min_level": 30,
+      "mp": 65,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 692,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155140
+        }
+      ],
+      "item": {
+        "item_id": 169950885,
+        "string_id": 2905894,
+        "name": "Skill Book: Cold Snap III",
+        "description": "Learn the Sorcerer skill Cold Snap III.",
+        "price": 20000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5886,
+      "learn_id": 5886,
+      "rank": 4,
+      "min_level": 40,
+      "mp": 75,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 868,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155140
+        }
+      ],
+      "item": {
+        "item_id": 169950886,
+        "string_id": 2905896,
+        "name": "Skill Book: Cold Snap IV",
+        "description": "Learn the Sorcerer skill Cold Snap IV.",
+        "price": 40000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5887,
+      "learn_id": 5887,
+      "rank": 5,
+      "min_level": 50,
+      "mp": 85,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1044,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155140
+        }
+      ],
+      "item": {
+        "item_id": 169950887,
+        "string_id": 2905898,
+        "name": "Skill Book: Cold Snap V",
+        "description": "Learn the Sorcerer skill Cold Snap V.",
+        "price": 80000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    },
+    {
+      "skill_id": 5888,
+      "learn_id": 5888,
+      "rank": 6,
+      "min_level": 60,
+      "mp": 95,
+      "effects": [
+        {
+          "type": "spellatkinstant",
+          "value": 1220,
+          "element": "WATER",
+          "hoptype": "DAMAGE"
+        },
+        {
+          "type": "slow",
+          "duration2": 5000,
+          "value": 40,
+          "element": "WATER",
+          "accmod2": 300,
+          "preeffect": 1,
+          "changes": [
+            {
+              "stat": "SPEED",
+              "func": "PERCENT",
+              "value": -40
+            }
+          ],
+          "effectid": 155140
+        }
+      ],
+      "item": {
+        "item_id": 169950888,
+        "string_id": 2905900,
+        "name": "Skill Book: Cold Snap VI",
+        "description": "Learn the Sorcerer skill Cold Snap VI.",
+        "price": 160000,
+        "quality": "RARE",
+        "icon": "reuse:icon_item_Skillbook_r01"
+      }
+    }
+  ],
+  "aion2_source": {
+    "aion2_id": 15080000,
+    "class": "SORCERER",
+    "slot": 8,
+    "passive": false,
+    "catalog_matched": false,
+    "icon_asset": "AION2/Content/UI/Resource/Texture/Skill/ICON_SO_SKILL_008.uasset",
+    "act_asset": "AION2/Content/Act/Player/07_Sorcerer/MB/Sorcerer_Skill008.uasset",
+    "sound_asset": "AION2/Content/Sound/Act/Player/07_Sorcerer/MB/Sorcerer_Skill008_Sound.uasset",
+    "fx_task_types": [
+      "InteractionFoliageRadial",
+      "MaterialDynamicParameter",
+      "Particle",
+      "Streak"
+    ],
+    "projectile_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill008.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/04_Projectile/Proj_Sorcerer_Skill008_Stuck.uasset"
+    ],
+    "hit_assets": [
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill008_Hit.uasset",
+      "AION2/Content/Act/Player/01_FX_Common/02_Combat/SE_Sorcerer_Skill008_Hit_Add.uasset"
+    ],
+    "anim_audit": {
+      "hitpoint_source": "montage_swing",
+      "raw_max_horiz_cm": 24.5,
+      "max_jump_z_cm": 0.3,
+      "has_flip": false,
+      "flags": [
+        "multi_hit"
+      ]
+    },
+    "dat_status": "encrypted (uex preview error: CUE4Parse.UE4.Exceptions.ParserException: AION2 data table content key not found for 'AION2/Content/D)"
+  },
+  "ammospeed": 45,
+  "abnormal_description": "Move Speed reduced by 40%.",
+  "tslot": "DEBUFF",
+  "dispel_category": "DEBUFF_MENTAL",
+  "req_dispel_level": 1,
+  "req_dispel_count": 10
+}
