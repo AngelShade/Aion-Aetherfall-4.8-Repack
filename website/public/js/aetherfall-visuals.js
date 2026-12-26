@@ -116,4 +116,60 @@
         const path = new URL(link.href, window.location.href).pathname;
         if (path === section || (path !== '/' && section.startsWith(path + '/'))) link.setAttribute('aria-current', 'page');
     });
+
+    // Progressive category filter bar on /info#repack-features.
+    document.querySelectorAll('[data-feature-filters]').forEach(bar => {
+        const cards = [...document.querySelectorAll('[data-feature-cards] [data-feature-cat]')];
+        const buttons = [...bar.querySelectorAll('[data-filter-cat]')];
+        if (!cards.length || !buttons.length) return;
+        const apply = cat => {
+            buttons.forEach(btn => {
+                const active = btn.dataset.filterCat === cat;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+            cards.forEach(card => { card.hidden = cat !== 'all' && card.dataset.featureCat !== cat; });
+        };
+        buttons.forEach(btn => btn.addEventListener('click', () => apply(btn.dataset.filterCat || 'all')));
+        bar.hidden = false;
+        apply('all');
+    });
+
+    // Native <dialog> lightbox on /gallery.
+    const lightbox = document.getElementById('afLightbox');
+    if (lightbox && typeof lightbox.showModal === 'function') {
+        const img = lightbox.querySelector('[data-lightbox-preview]');
+        const title = lightbox.querySelector('[data-lightbox-title-out]');
+        const caption = lightbox.querySelector('[data-lightbox-caption-out]');
+        const closeBtn = lightbox.querySelector('[data-lightbox-close]');
+        document.querySelectorAll('[data-lightbox-img]').forEach(trigger => {
+            trigger.addEventListener('click', event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                event.preventDefault();
+                img.src = trigger.dataset.lightboxImg;
+                img.alt = trigger.dataset.lightboxTitle || '';
+                title.textContent = trigger.dataset.lightboxTitle || '';
+                caption.textContent = trigger.dataset.lightboxCaption || '';
+                lightbox.showModal();
+            });
+        });
+        closeBtn?.addEventListener('click', () => lightbox.close());
+        lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
+    }
+
+    // SHA-256 copy button on /download.
+    document.querySelectorAll('[data-copy-sha]').forEach(btn => {
+        btn.hidden = false;
+        btn.addEventListener('click', async () => {
+            const value = btn.dataset.copySha || '';
+            try {
+                await navigator.clipboard.writeText(value);
+                const prev = btn.textContent;
+                btn.textContent = 'Copied SHA-256';
+                window.setTimeout(() => { btn.textContent = prev; }, 1800);
+            } catch (_) {
+                btn.textContent = 'Select checksum above';
+            }
+        });
+    });
 })();

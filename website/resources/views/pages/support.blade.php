@@ -22,19 +22,19 @@
             <span class="support-shortcut-arrow" aria-hidden="true">↗</span>
         </a>
         @if ($aionFeatures['news'] ?? false)
-        @if ($aionFeatures['news'] ?? false)
         <a class="support-shortcut" href="{{ route('news.index') }}">
             <span class="support-shortcut-icon" aria-hidden="true">N</span>
             <span><strong>News &amp; Announcements</strong><small>Maintenance and official updates</small></span>
             <span class="support-shortcut-arrow" aria-hidden="true">↗</span>
         </a>
         @endif
-        @endif
+        @if (($aionFeatures['account.login'] ?? false) || ($aionFeatures['account.registration'] ?? false))
         <a class="support-shortcut" href="{{ route('account') }}">
             <span class="support-shortcut-icon" aria-hidden="true">A</span>
             <span><strong>Account Assistance</strong><small>Account portal status</small></span>
             <span class="support-shortcut-arrow" aria-hidden="true">↗</span>
         </a>
+        @endif
     </section>
 
     <section id="support-faq" class="section support-faq-section">

@@ -265,21 +265,28 @@
       "category": "Combat",
       "syntax": ".bot mark kill",
       "description": "Mark your selected monster as the party’s focus target.",
-      "evidence": "mark kill|cc|clear",
+      "evidence": "mark kill|cc|fear|clear",
       "source": "data/handlers/playercommands/Bot.java"
     },
     {
       "category": "Combat",
       "syntax": ".bot mark cc",
       "description": "Reserve your selected monster for supported crowd control. Companions avoid breaking it with damage.",
-      "evidence": "mark kill|cc|clear",
+      "evidence": "mark kill|cc|fear|clear",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Combat",
+      "syntax": ".bot mark fear",
+      "description": "Tell a Spiritmaster companion to keep your selected monster feared (or use the party Skull brand).",
+      "evidence": "mark kill|cc|fear|clear",
       "source": "data/handlers/playercommands/Bot.java"
     },
     {
       "category": "Combat",
       "syntax": ".bot mark clear",
       "description": "Clear the active target mark.",
-      "evidence": "mark kill|cc|clear",
+      "evidence": "mark kill|cc|fear|clear",
       "source": "data/handlers/playercommands/Bot.java"
     },
     {
@@ -351,6 +358,41 @@
       "description": "Set follow spacing to four metres. Supported values range from 2 to 12 metres; attack spacing remains separate.",
       "evidence": "Use .bot distance <2-12 meters>.",
       "source": "src/com/aionemu/gameserver/services/playerbot/PlayerBotFormationLayout.java"
+    },
+    {
+      "category": "Party Chat",
+      "syntax": "focus heal <name>",
+      "description": "Tell party or whispered healer companions to prioritize healing a specific teammate. Say focus heal clear to reset.",
+      "evidence": "toggle AoE/loot/healer dps/save mana, focus heal",
+      "source": "src/com/aionemu/gameserver/services/playerbot/PlayerBotFindGroup.java"
+    },
+    {
+      "category": "Party Chat",
+      "syntax": "healer dps on",
+      "description": "Toggle healer DPS weaving in party chat or whisper (healer dps on or healer dps off).",
+      "evidence": "Healer DPS weaving enabled.",
+      "source": "src/com/aionemu/gameserver/services/playerbot/PlayerBotFindGroup.java"
+    },
+    {
+      "category": "Party Chat",
+      "syntax": "save mana on",
+      "description": "Ask companions to conserve mana via party chat or whisper (save mana on or save mana off).",
+      "evidence": "toggle AoE/loot/healer dps/save mana",
+      "source": "src/com/aionemu/gameserver/services/playerbot/PlayerBotFindGroup.java"
+    },
+    {
+      "category": "Party Chat",
+      "syntax": "flee",
+      "description": "Tell companions in party chat or whisper to retreat and regroup on you (also accepts retreat, fall back, or regroup).",
+      "evidence": "flee|retreat|fall back|regroup",
+      "source": "src/com/aionemu/gameserver/services/playerbot/PlayerBotFindGroup.java"
+    },
+    {
+      "category": "Appearance",
+      "syntax": ".mane off",
+      "description": "Hide or show your Asmodian character's back mane and tail (.mane on|off|show|hide; also available in Game Options and Wardrobe).",
+      "evidence": "super(\"mane\", \"Show or hide your Asmodian back mane and tail.\", \"[on | off | show | hide]\")",
+      "source": "data/handlers/playercommands/Mane.java"
     }
   ]
 }

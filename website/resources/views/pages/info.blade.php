@@ -25,19 +25,43 @@
         </div>
         <div class="info-release">
             <div>
-                <span class="eyebrow">Latest published release · {{ config('aetherfall_content.release.published_on') }}</span>
+                <span class="eyebrow">✦ Latest published release · {{ config('aetherfall_content.release.published_on') }}</span>
                 <h3>Aetherpack {{ config('aetherfall_content.release.version') }}</h3>
-                <p>Wardrobe gets one-step unlocking and double-click try-on. The High Quality graphics profile also stops capping you at 60 FPS.</p>
+                <p>Enhancement auras for weapons and shields, new Aetherfall Hub controls for dungeon XP, inventory slots, housing rent, and admin access, an optional German voice pack, per-tier scaling, and gameplay fixes.</p>
+                <ul class="af-chip-row af-chip-row-gold" aria-label="Release highlights">
+                    <li>Weapon +X Auras</li>
+                    <li>Dungeon XP &amp; Cubes</li>
+                    <li>German Voices</li>
+                    <li>110 Hub Controls</li>
+                    <li>48v48 Sieges</li>
+                </ul>
             </div>
             <div class="info-release-actions">
-                @if ($aionFeatures['news'] ?? false)<a class="btn" href="{{ route('news.show', 'aetherfall-0-98-14') }}">WHAT'S NEW <span aria-hidden="true">↗</span></a>@endif
+                @if ($aionFeatures['news'] ?? false)<a class="btn" href="{{ route('news.show', 'aetherfall-0-98-23') }}">WHAT'S NEW <span aria-hidden="true">↗</span></a>@endif
+                @if ($aionFeatures['download'] ?? false)<a class="btn btn-outline" href="{{ route('download') }}">GET 0.98.14 FULL REPACK</a>@endif
                 <a class="info-text-link" href="{{ config('aetherfall_content.release.url') }}" target="_blank" rel="noopener noreferrer">Official release notes ↗</a>
             </div>
         </div>
-        <div class="info-feature-grid">
-            @foreach (config('aetherfall_content.repack_features', []) as $feature)
-                <article class="info-feature-card">
-                    <span class="eyebrow">{{ $feature['label'] }}</span>
+        @php
+            $featureList = collect(config('aetherfall_content.repack_features', []));
+            $featureCategories = $featureList->pluck('category')->filter()->unique()->values();
+        @endphp
+        @if ($featureCategories->isNotEmpty())
+            <div class="af-filter-bar" data-feature-filters role="toolbar" aria-label="Filter features by category" hidden>
+                <button type="button" class="af-filter-btn is-active" data-filter-cat="all" aria-pressed="true">All features <span>{{ $featureList->count() }}</span></button>
+                @foreach ($featureCategories as $cat)
+                    <button type="button" class="af-filter-btn" data-filter-cat="{{ $cat }}" aria-pressed="false">{{ $cat }} <span>{{ $featureList->where('category', $cat)->count() }}</span></button>
+                @endforeach
+            </div>
+        @endif
+        <div class="info-feature-grid" data-feature-cards>
+            @foreach ($featureList as $feature)
+                <article class="info-feature-card" data-feature-cat="{{ $feature['category'] ?? 'General' }}">
+                    <div class="info-feature-card-top">
+                        <span class="info-feature-icon" aria-hidden="true">{{ $feature['icon'] ?? '✦' }}</span>
+                        <span class="eyebrow">{{ $feature['category'] ?? $feature['label'] }}</span>
+                    </div>
+                    <span class="info-feature-sub">{{ $feature['label'] }}</span>
                     <h3>{{ $feature['title'] }}</h3>
                     <ul>
                         @foreach ($feature['items'] as $item)<li>{{ $item }}</li>@endforeach
@@ -60,6 +84,7 @@
         $onlineBots = $serverMetrics['online_bots'] ?? null;
     @endphp
 
+    @if ($aionFeatures['server.status'] ?? false)
     <section class="info-status-grid" aria-label="Linked game installation">
         <article class="info-stat-card info-stat-featured">
             <div class="info-stat-top"><span class="info-stat-label">Game Server</span><span class="status-pill {{ $statusClass }}" data-live-info-status><span class="status-indicator"></span><span data-live-info-status-label>{{ $serverState }}</span></span></div>
@@ -81,6 +106,7 @@
             <p>The pack includes the matching game client.</p>
         </article>
     </section>
+    @endif
 
     <section class="section info-section">
         <div class="section-heading">
@@ -90,14 +116,14 @@
         </div>
         <div class="info-faction-grid">
             <article class="info-faction-card info-elyos">
-                <div class="faction-mark" aria-hidden="true">E</div>
+                <div class="faction-mark" aria-hidden="true"><span>E</span></div>
                 <div class="eyebrow">The Light</div>
                 <h3>Elyos</h3>
                 <p>Begin in Poeta, ascend in Verteron and travel through the Elyos lands.</p>
                 <span class="faction-note">{{ $websiteSettings['character_faction_rule'] ?: 'Elyos and Asmodians' }}</span>
             </article>
             <article class="info-faction-card info-asmodian">
-                <div class="faction-mark" aria-hidden="true">A</div>
+                <div class="faction-mark" aria-hidden="true"><span>A</span></div>
                 <div class="eyebrow">The Shadow</div>
                 <h3>Asmodians</h3>
                 <p>Begin in Ishalgen, ascend in Altgard and travel through the Asmodian lands.</p>
@@ -197,8 +223,8 @@
 .info-faction-card { position:relative; overflow:hidden; min-height:235px; padding:30px; border:1px solid var(--line); background:linear-gradient(135deg,rgba(50,67,91,.35),rgba(15,18,25,.97) 65%); }
 .info-asmodian { background:linear-gradient(135deg,rgba(91,47,65,.28),rgba(15,18,25,.97) 65%); }
 .info-faction-card::after { content:""; position:absolute; width:190px; height:190px; right:-70px; bottom:-90px; border:1px solid rgba(200,170,112,.13); border-radius:50%; box-shadow:0 0 0 20px rgba(200,170,112,.025),0 0 0 40px rgba(200,170,112,.02); pointer-events:none; }
-.faction-mark { float:right; display:grid; place-items:center; width:52px; height:52px; border:1px solid rgba(200,170,112,.42); color:var(--gold); font:28px 'Cinzel',serif; transform:rotate(45deg); margin:10px 12px 0 0; }
-.faction-mark::first-letter { transform:rotate(-45deg); }
+.faction-mark { float:right; display:grid; place-items:center; width:52px; height:52px; border:1px solid rgba(214,184,120,.52); color:var(--gold); font:28px 'Cinzel',serif; transform:rotate(45deg); margin:10px 12px 12px 20px; background:rgba(10,21,33,.65); }
+.faction-mark span { transform:rotate(-45deg); display:block; line-height:1; }
 .info-faction-card h3 { margin:9px 0 12px; font-size:30px; }
 .info-faction-card p { max-width:440px; color:#b2b7c2; font-size:12px; line-height:1.8; }
 .faction-note { display:block; margin-top:22px; color:#858b96; font-size:9px; letter-spacing:.4px; }

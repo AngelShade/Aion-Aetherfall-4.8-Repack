@@ -108,7 +108,7 @@
             <div class="aion-hero-stats" aria-label="Aetherfall server highlights">
                 <div class="aion-stat">
                     <span class="aion-stat-icon" aria-hidden="true">♧</span>
-                    <div><small>OUR REALM</small><strong>{{ $websiteSettings['server_name'] ?: 'Aetherfall' }}</strong><p>{{ $websiteSettings['server_rate'] ? 'Rates: ' . $websiteSettings['server_rate'] . '.' : 'Classic fantasy MMORPG experience.' }}{{ $websiteSettings['level_cap'] ? ' Level cap: ' . $websiteSettings['level_cap'] . '.' : '' }}</p></div>
+                    <div><small>OUR REALM</small><strong>{{ $websiteSettings['server_name'] ?: 'Aetherfall' }} {{ $websiteSettings['repack_version'] ?: config('aetherfall_content.release.version') }}</strong><p>{{ $websiteSettings['server_rate'] ? 'Rates: ' . $websiteSettings['server_rate'] . '.' : 'Classic fantasy MMORPG experience.' }}{{ $websiteSettings['level_cap'] ? ' Level cap: ' . $websiteSettings['level_cap'] . '.' : '' }}</p></div>
                 </div>
                 @php
                     $serverMetrics = $serverMetrics ?? [
@@ -142,6 +142,23 @@
                             <p data-live-bots-detail>{{ $serverMetrics['bots_detail'] ?? 'Live bot statistics are unavailable.' }}</p>
                         </div>
                     </div>
+                @else
+                    <div class="aion-stat">
+                        <span class="aion-stat-icon aion-stat-orb" aria-hidden="true">⚔</span>
+                        <div>
+                            <small>LIVING WORLD &amp; SIEGES</small>
+                            <strong>48v48 Sieges &amp; Events</strong>
+                            <p>Autonomous fortress &amp; outpost sieges, Road Warden event chains, World Bosses, and smart AI companions.</p>
+                        </div>
+                    </div>
+                    <div class="aion-stat">
+                        <span class="aion-stat-icon" aria-hidden="true">↧</span>
+                        <div>
+                            <small>NEW INSTALLATIONS</small>
+                            <strong><a href="{{ route('download') }}">0.98.14 Full Repack ↗</a></strong>
+                            <p>Google Drive download with quota workaround, then one-click Update Repack to {{ $websiteSettings['repack_version'] ?: config('aetherfall_content.release.version') }}.</p>
+                        </div>
+                    </div>
                 @endif
             </div>
 
@@ -152,7 +169,19 @@
             @endif
         </section>
 
-        <div class="container">@include('partials.aetherfall-features')</div>
+        <div class="container">
+            <section class="af-pulse-strip" aria-label="Aetherfall {{ $websiteSettings['repack_version'] ?: config('aetherfall_content.release.version') }} at a glance">
+                <div class="af-pulse-item"><strong>48v48</strong><span>Autonomous fortress &amp; outpost sieges</span></div>
+                <div class="af-pulse-item"><strong>114</strong><span>Aion 5.x hairstyles + bust physics</span></div>
+                <div class="af-pulse-item"><strong>90</strong><span>Solorius Starlight Pass reward slots</span></div>
+                <div class="af-pulse-item"><strong>110</strong><span>Searchable Hub Mods Config controls</span></div>
+                <div class="af-pulse-item"><strong>288 / 540</strong><span>Expanded inventory &amp; account warehouse</span></div>
+                @if ($aionFeatures['info'] ?? false)
+                    <a class="af-pulse-cta" href="{{ route('info') }}#repack-features">ALL FEATURES <span aria-hidden="true">↗</span></a>
+                @endif
+            </section>
+            @include('partials.aetherfall-features')
+        </div>
         <nav class="container hub-home-links" aria-label="Find your next step">
             @if ($aionFeatures['start'] ?? false)<a href="{{ route('start') }}"><strong>Start your journey ↗</strong><span>From first download to your first Daeva.</span></a>@endif
             @if ($aionFeatures['rankings'] ?? false)<a href="{{ route('rankings') }}"><strong>Daevas of Atreia ↗</strong><span>Player rankings, characters and legions.</span></a>@endif
@@ -239,13 +268,13 @@
                 ],
                 [
                     'key' => 'download', 'route' => 'download', 'eyebrow' => 'PREPARE YOUR CLIENT',
-                    'title' => 'DOWNLOAD CENTER', 'description' => 'Find official client files, patches, and installation information when available.',
+                    'title' => 'DOWNLOAD CENTER', 'description' => 'Get the 0.98.14 full repack from Google Drive, the 0.98.23 updater, and Google Drive limit help.',
                     'mark' => '↧', 'action' => 'VIEW DOWNLOADS',
                 ],
                 [
                     'key' => 'donation', 'route' => 'donation', 'eyebrow' => 'SUPPORT THE REALM',
                     'title' => 'DONATION', 'description' => 'View the community support options configured for this website.',
-                    'mark' => '✦', 'action' => 'SUPPORT Aetherfall',
+                    'mark' => '✦', 'action' => 'SUPPORT AETHERFALL',
                 ],
                 [
                     'key' => 'support', 'route' => 'support', 'eyebrow' => 'NEED ASSISTANCE',
@@ -263,7 +292,7 @@
                 <div class="container">
                     <div class="section-heading">
                         <div class="eyebrow">Your next step in Atreia</div>
-                        <h2 id="aion-home-explore-title">EXPLORE Aetherfall</h2>
+                        <h2 id="aion-home-explore-title">EXPLORE AETHERFALL</h2>
                         <p>Discover what the repack includes, prepare your installation and find help for your adventure.</p>
                     </div>
                     <div class="aion-home-explore-grid">

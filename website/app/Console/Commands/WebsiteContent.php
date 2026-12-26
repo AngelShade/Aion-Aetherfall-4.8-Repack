@@ -56,6 +56,29 @@ class WebsiteContent extends Command
                     // Keep a customized download as one unit; never relabel a private URL as a newer release.
                     if ($baseline) $this->refreshUnedited($record, $baseline, $item);
                 }
+                if ((int) $record->sort_order !== $i && $record->is_active) {
+                    $record->sort_order = $i;
+                    $record->save();
+                }
+            }
+            // Drop superseded shipped downloads (such as the old 0.86 downloader kit) only when unedited.
+            $shippedDownloadSlugs = collect(config('aetherfall_content.downloads'))->pluck('slug')->all();
+            foreach (DownloadItem::query()->whereNotIn('slug', $shippedDownloadSlugs)->get() as $obsolete) {
+                foreach ($baselines as $previous) {
+                    $baseline = collect($previous['downloads'])->firstWhere('slug', $obsolete->slug);
+                    if (! $baseline) continue;
+                    $matches = true;
+                    foreach ($baseline as $key => $value) {
+                        if ((string) $obsolete->getRawOriginal($key) !== (string) $value) {
+                            $matches = false;
+                            break;
+                        }
+                    }
+                    if ($matches) {
+                        $obsolete->delete();
+                        break;
+                    }
+                }
             }
             foreach (config('aetherfall_content.faqs') as $i=>$faq) {
                 $record = SupportFaq::firstOrCreate(['question'=>$faq['question']], $faq + ['is_active'=>true, 'sort_order'=>$i]);

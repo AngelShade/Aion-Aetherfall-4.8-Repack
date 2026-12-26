@@ -17,3 +17,8 @@ coordinates in `config/aetherfall_content.php`, and the gallery links to each fu
 image. They show a companion party in Inggison, questing in Tolbas Forest,
 Taloc's Hollow and Eltnen Fortress. Original screenshot filenames and hashes are
 kept in the local delivery record, not public player pages.
+
+Files in `discord/` are optimized public copies of recent screenshots, key art
+and preview video shared in the Aetherfall Discord server (metadata stripped,
+no personal or account data retained). `living-town-market.jpg` and
+`atreia-citadel.jpg` are promotional key art from the Discord preview bot.

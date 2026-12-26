@@ -4,7 +4,7 @@
 @include('tools.assets')
 @section('content')
 <main class="container player-hub codex">
-    <section class="page-intro codex-intro"><div class="eyebrow">The Daeva’s field kit</div><h1>Prepare your next adventure.</h1><p>A few useful tools for your own Aion 4.8 world. Choose a class, plan your companions and find your way through Aetherfall.</p></section>
+    <section class="page-intro codex-intro"><div class="eyebrow">The Daeva’s field kit</div><h1>Prepare your next adventure.</h1><p>Useful tools for Aetherfall 0.98.23. Compare the eleven advanced classes, plan your companion party, browse the instance atlas and copy companion commands.</p></section>
     @include('tools.navigation')
     <section class="codex-tool-grid" aria-label="Adventure tools">
         @foreach ([

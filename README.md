@@ -5,10 +5,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Downloader.zip"><img src="https://img.shields.io/badge/Download-Current_Aetherfall_Setup_Hub-2563eb?style=for-the-badge&logo=windows" alt="Download Aetherfall Setup Hub"></a>
-  <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.14"><img src="https://img.shields.io/badge/Latest_Release-v0.98.14-eab308?style=for-the-badge" alt="Latest Release v0.98.14"></a>
-  <a href="https://mega.nz/file/hJt0hYTC#fr0RDjsLl4CriZ5dw8MljBhrlP6nD4oYkaErD2iW-vQ"><img src="https://img.shields.io/badge/MEGA_Mirror-Base_Repack_0.86_(36.35_GB)-d9272e?style=for-the-badge" alt="MEGA Mirror"></a>
-  <a href="https://drive.google.com/file/d/1kzr5xNIezRPlFHVDQrV1P6B7nNScS_R2/view?usp=sharing"><img src="https://img.shields.io/badge/Google_Drive-Base_Repack_0.86_(36.35_GB)-16a34a?style=for-the-badge&logo=googledrive" alt="Google Drive Mirror"></a>
+  <a href="https://aetherfall-website.vercel.app"><img src="https://img.shields.io/badge/Website-Aetherfall_Portal-0e7490?style=for-the-badge" alt="Official Aetherfall Website"></a>
+  <a href="https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing"><img src="https://img.shields.io/badge/Download-Aetherfall_0.98.14_(Google_Drive)-16a34a?style=for-the-badge&logo=googledrive" alt="Download Aetherfall 0.98.14"></a>
+  <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.23"><img src="https://img.shields.io/badge/Latest_Release-v0.98.23-eab308?style=for-the-badge" alt="Latest Release v0.98.23"></a>
+  <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Setup.exe"><img src="https://img.shields.io/badge/Updater-Setup_EXE_(Existing_Installs)-2563eb?style=for-the-badge&logo=windows" alt="Aetherfall Setup Updater"></a>
   <a href="https://discord.gg/DAnAjx3tY2"><img src="https://img.shields.io/badge/Discord-Join_Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
@@ -16,9 +16,9 @@
 
 Aetherfall lets you build a party from your own alternate characters or temporary companions. Take them through quests and dungeons, manage their equipment and combat behavior, and keep your alts caught up with your main. Independent playerbots also quest, fight and visit towns around the world.
 
-**Latest release: [0.98.14](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.14), released 15 November 2026.** Wardrobe gets one-step unlocking and double-click try-on. The High Quality graphics profile also stops capping you at 60 FPS.
+**Latest release: [0.98.23](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.23), released 24 December 2026.** Enhancement auras for weapons and shields, new Aetherfall Hub controls for dungeon XP, inventory slots, housing rent, and admin access, an optional German voice pack, per-tier scaling, and gameplay fixes.
 
-The repack includes the game client, servers, Java and MariaDB in one Windows folder. Use the [downloader](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Downloader.zip) to install it, then follow the steps below.
+The repack includes the game client, servers, Java and MariaDB in one Windows folder. Visit the [Aetherfall Website](https://aetherfall-website.vercel.app) or download [Aetherfall 0.98.14 from Google Drive](https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing), extract it with 7-Zip, then open **Aetherfall Hub.exe** (or **Setup.exe**) and choose **Update Repack** to reach the latest version.
 
 This repository also contains the `4.8` source code. See [What's new](CHANGELOG.md) for published updates and the [detailed development history](docs/CHANGELOG-technical.md) for source notes.
 
@@ -56,38 +56,38 @@ Alts receive the quest's usual rewards, with item choices suited to their class.
 
 ## Download
 
-**Recommended:** download the current Setup below. It installs the full game and lets you apply the latest update. You can pause the download and resume later. If MEGA is unavailable, Setup can try Google Drive.
-
-The full game archive is **36.35 GiB** (about 39 GB). The base download is still named `0.86`; use **Update Repack** after installing it to get the latest version. You do not need to install each earlier update.
+**Recommended for new installations:** download **`Aetherfall-0.98.14.7z`** (**37.62 GiB**) from Google Drive below (or via the [Download Center](https://aetherfall-website.vercel.app/download)), extract it with 7-Zip, then click **Update Repack** inside **Aetherfall Hub.exe** (or **Setup.exe**) to reach **0.98.23**. Legacy `0.86` download links have been removed.
 
 GitHub's **Code → Download ZIP** downloads source code only. Use one of these options to get the playable repack:
 
 | Download Option | Link | Details |
 | --- | --- | --- |
-| **Setup (recommended)** | [**Download `Aetherfall-Downloader.zip`**](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Downloader.zip) | Download, install and update from one app. |
-| **MEGA** | [**Download `Aetherfall-0.86.7z`**](https://mega.nz/file/hJt0hYTC#fr0RDjsLl4CriZ5dw8MljBhrlP6nD4oYkaErD2iW-vQ) | Full game archive for manual download. |
-| **Google Drive** | [**Download `Aetherfall-0.86.7z`**](https://drive.google.com/file/d/1kzr5xNIezRPlFHVDQrV1P6B7nNScS_R2/view?usp=sharing) | Another download location for the same archive. |
-| **BitTorrent** | [**Download `Aetherfall-0.86.torrent`**](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.86/Aetherfall-0.86.torrent) | Download through a torrent client; requires available seeders. |
+| **Official Website** | [**aetherfall-website.vercel.app**](https://aetherfall-website.vercel.app/download) | Guides, features, tools, news, and Google Drive limit help. |
+| **Full Repack 0.98.14 (Google Drive)** | [**Download `Aetherfall-0.98.14.7z`**](https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing) | Start here for new installations (37.62 GiB). |
+| **Updater (existing installs only)** | [**Download `Aetherfall-Setup.exe`**](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Setup.exe) | Place in an existing repack folder (e.g. after extracting `0.98.14`) and choose **Update Repack**. |
 | **Releases & updates** | [**View releases**](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases) | Update files, Setup downloads and release notes. |
 | **Community Discord** | [**Join the Aetherfall Discord**](https://discord.gg/DAnAjx3tY2) | Updates, support, playerbot tips and bug reports. |
 
+> **Google Drive says "Too many users have viewed or downloaded this file recently"?**
+> 1. **Add shortcut & download folder (no extra Drive space needed):** Sign in to Google Drive → click **Add shortcut to Drive** → place it inside a **new empty folder** in My Drive → right-click the **folder** and click **Download**. *(Very large files can occasionally fail browser zipping; use option 2 or 3 if so.)*
+> 2. **Make a copy (most reliable if you have ~40 GB free):** Right-click `Aetherfall-0.98.14.7z` → **Make a copy** → download your private copy from **My Drive**.
+> 3. **Wait up to 24 hours** (or download via `rclone` with your linked Google Drive account if the browser drops the transfer).
+
 <details>
-<summary>Archive checksums for manual downloads</summary>
+<summary>Archive checksum for 0.98.14</summary>
 
-Both mirrors provide the same `Aetherfall-0.86.7z` archive.
-
-- SHA-256: `7b5599837887a49d2b2bebb2ef73f4a9435b42b9686da62aec6354f9954af885`
-- Torrent info hash: `ac60eed8cc0438ebd3e8f237fa3cf27700ce740f`
+- File: `Aetherfall-0.98.14.7z` (`40,395,288,956` bytes / `37.62 GiB`)
+- SHA-256: `b06ba5653e4a30aeffb4af8839ac93f295432ede92c1e5f71231660caa8c9eca`
 
 </details>
 
 ## Install and play
 
-You need 64-bit Windows, a suitable graphics driver and enough disk space for both the downloaded archive and the extracted game. Java and MariaDB are included. Leave enough memory for the game, servers and Windows to run together.
+You need 64-bit Windows, a suitable graphics driver and enough disk space for both the downloaded archive (~38 GB) and the extracted game. Java and MariaDB are included. Leave enough memory for the game, servers and Windows to run together.
 
-1. Extract **`Aetherfall-Downloader.zip`** to a folder of your choice and run **`Aetherfall Setup.exe`**.
-2. Choose an installation folder and click **Download & Install**. Reopen Setup and choose **Resume** if the download is interrupted. If you already downloaded the archive, choose **Use Local .7z…** instead.
-3. On **Install & Update**, click **Update Repack** to install the latest update.
+1. Download **`Aetherfall-0.98.14.7z`** from Google Drive (see the quota workaround above if needed).
+2. Extract **`Aetherfall-0.98.14.7z`** with 7-Zip into your chosen folder (keep `Client`, `Server` and `Control` together).
+3. Open **`Aetherfall Hub.exe`** (or **`Aetherfall Setup.exe`**) and on **Install & Update**, click **Update Repack** to install the latest update.
 4. Open **Server Control** and click **Start database & servers**. Wait for GameServer to finish loading.
 5. Click **PLAY** to open the launcher. Enter a new account name and password in the game to create your first account.
 6. When finished, close the game. Use **Stop GameServer**, **Stop LoginServer** and **Stop ChatServer**, then **Stop database** last.
@@ -113,7 +113,7 @@ Keep `Client`, `Server` and `Control` together. Close the game and servers befor
 
 Updates keep your accounts, characters, progress and local connection settings. You can update directly from `0.86` or any later version.
 
-If an old Setup cannot update itself, download the current downloader ZIP. Keep your existing settings and Downloads folder to retain saved download progress.
+If an old Setup cannot update itself, download the current `Aetherfall-Setup.exe` from the latest release into your existing repack folder. Do not use the old `0.86` downloader ZIP for a fresh install.
 
 ## Settings
 

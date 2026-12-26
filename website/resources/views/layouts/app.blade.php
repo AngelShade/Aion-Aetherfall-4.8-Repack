@@ -13,6 +13,8 @@
         <meta property="og:image" content="@yield('og_image')">
     @elseif(filled($websiteSettings['logo_path'] ?? ''))
         <meta property="og:image" content="{{ asset('media/' . $websiteSettings['logo_path']) }}">
+    @else
+        <meta property="og:image" content="{{ asset('images/aetherfall/hero-v1.png') }}">
     @endif
     @hasSection('canonical_url')
         @yield('canonical_url')
@@ -573,8 +575,8 @@
 }
     </style>
     @stack('head')
-    <link rel="stylesheet" href="{{ asset('css/aetherfall-visuals.css') }}?v=20261028-frame2">
-    <link rel="stylesheet" href="{{ asset('css/aetherfall-community.css') }}?v=20261028g">
+    <link rel="stylesheet" href="{{ asset('css/aetherfall-visuals.css') }}?v=20261222-discord">
+    <link rel="stylesheet" href="{{ asset('css/aetherfall-community.css') }}?v=20261222-overhaul">
 </head>
 <body>
     @php
@@ -661,7 +663,7 @@
     @else
     <footer>
         <div class="container footer-inner">
-            <span>© {{ date('Y') }} {{ $websiteSettings['site_name'] ?: 'Aetherfall' }} — {{ strtoupper($websiteSettings['tagline'] ?: 'AETHERFALL') }}</span>
+            <span><span class="af-footer-crest" aria-hidden="true">✦</span> © {{ date('Y') }} {{ $websiteSettings['site_name'] ?: 'Aetherfall' }} · Aetherpack {{ $websiteSettings['repack_version'] ?: config('aetherfall_content.release.version') }}</span>
             <span class="footer-community">
                 @if ($showAdminLinks)<a href="{{ url('/admin') }}">ADMIN CP</a>@endif
                 @if ($aionFeatures['info'] ?? false)<a href="{{ route('gallery') }}">SCREENSHOTS</a>@endif
@@ -674,6 +676,7 @@
                 @if (filled($websiteSettings['discord_url']))
                     <a href="{{ $websiteSettings['discord_url'] }}" target="_blank" rel="noopener noreferrer">DISCORD</a>
                 @endif
+                <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases" target="_blank" rel="noopener noreferrer">GITHUB RELEASES</a>
                 @if (filled($websiteSettings['facebook_url']))
                     <a href="{{ $websiteSettings['facebook_url'] }}" target="_blank" rel="noopener noreferrer">FACEBOOK</a>
                 @endif
@@ -695,7 +698,7 @@
         });
     </script>
     @stack('scripts')
-    <script src="{{ asset('js/aetherfall-visuals.js') }}?v=20261028" defer></script>
-    <script src="{{ asset('js/aetherfall-community.js') }}?v=20261028g" defer></script>
+    <script src="{{ asset('js/aetherfall-visuals.js') }}?v=20261222-overhaul" defer></script>
+    <script src="{{ asset('js/aetherfall-community.js') }}?v=20261222-overhaul" defer></script>
 </body>
 </html>

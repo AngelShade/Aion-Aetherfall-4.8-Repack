@@ -8,6 +8,420 @@
 
 ### Fixed
 
+## 0.98.24 - Interactive controls across the HUD, options window, MoveUI, World Event tracker, and Unit Frames, plus Dredgion, battleground, arena, and Lv 65 dungeon bot fixes (26 December 2026)
+
+Interactive controls across the HUD, options window, MoveUI, World Event tracker, and Unit Frames, plus Dredgion, battleground, arena, and Lv 65 dungeon bot fixes.
+
+### New
+
+- Added mouse-wheel scrolling in Season Pass pages, Wardrobe lists (outside 3D preview zoom), and Loot Codex.
+- Added Enter-key submit or search in Wardrobe, Loot Codex, Companions, and Central Market.
+- Added slash search focus and Escape shortcuts in Cash Shop, Central Market, and Choose Your Journey.
+- Added a Dismiss button for active companions, a clear button on Companions search, and Cancel on Help Request abandon prompts.
+- Added keyboard tab navigation (R to refresh, arrows, Home, End) in Account.
+- Added clickable data bar and minimap coordinates with tooltips to open the World Map, Inventory, Skills, Profile, Legion, Find Group, Instance Info, or active event.
+- Added clipboard Copy and Paste buttons for profile share codes, a Delete button for saved account profiles, and a two-click Reset page button.
+- Added a Button spacing slider for Action Bars 1–4, mouse-wheel scrolling in the options window, right-click option reset, and Enter-to-apply in search and number boxes.
+- Added interactive Map and collapse buttons to the World Event tracker, a clickable nearby interact prompt pill, and hover tooltips on World Map event markers.
+- Added MoveUI arrow-key nudging (hold Shift for 10 px), Escape to cancel, plain right-click to open Setup, and Shift+right-click to reset a frame.
+- Added debuff and buff HP bar colors on Unit Frames (debuffs override buffs; chants and VIP boosts ignored), customizable in Unit Frames options.
+
+### Improved
+
+- Improved Aion 2 window opening fades across Inventory, Character Info, System Menu, NPC Dialogue, and Instance Cooldowns; Wardrobe follows the active layout.
+- Improved Loot Roll to save dragged roll positions across sessions, and kept Graphics applies from overwriting launcher renderer changes.
+- Improved options window layout so controls no longer overlap across resolutions, search results show their full path, and toggle labels respond to clicks.
+- Improved Unit Frames with targeted party highlighting, mirrored player leader badges, live profile switching, and adjusted target distance and loot-chest placement.
+- Improved stability by reducing background tooltip scans and scoping scrolling, key polling, and window checks to active interfaces.
+- Improved Danuar Reliquary bots to focus real Modor clones, clear adds, and dodge vengeful orbs.
+- Improved Infinity Shard bots to clear guards and resonators before Hyperion while honoring active Ide shields.
+- Improved Illuminary Obelisk bots to protect and charge Shield Generators safely, prioritize healers, and dodge line attacks.
+- Improved Sauro Supply Base bots to clear drones and Sheba adds first, respect Ahuradim's shield, and hug Moriata.
+
+### Fixed
+
+- Fixed Season Pass retry loops, dropped requests, and locked close buttons; allowed Purchase and Claim to override background refreshes and removed dead reward clicks.
+- Fixed Escape inside Wardrobe confirmations closing Wardrobe, blocked background scrolling behind confirmations, and kept unsaved drafts after failed edits or shop errors.
+- Fixed NPC dialogue Enter leaking into chat, quest detail clipping on the left edge, and Loot Codex Reset leaving stale filters.
+- Fixed Companion bar rapid clicks dropping commands or disabling Hire Details after a transient failure.
+- Fixed Choose Your Journey clipping on shorter viewports, Companions width on embedded browsers, localized select-all search, and Account Refresh hangs on timeouts.
+- Fixed Launcher hiding mod-switch errors on Play, failing without custom quest packs, and keeping missing language choices; updated the Vulkan restart message.
+- Fixed stranded scrollbars on static labels in the options, MoveUI, World Event, and interact windows, and fixed the MoveUI box-click reset accident.
+- Fixed the World Event tracker and interact prompt visibility colliding with Unit Frames, and fixed action bar and decimal-step drift issues.
+- Fixed Unit Frames vertical height scaling and Shift-click shortcuts on the data bar and Kinah readout.
+- Fixed modded menu buttons and slash commands failing silently after a crash left an empty plugin folder behind.
+- Fixed pressing Escape in the options window, MoveUI, or Season Pass opening the Quit Menu instead of closing the active window.
+- Fixed the standalone F interact prompt rendering as a blank dark button over its artwork and text.
+- Fixed opening a Mail letter overlapping the Mail window on the first frame or under older saved letter positions.
+- Fixed Dredgion scoring: PvP death penalties deduct only from the defeated player, comeback bonuses cap at 2.5×, and scoreboards show draws accurately.
+- Fixed Dredgion bosses and teleporters: rare bosses award full points, and Chantra supply-room teleporters no longer overlap.
+- Fixed Dredgion quests and drops: Terath uses live Lv 56–65 NPCs, Baranath brig quests stay open to all, and ship quests track their ship.
+- Fixed Dredgion queuing so unanswered invites expire after 2 minutes, failed enters release slots for backfill, and each ship opens individually.
+- Fixed Dredgion bots to buff and heal inside the cabin before gates open, ignore friendly shields, and break blocking bulkheads including Chantra's Gravity door.
+- Fixed Dredgion bots to follow portals and teammates, use instant attacks on 1-damage devices, recover to 60% HP and 40% MP, and stay active.
+- Fixed Dredgion bots cancelling portals between 35% and 50% HP or running open-world chores on arrival.
+- Fixed Chantra Dredgion supply-room teleporters so arrivals land on open deck space instead of trapping players inside Storage Surkanas.
+- Fixed Dredgion bots getting stuck in start cabins chasing patrolling guards or attacking intact Gravity bulkheads, routing around via outer corridors instead.
+- Fixed Dredgion cabin doors (100 HP), shields, and Gravity bulkheads (120 HP) so teams breach them quickly, fixing Baranath's barrier levels.
+- Fixed Dredgion bots flying into the ceiling, ignoring Captain's Cabin portals, splitting into separate plans, and solo-pulling hallway packs.
+- Fixed bots freezing permanently after using portals or channeled objects.
+- Fixed generated playerbots spawning with zero HP and MP potions in their bags.
+- Fixed road-duty merchants and wardens refusing to attack Surkanas, heal allies, or fight PvP inside Dredgions, battlegrounds, and arenas.
+- Fixed Dredgion bots getting stuck on hero room guards instead of destroying 50-HP Surkanas, failing Captain's Cabin portal approaches, or leaping off same-floor ledges.
+- Fixed Terath Dredgion quest icons missing for Lv 61–65 characters on quests 30600–30604 and 30610–30614, including special-server mode.
+- Fixed clipped "Occupying Race" and "Occupying Legion" labels in the Abyss Artifact and Gate Guardian Stone windows without shrinking value boxes.
+- Fixed weapon and shield enhancement auras missing in Wardrobe, Character Info, and Inspect 3D previews.
+- Fixed targetless F NPC dialogues closing unexpectedly when clicking interact or dialogue options while holding right-click camera pan.
+- Cleaned up Loot Codex target name flags and removed an unused hidden browser box from the World Map.
+- Fixed Kamar Battlefield: removed the extra wait timer, split alliances at start, scored General Varga before ending, and fixed Rampager height.
+- Fixed Kamar Battlefield supply chests and siege tanks to keep chests lootable, drop keys, enforce faction rules, and respawn destroyed tanks.
+- Fixed Engulfed Ophidan Bridge: kept teleporters inside, fixed the north quest NPC, scored Freidr, Avran, and Crushers, and added key and scroll drops.
+- Fixed Iron Wall Warfront: opened real start doors, spawned faction statues and quest NPCs, rebuilt gate and Pashid scoring, and fixed mob levels.
+- Fixed Idgel Dome: faction-locked Flame Vent levers, populated six supply chest spots, scored the Sheban Elite Medic, and restored Kunax's skill rotation.
+- Fixed PvP Arenas: stopped entry score overflow and double-teleports, replaced Harmony Training spawns with working rings, and fixed refunds, ties, and Glory medals.
+- Fixed shared battleground and arena scoring, queueing, and bots: PvP-only penalties, balanced arena demand, in-match revival, pre-gate buffs, hazard dodging, and objective filters.
+- Fixed road-duty Merchant/Warden bots and PvP-leaning bots stopping idle inside battlegrounds and arenas.
+
+## 0.98.23 - Weapon Enhancement Auras, Hub Controls, Dungeon XP, German Voices & Fixes (24 December 2026)
+
+Enhancement auras for weapons and shields, new Aetherfall Hub controls for dungeon XP, inventory slots, housing rent, and admin access, an optional German voice pack, per-tier scaling, and gameplay fixes.
+
+### New
+
+- Added a Dungeon XP Multiplier in Aetherfall Hub to raise, lower, or disable XP earned inside instances, excluding personal studios.
+- Added Aetherfall Hub sliders for starting and maximum inventory cube slots, with extra Kinah expander tiers and non-destructive downsizing on login.
+- Added a Remove Admin button beside Make Admin in Aetherfall Hub to return an admin account to normal player status.
+- Added an Aetherfall Hub toggle to enable or disable +X weapon and shield enhancement visual auras.
+- Added Aetherfall Hub housing rent controls for weekly, monthly, or off billing with overdue grace days and four-month monthly prepaying.
+- Added +3 to +20+ weapon and shield enhancement auras with glowing blades, flowing energy coils, swing trails, and tooltip details.
+- Added dark obsidian cloaks and void smoke on drawn +9 to +20+ weapons, fading when sheathed, keeping stock glows and Godstones intact.
+- Added an optional German voice pack for download and selection in Aetherfall Hub and the launcher, keeping English audio for missing lines.
+
+### Improved
+
+- Open-world scaling now splits into Normal/Junk, Elite, Hero, and Legendary controls, with Hero and Legendary off by default.
+- Road Warden event bosses and Zone Meta World Bosses now use standalone scalers instead of stacking with open-world group scaling.
+- Shugo Trade Charter now also grants free Plastic Surgery and gender switches without consuming a ticket.
+
+### Fixed
+
+- Fixed the Protectors Hall Teleport Statue showing a load error instead of its teleport dialog when you click it.
+- Fixed the female Chest slider stopping short of its full minimum and maximum range for new and existing characters.
+- Fixed Plastic Surgery and gender-switch dialogs failing when opened with F or without a ticket; ticketless visits stay preview-only.
+- Fixed generated world bots spawning with collapsed minimum body proportions instead of neutral defaults; existing faces, owned alts, and player characters stay unchanged.
+- Fixed the mixed-race server-merge notice reappearing on login after you already typed OK and confirmed it for that account and server.
+- Fixed Read Mail opening on top of the Mail window so it now sits beside Mail while keeping Mail draggable.
+- Fixed Kisk binding getting stuck after dismissing or walking away from a multi-member prompt, and cleared stale Kisk UI after expiry.
+- Fixed a spurious death dialog on a Kisk's last charge, prison or event escapes via Kisk revive, and a disbanded-legion Kisk error.
+
+### For server hosts
+
+- Set `gameserver.instance.xp_multiplier` (default `1.0`, `0` disables XP, Repose drain, and XP messages, max `100`) in `config/main/instance.properties`, `aetherfall-mods.properties`, or Hub Mods Config.
+- Toggle Weapon `+X` auras with `gameserver.weapon.plus_fx.enable` in `aetherfall-mods.properties` or Hub Mods Config, or `Mods/AetherfallUI/weapon-plus-fx.cfg` on the client.
+- Set `gameserver.cube.starting_slots` and `gameserver.cube.max_slots` (`0` uses mode defaults) in `config/main/custom.properties` or Hub Mods Config.
+- Set `gameserver.housing.pay.period` (`WEEKLY` / `MONTHLY`) and `gameserver.housing.pay.grace_days` (default `14`) in `config/main/housing.properties` or Hub Mods Config.
+- `Control/Make-Admin.ps1` now accepts `-AccessLevel 0` (remove admin) or `9` (grant admin, default).
+- Optional German voice pack archive (`deu-voice` `0.98.23`): `Aetherfall-Language-deu-voice-0.98.23.zip`, registered in `Client/Mods/Languages/catalog.json`.
+
+## 0.98.22 - Companion Web Stability, Wine Launcher Fix, Playerbots & Sieges (22 December 2026)
+
+Companion web-window and Wine launcher fixes, full-ecosystem playerbot sieges, smoother navigation and combat responsiveness, new party chat commands, and major server scaling and stability improvements.
+
+### Improved
+
+- Faster companion combat reactions (250 ms), mid-cast stopcasting for dead targets or emergencies, PvE instant casts while moving, and quicker animation-lock recovery (180 ms).
+- Relaxed healer DPS weaving above 70% HP, matched PvP chains and supplies, safe default companion AoE, and zero deliberate cast mistakes by default.
+- Added companion party and whisper commands (focus heal, healer dps, save mana, flee) plus natural commands for owned alts and Temporary Bots.
+- Added rate-limited companion callouts (pull, low MP, resurrection), occasional town greetings and emotes, and higher open-world bot party caps (6/map, 16/race).
+- Improved companion following with 1.5x catch-up, leader movement prediction, smoother formation spacing, prompt corner pathing, target-velocity chase lead, and single-pass water checks.
+- Smoother bot movement with fewer collision checks, pre-sent corners, widened navmesh snaps, AoE avoidance, 20 m ranged kiting, and 3D Abyss flight steering.
+- Short combat maneuvers (retreat, kite, strafe, spread, facing, pull returns) now stay local instead of triggering long-distance travel, keeping unrelated walks intact.
+- Scaled bot decisions, per-owner companion lanes, sleeping-bot tasks, and checkpoints with CPU cores and database headroom, keeping background saves off active combat.
+- Reduced server overhead with awake-only scheduling, non-blocking saves, coalesced group movement, parallel map updates, throttled polling, skipped idle checkpoints, and database batching.
+- Autonomous sieges now cover Levinshor Agent Fight (8011), Inggison (2111) and Gelkmaros (3111) Outposts, Balaur-assaulted Artifacts, Ahserion's Flight (400030000), and contested open-world bases.
+- Unified siege targeting to prioritize commanders, towers, gates, shields, and bosses, skip interactive NPCs, and never hit your own Ahserion corridor shield.
+- Expanded siege weapon targeting to cover enemy fortress gates, shield generators, guard towers, Dredgion commanders, Agent bosses, and fortress or artifact protectors.
+
+### Fixed
+
+- Improved stability when opening, resizing, or closing in-game web windows (Companions, Central Market, Wardrobe) and serving window artwork.
+- Fixed the Aetherfall Launcher crashing on startup under Wine/Proton when uppercase and lowercase proxy environment variables are both set.
+- Fixed a playerbot deadlock where casting a skill while rooted or crowd-controlled could freeze bot processing and block server shutdown.
+- Fixed low-HP players and playerbots becoming permanently untargetable to normal attacks and single-target skills after resisted, cancelled, or delayed lethal hits.
+- Fixed false floor-missing stops across Eltnen, Sanctum, Poeta, Reshanta, and Heiron by probing nearby floor heights first, plus gravity falls off steep lips.
+- Fixed multi-layer cliff navmesh planning, added 3-strike self-healing for stale learned obstacles (persisted on shutdown), and isolated Central Market visits from combat.
+- Fixed siege bots stalling on unreachable parapet defenders, 24-member Clerics pausing offense for distant allies, and out-of-mana casters skipping ranged auto-attacks.
+- Fixed siege bots clipping beneath fortress ramps via ledge leaps, adding automatic rally recovery for grounded bots trapped under overlapping floors.
+- Fixed flying siege bots staying stuck mid-air after ending flight or sieges, kept them inside valid map regions, and stopped deferred-scan error logs.
+- Fixed detached siege, Ahserion, and dynamic-event deaths closing sleeping camps, short navmesh paths misreporting failures, and swing waits logging as idle combat.
+- Smoothed the Sanctum flat-deck bridge crossing and moved world equipment-goal scans onto a low-priority background task.
+
+### For server hosts
+
+- Zero deliberate cast mistakes ships as default (`world.mistake_multiplier = 0.0`); MariaDB/MySQL prepared-statement and batching driver settings are enabled.
+- Experimental whole-route travel and targeted move tracing are disabled in the live config; learned obstacle removals persist on server shutdown.
+- Siege weapon targeting updates apply across `SiegeWeaponController` (gates, shield generators, guard towers, Dredgion commanders, Agent bosses, and protectors).
+
+## 0.98.21 - Full Playerbot Fortress Sieges, 5.x Hairstyles, Bust Slider & Physics, Asmodian Skin & Mane Customization, Hub Config Search, and Gameplay Fixes (20 December 2026)
+
+Full 48v48 playerbot fortress sieges with siege weapons and Panesterra Belus, 114 Aion 5.x hairstyles, expanded female Chest slider and real-time bust physics, Asmodian warm skin tones and back mane/tail toggles, optional In-Combat PvE DP, Hub Mods Config search, Spiritmaster AI and target-mark improvements, Central Market and Item Shop speedups, Dredgion navigation fixes, resolution/HUD save and mouse-stutter fixes, and Character Creation and boss-combat fixes.
+
+### New
+
+- Added 114 Aion 5.x hairstyles (43 female and 14 male per race) with models, textures, physics, and icons to Character Creation and Plastic Surgery.
+- Expanded Asmodian skin tones in Character Creation and Plastic Surgery to include warmer shades alongside existing cool tones.
+- Asmodians can now hide or show their back mane and tail in Character Creation, Plastic Surgery, Game Options, Wardrobe, or with .mane.
+- Added a Fear target mark for Spiritmaster companions using the party Skull brand or .bot mark fear.
+- Expanded the female Chest slider up to 5.0 with rounded, lifted proportional scaling while keeping the neutral midpoint unchanged.
+- Added real-time spring-damper bust physics driven by movement, animations, and breathing with size-based bounce weight (opt-out via environment flag).
+- Added optional In-Combat PvE DP with separate general and boss gain multipliers, toggled in Aetherfall Hub.
+- Reorganized Aetherfall Hub (0.90.1220.1) Mods Config into an anchored side window with cross-tab search, grouped sections, pill toggles, and sliders.
+
+### Improved
+
+- Fortress sieges across 14 scheduled fortresses plus Panesterra Belus now run autonomously with up to 48 role-balanced bots per faction in Leagues.
+- Attacking siege bots deploy real Aion siege weapons against gates and bosses, fight opposing factions, and converge on the same outer gate.
+- Siege bots fly between Reshanta islands with shield-dome avoidance, vertical climbs, obstacle steering, wall-trap recovery, and landing for ground combat.
+- Siege bots focus player targets, active threats, and guard towers first, pass friendly gates, and pause market checks, rewards, and idle chatter.
+- Siege bots respawn at 100% HP at forward camps after 35 seconds without leaving alliances on shield deaths; rewards rank humans first.
+- Reconnecting players are automatically re-invited into active fortress siege alliances.
+- Merchant bots now open automatic private shops on flat town-square stalls instead of cliffside endpoints and rotate routes after each stop.
+- Idle town bots now roam freely between NPCs, plazas, and merchant stalls, rotating unseen between settlements every 15-30 minutes.
+- Merchant shops now use natural varied titles, prefer unique stock across nearby stalls, and vary prices around Central Market anchors.
+- Expanded playerbot activity chat to 11,448 lines with a 24-hour, 256-line no-repeat history per bot.
+- Raised travelling and town-square Road Merchant allocation to 30% of generated world residents without reassigning Wardens or owned characters.
+- Reduced Central Market background contention by spacing maintenance passes, skipping idle variant updates, and adding lookup indexes.
+- Sped up Black Cloud Marketplace (/shop) browsing by pre-indexing sections, throttling repeated checks, and skipping unchanged panes.
+- Spiritmaster companions now hold Fear in PvE unless you mark a target with Skull, while world PvP Spiritmasters use Fear off cooldown.
+- Spiritmasters now prefer Earth Spirit once learned, use Earth Wall of Protection for party healing and cleansing, and heal injured spirits with Healing Spirit.
+- Spiritmasters now prioritize Weaken Spirit into Ritual Push, avoid refreshing active DoTs early, and match dispels to enemy shields and stacked buffs.
+- Companions now skip obsolete lower skill ranks and early Mage spells at higher levels, while Rangers stay at bow range instead of running into melee.
+
+### Fixed
+
+- Fixed "Invalid character name." appearing when opening Character Creation or creating Elyos characters after adding the Asmodian back mane option.
+- Fixed a client crash in Character Creation (Body Detail) and Game Options after adding the Asmodian back mane checkbox.
+- Fixed players and playerbots becoming untargetable (Invalid target.) after low-HP revives, and stopped off-map bots from occupying siege roster slots.
+- Fixed game stuttering when moving the mouse on high-polling-rate mice or under Linux/Proton.
+- Closed the empty gap between the custom Party frame and buff icons by hiding the unused voice-chat button by default.
+- Added assignable Header left, centre, and right text slots on Unit Frames (including the strip beside the Party flight wheel).
+- Fixed companions set to Upgrades (need-only) rolling Greed on unusable gear; they now pass unless it is an upgrade or quest item.
+- Fixed companion Auto Enchant failing to buy market stones, freezing daily allowances, moving slowly, or skipping Stay/Guard; default budgets raised to 50,000,000 Kinah.
+- Fixed party bots delaying mana potions in combat; out of combat, they buy and restock HP/MP potions ahead of buffs.
+- Fixed ultrawide and 4K monitor resolutions resetting on restart, saved Options changes immediately on Apply or OK, and fixed HUD saves in long install folders.
+- Fixed enemy Dredgion bots staying in the safe zone across all three ships and raised cross-ship shield-generator and cabin-door trip limits.
+- Fixed Baranath Captain's Cabin door targeting, skipped its broken teleporter generator, stopped opening resets after wipes, and paused Pass/Market checks inside Dredgion.
+- Fixed bots getting stuck on low takeoff curbs, narrow ledges, and flanking climbs, adding wall-checked ledge leaps inside Dredgion without phasing.
+- Fixed blocked-step stops on sloped hillsides, tiny steps, and sloping caves, plus starboard engineering Surkana targeting and Terath portal stalls.
+- Fixed party and alliance target brands so numbered marks 1-6, Zzz sleep, and Skull fear match the in-game icons.
+- Fixed Central Market preorders on enhanced gear and Black Cloud items stalling at default prices, with live seller-floor notices in the Buy dialog.
+- Companions and world bots can now list looted untradeable surplus gear on the Central Market alongside players.
+- Fixed melee companions (including Templars and Chanters) freezing on instance bosses or ignoring panel commands after forced-movement effects.
+- Fixed Chanters and other companions with charged skills pausing for up to 7 seconds after releasing skills like Leaping Flash.
+- Fixed an ineligible or busy companion blocking Attack and Follow/Stay/Guard/Passive orders for the rest of your party.
+
+### For server hosts
+
+- Repack ships with dual-race creation off (`gameserver.character.creation.mode = 0` in `config/main/gameserver.properties`) and In-Combat PvE DP off (`rates.properties` / Hub).
+- Bust physics can be disabled with `AETHERFALL_DISABLE_BUST_PHYSICS=1`.
+- Siege tuning (`per_faction = 48`, `weapons = true`, `weapons_per_faction = 6`, `detached = true`, `humans_first_rewards = true`) lives in `config/playerbots/pvp.properties`.
+- Road merchant ratio (`career_percent = 30`, `promote_none_to_merchant = true`) lives in `config/playerbots/road-merchants.properties`; expanded chat lines ship in `config/playerbots/activity-chat.tsv`.
+- Central Market indexes (`real_open`, `buy_ref`, `sell_ref` in `config/central-market/schema.sql`) and `player_appearance.hide_mane` apply automatically on server startup.
+- Chat repeat window (`chat.activity.repeat_hours = 24`) and town rotation interval live in `config/playerbots/features.properties`.
+
+## 0.98.20 - Solorius Christmas Season Pass, rebindable Companion Commands in Key Mapping, Market Warehouse stacking, broader Central Market stock, Hub server port controls, Spiritmaster companion improvements, and quick-loot and targeting fixes (12 December 2026)
+
+Solorius Christmas Season Pass, rebindable Companion Commands in Key Mapping, Market Warehouse stacking, broader Central Market stock, Hub server port controls, Spiritmaster companion improvements, and quick-loot and targeting fixes.
+
+### New
+
+- Added all 18 Companion Commands to Options -> Key Mapping, working even with the Companion bar collapsed and showing bound keys in button tooltips.
+- Rebuilt the Solorius Starlight Season Pass (through January 31) with painted artwork, rarity-framed rewards, reworked 90-slot Solorius prizes, and 15M/35M Kinah passes without instant-level skips.
+- Stackable items now merge automatically in Market Warehouse when transferred, collected, or cancelled, and existing split stacks consolidate on startup.
+- Aetherfall Hub now includes a Server Ports tab to customize login, game, chat, bridge, and web ports without editing config files by hand.
+
+### Improved
+
+- Sped up Client Launcher startup by running mod checks in-process without rehashing unchanged archives and prioritizing client startup until the login screen appears.
+- Central Market simulation now stocks untradeable player items and slowly stocks Black Cloud items while keeping player and companion trading fast.
+- Spiritmaster companions now send their spirits into melee immediately, use instant and cooldown attacks before Flame Bolt, and avoid pulling aggro off party tanks.
+
+### Fixed
+
+- Fixed Season Pass label scrollbar arrows, duplicate close buttons, overlapping XP text, clipped footers and Unlock Pass buttons, and stale Free Pass labels.
+- Fixed Spiritmaster companions spamming spirit re-summons until out of mana, blowing up spirits with Kamikaze, or leaving spirits stranded after combat and catch-up teleports.
+- Fixed You Gotta Stop Umkata stalling after killing Umkata, restored its cutscene and grave feedback, and auto-recovered stuck characters.
+- Fixed Pollution Resolution skipping Lepios, corrupting the Bubblegut kill counter after talking to him, and failing to replenish spent Slime Immunity Medicine.
+- Fixed pressing F near a lootable corpse so quick-loot collects items cleanly instead of stalling or dropping target.
+- Fixed Aion 2 forward auto-targeting switching targets mid-fight once you attack, damage, or pull a monster.
+- Fixed client crashes when hovering empty slots or moving and pinning the Shift+F1 Builder panel.
+- The Client Launcher now refreshes server status as soon as you save connection settings.
+- Fixed Central Market failing to start when combining existing Market Warehouse stacks.
+- Fixed female armor clipping on Courageous Greaves and Dynasty Heavy Armor while walking or running across all detail levels.
+- Fixed nearby F-key interact prompting to talk with Ranger traps, summoned spirits, and other non-talkable creatures.
+- Fixed missing or unexpanded numbers in skill tooltips across custom Aion 2 skills and seven stock class skills.
+- Fixed the World Event Assistant tracker clipping status text and timers into its bottom border by resizing the panel to fit.
+- Fixed an NVIDIA DirectX 9 driver crash while exploring by disabling unsafe multithreaded driver queuing inside the game client.
+- Fixed a client crash on entering the world when loading key mappings after expanding the keybind table.
+- Fixed the background bleeding outside the ornate window borders in Aetherfall Hub and the Client Launcher, including the Launcher Mods overlay.
+- Fixed modded game windows stopping after relogging, teleporting, or heavy event bursts.
+- Fixed pixelated Season Pass frames, overlapping text on mission rows and borders, unframed Free/Premium/Advanced track labels, and missing item hover tooltips.
+
+## 0.98.19 - Solorius Festival and Frozen Magic, Aetherfall Hub Mods Config editor and presets, optional forward auto-targeting and [F] interact with in-game Key Mapping, Simplified Chinese search, and gameplay fixes (7 December 2026)
+
+Solorius Festival and Frozen Magic, Aetherfall Hub Mods Config editor and presets, optional forward auto-targeting and [F] interact with in-game Key Mapping, Simplified Chinese search, and gameplay fixes.
+
+### New
+
+- Solorius Festival and Frozen Magic now replace Halloween through January 11, bringing festive cities, snowball enchanting, Granker King, and daily December Advent survey gifts.
+- Aetherfall Hub now includes a Mods Config editor with Default, Vanilla+, and Hardcore Grind presets for server mods, prices, and rates.
+- Server hosts can now toggle custom stores, scale store prices, cap Road Merchant gear, hide crafted bot gear, and toggle low-level drop penalties.
+- Optional Aion 2-style forward auto-targeting and nearby F-key interact prompts can now be toggled on or off in Interface Controls.
+- NPC dialogue windows now support rebindable option selection, interact/confirm, and back keys directly in the game's Options -> Key Mapping menu.
+
+### Improved
+
+- Redesigned the nearby [F] interact prompt with painted slate-and-gold Aetherfall artwork and compact text alignment matching the Event Assistant.
+- World Event stage rewards and victory spoils now show a center-screen highlight alongside the chat summary so earned rewards are easier to spot.
+- Companions and world bots with auto-enchanting enabled now prioritize weapons toward +15 and automatically socket class-appropriate manastones.
+- Companions and bots now deal 25% more PvE damage against monsters and bosses by default, tunable by server hosts without affecting PvP.
+- Simplified Chinese search now works across Central Market, Market Warehouse, Black Cloud Marketplace, Wardrobe, Loot Codex, and Companions class filters.
+- Updated Simplified Chinese translations across Wardrobe and the newer Companions controls, including junk selling, Market Price buying, reward boxes, and item use.
+
+### Fixed
+
+- Fixed nearby F-key interaction, auto-target blocking or stealing targets onto NPCs while moving, and dialogue hotkeys 1-9 firing hotbar skills.
+- F now opens nearby NPC dialogue without changing your target or immediately closing it.
+- Fixed crashes and truncated button labels when using NPC dialogue hotkeys.
+- Bots no longer cast interruptible out-of-combat recovery skills such as Herb Treatment mid-fight, and random duelists check gear power first.
+- Spiritmaster bot summons now chase and attack smoothly around corners without stalling or retreating during Fear and Paralyze.
+- Dynamic Event altars, supplies, and captives now use nearby walkable ground where available, with live markers tracking each remaining objective.
+- Auto-loot pets now pick up your quest items and eligible party drops even when teammates or companions also receive quest drops.
+- Open-world ground monsters that previously spawned or patrolled in mid-air now stand and walk on terrain while leaving flying creatures unchanged.
+- The World Map's Atreia globe and mini-region overlay now keep their dark backing readable even when window opacity is lowered.
+- Dragging the Move UI panel and rearranging interface frames now runs more smoothly with fewer per-tick updates.
+- Ascending a recruited account alt from the Companions window now saves its class permanently so it stays ascended after relogging.
+- Fixed the F1 GM Panel title-grant command failing permission checks and rejecting valid title IDs above 263.
+- Declining simple-accept quests such as Perento's quests at New Heiron Gate now closes the dialogue cleanly instead of showing a missing dialogue page.
+- Fixed the Gladiator Berserking skill tooltip displaying a raw placeholder instead of the accuracy penalty value.
+- Enemy bots invading through faction rifts now move into line of sight and engage players on their own, even with companions present.
+- Dredgion bots now properly clear guards around static Surkanas and attack scoring Balaur monsters along their path to earn points.
+- Owned companions can now be summoned and catch up in Dredgion after doors open, and ally bots stay with their human leader.
+- Fixed Baranath Dredgion Surkana scoring, Adhati spawn alerts, and side spawns; clearing any Captain's Cabin Surkana now summons the Captain.
+- Fixed World Event Chests duplicating Recruitment Tickets on re-open and prevented already-owned unique items from locking the chest window.
+- Restored Frozen Magic daily quests, fixed +7 Snowball upgrade odds, added Levinshor snowball drops, and polished Solorius quest dialogues and Granker King chests.
+
+## 0.98.18 - Faster companion menus, bag cleanup, companion purchases, unrestricted Central Market, live tooltip prices, event countdowns, and bug fixes (29 November 2026)
+
+Faster companion menus, bag cleanup, companion purchases, unrestricted Central Market, live tooltip prices, event countdowns, and bug fixes.
+
+### New
+
+- Sell companion junk, party junk, or individual sellable items directly from the Companions window without a nearby merchant.
+- Open safe reward boxes in batches and discard unwanted breakable items with confirmation from a companion's Inventory tab.
+- Buy unequipped items directly from your companions (including Ticket Recruits) in the Companions window at their live Central Market price.
+- Hovering items in game now shows live Central Market reference price, lowest Sell listing, and highest Buy order directly inside the item tooltip.
+
+### Improved
+
+- Companions stop looting low-value junk below 15 free slots while still collecting Kinah, quest items, upgrades, reward boxes, and valuables.
+- The Companions Equipment menu now loads sub-tabs on demand and updates item selections in place so full bags stay responsive.
+- All player items are now tradable on the Central Market regardless of bound, timed, or modified state, clearing soulbound status on trade.
+- Road world events now begin with a 60-second preparation countdown (15 seconds nearby) while the Road Warden halts patrol and rallies defenders.
+
+### Fixed
+
+- Companion warehouse Deposit, Deposit whole stack, Withdraw, and Legion deposit buttons now work anywhere outside combat without needing a nearby keeper.
+- Warden Quartermasters, post-event stalls, World Event Chests, and the Protectors Hall Teleport Statue now appear in game with working Quartermaster shops.
+- World bots now follow hilly terrain smoothly, rally to World Bosses without false blocked steps, and save companion inventories without database lock deadlocks.
+- Level-9 world bots now finish Ascension, patrol roads smoothly, visit craft workbenches, and avoid Central Market or Daeva Pass lock errors.
+- Find Group companions now stay through Stormwing in Beshmundir Temple, the portal boss in Dark Poeta, and the key boss in Sauro Supply Base.
+- Road world event alerts no longer announce events in chat that cannot start on that stretch of road.
+- Accepting a companion Help Request, World Event, or Road Bounty now shows one clean quest notice without duplicate updates or overlapping banners.
+
+## 0.98.17 - World Event boss battles, companion inventory use and post-pass loot rolls, classic Codex shortcut, graphics and GPU improvements, Chanter mantra swapping, and bug fixes (26 November 2026)
+
+World Event boss battles, companion inventory use and post-pass loot rolls, classic Codex shortcut, graphics and GPU improvements, Chanter mantra swapping, and bug fixes.
+
+### New
+
+- Companions now have an After Pass loot roll option in Equipment rules that waits for players before rolling on class items.
+- Use consumables such as XP amulets, scrolls, potions, and titles directly from a companion or alt's bag in the Companions window.
+- A Codex button now appears on the classic interface shortcut bar next to Wardrobe.
+
+### Improved
+
+- Find Group instance listings and LFG chat now show the required level right after each instance name.
+- Active World Bosses and event bosses now show a red circle on the World Map, with clickable location links in chat.
+- Event boss fights now give at least ten minutes, extend when you arrive at a fresh boss, and bots rally together with tanks and healers.
+- Walking into an active event boss circle solo now places you in a temporary assault party with nearby defenders that disbands when the fight ends.
+- Quest and field Bronze, Silver, Gold, Platinum, and Mithril Coin Chests and Coin Lockboxes now drop three times as many coins.
+- Chanter companions swap to speed mantras while travelling, switch back for battle, and save Word of Wind for bosses, big pulls, and PvP.
+- Vulkan mode now automatically prefers your dedicated graphics card on dual-GPU laptops and desktops.
+
+### Fixed
+
+- Lowering the server max level no longer stops the Black Cloud Marketplace, Central Market, and other in-game windows from starting.
+- Pollution Resolution in Verteron now gives you Slime Immunity Medicine when accepted or on login, lets you dispel Poisonous Bubblegut, and credits the kill.
+- Healer bots, Chanter mantras, party area heals, Road Wardens, and bystanders no longer heal, buff, or interfere during player duels.
+- Bot road merchants now carry only gear from their own region and remove misplaced items such as Rentus Base gear in Verteron.
+- The launcher now keeps your in-game graphics settings across launches instead of resetting them, with a Restore High Quality defaults button in Launch settings.
+- Bots only send random duel challenges to players within five levels of them, while your own duel requests still work at any level.
+
+## 0.98.16 - Road Wardens have new calls for help, from rescuing captives to rallying a whole zone against a World Boss (23 November 2026)
+
+Road Wardens have new calls for help, from rescuing captives to rallying a whole zone against a World Boss. You can also switch Full HUD to the new Aion 2 interface look at any time.
+
+### New
+
+- Six new road events send you to free prisoners, defend an outpost, break a siege or gather supplies under attack.
+- Across twelve Warden maps, battles along the roads can build into simultaneous assaults and draw a World Boss to a local landmark.
+- Open the World Map to find active road events and World Bosses, even before you reach the fighting.
+- The World Event Assistant shows the current objective and your contribution. You can position its display in MoveUI.
+- The Codex has a World Events page where you can check on zones and see how recent battles ended.
+- Spend Warden's Marks on satchels, supplies and cosmetics at a Warden Quartermaster. Look for one after a victory or in your capital.
+- If a Road Warden falls, click the Warden or the nearby beacon within 45 seconds to revive them. Any allied player can help.
+- Switch between the classic interface and the new Aion 2 look anytime from Interface Options, General, Appearance while using Full HUD.
+
+### Improved
+
+- A victory leaves a World Event Chest on the ground. Open it for your personal rewards, including your own roll for rare loot.
+- Looting a World Event Chest sends items that do not fit in your bags to your mailbox.
+- Road Wardens rally others from their legion. Healers support players fighting alongside them, and Wardens help free captives and collect supplies.
+- Road Wardens protect your party and Companions during escorts, and rush to help when several enemies attack you.
+- Road Warden escorts last up to 20 minutes. Entering a settlement gives you 30 seconds to return before your escort ends.
+- Companions give their party three minutes to revive them before releasing and returning. World bots and Wardens can use resurrection stones on fallen allies.
+- Simplified Chinese now covers the World Event Assistant, the Codex event pages and Quartermaster dialogue.
+- Regular road events trigger much more often across active maps, while World Boss battles keep their existing pace.
+- Accepting a companion Help Request in the Companions window now automatically joins their party when possible.
+- Bots in a World Event now stay focused on the event instead of normal errands and talk about the battle in progress.
+- Road Wardens cleanly pause normal road patrols during World Events and resume their route smoothly once the event ends.
+
+### Fixed
+
+- The quest tracker updates when an event objective advances. Holding or defending a position no longer makes it flash and chime every second.
+- Winning a world event closes its quest as completed, so you no longer get a quest failure message after your victory.
+- Camp bosses wait for someone to reach the fight. A boss that retreats to full health resets its shield and reinforcements for the next attempt.
+- Bots avoid landing beneath the terrain when crossing uneven ground, while keeping routes through real caves and buildings.
+- Picking up ordinary party loot skips members whose bags are full, reducing repeated clicks.
+- Outremus opens the turn-in dialogue for The Remaining Faithful in Inggison.
+- The Aion 2 interface look now renders frames, buttons, maps, Wardrobe, Season Pass, and Companions windows cleanly in matching obsidian and gold.
+- Find Group, Instance Cooldown, and Title headers and tab dividers stay dark and readable when using the Aion 2 interface look.
+- Towns, fortresses, and field zones stay naturally spread out at full world bot populations instead of crowding near teleporters or forming idle bot parties.
+- Nearby NPCs and real players now appear ahead of world bots in busy towns and fortresses, so NPCs show their normal equipment right away.
+- Road Wardens no longer get stuck inside monster camps such as Manduri Village during Ambush on the Road.
+- Targeted area attacks no longer fire on dead enemies or friendly targets, saving your mana and cooldowns.
+- Fixed a client crash that could happen when loading nearby characters while switching characters or opening game windows.
+- Unmoved shortcut buttons now take nearby open slots instead of stacking on top of buttons you moved in MoveUI.
+- Accounts with membership now display the VIP icon, title, and benefits description in the top-left buff bar instead of a black square.
+- Right-click camera rotation and Character Select turning now use smooth raw mouse input with an on/off toggle in Interface Options, Camera.
+- The Aetherfall Interface now positions and renders HUD windows immediately on world entry and zone changes instead of waiting several seconds.
+- Hardened client teardown against a null-pointer crash during shutdown or disconnect.
+- Bot Help Request kill and loot objectives now update in your quest journal and tracker right away instead of waiting for a save.
+- Party portraits now show nearby party members in their live armor and weapons, and properly frame out-of-range members.
+- Companions and world bots now summon and load cleanly even when optional custom skills are switched off.
+- Re-inviting a playerbot after an earlier help party disbanded no longer loops join and leave messages from prior party members.
+
 ## 0.98.15 - Stigma slots show from character creation, and Road Wardens can call you into world events (18 November 2026)
 
 Stigma slots show from character creation, and Road Wardens can call you into world events.
