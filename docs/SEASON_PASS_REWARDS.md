@@ -1,110 +1,69 @@
-# Ascendant Dawn reward catalog
+# Solorius Starlight (`2026-christmas`) reward catalog
 
-This is a server-configured Aetherfall season, not an official NCsoft season.
-It uses existing matching 4.8 items, native icons, item stats, box contents and
-selection behavior. There are 90 slots and no serum or dye filler.
+This is a server-configured Aetherfall winter season using verified Aion 4.8 item templates, native icons, native item stats, and native box opening behavior. There are 90 permanent reward slots across 3 tracks × 30 levels, zero serum (`162xxx`) or Dye filler, zero timed pets, and **zero instant-level skips** (`advancedLevels=0`).
+
+## Pricing and economy discipline
+
+| Pass | Kinah Cost | Instant Levels | Included Account Boons (57 days) |
+| --- | ---: | ---: | :--- |
+| Free | 0 | 0 | — |
+| Premium | 15,000,000 | 0 | **Shugo Trade Charter** (`+30%` All XP, `+5%` Central Market net return) |
+| Advanced Premium | 35,000,000 | 0 | **Shugo Trade Charter** + **Grace of the Tower** (`+20%` Drop Rate, `+20,000` Market Warehouse) |
+| Premium → Advanced | 20,000,000 | 0 | Upgrades to full Advanced track & both 57-day boons |
+
+Pricing acts as a real Aion 4.8 endgame Kinah sink (`15M` / `35M` Kinah) rather than trivial pocket change, while endgame power items are tightly budgeted so dungeons, Abyss sieges, crafting, and the Central Market remain the primary progression loop. No Mythic endgame weapon/shield handouts (`Nether Dragon King's Sealed Box` removed) are given on the track.
 
 ## Track totals
 
-Paid columns list the additional rewards on that track. Premium also includes
-Free; Advanced also includes Free and Premium. Every item still requires its
-season level. The ten-level Advanced boost is applied once.
+Paid columns list the additional rewards on that track. Premium also includes Free; Advanced also includes Free and Premium. Every item requires reaching its season level through gameplay missions.
 
-| Reward | Free | Premium additional | Advanced additional |
-| --- | ---: | ---: | ---: |
-| Omega Enchantment Stone | 1 | 4 | 8 |
-| Event Tempering Solution | 4 | 4 | 12 |
-| Composite manastone choice bundles | 6 | 12 | 12 |
-| Event Ceramium Medal Boxes | 4 | 8 | 12 |
-| Assured Greater Felicitous Socketing (Mythic) | 0 | 8 | 17 |
-| Chargeable normal stigma bundles | 2 | 2 | 0 |
-| Chargeable greater stigma bundles | 1 | 2 | 2 |
-| Chargeable major stigma bundles | 0 | 2 | 2 |
-| Empyrean Plume choice chests | 1 | 0 | 2 |
-| Ancient Coins / Blood Marks | 160 / 60 | 0 | 0 |
-| Event appearance | Dragon Lord wings, level 30 | Dynasty Light Armor, level 15 | Dynasty Heavy Armor, level 15 |
-| Travel / utility | — | Bound Gyrocopter, level 25; permanent Stormwing pet, level 30 | — |
-| Level-65 Mythic weapon / shield choice | — | — | Nether Dragon King's Sealed Box, level 30 |
+| Reward family | Free | Premium additional | Advanced additional | Combined 3-track total |
+| --- | ---: | ---: | ---: | ---: |
+| **Omega Enchantment Stone** | 0 | 1 | 3 | **4** |
+| **[Event] Tempering Solution** | 0 | 1 | 3 | **4** |
+| **Assured Greater Felicitous Socketing (Mythic)** | 0 | 1 | 1 | **2** |
+| **Assured Greater Felicitous Socketing (Eternal)** | 0 | 1 | 0 | **1** |
+| **Felicitous Socketing (Fabled / Eternal / Mythic)** | 2 Fabled | 2 Eternal | 2 Mythic | **6** |
+| **Enchantment Stones (Alpha / Beta / Gamma / Delta / Epsilon)** | 2α, 2β, 2γ, 2δ | 2γ, 4δ, 2ε | 2δ, 2ε | **20** |
+| **Supplements & Greater Supplements** | 10 Gr. Fabled | 10 Et., 10 Gr. Et. | 10 My., 10 Gr. My. | **50** |
+| **Composite Manastone Choice Bundles (`188052741`)** | 0 | 1 | 1 | **2** |
+| **Random Composite Manastone Bundles (Middle / High)** | 1 Mid | 2 High | 1 High | **4** |
+| **[Event] Ceramium Medal Box (1–3 medals each)** | 1 | 3 | 4 | **8** (8–24 medals) |
+| **Chargeable Stigma Bundles (Normal / Greater / Major)** | 1 Normal | 1 Normal, 1 Greater | 1 Greater, 1 Major | **5** |
+| **[Event] Empyrean Plume Chest** | 0 | 0 | 1 | **1** |
+| **Ancient Coins / Blood Marks / AP Crowns** | 90 AC / 40 BM / 2 Ancient | 2 Greater Crowns | 2 Major Crowns | **90 AC, 40 BM, 6 Crowns** |
+| **Scrolls, Revival & Amulets** | 30 scrolls, 2 revival, 4 XP amulets | 30 crit scrolls, 2 drop amulets | 3 drop amulets | **60 scrolls, 2 revival, 9 amulets** |
+| **Solorius Candy & Mystery Boxes** | 4 candy boxes, 1 mystery box | 3 candy boxes | 3 candy boxes, 1 mystery box | **10 candy, 2 mystery** |
+| **Festive Cosmetics, Emote & Housing** | Lv 5 Deer Hat, Lv 15 Snowman Emote, Lv 25 Solorius Furniture Set Box, **Lv 30 Dashing Solorius Costume** | Lv 5 Siel's Solorius Beret, Lv 15 Snowkissed Boarding Hat, Lv 20 Snowkissed Boarding Outfit, Lv 25 Aether Palette | Lv 5 Snowman Skin, Lv 10 Refined Santa Coat, Lv 15 Frosted Ensemble | **11 festive cosmetics/housing** |
+| **Permanent Companions, Mount & Mythic Wings** | — | Lv 10 **Snowy Radama Egg**, **Lv 30 Snowkissed Aetherboard** | Lv 25 **[Event] Stormwing Egg**, **Lv 30 Trillirunerk's Ice Flame Feather** (Lv 65 Mythic) | **2 pets, 1 mount, 1 Mythic wings** |
 
-At all three tracks' completion, a character receives 13 Omega stones, 20
-Tempering Solutions, 30 composite choices, 25 Mythic socketing aids, 13
-class-matched stigma bundles, three plume choices and 24 medal boxes, alongside
-the capstones. Medal boxes give 1–3 medals each, so the cumulative range is
-24–72; the top number is not guaranteed.
+## Milestone structure (every 5 levels)
 
-## Why these rewards help
+| Level | Free Track | Premium Track | Advanced Track |
+| :---: | :--- | :--- | :--- |
+| **5** | `[Event] Solorius Deer Hat` (`125040048`) | `Siel's Solorius Beret` (`125040125`) | `Snowman Skin` (`110900680`) |
+| **10** | `[Event] Unidentifiable Solorius Box` (`188051720`) | `Snowy Radama Egg` (`190020061`, permanent pet) | `Refined Santa Coat` (`110900961`) |
+| **15** | `[Emotion Card] Snowman` (`169600206`) | `Snowkissed Boarding Hat` (`125045436`) | `Frosted Ensemble` (`110900508`) |
+| **20** | Chargeable Normal Stigma Bundle (`188053750+`) | `Snowkissed Boarding Outfit` (`110900738`) | `[Event] Empyrean Plume Chest` (`188053321`) |
+| **25** | `Solorius Furniture Set Box` (`188051879`) | `Aether Palette` (`168100002`, Wardrobe dye palette) | `[Event] Stormwing Egg` (`190020133`, auto-loot + 2 buffs) |
+| **30** | **`Dashing Solorius Costume`** (`110900932`) | **`Snowkissed Aetherboard`** (`190100128`, permanent mount) | **`Trillirunerk's Ice Flame Feather`** (`187060166`, Mythic Lv 65 wings) |
 
-The official June 2015 [Upheaval patch notes](https://static.ncsoft.com/aion/store/PatchNotes/AION_Patch_Notes_061715.pdf),
-Stigma Changes, describe chargeable stigmas as rare instance drops and charging
-as consuming matching copies, with failure risks. Therefore the catalog gives
-the existing normal/greater/major chargeable stigma bundles for the character's
-advanced class, rather than modern-version Stigma Enchantment Stones or random
-other-class stigmas. A bundle rolls one native stigma; it does not guarantee
-the precise duplicate a player needs. Existing faction-specific versions and
-shared skills are retained. Base classes must ascend before claiming these
-slots; Claim Available skips them meanwhile.
+## Box provenance and verification
 
-Composite choices let players select relevant physical, magical or defensive
-stats instead of receiving unsuitable random manastones. Mythic socketing aids
-reduce losses while socketing eligible equipment. Omega stones and Tempering
-Solutions support equipment and accessory/plume progression, with native
-failure rules preserved. Coins and medals contribute toward merchant equipment;
-they do not grant Abyss Points or override rank requirements. Plume choices offer
-Attack or Magic Boost for the player's own faction. Stormwing provides permanent
-auto-looting and automatic food/scroll use; the Gyrocopter is the character-bound
-native edition. The Advanced finale is actual level-65 Mythic equipment, not a
-renamed cosmetic weapon. No item stats are increased for this pass.
+Every reward box is validated against `game-server/data/static_data/items/item_templates.xml`, `game-server/data/static_data/decomposable_items/decomposable_items.xml`, `game-server/config/central-market/media/icon_sources.tsv`, and `WardrobeIcons.lua` (with `EXTRA_ICONS` covering `168100002` `Aether Palette` via `Data/Items/icon_cash_item_dye_pack_01_64`):
 
-The publisher's archived [Steam announcements](https://steamcommunity.com/app/373680/allnews/)
-show event reward families including Omega stones, Tempering Solutions,
-Empyrean Plumes, composite manastones, stigmas, Mythic weapons and mounts.
-These announcements span more than one patch; their dates alone do not prove
-an item belongs to 4.8. Compatibility here is established from the matching
-local client item definitions and native icon catalog. Exact farming hours and
-official historical drop probabilities are not claimed.
-
-## Box provenance and empty entries
-
-The Ascendant Dawn reward pools retain their existing contents. Sixteen separate
-empty native box IDs have now been restored from exact-ID online tables, checked
-against the 4.8 client. See [restoration evidence and opening behavior](RESTORED_REWARD_BOXES.md).
-The detailed odds are published Codex US data; historical official 4.8 odds are
-not independently certified.
-
-| Native box | Existing behavior retained |
+| Native box | Verified opening behavior |
 | --- | --- |
-| 188052741 Brilliant Composite Manastone Bundle | Choose one of 18 level-60 composite manastones |
-| 188053321 Empyrean Plume Chest | Choose one of two plumes for the character's faction |
-| 188053666 Ceramium Medal Box | One item entry, quantity 1–3 |
-| 188052319 Dragon Lord's Wing Box | Tiamat's Spectral Wings; level 60, 85 flight seconds, native secondary stats |
-| 188053750–188053760 | Normal chargeable stigma bundles, eleven advanced classes |
-| 188053761–188053771 | Greater chargeable stigma bundles, same class order |
-| 188053772–188053782 | Major chargeable stigma bundles, same class order |
-| 188053646 Nether Dragon King's Sealed Box | Choose from 13 Mythic weapon types and one shield |
+| `188053940` `[Event] Santa Dandi Transformation Candy Box` | Faction-matched festive transformation candies (`PC_ALL`) |
+| `188053848` `Healthy Polar Bear Transformation Candy Box` | Faction-matched festive polar bear transformation candies (`PC_ALL`) |
+| `188051720` `[Event] Unidentifiable Solorius Box` | Random festive Solorius consumables or holiday decor |
+| `188051879` `Solorius Furniture Set Box` | Complete Solorius housing collection (Display, Functional, Decorative, Garden packs) |
+| `188053904` / `188053905` / `188053745` Composite Bundles | Random middle-grade or high-grade composite manastone |
+| `188052741` `[Event] Brilliant Composite Manastone Bundle` | Choose 1 of 18 level-60/65 composite manastones |
+| `188053321` `[Event] Empyrean Plume Chest` | Choose Attack or Magic Boost plume for the character's faction |
+| `188053666` `[Event] Ceramium Medal Box` | 1–3 Ceramium Medals |
+| `188053750`–`188053782` Stigma Bundles | 33 class-matched chargeable Normal / Greater / Major stigma pools (base classes ascend before claiming) |
 
-The original `Data/Items/Items.pak` and English tooltip archives were inspected.
-They confirm item IDs, native names, levels, event editions and opening behavior.
-The original empty IDs 188052187, 188052555, 188053068, 188053975, 188053976 and
-188053979-188053989 now have their own native random definitions. No replacement
-item IDs were used, and the season's published reward slots remain stable.
+Sixteen separate restored native box IDs (`188052187`, `188052555`, `188053068`, `188053975`, `188053976`, `188053979`–`188053989`) remain intact in `decomposable_items.xml`; see [restoration evidence](RESTORED_REWARD_BOXES.md).
 
-The reward dialog previews existing box contents with native icons and clearly
-distinguishes choice boxes, random stigma rolls and fixed contents. Selection
-still occurs in the original in-game box window after mail collection.
-
-## Event editions and season availability
-
-The selected Dynasty event IDs, bound Gyrocopter ID, Stormwing event egg and
-Nether Dragon King box are absent from the configured Central Market TSVs and
-from other direct static acquisition mappings checked in this catalog audit.
-Related boxes can still contain them, and normal editions can share appearances.
-Therefore the UI calls them native event editions, not unique new skins or
-globally exclusive items. Their pass acquisition closes with this season's claim
-deadline; already collected items are permanent. Future seasons have no automatic
-catalog or guaranteed repeated capstones.
-
-Run `python client-mods/season-pass/verify_rewards.py` to validate the 90 slots,
-all 33 native class bundles, usable class/faction stigma variants, nonempty boxes,
-quantity ranges, native icons, plume options, Mythic choices and pet permanence.
-The server refuses an empty configured reward box at startup. Staging/installation
-also verify that deployed item, box and pet data match the checked catalog.
+Run `python client-mods/season-pass/verify_rewards.py` to validate all 90 slots, 33 class stigma bundles, non-empty box contents, stack/permanence rules, native icons, and anti-handout totals.

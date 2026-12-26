@@ -4,11 +4,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-TESTS={'PlayerBotMetadataCheck':35,'PlayerBotRepositoryCheck':24,'PlayerBotPopulationCheck':83,'PlayerBotWorldCheck':108,'PlayerBotWorldTradeCheck':90,'PlayerBotWorldProgressCheck':32,'PlayerBotAssassinCheck':123,'PlayerBotGladiatorCheck':66,'PlayerBotTemplarCheck':71,'PlayerBotChanterCheck':89,'PlayerBotClericCheck':87,'PlayerBotSpiritmasterCheck':59,'PlayerBotSorcererCheck':54,'PlayerBotItemUseCheck':147,
+TESTS={'PlayerBotMetadataCheck':35,'PlayerBotRepositoryCheck':24,'PlayerBotPopulationCheck':83,'PlayerBotWorldCheck':110,'PlayerBotWorldTradeCheck':90,'PlayerBotWorldProgressCheck':32,'PlayerBotAssassinCheck':123,'PlayerBotGladiatorCheck':66,'PlayerBotTemplarCheck':71,'PlayerBotChanterCheck':89,'PlayerBotClericCheck':87,'PlayerBotSpiritmasterCheck':136,'PlayerBotSorcererCheck':54,'PlayerBotItemUseCheck':147,
  'PlayerBotRecallCheck':334,'PlayerBotTravelFormationCheck':707,'PlayerBotCastExecutionCheck':72,
  'PlayerBotTradeCheck':56,'PlayerBotEngineCheck':99,'PlayerBotStrategyCompositionCheck':49,
  'PlayerBotOffenseIntegrationCheck':44,'PlayerBotFollowSpeedCheck':6,'PlayerBotNavigationTrailCheck':17,
- 'PlayerBotGroundNavigationCheck':70,'PlayerBotCollisionPerformanceCheck':448,'PlayerBotFormationCheck':314,'PlayerBotWorldPerformanceCheck':2994,'PlayerBotShutdownCheck':20,'PlayerBotWorldRepairCheck':24,'PlayerBotSharedRepairCheck':142,'PlayerBotPopulationPipelineCheck':13,'PlayerBotPopulationRotationCheck':537,'PlayerBotPlayerZoneCheck':144}
+ 'PlayerBotGroundNavigationCheck':81,'PlayerBotCollisionPerformanceCheck':448,'PlayerBotFormationCheck':314,'PlayerBotWorldPerformanceCheck':2994,'PlayerBotShutdownCheck':20,'PlayerBotWorldRepairCheck':24,'PlayerBotSharedRepairCheck':142,'PlayerBotPopulationPipelineCheck':13,'PlayerBotPopulationRotationCheck':537,'PlayerBotPlayerZoneCheck':144}
 
 TESTS.update({'PlayerBotRosterBatchCheck':25, 'PlayerBotCheckpointCreationCheck':22, 'PlayerBotRaidCheck':1221})
 TESTS['PlayerBotPopulationScaleCheck']=64
@@ -17,14 +17,14 @@ TESTS['PlayerBotPopulationPipelineCheck']=21
 TESTS['PlayerBotPopulationLifecycleCheck']=176
 TESTS['PlayerBotPopulationLifecycleServiceCheck']=52
 TESTS['PlayerBotParallelLoginCheck']=25
-TESTS['PlayerBotSchedulerCpuCheck']=76
+TESTS['PlayerBotSchedulerCpuCheck']=136
 TESTS['PlayerBotWorldProgressCheck']=55
 TESTS['PlayerBotCpuPlanningCheck']=43
 TESTS['PlayerBotTravelAdmissionCheck']=24
 TESTS['PlayerBotTerrainThroughputCheck']=24
-TESTS['PlayerBotWarehouseCheck']=117
+TESTS['PlayerBotWarehouseCheck']=122
 TESTS['PlayerBotMailCheck']=87
-TESTS['PlayerBotFieldActivityCheck']=551
+TESTS['PlayerBotFieldActivityCheck']=597
 TESTS['PlayerBotLegionStorageCheck']=98
 TESTS['PlayerBotLegionInvitationCheck']=157
 TESTS['PlayerBotNamesCheck']=46
@@ -39,11 +39,11 @@ TESTS['PlayerBotAuditCoverageCheck']=32
 TESTS['PlayerBotConversationCheck']=18
 TESTS['PlayerBotQuestObjectivesCheck']=38
 TESTS['PlayerBotIdleCastingCheck']=114
-TESTS['PlayerBotChanterCheck']=99
+TESTS['PlayerBotChanterCheck']=120
 TESTS['PlayerBotFieldCombatCheck']=59
 TESTS['PlayerBotNameLookupCheck']=53
 TESTS['PlayerBotQuestCapabilityCheck']=40
-TESTS['PlayerBotLegionPresenceCheck']=47
+TESTS['PlayerBotLegionPresenceCheck']=50
 TESTS['PlayerBotAllianceControlCheck']=82
 TESTS['PlayerBotDecisionIsolationCheck']=108
 TESTS['PlayerBotDecisionWorkersCheck']=8313
@@ -57,7 +57,7 @@ TESTS['PlayerBotNavigationBudgetCheck']=12832
 TESTS['PlayerBotNavigationConfigCheck']=32
 TESTS['PlayerBotConfigLocationCheck']=10
 TESTS['PlayerBotPartialRouteCheck']=187
-TESTS['PlayerBotEarlyRoutePrefetchCheck']=12
+TESTS['PlayerBotEarlyRoutePrefetchCheck']=21
 TESTS['PlayerBotTownPolicyCheck']=132
 TESTS['PlayerBotTownServiceIntegrationCheck']=8
 TESTS['PlayerBotPostKillTravelCheck']=61
@@ -65,7 +65,7 @@ TESTS['PlayerBotHealingPlanningCheck']=126
 TESTS['PlayerBotUtilityPlanningCheck']=38
 TESTS['PlayerBotNonCombatBuffCheck']=47
 TESTS['PlayerBotDecisionNavigationCheck']=14
-TESTS['PlayerBotNativeRouteYieldCheck']=103
+TESTS['PlayerBotNativeRouteYieldCheck']=104
 TESTS['PlayerBotCapitalAreaCheck']=116
 TESTS['PlayerBotCampDistributionCheck']=3020
 TESTS['PlayerBotNavigationPendingCheck']=25
@@ -73,59 +73,59 @@ TESTS['PlayerBotFailedTravelCheck']=25
 TESTS['PlayerBotCampLandingCheck']=27
 TESTS['PlayerBotNavigationSearchCheck']=1229
 TESTS['PlayerBotCombatGearCheck']=39
-TESTS['PlayerBotCustodyCheck']=94
+TESTS['PlayerBotCustodyCheck']=96
 TESTS['PlayerBotItemViewCheck']=29
 TESTS['PlayerBotSupportCooperationCheck']=61
 TESTS['PlayerBotForcedFollowCheck']=20
 TESTS['PlayerBotWeaponStanceCheck']=200
-TESTS['PlayerBotHeightTraversalCheck']=101
-TESTS['PlayerBotLedgeLeapCheck']=89
+TESTS['PlayerBotHeightTraversalCheck']=109
+TESTS['PlayerBotLedgeLeapCheck']=91
 TESTS['PlayerBotLiveAuditCheck']=261
 TESTS['QuestBonusPoolsCheck']=208
 TESTS['PlayerBotBuildGearCheck']=27033
 TESTS['PlayerBotLoadoutCheck']=100
-TESTS['PlayerBotGearPolicyCheck']=117
+TESTS['PlayerBotGearPolicyCheck']=133
 TESTS['PlayerBotGoalHuntCheck']=62
 TESTS['PlayerBotCampSafetyCheck']=68
 TESTS['PlayerBotLocalWorkCheck']=15
 TESTS['PlayerBotDetailTierCheck']=60
 TESTS['PlayerBotSmoothTravelCheck']=78
-TESTS['PlayerBotActivityChatCheck']=400
+TESTS['PlayerBotActivityChatCheck']=969
 TESTS['PlayerBotMarketUpgradesCheck']=33
-TESTS['PlayerBotPvpCheck']=53
-TESTS['PlayerBotHelpTrackingCheck']=20
+TESTS['PlayerBotPvpCheck']=57
+TESTS['PlayerBotHelpTrackingCheck']=25
 TESTS['PlayerBotSleepMotionCheck']=12
 TESTS['PlayerBotLeaningsCheck']=15
-TESTS['PlayerBotDuelsCheck']=32
-TESTS['PlayerBotBattlegroundCheck']=33
-TESTS['PlayerBotSiegesCheck']=12
-TESTS['PlayerBotBasesCheck']=10
+TESTS['PlayerBotDuelsCheck']=49
+TESTS['PlayerBotBattlegroundCheck']=38
+TESTS['PlayerBotSiegesCheck']=59
+TESTS['PlayerBotBasesCheck']=14
 TESTS['PlayerBotBattlegroundObjectivesCheck']=8
-TESTS['PlayerBotRunBriefingCheck']=11
+TESTS['PlayerBotRunBriefingCheck']=14
 TESTS['InstanceDifficultyCheck']=7
 TESTS['PlayerBotHelpJournalCheck']=31
 TESTS['PlayerBotHelpKickCheck']=41
-TESTS['PlayerBotDredgionCheck']=92
+TESTS['PlayerBotDredgionCheck']=141
 TESTS['PlayerBotHelpSlotsCheck']=32
-TESTS['PlayerBotBattlegroundMapsCheck']=122
-TESTS['PlayerBotArenasCheck']=52
+TESTS['PlayerBotBattlegroundMapsCheck']=144
+TESTS['PlayerBotArenasCheck']=62
 TESTS['PlayerBotPartyRewardsCheck']=12
-TESTS['PlayerBotFindGroupLoopholesCheck']=52
+TESTS['PlayerBotFindGroupLoopholesCheck']=57
 TESTS['PlayerBotPvpTacticsCheck']=55
 TESTS['PlayerBotWardenVillagesCheck']=17
-TESTS['CentralMarketFeedbackCheck']=373
+TESTS['CentralMarketFeedbackCheck']=401
 TESTS['BrokerRetirementCheck']=52
 TESTS['PlayerBotProfessionCheck']=20107
-TESTS['PlayerBotIdentityCheck']=19
+TESTS['PlayerBotIdentityCheck']=20
 TESTS['PlayerBotBystandersCheck']=14
 TESTS['PlayerBotPortraitCheck']=9
 TESTS['PlayerBotProfessionTaskCheck']=405
 TESTS['PlayerBotInvisibleFloorCheck']=432
 TESTS['PlayerBotRelocationTerrainCheck']=5988
-TESTS['PlayerBotWholeRouteCheck']=33
-TESTS['DynamicEventsCheck']=223
+TESTS['PlayerBotWholeRouteCheck']=36
+TESTS['DynamicEventsCheck']=543
 TESTS['PlayerBotProfessionTravelCheck']=34
-TESTS['PlayerBotProfessionDecisionCheck']=23
+TESTS['PlayerBotProfessionDecisionCheck']=24
 TESTS['PlayerBotProfessionQualificationCheck']=367
 TESTS['PlayerBotEntranceSummonCheck']=43
 TESTS['PlayerBotTargetVisibilityCheck']=1845
@@ -143,7 +143,7 @@ TESTS['PlayerBotNativeGatheringTaskCheck']=107
 TESTS['PlayerBotSkillAdaptersCheck']=702
 
 TESTS['WarehouseDepositCheck']=685
-TESTS.update({'PlayerBotEnhanceCheck':233,'EconomyAppraisalCheck':46087,'CentralMarketEnhancedCheck':139,'PlayerBotEconomyCheck':26,'PlayerBotMarketPricingCheck':25})
+TESTS.update({'PlayerBotEnhanceCheck':252,'EconomyAppraisalCheck':83919,'CentralMarketEnhancedCheck':139,'PlayerBotEconomyCheck':39,'PlayerBotMarketPricingCheck':28})
 SERVICE_CHECKS={'EconomyAppraisalCheck','CentralMarketEnhancedCheck','BrokerRetirementCheck','CentralMarketFeedbackCheck'}
 
 def check_package(name):
@@ -169,18 +169,18 @@ TESTS['PlayerBotWardenDeathCheck']=18
 # against the normal build; the two still unregistered (RoadMerchantSale, WardenSql) need a scratch database.
 TESTS.update({'PlayerBotAppearanceCheck':16,'PlayerBotCombatQuestCheck':24,'PlayerBotCompanionCheck':1386,'PlayerBotCreationMetadataCheck':11,
  'PlayerBotFormationLayoutCheck':1202,'PlayerBotGearSettingsCheck':35,'PlayerBotGenerationCheck':5,'PlayerBotHeapGuardCheck':14,
- 'PlayerBotInventoryCheck':303,'PlayerBotMetadataPreferencesCheck':31,'PlayerBotPanelCheck':15,'PlayerBotPlanningCheck':47,
- 'PlayerBotPopulationQueueCheck':123,'PlayerBotRecruitmentCheck':10,'PlayerBotRevivalCheck':16,'PlayerBotRoadDutyCheck':130,
+ 'PlayerBotInventoryCheck':303,'PlayerBotMetadataPreferencesCheck':31,'PlayerBotPanelCheck':28,'PlayerBotBagCleanupCheck':34,'PlayerBotPlanningCheck':47,
+ 'PlayerBotPopulationQueueCheck':123,'PlayerBotRecruitmentCheck':10,'PlayerBotRevivalCheck':16,'PlayerBotRoadDutyCheck':385,
  'PlayerBotRoadLaneCheck':2006,'PlayerBotRoadNavigationCheck':14,'PlayerBotSettingsFilesCheck':15,'PlayerBotSteelRakeCaptainTacticsCheck':16,
  'PlayerBotSteelRakeCheck':28,'PlayerBotTankCheck':8,'PlayerBotTankPositionCheck':22,'PlayerBotTargetStrategiesCheck':19,
- 'PlayerBotTargetValuesCheck':18,'PlayerBotTemporaryCheck':200,'PlayerBotDefenseCheck':34,'PlayerBotEncounterCheck':35,
- 'PlayerBotEnemyUtilityCheck':26,'PlayerBotHealingCheck':30,'PlayerBotOffenseCheck':978,'PlayerBotSkillsCheck':868,
+ 'PlayerBotTargetValuesCheck':18,'PlayerBotTemporaryCheck':200,'PlayerBotDefenseCheck':34,'PlayerBotEncounterCheck':35,'PlayerBotEndgameEncountersCheck':86,
+ 'PlayerBotEnemyUtilityCheck':27,'PlayerBotHealingCheck':34,'PlayerBotOffenseCheck':978,'PlayerBotSkillsCheck':868,
  'PlayerBotHelpObjectiveCheck':54,'PlayerBotQuestLearningCheck':24,'PlayerBotVisionCheck':3740,'PlayerBotSuppliesCatalogCheck':45,
- 'PlayerBotWardenExpansionCheck':377,'PlayerBotPositionCheck':38,'PlayerBotSpacingCheck':35,'PlayerBotPartyBehaviorCheck':52,
+ 'PlayerBotWardenExpansionCheck':379,'PlayerBotPositionCheck':38,'PlayerBotSpacingCheck':35,'PlayerBotPartyBehaviorCheck':52,
  'PlayerBotQuestSyncCheck':12,'PlayerBotPresetsCheck':24,'PlayerBotRosterRemovalCheck':16})
 # Where the suites above read their files from.
 GAME_SERVER_CWD={'PlayerBotHelpObjectiveCheck','PlayerBotQuestLearningCheck','PlayerBotVisionCheck'}
-ROOT_CWD={'PlayerBotDefenseCheck','PlayerBotEncounterCheck','PlayerBotEnemyUtilityCheck','PlayerBotHealingCheck','PlayerBotOffenseCheck','PlayerBotSkillsCheck','PlayerBotWardenExpansionCheck','PlayerBotPartyBehaviorCheck'}
+ROOT_CWD={'PlayerBotDefenseCheck','PlayerBotEncounterCheck','PlayerBotEndgameEncountersCheck','PlayerBotEnemyUtilityCheck','PlayerBotHealingCheck','PlayerBotOffenseCheck','PlayerBotSkillsCheck','PlayerBotWardenExpansionCheck','PlayerBotPartyBehaviorCheck'}
 QUEST_TESTS['NativeKillObjectFamilyCheck']=490
 
 def reviewed_native_fixtures():

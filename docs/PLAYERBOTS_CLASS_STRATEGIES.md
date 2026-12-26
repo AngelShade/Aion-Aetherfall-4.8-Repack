@@ -1,6 +1,21 @@
 # Class strategy continuation — 4 October 2026
 
-## Native tactical skills � 5 November 2026, source and build only
+## Spiritmaster AI, Native Brand Wire IDs, Skill Deduplication & Ranger Bow Guards — 14 December 2026
+
+- **Native Brand Wire IDs & Fear Brand (`PlayerBotMarks`, `Bot.java`):** Corrected `PlayerBotMarks` wire IDs from `v5_sign.dds` sprite order to verified live `Game.dll` (`0x1744d0`/`0x49fa20`/`0x4a04f0` + `v5_tactics_sign1..16`) IDs: `ATTACK_BRANDS = {0, 1, 2, 3, 4, 5}` (icons `1–6`), `SLEEP_BRAND = 6` (`Zzz`), and dedicated `FEAR_BRAND = 13` (`Skull`), plus `.bot mark fear`. `Zzz` / `.bot mark cc` remains sleep/paralysis only (`longControl` excludes Fear) so Spiritmasters never fear a sleep-marked target.
+- **Spiritmaster Fear rules (`PlayerBotSkills`, `PlayerBotSession`, `PlayerBotDefense`, `PlayerBotEnemyUtility`, `PlayerBotPvp`):** Pure Fear skills carrying `statdown` (`Fear`, `Fear: Poppy`, `Fear: Ginseng`, `Fear Shriek`, `Curse of Fire`, `Curse of Water`, plus `Flames of Anguish`) now classify as `SkillKind.CONTROL` instead of `DAMAGE`. In PvE (dungeons and open world), Spiritmasters never cast Fear (including PvE cast interrupts and `wrongChoice()` rank mistakes) unless the player marks a target with native **Skull** (`brandId=13`) or `.bot mark fear`. In world PvP, Spiritmasters cast Fear aggressively off cooldown against unheld enemy players and keep attacking feared targets (`PlayerBotPvp.sleepHeld()` drops target only on `SLEEP`, not `FEAR`/`PARALYZE`).
+- **Buff-aware Dispel (`PlayerBotEnemyUtility`, `PlayerBotSession`):** `purgeScore()` adds a counter-attack multi-buff bonus for `DispelBuffCounterAtkEffect` (preferring 3-buff `Ignite Aether` / `Magic Implosion` on multi-buff enemies and short-CD `Dispel Magic` on lone buffs), adds `ALWAYSRESIST` to top shield severity (`8`), stops `Magic Implosion`'s `preeffect`-gated `skilllauncher` from wasting its 3-buff dispel on 0-buff targets, and lets high-severity defensive shield strips (`>= 8`) bypass `withholdDamage`.
+- **Earth Spirit preference & Spirit support (`PlayerBotSpiritmaster`, `PlayerBotSession`):** `summonPriority(SkillTemplate, boolean)` prefers Earth Spirit (`EL_SUMMON_EARTHELEMENTAL`) once learned (Lv 16+) over Fire/Wind/Water/Tempest/Lava while staying below MP recovery and combat emergencies. PC-only friendly area spirit orders (`Command: Wall of Protection Earth` `22063` AoE heal + AoE cleanse and `Lava Barrier` `22068`) now evaluate nearby living party players instead of only the spirit itself, and `Healing Spirit` (`3590`) also triggers when the spirit drops below 65% HP without a debuff.
+- **DoT refresh discipline, `Weaken Spirit -> Ritual Push`, and skill cleanup (`PlayerBotSpiritmaster`, `PlayerBotSkills`):** Hybrid SM DoTs (`Erosion`, `Chain of Earth`, `Cyclone of Wrath`, `Infernal Pain`, `Sandblaster`, `Cursecloud`) no longer clip early on healthy targets (`>= 25%` HP). `Weaken Spirit` (`EL_DIMISSPOLYMORPH`) fires off cooldown (`17.5+`) to unlock the `Ritual Push` (`25+`) chain. `PlayerBotSkills.read()` deduplicates lower ranks per `(stack, cooldownId)` across all classes and suppresses obsolete Lv 1–7 starter Mage attacks (`Ice Chain`, `Frozen Shock`, `Blaze` at Lv 16+; `Flame Bolt` at Lv 22+) on Spiritmasters.
+- **Ranger bow-range guards (`PlayerBotCombatPosition`, `PlayerBotClassRotations`):** `allowSpellApproach()` now guards PvP as well as PvE hostile targets so ranged bots do not walk into melee for short-range kicks/traps; Rangers only use `<= 6m` melee/kick skills defensively when an enemy rushes and targets them, while auto-gear stays bow-only (`PlayerBotBuildRules`).
+
+## Templar & Chanter boss-combat stability fixes — installed offline 13 December 2026
+
+- **Melee boss forced-move CC recovery (`PlayerController` / `PlayerBotMoveController` / `PlayerBotNavigation`):** Templar (`Role.TANK`) and Chanter (only melee `Role.SUPPORT` in `PlayerBotCombatPosition.ranged()`) previously froze after boss `Stumble`/`Stagger`/`OpenAerial`/`Pulled`/`SimpleRoot` CCs because direct `PlayerController.onStopMove()` calls left `started`/`walkActive`/`follow`/`heightPlan`/`platformPlan` armed while `isInMove=false` and removed from `PlayerMoveTaskManager`, and `PlayerBotNavigation.stopMovement()` skipped `abortMove()` when `!isInMove()`. Fixed via `PlayerBotMoveController.onExternalStopMove()`, `hasPendingMotion()` in `stopMovement()`, task-manager self-healing in `startMovingToDestination()`/`startFollow()`, perimeter stand-off fallback in `approach()` when a melee target is static or its center lacks a floor landing, and batch command resilience in `PlayerBotSession.applyEach()`.
+- **Chanter `Leaping Flash` (`CHARGE`) 7 s post-release stall:** `PlayerBotSkillTiming.remainingLock()` now excludes `ChargeSkill`'s already-finished charge threshold `castDuration` (fixing stage-2 `Leaping Flash` `4616`–`4630` `duration="7000"` and all other charged release stages) while keeping post-release animation/hit locks intact.
+- Installed original-only (`components-20261213-0905-playerbot-boss-freeze`; external receipt `archives/server/backups/20261213-0943-playerbot-boss-freeze/receipt.json`); live instance boss gameplay acceptance remains open. See [PLAYERBOTS_CURRENT_STATUS.md](PLAYERBOTS_CURRENT_STATUS.md).
+
+## Native tactical skills � 5 November 2026, source and build only
 
 Not installed. These are Aion-native adapters through `PlayerBotSkills`, the existing
 session action selection and `SkillEngine`; this is not a new upstream parity claim.
@@ -75,7 +90,7 @@ inventory refresh passed via `tools/release-game-server.py`. Postinstall:
 Override remains retired and absent; appearance remains disabled. Server/client
 remain off; no startup/attach/native casts/effects/world registration/DB/IDs.
 **PB-VAL-017 actual Assassin rune/chain/poison/defense combat remains user-tested.**
-See [mapping and receipt](PLAYERBOTS_ASSASSIN_20261009.md).
+See [mapping and receipt](archive/sessions-2026/PLAYERBOTS_ASSASSIN_20261009.md).
 
 **Next separate review: PB-PORT-005H Ranger.** Compare existing native ranged
 positioning, chains, control, buffs and recovery with pinned Hunter strategies
@@ -119,7 +134,7 @@ invalidated. Postinstall inventory passes 20 mod checks / 31 client hashes;
 74 client/114 server historical receipts recorded. Server/client remain off;
 no startup/attach/native casts/effects/world registration/DB/ID operations occurred.
 **PB-VAL-016 actual Gladiator counter activation, costs/cooldowns, recovery and
-combat acceptance remain pending user testing.** See [mapping and receipt](PLAYERBOTS_GLADIATOR_20261009.md).
+combat acceptance remain pending user testing.** See [mapping and receipt](archive/sessions-2026/PLAYERBOTS_GLADIATOR_20261009.md).
 
 **Next separate review: PB-PORT-005G Assassin.** Compare existing native rune
 builders/finishers, chains, poison upkeep, utility and defense with pinned Rogue
@@ -161,7 +176,7 @@ Postinstall inventory passes 20 mod checks and 31 client hashes; 74 client/113
 server historical receipts are recorded. Server/client remain off; no startup,
 attach, native casts/effects, world registration, database or ID operations occurred.
 **PB-VAL-015 native Templar block/shield activation, costs, party benefit and combat
-acceptance remain pending user testing.** See [mapping and receipt](PLAYERBOTS_TEMPLAR_20261009.md).
+acceptance remain pending user testing.** See [mapping and receipt](archive/sessions-2026/PLAYERBOTS_TEMPLAR_20261009.md).
 
 **Next separate review: PB-PORT-005F Gladiator.** Compare current offense, chains,
 drains, AoE safety and defense with pinned Warrior damage strategies before
@@ -199,7 +214,7 @@ runtime/client checks and guarded backup/copy/rollback passed through
 Server/client remain off. No startup/stop/restart, attach, native cast, world actor,
 database or ID operation was performed. **PB-VAL-014 actual mantra activation,
 party benefit and combat acceptance remain pending user testing.**
-See [confirmed gap, pinned sources and evidence](PLAYERBOTS_CHANTER_20261009.md).
+See [confirmed gap, pinned sources and evidence](archive/sessions-2026/PLAYERBOTS_CHANTER_20261009.md).
 
 **Next separate class review: PB-PORT-005E Templar.** Compare existing native
 tank hate/opening/taunt coordination, defenses, positioning and chains against
@@ -235,7 +250,7 @@ copy; after the user's normal shutdown, fresh checks and guarded backup/copy
 succeeded through `tools/release-game-server.py --scope PB-PORT-005C --review <review> --install`.
 No startup/stop/restart, attach, native cast, world actor or database operation was
 performed. **PB-VAL-013 actual Cleric casting/healing acceptance remains pending
-user testing.** See [gap, native mapping and evidence](PLAYERBOTS_CLERIC_20261009.md).
+user testing.** See [gap, native mapping and evidence](archive/sessions-2026/PLAYERBOTS_CLERIC_20261009.md).
 
 Current status supersedes the historical receipts below: **PB-PORT-005A Sorcerer
 single-target strategy is installed live/disk** in `234841-695964`, retaining tank,
@@ -380,7 +395,7 @@ the new offense helper. Four positive-priority cases are rejected. It also
 applies a blanket DAMAGE `hasActualBuff` veto, blocking same-ID/stack periodic
 refresh and hybrid direct attacks. The next work is PB-PORT-001 then 002, before
 expanding class rotations. See the canonical
-[tracker](PLAYERBOTS_PORT_REVIEW_20261004.md#reverification-tracker--4-october-2026)
+[tracker](archive/sessions-2026/PLAYERBOTS_PORT_REVIEW_20261004.md#reverification-tracker--4-october-2026)
 for native mappings, cases and final-action/cast closure criteria. Statements
 below describe helper intent; existing passing counts do not prove these final
 decisions execute. Full class strategy work is PB-PORT-004/005/008/010.

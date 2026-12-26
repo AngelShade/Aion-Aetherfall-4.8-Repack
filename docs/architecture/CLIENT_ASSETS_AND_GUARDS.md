@@ -1,0 +1,69 @@
+# Client Assets, PAKs, Signing, Launcher & Guard Matrix
+
+> **Shared-File Ownership & Conflict Matrix (Client Container).**
+> Before modifying **any** client file, archive (`.pak`), DLL, texture, XML, or string table, find that file in the matrix below to see **every other writer, hash guard, index, signature cohort, and Launcher step** that depends on it.
+
+---
+
+## 1. Shared-File Ownership & Dependency Matrix
+
+| Runtime Target File | Primary Writers / Builders | Mandatory Co-Updated Dependents & Guards |
+| :--- | :--- | :--- |
+| **`bin64/Game.dll`** | Historical layered patchers (`native-icon-bridge`, `dxvk`, `speech-bubbles`, `market-shortcut`, `remember-login`, `loot-roll`, `aetherfall-core/patch_binary.py`). **Do not add new PE sections.** | • `dxvk/client_ownership.py` (Schema 2: `AionGraphicsMenu.dll` hash + import descriptor + byte ranges + cursor NOP at `0x551c96`)<br>• `transmog-menu/graphics_compat.py` (active + package + restore alignment)<br>• `Mods/InstalledMods.json` + `docs/INSTALLED_MODS.json` |
+| **`bin64/XRenderD3D9.dll`** | Stock + 2-byte cursor patch (`0x1202d7` `\x90\x90`) | • Verified alongside `Game.dll + 0x551c96` by `dxvk/client_ownership.py` |
+| **`bin64/AetherfallCore.dll`** | `client-mods/aetherfall-core/prepare.py --dll-only` (MSVC `/W4 /WX`) | • Export `AetherfallCoreStatus` must stay intact (`Game.dll` static import)<br>• All `Game.dll` byte guards (incl. 65 plugin dialogs, 384 keymap triggers + 4 KB guard prefix, addon lifecycle) verified via `verify_action_interact.exe` + `verify_interact_hwnd.exe`<br>• `Mods/InstalledMods.json` + `docs/INSTALLED_MODS.json` |
+| **`bin64/AionRememberLogin.dll`** | `client-mods/remember-login/remember_login.cpp` (`startup_gate.h`, `dx9_nv_guard.h`) | • Verified via `client-mods/remember-login/verify_native.py` (`35` checks incl. `AionRememberTestDx9Guard`)<br>• In-process DX9 NVIDIA guard (`d3d9.dll` IAT `GetProcAddress` -> `nvd3dumx.dll!OpenAdapter`, clears `AllowMultithreading = 0`; bypassed on DXVK/Vulkan & AMD/Intel) |
+| **`objects/pc/{lf,df}/mesh/Mesh_Meshes_{028,030}.pak`** | `client-mods/armor-clipping-fixes/{cgf_repair.py,prepare.py,install.py}` | • Preserves all untouched `.cgf` members byte-identically via shared `codec.py`<br>• Verified by `install.py --verify-only` (`4` archives, `12` `.cgf` meshes) & `tools/distribution/client_assets.py` via `Mods/ArmorClippingFixes/installed.json` (strip `packagePath`/`backupRoot` & set `rollbackAvailable: false, repackBaseline: true` in repack) |
+| **`Plugin/RelicCalc/RelicCalc.pak`** | `aetherfall-core/prepare.py` (`--update --plugin-only` / `--season-pass-native-update`), `transmog-menu`, `account-window`, `playerbots`, `broker-swap`, `service-shortcuts`, `season-pass` | • **5-File Signing Cohort MUST ship together:** `RelicCalc.pak`, `RelicCalc.pak.sig`, `Addon.key`, `bin32/bin32.pak.sig`, `Data/func_pet/func_pet.pak.sig` (`Pub.key` untouched!)<br>• Preserve exact compressed bytes of unrelated PAK members<br>• Houses native `SeasonPass.xml` / `SeasonPassNative.lua` / `SeasonPassTheme.lua` (`PrivateSeasonPass`) alongside `Wardrobe.xml`<br>• `tools/distribution/client_assets.py` checks `core_Skin.lua`, `modules_Shortcuts.lua`, and `SeasonPassTheme.lua` inside `RelicCalc.pak` for required loose DDS manifests |
+| **`L10N/enu/data/data.pak`** | `aetherfall-core/native_keymap_pak.py`, `custom-quests`, `custom-skills`, `expanded-warehouse`, `transmog-menu`, `account-boons`, `account-window`, `loot-codex`, `npc-restoration`, `quest-descriptions`, `skill-string-fixes`, `stigma-profile`, `protectors-hall-statue`, `dynamic-events-loot`, `launcher/Languages.cs`, `launcher/CustomQuests.cs`, `launcher/AetherfallInterface.cs` | • **Highest-contention archive in the entire client!**<br>• English (`L10N/enu`) is the maintained base; Launcher composes other locales (`Languages.cs`) on top of it<br>• `Mods/GraphicsMenu` ownership checks `page_screen` widgets (`cb_use_vulkan`, `st_vulkan_status`)<br>• `Mods/AetherfallUI` tracks SHA-256 stamps of addon-owned XML entries — unrelated edits must preserve other entries byte-identically, or rebuild `AetherfallUI`<br>• `bin64/AionUiArt.index` & `bin64/AionIconBridge.index` if UI/item XML or sheets change<br>• **String-key rule:** Always resolve widget labels/tooltips via English string-table keys (`client_strings_ui.xml`), never raw literals (literals can render as `???`) |
+| **`Data/ui/game/game.pak`** | `dxvk/build_graphics_menu.py`, `expanded-warehouse`, `loot-codex`, `aetherfall-ui` | • `Mods/GraphicsMenu` (`ownership.json` checks `page_screen` controls)<br>• `Mods/AetherfallUI` SHA-256 entry tracking<br>• `bin64/AionUiArt.index` (`native-icon-bridge/prepare_ui_art.py --verify`) |
+| **`Textures/ui/ui.pak`** | `aetherfall-ui/build.py`, `speech-bubbles`, `native-icon-bridge`, `aetherfall-core` (`aion2_*`) | • **`bin64/AionUiArt.index`** MUST be rebuilt & verified (`native-icon-bridge/prepare_ui_art.py --client <client> --verify`) in the same transaction<br>• `Mods/AetherfallUI` SHA-256 entry stamps (recolouring preserves sizes, alpha, and unrelated members byte-identically) |
+| **`bin64/AionUiArt.index`** | `client-mods/native-icon-bridge/prepare_ui_art.py` + Launcher `CompanionArt.cs` (`--companion-art-sync`) | • Source-archive hash and DDS CRC checks are mandatory; guards Companions & native UI artwork |
+| **`bin64/AionIconBridge.index`** | `client-mods/native-icon-bridge/prepare_index.py` (used by `custom-skills`, `consumable-stacking`, item archive changes) | • Separate from `AionUiArt.index`; must be refreshed whenever item-icon PAKs (`Data/items`, `Textures/ui/items`, custom skills) change |
+| **`effects/effects_Textures.pak` & `effects/effects_Meshes.pak`** | `client-mods/custom-skills/`, `client-mods/weapon-plus-fx/build_fx.py`, `Mods/GraphicsOverhaul` (`e0ec7b5cad972fe1`) | • **`effects/effects_Textures.pak` is SHA-256-guarded by `Mods/GraphicsOverhaul/packages/<id>/manifest.json`** and checked on every Launcher Play via `StartupChecks.cs:GraphicsOverhaul` (`Archive changed after preparation: effects/effects_Textures.pak`). Always sync via `client-mods/custom-skills/pak_ops.py:sync_graphics_overhaul_from_receipt()` (with external backup + receipt) and verify with `Install-GraphicsOverhaul.ps1 -VerifyOnly` after any edit to `effects_Textures.pak`. |
+| **`Textures/UI/Aetherfall*/*.dds`** | `aetherfall-core` (`options_skin.py`, `aion2_*`, `action-interact`), `season-pass` (`build_christmas_art.py` -> `AetherfallSeasonPass`), `playerbots` (`AetherfallSummon`), `loot-codex`, `service-shortcuts`, `login-branding` | • Tracked by `tools/distribution/client_assets.py` during Repack sync/packaging (`Mods/PlayerBotBar/assets.json`, `AetherfallOptions`, `AetherfallInteract`, `AetherfallSeasonPass`, etc.) — new loose DDS directories must be registered there for Repack inclusion |
+| **`DXVK/renderer.ini`** | `AionGraphicsMenu.dll`, `Aetherfall Launcher.exe`, `dxvk` | • **Fixed path** (`DXVK/renderer.ini`); preserved as player-owned in `tools/distribution/player_settings.py` (`KEEP`) |
+| **`Mods/AetherfallUI/*`** | `aetherfall-ui/install.py` + `Aetherfall Launcher.exe` (`AetherfallInterface.cs`) | • Holds gzip SHA-256 payloads, `manifest.json`, `state.json` (`state.json` preserved in `KEEP`). If an entry's hash matches no known state, switching stops and requests a rebuild |
+| **`Mods/CustomQuests/*`** | `custom-quests/` + `Aetherfall Launcher.exe` (`CustomQuests.cs`) | • Launcher `--custom-quests-sync` writes quest XML/strings/dialogs into client archives before Play |
+| **`Mods/Languages/*`** | `tools/distribution/build_language_packs.py` + `Aetherfall Launcher.exe` (`Languages.cs`) | • `catalog.json` + optional text/voice ZIP packs (`Aetherfall-Language-chs-text-*.zip`, etc.); composed over English base |
+| **`Mods/InstalledMods.json`** | Every client mod installer + `client-mods/diagnostics/inventory_mods.py` | • Must stay consistent with `docs/INSTALLED_MODS.json` and actual on-disk SHA-256 hashes after the **final writer** runs |
+
+---
+
+## 2. Shared PAK & Binary-XML Toolchain
+
+- **Shared PAK / Binary-XML Codec:** `client-mods/expanded-warehouse/codec.py` (`read_pak`, `encode_pak`, `binary_xml`, `encode_binary_xml`) is imported directly across multiple mods (`dxvk/client_ownership.py`, `dxvk/build_graphics_menu.py`, `transmog-menu/graphics_compat.py`, `tools/distribution/client_assets.py`, etc.). **Never break its function signatures.**
+- **Byte-Identical Preservation Rule:** When modifying one entry inside a `.pak` archive, copy every untouched ZIP entry with its exact original compressed bytes/metadata rather than recompressing the whole archive.
+- **Writable IAT Helper:** `client-mods/speech-bubbles/loader_permissions.py` (`writable_iats`) is shared by binary patchers (`aetherfall-core/patch_binary.py`).
+
+---
+
+## 3. Exact Launcher Startup & Preparation Pipeline
+
+`Aetherfall Launcher.exe` (`client-mods/launcher/`, 18 C# files including `StartupChecks.cs`, built via `client-mods/launcher/build.ps1`) is **not** just a process wrapper — it is an **active pre-launch archive writer and integrity gate**. Both `Aetherfall Launcher.exe` (`MainWindow.xaml`) and `Aetherfall Hub.exe` (`tools/distribution/gui/SetupWindow.xaml`) share the transparent `1586×992` ornate `frame.png` border stretched over a `1180×744` `Viewbox`/`Scene`; all window backdrops and overlays (`Hero`/gradients/motes/aether and Launcher `ModsOverlay`, placed behind `Frame`) must use explicit vector `<Grid.Clip><RectangleGeometry Rect="27,25,1126,679" RadiusX="76" RadiusY="76"/></Grid.Clip>` (WPF `Border.ClipToBounds` clips only to an unrounded rectangle, and `frame.png`'s bottom rail sits `28–41 px` above the bottom edge) to stay centered inside `frame.png`'s opaque metal band with `>=6 px` outward and `>=8 px` inward clearance. On normal launches, `StartupChecks.cs` executes GraphicsMenu (Schema 2 via streaming PE64 + `FastPak` ZIP central-directory seeks), SelectRenderer, CursorFix (live 4-byte seek every launch), QualityProfile (`-Startup`), FreeFlight, GraphicsOverhaul (256-file / 1.80 GB streaming `SHA256`), and `CompanionArt.Refresh` directly in-process using a per-client file-stamp cache (`Mods/Launcher/startup-cache.json`) instead of spawning 6 child PowerShell processes and 3 `Add-Type` compiles, falling back automatically to the maintained `Mods/*/*.ps1` installers whenever first-time setup, restore, repack relocation, or HD texture changes are needed. While `aion.bin` boots hidden behind `startup_gate.h`, the launcher temporarily boosts `aion.bin` to `AboveNormal` priority and restores `Normal` immediately on login-ready (or error/cancel).
+
+```mermaid
+flowchart TD
+    S["Player clicks Play (or --startup-check runs)"] --> L1["1. PortablePreparation / AetherfallInterface / ModSwitches / CustomQuests (in-process stamp fast-path)"]
+    L1 --> L2["2. StartupChecks.cs (in-process C#): GraphicsMenu (FastPak + PE64), SelectRenderer, CursorFix (live 4-byte seek), QualityProfile + FreeFlight, GraphicsOverhaul (stamp-cached / streaming SHA-256)"]
+    L2 -->|"First-time install / restore / moved repack"| L2F["Fallback: Mods/*/*.ps1 helpers"]
+    L2 --> L3["3. CompanionArt.cs: stamp-cached AionUiArt.index check (full verify on --companion-art-sync or archive change)"]
+    L3 --> L4["4. Languages.cs (--language-sync): composes English base + selected text/voice pack"]
+    L4 --> L5["5. ServerConnection.cs + GpuSelector.cs (--detect-gpus)"]
+    L5 --> L6["6. Launches bin64/aion.bin (startup-only AboveNormal priority) with StartupPresentation.cs + remember-login/startup_gate.h"]
+```
+
+### Critical Implication for Every Client Edit
+Because `--custom-quests-sync`, `--aetherfall-interface`, `--language-sync`, and `--companion-art-sync` **write files** during launch or install checks:
+1. Always run the standing post-install checks (`graphics`, `custom-quests`, `interface`) as `aetherfall-core/install.py` does.
+2. **Always record final SHA-256 hashes AFTER the final writer runs**, never before.
+3. Never edit a composed non-English `L10N/<lang>/` archive directly — fix the maintained English base or the source language pack in `client-mods/launcher/<lang>/` (`chs/`, etc.) so the next `--language-sync` doesn't overwrite your fix.
+
+---
+
+## 4. Client Folder Layout (`Mods/<feature>`)
+
+Standardized by `docs/CLIENT_MOD_LAYOUT.md` and `tools/client_mod_layout.py`:
+- **Fixed native game paths (never move):** `bin32/`, `bin64/`, `Data/`, `L10N/`, `Textures/`, `Levels/`, `effects/`, `Plugin/`, `Addon.key`, `Pub.key`, `DXVK/renderer.ini`, `system.cfg`, `SystemOptionGraphics.cfg`, `PlayerBotBar.ini`, `SpeechBubbles.ini`.
+- **Mod support & state paths:** `Mods/FreeFlight/`, `Mods/Renderer/`, `Mods/GraphicsMenu/` (`ownership.json`, `installed.json`, `package/`), `Mods/CursorFix/`, `Mods/GraphicsOverhaul/`, `Mods/VisualOverhaul/`, `Mods/AetherfallUI/` (`manifest.json`, `state.json`, `ui-*.cfg`, `afui-account.*.cfg`, click-only runtime telemetry `afui-interact-diag.cfg` & `afui-start-diag.cfg` — never packaged in repack), `Mods/CustomQuests/`, `Mods/Languages/`, `Mods/Launcher/` (`connection.json`, `preferences.json`, `generated-files.json`, runtime-only `startup-cache.json` — never packaged in repack), `Mods/PlayerBotBar/` (`assets.json`), `Mods/ArmorClippingFixes/` (`installed.json`, `mod.json`), `Mods/RealisticSkin/`, `Mods/TextureUpscale/`, `Mods/Backups/<feature>/`, `Mods/InstalledMods.json`.
+- **Player-owned files preserved across Repack updates (`tools/distribution/player_settings.py` `KEEP`):** `Client/system.cfg`, `Client/SystemOptionGraphics.cfg`, `Client/DXVK/renderer.ini`, `Client/PlayerBotBar.ini`, `Client/SpeechBubbles.ini`, `Client/Mods/AetherfallUI/state.json`, `Client/Mods/Launcher/preferences.json`, `Client/Mods/Launcher/connection.json`, `Client/Mods/GraphicsOverhaul/PostFX/ReShade.ini`, `Client/Mods/GraphicsOverhaul/PostFX/AionEnhanced.ini`.

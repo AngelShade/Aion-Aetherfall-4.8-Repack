@@ -1,5 +1,7 @@
 # Source build and component delivery
 
+> **Pipeline note:** For the unified day-to-day server, client, Hub, repack, and release workflow, see [docs/architecture/BUILD_AND_DELIVERY.md](architecture/BUILD_AND_DELIVERY.md). Routine repairs use `tools/build-components.ps1` with focused checks matching the changed behavior (`AGENTS.md`, `project-notes/workflow.md`); `tools/release-game-server.py` documented below is the full-gate canonical GameServer release orchestrator.
+
 ## Canonical GameServer release — 8 October 2026
 
 Use this maintained entry point for every subsequent GameServer release:
@@ -31,7 +33,7 @@ receipt for `config/main/playerbots.properties` only. They require review/recove
 hashes, current JAR/config binding and effective-value preservation; this does
 not permit arbitrary value changes or bypass unrelated guards. Explicit user
 value edits captured before the documentation snapshot remain authoritative.
-See [the 40-setting documentation and scale delivery](PLAYERBOTS_CONFIG_SCALE_20261010.md).
+See [the 40-setting documentation and scale delivery](archive/sessions-2026/PLAYERBOTS_CONFIG_SCALE_20261010.md).
 
 The entry point holds an exclusive operating-system release lock from build
 through delivery. A competing release is rejected before building or copying.
@@ -109,8 +111,8 @@ PB-BUILD-001 transitioned to full source-built Commons/GameServer outputs but
 omitted matching decomposable XML/schema/handlers. Class/linkage checks passed
 without exercising static-data bootstrap. PB-BUILD-002 repaired that startup
 failure. PB-BUILD-003 audits all maintained resources and makes the complete
-release checks mandatory. See [audit and evidence](BUILD_DELIVERY_AUDIT_20261008.md)
-and [static-data repair](SOURCE_BUILD_STATIC_DATA_20261008.md).
+release checks mandatory. See [audit and evidence](archive/sessions-2026/BUILD_DELIVERY_AUDIT_20261008.md)
+and [static-data repair](archive/sessions-2026/SOURCE_BUILD_STATIC_DATA_20261008.md).
 
 For future changed behavior, select and run relevant existing world-free checks
 as authorized. Build success, handler compilation and static loading do not

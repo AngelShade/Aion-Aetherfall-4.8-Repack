@@ -31,7 +31,7 @@ acceptance remain the user's tests. The new config field is cold-load-only.
 GameServer/client stayed off; no startup/restart/attach, native gameplay or real
 DB/world/ID writes. This repair does not close full parity or block independent
 tracks. **Next class port remains PB-PORT-005B Spiritmaster.** See
-[follow/summon behavior, sources and acceptance](PLAYERBOTS_FOLLOW_SUMMON_20261008.md).
+[follow/summon behavior, sources and acceptance](archive/sessions-2026/PLAYERBOTS_FOLLOW_SUMMON_20261008.md).
 
 Final pre-handoff lock-order correction is included in that receipt: AI-resolved
 local geometry is cached, so movement refresh and follow speed never acquire
@@ -48,14 +48,14 @@ This retains the upstream-based group/pet healing continuation (`...100323-69813
 AI-reload/Kromede, custody, formations, supplies/recovery/revival, roster removal
 and the offensive/target/local-route continuations. GameServer remains stopped
 at the user's request. The canonical next-work/status register is
-[PLAYERBOTS_PORT_REVIEW_20261004.md](PLAYERBOTS_PORT_REVIEW_20261004.md#reverification-tracker--4-october-2026).
+[PLAYERBOTS_PORT_REVIEW_20261004.md](archive/sessions-2026/PLAYERBOTS_PORT_REVIEW_20261004.md#reverification-tracker--4-october-2026).
 The two final-cast contradictions found during reverification (PB-PORT-001/002)
 are now corrected and installed with 44 passing final-action/native-planning
 checks. PB-PORT-003 shared local quest destination/executor arbitration is also
 installed with 35 effective/installed production-gate checks. Native/client
 acceptance remains pending. Next is PB-PORT-004, strategy composition, positive
 multiplier semantics and continuers, before expanding class compositions.
-See [quest arbitration evidence](PLAYERBOTS_QUEST_ARBITRATION_20261004.md).
+See [quest arbitration evidence](archive/sessions-2026/PLAYERBOTS_QUEST_ARBITRATION_20261004.md).
 Helpers being installed or template counts passing do not establish full parity.
 Native Healing Wind casting, recipient reservations and mana payment passed;
 spell-specific legal combat resurrection selection and mixed-party persistence
@@ -242,7 +242,7 @@ Following/passive companions mirror the owner's native powered-flight/glide stat
 
 All orders follow owner map/instance transfers; same-map position discontinuities are also detected. Transfers wait for owner and bot combat to end instead of dismissing a bot. Summon controls relocate an individual or the whole party through the same native path. Native death/combat/admission guards remain; guard anchors are reset at the new location. This is owner relocation, not independent world/portal/transport planning.
 
-Automatic equipment uses native class/level/mastery/binding rules, handles empty hands and compares the full displaced weapon setup. Enchant/extraction controls are separate per-bot opt-ins. Care uses native item actions, animations and success/failure, ordinary armour toward +5, and actual nearby normal vendor inventories/prices. It uses only the bot's own Kinah, retains at least 10,000 Kinah and 25% of its balance, and has an editable daily purchase budget (default 50,000; zero disables purchases). Equipped items, original possessions, upgrades, future-level gear, quest/required items, valuable quality, enhanced/socketed/fused/skinned gear are protected from extraction. Only expendable new loot is extracted. Each eligible armour item has at most three attempts per care session/day; dismissing resets the session attempt cap, while the purchase budget persists. Advanced set/socket scoring, high enchant targets and general repair/selling/trading remain unfinished.
+Automatic equipment uses native class/level/mastery/binding rules, handles empty hands and compares the full displaced weapon setup. Enchant/extraction controls are separate per-bot opt-ins. Care uses native item actions, animations and success/failure toward the configured target (`+15` by default), class-appropriate manastones, nearby normal vendor inventories/prices, and the Central Market (with the bot's own Kinah; `need.stone()` purchases skip the `drop_source_percent` 80% discount because enchantment stones and manastones are listed in global drops, use the scaled `anchor` alternative, and buy in batches of up to 10 with a 60 s companion retry cadence). Same-day `enhanceBudget` refreshes upward when additional Kinah is deposited without shrinking or inflating on spend. It retains at least 10,000 Kinah and 25% of its balance, and has an editable daily purchase budget (default `50,000,000`, migrated once from untouched legacy `50,000` or v1 `2,000,000` saves via `budgetVersion = 2`; explicit choices such as `0` are preserved; zero disables purchases). Equipped items, original possessions, upgrades, future-level gear, quest/required items, valuable quality, enhanced/socketed/fused/skinned gear are protected from extraction. Only expendable new loot is extracted. General repair remains unfinished.
 
 For native `MonsterHunt` handlers, companions can target incomplete kill objectives within 12m of the stationary owner when the party is out of combat and the companion has at least 85% HP and 60% MP. Candidates must be hostile, unengaged, normal/junk-rated NPCs no more than two levels above the companion, and pass the existing crowd-control/target/geodata policy. The query uses the handler's actual current-step and packed kill counters without changing progress. Kill credit still comes from normal combat.
 
@@ -307,9 +307,7 @@ enchantment, identified bonus stats, manastones and fused bonus modifiers. Nativ
 identification and binding use normal timed actions. The configured ratio requires
 a meaningful improvement before replacement. Quest rewards use equipment gain,
 then future usefulness/vendor value, without the former weapon-type bonus.
-Normal party dice may be passed, rolled for upgrades or rolled for all items;
-Kinah bids are passed. Aion has no separate WoW Need/Greed tiers. These are
-weighted decisions, not a complete best-in-slot optimizer or dungeon loot planner.
+Normal party dice modes are `PASS`, `AFTER_PASS` (waits for humans, passing if any rolls and rolling Need on class items if all pass), `UPGRADES` (rolls Need only on usable upgrades and active quest objectives, passing on all other items instead of rolling Greed), and `ALL` (also rolls Greed on supplies/sellable drops); Kinah bids are passed. If `DropDistributionService` rejects an invalid bot `NEED`, bots whose mode is not `ALL` downgrade to `PASS` instead of `GREED`. These are weighted decisions, not a complete best-in-slot optimizer or dungeon loot planner.
 
 The production page is `/market/companions`, served by the existing market HTTP listener. It reads actual `PlayerBotSession`, account roster, private inventory and quest state. Mutations call the same authoritative services as `.bot`. The native client opens it through Additional Functions → Player Companions or `/companions`. The panel uses English labels, responsive legacy WebKit styles, disclosures, individual/party summons, catch-up replies, care toggles/budgets and a grouped quest tracker. It refreshes every ten seconds while no input/select is focused, and retains manual Refresh; no demonstration account data is included in production media. Close/reopen an already-open panel to load updated scripts.
 

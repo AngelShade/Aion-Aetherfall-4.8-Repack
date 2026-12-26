@@ -55,6 +55,11 @@ switches to that pose automatically. Wings can be previewed without equipped
 wings; applying a wing appearance still requires a wing item.
 **Reset Preview** discards staged changes. **Restore Appearance** stages the
 selected equipment's original skin; choose **Apply Changes** to save it.
+For Asmodian characters, **Back Mane: Shown / Hidden** (`WardrobeMane`) sits
+between **Reset Preview** and **Apply Changes**; clicking it immediately toggles
+and saves that character's back mane and tail (`toggleMane` →
+`player_appearance.hide_mane`) without discarding staged appearance or dye
+drafts, refreshing both the live 3D preview and the in-world character.
 
 ## Dyes
 
@@ -105,6 +110,7 @@ The GameServer creates seven dedicated InnoDB tables at startup from
 - `wardrobe_dyes`: registered palette colors per account.
 - `wardrobe_palettes`: accounts that used an Aether Palette.
 - `wardrobe_outfit_dyes`: saved outfit dyes per slot (-1 for no dye).
+- `player_appearance.hide_mane`: per-character Asmodian back mane/tail toggle (`TINYINT(1) NOT NULL DEFAULT 0`, added automatically at startup by `PlayerAppearanceDAO.ensureSchema()`).
 
 The existing `inventory` table must also use InnoDB. Ticket consumption and the
 collection insert commit in one transaction. Equipment appearance changes commit
