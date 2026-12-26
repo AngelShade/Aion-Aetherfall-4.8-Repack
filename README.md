@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://aetherfall-website.vercel.app"><img src="https://img.shields.io/badge/Website-Aetherfall_Portal-0e7490?style=for-the-badge" alt="Official Aetherfall Website"></a>
   <a href="https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing"><img src="https://img.shields.io/badge/Download-Aetherfall_0.98.14_(Google_Drive)-16a34a?style=for-the-badge&logo=googledrive" alt="Download Aetherfall 0.98.14"></a>
-  <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.23"><img src="https://img.shields.io/badge/Latest_Release-v0.98.23-eab308?style=for-the-badge" alt="Latest Release v0.98.23"></a>
+  <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.24"><img src="https://img.shields.io/badge/Latest_Release-v0.98.24-eab308?style=for-the-badge" alt="Latest Release v0.98.24"></a>
   <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Setup.exe"><img src="https://img.shields.io/badge/Updater-Setup_EXE_(Existing_Installs)-2563eb?style=for-the-badge&logo=windows" alt="Aetherfall Setup Updater"></a>
   <a href="https://discord.gg/DAnAjx3tY2"><img src="https://img.shields.io/badge/Discord-Join_Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
@@ -16,7 +16,7 @@
 
 Aetherfall lets you build a party from your own alternate characters or temporary companions. Take them through quests and dungeons, manage their equipment and combat behavior, and keep your alts caught up with your main. Independent playerbots also quest, fight and visit towns around the world.
 
-**Latest release: [0.98.23](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.23), released 24 December 2026.** Enhancement auras for weapons and shields, new Aetherfall Hub controls for dungeon XP, inventory slots, housing rent, and admin access, an optional German voice pack, per-tier scaling, and gameplay fixes.
+**Latest release: [0.98.24](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.24), released 26 December 2026.** Interactive controls across the HUD, options window, MoveUI, World Event tracker, and Unit Frames, plus Dredgion, battleground, arena, and Lv 65 dungeon bot fixes.
 
 The repack includes the game client, servers, Java and MariaDB in one Windows folder. Visit the [Aetherfall Website](https://aetherfall-website.vercel.app) or download [Aetherfall 0.98.14 from Google Drive](https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing), extract it with 7-Zip, then open **Aetherfall Hub.exe** (or **Setup.exe**) and choose **Update Repack** to reach the latest version.
 
