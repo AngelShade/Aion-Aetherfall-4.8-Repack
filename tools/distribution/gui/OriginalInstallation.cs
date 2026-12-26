@@ -11,9 +11,10 @@ namespace AetherfallSetup {
  public sealed class OriginalInstallation {
   public string ServerRoot, ClientRoot, JavaHome, ReleaseFile, DatabaseExecutable, DatabaseConfig;
   public int DatabasePort=3306, LoginPort=2106, GamePort=7777, ChatPort=10241;
-  // Optional: BackupsRoot (quick link, defaults to game-server/backups) and
+  // Optional: BackupsRoot (quick link, defaults to game-server/backups),
+  // WebsiteRoot (dev-only quick link to Website.cmd) and
   // Effects ("aether" light ambience, "classic" motes/pulse, "off").
-  public string BackupsRoot, Effects="aether";
+  public string BackupsRoot, WebsiteRoot, Effects="aether";
   // Maintained clean shutdown (mysqladmin with its local, Git-ignored options).
   public string DatabaseStopScript="Stop_Database.bat";
   static string Resolve(string root,string value) {
@@ -29,6 +30,7 @@ namespace AetherfallSetup {
    profile.JavaHome=Resolve(root,profile.JavaHome);profile.ReleaseFile=Resolve(root,profile.ReleaseFile);
    profile.DatabaseExecutable=Resolve(root,profile.DatabaseExecutable);profile.DatabaseConfig=Resolve(root,profile.DatabaseConfig);
    profile.BackupsRoot=String.IsNullOrWhiteSpace(profile.BackupsRoot)?Path.Combine(profile.ServerRoot,"game-server","backups"):Resolve(root,profile.BackupsRoot);
+   profile.WebsiteRoot=String.IsNullOrWhiteSpace(profile.WebsiteRoot)?null:Resolve(root,profile.WebsiteRoot);
    profile.DatabaseStopScript=Resolve(root,String.IsNullOrWhiteSpace(profile.DatabaseStopScript)?"Stop_Database.bat":profile.DatabaseStopScript);
    profile.Effects=String.IsNullOrWhiteSpace(profile.Effects)?"aether":profile.Effects.Trim().ToLowerInvariant();
    if(profile.Effects!="aether" && profile.Effects!="classic" && profile.Effects!="off")
@@ -42,6 +44,9 @@ namespace AetherfallSetup {
    foreach(string path in new[]{Path.Combine(profile.ClientRoot,"Aetherfall Launcher.exe"),Path.Combine(profile.JavaHome,"bin","java.exe"),profile.ReleaseFile,profile.DatabaseExecutable,profile.DatabaseConfig})
     if(!File.Exists(path))throw new InvalidOperationException("Original installation file is missing: "+path);
    return profile;
+  }
+  public string WebsiteScriptPath() {
+   return String.IsNullOrWhiteSpace(WebsiteRoot)?null:Path.Combine(WebsiteRoot,"Website.cmd");
   }
   public static bool Listening(int port) {
    return IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(p=>p.Port==port);
@@ -62,9 +67,13 @@ namespace AetherfallSetup {
    });
    await WaitForPort(DatabasePort,"MariaDB");
   }
+  public ServerPortSet EffectivePorts() {
+   return ServerPortConfig.ReadEffective(ServerRoot, DatabasePort, LoginPort, GamePort, ChatPort);
+  }
   public async Task<string> StopDatabase() {
    if(!Listening(DatabasePort))return "Original database is not running.";
-   foreach(var server in new[]{Tuple.Create("GameServer",GamePort),Tuple.Create("LoginServer",LoginPort),Tuple.Create("ChatServer",ChatPort)})
+   var ports=EffectivePorts();
+   foreach(var server in new[]{Tuple.Create("GameServer",ports.GameClient),Tuple.Create("LoginServer",ports.LoginClient),Tuple.Create("ChatServer",ports.ChatClient)})
     if(Listening(server.Item2))throw new InvalidOperationException("Stop "+server.Item1+" first; the database stops last.");
    if(!File.Exists(DatabaseStopScript))throw new InvalidOperationException("Database stop script is missing: "+DatabaseStopScript);
    // Own console: it may ask for the password when no local option file exists.
@@ -77,6 +86,7 @@ namespace AetherfallSetup {
   }
   public async Task StartServers() {
    if(!Listening(DatabasePort))throw new InvalidOperationException("Start the original database first.");
+   var ports=EffectivePorts();
    foreach(string component in new[]{"LoginServer","ChatServer","GameServer"}) {
     if(ServerControl.RunningOriginal(JavaHome,component))continue;
     string folder=component=="GameServer"?"game-server":component=="LoginServer"?"login-server":"chat-server";
@@ -90,7 +100,7 @@ namespace AetherfallSetup {
     // that console to another Windows Terminal process and losing ownership.
     start.EnvironmentVariables["WT_SESSION"]="AetherfallHub";
     Process.Start(start);
-    if(component=="LoginServer")await WaitForPort(LoginPort,component);
+    if(component=="LoginServer")await WaitForPort(ports.LoginClient,component);
    }
   }
  }

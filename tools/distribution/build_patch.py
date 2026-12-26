@@ -19,7 +19,7 @@ def sha256_file(path: Path) -> str:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def build_patch(package: Path, baseline_index_path: Path, output_dir: Path, patch_url_base: str = '', setup_path=None):
+def build_patch(package: Path, baseline_index_path: Path, output_dir: Path, patch_url_base: str = '', setup_path=None, base_version: str = '0.98.14'):
     setup = setup_path or output_dir / 'Aetherfall-Downloader' / 'Aetherfall Setup.exe'
     setup_build = None
     if setup.is_file():
@@ -70,17 +70,18 @@ def build_patch(package: Path, baseline_index_path: Path, output_dir: Path, patc
     for key, old in sorted(base_map.items()):
         if key not in curr_map and not optional_path(old['path']):
             removed.append({'path': old['path'], 'sha256': old['sha256']})
-    # Older cumulative patches may have added development backups after 0.86.
+    # Older cumulative patches may have added development backups or now-retired web media after 0.86.
     # Retire those explicitly too, so updating any earlier release removes them.
+    retired_prefixes = ('client/mods/backups/', 'server/game-server/config/season-pass/media/')
     retired = json.loads((package / 'REPACK.json').read_text(encoding='utf-8-sig')).get('retiredFiles', [])
     removed_map = {entry['path'].casefold(): entry for entry in removed}
     for entry in retired:
         relative = entry['path'].replace('\\', '/')
         if ('..' in Path(relative).parts or
-                (not relative.casefold().startswith('client/mods/backups/') and relative not in OBSOLETE_TOOLS)):
+                (not relative.casefold().startswith(retired_prefixes) and relative not in OBSOLETE_TOOLS)):
             raise ValueError('Invalid retired package file: ' + relative)
         if relative.casefold() in curr_map:
-            raise ValueError('Retired backup is still packaged: ' + relative)
+            raise ValueError('Retired file is still packaged: ' + relative)
         removed_map[relative.casefold()] = {'path': relative, 'sha256': entry['sha256']}
     removed = [removed_map[key] for key in sorted(removed_map)]
 
@@ -90,7 +91,7 @@ def build_patch(package: Path, baseline_index_path: Path, output_dir: Path, patc
         'schema': 1,
         'product': 'Aion Aetherfall Repack',
         'version': version,
-        'baseVersion': '0.86',
+        'baseVersion': base_version,
         'createdAt': datetime.now().astimezone().isoformat(),
         'files': changed,
         'removed': removed,
@@ -128,8 +129,9 @@ def build_patch(package: Path, baseline_index_path: Path, output_dir: Path, patc
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--package', type=Path, required=True, help='Path to updated portable repack')
-    parser.add_argument('--baseline', type=Path, required=True, help='Path to baseline 0.86 FILES.json')
+    parser.add_argument('--baseline', type=Path, required=True, help='Path to baseline FILES.json (e.g. baseline-files-0.98.14.json)')
+    parser.add_argument('--base-version', default='0.98.14', help='Minimum repack base version matching --baseline')
     parser.add_argument('--output', type=Path, required=True, help='Output directory for the patch manifest, chunk ZIPs and latest-update.json')
     parser.add_argument('--url-base', default='', help='Optional public HTTPS base URL where patch ZIP will be hosted')
     args = parser.parse_args()
-    build_patch(args.package.resolve(strict=True), args.baseline.resolve(strict=True), args.output.resolve(), args.url_base)
+    build_patch(args.package.resolve(strict=True), args.baseline.resolve(strict=True), args.output.resolve(), args.url_base, base_version=args.base_version)

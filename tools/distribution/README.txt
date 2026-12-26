@@ -1,23 +1,20 @@
 AION AETHERFALL — INSTALLER & AUTO-UPDATER HUB
 
-HOW TO INSTALL (1 CLICK)
-1. Double-click "Aetherfall Setup.exe".
-   Always get the current complete downloader ZIP from:
-   https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Downloader.zip
-   If you already have an older downloader, click "Update Repack" before
-   INSTALL or RESUME to update Setup first. Keep your existing settings and
-   Downloads folder to retain progress; replace only the old Setup executable
-   with the current one if updating it manually while Setup is closed.
-2. Choose your install folder (or keep the default) and click "INSTALL".
-   - If you already downloaded "Aetherfall-0.86.7z" from Google Drive or MEGA,
-     Aetherfall Setup.exe detects it automatically in your Downloads folder (or
-     you can click "Use Local .7z..." to select it).
-   - Otherwise, Auto / Direct HTTPS downloads "Aetherfall-0.86.7z" from MEGA
-     with Google Drive fallback. BitTorrent is a separate selectable mode.
-     Closing and reopening Setup preserves completed download chunks.
-3. After verifying the SHA-256 checksum and extracting the repack, the Hub copies
-   itself into your installed repack folder as "Aetherfall Hub.exe" and switches
-   the main button to "PLAY".
+HOW TO INSTALL (NEW INSTALLATION)
+1. Download "Aetherfall-0.98.14.7z" (37.62 GiB) from the official Aetherfall
+   Download Center or Google Drive:
+   https://aetherfall-website.vercel.app/download
+   https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing
+   Do NOT use the old 0.86 Aetherfall-Downloader.zip setup for a new install.
+   If Google Drive says "Too many users have viewed or downloaded this file
+   recently", follow the workaround steps on the Download Center (add a shortcut
+   inside a new Drive folder and download the folder, make a copy if you have
+   ~40 GB free, or retry later).
+2. Extract "Aetherfall-0.98.14.7z" with 7-Zip into a folder with enough free
+   space (about 80 GB total during extraction).
+3. Open "Aetherfall Hub.exe" (or "Aetherfall Setup.exe") inside the extracted
+   folder and click "Update Repack" to update to the latest release. If Setup
+   restarts after updating itself, click "Update Repack" again.
 
 HOW TO PLAY
 1. Open the "SERVER CONTROL" tab inside Aetherfall Setup.exe (or Aetherfall Hub.exe)
@@ -30,11 +27,11 @@ HOW TO PLAY
 IF SETUP SAYS THE FULL BASE IS REQUIRED
 - An Aetherfall-Patch folder contains update files only. It cannot run by itself.
 - Click "Use Existing Repack..." and select REPACK.json in your complete installed
-  repack, or click INSTALL to download and install the full base separately.
+  repack, or download Aetherfall-0.98.14.7z from https://aetherfall-website.vercel.app/download.
 - Setup can restore its verified download tools automatically. You can also use
-  "Use Local .7z..." to reuse a complete Aetherfall-0.86.7z you already downloaded.
+  "Use Local .7z..." to reuse a complete repack archive you already downloaded.
 - Use "Change Folder..." to choose an empty destination. Existing installations,
-  accounts and databases are kept; Setup will not unpack the old base over them.
+  accounts and databases are kept; Setup will not unpack a base archive over them.
 
 HOW TO UPDATE LATER (1 CLICK)
 1. Open "Aetherfall Setup.exe" (or "Aetherfall Hub.exe" inside your repack folder)

@@ -16,6 +16,7 @@ namespace Aetherfall {
   public TextBlock Feedback { get { return (TextBlock)View.FindName("SelectionFeedback"); } }
   public event Action Saved;
   readonly string root;
+  string lastTextCode="enu",lastVoiceCode="enu";
   bool refreshing;
   public static void Theme(Window window) {
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Aetherfall.LanguageTheme.xaml"))window.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(stream));
@@ -45,7 +46,23 @@ namespace Aetherfall {
     string selected=(voices?voice:text)??LanguageSelection.Selected(preferences,voices?"VoiceLanguage":"TextLanguage");
     var options=LanguageSelection.Options(root,voices).Where(x=>x.Available||packs.Any(p=>p.code==x.Code&&p.kind==(voices?"voice":"text"))).ToList();
     choice.ItemsSource=options;choice.SelectedItem=options.FirstOrDefault(x=>x.Available&&x.Code==selected)??options.FirstOrDefault(x=>x.Code=="enu"&&x.Available);
+    if(choice.SelectedItem!=null) {
+     string code=((LanguageOption)choice.SelectedItem).Code;
+     if(voices)lastVoiceCode=code;else lastTextCode=code;
+    }
    } } finally { refreshing=false; }
+  }
+  void RevertSelection() {
+   refreshing=true;
+   try {
+    foreach(bool voices in new[]{false,true}) {
+     ComboBox choice=voices?VoiceChoice:TextChoice;
+     string target=voices?lastVoiceCode:lastTextCode;
+     var options=choice.ItemsSource as IEnumerable<LanguageOption>;
+     if(options==null)continue;
+     choice.SelectedItem=options.FirstOrDefault(x=>x.Available&&x.Code==target)??options.FirstOrDefault(x=>x.Code=="enu"&&x.Available);
+    }
+   } finally { refreshing=false; }
   }
   public void Apply() {
    try {
@@ -53,8 +70,9 @@ namespace Aetherfall {
     if(text==null||voice==null)throw new InvalidOperationException("Choose an installed text and voice language first.");
     LanguageSelection.Validate(root,text.Code,voice.Code);
     LanguageSelection.SaveFields(root,new Dictionary<string,object> { {"TextLanguage",text.Code},{"VoiceLanguage",voice.Code} });
+    lastTextCode=text.Code;lastVoiceCode=voice.Code;
     Feedback.Text="Saved for your next Play.";if(Saved!=null)Saved();
-   } catch(Exception error) { Feedback.Text=error.Message; }
+   } catch(Exception error) { Feedback.Text=error.Message;RevertSelection(); }
   }
  }
 }

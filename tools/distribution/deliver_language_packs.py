@@ -197,7 +197,7 @@ def main():
         return path
     original_inventory = update_inventory(read(client/'Mods/InstalledMods.json'), original_changes)
     original_inventory['optionalLanguagePacks'] = dict(catalog='Mods/Languages/catalog.json',
-        text=['enu', 'kor', 'deu', 'fra', 'esn', 'rus', 'chs'], voices=['enu', 'kor', 'jpn'])
+        text=['enu', 'kor', 'deu', 'fra', 'esn', 'rus', 'chs'], voices=['enu', 'kor', 'jpn', 'deu'])
     original_changes['Mods/InstalledMods.json'] = staged('original/InstalledMods.json', original_inventory)
     repack_changes = {'Client/'+p: source for p, source in original_changes.items()
                       if not p.startswith('Mods/Languages/Packs/') and p != 'Mods/InstalledMods.json'}
@@ -241,7 +241,7 @@ def main():
     docs['optionalLanguagePacks20261030'] = dict(status='Installed original and prepared English-core repack',
         receipt=str(backup/'receipt.json'), normalBuild=str(stage),
         textLanguages=['enu', 'kor', 'deu', 'fra', 'esn', 'rus', 'chs'],
-        voiceLanguages=['enu', 'kor', 'jpn'], selectedText=preferences.get('TextLanguage', 'enu'),
+        voiceLanguages=['enu', 'kor', 'jpn', 'deu'], selectedText=preferences.get('TextLanguage', 'enu'),
         selectedVoice=preferences.get('VoiceLanguage', 'enu'), repackVersion=args.version,
         publication='Not performed', gameplayAcceptance='Pending owner language/font/dialogue and live download checks',
         downloadOwner='Repack Aetherfall Hub', originalSelectionOwner='Aetherfall game launcher',

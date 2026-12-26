@@ -9,13 +9,14 @@ $script:DatabaseAdmin = Join-Path $DatabaseRoot 'runtime/bin/mariadb-admin.exe'
 $script:ClientOptions = Join-Path $DatabaseRoot 'local-client.ini'
 
 function Test-DatabasePort {
-    $connection = New-Object Net.Sockets.TcpClient
+    $port = [int]$Credentials.port
     try {
-        $attempt = $connection.BeginConnect('127.0.0.1', [int]$Credentials.port, $null, $null)
-        if (-not $attempt.AsyncWaitHandle.WaitOne(500)) { return $false }
-        $connection.EndConnect($attempt)
-        return $true
-    } catch { return $false } finally { $connection.Dispose() }
+        # Inspect local TCP listeners without opening an unauthenticated socket to MariaDB.
+        foreach ($endpoint in [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()) {
+            if ($endpoint.Port -eq $port) { return $true }
+        }
+        return $false
+    } catch { return $false }
 }
 
 # A leftover read-only file or one from another account would block a plain overwrite; replacing needs only folder rights.

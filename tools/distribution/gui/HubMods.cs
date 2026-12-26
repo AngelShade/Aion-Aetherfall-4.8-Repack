@@ -27,12 +27,8 @@ namespace AetherfallSetup {
    };
    Btn("HdInstallBtn").Click+=async delegate { await ChangeHd(true,true); };
    Find<CheckBox>("HdToggle").Click+=async delegate { await ChangeHd(Find<CheckBox>("HdToggle").IsChecked==true,false); };
-   Btn("MakeAdminBtn").Click+=async delegate {
-    string name=Find<TextBox>("AdminAccountBox").Text.Trim();
-    if(String.IsNullOrEmpty(name)) { Text("ModsFeedback").Text="Enter the account login name first.";return; }
-    string hex=BitConverter.ToString(Encoding.UTF8.GetBytes(name)).Replace("-","");
-    await RunModTool("Make-Admin.ps1","-AccountNameHex "+hex,"Setting Admin access…");
-   };
+   Btn("MakeAdminBtn").Click+=async delegate { await ChangeAdminAccess(9); };
+   Btn("RemoveAdminBtn").Click+=async delegate { await ChangeAdminAccess(0); };
    RefreshMods();
   }
   void RefreshMods() {
@@ -54,8 +50,31 @@ namespace AetherfallSetup {
    }
    Find<CheckBox>("HdToggle").IsEnabled=ready && component;
    Btn("HdInstallBtn").IsEnabled=ready && component;
+   bool hasMakeAdmin=false,canRemoveAdmin=false;
+   if(ready) {
+    string makeAdminPath=Path.Combine(ResolveInstallPath(),"Control","Make-Admin.ps1");
+    hasMakeAdmin=File.Exists(makeAdminPath);
+    canRemoveAdmin=hasMakeAdmin && SupportsAccessLevel(makeAdminPath);
+   }
    Find<TextBox>("AdminAccountBox").IsEnabled=ready;
-   Btn("MakeAdminBtn").IsEnabled=ready && File.Exists(Path.Combine(ResolveInstallPath(),"Control","Make-Admin.ps1"));
+   Btn("MakeAdminBtn").IsEnabled=ready && hasMakeAdmin;
+   Btn("RemoveAdminBtn").IsEnabled=ready && canRemoveAdmin;
+   Btn("RemoveAdminBtn").ToolTip=(!ready || !hasMakeAdmin || canRemoveAdmin)
+    ?"Reset account to normal player access (level 0)."
+    :"Update the repack to enable Remove Admin.";
+  }
+  static bool SupportsAccessLevel(string path) {
+   try { return File.ReadAllText(path).IndexOf("$AccessLevel",StringComparison.OrdinalIgnoreCase)>=0; }
+   catch { return false; }
+  }
+  async Task ChangeAdminAccess(int level) {
+   string name=Find<TextBox>("AdminAccountBox").Text.Trim();
+   if(String.IsNullOrEmpty(name)) { Text("ModsFeedback").Text="Enter the account login name first.";return; }
+   string hex=BitConverter.ToString(Encoding.UTF8.GetBytes(name)).Replace("-","");
+   string label=level==9?"Setting Admin access…":"Removing Admin access…";
+   string makeAdminPath=Path.Combine(ResolveInstallPath(),"Control","Make-Admin.ps1");
+   string extra=level==9 && !SupportsAccessLevel(makeAdminPath)?"":" -AccessLevel "+level;
+   await RunModTool("Make-Admin.ps1","-AccountNameHex "+hex+extra,label);
   }
   async Task ChangeHd(bool enable,bool pickArchive) {
    if(busy || serverControlBusy || modControlBusy) { RefreshMods();return; }

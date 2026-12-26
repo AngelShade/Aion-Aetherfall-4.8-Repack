@@ -106,8 +106,13 @@ namespace Aetherfall {
   static void SaveState(string path,QuestInstallState state) { string temp=path+".new";File.WriteAllText(temp,Json.Serialize(state),Utf8);if(File.Exists(path))File.Replace(temp,path,null);else File.Move(temp,path); }
   public static string Sync(string root,bool adopt) {
    root=Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar);string folder=Path.Combine(root,"Mods/CustomQuests"),statePath=Path.Combine(folder,"installed.json");
-   List<string> packages=Packages(Path.Combine(folder,"Quests"));if(packages.Count==0)throw new InvalidDataException("No custom quest packages were found.");
-   string inputHash=InputHash(folder,packages);QuestInstallState state=File.Exists(statePath)?Json.Deserialize<QuestInstallState>(Read(statePath)):new QuestInstallState();
+   List<string> packages=Packages(Path.Combine(folder,"Quests"));
+   QuestInstallState state=File.Exists(statePath)?Json.Deserialize<QuestInstallState>(Read(statePath)):new QuestInstallState();
+   if(packages.Count==0) {
+    if(!adopt&&(state==null||state.Owned==null||state.Owned.Count==0))return "Custom quests unchanged (0).";
+    throw new InvalidDataException("No custom quest packages were found.");
+   }
+   string inputHash=InputHash(folder,packages);
    if(adopt&&File.Exists(statePath))throw new InvalidOperationException("Custom quests already have installation ownership records.");
    if(!adopt&&state.Inputs==inputHash&&Current(root,state))return "Custom quests unchanged ("+packages.Count+").";
    QuestInstallState next=new QuestInstallState { Inputs=inputHash };

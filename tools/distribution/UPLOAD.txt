@@ -1,31 +1,22 @@
 AETHERFALL RELEASE — UPLOAD, SEED & UPDATE GUIDE
 
-CURRENT PREPARED RELEASES
-Use Prepare Patch, then Publish Update from the release workspace. This also
-prepares/uploads a clean current Aetherfall-Downloader.zip and updates the public
-README download links. Share the stable link after publication:
-https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Downloader.zip
-Do not send new users the historical v0.86 downloader ZIP. The large v0.86 base
-archive remains compatible. Users already downloading can replace only Setup
-while it is closed, keeping their settings and Downloads folder to resume.
+CURRENT NEW-INSTALL DOWNLOAD (0.98.14 GOOGLE DRIVE)
+Website Download Center: https://aetherfall-website.vercel.app/download
+Google Drive archive:    https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing
+File:                    Aetherfall-0.98.14.7z (40,395,288,956 bytes / 37.62 GiB)
+SHA-256:                 b06ba5653e4a30aeffb4af8839ac93f295432ede92c1e5f71231660caa8c9eca
 
-INITIAL BASE ARCHIVE / MANUAL MIRROR PUBLICATION
-1. Upload "Aetherfall-0.86.7z" and "Aetherfall-Downloader.zip" to your Google Drive
-   and MEGA folders.
-2. Share "Aetherfall-Downloader.zip" (plus your public Google Drive / MEGA links,
-   "Aetherfall-0.86.torrent", and "magnet.txt") with players.
-   Players only need to open "Aetherfall Setup.exe" inside Aetherfall-Downloader.zip.
-3. To seed "Aetherfall-0.86.7z" over BitTorrent from your PC, run "Start-Seeding.cmd"
-   (or add Aetherfall-0.86.torrent to your torrent client pointed at this folder).
-4. Optional Mirror Links:
-   - Edit "Aetherfall-Downloader\mirrors.json":
-     * Put Google Drive / MEGA public share links in "SharePages".
-     * Put direct raw HTTPS download URLs (if any) under "Files" -> "Aetherfall-0.86.7z".
-   - Then run:
-     python publish.py "<DISTRIBUTION_ROOT>"
-     to refresh Aetherfall-Downloader.zip.
-5. Creating Future Small Updates (0.87+):
-   - After updating your repack folder, run:
-     python build_patch.py --package "<RepackPath>" --baseline "baseline-files-0.86.json" --output "updates"
-   - Share the small "Aetherfall-Patch-<version>.zip" (or host "latest-update.json").
-   - Players just click "Update Repack" inside Aetherfall Setup.exe / Aetherfall Hub.exe.
+Legacy 0.86 Google Drive, MEGA, and Aetherfall-Downloader.zip public links have been retired.
+New players download Aetherfall-0.98.14.7z from Google Drive, extract with 7-Zip, then open
+Aetherfall Hub.exe (or Aetherfall Setup.exe) and click "Update Repack".
+
+PREPARED CUMULATIVE UPDATES
+1. Sync repack from maintained source, then run Prepare Patch and Publish Update.
+2. Cumulative patches (`v0.98.24+`) diff against baseline-files-0.98.14.json (set in
+   Maintenance/release-layout.json) so 0.98.14+ installations update directly via
+   "Update Repack"; Update-Repack.ps1 blocks older 0.86..0.98.13 installs from
+   skipping v0.98.23. (Legacy baseline-files-0.86.json and Release/0.86 remain
+   locally for rollback and v0.98.23.)
+3. After publishing, run tools/distribution/sync_release_text.py sync <version> and
+   tools/website/export_vercel.py --push (or keep Start Website Auto-Sync.cmd running)
+   to update https://aetherfall-website.vercel.app automatically.

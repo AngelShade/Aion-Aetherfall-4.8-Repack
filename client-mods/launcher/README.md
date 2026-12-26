@@ -16,10 +16,20 @@ stay in the local log; the bar is the only loading indicator. Completed helper
 steps advance it to 60%, the game window to 85%, and native login readiness to
 100%. These are milestones, not a measured percentage of game assets.
 
-Play runs the existing Mods startup helpers in their established order, with
-hidden child PowerShell windows and captured output: Graphics menu, renderer,
-cursor, graphics settings, flight, then the queued world-art package. Failed
-helpers stop the launch and expose a local log. When `Mods/CustomQuests/Quests`
+Play runs the existing Mods startup checks in their established order: Graphics
+menu, renderer, cursor, graphics settings, flight, the queued world-art package,
+and companion artwork. Normal launches execute these checks in-process in C#
+(`StartupChecks.cs`) using streaming PE/PAK readers and a per-client file-stamp
+cache (`Mods/Launcher/startup-cache.json`) so unchanged archives skip redundant
+SHA-256 re-hashing, while the four native cursor bytes are verified directly on
+every launch and any changed file or first-time install/restore falls back to
+the maintained PowerShell helper scripts (`Mods/*/*.ps1`). While `aion.bin`
+boots hidden behind the native login gate, the launcher temporarily boosts its
+process priority to `AboveNormal` and restores `Normal` priority immediately
+once the login screen is ready (or on error/cancel). `--startup-check --client
+<folder> [--force] [--report <file>]` runs the full pre-launch verification
+chain without starting Aion. Failed helpers stop the launch and expose a local
+log with per-step timings. When `Mods/CustomQuests/Quests`
 exists, Play first loads its quest packages through the native archive merger.
 The Mods page shows only the parent **Custom Quests** entry; individual quests
 remain nested inside it. Unchanged packages cause no native archive writes.

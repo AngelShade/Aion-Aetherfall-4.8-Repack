@@ -53,7 +53,7 @@ def main():
         known[key] = pack
     catalog = dict(schema=1, packs=[])
     parts = [(code, 'text', args.text_stage) for code in ['deu', 'fra', 'esn', 'rus', 'chs']]
-    parts += [(code, 'voice', args.client) for code in ['kor', 'jpn']]
+    parts += [(code, 'voice', args.client) for code in ['kor', 'jpn', 'deu']]
     for code, kind, root in parts:
         prefix = Path('Mods/Languages/Packs') / code
         sources = [root/prefix/'data/data.pak'] if kind == 'text' else sorted((root/prefix/'sounds').rglob('*.pak'))

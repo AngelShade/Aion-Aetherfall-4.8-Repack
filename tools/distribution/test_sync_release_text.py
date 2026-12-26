@@ -6,8 +6,9 @@ import unittest
 from pathlib import Path
 
 from release_notes import github_release_body, shipped_changelog
-from sync_release_text import (UPDATE_LINE, WHATS_NEW_START, backfill_plan, check_release_text, homepage_readme,
-                               lint, start_release, sync_release_text)
+from sync_release_text import (LATEST_DOWNLOAD_URL, UPDATE_LINE, WHATS_NEW_START, backfill_plan,
+                               check_release_text, homepage_readme, lint, normalize_public_download_links,
+                               start_release, sync_release_text)
 
 
 CHANGELOG = """# Changelog
@@ -57,13 +58,19 @@ ARTICLE = """        [
             'body' => '<p>Old</p>',
         ],
 """
-DOWNLOADS = ''.join(f"""        [
-            'slug' => '{slug}',
+DOWNLOADS = """        [
+            'slug' => 'aetherfall-full-repack',
+            'version' => '0.98.14',
+            'file_size_bytes' => 40395288956,
+            'download_url' => 'https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing',
+        ],
+        [
+            'slug' => 'aetherfall-manual-update',
             'version' => '0.1',
             'file_size_bytes' => 1,
             'download_url' => 'https://example.test/old',
         ],
-""" for slug in ('aetherfall-installer-kit', 'aetherfall-setup', 'aetherfall-manual-update'))
+"""
 CONTENT = f"""<?php
 
 return [
@@ -163,6 +170,9 @@ class SyncReleaseTextTests(unittest.TestCase):
         self.assertIn("'repack_version' => '0.2'", content)
         self.assertIn("'slug' => 'aetherfall-0-2'", content)
         self.assertIn("route('news.show', 'aetherfall-0-2')", self.text('website/resources/views/pages/info.blade.php'))
+        self.assertIn("'version' => '0.98.14'", content)
+        self.assertIn('1cnAAbo9kKLPk030P03kxyF9RP-fn5z79', content)
+        self.assertIn('v0.2/Aetherfall-Setup.exe', content)
         self.assertEqual([], quiet(sync_release_text, '0.2', self.root)[0])
         self.assertIn('passed', quiet(check_release_text, self.root)[1])
 
@@ -201,6 +211,19 @@ class SyncReleaseTextTests(unittest.TestCase):
     def test_homepage_refuses_unknown_layout(self):
         with self.assertRaisesRegex(ValueError, 'title'):
             homepage_readme('# No version here\n', CHANGELOG, '0.2')
+
+    def test_homepage_normalizes_pinned_downloader_links_without_touching_torrent(self):
+        pinned_v86 = 'https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.86/Aetherfall-Downloader.zip'
+        pinned_v13 = 'https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.13/Aetherfall-Downloader-0.98.13-Interface-1.4.18.zip'
+        torrent = 'https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.86/Aetherfall-0.86.torrent'
+        home = (f'<div>\n\n# Aetherfall Repack (v0.1)\n\n[a]({pinned_v86})\n[b]({pinned_v13})\n[t]({torrent})\n\n'
+                '</div>\n\n---\n\n## Join us\n')
+        updated = homepage_readme(home, CHANGELOG, '0.2')
+        self.assertEqual(2, updated.count(LATEST_DOWNLOAD_URL))
+        self.assertNotIn('v0.98.13', updated)
+        self.assertNotIn(pinned_v86, updated)
+        self.assertIn(torrent, updated)
+        self.assertEqual(LATEST_DOWNLOAD_URL, normalize_public_download_links(pinned_v13))
 
     def test_backfill_plan(self):
         def release(tag, body):

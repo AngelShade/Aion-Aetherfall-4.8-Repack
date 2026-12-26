@@ -82,11 +82,26 @@ namespace Aetherfall {
      if(report>=0&&report+1<args.Length)File.WriteAllText(args[report+1],result);
      return 0;
     }
+    if(args.Contains("--detect-gpus")) {
+     string report=null; int idx=Array.IndexOf(args,"--report"); if(idx>=0&&idx+1<args.Length)report=args[idx+1];
+     string conf=null; int cidx=Array.IndexOf(args,"--client"); if(cidx>=0&&cidx+1<args.Length)conf=System.IO.Path.Combine(args[cidx+1],"dxvk.conf");
+     string summary; string chosen=GpuSelector.ResolveForVulkan(conf,Environment.GetEnvironmentVariable("DXVK_FILTER_DEVICE_NAME"),Environment.GetEnvironmentVariable("DXVK_FILTER_DEVICE_UUID"),out summary);
+     string outText=new JavaScriptSerializer().Serialize(new { chosen=chosen, summary=summary, adapters=GpuSelector.EnumerateHardwareAdapters() });
+     if(report!=null)File.WriteAllText(report,outText); else Console.WriteLine(outText);
+     return 0;
+    }
     if(args.Contains("--custom-quests-sync")) {
      int at=Array.IndexOf(args,"--client"), report=Array.IndexOf(args,"--report");
      if(at<0||at+1>=args.Length)throw new ArgumentException("Custom quest loading requires a client folder.");
      string result=CustomQuests.Sync(args[at+1],args.Contains("--adopt-installed"));
      if(report>=0&&report+1<args.Length)File.WriteAllText(args[report+1],result);
+     return 0;
+    }
+    if(args.Contains("--startup-check")) {
+     int at=Array.IndexOf(args,"--client"), report=Array.IndexOf(args,"--report");
+     if(at<0||at+1>=args.Length)throw new ArgumentException("Startup verification requires a client folder.");
+     string result=RunStartupCheckCli(args[at+1],args.Contains("--force"));
+     if(report>=0&&report+1<args.Length)File.WriteAllText(args[report+1],result); else Console.WriteLine(result);
      return 0;
     }
     Application app=new Application(); app.ShutdownMode=ShutdownMode.OnMainWindowClose;
@@ -95,7 +110,7 @@ namespace Aetherfall {
     if (launcher.preview) { launcher.RenderPreview(args); return 0; }
     app.Run(launcher.window); return 0;
    } catch(Exception error) {
-    if(args.Contains("--custom-quests-sync")||args.Contains("--aetherfall-interface")||args.Contains("--mods-apply")||args.Contains("--companion-art-sync")||args.Contains("--language-sync")||args.Contains("--install-language-pack")) {
+    if(args.Contains("--custom-quests-sync")||args.Contains("--aetherfall-interface")||args.Contains("--mods-apply")||args.Contains("--companion-art-sync")||args.Contains("--language-sync")||args.Contains("--install-language-pack")||args.Contains("--startup-check")) {
      int report=Array.IndexOf(args,"--report");if(report>=0&&report+1<args.Length)File.WriteAllText(args[report+1],error.ToString());return 1;
     }
     int at=Array.IndexOf(args,"--preview");
@@ -141,6 +156,7 @@ namespace Aetherfall {
    Button("Folder").Click+=delegate { Open(root); };
    Button("OpenLog").Click+=delegate { if(logPath!=null) Open(logPath); };
    Button("SaveSettings").Click+=delegate { SaveSettings(); };
+   Button("ResetGraphics").Click+=async delegate { await RestoreGraphicsDefaults(); };
    Button("Play").Click+=async delegate { await Launch(); };
    window.Closing+=delegate(object sender,System.ComponentModel.CancelEventArgs e) {
     if(busy) { e.Cancel=true; closeRequested=true; }
@@ -200,10 +216,81 @@ namespace Aetherfall {
     preferences.Animations=Find<CheckBox>("Animations").IsChecked==true; preferences.CloseAfter=Find<CheckBox>("CloseAfter").IsChecked==true;
     ServerConnection.Save(System.IO.Path.Combine(support,"connection.json"),selectedHost,selectedPort);
     ReadGameArguments();Text("ServerAddress").Text=host+" : "+port;
+    var _=PollServer();
     LanguageSelection.SaveFields(root,new Dictionary<string,object> { {"Animations",preferences.Animations},{"CloseAfter",preferences.CloseAfter} });
     SetMotion();
-    Text("SettingsFeedback").Text="Saved. Your next launch will use "+(selected?"Vulkan / DXVK.":"Direct3D 9.");
+    Text("SettingsFeedback").Text="Saved ("+host+":"+port+"). Your next launch will use "+(selected?"Vulkan / DXVK.":"Direct3D 9.");
    } catch(Exception error) { Text("SettingsFeedback").Text=error.Message; }
+  }
+  internal static System.Collections.Specialized.StringDictionary SafeEnvironment(ProcessStartInfo start) {
+   if(start==null) throw new ArgumentNullException("start");
+   if(EnvironmentVariablesField!=null) {
+    var existing=EnvironmentVariablesField.GetValue(start) as System.Collections.Specialized.StringDictionary;
+    if(existing!=null) return existing;
+    var created=NewEnvironmentDictionary();
+    var chosenKey=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+    var chosenVal=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+    foreach(System.Collections.DictionaryEntry entry in Environment.GetEnvironmentVariables()) {
+     string key=entry.Key as string;
+     if(String.IsNullOrEmpty(key)) continue;
+     string val=entry.Value as string??"";
+     string prevKey;
+     if(!chosenKey.TryGetValue(key,out prevKey)) {
+      chosenKey[key]=key; chosenVal[key]=val;
+     } else {
+      string prevVal=chosenVal[key];
+      bool replace=String.IsNullOrEmpty(prevVal)&&!String.IsNullOrEmpty(val);
+      if(!replace&&String.IsNullOrEmpty(prevVal)==String.IsNullOrEmpty(val)) {
+       bool isUpper=key==key.ToUpperInvariant(), prevUpper=prevKey==prevKey.ToUpperInvariant();
+       if(isUpper&&!prevUpper) replace=true;
+      }
+      if(replace) { chosenKey[key]=key; chosenVal[key]=val; }
+     }
+    }
+    foreach(var pair in chosenKey) created[pair.Value]=chosenVal[pair.Key];
+    EnvironmentVariablesField.SetValue(start,created);
+    return created;
+   }
+   return start.EnvironmentVariables;
+  }
+  static readonly FieldInfo EnvironmentVariablesField=FindEnvironmentVariablesField();
+  static readonly Type StringDictionaryWithComparerType=typeof(System.Collections.Specialized.StringDictionary).Assembly.GetType("System.Collections.Specialized.StringDictionaryWithComparer");
+  static FieldInfo FindEnvironmentVariablesField() {
+   FieldInfo named=typeof(ProcessStartInfo).GetField("environmentVariables",BindingFlags.Instance|BindingFlags.NonPublic);
+   if(named!=null&&typeof(System.Collections.Specialized.StringDictionary).IsAssignableFrom(named.FieldType)) return named;
+   foreach(FieldInfo f in typeof(ProcessStartInfo).GetFields(BindingFlags.Instance|BindingFlags.NonPublic))
+    if(typeof(System.Collections.Specialized.StringDictionary).IsAssignableFrom(f.FieldType)) return f;
+   return null;
+  }
+  static System.Collections.Specialized.StringDictionary NewEnvironmentDictionary() {
+   if(StringDictionaryWithComparerType!=null) {
+    try {
+     object created=Activator.CreateInstance(StringDictionaryWithComparerType,BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic,null,new object[] { StringComparer.OrdinalIgnoreCase },null);
+     var typed=created as System.Collections.Specialized.StringDictionary;
+     if(typed!=null) return typed;
+    } catch(Exception) {}
+   }
+   return new System.Collections.Specialized.StringDictionary();
+  }
+  async Task RestoreGraphicsDefaults() {
+   if(busy) return;
+   if(GameRunning()) { Text("SettingsFeedback").Text="Close Aion before restoring graphics defaults."; return; }
+   Button("ResetGraphics").IsEnabled=false;
+   try {
+    string path=ClientPath("Mods/Renderer/QualityProfile.ps1");
+    if(!File.Exists(path)) throw new FileNotFoundException("Graphics profile helper is missing: Mods\\Renderer\\QualityProfile.ps1");
+    string args="-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "+Quote(path)+" -ClientPath "+Quote(root)+" -Force";
+    string powershell=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"System32","WindowsPowerShell","v1.0","powershell.exe");
+    ProcessStartInfo start=new ProcessStartInfo(powershell,args) { WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,RedirectStandardOutput=true,RedirectStandardError=true };
+    SafeEnvironment(start)["PSModulePath"]=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"System32","WindowsPowerShell","v1.0","Modules");
+    using(Process process=new Process { StartInfo=start }) {
+     process.Start(); Task<string> stdout=process.StandardOutput.ReadToEndAsync(), stderr=process.StandardError.ReadToEndAsync();
+     await Task.Run(()=>process.WaitForExit()); string output=await stdout, errors=await stderr;
+     if(process.ExitCode!=0) throw new InvalidOperationException(errors.Split(new char[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()??"Could not restore graphics defaults.");
+     Text("SettingsFeedback").Text="Restored Aetherfall High Quality graphics defaults. Future launches will keep any changes you make in-game.";
+    }
+   } catch(Exception error) { Text("SettingsFeedback").Text=error.Message; }
+   finally { Button("ResetGraphics").IsEnabled=true; }
   }
   void ReadRelease() {
    try {
@@ -255,96 +342,137 @@ namespace Aetherfall {
    Text("ServerStatus").Text=known?(online?"Login port open":"Login port closed"):"Remote server";
    Find<Ellipse>("ServerDot").Fill=Brush(online?"#9CDEC3":"#E0B580");
   }
-  string ClientPath(string relative) {
-   string path=System.IO.Path.GetFullPath(System.IO.Path.Combine(root,relative));
-   if(!path.StartsWith(root+System.IO.Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("A launcher path is outside this client.");
+  static string ClientPathOf(string clientRoot,string relative) {
+   string path=System.IO.Path.GetFullPath(System.IO.Path.Combine(clientRoot,relative));
+   if(!path.StartsWith(clientRoot+System.IO.Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("A launcher path is outside this client.");
    return path;
   }
-  async Task RunScript(Step step) {
-   if(step.Script=="@CompanionArt") {
-    string result=await Task.Run(()=>CompanionArt.Refresh(root));
-    File.AppendAllText(logPath,"\r\n"+result+"\r\n");return;
-   }
-   if(step.Script=="@AetherfallInterface") {
-    string result;
-    try { result=await Task.Run(()=>AetherfallInterface.Apply(root)); }
-    catch(Exception error) { result="Aetherfall Interface was not switched: "+error.Message; }
-    File.AppendAllText(logPath,"\r\n"+result+"\r\n");return;
-   }
-   if(step.Script=="@ModSwitches") {
-    string result;
-    try { result=await Task.Run(()=>ModCatalog.Apply(root)); }
-    catch(Exception error) { result="Mod switches were not applied: "+error.Message; }
-    File.AppendAllText(logPath,"\r\n"+result+"\r\n");return;
-   }
-   if(step.Script=="@CustomQuests") {
-    string output=await Task.Run(()=>CustomQuests.Sync(root,false));File.AppendAllText(logPath,"\r\n"+output+"\r\n");return;
-   }
-   string path=step.Script=="@PortablePreparation"?PortablePreparation():ClientPath(step.Script);
-   if(path==null || !File.Exists(path)) throw new FileNotFoundException("A mod startup helper is missing: "+step.Script);
-   string args="-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "+Quote(path)+" -ClientPath "+Quote(root);
-   foreach(string arg in step.Arguments) args+=" "+(arg.StartsWith("-")?arg:Quote(arg));
-   string powershell=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"System32","WindowsPowerShell","v1.0","powershell.exe");
-   ProcessStartInfo start=new ProcessStartInfo(powershell,args) { WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,RedirectStandardOutput=true,RedirectStandardError=true };
-   start.EnvironmentVariables["PSModulePath"]=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"System32","WindowsPowerShell","v1.0","Modules");
-   using(Process process=new Process { StartInfo=start }) {
-    process.Start(); Task<string> stdout=process.StandardOutput.ReadToEndAsync(), stderr=process.StandardError.ReadToEndAsync();
-    await Task.Run(()=>process.WaitForExit()); string output=await stdout, errors=await stderr;
-    File.AppendAllText(logPath,"\r\n"+DateTime.Now.ToString("HH:mm:ss")+" "+step.Title+"\r\n"+output+errors);
-    if(process.ExitCode!=0) {
-     string last=errors.Split(new char[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()??"The startup helper returned an error.";
-     throw new InvalidOperationException(last.Length>180?last.Substring(0,180):last);
-    }
-   }
-  }
-  string PortablePreparation() {
-   string package=Directory.GetParent(root).FullName;
+  string ClientPath(string relative) { return ClientPathOf(root,relative); }
+  static string PortablePreparationOf(string clientRoot) {
+   string package=Directory.GetParent(clientRoot).FullName;
    if(!File.Exists(System.IO.Path.Combine(package,"REPACK.json")))return null;
-   if(!String.Equals(root,System.IO.Path.Combine(package,"Client"),StringComparison.OrdinalIgnoreCase))
+   if(!String.Equals(clientRoot,System.IO.Path.Combine(package,"Client"),StringComparison.OrdinalIgnoreCase))
     throw new InvalidOperationException("The portable launcher must remain in this repack's Client folder.");
    string helper=System.IO.Path.Combine(package,"Control","Prepare-Client.ps1");
    if(!File.Exists(helper))throw new FileNotFoundException("The repack's client preparation helper is missing.",helper);
    return helper;
   }
-  List<Step> Steps() {
+  static List<Step> BuildSteps(string clientRoot) {
    List<Step> steps=new List<Step>();
-   if(PortablePreparation()!=null)steps.Add(new Step("Preparing portable client paths","@PortablePreparation"));
-   if(AetherfallInterface.Installed(root))steps.Add(new Step("Preparing the Aetherfall interface","@AetherfallInterface"));
-   if(Directory.GetDirectories(ClientPath("Mods")).Select(x=>System.IO.Path.Combine(x,"mod.json")).Any(x=>File.Exists(x)&&File.ReadAllText(x).Contains("\"Switch\""))&&ModCatalog.Read(root).Any(x=>x.Kind==ModKind.Switchable))
+   if(PortablePreparationOf(clientRoot)!=null)steps.Add(new Step("Preparing portable client paths","@PortablePreparation"));
+   if(AetherfallInterface.Installed(clientRoot))steps.Add(new Step("Preparing the Aetherfall interface","@AetherfallInterface"));
+   if(Directory.GetDirectories(ClientPathOf(clientRoot,"Mods")).Select(x=>System.IO.Path.Combine(x,"mod.json")).Any(x=>File.Exists(x)&&File.ReadAllText(x).Contains("\"Switch\""))&&ModCatalog.Read(clientRoot).Any(x=>x.Kind==ModKind.Switchable))
     steps.Add(new Step("Preparing switchable mods","@ModSwitches"));
-   if(Directory.Exists(ClientPath("Mods/CustomQuests/Quests")))steps.Add(new Step("Preparing custom quests","@CustomQuests"));
+   if(Directory.Exists(ClientPathOf(clientRoot,"Mods/CustomQuests/Quests")))steps.Add(new Step("Preparing custom quests","@CustomQuests"));
    steps.Add(new Step("Preparing the Graphics menu","Mods/GraphicsMenu/Install-GraphicsMenu.ps1"));
    steps.Add(new Step("Selecting your renderer","Mods/Renderer/SelectRenderer.ps1"));
    steps.Add(new Step("Preparing the native cursor","Mods/CursorFix/Install-CursorFix.ps1"));
    steps.Add(new Step("Applying graphics settings","Mods/Renderer/QualityProfile.ps1","-Startup"));
    steps.Add(new Step("Enabling client flight","Mods/FreeFlight/Install-FreeFlight.ps1"));
-   string queuePath=ClientPath("Mods/GraphicsOverhaul/queued.json");
+   string queuePath=ClientPathOf(clientRoot,"Mods/GraphicsOverhaul/queued.json");
    if(File.Exists(queuePath)) {
     Dictionary<string,object> queue=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(queuePath));
     string id=Convert.ToString(queue["packageId"],CultureInfo.InvariantCulture);
     if(!Regex.IsMatch(id,"^[a-f0-9]{16}$")) throw new InvalidDataException("The graphics package name is invalid.");
-    steps.Add(new Step("Preparing world artwork","Mods/GraphicsOverhaul/Install-GraphicsOverhaul.ps1","-PackagePath",ClientPath("Mods/GraphicsOverhaul/packages/"+id)));
+    steps.Add(new Step("Preparing world artwork","Mods/GraphicsOverhaul/Install-GraphicsOverhaul.ps1","-PackagePath",ClientPathOf(clientRoot,"Mods/GraphicsOverhaul/packages/"+id)));
    }
+   if(CompanionArt.Installed(clientRoot))steps.Add(new Step("Preparing companion artwork","@CompanionArt"));
    return steps;
   }
+  static StartupStepResult TryRunInProcess(string clientRoot,Step step,StartupCache cache,bool forceVerify) {
+   if(step.Script=="@PortablePreparation") return StartupChecks.PortablePreparation(clientRoot,cache,forceVerify);
+   if(step.Script=="@CompanionArt") return StartupStepResult.Done(CompanionArt.Refresh(clientRoot,cache,forceVerify));
+   if(step.Script=="@AetherfallInterface") return StartupStepResult.Done(AetherfallInterface.Apply(clientRoot));
+   if(step.Script=="@ModSwitches") return StartupStepResult.Done(ModCatalog.Apply(clientRoot));
+   if(step.Script=="@CustomQuests") return StartupStepResult.Done(CustomQuests.Sync(clientRoot,false));
+   if(step.Script=="Mods/GraphicsMenu/Install-GraphicsMenu.ps1") return StartupChecks.GraphicsMenu(clientRoot,cache,forceVerify);
+   if(step.Script=="Mods/Renderer/SelectRenderer.ps1") return StartupChecks.SelectRenderer(clientRoot,cache,forceVerify);
+   if(step.Script=="Mods/CursorFix/Install-CursorFix.ps1") return StartupChecks.CursorFix(clientRoot,cache,forceVerify);
+   if(step.Script=="Mods/Renderer/QualityProfile.ps1" && step.Arguments.Length==1 && step.Arguments[0]=="-Startup") return StartupChecks.QualityProfileStartup(clientRoot);
+   if(step.Script=="Mods/FreeFlight/Install-FreeFlight.ps1") return StartupChecks.FreeFlight(clientRoot);
+   if(step.Script=="Mods/GraphicsOverhaul/Install-GraphicsOverhaul.ps1" && step.Arguments.Length==2 && step.Arguments[0]=="-PackagePath") {
+    string pkgId=System.IO.Path.GetFileName(step.Arguments[1].TrimEnd(System.IO.Path.DirectorySeparatorChar,System.IO.Path.AltDirectorySeparatorChar));
+    return StartupChecks.GraphicsOverhaul(clientRoot,pkgId,cache,forceVerify);
+   }
+   return StartupStepResult.Fallback();
+  }
+  static string RunPowerShellSync(string clientRoot,Step step) {
+   string path=step.Script=="@PortablePreparation"?PortablePreparationOf(clientRoot):ClientPathOf(clientRoot,step.Script);
+   if(path==null || !File.Exists(path)) throw new FileNotFoundException("A mod startup helper is missing: "+step.Script);
+   string args="-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "+Quote(path)+" -ClientPath "+Quote(clientRoot);
+   foreach(string arg in step.Arguments) args+=" "+(arg.StartsWith("-")?arg:Quote(arg));
+   string powershell=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"System32","WindowsPowerShell","v1.0","powershell.exe");
+   ProcessStartInfo start=new ProcessStartInfo(powershell,args) { WorkingDirectory=clientRoot,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,RedirectStandardOutput=true,RedirectStandardError=true };
+   SafeEnvironment(start)["PSModulePath"]=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"System32","WindowsPowerShell","v1.0","Modules");
+   using(Process process=new Process { StartInfo=start }) {
+    process.Start();
+    Task<string> stdout=process.StandardOutput.ReadToEndAsync(), stderr=process.StandardError.ReadToEndAsync();
+    process.WaitForExit();
+    string output=stdout.Result, errors=stderr.Result;
+    if(process.ExitCode!=0) {
+     string last=errors.Split(new char[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()??"The startup helper returned an error.";
+     throw new InvalidOperationException(last.Length>180?last.Substring(0,180):last);
+    }
+    return output+errors;
+   }
+  }
+  static string RunStartupCheckCli(string clientArg,bool forceVerify) {
+   string clientRoot=System.IO.Path.GetFullPath(clientArg).TrimEnd(System.IO.Path.DirectorySeparatorChar);
+   Stopwatch total=Stopwatch.StartNew();
+   StartupCache cache=StartupCache.Load(clientRoot);
+   var records=new List<object>();
+   foreach(Step step in BuildSteps(clientRoot)) {
+    Stopwatch sw=Stopwatch.StartNew();
+    StartupStepResult fast=TryRunInProcess(clientRoot,step,cache,forceVerify);
+    string mode, output;
+    if(fast.Handled) { mode="in-process"; output=fast.Message; }
+    else { mode="powershell"; output=RunPowerShellSync(clientRoot,step).Trim(); }
+    sw.Stop();
+    records.Add(new { title=step.Title, mode=mode, ms=sw.ElapsedMilliseconds, message=output });
+   }
+   cache.Save();
+   Stopwatch langSw=Stopwatch.StartNew();
+   Preferences prefs=new Preferences();
+   string prefPath=System.IO.Path.Combine(clientRoot,"Mods","Launcher","preferences.json");
+   try { if(File.Exists(prefPath)) prefs=new JavaScriptSerializer().Deserialize<Preferences>(File.ReadAllText(prefPath))??new Preferences(); } catch {}
+   LanguageResult lang=Languages.Prepare(clientRoot,prefs.TextLanguage??"enu",prefs.VoiceLanguage??"enu");
+   langSw.Stop();
+   records.Add(new { title="Preparing text and voices", mode="in-process", ms=langSw.ElapsedMilliseconds, message=lang.Summary });
+   total.Stop();
+   return new JavaScriptSerializer().Serialize(new { totalMs=total.ElapsedMilliseconds, force=forceVerify, steps=records });
+  }
+  async Task RunScript(Step step,StartupCache cache) {
+   Stopwatch sw=Stopwatch.StartNew();
+   StartupStepResult fast=await Task.Run(()=>TryRunInProcess(root,step,cache,false));
+   if(fast.Handled) {
+    sw.Stop();
+    File.AppendAllText(logPath,"\r\n"+DateTime.Now.ToString("HH:mm:ss")+" ["+sw.ElapsedMilliseconds+" ms] "+step.Title+"\r\n"+fast.Message+"\r\n");
+    return;
+   }
+   string output=await Task.Run(()=>RunPowerShellSync(root,step));
+   sw.Stop();
+   File.AppendAllText(logPath,"\r\n"+DateTime.Now.ToString("HH:mm:ss")+" ["+sw.ElapsedMilliseconds+" ms, ps1] "+step.Title+"\r\n"+output);
+  }
   async Task Launch() {
-   if(busy) return; busy=true; closeRequested=false; Button("Play").IsEnabled=false; Button("SaveSettings").IsEnabled=false;languageSelector.SetEnabled(false);
+   if(busy) return; busy=true; closeRequested=false; Button("Play").IsEnabled=false; Button("SaveSettings").IsEnabled=false; Button("ResetGraphics").IsEnabled=false; languageSelector.SetEnabled(false);
    LoadingDisplay(true); Button("OpenLog").Visibility=Visibility.Collapsed;
    try {
+    Stopwatch prelaunch=Stopwatch.StartNew();
     ReadGameArguments(); string logs=ClientPath("Mods/Launcher/Logs"); Directory.CreateDirectory(logs);
     logPath=System.IO.Path.Combine(logs,"launch-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".log");
     File.WriteAllText(logPath,"Aion Aetherfall launcher\r\nClient: "+root+"\r\n");
     if(GameRunning()) File.AppendAllText(logPath,"Additional client requested; startup helpers must reuse the current renderer and installed files.\r\n");
     if(File.Exists(ClientPath("bin64/game.dll.patched"))) throw new InvalidOperationException("A pending Game.dll update needs to be installed before launch. Open the client folder and finish that update.");
     if(!File.Exists(ClientPath("bin64/aion.bin"))) throw new FileNotFoundException("The 64-bit Aion client was not found.");
-    List<Step> steps=Steps();
-    if(CompanionArt.Installed(root))steps.Add(new Step("Preparing companion artwork","@CompanionArt"));
+    StartupCache cache=await Task.Run(()=>StartupCache.Load(root));
+    List<Step> steps=await Task.Run(()=>BuildSteps(root));
     double width=Find<Grid>("ProgressTrack").ActualWidth;
     for(int i=0;i<steps.Count;i++) {
      if(closeRequested) { busy=false; window.Close(); return; }
-     await RunScript(steps[i]);
-     Find<Border>("ProgressFill").BeginAnimation(FrameworkElement.WidthProperty,new DoubleAnimation(.6*(i+1)*width/steps.Count,TimeSpan.FromMilliseconds(250)));
+     await RunScript(steps[i],cache);
+     Find<Border>("ProgressFill").BeginAnimation(FrameworkElement.WidthProperty,new DoubleAnimation(.6*(i+1)*width/steps.Count,TimeSpan.FromMilliseconds(180)));
     }
+    await Task.Run(()=>cache.Save());
     if(closeRequested) { busy=false; window.Close(); return; }
     Text("StatusTitle").Text="Preparing text and voices";Text("StatusDetail").Text="Checking the selected language against your current mods.";
     ReadLanguagePreferences();
@@ -353,39 +481,52 @@ namespace Aetherfall {
     if(closeRequested) { busy=false; window.Close(); return; }
     gameArgs=Languages.Arguments(gameArgs,language.Locale);File.AppendAllText(logPath,"\r\n"+language.Summary+"\r\nNative locale: "+language.Locale+"\r\n");
     ProcessStartInfo start=new ProcessStartInfo(ClientPath("bin64/aion.bin"),gameArgs) { WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden };
+    var gameEnv=SafeEnvironment(start);
     Languages.SetModTextEnvironment(start,root,language);
-    start.EnvironmentVariables["DXVK_CONFIG_FILE"]=ClientPath("dxvk.conf");
-    string rendererLogs=ClientPath("Mods/Renderer/logs"); Directory.CreateDirectory(rendererLogs); start.EnvironmentVariables["DXVK_LOG_PATH"]=rendererLogs;
+    gameEnv["DXVK_CONFIG_FILE"]=ClientPath("dxvk.conf");
+    string rendererLogs=ClientPath("Mods/Renderer/logs"); Directory.CreateDirectory(rendererLogs); gameEnv["DXVK_LOG_PATH"]=rendererLogs;
     if(ReadVulkan()) {
-     string layer=ClientPath("Mods/GraphicsOverhaul/vulkan64"), previous=start.EnvironmentVariables["VK_LAYER_PATH"];
-     start.EnvironmentVariables["VK_LAYER_PATH"]=layer+(String.IsNullOrEmpty(previous)?"":";"+previous);
-     previous=start.EnvironmentVariables["VK_INSTANCE_LAYERS"];
-     start.EnvironmentVariables["VK_INSTANCE_LAYERS"]="VK_LAYER_reshade"+(String.IsNullOrEmpty(previous)?"":";"+previous);
-     start.EnvironmentVariables["RESHADE_BASE_PATH_OVERRIDE"]=ClientPath("Mods/GraphicsOverhaul/PostFX");
+     string gpuSummary;
+     string preferredGpu=GpuSelector.ResolveForVulkan(ClientPath("dxvk.conf"),gameEnv["DXVK_FILTER_DEVICE_NAME"],gameEnv["DXVK_FILTER_DEVICE_UUID"],out gpuSummary);
+     File.AppendAllText(logPath,"\r\n"+gpuSummary+"\r\n");
+     if(!String.IsNullOrEmpty(preferredGpu)) gameEnv["DXVK_FILTER_DEVICE_NAME"]=preferredGpu;
+     string layer=ClientPath("Mods/GraphicsOverhaul/vulkan64"), previous=gameEnv["VK_LAYER_PATH"];
+     gameEnv["VK_LAYER_PATH"]=layer+(String.IsNullOrEmpty(previous)?"":";"+previous);
+     previous=gameEnv["VK_INSTANCE_LAYERS"];
+     gameEnv["VK_INSTANCE_LAYERS"]="VK_LAYER_reshade"+(String.IsNullOrEmpty(previous)?"":";"+previous);
+     gameEnv["RESHADE_BASE_PATH_OVERRIDE"]=ClientPath("Mods/GraphicsOverhaul/PostFX");
     }
+    prelaunch.Stop();
+    File.AppendAllText(logPath,"\r\nPre-launch preparation complete: "+prelaunch.ElapsedMilliseconds+" ms.\r\n");
     string readyName="Local\\AetherfallLoginReady-"+Guid.NewGuid().ToString("N");
     using(EventWaitHandle loginReady=new EventWaitHandle(false,EventResetMode.ManualReset,readyName))
     using(EventWaitHandle showClient=new EventWaitHandle(false,EventResetMode.ManualReset,readyName+"-Show")) {
-    start.EnvironmentVariables["AETHERFALL_STARTUP_GATE"]=readyName+"-Show";
-    start.EnvironmentVariables["AETHERFALL_STARTUP_TRACE"]=logPath+".presentation.log";
-    start.EnvironmentVariables["AETHERFALL_LAUNCHER_PID"]=Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture);
+    gameEnv["AETHERFALL_STARTUP_GATE"]=readyName+"-Show";
+    gameEnv["AETHERFALL_STARTUP_TRACE"]=logPath+".presentation.log";
+    gameEnv["AETHERFALL_LAUNCHER_PID"]=Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture);
     try {
-    start.EnvironmentVariables["AETHERFALL_LOGIN_READY_EVENT"]=readyName;
+    gameEnv["AETHERFALL_LOGIN_READY_EVENT"]=readyName;
     using(Process game=Process.Start(start)) {
-     File.AppendAllText(logPath,"\r\nGame process created: "+game.Id+"\r\n");
+     bool boostedPriority=false;
+     try { game.PriorityClass=ProcessPriorityClass.AboveNormal; boostedPriority=true; } catch(Exception) {}
+     File.AppendAllText(logPath,"Game process created: "+game.Id+(boostedPriority?" (startup priority AboveNormal)":"")+"\r\n");
      Stopwatch deadline=Stopwatch.StartNew(); bool windowSeen=false;
-     while(!loginReady.WaitOne(0)) {
-      await Task.Delay(100); game.Refresh();
-      if(game.HasExited) throw new InvalidOperationException("Aion closed during startup (exit "+game.ExitCode+"). See the launch log and client log.txt.");
-      if(closeRequested) { busy=false; window.Close(); return; }
-      if(deadline.Elapsed>TimeSpan.FromMinutes(4)) throw new InvalidOperationException("The login screen has not reported ready. Check the game window or the launch log.");
-      if(!windowSeen && ClientWindow.Find(game.Id)!=IntPtr.Zero) {
-       windowSeen=true; Find<Border>("ProgressFill").BeginAnimation(FrameworkElement.WidthProperty,new DoubleAnimation(width*.85,TimeSpan.FromMilliseconds(400)));
+     try {
+      while(!loginReady.WaitOne(0)) {
+       await Task.Run(()=>loginReady.WaitOne(50)); game.Refresh();
+       if(game.HasExited) throw new InvalidOperationException("Aion closed during startup (exit "+game.ExitCode+"). See the launch log and client log.txt.");
+       if(closeRequested) { busy=false; window.Close(); return; }
+       if(deadline.Elapsed>TimeSpan.FromMinutes(4)) throw new InvalidOperationException("The login screen has not reported ready. Check the game window or the launch log.");
+       if(!windowSeen && ClientWindow.Find(game.Id)!=IntPtr.Zero) {
+        windowSeen=true; Find<Border>("ProgressFill").BeginAnimation(FrameworkElement.WidthProperty,new DoubleAnimation(width*.85,TimeSpan.FromMilliseconds(350)));
+       }
       }
+     } finally {
+      if(boostedPriority) { try { game.Refresh(); if(!game.HasExited) game.PriorityClass=ProcessPriorityClass.Normal; } catch(Exception) {} }
      }
      File.AppendAllText(logPath,"\r\nNative login screen ready: "+deadline.ElapsedMilliseconds+" ms after process start.\r\n");
-     Find<Border>("ProgressFill").BeginAnimation(FrameworkElement.WidthProperty,new DoubleAnimation(width,TimeSpan.FromMilliseconds(300)));
-     await Task.Delay(300);
+     Find<Border>("ProgressFill").BeginAnimation(FrameworkElement.WidthProperty,new DoubleAnimation(width,TimeSpan.FromMilliseconds(120)));
+     await Task.Delay(120);
      bool giveFocus=GetForegroundWindow()==new System.Windows.Interop.WindowInteropHelper(window).Handle;
      if(giveFocus)AllowSetForegroundWindow((uint)game.Id);
      showClient.Set(); // Reveal only after native login readiness, never HWND creation.
@@ -393,7 +534,7 @@ namespace Aetherfall {
      IntPtr loginWindow=IntPtr.Zero;
      Stopwatch revealDeadline=Stopwatch.StartNew();
      while(revealDeadline.Elapsed<TimeSpan.FromSeconds(5)) {
-      await Task.Delay(100);game.Refresh();
+      await Task.Delay(25);game.Refresh();
       if(game.HasExited)throw new InvalidOperationException("Aion closed during the login handoff. See the launch log.");
       loginWindow=ClientWindow.Find(game.Id);
       if(loginWindow!=IntPtr.Zero && ClientWindow.IsWindowVisible(loginWindow))break;
@@ -413,7 +554,7 @@ namespace Aetherfall {
     Text("StatusTitle").Text="Launch paused"; Text("StatusDetail").Text=error.Message; Text("StageCount").Text="ACTION NEEDED";
     if(logPath!=null) { try { File.AppendAllText(logPath,"\r\nStopped: "+error+"\r\n"); } catch(IOException) {} Button("OpenLog").Visibility=Visibility.Visible; }
    } finally {
-    busy=false; LoadingDisplay(false); Button("Play").IsEnabled=true; Button("SaveSettings").IsEnabled=true;languageSelector.SetEnabled(true);
+    busy=false; LoadingDisplay(false); Button("Play").IsEnabled=true; Button("SaveSettings").IsEnabled=true; Button("ResetGraphics").IsEnabled=true; languageSelector.SetEnabled(true);
     if(closeRequested && !closed) window.Close();
    }
   }

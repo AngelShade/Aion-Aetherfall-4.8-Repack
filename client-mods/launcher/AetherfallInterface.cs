@@ -134,6 +134,8 @@ namespace Aetherfall {
    string statePath=Path.Combine(root,GraphicsState),manifestPath=Path.Combine(root,GraphicsManifest);
    if(!File.Exists(statePath)||!File.Exists(manifestPath))return null;
    Dictionary<string,object> state=Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(statePath)),package=Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(manifestPath));
+   if(state==null||package==null)return null;
+   if(state.ContainsKey("ownershipSchema")&&state["ownershipSchema"]!=null&&Convert.ToInt32(state["ownershipSchema"])>=2)return null;
    if(state.ContainsKey("restoredAt")&&state["restoredAt"]!=null)return null;
    System.Collections.ArrayList stateFiles=state["files"] as System.Collections.ArrayList,packageFiles=package["files"] as System.Collections.ArrayList;
    if(stateFiles==null||packageFiles==null||Json.Serialize(stateFiles)!=Json.Serialize(packageFiles))return "Graphics menu records differ; not synchronized.";
@@ -214,7 +216,12 @@ namespace Aetherfall {
     }
    } catch { foreach(string relative in done)Replace(Path.Combine(root,relative),before[relative]);throw; }
    if(done.Count>0)GeneratedFiles.Record(root,done);
-   string graphics=SyncGraphicsMenu(root,manifest);
+   string graphics=null;
+   try { graphics=SyncGraphicsMenu(root,manifest); }
+   catch(Exception error) {
+    if(!(error is IOException||error is UnauthorizedAccessException||error is InvalidDataException||error is ArgumentException||error is InvalidOperationException||error is FormatException))throw;
+    graphics="Graphics menu sync skipped: "+error.Message;
+   }
    state.Applied=desired;state.AppliedTheme=wantedTheme;state.Stamps=new Dictionary<string,InterfaceStamp>();
    foreach(string relative in paths)state.Stamps[relative]=Stamp(Path.Combine(root,relative));
    state.Graphics=GraphicsStamp(root);

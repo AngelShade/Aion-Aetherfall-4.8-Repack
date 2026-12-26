@@ -77,14 +77,16 @@ def asset_records(client):
                     else run_path(str(CLIENT_MODS / 'expanded-warehouse/codec.py'))['read_pak'])
         with read_pak(plugin) as archive:
             skin = 'core_Skin.lua'
+            shortcuts = 'modules_Shortcuts.lua'
             members = set(archive.namelist())
             uses_options_assets = skin in members and b'Textures/UI/AetherfallOptions/' in archive.read(skin)
+            uses_codex_shortcut = shortcuts in members and b'aetherfall_codex_button' in archive.read(shortcuts)
+        core = CLIENT_MODS / 'aetherfall-core'
         if uses_options_assets:
-            assets = run_path(str(CLIENT_MODS / 'aetherfall-core/options_skin.py'))['assets']()
+            assets = run_path(str(core / 'options_skin.py'))['assets']()
             records.extend(dict(path=path, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
                            for path, data in assets.items())
         if 'modules_UnitFrames.lua' in members:
-            core = CLIENT_MODS / 'aetherfall-core'
             sys.path.insert(0, str(core))
             try:
                 assets = run_path(str(core / 'layout/unitframes.py'))['assets']()
@@ -92,6 +94,44 @@ def asset_records(client):
                 sys.path.pop(0)
             records.extend(dict(path=path, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
                            for path, data in assets.items())
+        if 'modules_MoverEditor.lua' in members:
+            mover = run_path(str(core / 'mover_editor.py'))
+            data = mover['line_texture']()
+            records.append(dict(path=mover['LINE_PATH'], bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+        if 'modules_EventAssistant.lua' in members:
+            assets = run_path(str(core / 'layout/event_assistant.py'))['assets']()
+            records.extend(dict(path=path, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+                           for path, data in assets.items())
+        if 'modules_ActionInteract.lua' in members:
+            assets = run_path(str(core / 'layout/action_interact.py'))['assets']()
+            records.extend(dict(path=path, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+                           for path, data in assets.items())
+        if 'modules_Appearance.lua' in members:
+            aion2_root = core / 'assets/aion2'
+            for path in sorted(aion2_root.rglob('*.dds')):
+                data = path.read_bytes()
+                records.append(dict(
+                    path='Textures/UI/AetherfallAion2/' + path.relative_to(aion2_root).as_posix(),
+                    bytes=len(data),
+                    sha256=hashlib.sha256(data).hexdigest(),
+                ))
+        if 'SeasonPassTheme.lua' in members:
+            saved_path = list(sys.path)
+            try:
+                sp_art = run_path(str(CLIENT_MODS / 'season-pass/build_christmas_art.py'))
+                assets = sp_art['build_all']()
+            finally:
+                sys.path[:] = saved_path
+            records.extend(dict(path=path, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+                           for path, data in assets.items())
+        if uses_codex_shortcut:
+            saved_path = list(sys.path)
+            try:
+                codex = run_path(str(core / 'codex_shortcut.py'))
+                _, data = codex['artwork']()
+            finally:
+                sys.path[:] = saved_path
+            records.append(dict(path=codex['TEXTURE'], bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
     companion_art = 'bin64/AionUiArt.index'
     if (client / companion_art).is_file() or any(
             row['path'].casefold() == companion_art.casefold()
@@ -99,6 +139,19 @@ def asset_records(client):
         build = run_path(str(CLIENT_MODS / 'native-icon-bridge/prepare_ui_art.py'))['build']
         data, _ = build(client)
         records.append(dict(path=companion_art, bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+    armor_state = client / 'Mods/ArmorClippingFixes/installed.json'
+    if armor_state.is_file():
+        armor = read(armor_state)
+        if armor.get('schema') != 1 or armor.get('name') != 'ArmorClippingFixes' or not armor.get('archives'):
+            raise ValueError('Invalid ArmorClippingFixes state: Mods/ArmorClippingFixes/installed.json')
+        if not armor.get('restored'):
+            for arc in armor['archives']:
+                rel = str(arc['path']).replace('\\', '/')
+                if '..' in Path(rel).parts or Path(rel).is_absolute() or not rel.endswith('.pak'):
+                    raise ValueError('Invalid ArmorClippingFixes archive path: ' + rel)
+                records.append(dict(path=rel, bytes=int(arc['stagedBytes']), sha256=str(arc['stagedSha256'])))
+        records.append(dict(path='Mods/ArmorClippingFixes/installed.json',
+                            bytes=armor_state.stat().st_size, sha256=sha(armor_state)))
     return records
 
 

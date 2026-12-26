@@ -170,6 +170,116 @@
       "english": "A dust-stiffened packet carrying cargo marks and watch-change delivery instructions. Bring it to Une on Cantas Coast.",
       "chinese": "包裹被积尘结得发硬，上面有货物标记和要求在换岗时交货的指示。请将它带给坎塔斯海岸的乌内。",
       "id": "9901507"
+    },
+    "STR_AETHERFALL_WARDEN_MARK": {
+      "id": "9902001",
+      "english": "Warden's Mark",
+      "chinese": "巡路卫士徽记"
+    },
+    "STR_AETHERFALL_WARDEN_MARK_DESC": {
+      "id": "9902002",
+      "english": "A stamped seal awarded by Road Wardens for defending Atreia's roads during World Events. Account-bound. Exchange with a Warden Quartermaster for supplies, satchels, and cosmetics.",
+      "chinese": "在世界事件中守护亚特雷亚道路后由巡路卫士颁发的印记。可存账号仓库，用于向巡路卫士军需官兑换补给品、行囊和外观装扮。"
+    },
+    "STR_AETHERFALL_RAIDER_SATCHEL": {
+      "id": "9902003",
+      "english": "Raider's Satchel",
+      "chinese": "劫掠者行囊"
+    },
+    "STR_AETHERFALL_RAIDER_SATCHEL_DESC": {
+      "id": "9902004",
+      "english": "A heavy satchel seized from road raiders during World Events. Open it to receive recovery serums, battle scrolls, and a chance at manastones or enchantment stones matched to your level.",
+      "chinese": "世界事件中从道路劫掠者身上缴获的沉重行囊。打开可获得与等级相符的恢复秘药与战斗卷轴，并有机会获得魔石或强化石。"
+    },
+    "STR_AETHERFALL_WARDEN_RATIONS": {
+      "id": "9902005",
+      "english": "Warden's Field Rations",
+      "chinese": "卫士野战口粮"
+    },
+    "STR_AETHERFALL_WARDEN_RATIONS_DESC": {
+      "id": "9902006",
+      "english": "Field-issue apothecary supplies packed by the Road Wardens. Open to receive 5 Recovery Serums matched to your level.",
+      "chinese": "巡路卫士配发的战地药剂补给。打开可获得 5 瓶与你等级相符的恢复秘药。"
+    },
+    "STR_AETHERFALL_WARDEN_SCROLLS": {
+      "id": "9902007",
+      "english": "Warden's Scroll Case",
+      "chinese": "卫士卷轴匣"
+    },
+    "STR_AETHERFALL_WARDEN_SCROLLS_DESC": {
+      "id": "9902008",
+      "english": "A waxed leather case of road-march scrolls. Open to receive movement and combat speed scrolls matched to your level.",
+      "chinese": "装满行军卷轴的涂蜡皮匣。打开可获得与你等级相符的移动速度与攻击/施法速度卷轴。"
+    },
+    "STR_AETHERFALL_WARDEN_MANASTONES": {
+      "id": "9902009",
+      "english": "Warden's Manastone Pouch",
+      "chinese": "卫士魔石袋"
+    },
+    "STR_AETHERFALL_WARDEN_MANASTONES_DESC": {
+      "id": "9902010",
+      "english": "A stitched pouch of cut manastones recovered along Atreia's highways. Open to receive 2 Rare Manastones matched to your level.",
+      "chinese": "沿亚特雷亚大道搜集、缝制严密的切割魔石袋。打开可获得 2 颗与你等级相符的稀有魔石。"
+    },
+    "STR_AETHERFALL_EVENT_RING_AMBUSH": {
+      "id": "9902011",
+      "english": "Waystone Warlord's Signet",
+      "chinese": "界碑战将之戒"
+    },
+    "STR_AETHERFALL_EVENT_RING_AMBUSH_DESC": {
+      "id": "9902012",
+      "english": "A heavy iron signet pried from the warlord who led the Ambush on the Road. Its scarred band still hums with battle-worn Aether.",
+      "chinese": "从发动道路伏击的战将手中夺下的沉重铁戒，布满战痕的戒环间仍回响着历战的奥德之力。"
+    },
+    "STR_AETHERFALL_EVENT_EARRING_SUPPLY": {
+      "id": "9902013",
+      "english": "Ashbrand Captain's Earring",
+      "chinese": "灰烬队长耳环"
+    },
+    "STR_AETHERFALL_EVENT_EARRING_SUPPLY_DESC": {
+      "id": "9902014",
+      "english": "A soot-darkened brass earring taken from the raider captain of the Burning Supply Line.",
+      "chinese": "从焚毁补给线的劫掠者队长身上夺得的熏黑黄铜耳环。"
+    },
+    "STR_AETHERFALL_EVENT_NECKLACE_RECLAIM": {
+      "id": "9902015",
+      "english": "Roadbreaker's Pendant",
+      "chinese": "破路者坠饰"
+    },
+    "STR_AETHERFALL_EVENT_NECKLACE_RECLAIM_DESC": {
+      "id": "9902016",
+      "english": "A hammered waystone shard hung on a chain, taken from the raiders who held the highway.",
+      "chinese": "将敲碎的界碑碎片串于铁链之上，从盘踞大道的劫掠者手中夺回的战利品。"
+    },
+    "STR_AETHERFALL_WARDEN_HOOD": {
+      "id": "9902017",
+      "english": "Road Warden's Hood",
+      "chinese": "巡路卫士兜帽"
+    },
+    "STR_AETHERFALL_WARDEN_HOOD_DESC": {
+      "id": "9902018",
+      "english": "A weathered travel hood worn by Atreia's Road Wardens. Can be used to remodel headgear appearance.",
+      "chinese": "亚特雷亚巡路卫士所戴的风霜旅途兜帽。可用于改变头部装备外观。"
+    },
+    "STR_AETHERFALL_WARDEN_COAT": {
+      "id": "9902019",
+      "english": "Road Warden's Greatcoat",
+      "chinese": "巡路卫士大衣"
+    },
+    "STR_AETHERFALL_WARDEN_COAT_DESC": {
+      "id": "9902020",
+      "english": "A road-tested coat issued by the Warden Quartermasters to veteran defenders of the highways. Can be used to remodel armor appearance.",
+      "chinese": "巡路卫士军需官颁发给大道老练守护者的风战长衣。可用于改变防具外观。"
+    },
+    "STR_AETHERFALL_WARDEN_WINGS": {
+      "id": "9902021",
+      "english": "Road Warden's Wing Feathers",
+      "chinese": "巡路卫士羽翼"
+    },
+    "STR_AETHERFALL_WARDEN_WINGS_DESC": {
+      "id": "9902022",
+      "english": "Broad, wind-swept wing feathers awarded to Daevas who have answered many Road Warden calls.",
+      "chinese": "宽阔而凌风的羽翼，授予多次响应巡路卫士号召的守护者。"
     }
   },
   "strings/client_strings_npc.xml": {
@@ -187,6 +297,26 @@
       "english": "Bekasis",
       "chinese": "贝卡希斯",
       "id": "373114"
+    },
+    "STR_AETHERFALL_EVENT_CHEST": {
+      "id": "9902100",
+      "english": "World Event Chest",
+      "chinese": "世界事件宝箱"
+    },
+    "STR_AETHERFALL_WARDEN_QM_L": {
+      "id": "9902101",
+      "english": "Warden Quartermaster",
+      "chinese": "巡路卫士军需官"
+    },
+    "STR_AETHERFALL_WARDEN_QM_D": {
+      "id": "9902102",
+      "english": "Warden Quartermaster",
+      "chinese": "巡路卫士军需官"
+    },
+    "STR_AETHERFALL_WARDEN_QM_TITLE": {
+      "id": "9902103",
+      "english": "World Event Goods",
+      "chinese": "世界事件物资"
     }
   },
   "strings/client_strings_quest.xml": {
@@ -314,6 +444,16 @@
       "id": "1801388",
       "english": "Join the requesting companion through Find Group. Confirmed objectives appear here.",
       "chinese": "通过「寻找队伍」加入发出求助的伙伴。确认后的目标会显示在这里。"
+    },
+    "STR_QUEST_NAME_Q14979": {
+      "id": "1801389",
+      "english": "World Event",
+      "chinese": "世界事件"
+    },
+    "STR_AETHERFALL_EVENT_PROGRESS": {
+      "id": "1801390",
+      "english": "Take part in the event around you. Its objectives appear here.",
+      "chinese": "参与附近的世界事件。当前目标会显示在这里。"
     }
   },
   "strings/client_strings_ui.xml": {

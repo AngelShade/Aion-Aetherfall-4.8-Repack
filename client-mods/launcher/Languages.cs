@@ -277,11 +277,12 @@ namespace Aetherfall {
   }
   public static void SetModTextEnvironment(ProcessStartInfo start,string root,LanguageResult result) {
    LanguageState state=result.State;
-   start.EnvironmentVariables["AETHERFALL_TEXT_LANGUAGE"]=state==null?"enu":state.Text;
+   var env=Launcher.SafeEnvironment(start);
+   env["AETHERFALL_TEXT_LANGUAGE"]=state==null?"enu":state.Text;
    foreach(var file in new[]{new { Name="AETHERFALL_MOD_TEXT",Member=ModTextMember },new { Name="AETHERFALL_WEB_TEXT",Member=WebTextMember }}) {
     string relative=RuntimeTextPath(file.Member);
-    start.EnvironmentVariables.Remove(file.Name);
-    if(state!=null&&state.Outputs.ContainsKey(relative))start.EnvironmentVariables[file.Name]=PathAt(root,relative);
+    env.Remove(file.Name);
+    if(state!=null&&state.Outputs.ContainsKey(relative))env[file.Name]=PathAt(root,relative);
    }
   }
   public static LanguageResult Prepare(string root,string text,string voice,string output=null,string packs=null) {

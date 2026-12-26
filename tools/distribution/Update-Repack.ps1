@@ -398,6 +398,19 @@ try {
     if (($chunked -and ($patch.schema -ne 2 -or $patch.format -ne 'chunked-v1')) -or (-not $chunked -and $patch.schema -ne 1) -or -not $patch.version) {
         throw 'Unsupported patch manifest schema.'
     }
+    if ($patch.PSObject.Properties['baseVersion'] -and -not [string]::IsNullOrWhiteSpace([string]$patch.baseVersion)) {
+        $minBase = $null
+        $installedVer = $null
+        if (-not [Version]::TryParse([string]$patch.baseVersion, [ref]$minBase)) {
+            throw ('Invalid baseVersion in patch manifest: ' + [string]$patch.baseVersion)
+        }
+        if (-not [Version]::TryParse($currentVersion, [ref]$installedVer)) {
+            throw ('Invalid installed version in release.json: ' + $currentVersion)
+        }
+        if ($installedVer -lt $minBase) {
+            throw ("This update requires repack $minBase or newer (installed: $currentVersion). Apply v0.98.23 first, or download the $minBase full repack from https://aetherfall-website.vercel.app/download.")
+        }
+    }
     $targetVersion = [string]$patch.version
     if ($remoteManifest -and $targetVersion -ne [string]$remoteManifest.version) { throw 'Update channel and patch versions differ.' }
     if ([Version]$targetVersion -lt [Version]$currentVersion) {

@@ -35,7 +35,7 @@ $base = (Join-Path $DatabaseRoot 'runtime').Replace('\','/')
 $data = $DatabaseData.Replace('\','/')
 $ini = "[mysqld]`r`nbasedir=$base`r`ndatadir=$data`r`nport=$($Credentials.port)`r`nbind-address=127.0.0.1`r`ncharacter-set-server=utf8mb4`r`ncollation-server=utf8mb4_general_ci`r`nmax_allowed_packet=64M`r`ninnodb_buffer_pool_size=128M`r`npid-file=$data/aetherfall.pid`r`nlog-error=$data/database-error.log`r`n"
 $iniPath = Join-Path $DatabaseRoot 'my.ini'
-$ini += "default-time-zone=+00:00`r`n"
+$ini += "default-time-zone=+00:00`r`nlog-warnings=1`r`n"
 Write-DatabaseFile $iniPath $ini
 Write-ClientOptions
 $server = Join-Path $DatabaseRoot 'runtime/bin/mysqld.exe'

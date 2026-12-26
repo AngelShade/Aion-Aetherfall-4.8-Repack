@@ -87,15 +87,17 @@ References: [aria2 manual](https://aria2.github.io/manual/en/html/aria2c.html),
 Every prepared update also builds `Aetherfall-Downloader.zip` with the exact
 current Setup EXE, pinned base manifest/torrent, verified tools/licenses, shared
 changelog and newly generated portable settings. Owner settings, Games, Downloads,
-logs and profiles are never copied. Publish Update checks the ZIP/Setup hashes,
-uploads the complete kit and replaces the public README's old 0.86 downloader
-links with `releases/latest/download/Aetherfall-Downloader.zip`. Share this stable
-link for new installations; the original 0.86 archive and historical ZIP stay
-unchanged. `--prepared --no-upload` does not change public files or links.
+logs and profiles are never copied. Publish Update checks the ZIP/Setup hashes
+and uploads the kit for legacy updater compatibility; public README and website
+new-installation links point to the `0.98.14` Google Drive full archive
+(`1cnAAbo9kKLPk030P03kxyF9RP-fn5z79`) rather than the old `0.86` downloader ZIP,
+and `sync_release_text.py` normalizes any pinned `Aetherfall-Downloader*.zip`
+URLs to that `0.98.14` Google Drive link. `--prepared --no-upload` does not
+change public files or links.
 
-Maintain the full portable repack folder separately from the original0.86 archive.
+Maintain the full portable repack folder separately from the base `0.98.14` archive (the older `0.86` archive and `baseline-files-0.86.json` are kept locally for rollback and `v0.98.23`).
 After an installed release is copied into that folder, build_patch.py compares
-its FILES.json to baseline-files-0.86.json and packages only cumulative changes.
+its FILES.json to `baseline-files-0.98.14.json` (via `release-layout.json`) and packages only cumulative changes for `0.98.14+` installs. Pre-`0.98.14` installs (`0.86..0.98.13`) must apply `v0.98.23` first or download `0.98.14`.
 Updates use `Aetherfall-Patch-<version>.json` and content-addressed chunk ZIPs.
 Each uncompressed chunk is at most 32 MiB; small files share bounded bundles.
 The updater verifies actual installed files, reuses matching chunks at the same
@@ -118,11 +120,11 @@ prepared inventory, manifest and chunk assets and uploads through the existing r
 --prepared --no-upload prepares or checks local metadata only. New Setup detection
 uses the native game-server/libs layout and finds completed older installations
 before considering a download. Existing users get this repair by Setup self-update
-when the prepared release is published; the original base archive remains0.86.
+when the prepared release is published; the active base archive is `0.98.14` (legacy `0.86` kept locally for rollback and `v0.98.23`).
 
 The organized workspace keeps `Aetherfall Setup.exe`, `Prepare Patch.cmd`,
-`Publish Update.cmd` and `Start Seeding.cmd` at the top level. Base downloads live
-under `Release/0.86`; cumulative updates live under `Patches/<version>`. Scripts,
+`Publish Update.cmd` and `Start Seeding.cmd` at the top level. Active base downloads live
+under `Release/0.98.14` (legacy `Release/0.86` kept locally for rollback); cumulative updates live under `Patches/<version>`. Scripts,
 baseline, history and the local Git checkout live under `Maintenance`.
 `Maintenance/release-layout.json` identifies the authoritative repack folder.
 Prepare Patch builds or reuses its current version; Publish Update does the same
@@ -138,7 +140,13 @@ merging. Changing a repack's connections requires a separate explicit request.
 Native recruitment textures use the complete `Client/Mods/PlayerBotBar/assets.json`
 manifest. Incremental feature receipts alone do not describe the whole animation.
 Original-to-repack syncs include every declared asset; Prepare Patch and Publish
-Update reject missing textures or files omitted from the cumulative inventory.
+Update reject missing textures, altered `ArmorClippingFixes` mesh archives, or
+files omitted from the cumulative inventory. Dead post-0.86 server web media
+under `Server/game-server/config/season-pass/media/` may be listed in
+`REPACK.json` `retiredFiles` so upgrades from earlier releases remove them
+cleanly. Runtime-only launcher caches and click diagnostics
+(`Client/Mods/Launcher/startup-cache.json`, `Client/Mods/AetherfallUI/afui-*-diag.cfg`)
+are never packaged into the repack inventory.
 
 Hub updates replace patch files and do not run arbitrary SQL migrations. A new
 database imports its bundled bootstrap on first database start. Existing databases
@@ -172,8 +180,8 @@ local; source and distribution tools stay in the existing repository.
 
 After the normal build/install and full repack refresh, run `Prepare Patch.cmd`
 beside the maintained repack folder, or `Publish Update.cmd` when ready to publish it.
-Commits and pushes do not create releases. The original 0.86 archive stays
-unchanged and incremental patches remain cumulative.
+Commits and pushes do not create releases. The active `0.98.14` base archive (and retained legacy `0.86` archive) stay
+unchanged and incremental patches remain cumulative over `0.98.14`.
 
 The layout's `repackFolder` points to the maintained game payload. Its
 `setupExecutable` may reference that payload's Hub directly; `setupSupport`
@@ -282,7 +290,7 @@ The Hub consumes an earlier Hub's `.old` replacement handoff and continues its
 requested update. New self-updates also pass `--continue-update`. A failed launcher
 upgrade pauses the operation instead of falling through into a game update.
 Fresh extraction continues into the cumulative update before declaring completion.
-The fixed 0.86 archive, install path and player settings remain. That earliest
+The `0.98.14` base archive (and retained legacy `0.86` archive), install path and player settings remain. That earliest `0.86`
 archive has no installed Hub: current Setup supplies its bootstrap. Historical
 launchers without any configured self-update channel require current Setup to
 select the existing installation, without downloading the full game again.

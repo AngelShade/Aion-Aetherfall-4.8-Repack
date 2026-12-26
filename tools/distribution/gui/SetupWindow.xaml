@@ -20,45 +20,152 @@
   </Style>
   <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
    <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
-   <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Margin" Value="0,0,0,5"/>
-   <Setter Property="Padding" Value="14,10"/>
+   <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Margin" Value="0,0,0,2"/>
+   <Setter Property="Padding" Value="14,7"/>
+  </Style>
+  <Style x:Key="ModSlider" TargetType="Slider">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Height" Value="18"/>
+   <Setter Property="IsMoveToPointEnabled" Value="True"/>
+   <Setter Property="IsSnapToTickEnabled" Value="True"/>
+   <Setter Property="Focusable" Value="True"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+    <Grid VerticalAlignment="Center" Background="Transparent">
+     <Border Height="4" CornerRadius="2" Background="#22324A" VerticalAlignment="Center"/>
+     <Track x:Name="PART_Track" VerticalAlignment="Center">
+      <Track.DecreaseRepeatButton>
+       <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton">
+         <Border Height="4" CornerRadius="2,0,0,2" Background="#C9A86A" VerticalAlignment="Center"/>
+        </ControlTemplate></RepeatButton.Template>
+       </RepeatButton>
+      </Track.DecreaseRepeatButton>
+      <Track.IncreaseRepeatButton>
+       <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton">
+         <Border Height="4" Background="Transparent" VerticalAlignment="Center"/>
+        </ControlTemplate></RepeatButton.Template>
+       </RepeatButton>
+      </Track.IncreaseRepeatButton>
+      <Track.Thumb>
+       <Thumb x:Name="Thumb" Width="12" Height="12" Focusable="False">
+        <Thumb.Template><ControlTemplate TargetType="Thumb">
+         <Ellipse x:Name="Dot" Fill="#F0D7A1" Stroke="#2A395F" StrokeThickness="1.5"/>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Dot" Property="Fill" Value="#FFF4DC"/><Setter TargetName="Dot" Property="Stroke" Value="#E8CB91"/></Trigger>
+          <Trigger Property="IsDragging" Value="True"><Setter TargetName="Dot" Property="Fill" Value="#FFFFFF"/><Setter TargetName="Dot" Property="Stroke" Value="#F0D7A1"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate></Thumb.Template>
+       </Thumb>
+      </Track.Thumb>
+     </Track>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="ModToggle" TargetType="CheckBox">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FontSize" Value="11"/>
+   <Setter Property="Foreground" Value="#9AB0C2"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+     <Border x:Name="Track" Width="34" Height="18" CornerRadius="9" Background="#162235" BorderBrush="#36546D" BorderThickness="1" VerticalAlignment="Center">
+      <Ellipse x:Name="Knob" Width="12" Height="12" Fill="#8AA0B5" HorizontalAlignment="Left" Margin="2,0,0,0" VerticalAlignment="Center"/>
+     </Border>
+     <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center"/>
+    </StackPanel>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True">
+      <Setter TargetName="Track" Property="Background" Value="#1E4B40"/>
+      <Setter TargetName="Track" Property="BorderBrush" Value="#7CC6AB"/>
+      <Setter TargetName="Knob" Property="Fill" Value="#A9E8CE"/>
+      <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+      <Setter TargetName="Knob" Property="Margin" Value="0,0,2,0"/>
+     </Trigger>
+     <Trigger Property="IsMouseOver" Value="True">
+      <Setter TargetName="Track" Property="BorderBrush" Value="#E8CB91"/>
+     </Trigger>
+     <Trigger Property="IsEnabled" Value="False">
+      <Setter Property="Opacity" Value="0.45"/>
+     </Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="ModScrollBar" TargetType="ScrollBar">
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Width" Value="9"/>
+   <Setter Property="MinWidth" Value="9"/>
+   <Setter Property="Margin" Value="4,0,0,0"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+    <Grid Background="#141E30">
+     <Track x:Name="PART_Track" IsDirectionReversed="True">
+      <Track.DecreaseRepeatButton>
+       <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False">
+        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+       </RepeatButton>
+      </Track.DecreaseRepeatButton>
+      <Track.IncreaseRepeatButton>
+       <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False">
+        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+       </RepeatButton>
+      </Track.IncreaseRepeatButton>
+      <Track.Thumb>
+       <Thumb Focusable="False">
+        <Thumb.Template><ControlTemplate TargetType="Thumb">
+         <Border x:Name="Bar" Background="#3B5373" CornerRadius="4" Margin="1,2,1,2"/>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bar" Property="Background" Value="#C9A86A"/></Trigger>
+          <Trigger Property="IsDragging" Value="True"><Setter TargetName="Bar" Property="Background" Value="#F0D7A1"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate></Thumb.Template>
+       </Thumb>
+      </Track.Thumb>
+     </Track>
+    </Grid>
+   </ControlTemplate></Setter.Value></Setter>
   </Style>
  </Window.Resources>
  <Viewbox Stretch="Uniform"><Grid x:Name="Scene" Width="1180" Height="744">
-  <Border Margin="13" Background="#080B18" CornerRadius="19"/>
-  <Border Margin="17" CornerRadius="17" ClipToBounds="True"><Grid>
-   <Image x:Name="Hero" Stretch="UniformToFill" RenderTransformOrigin="0.5,0.5">
-    <Image.RenderTransform><ScaleTransform ScaleX="-1" ScaleY="1"/></Image.RenderTransform>
-   </Image>
-   <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F60A0D1D" Offset="0"/><GradientStop Color="#EA0E1328" Offset="0.24"/><GradientStop Color="#B8121933" Offset="0.52"/><GradientStop Color="#220D1326" Offset="0.82"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
-   <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FF080B18" Offset="0"/><GradientStop Color="#F20B1022" Offset="0.22"/><GradientStop Color="#100B1022" Offset="0.68"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
-   <Canvas x:Name="Motes" IsHitTestVisible="False" ClipToBounds="True"/>
-   <!-- Original-installation ambience: cached soft lights animated only by transform/opacity. -->
-   <Canvas x:Name="Aether" Visibility="Collapsed" IsHitTestVisible="False" ClipToBounds="True">
-    <Ellipse x:Name="AetherBlue" Width="620" Height="460" Canvas.Left="430" Canvas.Top="40" Opacity="0.55">
-     <Ellipse.CacheMode><BitmapCache RenderAtScale="0.5"/></Ellipse.CacheMode>
-     <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#995C8CF0" Offset="0"/><GradientStop Color="#335C8CF0" Offset="0.55"/><GradientStop Color="#005C8CF0" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
-     <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
-    </Ellipse>
-    <Ellipse x:Name="AetherGold" Width="520" Height="380" Canvas.Left="640" Canvas.Top="300" Opacity="0.40">
-     <Ellipse.CacheMode><BitmapCache RenderAtScale="0.5"/></Ellipse.CacheMode>
-     <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#88F0C878" Offset="0"/><GradientStop Color="#2AF0C878" Offset="0.55"/><GradientStop Color="#00F0C878" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
-     <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
-    </Ellipse>
-    <Rectangle x:Name="AetherBeam" Width="240" Height="1100" Canvas.Left="0" Canvas.Top="-180" Opacity="0">
-     <Rectangle.CacheMode><BitmapCache RenderAtScale="0.5"/></Rectangle.CacheMode>
-     <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00BCD4FF" Offset="0"/><GradientStop Color="#50D8E6FF" Offset="0.5"/><GradientStop Color="#00BCD4FF" Offset="1"/></LinearGradientBrush></Rectangle.Fill>
-     <Rectangle.RenderTransform><TransformGroup><RotateTransform Angle="18"/><TranslateTransform/></TransformGroup></Rectangle.RenderTransform>
-    </Rectangle>
-   </Canvas>
-  </Grid></Border>
+  <!-- Clipped strictly inside frame.png's solid metal band (6+ px inside outer alpha, 8+ px outside inner opening). -->
+  <Grid Background="#080B18">
+   <Grid.Clip><RectangleGeometry Rect="27,25,1126,679" RadiusX="76" RadiusY="76"/></Grid.Clip>
+   <Grid Margin="17">
+    <Image x:Name="Hero" Stretch="UniformToFill" RenderTransformOrigin="0.5,0.5">
+     <Image.RenderTransform><ScaleTransform ScaleX="-1" ScaleY="1"/></Image.RenderTransform>
+    </Image>
+    <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F60A0D1D" Offset="0"/><GradientStop Color="#EA0E1328" Offset="0.24"/><GradientStop Color="#B8121933" Offset="0.52"/><GradientStop Color="#220D1326" Offset="0.82"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+    <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FF080B18" Offset="0"/><GradientStop Color="#F20B1022" Offset="0.22"/><GradientStop Color="#100B1022" Offset="0.68"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+    <Canvas x:Name="Motes" IsHitTestVisible="False" ClipToBounds="True"/>
+    <!-- Original-installation ambience: cached soft lights animated only by transform/opacity. -->
+    <Canvas x:Name="Aether" Visibility="Collapsed" IsHitTestVisible="False" ClipToBounds="True">
+     <Ellipse x:Name="AetherBlue" Width="620" Height="460" Canvas.Left="430" Canvas.Top="40" Opacity="0.55">
+      <Ellipse.CacheMode><BitmapCache RenderAtScale="0.5"/></Ellipse.CacheMode>
+      <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#995C8CF0" Offset="0"/><GradientStop Color="#335C8CF0" Offset="0.55"/><GradientStop Color="#005C8CF0" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+      <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+     </Ellipse>
+     <Ellipse x:Name="AetherGold" Width="520" Height="380" Canvas.Left="640" Canvas.Top="300" Opacity="0.40">
+      <Ellipse.CacheMode><BitmapCache RenderAtScale="0.5"/></Ellipse.CacheMode>
+      <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#88F0C878" Offset="0"/><GradientStop Color="#2AF0C878" Offset="0.55"/><GradientStop Color="#00F0C878" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+      <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+     </Ellipse>
+     <Rectangle x:Name="AetherBeam" Width="240" Height="1100" Canvas.Left="0" Canvas.Top="-180" Opacity="0">
+      <Rectangle.CacheMode><BitmapCache RenderAtScale="0.5"/></Rectangle.CacheMode>
+      <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00BCD4FF" Offset="0"/><GradientStop Color="#50D8E6FF" Offset="0.5"/><GradientStop Color="#00BCD4FF" Offset="1"/></LinearGradientBrush></Rectangle.Fill>
+      <Rectangle.RenderTransform><TransformGroup><RotateTransform Angle="18"/><TranslateTransform/></TransformGroup></Rectangle.RenderTransform>
+     </Rectangle>
+    </Canvas>
+   </Grid>
+  </Grid>
   <Border x:Name="DragArea" Margin="60,32,146,0" Height="116" VerticalAlignment="Top" Background="Transparent"/>
   <StackPanel Margin="148,52,0,0" Width="355" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
    <Image x:Name="AionLogo" Width="173" Height="45" Stretch="Uniform"/>
    <Image x:Name="AetherfallLogo" Width="355" Height="80" Stretch="Uniform" Margin="0,-1,0,0"/>
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
     <Rectangle Width="26" Height="1" Fill="#E5C78D" VerticalAlignment="Center"/>
-    <TextBlock x:Name="ReleaseLabel" Text="  REPACK HUB &amp; AUTO-UPDATER  ·  0.86" FontSize="10" Foreground="#E5C78D"/>
+    <TextBlock x:Name="ReleaseLabel" Text="  REPACK HUB &amp; AUTO-UPDATER  ·  0.98.14" FontSize="10" Foreground="#E5C78D"/>
     <Rectangle Width="26" Height="1" Fill="#E5C78D" VerticalAlignment="Center" Margin="8,0,0,0"/>
    </StackPanel>
   </StackPanel>
@@ -67,13 +174,14 @@
    <Button x:Name="Exit" Content="×" Width="32" Height="29" Padding="0" Background="#A60A0E1F" ToolTip="Close"/>
   </StackPanel>
 
-  <StackPanel Margin="60,214,0,0" Width="186" HorizontalAlignment="Left" VerticalAlignment="Top">
+  <StackPanel Margin="60,196,0,0" Width="186" HorizontalAlignment="Left" VerticalAlignment="Top">
    <Button x:Name="HubTab" Style="{StaticResource Nav}" Background="#B8252C4E" BorderBrush="#749B8E6E"><TextBlock Text="❖    INSTALL &amp; UPDATE" FontSize="12"/></Button>
    <Button x:Name="ServersTab" Style="{StaticResource Nav}"><TextBlock Text="⚡    SERVER CONTROL" FontSize="12"/></Button>
+   <Button x:Name="ConfigTab" Style="{StaticResource Nav}"><TextBlock Text="✎    MODS CONFIG" FontSize="12"/></Button>
    <Button x:Name="ModsTab" Style="{StaticResource Nav}"><TextBlock Text="✦    MODS &amp; TOOLS" FontSize="12"/></Button>
    <Button x:Name="LanguagesTab" Style="{StaticResource Nav}"><TextBlock Text="◎    LANGUAGES" FontSize="12"/></Button>
    <Button x:Name="PathsTab" Style="{StaticResource Nav}"><TextBlock Text="⚙    PATHS &amp; MIRRORS" FontSize="12"/></Button>
-   <Border Height="1" Background="#497F829E" Margin="14,15,18,18"/>
+   <Border Height="1" Background="#497F829E" Margin="14,10,18,12"/>
    <TextBlock x:Name="StatusListLabel" Text="REPACK STATUS" Foreground="#C4C8DE" FontSize="10" Margin="14,0,0,10"/>
    <StackPanel Orientation="Horizontal" Margin="14,0,0,6"><Ellipse x:Name="InstallDot" Width="7" Height="7" Fill="#E0B580" Margin="0,0,8,0"/><TextBlock x:Name="InstallBadge" Text="Not installed yet" FontSize="12" Foreground="#F0E4CC"/></StackPanel>
    <StackPanel Orientation="Horizontal" Margin="14,0,0,6"><Ellipse x:Name="DbDot" Width="7" Height="7" Fill="#7E8B9B" Margin="0,0,8,0"/><TextBlock x:Name="DbBadge" Text="Database stopped" FontSize="11" Foreground="#B8C4D4"/></StackPanel>
@@ -89,7 +197,7 @@
      <StackPanel>
       <TextBlock Text="ALL-IN-ONE REPACK SETUP &amp; UPDATER" Foreground="#E8CB91" FontSize="10"/>
       <TextBlock x:Name="HeroHeadline" Text="One Click. Ready to Play." FontFamily="Palatino Linotype" FontSize="31" Margin="0,5,0,10"/>
-      <TextBlock x:Name="HeroDescription" Text="Download the full 0.86 portable repack via BitTorrent or direct archive, verify every file automatically, and apply future updates in seconds without touching your characters or database." FontSize="13" LineHeight="20" Foreground="#D4DCE8" TextWrapping="Wrap"/>
+      <TextBlock x:Name="HeroDescription" Text="Extract the 0.98.14 full repack from https://aetherfall-website.vercel.app/download, then apply every update in seconds without touching your characters or database." FontSize="13" LineHeight="20" Foreground="#D4DCE8" TextWrapping="Wrap"/>
      </StackPanel>
      <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,6,0,0">
       <Border Background="#99141B34" BorderBrush="#448E836B" BorderThickness="1" CornerRadius="4" Padding="16,8" Margin="0,0,0,8">
@@ -97,7 +205,7 @@
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <StackPanel>
          <TextBlock Text="INSTALL LOCATION" Foreground="#E8CB91" FontSize="10"/>
-         <TextBlock x:Name="InstallPathLabel" Text="C:\Games\Aetherfall-0.86" FontSize="13" Foreground="#EEF4F5" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+         <TextBlock x:Name="InstallPathLabel" Text="C:\Games\Aetherfall-0.98.14" FontSize="13" Foreground="#EEF4F5" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal">
          <Button x:Name="OpenInstallFolder" Content="Open Folder  ↗" Padding="10,7" FontSize="12" Margin="12,0,0,0" ToolTip="Open the repack folder"/>
@@ -111,9 +219,9 @@
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <StackPanel>
          <TextBlock Text="UPDATES &amp; ARCHIVE SOURCE" Foreground="#E8CB91" FontSize="10"/>
-         <TextBlock x:Name="ArchiveSourceLabel" Text="Auto: BitTorrent Swarm + Local Aetherfall-0.86.7z Detection" FontSize="12" Foreground="#D6DFEC" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+         <TextBlock x:Name="ArchiveSourceLabel" Text="New installs: 0.98.14 Google Drive (aetherfall-website.vercel.app/download)" FontSize="12" Foreground="#D6DFEC" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
-        <Button x:Name="SelectArchiveBtn" Grid.Column="1" Content="Use Local .7z…" Padding="12,7" FontSize="12" Margin="10,0,0,0" ToolTip="Pick an Aetherfall-0.86.7z file you already downloaded from MEGA or Google Drive"/>
+        <Button x:Name="SelectArchiveBtn" Grid.Column="1" Content="Use Local .7z…" Padding="12,7" FontSize="12" Margin="10,0,0,0" ToolTip="Pick an Aetherfall-0.98.14.7z file downloaded from Google Drive"/>
         <Button x:Name="UpdateNowBtn" Grid.Column="2" Content="↻  Update Repack" Padding="15,7" FontSize="12" Margin="8,0,0,0" Background="#263B5E" BorderBrush="#E8CB91" ToolTip="Check for updates and download the packages this installation needs"/>
        </Grid>
       </Border>
@@ -194,6 +302,59 @@
     </Grid>
    </Border>
 
+   <Border x:Name="ConfigPanel" Visibility="Collapsed" Background="#EB0C1022" BorderBrush="#788E836B" BorderThickness="1" Padding="20,14" CornerRadius="6">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+       <Button x:Name="ConfigBackBtn" Content="← Dashboard" Padding="9,4" FontSize="11" Margin="0,0,10,0" Visibility="Collapsed"/>
+       <TextBlock Text="Server &amp; Mods Config" FontFamily="Palatino Linotype" FontSize="21" Foreground="#F4E8C8" VerticalAlignment="Center"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+       <TextBlock Text="PRESETS:" Foreground="#C4B38B" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+       <Button x:Name="PresetDefaultBtn" Content="Default" Padding="9,4" FontSize="11" Margin="0,0,5,0" ToolTip="Restore standard Aetherfall defaults."/>
+       <Button x:Name="PresetVanillaBtn" Content="Vanilla+" Padding="9,4" FontSize="11" Margin="0,0,5,0" ToolTip="1x rates, balanced higher store prices, no crafted/65 bot shop gear, retail solo rules."/>
+       <Button x:Name="PresetHardcoreBtn" Content="Hardcore Grind" Padding="9,4" FontSize="11" ToolTip="1x rates, Black Cloud &amp; Road Merchants &amp; Season Pass &amp; Boons off, strict grind economy &amp; tough mobs."/>
+      </StackPanel>
+     </Grid>
+     <Grid Grid.Row="1" Margin="0,8,0,8">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+       <Button x:Name="CatStoresBtn" Content="Stores &amp; Economy" Padding="9,4" FontSize="11" Margin="0,0,5,0"/>
+       <Button x:Name="CatRatesBtn" Content="Rates &amp; Drops" Padding="9,4" FontSize="11" Margin="0,0,5,0"/>
+       <Button x:Name="CatModsBtn" Content="Mods &amp; Bots" Padding="9,4" FontSize="11" Margin="0,0,5,0"/>
+       <Button x:Name="CatWorldBtn" Content="World &amp; Instances" Padding="9,4" FontSize="11" Margin="0,0,5,0"/>
+       <Button x:Name="CatQoLBtn" Content="Solo &amp; QoL" Padding="9,4" FontSize="11" Margin="0,0,5,0"/>
+       <Button x:Name="CatPortsBtn" Content="Server Ports" Padding="9,4" FontSize="11" ToolTip="Configure Login, Game, Chat, Bridge and Web HTTP ports across myls/mygs/mycs.properties and Client Launcher."/>
+      </StackPanel>
+      <Border x:Name="ConfigSearchBorder" Grid.Column="1" Background="#070D16" BorderBrush="#36546D" BorderThickness="1" CornerRadius="3" Height="26" Margin="10,0,0,0" MinWidth="136" MaxWidth="320" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="⌕" FontSize="13" Foreground="#8AA0B5" Margin="7,0,4,1" VerticalAlignment="Center" IsHitTestVisible="False"/>
+        <TextBlock x:Name="ConfigSearchPlaceholder" Grid.Column="1" Text="Search settings… (Ctrl+F)" FontSize="11" Foreground="#62788E" VerticalAlignment="Center" Margin="2,0,0,0" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+        <TextBox x:Name="ConfigSearchBox" Grid.Column="1" Background="Transparent" Foreground="#EEF4F5" CaretBrush="#F0D7A1" BorderThickness="0" FontSize="11.5" Padding="1,0,2,0" VerticalContentAlignment="Center" ToolTip="Search across all settings by name, description, section, or config key."/>
+        <Button x:Name="ConfigSearchClearBtn" Grid.Column="2" Content="×" Width="20" Height="20" Padding="0" Margin="0,0,3,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="#9AB0C2" Visibility="Collapsed" ToolTip="Clear search (Esc)"/>
+       </Grid>
+      </Border>
+     </Grid>
+     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+      <Grid x:Name="ConfigFieldsGrid">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      </Grid>
+     </ScrollViewer>
+     <Grid Grid.Row="3" Margin="0,8,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock x:Name="ConfigFeedback" Text="Ready. Edits write game-server/config/aetherfall-mods.properties." FontSize="11" Foreground="#EAD29E" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal">
+       <Button x:Name="ConfigOpenFileBtn" Content="Open File  ↗" Padding="10,5" FontSize="11.5" Margin="0,0,6,0" ToolTip="Open game-server/config/aetherfall-mods.properties in your text editor."/>
+       <Button x:Name="ConfigResetBtn" Content="Reload" Padding="10,5" FontSize="11.5" Margin="0,0,6,0" ToolTip="Discard unsaved edits and reload from disk."/>
+       <Button x:Name="ConfigSaveBtn" Content="Save Config" Padding="14,5" FontSize="12" Background="#263B5E" BorderBrush="#E8CB91" ToolTip="Write overrides to aetherfall-mods.properties (restart GameServer to apply)."/>
+      </StackPanel>
+     </Grid>
+    </Grid>
+   </Border>
+
    <Border x:Name="ModsPanel" Visibility="Collapsed" Background="#EB0C1022" BorderBrush="#788E836B" BorderThickness="1" Padding="22,18" CornerRadius="6">
     <Grid>
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -216,11 +377,15 @@
       </Border>
       <Border Grid.Column="2" Background="#AA0E1B29" BorderBrush="#2E4A61" BorderThickness="1" Padding="12" CornerRadius="4">
        <StackPanel>
-        <TextBlock Text="Make Admin" FontFamily="Palatino Linotype" FontSize="19" Foreground="#F4E8C8"/>
-        <TextBlock Text="Grant Admin access to an existing account. Start the database and log the account out first." Foreground="#B8C4D4" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,0"/>
+        <TextBlock Text="Admin access" FontFamily="Palatino Linotype" FontSize="19" Foreground="#F4E8C8"/>
+        <TextBlock Text="Grant or remove Admin access for an existing account. Start the database and log the account out first." Foreground="#B8C4D4" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,0"/>
         <TextBlock Text="ACCOUNT LOGIN NAME" Foreground="#93ABBC" FontSize="10" Margin="0,10,0,5"/>
         <TextBox x:Name="AdminAccountBox" Height="29" MaxLength="64" Background="#070D16" Foreground="#DFE9F0" BorderBrush="#2E4A61" Padding="7,4" FontSize="12" ToolTip="Enter the account login name, not a character name."/>
-        <Button x:Name="MakeAdminBtn" Content="Make Admin" Padding="8,7" FontSize="12" Margin="0,10,0,0" Background="#263B5E" BorderBrush="#D6B878"/>
+        <Grid Margin="0,10,0,0">
+         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+         <Button x:Name="MakeAdminBtn" Content="Make Admin" Padding="8,7" FontSize="12" Background="#263B5E" BorderBrush="#D6B878" ToolTip="Grant full Admin access (level 9)."/>
+         <Button x:Name="RemoveAdminBtn" Grid.Column="2" Content="Remove Admin" Padding="8,7" FontSize="12" Background="#332B23" BorderBrush="#947E7057" ToolTip="Reset account to normal player access (level 0)."/>
+        </Grid>
        </StackPanel>
       </Border>
      </Grid>
@@ -254,10 +419,12 @@
    <StackPanel x:Name="QuickLinks" Margin="0,22,35,0" VerticalAlignment="Top" Visibility="Collapsed">
     <TextBlock Text="QUICK LINKS" Foreground="#E4CA94" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,10"/>
     <StackPanel Orientation="Horizontal">
-     <Button x:Name="OpenLogsBtn" Content="Logs  ↗" Padding="16,8" Margin="0,0,10,0"/>
-     <Button x:Name="OpenConfigBtn" Content="Config  ↗" Padding="16,8" Margin="0,0,10,0"/>
-     <Button x:Name="OpenBackupsBtn" Content="Backups  ↗" Padding="16,8" Margin="0,0,10,0"/>
-     <Button x:Name="OpenClientBtn" Content="Client  ↗" Padding="16,8"/>
+     <Button x:Name="OpenModsConfigBtn" Content="Mods Config" Padding="13,7" Margin="0,0,8,0" Background="#263B5E" BorderBrush="#E8CB91" ToolTip="Configure all implemented server mods, stores, rates and QoL presets."/>
+     <Button x:Name="OpenLogsBtn" Content="Logs  ↗" Padding="13,7" Margin="0,0,8,0"/>
+     <Button x:Name="OpenConfigBtn" Content="Config  ↗" Padding="13,7" Margin="0,0,8,0"/>
+     <Button x:Name="OpenBackupsBtn" Content="Backups  ↗" Padding="13,7" Margin="0,0,8,0"/>
+     <Button x:Name="OpenClientBtn" Content="Client  ↗" Padding="13,7"/>
+     <Button x:Name="OpenWebsiteBtn" Content="Website  ↗" Padding="13,7" Margin="8,0,0,0" Visibility="Collapsed"/>
     </StackPanel>
    </StackPanel>
    <StackPanel x:Name="StatusBlock" Margin="0,6,35,0" VerticalAlignment="Top">

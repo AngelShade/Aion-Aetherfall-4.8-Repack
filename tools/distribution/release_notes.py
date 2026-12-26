@@ -166,7 +166,8 @@ def github_release_body(text, version, previous_version=None):
     changes = version_notes(text, version, previous_version)
     return (f'## What\'s changed in {version}\n\n{changes}\n\n'
             '## Compatibility\n\n'
-            'This cumulative update installs over repack **0.86 or any later version**. '
+            'This cumulative update installs over repack **0.98.14 or any later version** '
+            '(existing **0.86–0.98.13** installs must apply **v0.98.23** first, or download the **0.98.14** full repack). '
             'Your accounts, characters, progress, connections, settings and interface layouts are kept. '
             'No full reinstall or manual database reset/import is required. '
             'Optional language packs and HD textures remain separate.\n\n'
@@ -175,5 +176,7 @@ def github_release_body(text, version, previous_version=None):
             '2. Open **Aetherfall Setup/Hub** and choose **Update Repack**. '
             'Let Setup restart if it updates itself, then choose **Update Repack** again if needed.\n'
             '3. Start the servers and client normally.\n\n'
-            'For a new installation, download **Aetherfall-Downloader.zip** from this release. '
-            'The updater downloads only what you need and checks every file.\n')
+            'For a new installation, visit https://aetherfall-website.vercel.app/download or download '
+            '**Aetherfall 0.98.14 Full Repack** from Google Drive '
+            '(https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing), '
+            'extract it with 7-Zip, then open **Aetherfall Hub/Setup** and choose **Update Repack**.\n')

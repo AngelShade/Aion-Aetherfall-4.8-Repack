@@ -20,7 +20,9 @@ def payloads(package, schema=None, bootstrap=None, start=None):
     incoming = (package / 'Server/database/schema/aetherfall_gs.sql').read_text(encoding='utf-8-sig') if schema is None else schema
     schema = incoming
     bootstrap = (package / 'Server/database/bootstrap.sql').read_text(encoding='utf-8-sig') if bootstrap is None else bootstrap
-    start = (package / 'Control/Start-Servers.ps1').read_text(encoding='utf-8-sig') if start is None else start
+    start_source = SOURCE / 'Start-Servers.ps1'
+    if start is None:
+        start = start_source.read_text(encoding='utf-8-sig') if start_source.is_file() else (package / 'Control/Start-Servers.ps1').read_text(encoding='utf-8-sig')
     seed = (SOURCE / 'broker_sellers_initial.sql').read_text(encoding='utf-8')
     marker = '-- Reserved offline broker sellers for the standalone Aetherfall repack.'
     if marker in schema:

@@ -108,25 +108,62 @@ namespace Aetherfall {
   public static void Include(string root,Dictionary<string,byte[]> writes) {
    if(Installed(root)&&Archives.Any(a=>writes.ContainsKey(a)))writes.Add(IndexPath,Build(root,writes));
   }
+  static string recipeHash;
+  static string RecipeHash() {
+   if(recipeHash!=null) return recipeHash;
+   using(Stream resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("Aetherfall.CompanionArt.json")) {
+    if(resource==null) throw new InvalidDataException("The companion artwork recipe is missing from the launcher.");
+    using(MemoryStream mem=new MemoryStream()) { resource.CopyTo(mem); recipeHash=CustomQuests.Hash(mem.ToArray()); }
+   }
+   return recipeHash;
+  }
+  static uint PeekSpriteCount(string indexFullPath) {
+   using(FileStream f=new FileStream(indexFullPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) {
+    if(f.Length<12) return 0;
+    byte[] head=new byte[12];
+    if(f.Read(head,0,12)!=12 || Encoding.ASCII.GetString(head,0,8)!="AIART001") return 0;
+    return BitConverter.ToUInt32(head,8);
+   }
+  }
   // Also runs after all launch preparation, catching external archive edits and a
   // missing theme dependency even when the interface's own state is unchanged.
-  public static string Refresh(string root) {
+  public static string Refresh(string root) { return Refresh(root,null,true); }
+  public static string Refresh(string root,StartupCache cache,bool forceVerify) {
    if(!Installed(root))return "Companion artwork index is not installed.";
-   byte[] before=File.ReadAllBytes(Path.Combine(root,IndexPath)),expected=Build(root,null);
-   if(before.SequenceEqual(expected)) {
+   string indexFull=Path.Combine(root,IndexPath);
+   string domainKey="AIART001|"+RecipeHash();
+   if(cache!=null && !forceVerify) {
+    Dictionary<string,FileStampEntry> cached;
+    if(cache.DomainMatches("companion-art",domainKey,false,out cached)) {
+     uint count=PeekSpriteCount(indexFull);
+     if(count>0) {
+      if(GeneratedFiles.Missing(root,new[]{IndexPath}))GeneratedFiles.Record(root,new[]{IndexPath});
+      return "Companion artwork verified ("+count+" sprites).";
+     }
+    }
+   }
+   byte[] before=File.ReadAllBytes(indexFull),expected=Build(root,null);
+   bool unchanged=before.SequenceEqual(expected);
+   if(unchanged) {
     // Equal to what the current archives produce: legitimate even if it differs from the shipped copy.
     if(GeneratedFiles.Missing(root,new[]{IndexPath}))GeneratedFiles.Record(root,new[]{IndexPath});
-    return "Companion artwork verified ("+BitConverter.ToUInt32(expected,8)+" sprites).";
+   } else {
+    string temp=indexFull+".new";
+    try {
+     File.WriteAllBytes(temp,expected);
+     if(!File.ReadAllBytes(temp).SequenceEqual(expected)||!File.ReadAllBytes(indexFull).SequenceEqual(before))
+      throw new IOException("Companion artwork index changed during preparation.");
+     File.Replace(temp,indexFull,null);
+    } finally { if(File.Exists(temp))File.Delete(temp); }
+    GeneratedFiles.Record(root,new[]{IndexPath});
    }
-   string path=Path.Combine(root,IndexPath),temp=path+".new";
-   try {
-    File.WriteAllBytes(temp,expected);
-    if(!File.ReadAllBytes(temp).SequenceEqual(expected)||!File.ReadAllBytes(path).SequenceEqual(before))
-     throw new IOException("Companion artwork index changed during preparation.");
-    File.Replace(temp,path,null);
-   } finally { if(File.Exists(temp))File.Delete(temp); }
-   GeneratedFiles.Record(root,new[]{IndexPath});
-   return "Companion artwork index refreshed for the current client archives.";
+   if(cache!=null) {
+    var stamps=new Dictionary<string,FileStampEntry>();
+    stamps[IndexPath]=StartupCache.Stat(indexFull);
+    foreach(string archive in Archives) stamps[archive]=StartupCache.Stat(Path.Combine(root,archive));
+    cache.SaveDomain("companion-art",domainKey,stamps);
+   }
+   return unchanged?"Companion artwork verified ("+BitConverter.ToUInt32(expected,8)+" sprites).":"Companion artwork index refreshed for the current client archives.";
   }
  }
 }

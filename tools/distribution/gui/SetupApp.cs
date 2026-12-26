@@ -26,7 +26,7 @@ using Microsoft.Win32;
 using AetherfallUpdate;
 
 [assembly: AssemblyVersion("0.90.0.0")]
-[assembly: AssemblyFileVersion("0.90.1116.1")]
+[assembly: AssemblyFileVersion("0.90.1225.1")]
 
 namespace AetherfallSetup {
  public sealed class SetupSettings {
@@ -41,13 +41,13 @@ namespace AetherfallSetup {
  public sealed class ReleaseFile { public string name, sha256; public long bytes; }
  public sealed class ReleaseManifest {
   public int schema = 1;
-  public string product, version = "0.86", installFolder = "Aetherfall-0.86", torrentFolder = "", torrentFile = "Aetherfall-0.86.torrent", torrentSha256, infoHash, packageFilesIndexSha256;
+  public string product, version = "0.98.14", installFolder = "Aetherfall-0.98.14", torrentFolder = "", torrentFile = "Aetherfall-0.98.14.torrent", torrentSha256, infoHash, packageFilesIndexSha256;
   public long archiveBytes, installedBytes;
   public List<ReleaseFile> files = new List<ReleaseFile>();
  }
  public sealed class MirrorConfig {
   public int schema = 1;
-  public string release = "0.86";
+  public string release = "0.98.14";
   public List<string> WebSeeds = new List<string>();
   public Dictionary<string, List<string>> Files = new Dictionary<string, List<string>>();
   public List<string> SharePages = new List<string>();
@@ -64,9 +64,9 @@ namespace AetherfallSetup {
  public sealed partial class SetupApp {
   const string DefaultUpdateUrl="https://raw.githubusercontent.com/AngelShade/Aion-Aetherfall-4.8-Repack/main/latest-update.json";
   internal const string DefaultMirrorsUrl="https://raw.githubusercontent.com/AngelShade/Aion-Aetherfall-4.8-Repack/main/mirrors.json";
-  const string BaseArchiveName="Aetherfall-0.86.7z";
-  const long BaseArchiveBytes=39030688343L;
-  const string BaseArchiveSha256="7b5599837887a49d2b2bebb2ef73f4a9435b42b9686da62aec6354f9954af885";
+  const string BaseArchiveName="Aetherfall-0.98.14.7z";
+  const long BaseArchiveBytes=40395288956L;
+  const string BaseArchiveSha256="b06ba5653e4a30aeffb4af8839ac93f295432ede92c1e5f71231660caa8c9eca";
   Window window; Grid scene;
   string root, customArchivePath;
   bool busy, closed, preview, serverControlBusy;
@@ -156,6 +156,7 @@ namespace AetherfallSetup {
    Btn("ServersTab").Click += delegate { SwitchTab("Servers"); };
    Btn("PathsTab").Click += delegate { SwitchTab("Paths"); };
    InitializeMods();
+   InitializeModsConfig();
    InitializeLanguages();
    InitializeVerify();
    Btn("OpenInstallFolder").Click += delegate { OpenFolder(ResolveInstallPath()); };
@@ -181,6 +182,7 @@ namespace AetherfallSetup {
     Btn("OpenConfigBtn").Click += delegate { OpenFolder(System.IO.Path.Combine(original.ServerRoot,"game-server","config")); };
     Btn("OpenBackupsBtn").Click += delegate { OpenFolder(original.BackupsRoot); };
     Btn("OpenClientBtn").Click += delegate { OpenFolder(original.ClientRoot); };
+    Btn("OpenWebsiteBtn").Click += delegate { OpenWebsite(); };
     SwitchTab("Servers");
    }
 
@@ -304,7 +306,7 @@ namespace AetherfallSetup {
     ? System.IO.Path.GetFullPath(settings.InstallDirectory)
     : System.IO.Path.GetFullPath(System.IO.Path.Combine(baseRoot, settings.InstallDirectory));
    if (HasInstalledPayload(installBase)) return installBase;
-   string expected = System.IO.Path.Combine(installBase, manifest.installFolder ?? "Aetherfall-0.86");
+   string expected = System.IO.Path.Combine(installBase, manifest.installFolder ?? "Aetherfall-0.98.14");
    if (HasInstalledPayload(expected)) return expected;
    if (Directory.Exists(installBase)) {
     string[] existing = Directory.GetDirectories(installBase, "Aetherfall-*").Where(HasInstalledPayload).ToArray();
@@ -336,14 +338,14 @@ namespace AetherfallSetup {
      if (r != null && !String.IsNullOrWhiteSpace(r.Version)) return r.Version;
     } catch {}
    }
-   return manifest.version ?? "0.86";
+   return manifest.version ?? "0.98.14";
   }
 
   string FindCompleteLocalArchive() {
    if (!String.IsNullOrEmpty(customArchivePath) && File.Exists(customArchivePath)) return customArchivePath;
    ReleaseFile rf = (manifest.files != null && manifest.files.Count > 0) ? manifest.files[0] : null;
-   string archiveName = rf != null ? rf.name : ("Aetherfall-" + (manifest.version ?? "0.86") + ".7z");
-   long expectedBytes = rf != null ? rf.bytes : 39030688343L;
+   string archiveName = rf != null ? rf.name : ("Aetherfall-" + (manifest.version ?? "0.98.14") + ".7z");
+   long expectedBytes = rf != null ? rf.bytes : 40395288956L;
    string dlRoot = ResolveDownloadDir();
    foreach (string dir in new[] { dlRoot, root }) {
     string candidate = System.IO.Path.Combine(dir, archiveName);
@@ -358,9 +360,9 @@ namespace AetherfallSetup {
   bool GetPartialDownloadProgress(out long doneBytes, out long totalBytes, out double pct) {
    doneBytes = 0;
    ReleaseFile rf = (manifest.files != null && manifest.files.Count > 0) ? manifest.files[0] : null;
-   totalBytes = rf != null ? rf.bytes : 39030688343L;
+   totalBytes = rf != null ? rf.bytes : 40395288956L;
    pct = 0;
-   string archiveName = rf != null ? rf.name : ("Aetherfall-" + (manifest.version ?? "0.86") + ".7z");
+   string archiveName = rf != null ? rf.name : ("Aetherfall-" + (manifest.version ?? "0.98.14") + ".7z");
    const int chunkSize = 8 * 1024 * 1024;
    int totalChunks = (int)((totalBytes + chunkSize - 1) / chunkSize);
 
@@ -389,6 +391,7 @@ namespace AetherfallSetup {
 
   void RefreshState(bool preserveStatus = false) {
    RefreshMods();
+   RefreshModsConfig();
    string pkg = ResolveInstallPath();
    string ver = InstalledVersion();
    bool installed = IsInstalled();
@@ -405,6 +408,15 @@ namespace AetherfallSetup {
     foreach(string name in new[]{"HubPanel","ServersSubtitle","StatusBlock"})Find<FrameworkElement>(name).Visibility=Visibility.Collapsed;
     ((FrameworkElement)Find<Ellipse>("InstallDot").Parent).Visibility=Visibility.Collapsed;
     foreach(string name in new[]{"GameDotRow","ChatDotRow","QuickLinks"})Find<FrameworkElement>(name).Visibility=Visibility.Visible;
+    Button websiteBtn=Btn("OpenWebsiteBtn");
+    string websiteScript=original.WebsiteScriptPath();
+    if(!String.IsNullOrWhiteSpace(websiteScript) && File.Exists(websiteScript)) {
+     websiteBtn.ToolTip="Open Aetherfall Website ("+websiteScript+").";
+     websiteBtn.Visibility=Visibility.Visible;
+    } else {
+     websiteBtn.ToolTip=null;
+     websiteBtn.Visibility=Visibility.Collapsed;
+    }
     return;
    }
    Text("ReleaseLabel").Text = "  REPACK HUB & AUTO-UPDATER  ·  " + ver;
@@ -481,7 +493,11 @@ namespace AetherfallSetup {
 
   void SwitchTab(string tab) {
    if(original!=null&&tab=="Languages")tab="Servers";
-   foreach (string name in new[] { "Hub", "Servers", "Mods", "Languages", "Paths" }) {
+   if(tab=="Config") {
+    OpenModsConfigWindow();
+    return;
+   }
+   foreach (string name in new[] { "Hub", "Servers", "Config", "Mods", "Languages", "Paths" }) {
     Find<FrameworkElement>(name + "Panel").Visibility = name == tab ? Visibility.Visible : Visibility.Collapsed;
     Btn(name + "Tab").Background = Brush(name == tab ? "#B8252C4E" : "#00000000");
     Btn(name + "Tab").BorderBrush = Brush(name == tab ? "#749B8E6E" : "#00000000");
@@ -494,7 +510,7 @@ namespace AetherfallSetup {
    if (busy) return;
    var dlg = new SaveFileDialog {
     Title = "Choose where to place the Aetherfall folder",
-    FileName = manifest.installFolder ?? "Aetherfall-0.86",
+    FileName = manifest.installFolder ?? "Aetherfall-0.98.14",
     Filter = "Folder|*.folder",
     CheckPathExists = true
    };
@@ -502,7 +518,7 @@ namespace AetherfallSetup {
     string parent = System.IO.Path.GetDirectoryName(dlg.FileName);
     if (!String.IsNullOrEmpty(parent)) {
      settings.InstallDirectory = parent;
-     settings.InstalledPath = System.IO.Path.Combine(parent, manifest.installFolder ?? "Aetherfall-0.86");
+     settings.InstalledPath = System.IO.Path.Combine(parent, manifest.installFolder ?? "Aetherfall-0.98.14");
      SaveSettingsFromUi();
     }
    }
@@ -707,15 +723,7 @@ namespace AetherfallSetup {
       urls.Add(url.Trim());
     }
    }
-   // These mirrors contain this exact pinned base archive, not arbitrary releases.
-   if ((urls.Count == 0 || urls.Contains("https://mega.nz/file/hJt0hYTC#fr0RDjsLl4CriZ5dw8MljBhrlP6nD4oYkaErD2iW-vQ")) &&
-       fileInfo.name == BaseArchiveName && fileInfo.bytes == BaseArchiveBytes &&
-       String.Equals(fileInfo.sha256, BaseArchiveSha256, StringComparison.OrdinalIgnoreCase)) {
-    foreach (string url in new [] {
-     "https://mega.nz/file/hJt0hYTC#fr0RDjsLl4CriZ5dw8MljBhrlP6nD4oYkaErD2iW-vQ",
-     "https://drive.usercontent.google.com/download?id=1kzr5xNIezRPlFHVDQrV1P6B7nNScS_R2&export=download&confirm=t"
-    }) if (!urls.Contains(url)) urls.Add(url);
-   }
+   // Legacy 0.86 MEGA/Google Drive mirrors were removed; new installs use the 0.98.14 archive on the website.
    return urls;
   }
 
@@ -1064,7 +1072,7 @@ namespace AetherfallSetup {
    CleanStaleLocksAndProcesses(archivePath, false);
 
    string aria = System.IO.Path.Combine(root, "bin", "aria2c.exe");
-   string torrent = System.IO.Path.Combine(root, manifest.torrentFile ?? "Aetherfall-0.86.torrent");
+   string torrent = System.IO.Path.Combine(root, manifest.torrentFile ?? "Aetherfall-0.98.14.torrent");
    if (!File.Exists(aria)) throw new FileNotFoundException("bin\\aria2c.exe is missing.");
    if (!File.Exists(torrent)) throw new FileNotFoundException("Torrent file is missing: " + torrent);
 
@@ -1341,7 +1349,7 @@ namespace AetherfallSetup {
       latest = new JavaScriptSerializer().Deserialize<LatestUpdateManifest>(web.DownloadString(settings.UpdateUrl));
      if (latest == null || latest.schema != 1 || String.IsNullOrWhiteSpace(latest.downloaderSha256) ||
          !Regex.IsMatch(latest.downloaderSha256,@"\A[0-9a-fA-F]{64}\z") || latest.downloaderBytes <= 0 || latest.downloaderBytes > 64L*1024*1024)
-      throw new InvalidDataException("The update channel has no verified complete installer. Download the current Aetherfall-Downloader.zip from the release page, extract it into a separate folder and open Aetherfall Setup.exe.");
+      throw new InvalidDataException("Download Aetherfall 0.98.14 Full Repack from https://aetherfall-website.vercel.app/download, extract it with 7-Zip, and run Aetherfall Hub.exe / Setup.exe -> Update Repack.");
      string cache = System.IO.Path.Combine(ResolveDownloadDir(),"Setup-"+latest.downloaderSha256.ToLowerInvariant()+".zip");
      Directory.CreateDirectory(System.IO.Path.GetDirectoryName(cache));
      UpdateTransfer.DownloadResumable(latest.downloaderUrl,cache,latest.downloaderBytes,latest.downloaderSha256,cancel);
@@ -1647,29 +1655,30 @@ namespace AetherfallSetup {
 
   async Task PollPorts() {
    if (closed) return;
+   ServerPortSet ports = ResolveEffectiveServerPorts();
    bool dbUp = false, gsUp = false, gameUp = false, chatUp = false;
    await Task.Run(() => {
     try {
      var listeners = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
-     dbUp = listeners.Any(p => p.Port == (original!=null?original.DatabasePort:33306));
-     gsUp = listeners.Any(p => p.Port == (original!=null?original.LoginPort:2106));
+     dbUp = listeners.Any(p => p.Port == ports.DatabasePort);
+     gsUp = listeners.Any(p => p.Port == ports.LoginClient);
      if (original != null) {
-      gameUp = listeners.Any(p => p.Port == original.GamePort);
-      chatUp = listeners.Any(p => p.Port == original.ChatPort);
+      gameUp = listeners.Any(p => p.Port == ports.GameClient);
+      chatUp = listeners.Any(p => p.Port == ports.ChatClient);
      }
     } catch {}
    });
    if (closed) return;
    Find<Ellipse>("DbDot").Fill = Brush(dbUp ? "#9CDEC3" : "#7E8B9B");
-   Text("DbBadge").Text = dbUp ? "Database ready ("+(original!=null?original.DatabasePort:33306)+")" : "Database stopped";
+   Text("DbBadge").Text = dbUp ? "Database ready (" + ports.DatabasePort + ")" : "Database stopped";
    Find<Ellipse>("GsDot").Fill = Brush(gsUp ? "#9CDEC3" : "#7E8B9B");
-   Text("GsBadge").Text = gsUp ? "LoginServer online ("+(original!=null?original.LoginPort:2106)+")" : "Servers stopped";
+   Text("GsBadge").Text = gsUp ? "LoginServer online (" + ports.LoginClient + ")" : "Servers stopped";
    if (original != null) {
-    Text("GsBadge").Text = gsUp ? "LoginServer online (" + original.LoginPort + ")" : "LoginServer stopped";
+    Text("GsBadge").Text = gsUp ? "LoginServer online (" + ports.LoginClient + ")" : "LoginServer stopped";
     Find<Ellipse>("GameDot").Fill = Brush(gameUp ? "#9CDEC3" : "#7E8B9B");
-    Text("GameBadge").Text = gameUp ? "GameServer online (" + original.GamePort + ")" : "GameServer stopped";
+    Text("GameBadge").Text = gameUp ? "GameServer online (" + ports.GameClient + ")" : "GameServer stopped";
     Find<Ellipse>("ChatDot").Fill = Brush(chatUp ? "#9CDEC3" : "#7E8B9B");
-    Text("ChatBadge").Text = chatUp ? "ChatServer online (" + original.ChatPort + ")" : "ChatServer stopped";
+    Text("ChatBadge").Text = chatUp ? "ChatServer online (" + ports.ChatClient + ")" : "ChatServer stopped";
    }
   }
 
@@ -1754,38 +1763,89 @@ namespace AetherfallSetup {
    } catch (Exception ex) { MessageBox.Show(ex.Message, "Aion Aetherfall"); }
   }
 
+  void OpenWebsite() {
+   string script=original!=null?original.WebsiteScriptPath():null;
+   if(!String.IsNullOrWhiteSpace(script) && File.Exists(script)) {
+    try {
+     Process.Start(new ProcessStartInfo(script) {
+      WorkingDirectory=System.IO.Path.GetDirectoryName(script),
+      UseShellExecute=true
+     });
+     Text("ServerControlFeedback").Text="Launching local Aetherfall Website…";
+    } catch (Exception ex) {
+     Text("ServerControlFeedback").Text="Could not launch website: "+ex.Message;
+     MessageBox.Show(ex.Message, "Aion Aetherfall", MessageBoxButton.OK, MessageBoxImage.Error);
+    }
+    return;
+   }
+   try {
+    Process.Start(new ProcessStartInfo("https://aetherfall-website.vercel.app") { UseShellExecute=true });
+    Text("ServerControlFeedback").Text="Opening Aetherfall Website…";
+   } catch (Exception ex) {
+    Text("ServerControlFeedback").Text="Could not open website: "+ex.Message;
+    MessageBox.Show(ex.Message, "Aion Aetherfall", MessageBoxButton.OK, MessageBoxImage.Error);
+   }
+  }
+
   void RenderPreview(string[] args) {
    int at = Array.IndexOf(args, "--preview");
    string dest = (at >= 0 && at + 1 < args.Length) ? args[at + 1] : "setup-preview.png";
    if(args.Contains("--servers"))SwitchTab("Servers");
+   if(args.Contains("--config") || args.Contains("--ports") || args.Contains("--qol")) {
+    EnsureModsConfigWindow();
+    RefreshModsConfig();
+    foreach(string a in args) {
+     if(a.StartsWith("--cube-unified=", StringComparison.OrdinalIgnoreCase)) modWorkingValues[CubeUnifiedKey] = a.Substring(15).Trim();
+     else if(a.StartsWith("--cube-start=", StringComparison.OrdinalIgnoreCase)) modWorkingValues[CubeStartKey] = a.Substring(13).Trim();
+     else if(a.StartsWith("--cube-max=", StringComparison.OrdinalIgnoreCase)) modWorkingValues[CubeMaxKey] = a.Substring(11).Trim();
+    }
+    if(args.Contains("--ports")) SelectModCategory("Ports");
+    else if(args.Contains("--qol")) SelectModCategory("QoL");
+    else ApplyModPreset("Vanilla+");
+    foreach(string name in new[]{"PresetDefaultBtn","PresetVanillaBtn","PresetHardcoreBtn","ConfigOpenFileBtn","ConfigResetBtn","ConfigSaveBtn"})Btn(name).IsEnabled=true;
+    var root = modsConfigWindow != null ? modsConfigWindow.Content as FrameworkElement : null;
+    if (root != null) {
+     if (window != null && window.Resources != null) root.Resources = window.Resources;
+     double pw = 920, ph = args.Contains("--qol") ? 820 : 760;
+     root.Measure(new Size(pw, ph));
+     root.Arrange(new Rect(0, 0, pw, ph));
+     root.UpdateLayout();
+     var mbmp = new RenderTargetBitmap((int)pw, (int)ph, 96, 96, PixelFormats.Pbgra32);
+     mbmp.Render(root);
+     var menc = new PngBitmapEncoder();
+     menc.Frames.Add(BitmapFrame.Create(mbmp));
+     using (var fs = File.Create(dest)) menc.Save(fs);
+     return;
+    }
+   }
    if(args.Contains("--mods")) {
     SwitchTab("Mods");
     Text("HdStatus").Text="Standard textures active";
     Text("HdPackInfo").Text="Optional HD pack · 3.57 GiB";
     Text("ModsFeedback").Text="Choose a texture option or manage a local account.";
-    foreach(string name in new[]{"HdDownloadBtn","HdInstallBtn","MakeAdminBtn"})Btn(name).IsEnabled=true;
+    foreach(string name in new[]{"HdDownloadBtn","HdInstallBtn","MakeAdminBtn","RemoveAdminBtn"})Btn(name).IsEnabled=true;
     Find<CheckBox>("HdToggle").IsEnabled=true;
     Find<TextBox>("AdminAccountBox").IsEnabled=true;
    }
-   Text("InstallPathLabel").Text = @"D:\Games\Aetherfall-0.86";
+   Text("InstallPathLabel").Text = @"D:\Games\Aetherfall-0.98.14";
    Text("HeroHeadline").Text = "Install & Manage Aetherfall.";
    Find<Ellipse>("InstallDot").Fill = Brush("#E0B580");
    Text("InstallBadge").Text = "Downloading (38.4%)";
    Text("PrimaryLabel").Text = "PAUSE";
-   Text("LaunchCaption").Text = "DOWNLOADING & VERIFYING (v0.86)";
+   Text("LaunchCaption").Text = "DOWNLOADING & VERIFYING (v0.98.14)";
    scene.Measure(new Size(1180, 744));
    scene.Arrange(new Rect(0, 0, 1180, 744));
    scene.UpdateLayout();
-   SetProgress(0.384, "38.4%  (13.96 GB / 36.35 GB)", "⚡ 42.8 MB/s   ·   ETA 08m 45s");
-   Text("StatusTitle").Text = "Downloading Aetherfall 0.86 — 38.4%";
-   Text("StatusDetail").Text = "Downloaded 13.96 GB of 36.35 GB  ·  8 parallel range streams (Resume enabled)";
-   if(args.Contains("--mods")) {
-    Text("ReleaseLabel").Text="  REPACK HUB & AUTO-UPDATER  ·  0.94";
-    Text("InstallBadge").Text="Installed (v0.94)";
+   SetProgress(0.384, "38.4%  (14.45 GB / 37.62 GB)", "⚡ 42.8 MB/s   ·   ETA 08m 45s");
+   Text("StatusTitle").Text = "Downloading Aetherfall 0.98.14 — 38.4%";
+   Text("StatusDetail").Text = "Downloaded 14.45 GB of 37.62 GB  ·  8 parallel range streams (Resume enabled)";
+   if(args.Contains("--mods") || args.Contains("--config") || args.Contains("--ports")) {
+    Text("ReleaseLabel").Text="  REPACK HUB & AUTO-UPDATER  ·  0.98.19";
+    Text("InstallBadge").Text="Installed (v0.98.19)";
     Text("PrimaryLabel").Text="PLAY";Text("LaunchCaption").Text="OPEN AETHERFALL GAME LAUNCHER";
     Text("StatusBanner").Text="AETHERFALL REPACK MANAGER";
     Text("StatusTitle").Text="Ready for Atreia.";
-    Text("StatusDetail").Text="Manage textures and account access in the Hub.";
+    Text("StatusDetail").Text=args.Contains("--ports")?"Configure Login, Game, Chat, Bridge and Web HTTP ports without editing multiple files.":(args.Contains("--config")?"Tune server mods, stores, rates and QoL presets before starting GameServer.":"Manage textures and account access in the Hub.");
     SetProgress(0,"","");
    }
    scene.UpdateLayout();

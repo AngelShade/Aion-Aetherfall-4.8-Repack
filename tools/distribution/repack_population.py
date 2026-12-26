@@ -19,7 +19,8 @@ def payloads(package, schema=None, bootstrap=None):
     if bootstrap.count(incoming) != 1:
         raise ValueError('Fresh bootstrap must contain exactly one matching GS schema')
     bootstrap = bootstrap.replace(incoming, schema, 1)
-    start = (package/'Control/Start-Servers.ps1').read_text(encoding='utf-8-sig')
+    start_source = SOURCE/'Start-Servers.ps1'
+    start = start_source.read_text(encoding='utf-8-sig') if start_source.is_file() else (package/'Control/Start-Servers.ps1').read_text(encoding='utf-8-sig')
     if "'Initialize-PlayerbotPopulation.ps1'" not in start:
         if start.count('Assert-OwnDatabase\n') != 1:
             raise ValueError('Expected the native repack server-start ownership check')

@@ -25,13 +25,16 @@
   </Style>
  </Window.Resources>
  <Viewbox Stretch="Uniform"><Grid x:Name="Scene" Width="1180" Height="744">
-  <Border Margin="13" Background="#07121D" CornerRadius="19"/>
-  <Border Margin="17" CornerRadius="17" ClipToBounds="True"><Grid>
-   <Image x:Name="Hero" Stretch="UniformToFill"/>
-   <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F507111D" Offset="0"/><GradientStop Color="#E5091623" Offset="0.19"/><GradientStop Color="#9B081421" Offset="0.45"/><GradientStop Color="#00081321" Offset="0.76"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
-   <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FF07111D" Offset="0"/><GradientStop Color="#F0071420" Offset="0.18"/><GradientStop Color="#00061421" Offset="0.65"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
-   <Canvas x:Name="Motes" IsHitTestVisible="False" ClipToBounds="True"/>
-  </Grid></Border>
+  <!-- Clipped strictly inside frame.png's solid metal band (6+ px inside outer alpha, 8+ px outside inner opening). -->
+  <Grid Background="#07121D">
+   <Grid.Clip><RectangleGeometry Rect="27,25,1126,679" RadiusX="76" RadiusY="76"/></Grid.Clip>
+   <Grid Margin="17">
+    <Image x:Name="Hero" Stretch="UniformToFill"/>
+    <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F507111D" Offset="0"/><GradientStop Color="#E5091623" Offset="0.19"/><GradientStop Color="#9B081421" Offset="0.45"/><GradientStop Color="#00081321" Offset="0.76"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+    <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FF07111D" Offset="0"/><GradientStop Color="#F0071420" Offset="0.18"/><GradientStop Color="#00061421" Offset="0.65"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+    <Canvas x:Name="Motes" IsHitTestVisible="False" ClipToBounds="True"/>
+   </Grid>
+  </Grid>
   <Border x:Name="DragArea" Margin="60,32,146,0" Height="116" VerticalAlignment="Top" Background="Transparent"/>
   <StackPanel Margin="148,52,0,0" Width="355" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
    <Image x:Name="AionLogo" Width="173" Height="45" Stretch="Uniform"/>
@@ -68,11 +71,11 @@
      <TextBlock Text="Applies on your next launch. In-game windows use connection details supplied by your game server." Foreground="#BCD0DA" FontSize="11" TextWrapping="Wrap" Margin="0,7,0,16"/>
      <TextBlock Text="GRAPHICS RENDERER" Foreground="#B8CCD5" FontSize="10" Margin="0,0,0,12"/>
      <StackPanel Orientation="Horizontal"><RadioButton x:Name="Vulkan" Content="Vulkan / DXVK" GroupName="Renderer"/><RadioButton x:Name="Direct3D" Content="Direct3D 9" GroupName="Renderer"/></StackPanel>
-     <TextBlock Text="Applies on the next game launch. Keep Aion closed to change it. The Aetherfall Interface and other mods are in Mods." Foreground="#BCD0DA" FontSize="12" Margin="0,10,0,19" TextWrapping="Wrap"/>
+     <TextBlock Text="Applies on the next game launch. Keep Aion closed to change it. Your in-game graphics settings are preserved across launches; Vulkan automatically prefers a dedicated GPU on dual-GPU systems." Foreground="#BCD0DA" FontSize="12" Margin="0,10,0,16" TextWrapping="Wrap"/>
      <CheckBox x:Name="Animations" Content="Animated aether and ambient particles" IsChecked="True"/>
      <CheckBox x:Name="CloseAfter" Content="Close launcher when the login screen is ready" IsChecked="False"/>
     </StackPanel></ScrollViewer>
-    <Grid Grid.Row="1" Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions><Button x:Name="SaveSettings" Content="Save settings" Style="{DynamicResource LanguagePrimary}" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="20,9"/><TextBlock x:Name="SettingsFeedback" Grid.Column="1" Foreground="#EAD29E" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0,0,0"/></Grid></Grid>
+    <Grid Grid.Row="1" Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions><Button x:Name="SaveSettings" Content="Save settings" Style="{DynamicResource LanguagePrimary}" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="20,9"/><Button x:Name="ResetGraphics" Grid.Column="1" Content="Restore High Quality defaults" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="14,9" Margin="10,0,0,0" FontSize="12"/><TextBlock x:Name="SettingsFeedback" Grid.Column="2" Foreground="#EAD29E" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0,0,0"/></Grid></Grid>
    </Border>
    <Border x:Name="LanguagesPanel" Visibility="Collapsed" Background="#EF0A1521" BorderBrush="#8A6D3C" BorderThickness="1" Padding="25,18" CornerRadius="3">
     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
@@ -97,8 +100,8 @@
     </Button><TextBlock x:Name="LaunchCaption" Text="AION 4.8  ·  64-BIT CLIENT" Foreground="#C4D3D9" FontSize="10" HorizontalAlignment="Center" Margin="0,13,0,0"/>
    </StackPanel>
   </Grid>
-  <Image x:Name="Frame" Stretch="Fill" IsHitTestVisible="False"/>
   <Grid x:Name="ModsOverlay" Visibility="Collapsed" TextElement.FontFamily="Tahoma">
+   <Grid.Clip><RectangleGeometry Rect="27,25,1126,679" RadiusX="76" RadiusY="76"/></Grid.Clip>
    <Grid.Resources>
     <Style TargetType="ScrollBar">
      <Setter Property="Width" Value="8"/><Setter Property="MinWidth" Value="8"/>
@@ -184,7 +187,7 @@
      </ControlTemplate></Setter.Value></Setter>
     </Style>
    </Grid.Resources>
-   <Border Margin="13" CornerRadius="19" Background="#C4050A12"/>
+   <Rectangle Fill="#C4050A12"/>
    <Border x:Name="ModsWindow" Width="880" Height="604" Background="#070d16" BorderBrush="#2e4a61" BorderThickness="1" CornerRadius="3">
     <Grid><Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="52"/><RowDefinition/><RowDefinition Height="64"/></Grid.RowDefinitions>
      <Border Background="#0e1b29" BorderBrush="#8a6d3c" BorderThickness="0,0,0,1" CornerRadius="3,3,0,0">
@@ -221,5 +224,6 @@
     </Grid>
    </Border>
   </Grid>
+  <Image x:Name="Frame" Stretch="Fill" IsHitTestVisible="False"/>
  </Grid></Viewbox>
 </Window>

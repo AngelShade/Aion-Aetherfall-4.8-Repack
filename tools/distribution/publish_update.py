@@ -1,4 +1,4 @@
-"""Prepare cumulative chunked updates against baseline 0.86 and publish only when requested.
+"""Prepare cumulative chunked updates against baseline 0.98.14 and publish only when requested.
 
 The prepared flow retains the installed version/index. The legacy scan flow also
 refreshes release metadata before entering the same chunk builder and publisher.
@@ -26,9 +26,6 @@ try:
     os.environ.setdefault('SSL_CERT_FILE', certifi.where())
 except ImportError:
     pass
-
-DOWNLOAD_URL = 'https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Downloader.zip'
-LEGACY_DOWNLOAD_URL = 'https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.86/Aetherfall-Downloader.zip'
 
 
 def previous_release(version):
@@ -67,12 +64,12 @@ def prepare_downloader(dist_dir, output_dir, setup, latest, changelog):
 
 def refresh_public_download_links(contents_api, headers, changelog, version):
     import base64
-    from sync_release_text import homepage_readme
+    from sync_release_text import homepage_readme, normalize_public_download_links
     request = urllib.request.Request(contents_api + '/README.md?ref=main', headers=headers)
     with urllib.request.urlopen(request) as response:
         record = json.loads(response.read().decode())
     before = base64.b64decode(record['content']).decode('utf-8')
-    after = before.replace(LEGACY_DOWNLOAD_URL, DOWNLOAD_URL)
+    after = normalize_public_download_links(before)
     try:
         after = homepage_readme(after, changelog, version)
     except ValueError as error:
@@ -140,11 +137,11 @@ def scan_and_build_patch(package: Path, baseline_path: Path, dist_dir: Path, tar
     client_release_file = package / 'Client' / 'Mods' / 'release.json'
 
     release_data = json.loads(release_file.read_text(encoding='utf-8-sig'))
-    current_ver = str(release_data.get('Version', '0.86'))
+    current_ver = str(release_data.get('Version', '0.98.14'))
     if not target_version:
         target_version = next_version(current_ver)
 
-    print(f'[1/4] Scanning repack folder against baseline 0.86 (target version: {target_version})...')
+    print(f'[1/4] Scanning repack folder against baseline 0.98.14 (target version: {target_version})...')
     baseline = json.loads(baseline_path.read_text(encoding='utf-8-sig'))
     current_index = json.loads(files_file.read_text(encoding='utf-8-sig'))
 
@@ -266,7 +263,7 @@ def publish_prepared(package, baseline_path, dist_dir, target_version, upload):
         entry = next((record for record in patch['files'] if record['path'].casefold() == 'files.json'), None)
         rebuild = not entry or entry['sha256'] != sha256_file(package / 'FILES.json')
     if rebuild:
-        build_patch(package, baseline_path, patch_dir, base, setup)
+        build_patch(package, baseline_path, patch_dir, base, setup, base_version=layout.get('baseVersion', '0.98.14'))
         latest = json.loads(latest_path.read_text())
     patch = read_patch(patch_path)
     entry = next((record for record in patch['files'] if record['path'].casefold() == 'files.json'), None)
@@ -458,7 +455,7 @@ if __name__ == '__main__':
     parser.add_argument('--no-upload', action='store_true', help='Build patch ZIP locally without uploading to GitHub')
     args = parser.parse_args()
     args.dist = release_path(args.dist)
-    args.baseline = release_path(args.baseline) if args.baseline else args.dist / 'Maintenance/Baseline/baseline-files-0.86.json'
+    args.baseline = release_path(args.baseline) if args.baseline else args.dist / 'Maintenance/Baseline/baseline-files-0.98.14.json'
     layout_path = args.dist / 'Maintenance/release-layout.json'
     if layout_path.is_file():
         layout = json.loads(layout_path.read_text(encoding='utf-8-sig'))

@@ -15,6 +15,10 @@ from release_notes import (changelog_sections, github_release_body, player_notes
 
 ROOT = Path(__file__).resolve().parents[2]
 RELEASES = 'https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases'
+LATEST_DOWNLOAD_URL = 'https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing'
+PINNED_DOWNLOAD_URL = re.compile(
+    re.escape(RELEASES + '/download/') + r'v[0-9.]+/Aetherfall-Downloader[^)\s"\']*\.zip'
+)
 API = 'https://api.github.com/repos/AngelShade/Aion-Aetherfall-4.8-Repack/releases'
 CONTENTS = 'https://api.github.com/repos/AngelShade/Aion-Aetherfall-4.8-Repack/contents/README.md'
 WHATS_NEW_START = '<!-- whats-new:start -->'
@@ -304,9 +308,8 @@ def generated_files(root, version, metadata=None):
         if item.get('category') == 'Update' and item['slug'] != slug and item.get('is_featured'):
             changes[('articles', i, 'is_featured')] = False
 
-    sizes = {'aetherfall-installer-kit': ('Aetherfall-Downloader.zip', 'downloaderBytes'),
-             'aetherfall-setup': ('Aetherfall-Setup.exe', 'setupExeBytes'),
-             'aetherfall-manual-update': ('Aetherfall-Setup.exe', 'setupExeBytes')}
+    # Keep the 0.98.14 Google Drive full archive pinned; only the updater Setup EXE tracks each release.
+    sizes = {'aetherfall-manual-update': ('Aetherfall-Setup.exe', 'setupExeBytes')}
     if metadata and str(metadata.get('version')) != version:
         raise ValueError('Prepared metadata version differs from ' + version)
     for slug_key, (filename, size_key) in sizes.items():
@@ -323,7 +326,7 @@ def generated_files(root, version, metadata=None):
             changes[('downloads', index, 'file_size_bytes')] = size
     website = content.replace(changes, insertions)
     info = read(root / INFO)
-    info, count = re.subn(r'<p>[^\n]*</p>(?=\s*</div>\s*<div class="info-release-actions">)',
+    info, count = re.subn(r'<p>[^\n]*</p>(?=\s*(?:<ul\b[\s\S]*?</ul>\s*)?</div>\s*<div class="info-release-actions">)',
                           lambda _: '<p>' + inline(first_paragraph) + '</p>', info)
     if count != 1:
         raise ValueError('Website info page must have one release blurb')
@@ -414,8 +417,14 @@ def github_body(text, version):
     return github_release_body(section_text(section), section.version, '0.0')
 
 
+def normalize_public_download_links(readme):
+    """Replace any pinned release downloader archive URL with the stable latest-release link."""
+    return PINNED_DOWNLOAD_URL.sub(LATEST_DOWNLOAD_URL, readme)
+
+
 def homepage_readme(readme, text, version):
-    """Keep the default branch's title and What's new block on the given release."""
+    """Keep the default branch's title, downloader links and What's new block on the given release."""
+    readme = normalize_public_download_links(readme)
     section = release_section(text, version)
     version = section.version
     first_paragraph = ' '.join(section.intro.split('\n\n')[0].split())
