@@ -80,7 +80,7 @@ local function moverCandidates()
         end
     end
     for id = 1, PLUGIN_FIRST - 1 do
-        local d = not seen[id] and dialog(id)
+        local d = not seen[id] and not AF.Native.IsPluginSlot(id) and dialog(id)
         local name = d and tostring(d.name):gsub('_dialog$', '')
         local wanted = d and (movable(d, sw, sh) or (NAMED_MOVERS[name] and d.w >= 8 and d.h >= 6 and d.w < sw * .95 and d.h < sh * .95)
                               or (nativeMovable(d) and S.seen[id] == d.name and d.w > 0 and d.h > 0 and d.w < sw * .6 and d.h < sh * .6))
@@ -195,12 +195,15 @@ function M:Settings(mv)
     end
     local own=({[D.basic_status or -1]='UnitFramePlayer',[D.target or -1]='UnitFrameTarget',
         [D.target_assist or -1]='UnitFrameTargetoftarget',[D.party or -1]='UnitFrameParty',
-        [D.chat or -1]='Chat',[D.chat_input or -1]='Chat',[D.exp_bar or -1]='General',[D.start or -1]='Shortcuts'})[mv.id]
+        [D.chat or -1]='Chat',[D.chat_input or -1]='Chat',
+        [D.exp_bar or -1]='General Visibility',[D.buff_status or -1]='General Visibility',
+        [D.debuff_status or -1]='General Visibility',[D.target_buff or -1]='General Visibility',
+        [D.start or -1]='Shortcuts'})[mv.id]
     return own or (self:Category(mv)=='Action bars' and 'Action Bars') or (mv.id==D.radar and 'Minimap') or 'Movers'
 end
 function M:Move(mv,tx,ty,sw,sh)
     local rx,ry=tx-(mv.ox or 0),ty-(mv.oy or 0)
-    local d=mv.id<PLUGIN_FIRST and dialog(mv.id)
+    local d=mv.id<PLUGIN_FIRST and not AF.Native.IsPluginSlot(mv.id) and dialog(mv.id)
     local k=key(mv.id);local previous,binding,saveAt=AF.Movers:GetKey(k),AF.Movers:GetBinding(k),AF.DB:SaveAt()
     remember(mv.id,d or (mv.name and {name=mv.name}),rx,ry,sw,sh)
     local placed=true
@@ -221,17 +224,26 @@ function M:AfterMove(mv)
     if mv.id==D.target then AF:Call('TargetDetails','Update') end
 end
 function M:Reset(mv,sw,sh)
-    local def=AF:Call('Placement','Default',mv.id)
-    if mv.id==D.radar then AF:Send('HoldLayout')
+    local d=mv.id<PLUGIN_FIRST and not AF.Native.IsPluginSlot(mv.id) and dialog(mv.id) or nil
+    local def=AF:Call('Placement','Default',mv.id,d)
+    if mv.id==D.radar or mv.id==D.shortcut or mv.id==D.shortcut_ctrl
+        or mv.id==D.shortcut_alt or mv.id==D.shortcut_extra then
+        AF:Send('HoldLayout')
     elseif def then
-        local x,y=def[1]*sw,def[2]*sh;AFCore.Move(mv.id,x,y)
+        local x,y=def[1]*sw,def[2]*sh
+        if d and AF:Call('Placement','IsReanchored',mv.id) then AFCore.Pin(mv.id,x,y); AF:Send('NativePinHeld',mv.id)
+        else AFCore.Move(mv.id,x,y) end
         AF:Send('MoverGeometry',mv.id,x+(mv.ox or 0),y+(mv.oy or 0),mv.w,mv.h,nil,nil,false,true)
+    end
+    if mv.id==D.target or mv.id==D.target_assist then
+        AF:Send('HoldLayout')
+        if mv.id==D.target then AF:Call('TargetDetails','Update') end
     end
 end
 function M:NoteShown()
     AF:Call('Tooltip','Find')
     for id=1,PLUGIN_FIRST-1 do
-        local d=not S.seen[id] and dialog(id)
+        local d=not S.seen[id] and not AF.Native.IsPluginSlot(id) and dialog(id)
         if d and d.shown and nativeMovable(d) and d.w>0 and d.h>0 then S.seen[id]=d.name end
     end
 end

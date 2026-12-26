@@ -1,0 +1,182 @@
+{
+  "donor": "AION 2 Steam build 26581260",
+  "extractorRevision": "2682a36f2875b02a6b0f702bd39bb3a88bc34055",
+  "files": [
+    {
+      "path": "player-track.dds",
+      "dimensions": [
+        256,
+        32
+      ],
+      "sha256": "dc78fe52a30f5eb1fb68ddb057ab3c83af90b908d24b258b37d04fe3d7410dc3",
+      "source": "/Game/UI/Resource/Sprite/HUD/UT_HUD_HPGauge_BG_Sprite",
+      "image": "Atlas_HUD.png",
+      "sourceSha256": "e7617f8cc9137d2193b7e6e260f2e33063874711e729f4c05a4a3c03c325fc49",
+      "alphaBounds": [
+        1,
+        1,
+        187,
+        36
+      ],
+      "sourceCap": 40,
+      "adaptedCap": 24,
+      "widget": "/Game/UI/Widget/HUD/HUD_UserInfo.Img_HpBG",
+      "adaptation": "Trimmed transparent padding, scaled the caps and stretched the center for the native gauge.",
+      "crop": [
+        774,
+        30,
+        188,
+        37
+      ]
+    },
+    {
+      "path": "target-track.dds",
+      "dimensions": [
+        256,
+        32
+      ],
+      "sha256": "34885548e18df53783a9cffc6ac00d649515260e15b903818b5788714d80e21e",
+      "source": "/Game/UI/Resource/Texture/ETC/UT_HUD_TargetInfo_Gauge_Normal",
+      "image": "UT_HUD_TargetInfo_Gauge_Normal.png",
+      "sourceSha256": "4b510d11cd22d8d355a52061126a2fd30fcdeab3986900a38a352e29aca73b36",
+      "alphaBounds": [
+        15,
+        8,
+        241,
+        56
+      ],
+      "sourceCap": 40,
+      "adaptedCap": 32,
+      "widget": "/Game/UI/Widget/HUD/HUD_TargetInfo.P_Slot_Gauge",
+      "adaptation": "Trimmed transparent padding, scaled the caps and stretched the center for the native gauge."
+    },
+    {
+      "path": "assist-track.dds",
+      "dimensions": [
+        256,
+        32
+      ],
+      "sha256": "3ae4c97fb23c3701d5fe248d76d751130bb997ae67381829752ca0c3e538ddb0",
+      "source": "/Game/UI/Resource/Sprite/HUD/UT_HUD_Slot_GaugeBG_Small_02_Sprite",
+      "image": "Atlas_HUD.png",
+      "sourceSha256": "e7617f8cc9137d2193b7e6e260f2e33063874711e729f4c05a4a3c03c325fc49",
+      "alphaBounds": [
+        4,
+        4,
+        214,
+        42
+      ],
+      "sourceCap": 45,
+      "adaptedCap": 34,
+      "widget": "/Game/UI/Widget/HUD/HUD_TargetInfo_Target.P_Slot_Gauge",
+      "adaptation": "Trimmed transparent padding, scaled the caps and stretched the center for the native gauge.",
+      "crop": [
+        2,
+        140,
+        218,
+        46
+      ]
+    },
+    {
+      "path": "party-track.dds",
+      "dimensions": [
+        256,
+        32
+      ],
+      "sha256": "958748fbd529ca2b370dcb5aa88adc408b0e6b7c573279577e00bd1afe911996",
+      "source": "/Game/UI/Resource/Sprite/HUD/UT_HUD_Party_GagueBG_Sprite",
+      "image": "Atlas_HUD.Texture2D_1.png",
+      "sourceSha256": "974b298cb4e62fa03af172f768b3b4e08f182bafd1bff70120bfd2b7280546a9",
+      "alphaBounds": [
+        0,
+        0,
+        50,
+        19
+      ],
+      "sourceCap": 21,
+      "adaptedCap": 20,
+      "widget": "/Game/UI/Widget/HUD/HUD_PartyListItem.Img_GaugeBG",
+      "adaptation": "Trimmed transparent padding, scaled the caps and stretched the center for the native gauge.",
+      "crop": [
+        76,
+        1003,
+        50,
+        19
+      ]
+    },
+    {
+      "path": "player-health.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sha256": "15e8880f15bde65deae28ca4f7d6e14be5f574ebc007845254b055e28570006d",
+      "widget": "/Game/UI/Widget/HUD/HUD_UserInfo.P_PBar_Hp",
+      "property": "FillColorAndOpacity",
+      "color": "#FF5A62",
+      "adaptation": "Rasterized the exported widget color as a static native fill."
+    },
+    {
+      "path": "player-power.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sha256": "fa1ffd3809ea32bbd16c1a5fb2bcfd8ce47e4c7825f4918c99d4504109de3872",
+      "widget": "/Game/UI/Widget/HUD/HUD_UserInfo.P_PBar_Mp",
+      "property": "WidgetStyle.FillImage.TintColor.SpecifiedColor",
+      "color": "#5BF2FF",
+      "adaptation": "Rasterized the exported widget color as a static native fill."
+    },
+    {
+      "path": "player-dp.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sha256": "1480d7b171110ef14590583a582e253a259aa664061915c4a05108766a2a878a",
+      "widget": "/Game/UI/Widget/HUD/HUD_UserInfo_DpGauge.P_PBar_Dp",
+      "property": "FillColorAndOpacity",
+      "color": "#18BE1C",
+      "adaptation": "Rasterized the exported widget color as a static native fill."
+    },
+    {
+      "path": "target-health.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sha256": "70c9f78b3e4bd76e01fb23d6402ac43cfcb3c08af58fdb041ce38c098d684bb0",
+      "widget": "/Game/UI/Widget/HUD/HUD_TargetInfo.P_Prg_HpBar",
+      "property": "FillColorAndOpacity",
+      "color": "#F0314C",
+      "adaptation": "Rasterized the exported widget color as a static native fill."
+    },
+    {
+      "path": "party-power.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sha256": "1b091a563e2cb8043dce0174fcf13526902a870d5e7efceebee6b4e4a704b281",
+      "widget": "/Game/UI/Widget/HUD/HUD_PartyListItem.P_PBar_Mp",
+      "property": "FillColorAndOpacity",
+      "color": "#0AC8EA",
+      "adaptation": "Rasterized the exported widget color as a static native fill."
+    }
+  ],
+  "sharedMappings": {
+    "player-track.dds": [
+      "HUD_UserInfo.Img_HpBG",
+      "HUD_UserInfo.Img_MpBG"
+    ],
+    "target-health.dds": [
+      "HUD_TargetInfo.P_Prg_HpBar",
+      "HUD_TargetInfo_Target.P_Prg_HpBar",
+      "HUD_PartyListItem.P_PBar_Hp"
+    ],
+    "party-track.dds": [
+      "HUD_PartyListItem.Img_GaugeBG, surrounding both party gauges"
+    ]
+  }
+}

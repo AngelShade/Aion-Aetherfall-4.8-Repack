@@ -20,7 +20,7 @@ local TOGGLES = {tot = 'target_assist', party = 'party', xpbar = 'exp_bar', star
 -- Conditional windows restore the instance we hid only while native data still
 -- supports showing it; later instances retain their native visibility.
 local ALWAYS_UP = {xpbar = true, startmenu = true}
-local optional = {showPlayer='basic_status',showRadar='radar',showBuffs='buff_status',showDebuffs='debuff_status',showTargetAuras='target_buff'}
+local optional = {showPlayer='basic_status',showRadar={'radar','subzone_name'},showBuffs='buff_status',showDebuffs='debuff_status',showTargetAuras='target_buff'}
 local policies = {}
 function M:Register(name, spec) policies[name] = spec end
 
@@ -54,6 +54,7 @@ function M:Apply(restore)
                 local available=true
                 if setting=='party' then available=(n(call('GetNumPartyMembers'))or 0)>0 end
                 if setting=='tot' then local target=AFCore.Unit('targettarget');available=n(target) and target>0 end
+                if setting=='showTargetAuras' then local target=AFCore.Unit('target');available=n(target) and target>0 end
                 if available and not d.shown then AFCore.SetShown(id, true) end
             end
         end
@@ -62,7 +63,7 @@ function M:Apply(restore)
     S.requested = {}
 end
 local RESTORE_HUD = {}
-for _, name in ipairs({'radar', 'start', 'exp_bar', 'shortcut', 'shortcut_ctrl', 'shortcut_alt', 'shortcut_extra'}) do
+for _, name in ipairs({'radar', 'subzone_name', 'start', 'exp_bar', 'shortcut', 'shortcut_ctrl', 'shortcut_alt', 'shortcut_extra'}) do
     if D[name] then RESTORE_HUD[D[name]] = true end
 end
 -- Runs at the head of the hold pass while the layout is applied and settled.
@@ -78,8 +79,13 @@ function M:PrepareHolds()
         for id in pairs(RESTORE_HUD) do
             local d = dialog(id)
             local enabled = true
-            for setting, name in pairs(optional) do
+            for setting, name in pairs(TOGGLES) do
                 if D[name] == id and get(setting) == 0 then enabled = false end
+            end
+            for setting, names in pairs(optional) do
+                for _, name in ipairs(type(names) == 'table' and names or {names}) do
+                    if D[name] == id and get(setting) == 0 then enabled = false end
+                end
             end
             for _, policy in pairs(policies) do
                 for _, name in ipairs(policy.names) do

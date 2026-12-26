@@ -6,7 +6,9 @@ height is retained. The landing lies two metres in front of the statue, at
 1874.365259, 1525.427322, 811.08057, to avoid arriving inside its model.
 
 The maintained `statue.json` describes the addition. Server XML defines NPC
-990180, one permanent spawn, hotspot 86 and native airport/teleporter 9001.
+839180 (moved from 990180 on 26 November 2026 to sit inside `Game.dll`'s accepted
+`600000..899999` NPC ID range), one permanent spawn, hotspot 86 and native
+airport/teleporter 9001.
 The NPC copies the existing Divine Road statue's model, scale, guide and
 interaction rather than using a different object or a chat-command shortcut.
 Base and active English string tables give it its own displayed name.

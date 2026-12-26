@@ -24,7 +24,9 @@ AF.Config:Register('UnitFrames',function()
             {kind='color',key='ufTextColor',label='Text',order=5},
             {kind='color',key='ufDeadColor',label='Dead',order=6},
             {kind='color',key='ufOfflineColor',label='Unavailable data',order=7},
-            {kind='description',label='Image colors use the nearest of 16 values per channel. Unavailable means native unit data is absent; it does not assert connectivity.',width='full',order=8},
+            {kind='color',key='ufDebuffColor',label='Debuff',order=8},
+            {kind='color',key='ufBuffColor',label='Buff',order=9},
+            {kind='description',label='Image colors use the nearest of 16 values per channel. Unavailable means native unit data is absent; it does not assert connectivity.',width='full',order=10},
         }}}},
     }}}
     for index,group in ipairs({'player','target','targettarget','party'}) do
@@ -50,6 +52,9 @@ AF.Config:Register('UnitFrames',function()
         end
         if unit=='target' or unit=='party' then
             general[#general+1]=row('toggle','showPortrait','Show portrait',8,{desc=unit=='target' and 'The selected character or creature\'s live 3D portrait, left of the bars. Bots keep their gear-quality border.' or 'A bot\'s live 3D portrait in a border of its gear quality, left of the bars.'})
+            if unit=='party' then
+                general[#general+1]=row('toggle','showVoice','Show voice button',10,{desc='Reserve space to the right of the party frame for the native voice-chat button. Off keeps buffs close to the frame.'})
+            end
             groups[2]={name='Bot label',options={
                 row('toggle','showBot','Show bot label',1,{desc='Turns the whole bot label on or off.'}),
                 row('toggle','showRarity','Show gear',2,{desc='"Equip: Good" in the gear colour.'}),
@@ -64,10 +69,10 @@ AF.Config:Register('UnitFrames',function()
         if unit=='player' then
             text[#text+1]=row('input','dpText','DP text',30,{width='full',desc='Tags: [dp:current], [dp:max], [dp:percent], [dp:current-max], [dp:deficit].'})
         end
-        for resourceIndex,resource in ipairs({'health','power'}) do
+        for resourceIndex,resource in ipairs({'header','health','power'}) do
             for slotIndex,slot in ipairs({'Left','Centre','Right'}) do
-                text[#text+1]=row('input',resource..slot,resource:sub(1,1):upper()..resource:sub(2)..' '..slot:lower(),resourceIndex*10+slotIndex,
-                    {width='full',desc='Tags: [name], [name:short], [level], [class], [state], [bot], [hp:current], [hp:percent], [hp:current-max], [hp:deficit] and matching mp tags.'})
+                text[#text+1]=row('input',resource..slot,resource:sub(1,1):upper()..resource:sub(2)..' '..slot:lower(),(resourceIndex-1)*10+slotIndex,
+                    {width='full',desc='Tags: [name], [name:short], [level], [class], [state], [bot], [bot:rarity], [bot:rank], [hp:current], [hp:percent], [hp:current-max], [hp:deficit] and matching mp tags.'})
             end
         end
         pages[#pages+1]={id='UnitFrame'..title:gsub(' ','') ,name=title,category='Unit Frames',parent='Unit Frames',order=2+index/100,
@@ -102,6 +107,12 @@ AF.Config:Register('UnitFrames',function()
                     row('select','textMode','Text color mode',8,{choices={'Shared','Custom'},map={'shared','custom'},desc='Shared uses the Text color on the Shared colors page.'}),
                     row('color','textColor','Custom text',9,{desc='Names, numbers and level on this frame.'}),
                     {kind='description',label='Class color uses the character\'s class from the game. NPCs and targets without class data use the shared fixed health color.',width='full',order=10},
+                }},{name='Debuff and buff',options={
+                    row('toggle','showDebuffColor','Color HP on debuff',1,{desc='Recolors the health bar when an active debuff is present. Takes priority over buff color.'}),
+                    row('toggle','showBuffColor','Color HP on buff',2,{desc='Recolors the health bar when an active buff is present and no debuff is active. Ignores mantras and account/VIP boosts.'}),
+                    row('color','debuffColor','Custom debuff',3,{desc='Used when State color mode is Custom.'}),
+                    row('color','buffColor','Custom buff',4,{desc='Used when State color mode is Custom.'}),
+                    {kind='description',label='Debuff color always overrides buff color when both are active. Dead and unavailable colors stay on top.',width='full',order=5},
                 }}}},
                 {id='Text',name='Text',groups={{name='Resource text slots',options=text}}},
                 {id='Header',name='Header',groups={{name='Header layout',options=(function()

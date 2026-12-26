@@ -9,7 +9,7 @@ local M = AF:NewModule('EditorRender', {
         snapDistance = {6, 'int', 1, 24, 1},
     },
 })
-local MOVERS = 56
+local MOVERS = 64
 local scale, screen = AF.Native.Scale, AF.Native.Screen
 local guideReady
 local function w(id) return AF.Native.Widget('UI', id) end
@@ -82,8 +82,11 @@ end
 local function guide(name, x, y, wd, ht, alpha)
     local widget = w(name); if not widget then return end
     guideReady = guideReady or {}
-    if not guideReady[name] then AF.Skin.LineImage(widget); widget:SetAlpha(alpha); guideReady[name] = alpha
-    elseif guideReady[name] ~= alpha then widget:SetAlpha(alpha); guideReady[name] = alpha end
+    local style = AF.Skin.ActiveOptionsStyle()
+    local ready = guideReady[name]
+    if not ready or ready.style ~= style then AF.Skin.LineImage(widget) end
+    if not ready or ready.alpha ~= alpha then widget:SetAlpha(alpha) end
+    if not ready or ready.style ~= style or ready.alpha ~= alpha then guideReady[name] = {style=style,alpha=alpha} end
     -- SetWidgetRect opcode 6 truncates to integers before applying UI scale.
     -- A one-physical-pixel line divided by scale > 1 otherwise becomes zero.
     local s = scale(); widget:SetRect(x / s, y / s, math.max(1, math.ceil(wd / s)), math.max(1, math.ceil(ht / s))); widget:Show()
@@ -178,25 +181,35 @@ local function editorBoxes(view)
     end
 end
 
+local EDITOR_TOGGLES = {EditorGrid='showgrid',EditorSnap='snap',EditorSticky='snapframes'}
 local function skinEditor()
-    AF.Skin.Image(w('EditorPanel'),0,'editor-panel')
+    AF.Skin.EditorPanel(w('EditorPanel'))
+    local styled = AF.Skin.ActiveOptionsStyle()
     for name,rect in pairs(EDITOR_PARTS) do
         if name~='EditorPanel' then
             if name=='EditorX' or name=='EditorY' then AF.Skin.Field(w(name),rect[3],rect[4])
             elseif name:match('^Editor') and not ({EditorTitle=true,EditorProfile=true,EditorXLabel=true,EditorYLabel=true,EditorStatus=true,EditorHelp=true})[name]
                 or name:match('^Nudge') and not ({NudgeName=true,NudgeXY=true})[name] then
-                AF.Skin.Button(w(name),rect[3],rect[4])
+                local toggle = EDITOR_TOGGLES[name]
+                AF.Skin.Button(w(name),rect[3],rect[4],styled and toggle and M.db[toggle]==1,nil,toggle and 'tab')
             end
         end
     end
 end
-local function placeEditor(view)
+local function moveEditor(view, show)
     if not w('EditorPanel') then return end
     local sw, sh = screen(); local s = scale()
     local x = math.max(0, math.min(sw / s - 380, view.editorX or (sw / s - 380) / 2))
     local y = math.max(0, math.min(sh / s - 278, view.editorY or 24))
     view.editorX, view.editorY = x, y
-    for name, r in pairs(EDITOR_PARTS) do w(name):SetRect(x + r[1], y + r[2], r[3], r[4]); w(name):Show() end
+    for name, r in pairs(EDITOR_PARTS) do
+        w(name):SetRect(x + r[1], y + r[2], r[3], r[4])
+        if show then w(name):Show() end
+    end
+end
+local function placeEditor(view)
+    if not w('EditorPanel') then return end
+    moveEditor(view, true)
     AF.Skin.Text(w('EditorTitle'),'Gold'); AF.Skin.Text(w('EditorSave'),'Gold')
     w('EditorTitle'):SetText(L('MOVE UI | drag header'))
     for name, caption in pairs({EditorSave='Save / Lock', EditorCancel='Cancel', EditorHide='Hide box',
@@ -206,18 +219,35 @@ local function placeEditor(view)
         if translated ~= caption then AF.Skin.SetText(w(name), translated) end
     end
     w('EditorXLabel'):SetText('X'); w('EditorYLabel'):SetText('Y')
-    w('EditorHelp'):SetText(L('Drag a box. Arrows: 1 px; Shift: 10 px.'))
+    w('EditorHelp'):SetText(L('Drag box. Arrows: nudge (Shift x10). R-click: Setup. Shift+R: reset.'))
     AF.Skin.Text(w('NudgeName'),'Aether')
 end
 
-local function showNudge(view)
+local function showNudge(view, keepInputs)
     local mv = view.selected and view.movers[view.selected]
     if not w('EditorPanel') then return end
-    w('NudgeName'):SetText(mv and L(tostring(mv.label)) or L('Select a frame'))
+    local caption = L('Select a frame')
+    if mv then
+        caption = L(tostring(mv.label))
+        local total = view.selTotal or 0
+        if total > 0 then
+            local idx = view.selIndex or 1
+            if total > MOVERS then
+                local page = math.floor((idx - 1) / MOVERS) + 1
+                local pages = math.ceil(total / MOVERS)
+                caption = string.format('%s (%d/%d, p%d/%d)', caption, idx, total, page, pages)
+            else
+                caption = string.format('%s (%d/%d)', caption, idx, total)
+            end
+        end
+    end
+    w('NudgeName'):SetText(caption)
     local o = ORIGINS[view.editorOrigin or 1]; local sw, sh = screen()
     w('EditorOrigin'):SetText(string.format(L('From: %s'), L(o[1])))
-    w('EditorX'):SetText(mv and tostring(math.floor(mv.x + mv.w * o[2] - sw * o[2] + .5)) or '')
-    w('EditorY'):SetText(mv and tostring(math.floor(mv.y + mv.h * o[3] - sh * o[3] + .5)) or '')
+    if not keepInputs then
+        w('EditorX'):SetText(mv and tostring(math.floor(mv.x + mv.w * o[2] - sw * o[2] + .5)) or '')
+        w('EditorY'):SetText(mv and tostring(math.floor(mv.y + mv.h * o[3] - sh * o[3] + .5)) or '')
+    end
     w('NudgeXY'):SetText(mv and string.format(L('Position %d, %d   |   Size %d x %d px'), mv.x, mv.y, mv.w, mv.h)
         or L('Select a box, or use the frame selector above.'))
     for i = 1, 4 do w('Selection' .. i):Hide() end
@@ -230,7 +260,16 @@ local function hideNudge(view)
     for i = 1, 4 do if w('Selection' .. i) then w('Selection' .. i):Hide() end end
 end
 local function layout(view)
-    skinEditor(); placeEditor(view); editorGrid(view); editorBoxes(view); showNudge(view)
+    skinEditor(); placeEditor(view); editorGrid(view); editorBoxes(view)
+    local selIndex, selTotal = 0, 0
+    for i, m in ipairs(view.movers) do
+        if not m.editorHidden then
+            selTotal = selTotal + 1
+            if i == view.selected then selIndex = selTotal end
+        end
+    end
+    view.selIndex, view.selTotal = selIndex, selTotal
+    showNudge(view)
     w('EditorProfile'):SetText(string.format(L('Profile: %s'), AF.DB:ProfileName()))
     w('EditorStep'):SetText(string.format(L('Snap step: %d px'), M.db.grid))
     w('EditorStep'):SetTooltip(L('Snap step in UI pixels: click +2, Shift+click -2 (2 to 32). The visible grid has its own spacing.'))
@@ -238,8 +277,8 @@ local function layout(view)
         w('Editor' .. name):SetText(string.format(L('%s: %s'), L(name), L(M.db[setting] == 1 and 'On' or 'Off')))
     end
     w('EditorSpacing'):SetText(string.format(L('%d px'), view.guideStep / scale()))
-    w('EditorSpacing'):SetTooltip(L('Visible grid spacing in UI pixels. The center lines mark the screen center.'))
-    w('EditorSnap'):SetTooltip(string.format(L('Snap dragged boxes to the %d UI-pixel grid. Change the step in Movers settings.'), M.db.grid))
+    w('EditorSpacing'):SetTooltip(L('Visible grid spacing in UI pixels: click +16, Shift+click -16 (16 to 128). Center lines mark screen center.'))
+    w('EditorSnap'):SetTooltip(string.format(L('Snap dragged boxes to the %d UI-pixel grid. Adjust with Snap step above or in Movers settings.'), M.db.grid))
     w('EditorSticky'):SetTooltip(L('Snap to other frames\' edges and centers.'))
     w('EditorFilter'):SetText(L(FILTERS[view.editorFilter or 1]))
     w('EditorOrigin'):SetTooltip(L('Coordinate reference only. X/Y are physical pixel offsets from this point of the screen to the same point of the box.'))
@@ -262,9 +301,14 @@ function M:PlaceEditor(input)
     placeEditor(view)
     return view
 end
-function M:ShowNudge(input)
+function M:MoveEditor(x, y)
+    local view = {editorX = x, editorY = y}
+    moveEditor(view, false)
+    return view.editorX, view.editorY
+end
+function M:ShowNudge(input, keepInputs)
     local view = AF.Copy(input)
-    showNudge(view)
+    showNudge(view, keepInputs)
     return view
 end
 function M:HideNudge(input)

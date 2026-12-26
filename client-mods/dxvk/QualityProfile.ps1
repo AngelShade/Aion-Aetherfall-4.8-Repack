@@ -1,11 +1,12 @@
 param(
     [string]$ClientPath = ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
     [switch]$Restore,
-    [switch]$Startup
+    [switch]$Startup,
+    [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
 if (Get-Process -Name 'aion.bin','aion' -ErrorAction SilentlyContinue) {
-    if ($Startup -and -not $Restore) {
+    if ($Startup -and -not $Restore -and -not $Force) {
         'Another Aion client is running; reusing current graphics settings.'
         return
     }
@@ -14,6 +15,7 @@ if (Get-Process -Name 'aion.bin','aion' -ErrorAction SilentlyContinue) {
 $clientRoot = (Resolve-Path -LiteralPath $ClientPath).Path
 $stateRoot = Join-Path $clientRoot 'Mods/Renderer'
 $baselineRoot = Join-Path $stateRoot 'profile-original'
+$appliedMarker = Join-Path $stateRoot 'profile-applied.json'
 $latin1 = [Text.Encoding]::GetEncoding(28591)
 $profiles = [ordered]@{
     'system.cfg' = [ordered]@{
@@ -62,6 +64,21 @@ function Encode-Line([string]$Line, [bool]$Encoded) {
     return $latin1.GetString([byte[]]@($latin1.GetBytes($Line) | ForEach-Object { $_ -bxor 255 }))
 }
 
+function Read-ConfigMap([byte[]]$Bytes, [bool]$Encoded) {
+    $raw = $latin1.GetString($Bytes)
+    if ($Encoded -and -not $raw.StartsWith('-- [System-Configuration Ver1.0]')) {
+        throw 'Unsupported Aion system.cfg format.'
+    }
+    $map = @{}
+    foreach ($line in [regex]::Split($raw, '\r\n|\n|\r')) {
+        $decoded = Decode-Line $line $Encoded
+        if ($decoded -cmatch '^\s*([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$') {
+            $map[$Matches[1]] = $Matches[2]
+        }
+    }
+    return $map
+}
+
 function Patch-Config([byte[]]$Bytes, [bool]$Encoded, [Collections.IDictionary]$Values) {
     $raw = $latin1.GetString($Bytes)
     if ($Encoded -and -not $raw.StartsWith('-- [System-Configuration Ver1.0]')) {
@@ -90,6 +107,29 @@ function Patch-Config([byte[]]$Bytes, [bool]$Encoded, [Collections.IDictionary]$
         }
     }
     return ,($latin1.GetBytes($result))
+}
+
+# Preserve player-customized graphics settings on normal startup once the initial High Quality
+# profile has been applied. Only essential cursor compatibility (and lifting an unset/60 FPS cap)
+# is maintained automatically; use -Force or Launch Settings to re-apply High Quality defaults.
+$alreadyApplied = (Test-Path -LiteralPath $appliedMarker) -or (Test-Path -LiteralPath (Join-Path $baselineRoot 'system.cfg'))
+if ($Startup -and -not $Restore -and -not $Force -and $alreadyApplied) {
+    $config = Join-Path $clientRoot 'system.cfg'
+    $current = [IO.File]::ReadAllBytes($config)
+    $existing = Read-ConfigMap $current $true
+    $compat = [ordered]@{}
+    if ($existing['r_3dvision_cursor'] -ne '"1"') { $compat['r_3dvision_cursor'] = '"1"' }
+    if (-not $existing.ContainsKey('g_maxfps') -or $existing['g_maxfps'] -eq '"60"') { $compat['g_maxfps'] = '"500"' }
+    if ($compat.Count -gt 0) {
+        $replacement = Patch-Config $current $true $compat
+        [IO.File]::WriteAllBytes($config, $replacement)
+    }
+    if (-not (Test-Path -LiteralPath $appliedMarker)) {
+        New-Item -ItemType Directory -Path $stateRoot -Force | Out-Null
+        @{schema=1;appliedAt=(Get-Date -Format 'o');mode='preserved'} | ConvertTo-Json | Set-Content -LiteralPath $appliedMarker -Encoding UTF8
+    }
+    'Preserving your saved graphics settings (initial High Quality profile already applied).'
+    return
 }
 
 # Prepare all replacements before writing either config.
@@ -125,6 +165,12 @@ if (-not $Restore) {
 }
 try {
     foreach ($entry in $pending) { [IO.File]::WriteAllBytes($entry.Path, $entry.After) }
+    if ($Restore) {
+        if (Test-Path -LiteralPath $appliedMarker) { Remove-Item -LiteralPath $appliedMarker -Force }
+    } else {
+        New-Item -ItemType Directory -Path $stateRoot -Force | Out-Null
+        @{schema=1;appliedAt=(Get-Date -Format 'o');mode=$(if ($Force) {'forced'} else {'initial'})} | ConvertTo-Json | Set-Content -LiteralPath $appliedMarker -Encoding UTF8
+    }
 } catch {
     foreach ($entry in $pending) { [IO.File]::WriteAllBytes($entry.Path, $entry.Before) }
     throw

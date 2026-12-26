@@ -20,7 +20,7 @@ local function applyPins()
         end
     end
     for id in place('Reanchored') do ids[id]=true end
-    AF:Call('Tooltip','Find')
+    if S.tooltipScanPending then S.tooltipScanPending=nil;AF:Call('Tooltip','Find') end
     for id in AF:Call('Tooltip','Each') do ids[id]=nil end
     local menu=AF:Call('Shortcuts','Managed')
     if menu then ids[D.start]=nil end
@@ -46,6 +46,7 @@ local function applyPins()
     AF:Call('TargetPanels','Hold',pinned)
     AF:Call('UnitFrames','Hold',pinned)
     AF:Call('Shortcuts','HoldPopup')
+    AF:Call('ActionBars','HoldRims',pinned)
     for k,v in pairs(S.pins) do
         if not pinned[k] then
             if type(v)=='table' then AFCore.Pin(v[1],nil,nil,nil,nil,nil,nil,v[2]) else AFCore.Pin(k) end
@@ -66,14 +67,35 @@ function M:ApplyVisible()
     S.applyingVisibleSettings=nil
     if not ok then error(why) end
 end
-function M:QueueVisible()
-    place('QueueVisible');AF:Call('WorldMap','QueueVisible');S.visiblePending=true
+function M:QueueVisible(event)
+    place('QueueVisible',event);AF:Call('WorldMap','QueueVisible');S.visiblePending=true
+    if event=='SETTLED' or event=='USER_CHANGED_TARGET' or event=='GAME_UI_DIALOG_VISIBLE_CHANGED' then
+        S.visibilityPending=true
+    end
+    if event=='SETTLED' or event=='GAME_UI_DIALOG_VISIBLE_CHANGED' then
+        S.tooltipScanPending=true;S.pinsDirty=true
+    end
 end
 function M:ApplySettings(resetLayout,setting)
     if AF:Call('Camera','Owns',setting) then return end
     if AF:Call('Opacity','Owns',setting) then
         if life('IsHudOn') and life('IsSettled') then AF:Call('Opacity','Apply') end
         return
+    end
+    if setting and not AF:Call('Visibility','Owns',setting) then
+        local owner=AF.DB:Owner(setting)
+        if owner=='EditorRender' then AF:Send('RefreshMovers');return
+        elseif owner=='EventAssistant' or owner=='TargetDetails' or owner=='ActionInteract' or owner=='UnitFrames' then return
+        elseif owner=='HUD' then
+            if setting=='minimapinfo' then S.pinsDirty=true end
+            AF:Call('HUD','Apply');return
+        elseif owner=='Tooltip' then
+            if life('IsHudOn') and life('IsSettled') then AF:Call('Tooltip','Hold') end
+            AF:Send('RefreshMovers');return
+        elseif owner=='Companions' then
+            if setting=='botbar' and PlayerBotBar_ApplyVisibility then PlayerBotBar_ApplyVisibility() end
+            return
+        end
     end
     if resetLayout then AF:Send('ResetLayoutCaches') end
     if not setting or AF:Call('Visibility','Owns',setting) then AF:Call('Visibility','Apply',true) end
@@ -88,25 +110,32 @@ function M:OnSetting(setting)
 end
 function M:Diagnostics() return AF.Copy(S) end
 M:Listen('HoldLayout',M.Hold)
+M:Listen('AppearanceChanged',function(self)
+    if life('IsHudOn') and life('IsSettled') then self:ApplyVisible() end
+end,10)
 M:Listen('ReleaseLayoutPins',releasePins)
 M:Listen('ApplySettings',M.ApplySettings)
 M:Listen('SettingChanged',M.OnSetting)
 M:Listen('QueueVisibleSettings',M.QueueVisible)
 M:Listen('MarkPinsDirty',function() S.pinsDirty=true end)
+M:Listen('HudChanged',function(_,on)
+    if on and life('IsSettled') then S.pinsDirty,S.visiblePending,S.visibilityPending=true,true,true end
+end)
 M:Listen('NativePinHeld',function(_,id) S.pins[id]=true;AF:Send('PinsChanged',S.pins) end)
 M:Phase('holds',function(self)
     if not life('IsHudOn') then releasePins()
     elseif life('IsSettled') then
         AF:Call('Visibility','PrepareHolds')
-        if S.pinsDirty or life('IsUnlocked') or life('Ticks')%4==0 then S.pinsDirty=nil;self:Hold()
+        if S.pinsDirty or life('Ticks')%4==0 then S.pinsDirty=nil;self:Hold()
         else AF:Call('Tooltip','Hold') end
     end
 end)
 M:Phase('visible-settings',function(self)
     local periodic=life('Ticks')%20==0
     if life('IsSettled') and life('IsHudOn') and (S.visiblePending or periodic) then
-        S.visiblePending=nil
-        if periodic then AF:Call('Visibility','Apply',false) end
+        local applyVisibility=periodic or S.visibilityPending
+        S.visiblePending,S.visibilityPending=nil,nil
+        if applyVisibility then AF:Call('Visibility','Apply',false) end
         local ok,why=pcall(self.ApplyVisible,self);if not ok then S.enforceError=tostring(why) end
     end
 end)

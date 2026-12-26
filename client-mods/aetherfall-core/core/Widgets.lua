@@ -22,14 +22,62 @@ function W:Hide(index)
     self.cells[index] = nil
 end
 -- Descriptions live in the hint line and the tooltip, as in ElvUI; a cell is its label and control.
-function W:Height(option)
+function W:Height(option, width)
     if option.kind == 'header' then return 24 end
-    if option.kind == 'description' then return 22 end
-    if option.kind == 'execute' and option.inline then return 50 end  -- on the control row of its neighbours
-    if option.kind == 'toggle' or option.kind == 'execute' then return 26 end
+    if option.kind == 'description' then
+        local text = L(option.desc or option.label or '')
+        local charsPerLine = math.max(24, math.floor((width or 600) / 6.5))
+        local lines = math.max(1, math.min(5, math.ceil(#text / charsPerLine)))
+        return math.max(22, lines * 16 + 6)
+    end
+    if option.kind == 'execute' then
+        if option.inline then return 50 end  -- on the control row of its neighbours
+        if option.text and option.text ~= 'Run' and option.label and option.label ~= option.text then return 50 end
+        return 26
+    end
+    if option.kind == 'toggle' then return 26 end
     if option.kind == 'color' and self.expanded[option.id] then return self.compact and 132 or 212 end
     if option.kind == 'range' then return 76 end
     return 50
+end
+function W:LiveText(optionId)
+    for index, cell in pairs(self.cells) do
+        if cell.option and cell.option.id == optionId then
+            local edit = self:Part(index, 'Edit')
+            if edit and edit.GetText then return edit:GetText() end
+        end
+    end
+end
+function W:SyncField(index, part, text)
+    if self.fieldText == nil then self.fieldText = {} end
+    local cell = self.cells[index]
+    if cell and cell.option then
+        self.fieldText[index..part] = part..'#'..tostring(cell.option.id)..'='..tostring(text)
+    end
+end
+function W:OptionAt(px, py)
+    for index, cell in pairs(self.cells) do
+        local h = self:Height(cell.option, cell.width)
+        if px >= cell.x and px < cell.x + cell.width and py >= cell.y and py < cell.y + h then
+            return index, cell.option
+        end
+    end
+end
+function W:ToggleLabelAt(px, py)
+    for index, cell in pairs(self.cells) do
+        if not cell.disabled and cell.option and cell.option.kind == 'toggle' then
+            if px >= cell.x + 18 and px < cell.x + cell.width and py >= cell.y and py < cell.y + 26 then
+                return index
+            end
+        end
+    end
+end
+function W:ClearFields() self.fieldText = {} end
+local function formatNum(value)
+    local num = tonumber(value)
+    if not num then return tostring(value or '') end
+    if math.abs(num) < 1e-12 then num = 0 end
+    return string.format('%g', num)
 end
 local function rgb(value)
     if type(value) == 'string' then
@@ -46,7 +94,7 @@ function W:Render(index, option, x, y, width)
     local cell = {option=option,x=x,y=y,width=width,disabled=disabled}
     self.cells[index] = cell
     local used = {}
-    local function part(name, px, py, pw, ph, text, style, literal)
+    local function part(name, px, py, pw, ph, text, style, literal, role)
         local widget=self:Part(index,name); if not widget then return end
         used[name]=true
         Skin.Place(widget,px,py,pw,ph)
@@ -60,7 +108,7 @@ function W:Render(index, option, x, y, width)
             else Skin.SetText(widget,literal and text or L(text)) end
         end
         Skin.Show(widget)
-        if style == 'button' then Skin.Button(widget,pw,ph,false,disabled)
+        if style == 'button' then Skin.Button(widget,pw,ph,false,disabled,role)
         elseif style == 'field' then Skin.Field(widget,pw,ph,disabled)
         elseif style ~= 'plain' then Skin.Text(widget,disabled and 'Disabled' or style or 'Ice') end
         if style == 'button' or style == 'field' then Skin.Enable(widget,not disabled) end
@@ -73,17 +121,29 @@ function W:Render(index, option, x, y, width)
     if option.kind == 'header' then
         part('Label',x,y,width,20,option.label,'Gold')
     elseif option.kind == 'description' then
-        part('Desc',x,y,width,20,option.desc or option.label,'Mist')
+        part('Desc',x,y,width,self:Height(option,width)-2,option.desc or option.label,'Mist')
     elseif option.kind == 'toggle' then
         local on = value == true or value == 1
         local check=part('Check',x,y+3,18,18,'','plain')
         Skin.Check(check,on,disabled); Skin.Enable(check,not disabled)
         part('Desc',x+26,y+2,width-26,20,option.label,disabled and 'Disabled' or 'Ice')
     elseif option.kind == 'execute' then
+        local hasSeparateLabel = not option.inline and option.text and option.text ~= 'Run' and option.label and option.label ~= option.text
         local text = option.text and option.text ~= 'Run' and option.text or option.label
-        part('Value',x,option.inline and y+22 or y,width,24,self.confirmation == option.id and string.format(L('Confirm: %s'),L(text)) or text,'button')
+        local caption = self.confirmation == option.id and string.format(L('Confirm: %s'),L(text)) or text
+        if hasSeparateLabel then
+            part('Label',x,y,width,20,option.label)
+            part('Value',x,y+22,width,24,caption,'button',option.literalText)
+        else
+            part('Value',x,option.inline and y+22 or y,width,24,caption,'button',option.literalText)
+        end
     else
-        part('Label',x,y,width,20,option.label)
+        local labelText = option.label
+        if option.kind == 'range' and option.format then
+            local formatted = C:Display(option)
+            if formatted and formatted ~= '' then labelText = L(option.label) .. ': ' .. formatted end
+        end
+        part('Label',x,y,width,20,labelText,nil,option.kind=='range' and option.format~=nil)
         local top = y+22
         if option.kind == 'input' then
             local edit=part('Edit',x,top,math.max(40,width-58),24,C:Display(option),'field')
@@ -92,9 +152,10 @@ function W:Render(index, option, x, y, width)
             part('Apply',x+width-54,top,54,24,'Apply','button')
         elseif option.kind == 'select' then
             local choices = C:Choices(option)
-            local label=choices[C:Index(option)]
-            part('Value',x,top,width,24,label or 'Choose…','button',label~=nil and option.literalChoices)
-            Skin.Image(part('Arrow',x+width-17,top+6,12,12,nil,'plain'),0,'arrow')
+            local label = option.format and C:Display(option) or choices[C:Index(option)]
+            part('Value',x,top,width,24,label or 'Choose…','button',label~=nil and (option.literalChoices or option.format~=nil),'combo')
+            local open=not disabled and self.drop and self.drop.index==index and self.drop.id==option.id
+            Skin.DropdownArrow(part('Arrow',x+width-17,top+6,12,12,nil,'plain'),open)
         elseif option.kind == 'range' then
             local low, high, step=C:Bounds(option)
             local trackWidth=math.max(30,width-10)
@@ -103,38 +164,51 @@ function W:Render(index, option, x, y, width)
             local fill=part('Fill',x+6,top+8,math.max(1,(trackWidth-2)*fraction),8,nil,'plain'); Skin.Fill(fill)
             local thumb=part('Thumb',x+5+(trackWidth-10)*fraction,top+2,10,20,nil,'plain'); Skin.Thumb(thumb)
             cell.track={x+5,trackWidth,low,high,step,nil,top,24}
-            part('MinMax',x,top+26,44,20,tostring(low),'Mist')
-            part('Less',x+46,top+25,22,24,'-','button')
-            part('Edit',x+70,top+25,math.max(32,width-186),24,tostring(value or low)..(option.unit or ''),'field')
-            part('Apply',x+width-114,top+25,24,24,'OK','button')
-            part('More',x+width-88,top+25,22,24,'+','button')
-            part('Desc',x+width-64,top+26,64,20,tostring(high)..(option.unit or ''),'Mist')
+            -- Compact zero-overlap row: [-] [Edit] [OK] [+] inside 1-col (183px) and wider cells.
+            local hasBounds = width >= 220
+            local rowX = hasBounds and (x + 40) or x
+            local rowW = hasBounds and (width - 96) or width
+            if hasBounds then
+                part('MinMax',x,top+26,38,20,formatNum(low),'Mist',true)
+                part('Desc',x+width-54,top+26,54,20,formatNum(high)..(option.unit or ''),'Mist',true)
+            end
+            local btnW = rowW >= 140 and 22 or 20
+            local okW = rowW >= 140 and 26 or 24
+            local gap = 2
+            local editW = math.max(36, rowW - btnW * 2 - okW - gap * 3)
+            part('Less',rowX,top+25,btnW,24,'-','button',true)
+            part('Edit',rowX+btnW+gap,top+25,editW,24,formatNum(value or low)..(option.unit or ''),'field')
+            part('Apply',rowX+btnW+gap+editW+gap,top+25,okW,24,'OK','button',true)
+            part('More',rowX+btnW+gap+editW+gap+okW+gap,top+25,btnW,24,'+','button',true)
         elseif option.kind == 'color' then
-            part('Value',x,top,math.max(40,width-30),24,C:Display(option),'button')
-            local swatch=part('Color',x+width-24,top,24,24,nil,'plain'); Skin.Track(swatch,24,24); Skin.Color(swatch,rgb(value))
+            local valW = math.max(40,width-30)
+            part('Value',x,top,valW,24,C:Display(option),'button',true)
+            local swatch=part('Color',x+width-24,top,24,24,nil,'plain')
+            Skin.Border(swatch,24,24,'Line'); Skin.Color(swatch,rgb(value)); Skin.Enable(swatch,not disabled)
             if self.expanded[option.id] then
                 local channels=rgb(value)
                 cell.channels={}
                 if self.compact then
-                    part('Label',x,y,width-92,20,option.label)
-                    part('Value',x+width-88,y,88,20,'Collapse','button')
-                    used.Color=nil
+                    part('Label',x,y,math.max(40,width-118),20,option.label)
+                    part('Value',x+width-114,y,86,20,'Collapse','button')
+                    swatch=part('Color',x+width-24,y,24,20,nil,'plain')
+                    Skin.Border(swatch,24,20,'Line'); Skin.Color(swatch,channels); Skin.Enable(swatch,not disabled)
                 end
                 for channel,name in ipairs({'Red','Green','Blue'}) do
                     local cy=top+(self.compact and (channel-1)*26 or 28+(channel-1)*42)
                     local labelWidth=self.compact and 64 or width
-                    part(name,x,cy,labelWidth,18,string.format(L('%s: %d'),L(name),math.floor(channels[channel]*255+.5)))
+                    part(name,x,cy,labelWidth,18,string.format(L('%s: %d'),L(name),math.floor(channels[channel]*255+.5)),nil,true)
                     local inset=self.compact and 96 or 28
                     local trackWidth=math.max(20,width-inset-28)
-                    local buttonY=cy+(self.compact and 0 or 16)
-                    local track=part(name..'Track',x+inset,buttonY,trackWidth,24,'','plain'); Skin.Track(track,trackWidth,24)
+                    local buttonY=cy+(self.compact and 0 or 18)
+                    local track=part(name..'Track',x+inset,buttonY,trackWidth,24,'','plain'); Skin.Track(track,trackWidth,24); Skin.Enable(track,not disabled)
                     local fill=part(name..'Fill',x+inset+1,buttonY+8,math.max(1,(trackWidth-2)*channels[channel]),8,nil,'plain'); Skin.Fill(fill)
                     local thumb=part(name..'Thumb',x+inset+(trackWidth-10)*channels[channel],buttonY+2,10,20,nil,'plain'); Skin.Thumb(thumb)
-                    part(name..'Less',x+(self.compact and 68 or 0),buttonY,24,24,'-','button')
-                    part(name..'More',x+width-24,buttonY,24,24,'+','button')
+                    part(name..'Less',x+(self.compact and 68 or 0),buttonY,24,24,'-','button',true)
+                    part(name..'More',x+width-24,buttonY,24,24,'+','button',true)
                     cell.channels[name]={x+inset,trackWidth,0,255,1,channel,buttonY,24}
                 end
-                local hexY=top+(self.compact and 80 or 158)
+                local hexY=top+(self.compact and 80 or 160)
                 local hex=part('Hex',x,hexY,math.max(42,width-56),24,C:Display(option),'field')
                 self:MaxLength(hex,7)
                 part('HexApply',x+width-52,hexY,52,24,'Apply','button')
@@ -144,6 +218,13 @@ function W:Render(index, option, x, y, width)
     for _, name in ipairs(PARTS) do if not used[name] then Skin.Hide(self:Part(index,name)) end end
 end
 function W:CloseDrop() self.drop=nil end
+function W:DropOpen() return self.drop~=nil end
+function W:DropScroll(delta)
+    local drop=self.drop
+    if not drop or not delta or delta==0 then return false end
+    drop.page=drop.page+(delta<0 and 1 or -1)
+    return true
+end
 function W:RenderDrop(windowHeight)
     local drop=self.drop
     local cell=drop and self.cells[drop.index]
@@ -162,18 +243,20 @@ function W:RenderDrop(windowHeight)
     local height=rows*ROW_HEIGHT+4+(pages>1 and 26 or 0)
     if y+height>windowHeight-4 then y=math.max(4,cell.y+21-height) end
     drop.rect={x,y,width,height}
-    local function show(name,px,py,pw,ph,label,selected)
+    drop.triggerRect={cell.x,cell.y+22,cell.width,24}
+    local function show(name,px,py,pw,ph,label,selected,role)
         local control=self.lookup(name)
         Skin.Place(control,px,py,pw,ph)
         if label then Skin.SetText(control,cell.option.literalChoices and label or L(label)) end
         Skin.Show(control)
-        if name~='DropPage' then Skin.Button(control,pw,ph,selected) end
+        if name=='DropPage' then Skin.Text(control,'Mist')
+        else Skin.Button(control,pw,ph,selected,nil,role) end
     end
-    show('DropBackdrop',x,y,width,height)
+    show('DropBackdrop',x,y,width,height,nil,nil,'dropBackdrop')
     local current=C:Index(cell.option)
     for i=1,DROP_ROWS do
         local name='DropChoice'..i
-        if i<=rows then show(name,x+2,y+2+(i-1)*ROW_HEIGHT,width-4,ROW_HEIGHT,labels[first+i],first+i==current)
+        if i<=rows then show(name,x+2,y+2+(i-1)*ROW_HEIGHT,width-4,ROW_HEIGHT,labels[first+i],first+i==current,'dropChoice')
         else Skin.Hide(self.lookup(name)) end
     end
     if pages>1 then
@@ -187,6 +270,10 @@ function W:RenderDrop(windowHeight)
 end
 function W:OverDrop(x,y)
     local r=self.drop and self.drop.rect
+    return r and x>=r[1] and x<r[1]+r[3] and y>=r[2] and y<r[2]+r[4]
+end
+function W:OverDropTrigger(x,y)
+    local r=self.drop and self.drop.triggerRect
     return r and x>=r[1] and x<r[1]+r[3] and y>=r[2] and y<r[2]+r[4]
 end
 function W:DropClick(id)
@@ -246,7 +333,7 @@ function W:Click(index, part)
         if not value or value~=value or value<low or value>high then
             return {note=string.format(L('Enter a number from %s to %s.'),low,high)}
         end
-        value=clamp(low+math.floor((value-low)/step+.5)*step,low,high)
+        value=C:RoundStep(value,low,high,step)
         return C:Set(option,value)
     elseif part=='Track' and option.kind=='range' then
         return false
@@ -269,7 +356,7 @@ function W:SetTrack(option,track,cursorX)
     if not cursorX then return false end
     -- The pointer uses the same endpoint centres as the drawn thumb.
     local raw=track[3]+clamp((cursorX-track[1]-5)/(track[2]-10),0,1)*(track[4]-track[3])
-    local value=clamp(track[3]+math.floor((raw-track[3])/track[5]+.5)*track[5],track[3],track[4])
+    local value=C:RoundStep(raw,track[3],track[4],track[5])
     if track[6] then
         local channels=rgb(C:Get(option))
         channels[track[6]]=value/255

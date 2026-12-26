@@ -5,7 +5,20 @@ Aetherfall Interface. It reads native HUD data and applies the interface's windo
 positions, visibility and tooltip settings. Settings remain in `Mods/AetherfallUI`.
 Existing chat commands run through the native chat input.
 
-## World Event assistant, Lua 1.4.20 / native 1.3.31 (18 November 2026)
+## World Event map pin, native 1.3.33 / Lua 1.4.22 (19 November 2026)
+
+When an active local world event or any active Zone Meta World Boss (`event_assistant::spot(world)`)
+is present on the map currently shown in `DlgNewMap` (`0xe5`), `loot_codex.h` projects it onto the map
+using the existing `map-event.dds` artwork (`Textures/UI/AetherfallEvents/map-event.dds`), reusing
+`af_event_marker` or `af_codex_marker_48` regardless of whether the Codex panel is open. While
+neither Quest 14979 nor the World Map is open, `event_assistant::tick(codex::map_open())` stops
+polling cleanly; when the World Map is open without Quest 14979, it polls every 5 seconds to keep
+the semicolon-separated `bosses=map:x:y:z;...` feed fresh without popping the Event Assistant HUD.
+Lua `1.4.22` routes `EventAssistant.lua` tracker/preview labels through `AFCore.Translate`.
+(Previous `1.3.32`: disassembly of `DlgRadar::Draw` confirmed Aion 4.8 has no native dynamic minimap
+icon list beyond static POIs at `0x1325f48`, party members, live entities, and `/where`.)
+
+## World Event assistant, Lua 1.4.21 / native 1.3.31 (19 November 2026)
 
 Guild Wars 2's event tracker for the server's world events (`services/dynamicevents`). While a world
 event is around the player, a panel at the top right shows its icon, title, `[Group Event]` or the
@@ -14,10 +27,12 @@ player's medal so far (Gold, Silver or Bronze). Native `event_assistant.h` asks
 `/market/companions/events/assistant` once a second, and only while the World Event quest 14979 is in
 the journal; the UI thread only reads its cache (`AFCore.Event`). The plugin's dialog slots are spent,
 so the pieces (`layout/event_assistant.py`) are passive children of the unit-frame canvas `AFHFrames`;
-the `EventAssistant` module owns them and never hides the canvas. General > World Events switches it and
-moves it by offsets from its automatic place (top right, below the minimap); a MoveUI box is not used, because
-the editor's boxes are strictly compared interface state. The art in `art/event-assistant` was made with Codex in the Aetherfall
-style and baked to DDS by `python layout/event_assistant.py`.
+the `EventAssistant` module owns them and never hides the canvas. Lua `1.4.21` fixes UI-scale
+viewport math (`sw / s` instead of unscaled pixels, preventing right-edge clipping at UI scale > 1)
+and registers MoveUI box `0x827` (`World Event`, visible in `/moveui` during events or anytime via
+the MoveUI button in General > World Events; manual X/Y offsets remain available and reset a MoveUI
+drag when adjusted). The art in `art/event-assistant` was made with Codex in the Aetherfall style
+and baked to DDS by `python layout/event_assistant.py`.
 
 ## World event journal slot, native 1.3.30 (18 November 2026)
 
@@ -1024,6 +1039,23 @@ disabled to fit the shared plugin-window budget; the game retains its native buf
 beside native widgets. Cooldown numbers on slots are native: game option *Show cooldown
 time* (`show_cooltime`).
 
+## Optional Aion 2 skin (profile appearance toggle)
+
+Profiles can opt into the ported Aion 2 desktop interface theme without replacing
+the classic Aetherfall Interface chrome: open `/afui`, go to **General ->
+Appearance**, and toggle **Aion 2 interface** (`aion2Options`, defaults off).
+The native atlas switch follows the launcher's selected Full HUD theme (`aether`,
+`ember`, `gold`, `ice`, `jade`) when `Mods/AetherfallUI/state.json` reports
+`"Applied": "layout"`, re-skins `/afui` and `/moveui`, anchors the HUD and 12
+movable game windows (`core/Aion2Anchors.lua`, `core/Aion2WindowDocks.lua`),
+shows the 6 Aion 2 start-menu shortcuts (`core/Aion2Navigation.lua`), draws
+action-slot rims and desktop window artwork (`modules/DesktopWindowArt.lua`),
+applies Aion 2 unit-frame gauge tracks/fills (`modules/unitframes/Backdrop.lua`),
+enables opening curves (`modules/WindowMotion.lua`), and appends
+`&appearance=aion2` on supported web windows via `AionIconBridge.dll` and server
+`Aion2WebAppearance`. Toggling it off restores classic Aetherfall chrome, stock
+atlases, anchors, shortcuts, unit-frame gauges, and web styling cleanly.
+
 ## Build, verify, install
 
 The Menu arrow's popup follows its live position using native popup ownership
@@ -1040,6 +1072,7 @@ external dependency folder.
 
 ```
 python client-mods/aetherfall-core/prepare.py --client <original client> --output <fresh external stage>
+python client-mods/aetherfall-core/prepare.py --client <original client> --output <fresh external stage> --update --retain-layout --aion2-native-ui
 python client-mods/aetherfall-core/tests/run.py --client <original client>   (trace, isolation, lint, load budget, packaging)
 python client-mods/aetherfall-core/install.py --stage <stage> --client <original client> --backup <fresh external backup>
 ```

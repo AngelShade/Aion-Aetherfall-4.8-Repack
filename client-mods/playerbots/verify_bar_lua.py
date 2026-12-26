@@ -74,14 +74,14 @@ def main():
             parts=(widgets.get('PlayerBotBarMeta',{}).get('text') or '1920|1080|0|1').split('|')
             sw,sh=map(int,parts[:2])
             if command=='scale':return scale,sw,sh
-            if command=='cursor':return cursor.get('x',10)*960/sw,cursor.get('y',10)*540/sh,960,540,cursor['down'],False
+            if command=='cursor':return cursor.get('x',10)*960/sw,cursor.get('y',10)*540/sh,960,540,cursor['down'],False,False,False,False
         g.AetherfallCore=core_call
         # Exercise the actually shipped public wrapper, rather than inventing
         # AFCore.Cursor's contract from the lower-level native return values.
         with read_pak(a.client/'Plugin/RelicCalc/RelicCalc.pak') as addon:
             public_core=addon.read('AetherfallCore.lua').decode('utf-8-sig')
         lua.execute(public_core)
-        assert tuple(g.AFCore.Cursor())==(10,10,False,False)
+        assert tuple(g.AFCore.Cursor())==(10,10,False,False,False,False,False)
         g.AFCore.Dialog=lambda id:('party_match_dialog',*match['rect'],match['shown']) if id==57 else None
         g.AFCore.FindDialogs=lambda name:lua.table(lua.table_from({'id':57,'name':name}))
         g.AFCore.Widget=lambda id,path:lua.table(name=path,rect=lua.table(match['rect'][0]+400*scale,match['rect'][1]+match['rect'][3]-30*scale,61*scale,24*scale))
@@ -116,6 +116,15 @@ def main():
             for n in ('Attack','Follow','Stay','Summon','Guard','Passive','Circle','Box','Line','Spread','Close','Normal','Far'):
                 widgets['PlayerBotBarTx']['text']='';trigger('PlayerBotBar'+n);assert widgets['PlayerBotBarTx']['text']==(('distance_'+{'Close':'close','Normal':'normal','Far':'far'}[n]) if n in ('Close','Normal','Far') else ('formation_'+n.lower()) if n in ('Circle','Box','Line','Spread') else n.lower())
                 trigger('PlayerBotBarAttack');assert widgets['PlayerBotBarTx']['text']==(('distance_'+{'Close':'close','Normal':'normal','Far':'far'}[n]) if n in ('Close','Normal','Far') else ('formation_'+n.lower()) if n in ('Circle','Box','Line','Spread') else n.lower()),'Do not overwrite an unsent command'
+            widgets['PlayerBotBarTx']['text']='';widgets['PlayerBotBarMeta']['text']='1280|960|0|0';g.PlayerBotBar_OnEvent('ADDON_TIMER')
+            trigger('PlayerBotBarAttack');assert widgets['PlayerBotBarTx']['text']==''
+            widgets['PlayerBotBarMeta']['text']='1280|960|0|1';g.PlayerBotBar_OnEvent('ADDON_TIMER')
+            widgets['PlayerBotBarTx']['text']=''
+            # Confirm rapid second click is queued in pendingCommand (not lost) and flushes once Tx clears.
+            trigger('PlayerBotBarFollow');assert widgets['PlayerBotBarTx']['text']=='follow'
+            trigger('PlayerBotBarStay');assert widgets['PlayerBotBarTx']['text']=='follow' and g.PlayerBotBarState.pendingCommand=='stay'
+            widgets['PlayerBotBarTx']['text']='';g.PlayerBotBar_OnEvent('ADDON_TIMER')
+            assert widgets['PlayerBotBarTx']['text']=='stay' and g.PlayerBotBarState.pendingCommand is None
             widgets['PlayerBotBarTx']['text']='';widgets['PlayerBotBarMeta']['text']='1280|960|0|0';g.PlayerBotBar_OnEvent('ADDON_TIMER')
             trigger('PlayerBotBarAttack');assert widgets['PlayerBotBarTx']['text']==''
             trigger('PlayerBotBarManage');assert ('manage',()) in calls

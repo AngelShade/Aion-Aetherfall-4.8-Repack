@@ -166,9 +166,17 @@ void tick(){
     Ptr tx=lookup(active,"WardrobeNativeTx",0x200b),preview_tx=lookup(active,"WardrobeNativePreview",0x200b),controls=lookup(active,"WardrobeNativeControl",0x200b);
     auto command=read(tx);
     if(!command.empty() && !pending.valid() && !session.empty()){
-        write(tx,L"");try{auto parts=split(command,'|');if(parts.size()!=3 || (parts[1]!="G" && parts[1]!="P"))throw std::runtime_error("Invalid request");
+        write(tx,L"");
+        unsigned parsed_seq=0;
+        try{
+            auto parts=split(command,'|');
+            if(!parts.empty()){try{parsed_seq=number(parts[0]);}catch(...){}}
+            if(parts.size()!=3 || (parts[1]!="G" && parts[1]!="P"))throw std::runtime_error("Invalid request");
             const unsigned sequence=number(parts[0]);pending=std::async(std::launch::async,request,generation,sequence,parts[1]=="P",parts[2],session);
-        }catch(...){write(lookup(active,"WardrobeNativeRx",0x200b),L"0\n{\"error\":\"Invalid Wardrobe request.\"}");}
+        }catch(...){
+            const std::string msg=std::to_string(parsed_seq)+"|0|1\n{\"error\":\"Invalid Wardrobe request.\"}";
+            write(lookup(active,"WardrobeNativeRx",0x200b),wide(msg));
+        }
     }
     auto appearance=read(preview_tx,512);
     if(!appearance.empty()){
@@ -207,7 +215,8 @@ void tick(){
         // Match the physical-pixel host and keep the confirmation on screen.
         bool modal_visible=false;
         Ptr confirmation=nullptr;
-        for(int id=0x20e;id<=0x221;++id){
+        for(int id=0x1bc;id<=0x221;++id){
+            if(!is_plugin_slot(id))continue;
             Ptr modal=*reinterpret_cast<Ptr*>(game()+0x13875c0+id*8);if(!modal)continue;
             const char* name=method<const char*(__cdecl*)(Ptr)>(modal,0xa8)(modal);
             if(name && std::strcmp(name,"WardrobeConfirm")==0){

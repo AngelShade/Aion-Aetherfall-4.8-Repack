@@ -5,12 +5,13 @@ local screen, scale, dialog = AF.Native.Screen, AF.Native.Scale, AF.Native.Dialo
 local PLUGIN_FIRST = 0x20e
 
 local FIT = {{'PrivateWarehouse', 'PrivateWarehouseBrowser', 25}, {'PrivateCashShop', 'PrivateCashShopBrowser', 25},
-             {'PrivateJourney', 'PrivateJourneyBrowser', 0}, {'PrivateWardrobe', nil, 25}}
+             {'PrivateJourney', 'PrivateJourneyBrowser', 0}, {'PrivateWardrobe', nil, 25},
+             {'PrivateSeasonPass', nil, 25}}
 local CUSTOM_WINDOWS = {PrivateCompanions = 'PrivateCompanions_Open', PrivateAccount = 'PrivateAccount_Open',
                         PrivateCashShop = 'PrivateCashShop_Open'}
 local CUSTOM_TITLES = {PrivateCompanions = 'Player Companions', PrivateAccount = 'Aetherfall Account',
                        PrivateCashShop = 'Black Cloud Marketplace', PrivateJourney = 'Choose Your Journey',
-                       PrivateWardrobe = 'Wardrobe'}
+                       PrivateWardrobe = 'Wardrobe', PrivateSeasonPass = 'Aetherfall Season Pass'}
 local function localizeTitle(name)
     local source = CUSTOM_TITLES[name]
     if not source or not AFCore.Translate then return end
@@ -21,7 +22,9 @@ local function localizeTitle(name)
     if win and win:IsVisible() == 1 then win:SetText(title) end
 end
 local function ownsWindowSize(f)
-    return f[1] == 'PrivateCashShop' and type(PrivateCashShop_Fit) == 'function'
+    return (f[1] == 'PrivateCashShop' and type(PrivateCashShop_Fit) == 'function')
+        or (f[1] == 'PrivateSeasonPass' and type(SeasonPassNative_Layout) == 'function')
+        or (f[1] == 'PrivateWardrobe' and type(WardrobeNative_Layout) == 'function')
 end
 local function fitWindows()
     local sw, sh = screen(); local s = scale(); local W, H = sw / s, sh / s
@@ -43,8 +46,8 @@ local function fitWindows()
     end
 end
 
-local OPENS = {PrivateWarehouse_Open = 1, PrivateSeasonPass_Open = 1, PrivateCompanions_Open = 1, PrivateCashShop_Open = 2,
-               PrivateJourney_Open = 3, PrivateWardrobe_Open = 4}
+local OPENS = {PrivateWarehouse_Open = 1, PrivateCodex_Open = 1, PrivateSeasonPass_Open = 5,
+               PrivateCashShop_Open = 2, PrivateJourney_Open = 3, PrivateWardrobe_Open = 4}
 local function fitContent(f)
     if ownsWindowSize(f) then return end
     local content = f[2] and _G[f[2]]
@@ -59,7 +62,7 @@ local CUSTOM_HOLD = 20  -- ticks
 local function customDialog(name)
     local c = custom[name]; local d = c.id and dialog(c.id)
     if d and d.name == name then return d end
-    for id = PLUGIN_FIRST, 0x221 do
+    for _, id in ipairs(AF.Native.PluginSlots()) do
         d = dialog(id)
         if d and d.name == name then c.id = id; return d end
     end
@@ -108,7 +111,11 @@ end
 
 for name in pairs(CUSTOM_WINDOWS) do custom[name] = {} end
 
-function M:FitHooks() return AF.Copy(OPENS) end
+function M:FitHooks()
+    local hooks = AF.Copy(OPENS)
+    if type(PrivateCompanions_Fit) ~= 'function' then hooks.PrivateCompanions_Open = 1 end
+    return hooks
+end
 function M:CustomHooks() return AF.Copy(CUSTOM_WINDOWS) end
 function M:BeforeOpen(index)
     fitted = {}

@@ -20,14 +20,15 @@ constexpr size_t SET_TEXT=0x290,GET_TEXT=0x298,SET_TEXT_FN=0x4ce850,GET_TEXT_FN=
 constexpr size_t EVENT=0x450,JOURNAL_VTABLE=0xcd07b8;
 constexpr int HTML_CLICK=0xaf1,BUTTON_CLICK=0x76c;
 constexpr size_t HREF=0x89c,JOURNAL_REWARD=0x590,JOURNAL_SELECTED=0x580;
-// [0] pages drawn, [1] button presses, [2] last refusal (1 class, 2 view, 3 repeated redraw), [3] actions answered
+// [0] pages drawn, [1] button presses, [2] last refusal (1 class, 2 view, 3 repeated redraw, 4 HTTP/network failure or status), [3] actions answered OK
 extern "C" __declspec(dllexport) volatile uintptr_t AetherfallHelpJournalDiagnostics[4]={0,0,0,0};
+struct PostResult { bool ok=false; DWORD status=0; std::string body; };
 struct State {
     Ptr owner=nullptr,view=nullptr;
     std::wstring source,native;   // the page we drew, and the view's text right after drawing it
     ULONGLONG windowStart=0,buttonsTried=0;int redraws=0;bool stuck=false,hooked=false;
 } state;
-std::future<std::string> pending;
+std::future<PostResult> pending;
 // The details just opened: SetRect calls in this window are corrected to beside Q (help_journal_adjust).
 ULONGLONG openedAt=0;
 constexpr ULONGLONG OPENING_MS=400;
@@ -109,20 +110,25 @@ void draw(){
     state.source=page;state.native=current();
     ++AetherfallHelpJournalDiagnostics[0];
 }
-std::string post(const std::string& id,const std::string& op,int slotNumber){
-    if(id.empty())return {};
-    const auto endpoint=aetherfall_web::selected(id.c_str());if(!endpoint.valid)return {};
-    help_quest::Internet transport{WinHttpOpen(L"Aetherfall Help/1",WINHTTP_ACCESS_TYPE_NO_PROXY,nullptr,nullptr,0)};if(!transport.handle)return {};
+PostResult post(const std::string& id,const std::string& op,int slotNumber){
+    PostResult result{};
+    if(id.empty())return result;
+    const auto endpoint=aetherfall_web::selected(id.c_str());if(!endpoint.valid)return result;
+    help_quest::Internet transport{WinHttpOpen(L"Aetherfall Help/1",WINHTTP_ACCESS_TYPE_NO_PROXY,nullptr,nullptr,0)};if(!transport.handle)return result;
     WinHttpSetTimeouts(transport.handle,2000,2000,3000,5000);
-    help_quest::Internet connection{aetherfall_web::connect(transport.handle,endpoint)};if(!connection.handle)return {};
-    help_quest::Internet query{aetherfall_web::request(connection.handle,endpoint,L"POST",L"/market/companions/help/action")};if(!query.handle)return {};
+    help_quest::Internet connection{aetherfall_web::connect(transport.handle,endpoint)};if(!connection.handle)return result;
+    help_quest::Internet query{aetherfall_web::request(connection.handle,endpoint,L"POST",L"/market/companions/help/action")};if(!query.handle)return result;
     DWORD redirects=WINHTTP_OPTION_REDIRECT_POLICY_NEVER;WinHttpSetOption(query.handle,WINHTTP_OPTION_REDIRECT_POLICY,&redirects,sizeof(redirects));
     const std::wstring headers=aetherfall_web::form_headers(endpoint)+L"X-Aetherfall-Native: 1\r\n";
     std::string body="op="+op+"&slot="+std::to_string(slotNumber)+"&session_id="+id;
-    if(!WinHttpSendRequest(query.handle,headers.c_str(),DWORD(-1),body.data(),DWORD(body.size()),DWORD(body.size()),0) || !WinHttpReceiveResponse(query.handle,nullptr))return {};
-    std::string answer;char buffer[512];DWORD got=0;
-    do{if(!WinHttpReadData(query.handle,buffer,sizeof buffer,&got) || answer.size()+got>4096)return answer;answer.append(buffer,got);}while(got);
-    return answer;
+    if(!WinHttpSendRequest(query.handle,headers.c_str(),DWORD(-1),body.data(),DWORD(body.size()),DWORD(body.size()),0) || !WinHttpReceiveResponse(query.handle,nullptr))return result;
+    DWORD status=0,statusLen=sizeof(status);
+    if(WinHttpQueryHeaders(query.handle,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,WINHTTP_HEADER_NAME_BY_INDEX,&status,&statusLen,WINHTTP_NO_HEADER_INDEX))
+        result.status=status;
+    char buffer[512];DWORD got=0;
+    do{if(!WinHttpReadData(query.handle,buffer,sizeof buffer,&got) || result.body.size()+got>4096)return result;result.body.append(buffer,got);}while(got);
+    result.ok=(result.status>=200 && result.status<300 && result.body.find("\"error\"")==std::string::npos);
+    return result;
 }
 // The server answers every action in chat; the journal refreshes from the next card.
 int pendingSlot=-1;
@@ -172,7 +178,10 @@ void tick(){
     Ptr d=dialog(SUMMARY);
     if(d!=state.owner)bind(d);
     if(pending.valid() && pending.wait_for(std::chrono::seconds(0))==std::future_status::ready){
-        pending.get();++AetherfallHelpJournalDiagnostics[3];help_quest::refresh(pendingSlot);pendingSlot=-1;
+        const PostResult result=pending.get();
+        if(result.ok){++AetherfallHelpJournalDiagnostics[3];}
+        else{AetherfallHelpJournalDiagnostics[2]=result.status?uintptr_t(result.status):4;}
+        help_quest::refresh(pendingSlot);pendingSlot=-1;
     }
     journal_reward();
     if(!state.owner)return;

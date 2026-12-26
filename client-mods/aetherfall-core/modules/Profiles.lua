@@ -41,7 +41,8 @@ function M:Get(field)
         local entries = AF.DB:ProfileCharacters()
         for _, entry in ipairs(entries) do if entry.file == state.character then return entry.label end end
         return entries[1] and entries[1].label or ''
-    elseif field == 'code' then return AF:Call('OptionsWindow', 'GetCode') or state.code end
+    elseif field == 'code' then return AF:Call('OptionsWindow', 'LiveInput', 'profileCode') or state.code
+    elseif field == 'characterProfile' then return AF:Call('OptionsWindow', 'LiveInput', 'characterProfileName') or state.characterProfile end
     return state[field]
 end
 function M:Set(field, value)
@@ -58,18 +59,18 @@ function M:Set(field, value)
         return {note='Choose a character from the index.'}
     end
     state[field] = tostring(value or '')
-    if field == 'code' then AF:Call('OptionsWindow', 'SetCode', state[field]); AF:Send('OptionsCode', state[field]) end
+    if field == 'code' then AF:Call('OptionsWindow', 'SetCode', state[field]) end
     return {note=state.note}
 end
 function M:Choices(field)
-    if field == 'deleteTarget' then
+    if field == 'deleteTarget' or field == 'source' then
         local result = {}
         for _, name in ipairs(AF.DB:ProfileList()) do
             if name ~= self.db.profile then result[#result + 1] = name end
         end
         return result
     end
-    if field == 'profile' or field == 'source' then return AF.DB:ProfileList() end
+    if field == 'profile' then return AF.DB:ProfileList() end
     if field == 'module' or field == 'scopeModule' then return AF.DB:ProfileModules(field == 'scopeModule') end
     if field == 'account' then return AF.DB:ProfileAccountList() end
     if field == 'character' then
@@ -88,12 +89,16 @@ function M:SelectProfile(direction)
     return self:Choose(profiles[(index - 1 + direction) % #profiles + 1])
 end
 function M:Create()
-    local ok, why = AF.DB:ProfileCreate(state.name)
-    return result(ok, why, string.format(L('Created profile %s.'),state.name))
+    local created = state.name
+    local ok, why = AF.DB:ProfileCreate(created)
+    if ok then state.name = '' end
+    return result(ok, why, string.format(L('Created profile %s.'),created))
 end
 function M:Rename()
-    local ok, why = AF.DB:ProfileRename(self.db.profile, state.rename)
-    return result(ok, why, string.format(L('Renamed profile to %s.'),state.rename))
+    local renamed = state.rename
+    local ok, why = AF.DB:ProfileRename(self.db.profile, renamed)
+    if ok then state.rename = '' end
+    return result(ok, why, string.format(L('Renamed profile to %s.'),renamed))
 end
 function M:Delete()
     local name = self:Get('deleteTarget')
@@ -118,8 +123,15 @@ function M:UseAccount()
     local ok, why = AF.DB:ProfileUseAccount(self:Get('account'))
     return result(ok, why, string.format(L('Applied the account profile to %s.'),self.db.profile), true)
 end
+function M:DeleteAccount()
+    local name = self:Get('account')
+    local ok, why = AF.DB:ProfileDeleteAccount(name)
+    if ok then state.account = ''; ok = AF.DB:Save(); why = AF.DB:Error() end
+    return result(ok, why, string.format(L('Deleted account profile %s.'),name))
+end
 function M:CopyCharacter()
-    local name = state.characterProfile ~= '' and state.characterProfile or nil
+    local name = self:Get('characterProfile')
+    name = name ~= '' and name or nil
     local file = state.character
     if file == '' then local entries = AF.DB:ProfileCharacters(); file = entries[1] and entries[1].file end
     local ok, why = AF.DB:ProfileCopyCharacter(file, name)
@@ -129,11 +141,27 @@ function M:Export()
     local code, why = AF.DB:ProfileExport(state.sharing)
     if not code then return result(nil, why) end
     state.code = code
-    AF:Call('OptionsWindow', 'SetCode', code); AF:Send('OptionsCode', code)
+    AF:Call('OptionsWindow', 'SetCode', code)
     local saved = AF.DB:Write(SHARE_FILE, code .. '\n')
-    state.note = saved and string.format(L('Code in the box. Select it and copy. Also saved to Mods/AetherfallUI/%s.'),SHARE_FILE)
-        or L('Code in the box. Select it and copy.')
+    local copied = AFCore and AFCore.Clipboard and AFCore.Clipboard(code) or false
+    local base = copied and L('Code copied to clipboard and placed in the box.') or L('Code in the box. Select it and copy.')
+    state.note = saved and (base .. ' ' .. string.format(L('Also saved to Mods/AetherfallUI/%s.'),SHARE_FILE)) or base
     return {note=state.note}
+end
+function M:CopyCode()
+    local code = self:Get('code') or ''
+    if code == '' then return result(nil, 'Export a profile code first.') end
+    if not AFCore or not AFCore.Clipboard then return result(nil, 'Clipboard is unavailable in this client.') end
+    local ok = AFCore.Clipboard(code)
+    return result(ok, 'Could not write to the clipboard.', 'Profile code copied to clipboard.')
+end
+function M:PasteCode()
+    if not AFCore or not AFCore.Clipboard then return result(nil, 'Clipboard is unavailable in this client.') end
+    local text = AFCore.Clipboard()
+    if type(text) ~= 'string' or text == '' then return result(nil, 'Clipboard is empty.') end
+    state.code = text
+    AF:Call('OptionsWindow', 'SetCode', text)
+    return {note='Pasted profile code from clipboard. Click Import to apply.'}
 end
 function M:Import()
     local code = self:Get('code') or ''

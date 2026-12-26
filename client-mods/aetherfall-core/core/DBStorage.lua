@@ -2,7 +2,7 @@
 local DB, I = AF.DB, AF.DB._internal
 local LIMIT = 32768
 local function escape(value)
-    return (tostring(value):gsub('[^%w _%.%-]', function(char) return string.format('%%%02X', char:byte()) end))
+    return (tostring(value):gsub('[^A-Za-z0-9 _%.%-]', function(char) return string.format('%%%02X', char:byte()) end))
 end
 local function unescape(value)
     if value:gsub('%%%x%x', ''):find('%%') then return end
@@ -46,7 +46,10 @@ function DB:StorageEncode(state, sequence, kind)
     local lines = {}
     local function settings(scope, values)
         for _, key in ipairs(I.wire) do
-            if values[key] ~= nil then record(lines, 's', scope, key, values[key]) end
+            local value, rule = values[key], I.rules[key]
+            if value ~= nil and not (rule and rule.omitDefault and value == I.defaults[key]) then
+                record(lines, 's', scope, key, value)
+            end
         end
     end
     if kind == 'account' then
@@ -219,7 +222,9 @@ function DB:ProfileCharacters()
 end
 local function indexSave(identity)
     local entries, lines, files = indexRead(), {}, {}
-    entries[I.filename] = identity:sub(1, 128):gsub('[%z\1-\31\127]', '')
+    local label = identity:sub(1, 128):gsub('[%z\1-\31\127]', '')
+    if entries[I.filename] == label then return end
+    entries[I.filename] = label
     record(lines, 'c', I.filename, entries[I.filename])
     for file in pairs(entries) do if file ~= I.filename then files[#files + 1] = file end end
     table.sort(files)
@@ -232,6 +237,7 @@ end
 function DB:Load(identity)
     self:Reset()
     assert(type(identity) == 'string' and identity ~= '', 'character is not connected')
+    I.identity = identity
     I.filename = 'ui-' .. sha1.sha1(identity); I.path = AFCore.ModPath(I.filename)
     I.accountSequence, I.account = self:StorageReadPair('afui-account', 'account')
     I.account = I.account or {values={}, profiles={}}
@@ -250,7 +256,7 @@ function DB:Load(identity)
             end
         end
     end
-    indexSave(identity)
+    if state then indexSave(identity) end
 end
 function DB:Save()
     if I.draft and not I.committing then return true end
@@ -269,6 +275,7 @@ function DB:Save()
     ok = ok and saved
     if ok then
         I.saveAt, I.saveError = nil, nil
+        if I.identity then indexSave(I.identity) end
     else
         I.saveAt = I.ticks + 100
         I.saveError = 'Could not save settings. Your layout is still open; try locking again.'

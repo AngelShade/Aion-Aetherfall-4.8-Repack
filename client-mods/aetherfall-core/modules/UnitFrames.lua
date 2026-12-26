@@ -9,7 +9,10 @@ local template = {
     healthMode={'class','enum',{'class','fixed','custom'}}, healthColor={'#4ca673','color'},
     powerMode={'shared','enum',{'shared','custom'}},stateColors={'shared','enum',{'shared','custom'}},
     powerColor={'#3d85c6','color'}, deadColor={'#666666','color'}, offlineColor={'#414953','color'},
+    showDebuffColor={1,'toggle'}, showBuffColor={1,'toggle'},
+    debuffColor={'#bb2244','color'}, buffColor={'#228844','color'},
     backdropOpacity={95,'int',0,100}, border={1,'toggle'}, font={0,'int',0,15},
+    headerLeft={'','string',128}, headerCentre={'','string',128}, headerRight={'','string',128},
     healthLeft={'[name:short]','string',128}, healthCentre={'','string',128}, healthRight={'[hp:percent]','string',128},
     powerLeft={'[mp:current]','string',128}, powerCentre={'','string',128}, powerRight={'[mp:percent]','string',128},
     showLevel={1,'toggle'}, nameLimit={24,'int',8,64}, showBot={1,'toggle'}, showRarity={1,'toggle'}, showRank={1,'toggle'},
@@ -19,6 +22,7 @@ local template = {
     frameWidth={100,'int',50,300}, frameHeight={100,'int',50,300},
     healthWidth={100,'int',10,100}, powerWidth={100,'int',10,100}, dpWidth={100,'int',10,100},
     showClass={1,'toggle'}, textMode={'shared','enum',{'shared','custom'}}, textColor={'#dfe9f0','color'},
+    showVoice={0,'toggle'},
     classIconX={0,'int',-200,200},classIconY={0,'int',-60,60},gearX={0,'int',-200,200},gearY={0,'int',-60,60},levelX={0,'int',-200,200},levelY={0,'int',-60,60},stateX={0,'int',-200,200},stateY={0,'int',-60,60},chestX={0,'int',-200,200},chestY={0,'int',-60,60},
 }
 AF.DB:RegisterTemplate('UnitFrame',template)
@@ -27,9 +31,10 @@ for _, name in ipairs({'player','target','targettarget','party'}) do
     local aliases,only = {},{}
     for key in pairs(template) do
         local playerOnly=key=='showDP' or key=='dpHeight' or key=='dpText' or key=='dpWidth'
+        local partyOnly=key=='showVoice'
         local portrait=key=='showPortrait' or key=='portraitOpacity' -- player, target and party bot portraits
         local botOnly=key=='showBot' or key=='showRarity' or key=='showRank' or key=='gearX' or key=='gearY'
-        if (name=='player' or not playerOnly) and (not botOnly or name=='target' or name=='party') and (not portrait or name~='targettarget') and (name=='target' or (key~='chestX' and key~='chestY')) then
+        if (name=='player' or not playerOnly) and (name=='party' or not partyOnly) and (not botOnly or name=='target' or name=='party') and (not portrait or name~='targettarget') and (name=='target' or (key~='chestX' and key~='chestY')) then
             only[key]=true
             aliases['uf'..name:sub(1,1):upper()..name:sub(2)..key:sub(1,1):upper()..key:sub(2)]=key
         end
@@ -37,14 +42,14 @@ for _, name in ipairs({'player','target','targettarget','party'}) do
     instances[name]={template='UnitFrame',legacy=aliases,only=only,
         defaults=name=='party' and {healthHeight=13,powerHeight=9,nameLimit=18,powerLeft='',powerRight=''} or nil}
 end
-local M=AF:NewModule('UnitFrames',{scope='profile',needs={'Lifecycle','Identity'},instances=instances,defaults={
+local M=AF:NewModule('UnitFrames',{scope='profile',needs={'Lifecycle','Identity','Appearance'},instances=instances,defaults={
     ufEnabled={1,'toggle'},ufInterval={4,'int',1,20},
     ufFont={10,'int',1,15},
     ufFixedColor={'#4ca673','color'},ufPowerColor={'#3d85c6','color'},ufBackdropColor={'#101820','color'},
     ufBorderColor={'#203448','color'},ufTextColor={'#dfe9f0','color'},ufDeadColor={'#666666','color'},
-    ufOfflineColor={'#414953','color'},
+    ufOfflineColor={'#414953','color'},ufDebuffColor={'#bb2244','color'},ufBuffColor={'#228844','color'},
 }})
-local S={frames={},elements={},order={},native={},identities={},geometry={},active=false,rev=0,paints=0}
+local S={frames={},elements={},order={},native={},identities={},active=false,rev=0,paints=0}
 -- IDs0..16: fallback name, native emblem (0xba28e0 via0x8bb600), class colour.
 local CLASSES={[0]={'Warrior','warrior','#c69b6d'},{'Gladiator','fighter','#c69b6d'},{'Templar','knight','#c69b6d'},
     {'Scout','scout','#abd473'},{'Assassin','assassin','#fff569'},{'Ranger','ranger','#abd473'},{'Mage','mage','#69ccf0'},
@@ -55,6 +60,7 @@ function M:ClassInfo(id) return CLASSES[id] end
 local N,K=AF.Native,AF.Skin
 local D=AFCore and AFCore.DIALOG or {}
 local PARTS={'Backdrop','HealthBG','HealthFill','PowerBG','PowerFill','DPBG','DPFill',
+    'HeaderTextLeft','HeaderTextCentre','HeaderTextRight',
     'HealthTextLeft','HealthTextCentre','HealthTextRight','PowerTextLeft','PowerTextCentre','PowerTextRight',
     'Level','Identity','State','DPTextCentre','Star1','Star2','Star3','Star4','Star5','Crest','PortraitBG','PortraitBorder','ClassIcon'}
 local EVENTS={'USER_CHANGED_TARGET','PARTY_MEMBERS_CHANGED','UNIT_ATTACK_DAMAGE','UNIT_SKILL_DAMAGE','GAME_UI_DIALOG_VISIBLE_CHANGED'}
@@ -63,11 +69,14 @@ local function localShown(widget) return widget and type(widget.flags)=='number'
 local function same(frame,dialog) return dialog and frame.nativeIdentity==N.Identity(dialog) end
 function M:RegisterElement(name,spec)
     assert(not S.elements[name] and type(spec)=='table','duplicate unit-frame element')
-    S.elements[name]=spec;S.order[#S.order+1]=name
+    S.elements[name]=spec
+    if name=='Geometry' then S.geo=spec else S.order[#S.order+1]=name end
 end
 function M:RegisterNative(definitions) S.native=definitions end
 function M:RegisterDump(fn) S.dump=fn end -- the frame report lives with the Indicators element
 function M:Frames() return S.frames end
+function M:IsActive() return S.active and S.hudOn and true or false end
+function M:UnitSettings(group) return M.db[group] end
 function M:IsReplacing(unit)
     if unit=='party' then
         for i=1,6 do if S.frames['party'..i] and S.frames['party'..i].owned then return true end end
@@ -100,13 +109,24 @@ local function park(frame,d)
     local paths=frame.native.offscreen
     if not paths or not AFCore.Pin or not d then return end
     frame.parked=frame.parked or {}
-    for _,path in ipairs(paths) do
+    local function parkPath(path)
         if not frame.parked[path] then
             local widget=AFCore.Widget(frame.id,path)
             local r=widget and widget.rect
             if r and N.Number(r[1]) and AFCore.Pin(frame.id,0,0,5,false,0,0,path,'any') then
                 frame.parked[path]={r[1]-d.x,r[2]-d.y,r[3],r[4]}
             end
+        end
+    end
+    for _,path in ipairs(paths) do parkPath(path) end
+    if frame.group=='party' and frame.native.rect then
+        local voice=frame.native.rect..'/#1'
+        if (frame.settings.showVoice or 0)==0 then parkPath(voice)
+        elseif frame.parked[voice] then
+            local r=frame.parked[voice]
+            AFCore.Pin(frame.id,r[1],r[2],0,false,r[3],r[4],voice,'any')
+            AFCore.Pin(frame.id,nil,nil,nil,nil,nil,nil,voice)
+            frame.parked[voice]=nil
         end
     end
 end
@@ -206,9 +226,8 @@ local function values(frame,d) -- d: this refresh's dialog snapshot
     value.unavailable=not value.hp or not value.hpmax or value.hpmax<=0
     if frame.group~='party' and value.unavailable then return end;value.state=value.unavailable and 'Unavailable' or value.dead and 'Dead' or ''
     -- Bot identity changes rarely: look it up when the name changes, then every five seconds.
-    local tick=AF:Call('Lifecycle','Ticks') or 0
-    local known=S.identities[value.name]
-    if not known or tick-known.tick>=100 then
+    local tick,known=AF:Call('Lifecycle','Ticks') or 0,S.identities[value.name]
+    if not known or tick-known.tick>=(frame.group=='party' and not frame.portraitReady and (frame.portraitFailures or 0)<=4 and 20 or 100) then
         known={tick=tick};known.rarity,known.rank,known.stars=AF:Call('Identity','Lookup',value.name)
         S.identities[value.name]=known
     end
@@ -225,93 +244,25 @@ local function values(frame,d) -- d: this refresh's dialog snapshot
     value.classId=N.Number(class.id);if CLASSES[value.classId] then value.class=nil end -- else stock UnitClass name
     local info=CLASSES[value.classId];if info and (type(value.class)~='string' or value.class=='') then value.class=type(class.name)=='string' and class.name~='' and class.name or info[1] end
     value.bot=value.rarity and 'Bot' or ''
-    if unit=='player' then value.dp,value.dpmax=AFCore.Gauge(D.basic_status,'dp_gauge_text') end
+    if unit=='player' then
+        value.dp,value.dpmax=AFCore.Gauge(D.basic_status,'dp_gauge_text')
+        if AFCore.Widget then
+            local leader=AFCore.Widget(D.basic_status,'leader_marker')
+            local vice=AFCore.Widget(D.basic_status,'vice_leader_marker')
+            local boost=AFCore.Widget(D.basic_status,'boost_marker')
+            -- Stock markers stay parked off screen (local shown flag untouched), so live native changes stay readable.
+            if (leader and localShown(leader)) or bool(N.Call('UnitIsPartyLeader','player')) then value.leaderBadge='Leader'
+            elseif vice and localShown(vice) then value.leaderBadge='Assistant'
+            elseif boost and localShown(boost) then value.leaderBadge='Boost'
+            else value.leaderBadge='' end
+        end
+    end
     return value
 end
--- Immutable UI-unit baselines per native instance prevent compounded sizing.
-local function geometry(id,d,group)
-    if not d or not d.instance then return end;local token,g=N.Identity(d),S.geometry[id]
-    if g and g.token==token then return g end
-    -- The interface's Lua restarts on a re-login while this dialog lives on, still at the size the last
-    -- session gave it. Measured as it is, every re-login multiplied the frame by its percentage again.
-    local restored=AFCore.PinRestore and N.Number(AFCore.PinRestore(id))
-    if restored and restored>0 then d=N.Dialog(id);if not d or N.Identity(d)~=token then return end end
-    local s=N.Scale();g={token=token,group=group,w=d.w/s,h=d.h/s,nodes={},paths={}}
-    local function capture(path)
-        local x,y,w,h=AFCore.Rect(id,path,'any')
-        if N.Number(x) and N.Number(w) and w>0 and h>0 then g.nodes[path]={(x-d.x)/s,(y-d.y)/s,w/s,h/s};g.paths[#g.paths+1]=path end
-    end
-    if group=='party' then
-        for i=1,6 do capture('ctn_member'..i);capture('ctn_member'..i..'/#1');capture('ctn_member'..i..'/fly_gauge') end
-        local _,_,w,h=AFCore.Rect(id,'select','any')
-        if N.Number(w) and N.Number(h) and w>0 and h>0 then g.selection={w/s,h/s} end
-    else
-        local native=S.native[group];if native.rect then capture(native.rect) end
-        for _,path in ipairs(native.rects or {}) do capture(path) end
-    end
-    S.geometry[id]=g;return g end
-local function dimensions(g)
-    local settings,on=M.db[g.group],not S.restoring and S.active and S.hudOn and M:IsEnabled(g.group)
-    return on and (settings.frameWidth or 100)/100 or 1,on and (settings.frameHeight or 100)/100 or 1 end
-local function nodeRect(g,path,r,sx,sy)
-    if g.group=='party' and (sx~=1 or sy~=1) then
-        local flight=path:match('^(ctn_member%d+)/fly_gauge$')
-        if flight then local row=g.nodes[flight];return row[1]*sx+math.max(0,200*sx-56),row[2]*sy+1,r[3],r[4] end
-        local rowPath=path:match('^(ctn_member%d+)/#1$')
-        if rowPath then
-            local row=g.nodes[rowPath] -- Move only: preserve readable native voice input and 29x22 art.
-            return row[1]*sx+200*sx+2,row[2]*sy+math.max(0,(row[4]*sy-22)/2),r[3],r[4] end
-        return r[1]*sx,r[2]*sy,200*sx+2+29,r[4]*sy
-    end
-    return r[1]*sx,r[2]*sy,r[3]*sx,r[4]*sy end
-function M:DialogSize(id,d)
-    local g=S.geometry[id];if not g or g.token~=N.Identity(d) then return end;local sx,sy=dimensions(g)
-    if sx==1 and sy==1 and not (g.held or g.partial) then return end
-    if sx==1 and sy==1 then return g.w*N.Scale(),g.h*N.Scale() end
-    local w,h=g.w*sx,g.h*sy;for path,r in pairs(g.nodes) do
-        if not path:find('/',1,true) then
-            local x,y,rw,rh=nodeRect(g,path,r,sx,sy);w=math.max(w,x+rw);h=math.max(h,y+rh)
-        end end
-    local s=N.Scale();return w*s,h*s end
--- MoveUI box: where Refresh draws the unit, relative to the dialog corner (party: the held dialog); nil keeps stock.
-function M:MoverBounds(id,d)
-    local g=S.geometry[id];if not d or not g or g.token~=N.Identity(d) or not M:IsEnabled(g.group) then return end
-    if g.group=='party' then local w,h=self:DialogSize(id,d);if w then return 0,0,w,h end;return end
-    local f,s=S.frames[g.group],N.Scale();local sx,sy=dimensions(g)
-    local p=f and (f.native.rect or f.native.rects and f.native.rects[f.rectIndex or 1]);local r=p and g.nodes[p]
-    if r then return r[1]*s*sx,r[2]*s*sy,r[3]*s*sx,r[4]*s*sy end;return 0,0,g.w*s*sx,g.h*s*sy end
-function M:Hold(pinned,onlyGroup)
-    for id,g in pairs(S.geometry) do
-        local d=N.Dialog(id)
-        if d and N.Identity(d)==g.token and (not onlyGroup or g.group==onlyGroup) then
-            local sx,sy=dimensions(g);local resized=sx~=1 or sy~=1
-            if resized or g.held or g.partial then
-                local s=N.Scale();local stamp=tostring(s)..':'..tostring(sx)..':'..tostring(sy)
-                local changed,complete=g.pinSignature~=stamp,true
-                for _,path in ipairs(g.paths) do
-                    local r,key=g.nodes[path],'uf:'..id..':'..path;local x,y,w,h=nodeRect(g,path,r,sx,sy)
-                    if not changed or AFCore.Pin(id,x*s,y*s,0,false,w*s,h*s,path,'any') then
-                        if resized then pinned[key]={id,path} else AFCore.Pin(id,nil,nil,nil,nil,nil,nil,path) end
-                    else complete=false end
-                end
-                if g.selection then
-                    local w,h=g.selection[1]*sx*s,g.selection[2]*sy*s
-                    if not changed or AFCore.Pin(id,0,0,7,false,w,h,'select','any') then
-                        if resized then pinned['uf:'..id..':select']={id,'select'} else AFCore.Pin(id,nil,nil,nil,nil,nil,nil,'select') end
-                    else complete=false end
-                end
-                if not pinned[id] then
-                    local w,h=self:DialogSize(id,d)
-                    local ok=not changed and g.sizeOnly or AFCore.Pin(id,0,0,7,false,w,h);if ok and resized then pinned[id]=true elseif not ok then complete=false end
-                    if not resized then AFCore.Pin(id) end
-                    g.sizeOnly=resized and ok or nil
-                else g.sizeOnly=nil end
-                g.partial=resized and not complete;g.held,g.pinSignature=resized and complete,resized and complete and stamp or nil
-                if g.group=='party' and changed and complete then g.auraPending=true end end
-            -- One native aura layout after the batch; no unchanged-tick replay.
-            if g.auraPending and S.partyAttached and AFCore.PartyFrames and AFCore.PartyFrames(true,true) then g.auraPending=nil end
-        end end end
-local function restoreGeometry(group) S.restoring=true;M:Hold({},group);S.restoring=nil end
+function M:DialogSize(id,d) if S.geo then return S.geo.DialogSize(id,d) end end
+function M:MoverBounds(id,d) if S.geo then return S.geo.MoverBounds(id,d,S.frames) end end
+function M:Hold(pinned,onlyGroup) if S.geo then S.geo.Hold(pinned,onlyGroup) end end
+local function restoreGeometry(group) if S.geo then S.geo.Restore(group) end end
 local function rectangles(frame,x,y,width,height,value)
     local settings,s=frame.settings,N.Scale();x,y,width,height=x/s,y/s,width/s,height/s
     if frame.group=='party' then width=math.min(width,200*(settings.frameWidth or 100)/100) end
@@ -338,12 +289,13 @@ local function rectangles(frame,x,y,width,height,value)
         dp={left,top+hp+mp+gap*2,frame.unit=='player' and across('dpWidth') or barwidth,dp},header={left,y+1,barwidth,math.max(8,header-1)}}
     frame.reserve=frame.native.headerReserve or 32
 end
-local function render(frame,value)
+local function render(frame,value,useAion2)
+    frame.useAion2=useAion2
     local id=frame.settings.font;if id==0 then id=M.db.ufFont end
     local face=FONTS[id] or FONTS[LEGACY_FONT[id] or 10]
     local a={font=face[1],fontPx=face[2],
         fixed=M.db.ufFixedColor,power=M.db.ufPowerColor,backdrop=M.db.ufBackdropColor,
-        border=M.db.ufBorderColor,text=frame.settings.textMode=='custom' and frame.settings.textColor or M.db.ufTextColor,dead=M.db.ufDeadColor,offline=M.db.ufOfflineColor}
+        border=M.db.ufBorderColor,text=frame.settings.textMode=='custom' and frame.settings.textColor or M.db.ufTextColor,dead=M.db.ufDeadColor,offline=M.db.ufOfflineColor,debuff=M.db.ufDebuffColor,buff=M.db.ufBuffColor}
     frame.appearance=a
     -- Configure (fonts, text colours) only follows appearance; Update follows the dirty key.
     local look=S.rev..tostring(a.font)..tostring(a.text)
@@ -354,7 +306,7 @@ local function render(frame,value)
         if element.Update then element.Update(frame) end
     end
 end
-local VALUE_KEYS={'id','name','level','hp','hpmax','mp','mpmax','class','classId','dead','unavailable','dp','dpmax','state','bot','rarity','rank','rankStars'}
+local VALUE_KEYS={'id','name','level','hp','hpmax','mp','mpmax','class','classId','dead','unavailable','dp','dpmax','state','bot','rarity','rank','rankStars','selected','leaderBadge'}
 -- Everything a paint depends on: the complete displayed values, native identity and container, effective
 -- geometry/origin, scale and screen, the settings revision and each element's own live inputs.
 local function signature(frame,value,identity,x,y,width,height,screen)
@@ -382,6 +334,7 @@ function M:Refresh()
         K.Hide(canvas);return
     end
     local settled=AF:Call('Lifecycle','IsSettled')
+    local useAion2=AF:Call('Appearance','UseAion2Layout')
     local any=false
     local targetShown,targetValue
     -- One snapshot per refresh (never kept across refreshes): scale, screen, tick, player name, party dialog.
@@ -389,19 +342,15 @@ function M:Refresh()
     local tick,scale,screen=AF:Call('Lifecycle','Ticks') or 0
     local function getScale() if not scale then scale=N.Scale() end return scale end
     local function getScreen() if not screen then screen={N.Screen()} end return screen end
-    S.me=nil
+    S.refreshSeq=(S.refreshSeq or 0)+1;S.me=nil;S.partyAuras=nil
     local party=N.Dialog(D.party)
     if S.partyCanvas and party and party.name=='party_dialog' and party.shown and M.db.party.enabled==1 then
-        local token=N.Identity(party)
-        if S.partyAttachToken~=token and settled then
-            S.partyAttachToken=token
-            S.partyAttached=AFCore.PartyFrames and AFCore.PartyFrames(true)
-        end
-        if not S.partyAttached then
+        if not (S.geo and S.geo.AttachParty(party,settled)) then
             local s=getScale()
             K.Place(S.partyCanvas,party.x/s,party.y/s,party.w/s,party.h/s)
         end
     end
+    local targetName=select(2,AFCore.Unit('target'))
     for _,frame in ipairs(S.frames) do
         frame.settings=M.db[frame.group]
         local d
@@ -409,7 +358,7 @@ function M:Refresh()
         if frame.owned and not same(frame,d) then release(frame) end
         local x,y,width,height,shown
         if d and d.name==frame.native.layout then
-            geometry(frame.id,d,frame.group)
+            if S.geo then S.geo.Capture(frame.id,d,frame.group,S.native) end
             -- 'any': a bare widget name is looked up as an item view by the bridge, so the
             -- party rows (containers) were never found and never taken over.
             if frame.native.rect then x,y,width,height,shown=AFCore.Rect(frame.id,frame.native.rect,'any')
@@ -429,6 +378,7 @@ function M:Refresh()
         end
         local identity=d and N.Identity(d)
         local value=available and values(frame,d) or nil
+        if value and frame.group=='party' then value.selected=(targetName and targetName~='' and value.name==targetName) or false end
         if frame.unit=='target' then
             targetShown=d and d.shown and d.name==frame.native.layout
             targetValue=value
@@ -442,20 +392,25 @@ function M:Refresh()
             -- Party rows are placed inside the party container; origin is that container's screen corner.
             frame.origin=frame.group=='party' and S.partyCanvas and {d.x,d.y} or nil
             -- Draw from the same immutable baseline used by Layout's native pins.
-            local g=S.geometry[frame.id];local sx,sy=dimensions(g)
+            local g=S.geo and S.geo.Get(frame.id)
+            local sx,sy=1,1
+            if S.geo and g then sx,sy=S.geo.Dimensions(g) end
             local path=frame.native.rect or (frame.native.rects and frame.native.rects[frame.rectIndex or 1])
-            local r=path and g.nodes[path];local scale=getScale()
+            local r=g and path and g.nodes[path];local scale=getScale()
             if r then x,y,width,height=d.x+r[1]*scale*sx,d.y+r[2]*scale*sy,r[3]*scale*sx,r[4]*scale*sy
-            else width,height=g.w*scale*sx,g.h*scale*sy end
+            elseif g then width,height=g.w*scale*sx,g.h*scale*sy end
             if frame.group=='party' and S.partyCanvas then x,y=x-d.x,y-d.y end
             -- Native maintenance runs every refresh: the game re-shows captured widgets on its own updates.
             local forced=frame.nativeDirty
+            if forced and frame.group=='party' and (frame.settings.showVoice or 0)==0 and not (g and g.held) then
+                AF:Send('MarkPinsDirty')
+            end
             suppress(frame);park(frame,d);frame.values=value
             -- Painting only when something it depends on changed (or an event/lifecycle marked it dirty).
-            local stamp=signature(frame,value,identity,x,y,width,height,table.concat(getScreen(),'x')..'@'..tostring(scale))
+            local stamp=signature(frame,value,identity,x,y,width,height,table.concat(getScreen(),'x')..'@'..tostring(scale))..'\31'..tostring(useAion2)
             if forced or frame.valueSignature~=stamp then
                 frame.valueSignature=stamp;S.paints=S.paints+1
-                rectangles(frame,x,y,width,height,value);render(frame,value)
+                rectangles(frame,x,y,width,height,value);render(frame,value,useAion2)
             end
             any=true
         else release(frame) end
@@ -485,8 +440,7 @@ local function stop()
     S.lastRefreshTick=nil
     for _,frame in ipairs(S.frames) do release(frame) end
     restoreGeometry()
-    if S.partyAttached then AFCore.PartyFrames(false) end
-    S.partyAttachToken,S.partyAttached=nil,nil
+    if S.geo then S.geo.DetachParty() end
     AF:Send('MarkPinsDirty')
     K.Hide(N.Widget('H','Frames'))
 end
@@ -494,16 +448,22 @@ local function timedRefresh()
     local tick=AF:Call('Lifecycle','Ticks');if S.lastRefreshTick~=tick then S.lastRefreshTick=tick;M:Refresh() end end
 local function queueRefresh(_,event)
     if not S.active or M.db.ufEnabled~=1 then return end
-    for _,frame in ipairs(S.frames) do
-        if (event=='USER_CHANGED_TARGET' and (frame.group=='target' or frame.group=='targettarget'))
-            or (event=='PARTY_MEMBERS_CHANGED' and frame.group=='party')
-            or (event~='USER_CHANGED_TARGET' and event~='PARTY_MEMBERS_CHANGED') then frame.nativeDirty=true end
+    if event=='USER_CHANGED_TARGET' then
+        for _,frame in ipairs(S.frames) do
+            if frame.group=='target' or frame.group=='targettarget' or frame.group=='party' then frame.nativeDirty=true end
+        end
+    else
+        for _,frame in ipairs(S.frames) do
+            if (event=='PARTY_MEMBERS_CHANGED' and frame.group=='party')
+                or event~='PARTY_MEMBERS_CHANGED' then frame.nativeDirty=true end
+        end
     end
     -- A party or target change can hire or release a bot: read identities afresh.
     -- It can also rebuild a native frame, so failed takeovers are retried at once.
     if event=='PARTY_MEMBERS_CHANGED' or event=='USER_CHANGED_TARGET' then
         S.identities={}
-        for _,frame in ipairs(S.frames) do frame.failedIdentity,frame.retryAt,frame.classCache=nil,nil,nil end
+        for _,frame in ipairs(S.frames) do frame.failedIdentity,frame.retryAt,frame.classCache=nil,nil,nil
+            if event=='PARTY_MEMBERS_CHANGED' and frame.group=='party' and not frame.portraitReady then frame.portraitFailures,frame.portraitRetry=nil,nil end end
     end
     -- The first event in a tick redraws at once; further events in the same tick (damage
     -- arrives in bursts) are coalesced into one refresh on the next tick.
@@ -563,17 +523,32 @@ M.Bind=bind
 M:Listen('BindCommands',function() bind() end)
 -- Layout released every pin (interface off, character change): park again on the next refresh.
 M:Listen('PinsReleased',function() for _,frame in ipairs(S.frames) do frame.parked=nil end
-    for _,g in pairs(S.geometry) do g.pinSignature,g.sizeOnly=nil,nil end end)
--- Profile select/copy/import/reset and mover/placement apply settings without DB:Set: invalidate the paint key.
-M:Listen('ApplySettings',function() S.rev=S.rev+1 end)
+    if S.geo then S.geo.ResetPins() end end)
+M:Listen('AppearanceChanged',function() S.rev=S.rev+1;M:Refresh() end)
+-- Profile select/copy/import/reset applies settings without DB:Set: reconcile timer, party attach, and pins.
+M:Listen('ApplySettings',function(_,resetLayout,setting)
+    if setting then S.rev=S.rev+1;return end
+    M:OnProfile()
+end)
 M:Listen('ReleaseLayoutPins',function() restoreGeometry() end,-10)
-function M:OnEnable() S.active=true;schedule() end;function M:OnDisable() S.active=false;stop() end;function M:OnProfile() S.rev=S.rev+1;stop();schedule() end
+function M:OnEnable() S.active=true;schedule() end
+function M:OnDisable() S.active=false;stop() end
+function M:OnProfile()
+    S.rev=S.rev+1
+    for _,frame in ipairs(S.frames) do frame.failedIdentity,frame.retryAt=nil,nil end
+    if M.db.ufEnabled~=1 then stop();return end
+    if S.geo and S.geo.IsPartyAttached() and M.db.party.enabled~=1 then
+        restoreGeometry('party');S.geo.DetachParty()
+    end
+    schedule()
+    AF:Send('MarkPinsDirty')
+    if S.active and S.hudOn and AF:Call('Lifecycle','IsSettled') then self:Refresh() end
+end
 function M:OnSetting(key)
     S.rev=S.rev+1 -- settings revision: every setting is part of the paint key
     for _,frame in ipairs(S.frames) do frame.failedIdentity,frame.retryAt=nil,nil end
-    if S.partyAttached and M.db.party.enabled~=1 then
-        restoreGeometry('party')
-        AFCore.PartyFrames(false);S.partyAttachToken,S.partyAttached=nil,nil
+    if S.geo and S.geo.IsPartyAttached() and M.db.party.enabled~=1 then
+        restoreGeometry('party');S.geo.DetachParty()
     end
     if key=='ufEnabled' or key=='ufInterval' then schedule() end
     AF:Send('MarkPinsDirty')
@@ -584,8 +559,22 @@ function M:Diagnostics()
     for _,frame in ipairs(S.frames) do frames[frame.unit]={owned=frame.owned==true,rect=AF.Copy(frame.rect),values=AF.Copy(frame.values)} end
     return {active=S.active,timer=S.timer~=nil,paints=S.paints,frames=frames}
 end
-M:Listen('HudChanged',function(_,on) S.hudOn=on and true or false;if S.hudOn then schedule() else stop() end end)
-M:Listen('CharacterChanged',function() stop();S.identities={};S.geometry={};for _,frame in ipairs(S.frames) do frame.failedIdentity,frame.retryAt=nil,nil end end,-5)
+function M:RefreshSeq() return S.refreshSeq or 0 end
+function M:PartyAuraMask(name)
+    if type(name)~='string' or name=='' then return 0 end
+    if S.partyAuras==nil then
+        local raw=AFCore.UnitAuraState and AFCore.UnitAuraState('party')
+        if type(raw)=='string' then
+            local map={}
+            for member,mask in raw:gmatch('([^\t\r\n]+)\t(%d+)\n') do map[member]=tonumber(mask) or 0 end
+            S.partyAuras=map
+        else S.partyAuras=false end
+    end
+    return S.partyAuras and S.partyAuras[name] or 0
+end
+M:Listen('HudChanged',function(_,on) S.hudOn=on and true or false;if S.hudOn then schedule();if AF:Call('Lifecycle','IsSettled') then M:Refresh() end else stop() end end)
+M:Listen('Settled',function() if S.active and M.db.ufEnabled==1 then M:Refresh() end end)
+M:Listen('CharacterChanged',function() stop();S.identities={};if S.geo then S.geo.Clear() end;for _,frame in ipairs(S.frames) do frame.failedIdentity,frame.retryAt=nil,nil end end,-5)
 M:Listen('BackdropsCleared',function()
     if not S.active or M.db.ufEnabled~=1 then return end
     for _,frame in ipairs(S.frames) do

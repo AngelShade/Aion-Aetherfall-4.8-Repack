@@ -21,7 +21,8 @@ PREFIX = 'af_shortcut_'
 CONTROLS = ('fly_gauge', 'start_button', 'prophet_button', 'btn_radar_map', 'ingame_web',
             'companion_menu_button', 'season_pass_button', 'journey_menu_button', 'wardrobe_menu_button',
             'central_market_button', 'item_shop_container', 'mail_notice', 'mail_full_notice',
-            'express_mail_notice', 'cash_mail_notice', 'aetherfall_broker_button', 'aetherfall_menu_button')
+            'express_mail_notice', 'cash_mail_notice', 'aetherfall_broker_button', 'aetherfall_menu_button',
+            'aetherfall_codex_button')
 
 
 def sha(data):

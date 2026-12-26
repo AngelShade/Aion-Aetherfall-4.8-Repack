@@ -24,34 +24,99 @@
 namespace codex {
 constexpr int MAP=0xe5,TARGET=0xb;
 constexpr ULONGLONG MARKER_MS=120000;
-constexpr size_t MARKS=48;  // af_codex_marker_1..48: every recorded spawn of the listed creature
+constexpr size_t MARKS=48;  // af_codex_marker_1..48: up to 44 creature markers + up to 4 World Event pins
+constexpr size_t EVENT_MARKS=4;
 struct Location {int map;float x,y,z;};
 struct Mark {int map,layer;float x,y;};
+struct EventPin {int map=0,layer=0;float x=0,y=0,z=0;bool boss=false;std::string label;int seconds=0;};
 struct Hover {Ptr widget;int item;};
 enum class VisualKind { Reset,Icon,Tooltip,Forget };
 struct Visual {VisualKind kind;Ptr widget=nullptr;std::string path;int value=0;};
 struct State {
     Ptr owner=nullptr,panel=nullptr,marker=nullptr,ctrl=nullptr,toggle=nullptr,large=nullptr,small=nullptr;
+    std::array<Ptr,EVENT_MARKS> eventMarkers{};size_t eventMarkerCount=0;
     bool open=false,layingOut=false;double scale=1;
     Ptr market=nullptr;int marketId=0;
     std::unordered_map<std::string,Ptr> widgets;
     std::deque<std::string> events;
     int world=0,layer=0,shownWorld=0,shownLayer=0;float x=0,y=0;ULONGLONG expires=0;
-    double panX=0,panY=0,dragX=0,dragY=0,width=0,height=0;int zoom=0;
+    double panX=0,panY=0,dragX=0,dragY=0,viewX=0,viewY=0,width=0,height=0;int zoom=0;
+    std::vector<EventPin> eventPins;
+    std::array<double,EVENT_MARKS> eventIconSizes{};
+    std::array<bool,EVENT_MARKS> eventIconBoss{};
+    std::array<std::string,EVENT_MARKS> eventTooltips{};
     std::optional<Location> location;
     std::vector<Mark> marks;std::vector<Ptr> markWidgets;bool marksDirty=false;
     std::unordered_map<Ptr,std::string> iconPaths;
     std::vector<Hover> hovers;
     std::vector<Visual> visuals;
 } state;
+Ptr picture(Ptr w,const char* path,int side);
+std::wstring wide(const std::string& s);
 void clear_marks();
 void clear_hovers();
 void apply_visuals();
+bool tooltip_text_abi_ok(){
+    auto* g=game();
+    if(!g)return false;
+    static const unsigned char set_sig[]={0x48,0x83,0xec,0x48,0x48,0x89,0x5c,0x24,0x40,0x48,0x89,0x6c,0x24,0x38,0xc7,0x81};
+    static const unsigned char clr_sig[]={0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b,0xd9,0xc7,0x81,0x20,0x02,0x00,0x00,0x00};
+    return readable(g+0x5ad440,sizeof set_sig) && !std::memcmp(g+0x5ad440,set_sig,sizeof set_sig)
+        && readable(g+0x5ad3f0,sizeof clr_sig) && !std::memcmp(g+0x5ad3f0,clr_sig,sizeof clr_sig);
+}
+void set_widget_active(Ptr w,bool active){
+    if(!w || !readable(w,0x2a8))return;
+    const bool cur=(method<int(*)(Ptr)>(w,0xb8)(w)&4)!=0;
+    if(cur!=active)method<void(*)(Ptr,int,int)>(w,active?0xd0:0xd8)(w,4,0);
+}
+std::string format_event_tooltip(const EventPin& pin){
+    std::string out=pin.label.empty()?(pin.boss?"World Boss":"World Event"):pin.label;
+    if(pin.seconds>0){
+        char tbuf[32]{};
+        std::snprintf(tbuf,sizeof tbuf," (%d:%02d)",pin.seconds/60,pin.seconds%60);
+        out+=tbuf;
+    }
+    return out;
+}
+void apply_event_tooltip(size_t i,Ptr w,const std::string& tip){
+    if(!w || i>=EVENT_MARKS)return;
+    if(tip.empty()){
+        if(!state.eventTooltips[i].empty()){
+            if(tooltip_text_abi_ok())native<void(*)(Ptr)>(0x5ad3f0)(w);
+            state.eventTooltips[i].clear();
+        }
+        set_widget_active(w,false);
+        return;
+    }
+    if(!tooltip_text_abi_ok())return;
+    if(state.eventTooltips[i]!=tip){
+        std::wstring wt=wide(tip);
+        native<void(*)(Ptr,const wchar_t*,uint64_t,uint64_t,uint64_t)>(0x5ad440)(w,wt.c_str(),0,0,0);
+        field<int>(w,0x224)=0;
+        state.eventTooltips[i]=tip;
+    }
+    set_widget_active(w,true);
+}
 struct Response { unsigned epoch,sequence;std::string body; };
 std::future<Response> pending;
 unsigned epoch=0,queuedSequence=0;
 std::string queuedQuery;
 void show(Ptr p,bool on){if(p && shown(p)!=on)method<void(*)(Ptr,int,int)>(p,on?0xd0:0xd8)(p,1,0);}
+bool is_event_marker(Ptr w){
+    for(size_t i=0;i<state.eventMarkerCount;++i)if(state.eventMarkers[i]==w)return true;
+    return false;
+}
+void push_event_marker(Ptr w){
+    if(w && state.eventMarkerCount<EVENT_MARKS && !is_event_marker(w))
+        state.eventMarkers[state.eventMarkerCount++]=w;
+}
+void hide_events(){
+    for(size_t i=0;i<state.eventMarkerCount;++i){
+        apply_event_tooltip(i,state.eventMarkers[i],"");
+        show(state.eventMarkers[i],false);
+    }
+    state.eventPins.clear();
+}
 void set_rect(Ptr widget,const Rect& r){
     const auto& old=field<Rect>(widget,0x50);
     if(old.x!=r.x || old.y!=r.y || old.w!=r.w || old.h!=r.h)method<SetRectFn>(widget,SET_RECT)(widget,&r);
@@ -72,6 +137,11 @@ bool bind(Ptr d){
     state=State{};state.owner=d;++epoch;queuedQuery.clear();
     state.panel=resolve_widget(d,"af_codex_panel",CONTAINER);
     state.marker=resolve_widget(d,"af_codex_marker",0);
+    push_event_marker(resolve_widget(d,"af_event_marker",0));
+    for(size_t i=MARKS;i>=MARKS-EVENT_MARKS+1 && state.eventMarkerCount<EVENT_MARKS;--i){
+        std::string name="af_codex_marker_"+std::to_string(i);
+        push_event_marker(resolve_widget(d,name.c_str(),0));
+    }
     state.toggle=resolve_widget(d,"af_codex_open",BUTTON);
     state.large=resolve_widget(d,"max_dlg_frame",CONTAINER);state.small=resolve_widget(d,"min_dlg_frame",CONTAINER);
     if(state.large && state.small)state.scale=field<Rect>(state.large,0x50).w/932;
@@ -117,7 +187,8 @@ bool browse(int kind,int id,int world){
     if(kind==3){if(state.owner && dialog(MAP)==state.owner)clear_browser_marks();return true;}
     if(kind<0 || kind>2 || (kind==1 && (id<=0 || id>=100000000)) || (kind==2 && (id<100000000 || id>=200000000)))return false;
     Ptr market=nullptr;int marketId=0;
-    for(int i=0x20e;i<=0x221;++i){
+    for(int i=0x1bc;i<=0x221;++i){
+        if(!is_plugin_dialog_slot(i))continue;
         Ptr d=dialog(i);const char* name=d?method<const char*(*)(Ptr)>(d,0xa8)(d):nullptr;
         if(name && !std::strcmp(name,"PrivateWarehouse")){market=d;marketId=i;break;}
     }
@@ -167,6 +238,57 @@ void place_marker(){
     }
     place(state.marker,p,state.x,state.y,18*state.scale,state.expires && world==state.world && layer==state.layer,view);
 }
+void place_events(const std::vector<event_assistant::Spot>& evs){
+    if(!state.eventMarkerCount || !state.ctrl)return;
+    size_t count=std::min(evs.size(),state.eventMarkerCount);
+    if(count==0){hide_events();return;}
+    bool spotsChanged=count!=state.eventPins.size();
+    for(size_t i=0;!spotsChanged && i<count;++i){
+        const auto& a=evs[i];const auto& b=state.eventPins[i];
+        spotsChanged=a.map!=b.map || a.x!=b.x || a.y!=b.y || a.z!=b.z || a.boss!=b.boss
+            || a.label!=b.label || a.seconds!=b.seconds;
+    }
+    if(spotsChanged){
+        state.eventPins.resize(count);
+        for(size_t i=0;i<count;++i){
+            float position[3]{evs[i].x,evs[i].y,evs[i].z};
+            int layer=native<int(*)(Ptr,const float*)>(0x1e4ff0)(game()+0x1325d90,position);
+            state.eventPins[i]=EventPin{evs[i].map,layer,evs[i].x,evs[i].y,evs[i].z,evs[i].boss,evs[i].label,evs[i].seconds};
+        }
+    }
+    int world=field<int>(state.ctrl,0x38c),layer=field<int>(state.ctrl,0x390);
+    double pinSize=std::max(8.0,24.0*state.scale);
+    Projection p=projection();Rect view=screen_rect(state.ctrl);
+    for(size_t i=0;i<count;++i){
+        Ptr w=state.eventMarkers[i];const auto& pin=state.eventPins[i];
+        double x=0,y=0;
+        bool projected=w && world==pin.map && layer==pin.layer && project(p,pin.x,pin.y,x,y);
+        double size=pinSize;
+        if(projected && pin.boss){
+            double rx=0,ry=0;
+            double rad=project(p,pin.x+65.0,pin.y,rx,ry)?std::hypot(rx-x,ry-y):28.0*state.scale;
+            size=std::clamp(rad*2.0,56.0*state.scale,160.0*state.scale);
+        }
+        double half=size/2;
+        bool visible=projected && x>=half && y>=half && x<view.w-half && y<view.h-half;
+        if(visible){
+            Rect r=local_rect(w,Rect{view.x+x-half,view.y+y-half,size,size});
+            set_rect(w,r);
+            if(!state.eventIconSizes[i] || std::abs(state.eventIconSizes[i]-size)>0.25 || state.eventIconBoss[i]!=pin.boss){
+                const char* tex=pin.boss?"Textures/UI/AetherfallEvents/map-boss-ring.dds":"Textures/UI/AetherfallEvents/map-event.dds";
+                Ptr pic=picture(w,tex,pin.boss?128:64);
+                if(pic){method<void(*)(Ptr,int,Ptr)>(w,0x3b0)(w,0,pic);state.eventIconSizes[i]=size;state.eventIconBoss[i]=pin.boss;}
+            }
+            visible=state.eventIconSizes[i]>0;
+        }
+        apply_event_tooltip(i,w,visible?format_event_tooltip(pin):"");
+        show(w,visible);
+    }
+    for(size_t i=count;i<state.eventMarkerCount;++i){
+        apply_event_tooltip(i,state.eventMarkers[i],"");
+        show(state.eventMarkers[i],false);
+    }
+}
 void clear_marks(){
     state.marks.clear();for(Ptr w:state.markWidgets)show(w,false);
 }
@@ -175,7 +297,8 @@ void set_marks(const char* text){
     clear_marks();if(!text)return;
     if(state.markWidgets.empty())for(size_t i=1;i<=MARKS;++i){
         std::string name="af_codex_marker_"+std::to_string(i);Ptr w=resolve_widget(state.owner,name.c_str(),0);
-        if(!w)break;state.markWidgets.push_back(w);
+        if(!w)break;
+        if(!is_event_marker(w))state.markWidgets.push_back(w);
     }
     const char* at=text;
     while(*at && state.marks.size()<state.markWidgets.size()){
@@ -212,35 +335,67 @@ void action(int command,int map,float x,float y,float z){
     if(command==0)close();
     else if(command==3)state.location=Location{map,x,y,z};
 }
-// One point from any page. Unlike browse it has no market window to hide or hand back to.
+// One point from any page. Hides an open PrivateWarehouse host if locating from a browser page
+// so the World Map appears on top and keeps its "Market Codex" return handoff.
 bool show_location(int map,float x,float y,float z){
+    Ptr market=nullptr;int marketId=0;
+    for(int i=0x1bc;i<=0x221;++i){
+        if(!is_plugin_dialog_slot(i))continue;
+        Ptr w=dialog(i);const char* name=w?method<const char*(*)(Ptr)>(w,0xa8)(w):nullptr;
+        if(name && !std::strcmp(name,"PrivateWarehouse") && shown(w)){market=w;marketId=i;break;}
+    }
     Ptr d=dialog(MAP);if(!d || !bind(d))return false;
+    if(market){state.market=market;state.marketId=marketId;}
     open(0);clear_browser_marks();
     state.events.clear();state.events.push_back("open:0");
     state.location=Location{map,x,y,z};
+    if(market)show(market,false);
     return true;
 }
 // Browser event pump tick (native UI thread). Change-driven: dialog pointers and
 // the map's pan/zoom/layer fields are compared; nothing is searched per tick.
+bool map_open(){Ptr m=dialog(MAP);return m && shown(m) && global<Ptr>(PLAYER)!=nullptr;}
 void tick(){
     static Ptr target=nullptr,map=nullptr;
     Ptr next=dialog(TARGET);
     if(next!=target){target=next;if(target)hook(target);}
     next=dialog(MAP);
     if(next!=map){map=next;if(map!=state.owner){state=State{};++epoch;queuedQuery.clear();}if(map){hook(map);if(bind(map))layout();}}
-    if(!map || map!=state.owner || !state.open)return;
-    if(!shown(map) || global<Ptr>(PLAYER)==nullptr){close();return;}
-    if(!state.visuals.empty())apply_visuals();
-    if(state.location){Location location=*state.location;state.location.reset();locate(location);}
-    if(state.expires && GetTickCount64()>=state.expires){state.expires=0;show(state.marker,false);}
-    if(!state.expires && state.marks.empty())return;
-    if(state.marksDirty){state.marksDirty=false;place_marker();}
+    if(!map || map!=state.owner)return;
+    if(!shown(map) || global<Ptr>(PLAYER)==nullptr){
+        if(state.open)close();
+        hide_events();
+        return;
+    }
+    if(state.open){
+        if(!state.visuals.empty())apply_visuals();
+        if(state.location){Location location=*state.location;state.location.reset();locate(location);}
+        if(state.expires && GetTickCount64()>=state.expires){state.expires=0;show(state.marker,false);}
+    }
+    int currentWorld=state.ctrl?field<int>(state.ctrl,0x38c):0;
+    auto evs=event_assistant::markers(currentWorld);
+    bool evChanged=evs.size()!=state.eventPins.size();
+    for(size_t i=0;!evChanged && i<evs.size();++i)
+        evChanged=evs[i].map!=state.eventPins[i].map || evs[i].x!=state.eventPins[i].x || evs[i].y!=state.eventPins[i].y || evs[i].z!=state.eventPins[i].z || evs[i].boss!=state.eventPins[i].boss
+            || evs[i].label!=state.eventPins[i].label || evs[i].seconds!=state.eventPins[i].seconds;
+    if(evs.empty() && !state.eventPins.empty())hide_events();
+    bool needCodex=state.open && (state.expires || !state.marks.empty());
+    if((!needCodex && evs.empty()) || !state.ctrl)return;
     double px=field<double>(state.ctrl,0x348),py=field<double>(state.ctrl,0x340);
     double dx=field<double>(state.ctrl,0x350),dy=field<double>(state.ctrl,0x358);
     Rect r=screen_rect(state.ctrl);int zoom=field<int>(state.ctrl,0x370),world=field<int>(state.ctrl,0x38c),layer=field<int>(state.ctrl,0x390);
-    if(px!=state.panX || py!=state.panY || dx!=state.dragX || dy!=state.dragY || zoom!=state.zoom || r.w!=state.width || r.h!=state.height || world!=state.shownWorld || layer!=state.shownLayer){
-        state.panX=px;state.panY=py;state.dragX=dx;state.dragY=dy;state.zoom=zoom;state.width=r.w;state.height=r.h;state.shownWorld=world;state.shownLayer=layer;place_marker();
+    double s=state.large?field<Rect>(state.large,0x50).w/(state.open?1208.0:932.0):state.scale;
+    bool viewChanged=px!=state.panX || py!=state.panY || dx!=state.dragX || dy!=state.dragY || zoom!=state.zoom
+        || r.x!=state.viewX || r.y!=state.viewY || r.w!=state.width || r.h!=state.height
+        || world!=state.shownWorld || layer!=state.shownLayer || s!=state.scale;
+    if(viewChanged){
+        if(s!=state.scale)layout();
+        state.panX=px;state.panY=py;state.dragX=dx;state.dragY=dy;state.zoom=zoom;
+        state.viewX=r.x;state.viewY=r.y;state.width=r.w;state.height=r.h;
+        state.shownWorld=world;state.shownLayer=layer;state.scale=s;
     }
+    if(needCodex && (state.marksDirty || viewChanged)){state.marksDirty=false;place_marker();}
+    if(!evs.empty() && (evChanged || viewChanged))place_events(evs);
 }
 
 // These widget operations are the ones used by the installed native Wardrobe:
@@ -282,27 +437,62 @@ void apply_icon(Ptr w,const char* path,int side){
     }
     show(w,true);
 }
-// Game.dll's native wide string is 40 bytes (proxy, inline buffer, size,
-// capacity), unlike this DLL's std::wstring. Use the game's own constructor,
-// assignment and destructor, and its original URI parser directly on the row.
-// No helper browser, guessed string layout, hover scan or pending queue.
+// Game.dll native item tooltip ABI (verified on 4.8 NA x64, matching season_pass_native_ui.h):
+//  - 0xb7fa28 / 0xb7fa00 / 0xb7fa10: MSVCP80 wstring ctor / assign(const wchar_t*) / dtor (40-byte ABI)
+//  - 0x131820(TooltipInfo*, NativeWString*): parses "nc://aion.ItemInfo/ItemTooltip?..."
+//  - 0x5ad590(UIWidget*, const TooltipInfo*): UIWidget::SetTooltipInfo
+//  - 0x5ad3f0(UIWidget*): UIWidget::ClearTooltipInfo
 struct NativeTipText {
     alignas(8) unsigned char data[40]{};
-    NativeTipText(const wchar_t* value){
+    explicit NativeTipText(const wchar_t* value){
         global<void(*)(Ptr)>(0xb7fa28)(data);
         global<void(*)(Ptr,const wchar_t*)>(0xb7fa00)(data,value);
     }
     ~NativeTipText(){global<void(*)(Ptr)>(0xb7fa10)(data);}
+    NativeTipText(const NativeTipText&)=delete;
+    NativeTipText& operator=(const NativeTipText&)=delete;
 };
+struct NativeTooltipInfo {
+    int32_t type=0,sub=0,delay=0xc8;
+    float scale=1.0f;
+    alignas(8) unsigned char text[40]{};
+    uint64_t extra[5]{};
+};
+static_assert(sizeof(NativeTooltipInfo)==0x60,"native TooltipInfo size");
+static_assert(offsetof(NativeTooltipInfo,text)==0x10,"native TooltipInfo text offset");
+static_assert(offsetof(NativeTooltipInfo,extra)==0x38,"native TooltipInfo extra offset");
+bool item_tooltip_abi_ok(){
+    auto* g=game();
+    if(!g)return false;
+    static const unsigned char parse_sig[]={0x48,0x8b,0xc4,0x48,0x83,0xec,0x78,0x48,0x89,0x68,0x10,0x48,0x8b,0xe9,0x48,0x89};
+    static const unsigned char set_sig[]  ={0x48,0x83,0xec,0x28,0x48,0x89,0x5c,0x24,0x40,0xc7,0x81,0x20,0x02,0x00,0x00,0x00};
+    static const unsigned char clr_sig[]  ={0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b,0xd9,0xc7,0x81,0x20,0x02,0x00,0x00,0x00};
+    return readable(g+0x131820,sizeof parse_sig) && !std::memcmp(g+0x131820,parse_sig,sizeof parse_sig)
+        && readable(g+0x5ad590,sizeof set_sig)   && !std::memcmp(g+0x5ad590,set_sig,sizeof set_sig)
+        && readable(g+0x5ad3f0,sizeof clr_sig)   && !std::memcmp(g+0x5ad3f0,clr_sig,sizeof clr_sig)
+        && global<Ptr>(0xb7fa28)!=nullptr && global<Ptr>(0xb7fa00)!=nullptr && global<Ptr>(0xb7fa10)!=nullptr;
+}
 void clear_hovers(){
-    for(const auto& h:state.hovers)field<int>(h.widget,0x220)=0;
+    const bool ok=item_tooltip_abi_ok();
+    for(const auto& h:state.hovers){
+        if(ok)native<void(*)(Ptr)>(0x5ad3f0)(h.widget);
+        else field<int>(h.widget,0x220)=0;
+    }
     state.hovers.clear();
 }
 void bind_tooltip(Ptr row,int item){
-    std::wstring title=L"nc://aion.ItemInfo/ItemTooltip?item="+std::to_wstring(item)+L"&count=1&enchant_count=0&authorize_count=0";
+    if(!row || !item_tooltip_abi_ok())return;
+    NativeTooltipInfo info{};
+    global<void(*)(Ptr)>(0xb7fa28)(info.text);
+    struct TextGuard {
+        Ptr text;
+        ~TextGuard(){global<void(*)(Ptr)>(0xb7fa10)(text);}
+    } guard{info.text};
+    const std::wstring title=L"nc://aion.ItemInfo/ItemTooltip?item="+std::to_wstring(item)+L"&count=1&enchant_count=0&authorize_count=0";
     NativeTipText text(title.c_str());
-    native<void(*)(Ptr,Ptr)>(0x131820)(static_cast<unsigned char*>(row)+0x220,text.data);
-    field<int>(row,0x224)=0;
+    native<void(*)(Ptr,Ptr)>(0x131820)(&info,text.data);
+    native<void(*)(Ptr,const void*)>(0x5ad590)(row,&info);
+    field<int>(row,0x224)=info.sub;
     state.hovers.push_back(Hover{row,item});
 }
 void apply_visuals(){

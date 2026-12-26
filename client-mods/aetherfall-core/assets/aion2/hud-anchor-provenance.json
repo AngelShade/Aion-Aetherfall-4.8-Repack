@@ -1,0 +1,164 @@
+{
+  "inputs": {
+    "HUD_Layer": "f378721780509f789e9e0aa04c5cd1dcb156fc801200c38258675dc388276092",
+    "HUD_UserInfo": "ebea338023d747a27b86be655997f8d5d9f09fe12ffa9a8577516028cc3ec67f"
+  },
+  "anchors": {
+    "chat": [
+      0.0,
+      1.0,
+      76.0,
+      -42.0,
+      0.0,
+      1.0
+    ],
+    "party": [
+      0.0,
+      0.0,
+      0.0,
+      137.0,
+      0.0,
+      0.0
+    ],
+    "radar": [
+      1.0,
+      0.0,
+      -33.0,
+      115.0,
+      1.0,
+      0.0
+    ],
+    "start": [
+      1.0,
+      0.0,
+      -18.0,
+      10.0,
+      1.0,
+      0.0
+    ],
+    "target": [
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      0.5,
+      0.0
+    ],
+    "target_assist": [
+      0.5,
+      0.0,
+      340.0,
+      50.0,
+      0.0,
+      0.0
+    ],
+    "target_buff": [
+      0.5,
+      0.0,
+      0.0,
+      169.0,
+      0.5,
+      0.0
+    ],
+    "skill_delay": [
+      0.5,
+      1.0,
+      0.0,
+      -351.0,
+      0.5,
+      1.0
+    ],
+    "buff_status": [
+      0.5,
+      1.0,
+      397.0,
+      -248.0,
+      1.0,
+      0.0
+    ],
+    "debuff_status": [
+      0.5,
+      1.0,
+      -397.0,
+      -248.0,
+      0.0,
+      0.0
+    ],
+    "basic_status": [
+      0.5,
+      1.0,
+      0.0,
+      -199.0,
+      0.5,
+      0
+    ]
+  },
+  "sourceSlots": {
+    "chat": {
+      "asset": "HUD_Layer",
+      "slot": 167,
+      "name": "100_EditableBox_Chat",
+      "parent": "Can_Over100"
+    },
+    "party": {
+      "asset": "HUD_Layer",
+      "slot": 191,
+      "name": "180_EditableBox_PartyForce",
+      "parent": "Can_Over100"
+    },
+    "radar": {
+      "asset": "HUD_Layer",
+      "slot": 162,
+      "name": "210_EditableBox_Minimap",
+      "parent": "Can_Over100"
+    },
+    "start": {
+      "asset": "HUD_Layer",
+      "slot": 176,
+      "name": "120_EditableBox_Menu",
+      "parent": "Can_Over100"
+    },
+    "target": {
+      "asset": "HUD_Layer",
+      "slot": 175,
+      "name": "170_EditableBox_Target",
+      "parent": "Can_Over100"
+    },
+    "target_assist": {
+      "asset": "HUD_Layer",
+      "slot": 181,
+      "name": "173_EditableBox_TargetTarget",
+      "parent": "Can_Over100"
+    },
+    "target_buff": {
+      "asset": "HUD_Layer",
+      "slot": 183,
+      "name": "175_EditableBox_TargetAbnormal",
+      "parent": "Can_Over100"
+    },
+    "skill_delay": {
+      "asset": "HUD_Layer",
+      "slot": 192,
+      "name": "105_EditableBox_Gauge",
+      "parent": "Can_Over100",
+      "childSlot": 148
+    },
+    "buff_status": {
+      "asset": "HUD_UserInfo",
+      "slot": 166,
+      "name": "192_EditableBox_AbnormalBuff",
+      "parent": "Can"
+    },
+    "debuff_status": {
+      "asset": "HUD_UserInfo",
+      "slot": 165,
+      "name": "191_EditableBox_AbnormalDebuff",
+      "parent": "Can"
+    },
+    "basic_status": {
+      "asset": "HUD_UserInfo",
+      "healthSlot": 161,
+      "manaSlot": 162
+    }
+  }
+}

@@ -226,6 +226,25 @@ click('WardrobeUnlockAll');assert 'Free with your Shugo Trade Charter.' in widge
 g.WardrobeNative.query.target=0;click('WardrobeRow2');assert widgets['WardrobeUnlock']['enabled'],'charter unlocks without tickets'
 ui_scale=1;g.WardrobeNative_Layout(1024,768)
 assert widgets['WardrobeUnlockAll']['text']=='Unlock All (4)'
+# Asmodian Back Mane toggle: hidden for Elyos, visible/non-overlapping for Asmodians across all 5 resolutions,
+# preserves staged drafts, and sends toggleMane action.
+assert not widgets['WardrobeMane']['visible']
+asmo_state=dict(state,asmodian=True,hideMane=False)
+g.WardrobeNative.cache=runtime.table();click('WardrobeRefresh');respond(asmo_state)
+assert widgets['WardrobeMane']['visible'] and widgets['WardrobeMane']['enabled']
+for width,height,scale in [(1024,768,1),(1920,1080,1.125),(2560,1440,1.5),(3440,1440,1.5),(3840,2160,2.25)]:
+    ui_scale=scale;g.WardrobeNative_Layout(width,height);g.WardrobeNative_Render()
+    rr=widgets['WardrobeReset']['rect'];mr=widgets['WardrobeMane']['rect'];ar=widgets['WardrobeApply']['rect']
+    assert rr[0]+rr[2]<mr[0] and mr[0]+mr[2]<ar[0],(width,height,rr,mr,ar)
+    assert widgets['WardrobeMane']['text'] in ('Back Mane: Shown','Mane: Shown'),widgets['WardrobeMane']['text']
+click('WardrobeRow1');click('WardrobeTryOn');assert g.WardrobeNative.drafts[11].skin==125000002
+click('WardrobeMane')
+assert '|P|' in widgets['WardrobeNativeTx']['text'] and 'action=toggleMane' in widgets['WardrobeNativeTx']['text']
+respond(dict(asmo_state,hideMane=True,notice='Back mane hidden.'),'toggleMane')
+assert widgets['WardrobeMane']['text'] in ('Back Mane: Hidden','Mane: Hidden'),widgets['WardrobeMane']['text']
+assert g.WardrobeTheme.images['WardrobeMane:0']=='button_selected'
+assert widgets['WardrobeStatus']['text']=='Back mane hidden.'
+assert g.WardrobeNative.drafts[11].skin==125000002,'toggleMane must preserve staged appearance drafts'
 g.PrivateWardrobe.Hide(g.PrivateWardrobe);g.WardrobeNative_OnEvent('ADDON_TIMER')
 chs=json.loads((ROOT/'client-mods/launcher/chs/mod-text.json').read_text(encoding='utf-8'))
 g.AFTranslate=lambda value:chs.get(str(value),value)

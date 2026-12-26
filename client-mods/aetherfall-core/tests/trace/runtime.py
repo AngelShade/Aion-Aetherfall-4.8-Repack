@@ -4,6 +4,7 @@ import base64
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -12,6 +13,8 @@ import xml.etree.ElementTree as ET
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent.parent
 FIXTURES = HERE / 'fixtures'
+if os.environ.get('AION_LUA_TEST_DEPS'):
+    sys.path.insert(0, os.environ['AION_LUA_TEST_DEPS'])
 sys.path.insert(0, str(SOURCE.parent / 'expanded-warehouse'))
 from codec import read_pak
 from lupa.lua51 import LuaRuntime
@@ -48,7 +51,7 @@ class Recorder:
 
 class Runtime:
     def __init__(self, client, recorder, reference=False, scale=1, framework_only=False,
-                 current_resources=False, stable_plugin_slots=False):
+                 current_resources=False, stable_plugin_slots=False, trace_coverage=True):
         self.r = recorder
         self.reference = reference
         self.legacy_actions = None
@@ -58,10 +61,19 @@ class Runtime:
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.g = self.lua.globals()
         self.scale, self.sw, self.sh = scale, 1280 * scale, 960 * scale
-        self.focused, self.mouse = True, [50, 400, False, False]
+        self.focused, self.mouse = True, [50, 400, False, False, False, False, False]
         self.character, self.zone = None, 'Sanctum'
         self.camera_available = True
+        self.camera_drag_fix = True
         self.camera, self.camera_original = {'fov': 90, 'distance': 28}, {'fov': 90, 'distance': 28}
+        self.action_interact = {'autoTarget': False, 'nearbyInteract': False, 'dialogKeys': True}
+        self.interact_prompt = (False,)
+        self.bot_binds = ''
+        self.wheel_delta = 0
+        self.key_poll = 0
+        self.last_location = None
+        self.interact_triggers = 0
+        self.clipboard_text = None
         self.units={'target':(7002,'TraceBot',65,31000,42000,5000,8000), 'targettarget':(7003,'TraceBot',65,21000,42000,3000,8000)}
         self.identities={'TraceBot':('Excellent','Great')}
         # AFCore.Event (Core 1.3.31): no world event unless a scenario sets one (the 16 values event_assistant.h returns).
@@ -72,6 +84,7 @@ class Runtime:
         self.dialogs, self.widgets, self.pins, self.widget_pins, self.backdrops, self.labels = {}, {}, {}, {}, {}, {}
         # Core 1.3.28 stock rects: widgets under a size or off-screen pin, and a dialog's size before its first size pin.
         self.stock_pins, self.stock_size = set(), {}
+        self.aion2_atlas = None
         self.framework_hashes = {}
         archive = read_pak(client / 'bin32/bin32.pak')
         sources = {}
@@ -118,13 +131,14 @@ class Runtime:
         self.g.g_AddonName = 'RelicCalc'
         self.g.lxp = self.lua.table(lom=self.lua.table(parse=lambda xml: self.table(ET.fromstring(xml))))
         self.lua.execute("function LoadXMLWidget(doc) local w=CreateWidget('Dialog',doc.attr.name); w:LoadXML(doc) end")
-        self.lua.execute('''TRACE_COVERAGE={}
-        debug.sethook(function(_,line)
-            local info=debug.getinfo(2,'S'); local source=info.source
-            if source:sub(1,8)=='@source/' then
-                local t=TRACE_COVERAGE[source] or {}; TRACE_COVERAGE[source]=t; t[line]=(t[line] or 0)+1
-            end
-        end,'l')''')
+        self.lua.execute('TRACE_COVERAGE={}')
+        if trace_coverage:
+            self.lua.execute('''debug.sethook(function(_,line)
+                local info=debug.getinfo(2,'S'); local source=info.source
+                if source:sub(1,8)=='@source/' then
+                    local t=TRACE_COVERAGE[source] or {}; TRACE_COVERAGE[source]=t; t[line]=(t[line] or 0)+1
+                end
+            end,'l')''')
         self.load('AetherfallCore.lua', (SOURCE / 'AetherfallCore.lua').read_bytes()
                   if current_resources else frozen('AetherfallCore.lua'))
         self.load('AetherfallRegistry.lua', frozen('AetherfallRegistry.lua'))
@@ -268,7 +282,8 @@ class Runtime:
             assert ident not in self.dialogs, 'fixture slot collision: ' + name
         else:
             reserved = {0x20e+i for i in range(len(original_order))} if self.stable_plugin_slots else set()
-            ident = next(i for i in range(0x20e,0x222) if i not in self.dialogs and i not in reserved)
+            all_slots = [*range(0x20e, 0x222), *range(0x1bc, 0x1e9)]
+            ident = next(i for i in all_slots if i not in self.dialogs and i not in reserved)
         self.dialogs[ident] = dict(name=name,x=0,y=0,w=640,h=460,shown=False,flags=8,instance=100000+ident,cls=4096+ident,nodes={})
 
     def seed_custom(self):
@@ -357,7 +372,9 @@ class Runtime:
         d = self.dialogs.get(a[0]) if a else None
         if command == 'version': return 1,'AetherfallCore trace-fixture 1.3.15'
         if command == 'scale': return self.scale,self.sw,self.sh
-        if command == 'cursor': return (*self.mouse[:2],self.sw,self.sh,*self.mouse[2:]) if self.focused else None
+        if command == 'cursor':
+            m = self.mouse
+            return (m[0], m[1], self.sw, self.sh, m[2], m[3], m[4], m[5], m[6]) if self.focused else None
         if command == 'dialog': return (d['name'],d['x'],d['y'],d['w'],d['h'],d['shown'],d['cls'],d['instance'],d['flags']) if d else None
         if command == 'read': return self.files.get(a[0])
         if command == 'save':
@@ -462,6 +479,42 @@ class Runtime:
         if command == 'backdrop': self.backdrops[tuple(a[:1]+a[2:4])]=a[1]; return d is not None
         if command == 'backdropclear': self.backdrops.clear(); return True
         if command == 'backdropprune': return True
+        if command == 'cameradragfix': return self.camera_drag_fix if self.camera_available else None
+        if command == 'setcameradragfix':
+            if not self.camera_available: return False
+            self.camera_drag_fix = bool(a[0]); return True
+        if command == 'actioninteract':
+            return (self.action_interact['autoTarget'], self.action_interact['nearbyInteract'],
+                    self.action_interact['dialogKeys'])
+        if command == 'setactioninteract':
+            key = str(a[0]) if a else ''
+            if key not in self.action_interact: return False
+            self.action_interact[key] = bool(a[1]); return True
+        if command == 'interactprompt': return self.interact_prompt
+        if command == 'botbinds': return self.bot_binds
+        if command == 'pluginslots': return 65, 1
+        if command == 'wheel':
+            delta, self.wheel_delta = self.wheel_delta, 0
+            return delta
+        if command == 'keypoll':
+            mask, self.key_poll = self.key_poll, 0
+            return mask
+        if command == 'showlocation':
+            if len(a) < 4 or not a[0] or a[0] <= 0: return False
+            self.last_location = tuple(a[:4]); return True
+        if command == 'triggerinteract':
+            self.interact_triggers += 1; return True
+        if command == 'toggledialog':
+            ident = int(a[0]) if a and a[0] is not None else 0
+            if ident not in (27, 30, 31, 174, 184, 193, 229, 322, 333): return False
+            if d: d['shown'] = not d['shown']
+            return True
+        if command == 'clipboard':
+            if a and a[0] is not None:
+                text = str(a[0])
+                if len(text.encode('utf-8')) > 32768: return False
+                self.clipboard_text = text; return True
+            return self.clipboard_text
         if command == 'camerasetting': return (self.camera[a[0]],self.camera_original[a[0]]) if self.camera_available else None
         if command == 'setcamerasetting':
             if not self.camera_available: return False
@@ -469,6 +522,11 @@ class Runtime:
         if command in ('gaps','command','slashes'): return True
         if command == 'hittest': return bool(d and d['shown'])
         if command == 'popupowner': return None
+        if command == 'aion2atlas':
+            theme = a[0] if a else -1
+            self.aion2_atlas = None if theme < 0 else int(theme)
+            return True
+        if command == 'aion2reveal': return bool(d)
         if command == 'shown': return bool(d and d['shown'])
         raise AssertionError('Unhandled bridge command ' + command)
 
@@ -515,8 +573,8 @@ class Runtime:
             args = () if value is None else (value,)
             return self.g.AF.Call(self.g.AF, 'OptionsWindow', method, *args)
 
-    def pointer(self, x, y, down=False, shift=False):
-        self.mouse=[x,y,down,shift]; self.r.write('input','pointer',tuple(self.mouse)); self.ticks(1)
+    def pointer(self, x, y, down=False, shift=False, rdown=False, ctrl=False, alt=False):
+        self.mouse=[x,y,down,shift,rdown,ctrl,alt]; self.r.write('input','pointer',tuple(self.mouse[:4])); self.ticks(1)
 
     def coverage(self):
         return {str(name).removeprefix('@source/'): {str(line):int(count) for line,count in lines.items()} for name,lines in self.g.TRACE_COVERAGE.items()}

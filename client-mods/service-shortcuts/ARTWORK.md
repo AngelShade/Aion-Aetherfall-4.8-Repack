@@ -1,5 +1,13 @@
 # Companion and Journey HUD artwork
 
+## Codex shortcut
+
+`assets/codex-outlined.png` (`1024x1024` RGBA with genuine `(0, 255)` alpha transparency) was authored with built-in image generation (`codex_outlined_v2_1795125649630.jpg`, exterior flood-filled to transparent alpha) using `assets/journey-outlined.png` and `assets/interface-outlined.png` as style references. Build the Codex artwork and HUD control with `../aetherfall-core/prepare_codex_shortcut.py`.
+
+Prompt
+
+> Create one standalone production raster HUD shortcut icon for AETHERFALL CODEX in an Aion 4.8 fantasy MMORPG. Match the hand-painted polished brushed silver and saturated warm gold metalwork, pale-cyan crystal accents, directional upper-left highlights, deep navy recesses, dimensional bevels, and thick continuous near-black outer silhouette contour. Subject: a compact, slightly open fantasy archive tome / gilded field codex facing forward with brushed bright silver metal corner clasps, warm gold spine/page trim, deep navy/slate cover, cream pages, and a single crisp glowing pale-cyan four-point Aetherfall star emblem centered on the tome. True transparent background, no tile, no backing plate, no text or letters, no cast shadow outside the contour.
+
 ## Interface shortcut
 
 The original `assets/interface-outlined.png` was made with built-in image generation.

@@ -62,10 +62,12 @@ class UnitFrameRuntime(Runtime):
         self.dp = (1200, 4000)
         self.portrait_pin, self.portrait_shown, self.portrait_view = None, False, True
         self.player_body = True  # Core 1.3.23 builds the player's own body (source -1) in its canvas view.
-        # Bot portraits: names whose look the server sent, and per 3D view its pin, shown bit and body.
-        self.looks, self.view_pins, self.view_shown, self.view_models = set(), {}, {}, {}
+        # Party portraits: names whose look the server sent, and per 3D view its pin, shown bit, body and call count.
+        self.looks, self.view_pins, self.view_shown, self.view_models, self.portrait_calls = set(), {}, {}, {}, {}
         self.target_models = {}  # Native models available by selected object ID, independently of bot identity.
         self.classes = {}  # Native class (id, name) by object ID (player/target units) or by party member name.
+        self.aura_states = {}  # Native aura bitmasks keyed by unit ('player','target','targettarget') or party member name.
+        self.party_aura_calls = 0
         self.party_attached, self.party_layouts = False, []
         super().__init__(client, recorder, current_resources=True, **kwargs)
         assert self.g.AFCore.Portrait and self.g.AFCore.UnitClass and self.g.AFCore.PartyFrames
@@ -110,6 +112,10 @@ class UnitFrameRuntime(Runtime):
         return result
 
     def _bridge(self, command, *args):
+        if command == 'actioninteract':
+            return (False, False, False)
+        if command == 'interactprompt':
+            return None
         if command == 'partyframes':
             self.party_attached = bool(args[0])
             if self.party_attached and len(args) > 1 and args[1]:
@@ -152,6 +158,7 @@ class UnitFrameRuntime(Runtime):
                     self.widgets[name.rsplit('/', 1)[-1]]['visible'] = int(bool(args[2]))
                     return True
                 who = args[2] if len(args) > 2 else None
+                self.portrait_calls[name] = self.portrait_calls.get(name, 0) + 1
                 if who is None:
                     self.view_models.pop(name, None)
                     return True
@@ -182,6 +189,18 @@ class UnitFrameRuntime(Runtime):
                 return self.classes.get(args[1])
             row = self.frame_units.get(args[0])
             return self.classes.get(row[0]) if row else None
+        if command == 'aurastate':
+            if args[0] == 'party':
+                if len(args) > 1 and args[1]:
+                    return self.aura_states.get(args[1], 0)
+                self.party_aura_calls += 1
+                lines = []
+                for unit in UNITS:
+                    if unit.startswith('party') and unit in self.frame_units:
+                        member_name = self.frame_units[unit][1]
+                        lines.append(f'{member_name}\t{int(self.aura_states.get(member_name, 0))}\n')
+                return ''.join(lines)
+            return int(self.aura_states.get(args[0], 0))
         if command == 'unit':
             return self.frame_units.get(args[0])
         if command == 'playerid':
@@ -219,8 +238,8 @@ class UnitFrameRuntime(Runtime):
     def option_input(self, name, text):
         assert self.widgets[name]['visible'], 'Not a visible input: ' + name
         self.g[name].SetText(self.g[name], str(text))
-        self.r.write('input', 'widget-event', ('AFUIOptions', 'GAME_UI_EDITBOX_ENTER', name))
-        self.g.Widget_TriggerScript('AFUIOptions', 'OnEvent', 'GAME_UI_EDITBOX_ENTER', name)
+        self.r.write('input', 'widget-event', ('AFUIOptions', 'EDITBOX_RETURN', name))
+        self.g.Widget_TriggerScript('AFUIOptions', 'OnEvent', 'EDITBOX_RETURN', name)
 
 
 def healthy(t):
@@ -475,6 +494,93 @@ def visual_settings(t, options):
     t.frame_units['party3'] = row; t.ticks(5)
     for key, value in color_original.items():
         options.set(key, value)
+    # Debuff and buff HP bar colors: defaults, priority (debuff > buff), ignored chant/boost slots,
+    # dead/unavailable precedence, shared vs custom stateColors, toggles, and Aion 2 donor override.
+    t.aura_states.clear()
+    options.set('player.healthMode', 'fixed'); options.set('ufFixedColor', '#4ca673'); t.ticks(5)
+    assert tile(t, 'player', 'Health').endswith('solid-4a7.dds')
+    t.aura_states['player'] = 16  # CHANT (mantra) ignored
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-4a7.dds')
+    t.aura_states['player'] = 32  # BOOST / VIP / Repose ignored
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-4a7.dds')
+    t.aura_states['player'] = 4   # BUFF (slot 0)
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-284.dds')
+    t.aura_states['player'] = 8   # SPEC (slot 3)
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-284.dds')
+    t.aura_states['player'] = 5   # DEBUFF + BUFF -> debuff wins
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-b24.dds')
+    t.aura_states['player'] = 2   # SPEC2 (soul sickness / slot 4)
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-b24.dds')
+    options.set('player.showDebuffColor', 0); t.aura_states['player'] = 5
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-284.dds')
+    options.set('player.showBuffColor', 0)
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-4a7.dds')
+    options.set('player.showDebuffColor', 1); options.set('player.showBuffColor', 1)
+    # Party snapshot fetches PARTY_RECORD at most once per refresh across all 6 party rows.
+    member_name = t.frame_units['party3'][1]
+    t.party_aura_calls = 0
+    t.aura_states[member_name] = 4
+    t.ticks(5)
+    assert t.party_aura_calls <= 2, f'party aura snapshot polled too often: {t.party_aura_calls}'
+    assert tile(t, 'party3', 'Health').endswith('solid-284.dds')
+    t.aura_states[member_name] = 5  # debuff + buff -> debuff wins
+    t.ticks(5); assert tile(t, 'party3', 'Health').endswith('solid-b24.dds')
+    options.set('party.stateColors', 'custom'); options.set('party.debuffColor', '#ff00ff'); options.set('party.buffColor', '#00ffff')
+    t.ticks(5); assert tile(t, 'party3', 'Health').endswith('solid-f0f.dds')
+    t.aura_states[member_name] = 4
+    t.ticks(5); assert tile(t, 'party3', 'Health').endswith('solid-0ff.dds')
+    # Target & target-of-target support buff/debuff colors too.
+    t.aura_states['target'] = 4; t.aura_states['targettarget'] = 1
+    t.ticks(5)
+    assert tile(t, 'target', 'Health').endswith('solid-284.dds')
+    assert tile(t, 'targettarget', 'Health').endswith('solid-b24.dds')
+    # Dead and unavailable units keep their state colors (on HealthBG, since ratio is 0 and HealthFill hides).
+    p3_row = t.frame_units['party3']
+    t.aura_states[member_name] = 1
+    t.frame_units['party3'] = sample(p3_row[0], p3_row[1], health=0)
+    t.ticks(5)
+    assert not t.widgets['AFHFParty3HealthFill']['visible']
+    assert t.widgets['AFHFParty3HealthBG']['images'][0][0].endswith('solid-666.dds')
+    t.frame_units['party3'] = sample(p3_row[0], p3_row[1], health=None, maximum=None)
+    t.ticks(5)
+    assert not t.widgets['AFHFParty3HealthFill']['visible']
+    assert t.widgets['AFHFParty3HealthBG']['images'][0][0].endswith('solid-445.dds')
+    t.frame_units['party3'] = p3_row
+    # Aion 2 mode overrides donor HP fill texture with solid debuff/buff tile, then restores donor art.
+    saved_state = t.files.get('state.json')
+    t.files['state.json'] = '{"Desired":"layout","Applied":"layout"}'
+    t.lua.execute("AF:Call('Appearance','SetAion2',1)")
+    t.aura_states['player'] = 0; t.ticks(5)
+    assert t.widgets['AFHFPlayerHealthFill']['images'][0][-1].endswith('player-health.dds')
+    t.aura_states['player'] = 1; t.ticks(5)
+    assert tile(t, 'player', 'Health').endswith('solid-b24.dds')
+    t.aura_states['player'] = 4; t.ticks(5)
+    assert tile(t, 'player', 'Health').endswith('solid-284.dds')
+    t.aura_states['player'] = 0; t.ticks(5)
+    assert t.widgets['AFHFPlayerHealthFill']['images'][0][-1].endswith('player-health.dds')
+    t.lua.execute("AF:Call('Appearance','SetAion2',0)")
+    if saved_state is None:
+        t.files.pop('state.json', None)
+    else:
+        t.files['state.json'] = saved_state
+    # Older DLL fallback without AFCore.UnitAuraState still classifies player/target via NumAuras/Aura.
+    saved_fn = t.lua.eval('function() return AFCore.UnitAuraState end')()
+    t.lua.execute('AFCore.UnitAuraState=nil')
+    t.auras['player'] = [(51020, 'VipBoost', 1, 0, None, None, None, 7001, 0),
+                         (2001, 'Mantra', 1, 2, None, None, None, 7001, 0)]
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-4a7.dds')
+    t.auras['player'].append((3001, 'Scroll', 1, 0, 60.0, None, 60000, 7001, 2))
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-284.dds')
+    t.auras['player'].append((4001, 'Poison', 1, 1, 10.0, None, 10000, 7001, 2))
+    t.ticks(5); assert tile(t, 'player', 'Health').endswith('solid-b24.dds')
+    t.g.AFCore.UnitAuraState = saved_fn
+    # Restore defaults before leaving visual_settings.
+    t.aura_states.clear()
+    options.set('party.stateColors', 'shared')
+    options.set('player.healthMode', color_original['player.healthMode'])
+    options.set('ufFixedColor', color_original['ufFixedColor'])
+    options.set('party.debuffColor', '#bb2244'); options.set('party.buffColor', '#228844')
+    t.ticks(5)
     options.set('player.showDP', 0)
     assert not t.widgets['AFHFPlayerDPBG']['visible']
     options.set('player.showDP', 1)
@@ -560,10 +666,10 @@ def target_portraits(t):
         assert border['images'][0][-1].endswith('/border-' + suffix + '.dds')
         assert t.widgets['AFHFTargetHealthBG']['rect'][0] >= border['rect'][0] + border['rect'][2]
         # Already prepared portraits must not reload on unchanged refreshes or health damage.
-        builds = t.r.counts['bridge:portrait']
+        builds = t.portrait_calls.get(view, 0)
         t.frame_units['target'] = sample(ident, name, health=330)
         t.event('UNIT_ATTACK_DAMAGE'); t.ticks(25)
-        assert t.r.counts['bridge:portrait'] == builds, 'unchanged target reloaded its model'
+        assert t.portrait_calls.get(view, 0) == builds, 'unchanged target reloaded its model'
 
     t.mark('target-portrait-toggle-through-shipped-checkbox')
     options = Options(t)
@@ -677,13 +783,33 @@ def classes_and_size(t):
             options.set(group + '.' + key, 100)
         options.set(group + '.frameWidth', 100); options.set(group + '.frameHeight', 100)
         assert abs(t.widgets[prefix + 'Backdrop']['rect'][2] - old[2]) < 1
-    # A resized party row includes fixed-size voice art and native selection dimensions.
-    layouts = len(t.party_layouts)
-    options.set('party.frameWidth', 150)
-    assert len(t.party_layouts) == layouts+1, 'one changed batch must invoke one explicit native aura refresh'
-    options.set('party.frameHeight', 150)
-    assert len(t.party_layouts) == layouts+2
+    # Default party layout collapses the unused voice-chat reserve so native buffs sit flush beside the card.
     party = t.dialogs[int(t.g.AFCore.DIALOG.party)]
+    assert options.get('party.showVoice') == 0
+    t.ticks(5)
+    assert abs(party['w'] - 203 * t.scale) < 2, party['w']
+    assert t.rect(party, 'ctn_member3')[2] <= 201 * t.scale, t.rect(party, 'ctn_member3')
+    assert t.pins[(int(t.g.AFCore.DIALOG.party), 'ctn_member3/#1')][3] == 5, t.pins.get((int(t.g.AFCore.DIALOG.party), 'ctn_member3/#1'))
+    # Custom header text slots occupy the strip left of the flight wheel and restore automatic layout when cleared.
+    options.set('party.headerLeft', '[name:short]')
+    options.set('party.headerRight', '[class]')
+    t.classes[member[1]] = (13, 'Aethertech')
+    t.event('PARTY_MEMBERS_CHANGED'); t.ticks(5)
+    hl, hr = t.widgets['AFHFParty3HeaderTextLeft'], t.widgets['AFHFParty3HeaderTextRight']
+    assert hl['visible'] and hl['text'] == member[1][:18], hl
+    assert hr['visible'] and hr['text'] == 'Aethertech', hr
+    assert hr['rect'][0] + hr['rect'][2] <= t.widgets['AFHFParty3Backdrop']['rect'][0] + (200 - 56) * t.scale + 2, hr['rect']
+    options.set('party.headerLeft', ''); options.set('party.headerRight', ''); t.ticks(5)
+    assert not hl['visible'] and not hr['visible']
+    t.classes.pop(member[1])
+    # A resized party row with Show voice button enabled includes fixed-size voice art and native selection dimensions.
+    layouts = len(t.party_layouts)
+    options.set('party.showVoice', 1)
+    assert len(t.party_layouts) == layouts+1, 'toggling voice reserve must invoke one explicit native aura refresh'
+    options.set('party.frameWidth', 150)
+    assert len(t.party_layouts) == layouts+2, 'one changed batch must invoke one explicit native aura refresh'
+    options.set('party.frameHeight', 150)
+    assert len(t.party_layouts) == layouts+3
     rows = [t.rect(party, 'ctn_member' + str(i)) for i in range(1, 7)]
     assert all(rows[i+1][1] >= rows[i][1]+rows[i][3] for i in range(5))
     assert t.rect(party, 'ctn_member3/#1')[2:4] == (26*t.scale, 22*t.scale)
@@ -694,7 +820,7 @@ def classes_and_size(t):
     layouts = len(t.party_layouts)
     t.ticks(8)
     assert len(t.party_layouts) == layouts, 'unchanged holds replayed native aura refresh'
-    options.set('party.frameWidth', 100); options.set('party.frameHeight', 100)
+    options.set('party.frameWidth', 100); options.set('party.frameHeight', 100); options.set('party.showVoice', 0)
     # Header layout: each top-row item moves by its own offset through the shipped Header tab; 0 restores it.
     level = t.widgets['AFHFTargetLevel']['rect']
     options.set('target.levelX', -12); options.set('target.levelY', 3)
@@ -841,14 +967,72 @@ def scenarios(t, restart=None):
     assert t.widgets['AFHFEventTimer']['text'] == '2:41 left'
     back, fill = t.widgets['AFHFEventBarBack']['rect'], t.widgets['AFHFEventBarFill']['rect']
     assert abs(fill[2] / back[2] - 0.5) < 0.01, 'the bar shows half the progress'
-    t.eventInfo = (True, 'Ambush on the Road', 'Warlord', 'Defeat the warlord', '', 0.25, 400, 'S', 'boss',
+    # Viewport clamp at non-1 UI scale + MoveUI box registration/drag.
+    # AFHEvent is now a standalone dialog, so screen position lives on AFHEvent while child widgets are local.
+    saved_scale, saved_sw, saved_sh = t.scale, t.sw, t.sh
+    t.scale, t.sw, t.sh = 1.25, 1920, 1080
+    t.ticks(25)
+    ev_dlg = t.widgets['AFHEvent']['rect']
+    panel = t.widgets['AFHFEventPanel']['rect']
+    assert ev_dlg[0] >= 0 and ev_dlg[0] + panel[2] <= t.sw + 0.5, f'panel clipped at UI scale 1.25: {ev_dlg} / {panel}'
+    t.slash('/moveui'); t.ticks(6)
+    ev_idx, ev_mover = next(((k, mv) for k, mv in t.g.AFUI.movers.items() if mv.id == 0x827), (None, None))
+    assert ev_mover is not None and ev_mover.label == 'World Event', 'World Event mover missing in /moveui'
+    t.g.AF.Call(t.g.AF, 'MoverEditor', 'MoveMover', ev_idx, 200, 150)
+    t.ticks(6)
+    moved_dlg = t.widgets['AFHEvent']['rect']
+    moved_panel = t.widgets['AFHFEventPanel']['rect']
+    assert abs(moved_dlg[0] + moved_panel[0] - 200) < 2 and abs(moved_dlg[1] + moved_panel[1] - 150) < 2, f'panel did not follow MoveUI: {moved_dlg} / {moved_panel}'
+    t.editor('Cancel')
+    t.ticks(6)
+    t.scale, t.sw, t.sh = saved_scale, saved_sw, saved_sh
+    t.ticks(25)
+    t.eventInfo = (True, 'Aetheric Breach', 'Quell striped maeki', 'Defeat striped maeki',
+                   ' - shielded, 4/4 reinforcements left', 0.25, 570, 'S', 'boss',
                    True, True, '', 210020000, 1.0, 2.0, 3.0)
     t.ticks(10)
     assert t.widgets['AFHFEventGroup']['visible'] and 'Shielded' in t.widgets['AFHFEventGroup']['text'], 'the leader shield is announced'
+    assert t.widgets['AFHFEventCount']['text'] == 'shielded, 4/4 reinforcements left', 'leading separator dash should be stripped'
+    sp, sc, st = t.widgets['AFHFEventPanel']['rect'], t.widgets['AFHFEventCount']['rect'], t.widgets['AFHFEventTimer']['rect']
+    assert sp[2] >= 360 and sp[3] >= 130, f'shielded event panel should expand cleanly: {sp}'
+    assert sc[0] >= sp[0] + 15 and sc[0] + sc[2] < st[0] and st[0] + st[2] <= sp[0] + sp[2] - 15, f'footer columns overlap or touch frame: {sp} {sc} {st}'
+    assert sc[1] + sc[3] <= sp[1] + sp[3] - 12 and st[1] + st[3] <= sp[1] + sp[3] - 12, f'footer text lacks bottom border clearance: {sp} {sc} {st}'
     t.eventInfo = None
     t.ticks(10)
     for part in ('Panel', 'BarFill', 'Title', 'Medal', 'Timer'):
         assert not t.widgets['AFHFEvent' + part]['visible'], part + ' stays after the event'
+    # Position in MoveUI works outside an active event with a preview card and hides cleanly on Cancel.
+    t.lua.execute("AF:Call('EventAssistant','OnAction','unlock')")
+    t.ticks(6)
+    assert t.g.AFUI.unlocked, 'Position in MoveUI did not unlock MoveUI'
+    assert any(mv.id == 0x827 and mv.label == 'World Event' for mv in t.g.AFUI.movers.values()), 'World Event mover missing from preview unlock'
+    assert t.widgets['AFHFEventPanel']['visible'] and t.widgets['AFHFEventStage']['text'] == 'MoveUI preview', 'MoveUI preview did not show'
+    t.editor('Cancel')
+    t.ticks(6)
+    assert not t.g.AFUI.unlocked and not t.widgets['AFHFEventPanel']['visible'], 'MoveUI preview stayed visible after Cancel'
+    # Normal /moveui always exposes World Event (0x827) when enabled plus HUD bars (0x828..0x82a),
+    # and Status line auto-expands AFHChat + AFHChatText when formatted text exceeds statusWidth.
+    t.slash('/moveui'); t.ticks(6)
+    assert any(mv.id == 0x827 and mv.label == 'World Event' for mv in t.g.AFUI.movers.values()), 'World Event mover missing in idle /moveui'
+    assert t.widgets['AFHFEventPanel']['visible'] and t.widgets['AFHFEventStage']['text'] == 'MoveUI preview', 'Idle /moveui did not show World Event preview'
+    hud_ids = {mv.id: mv for mv in t.g.AFUI.movers.values()}
+    assert 0x828 in hud_ids and hud_ids[0x828].label == 'Status line', 'Status line mover missing in /moveui'
+    assert 0x829 in hud_ids and hud_ids[0x829].label == 'Data bar', 'Data bar mover missing in /moveui'
+    assert 0x82a in hud_ids and hud_ids[0x82a].label == 'Minimap info', 'Minimap info mover missing in /moveui'
+    status_idx = next(k for k, mv in t.g.AFUI.movers.items() if mv.id == 0x828)
+    t.g.AF.Call(t.g.AF, 'MoverEditor', 'MoveMover', status_idx, 120, 420)
+    t.ticks(6)
+    chat_rect = t.widgets['AFHChat']['rect']
+    assert abs(chat_rect[0] - 120) < 2 and abs(chat_rect[1] - 420) < 2, f'AFHChat did not follow MoveUI: {chat_rect}'
+    t.editor('Cancel')
+    t.ticks(6)
+    t.lua.execute("AF.DB:Set('HUD','statusFormat','Level 58  XP 51.4% (recoverable 1.3%) repose 100%  41 fps')")
+    t.ticks(10)
+    wide_chat = t.widgets['AFHChat']['rect']
+    wide_text = t.widgets['AFHChatText']['rect']
+    assert wide_chat[2] > 380 and wide_text[2] >= wide_chat[2] - 16, f'AFHChat/AFHChatText clipped long status text: {wide_chat} / {wide_text}'
+    t.lua.execute("AF.DB:Set('HUD','statusFormat','[level]    [hp]    [xp]')")
+    t.ticks(10)
     healthy(t)
 
     t.mark('unitframes-target-targettarget-and-all-six-party-slots')
@@ -960,7 +1144,7 @@ def scenarios(t, restart=None):
     assert mode == 0 and not clamp and width == height and width > 4, t.view_pins[view]
     assert t.widgets['AFHFParty3HealthBG']['rect'][2] < wide, 'the bars must make room for the portrait'
     assert t.widgets['AFHFParty3HealthBG']['rect'][0] >= border['rect'][0] + border['rect'][2]
-    assert not t.widgets['AFHFParty2PortraitBorder']['visible'] and 'AFHFParty/AFHFParty2Portrait' not in t.view_models, 'a human was given a portrait'
+    assert not t.widgets['AFHFParty2PortraitBorder']['visible'] and 'AFHFParty/AFHFParty2Portrait' not in t.view_models, 'a member with no look was given a portrait'
     options = Options(t)
     options.set('party.showPortrait', 0)
     assert not border['visible'] and view not in t.view_models and view not in t.view_pins and not t.view_shown[view], 'the toggle must release the view'
@@ -999,13 +1183,21 @@ def scenarios(t, restart=None):
     t.frame_units['party6'] = sample(7306, 'NewHuman')
     t.labels[t.g.AFCore.DIALOG.party, 'ctn_member6/title'] = 'NewHuman'
     t.event('PARTY_MEMBERS_CHANGED'); t.ticks(5); assert visible(t, 'party6')
-    # Return this slot to a human before exact native fallback checks. Identity
-    # legitimately substitutes native bot names while custom frames are off.
+    # Return this slot to a non-rarity member (legacy bot / human): bot labels and crest disappear,
+    # while a cached server look still builds a portrait inside the neutral player border.
     t.identities.pop('NativeBot')
     t.event('PARTY_MEMBERS_CHANGED'); t.ticks(5)
     assert not text(t, 'party3', 'Identity')
+    assert not t.widgets['AFHFParty3Crest']['visible'], 'a non-rarity member kept a gear crest'
+    assert border['visible'] and border['images'][0][-1].endswith('/border-player.dds'), border
+    assert t.view_models.get(view) == 'NativeBot', 'a non-rarity member with a server look lost its portrait'
+    # Drop the look and swap to a member without a server look: the portrait is released cleanly.
+    t.looks.discard('NativeBot')
+    t.frame_units['party3'] = sample(7303, 'Human3', health=510)
+    t.labels[t.g.AFCore.DIALOG.party, 'ctn_member3/title'] = 'Human3'
+    t.event('PARTY_MEMBERS_CHANGED'); t.ticks(5)
     party_views = [name for name in (*t.view_models, *t.view_pins) if name.startswith('AFHFParty/')]
-    assert not t.widgets['AFHFParty3PortraitBorder']['visible'] and not party_views, 'a row that became a person kept a portrait'
+    assert not t.widgets['AFHFParty3PortraitBorder']['visible'] and not party_views, 'a member without a look kept a portrait'
 
     t.mark('unitframes-resource-damage-death-and-recovery')
     for unit in UNITS:

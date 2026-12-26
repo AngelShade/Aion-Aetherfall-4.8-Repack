@@ -60,12 +60,35 @@ function AFCore.FPS() if core then return core("fps") end end
 function AFCore.CameraSetting(name) if core then return core('camerasetting', name) end end
 -- -1 restores the exact native value captured before the first custom choice.
 function AFCore.SetCameraSetting(name, value) if core then return core('setcamerasetting', name, value) end end
+-- Toggleable Raw Input right-drag & camera rotation fix (world + Character Select/Creation).
+function AFCore.CameraDragFix() if core then return core('cameradragfix') end end
+function AFCore.SetCameraDragFix(on) if core then return core('setcameradragfix', on and true or false) end end
+-- Toggleable Aion 2 forward auto-target, nearby F interact, and BDO NPC dialogue hotkeys.
+function AFCore.ActionInteract() if core then return core('actioninteract') end end
+function AFCore.SetActionInteract(key, on) if core then return core('setactioninteract', key, on and true or false) end end
+-- All 65 plugin dialog slots (20 stock 0x20e..0x221 + 45 expanded 0x1bc..0x1e8 via plugin_dialogs.h).
+AFCore.PLUGIN_SLOTS = {}
+for id = 0x20e, 0x221 do AFCore.PLUGIN_SLOTS[#AFCore.PLUGIN_SLOTS + 1] = id end
+for id = 0x1bc, 0x1e8 do AFCore.PLUGIN_SLOTS[#AFCore.PLUGIN_SLOTS + 1] = id end
+function AFCore.IsPluginSlot(id)
+    return type(id) == 'number' and ((id >= 0x20e and id <= 0x221) or (id >= 0x1bc and id <= 0x1e8))
+end
+-- Live bound companion command keys ("Attack=F5|Follow=F6|...") from native Options -> Key Mapping.
+function AFCore.BotBinds() if core then return core('botbinds') end end
+-- Active plugin dialog capacity and expansion flag.
+function AFCore.PluginSlots() if core then return core('pluginslots') end end
+-- Nearby interactable prompt: active, verb, name, distance, actionCode, objectId.
+function AFCore.InteractPrompt() if core then return core('interactprompt') end end
 -- unit: "player", "target", "targettarget"
 function AFCore.NumAuras(unit) if core then return core("auras", unit) end end
 -- skill id, name, level, slot (0 buff, 1 debuff, 2 chant, 3 special, 4 special2, 5 boost),
 -- native remaining seconds (nil for untimed), total nil (not exposed), raw remaining ms,
 -- first field, time mode (2 native remaining ms, 0 untimed). No history or clock estimate.
 function AFCore.Aura(unit, index) if core then return core("aura", unit, index) end end
+-- Aura slot bitmask (1 debuff, 2 spec2, 4 buff, 8 spec, 16 chant, 32 boost/VIP) for
+-- "player", "target", "targettarget", or "party" (with optional member name; omitted returns
+-- "name\tmask\n" lines for all active members in one native PARTY_RECORD snapshot).
+function AFCore.UnitAuraState(unit, name) if core then return core("aurastate", unit, name) end end
 -- object id, name, level, hp, max hp, mp, max mp ("target", "targettarget")
 function AFCore.Unit(unit) if core then return core("unit", unit) end end
 --- A bot's gear rarity and combat rank, or nil for anyone else or until the server has answered.
@@ -77,7 +100,7 @@ function AFCore.Event() if core then return core("event") end end
 --- camera/viewport. Numeric source is the selected object ID, or -1 for the player's own body (core 1.3.23);
 --- a bot name retains the cached party look.
 --- Nil clears without allocating. Failure returns false plus a bounded reason code.
-function AFCore.Portrait(dialog, widget, source) if core then return core("portrait", dialog, widget, source) end end
+function AFCore.Portrait(dialog, widget, source, liveOnly) if core then return core("portrait", dialog, widget, source, liveOnly) end end
 --- Class ID (0..16) and native class name: unit 'player', 'target', 'targettarget', or 'party' with the
 --- member's name. Nil for NPCs, objects and unknown members (core 1.3.22).
 function AFCore.UnitClass(unit, name) if core then return core("unitclass", unit, name) end end
@@ -171,6 +194,9 @@ function AFCore.Move(dialog, x, y, width, height) if core then return core("move
 function AFCore.PartyFrames(on, refresh) if core then return core('partyframes', on, refresh) end end
 -- Fade native skins, preserving item icons, text and gauge foregrounds.
 function AFCore.Backdrop(dialog, alpha, widget, kind, recursive) if core then return core("backdrop", dialog, alpha, widget, kind, recursive) end end
+function AFCore.Aion2Atlas(theme) if core then return core("aion2atlas", theme) end end
+function AFCore.Aion2Status() if core then return core("aion2status") end end
+function AFCore.Aion2Reveal(id) if core then return core("aion2reveal", id) end end
 function AFCore.PruneBackdrops() if core then return core("backdropprune") end end
 function AFCore.ClearBackdrops()
     if AFUI then AFUI.opacityDone = {} end  -- the interface's record of prepared dialogs
@@ -212,15 +238,33 @@ function AFCore.Shown(dialog) if core then return core("shown", dialog) end end
 -- The client's Lua io has no write: store one bounded settings file (name.cfg, at most
 -- 32 KiB) in Mods/AetherfallUI. Returns true when written. Read it back with io.open.
 function AFCore.SaveFile(name, text) if core then return core("save", name, text) end end
--- Mouse for addon dragging: x, y in screen pixels (the engine's screen size), left button
--- down, Shift down; nil when the game window is not in front.
+-- Mouse for addon interaction: x, y in screen pixels (the engine's screen size), left button
+-- down, Shift down, right button down, Ctrl down, Alt down; nil when the game window is not in front.
 function AFCore.Cursor()
     if not core then return end
-    local x, y, cw, ch, down, shift = core("cursor")
+    local x, y, cw, ch, down, shift, rdown, ctrl, alt = core("cursor")
     if not x or not cw or cw <= 0 or ch <= 0 then return end
     local _, sw, sh = AFCore.Scale()
     sw, sh = tonumber(sw) or cw, tonumber(sh) or ch
-    return x * sw / cw, y * sh / ch, down, shift
+    return x * sw / cw, y * sh / ch, down, shift, rdown, ctrl, alt
+end
+-- Atomic mouse-wheel notch delta latched over a scrollable addon dialog (>0 up, <0 down, 0 none).
+-- Omit owner for 'AFUIOptions'; supported owners: 'AFUIOptions', 'PrivateSeasonPass', 'PrivateWardrobe', 'DlgNewMap'.
+function AFCore.Wheel(owner) if core then return core("wheel", owner) end end
+-- Atomic bitmask of latched UI keys (1=enter, 2=left, 4=right, 8=up, 16=down, 32=shift).
+-- Omit owner for 'AFUIOptions'/'AFUIMovers'; supported owners: 'AFUIOptions', 'AFUIMovers', 'PrivateWardrobe', 'DlgNewMap'.
+function AFCore.KeyPoll(owner) if core then return core("keypoll", owner) end end
+-- Open the World Map and locate/pin a world coordinate (mapId, x, y, z).
+function AFCore.ShowLocation(map, x, y, z) if core then return core("showlocation", map, x, y, z) end end
+-- Trigger the nearby [F] interact action (Talk / Loot / Gather / Use) directly.
+function AFCore.TriggerInteract() if core then return core("triggerinteract") end end
+-- Toggle one allowlisted native game window through Game.dll's menu dispatcher (0x952ce0).
+function AFCore.ToggleDialog(id) if core then return core("toggledialog", id) end end
+-- Read or write bounded UTF-8 text (max 32 KiB) on the Windows clipboard from the UI thread.
+function AFCore.Clipboard(text)
+    if not core then return end
+    if text ~= nil then return core("clipboard", tostring(text)) end
+    return core("clipboard")
 end
 -- Contents of Mods/AetherfallUI/<name> (a .cfg file or state.json, at most 64 KiB), or nil.
 function AFCore.ReadFile(name) if core then return core("read", name) end end
@@ -363,15 +407,22 @@ function AFCore.Report(arg)
                 local c = 0; for _ in pairs(AFUI.built or {}) do c = c + 1 end
                 return c .. '/' .. tostring(AFUI_LAZY and #AFUI_LAZY) end)())
     end
-    -- All plugins share 20 window slots (0x20e..0x221); a window that finds none is deleted.
+    -- All plugins share 65 window slots (0x20e..0x221 + expanded 0x1bc..0x1e8).
     local used, names = 0, {}
-    for id = 0x20e, 0x221 do
+    for _, id in ipairs(AFCore.PLUGIN_SLOTS) do
         local name = AFCore.Dialog(id)
         if name then used = used + 1; names[#names + 1] = name end
     end
-    say("plugin window slots: " .. used .. "/20: " .. table.concat(names, ', '))
+    local cap = (AFCore.PluginSlots and AFCore.PluginSlots()) or #AFCore.PLUGIN_SLOTS
+    say("plugin window slots: " .. used .. "/" .. tostring(cap) .. ": " .. table.concat(names, ', '))
     local state = AFCore.ReadFile('state.json')
     say("state.json (native read): " .. (state and (#state .. ' bytes, applied ' .. tostring(state:match('"Applied"%s*:%s*"(%a+)"'))) or 'unreadable'))
+    if AFCore.Aion2Status then
+        local active, installed, render, ticks, theme, stage, atlas, tex = AFCore.Aion2Status()
+        say(string.format("aion2: active=%s installed=%s render=%s ticks=%s theme=%s stage=%s atlas=%s tex=%s",
+            tostring(active), tostring(installed), tostring(render), tostring(ticks),
+            tostring(theme), tostring(stage), tostring(atlas), tostring(tex)))
+    end
     local positions = {}
     for _, id in ipairs({D.basic_status, D.target, D.radar, D.start, D.shortcut, D.chat}) do
         local name, x, y, w, h, shown = AFCore.Dialog(id)
@@ -399,7 +450,7 @@ function AFCore.SelfTest()
     -- The pin hook on a real window: the interface's own minimap label, pinned by its top-right corner
     -- (mode 1), then moved: the game's SetRect must land on the pinned corner.
     local map
-    for id = 0x20e, 0x221 do if AFCore.Dialog(id) == 'AFHMap' then map = id end end
+    for _, id in ipairs(AFCore.PLUGIN_SLOTS) do if AFCore.Dialog(id) == 'AFHMap' then map = id; break end end
     if map then
         local _, x0, y0, w0 = AFCore.Dialog(map)
         local accepted = AFCore.Pin(map, 500, 300, 1, false)

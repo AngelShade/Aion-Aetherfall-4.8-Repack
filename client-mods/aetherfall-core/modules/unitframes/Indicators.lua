@@ -62,19 +62,26 @@ local function releaseChest(frame)
     if frame.chestHeld and AFCore.Pin then AFCore.Pin(frame.id,nil,nil,nil,nil,nil,nil,frame.chestHeld) end
     frame.chestHeld=nil
 end
-local function placeChest(frame,widget)
+local function placeChest(frame,widget,header)
     if frame.chestHeld and frame.chestHeld~=widget then releaseChest(frame) end
     local N,s=AF.Native,frame.settings
     local dx,dy=N.Number(s.chestX) or 0,N.Number(s.chestY) or 0
-    if dx==0 and dy==0 then releaseChest(frame);return end
+    local portraitShift=frame.portrait and header and dx==0 and dy==0
+    if dx==0 and dy==0 and not portraitShift then releaseChest(frame);return end
     local d=N.Dialog(frame.id)
-    local x,y=AFCore.Rect(frame.id,widget,'any')
+    local x,y,w,h=AFCore.Rect(frame.id,widget,'any')
     if not d or not N.Number(x) or not N.Number(y) then return end
     frame.chestBase=frame.chestBase or {}
     if not frame.chestHeld then frame.chestBase[widget]={x-d.x,y-d.y} end
     local base,scale=frame.chestBase[widget],N.Scale()
     if not base then return end
-    local tx,ty=base[1]+dx*scale,base[2]+dy*scale
+    local tx,ty
+    if portraitShift then
+        -- Keep the live loot chest right of the target portrait so AFHFTargetPortrait never buries it.
+        tx,ty=header[1]*scale-d.x,header[2]*scale-d.y
+    else
+        tx,ty=base[1]+dx*scale,base[2]+dy*scale
+    end
     -- Also re-pins after something released every pin (the live spot is back at the natural one).
     if math.abs(x-d.x-tx)>1 or math.abs(y-d.y-ty)>1 then
         if AFCore.Pin(frame.id,tx,ty,0,false,0,0,widget,'any') then frame.chestHeld=widget end
@@ -83,7 +90,7 @@ end
 local function chestEdge(frame,r)
     local widget=chestWidget(frame)
     if not widget or not AFCore.Rect then releaseChest(frame);return r[1] end
-    if AFCore.Pin then placeChest(frame,widget) end
+    if AFCore.Pin then placeChest(frame,widget,r) end
     local x,y,w,h,shown=AFCore.Rect(frame.id,widget,'any')
     local N,s=AF.Native,AF.Native.Scale()
     if not shown or not N.Number(x) or not N.Number(w) or w<=0 then return r[1] end
@@ -109,25 +116,65 @@ local function update(frame)
     -- The class emblem leads the header; the crest leads the gear label and follows the Show gear toggle.
     local icon=classIcon(frame,iconR,r[1]+iconX,right-r[1])
     local available=math.max(0,right-r[1]-icon)
-    local gear=label~='' and v.rarity or nil
-    -- Keep all five rank marks together; compact gear to its quality crest before
-    -- clipping text. At impossible widths class/level/flight take precedence.
-    local gearMin=gear and available>=30 and 11 or 0
-    local size=tier and math.min(STAR,math.floor((available-gearMin-(STARS-1)*STARGAP)/STARS)) or 0
-    if size<3 then size=0 end
-    local row=size>0 and STARS*size+(STARS-1)*STARGAP or 0
-    local crestWidth=math.min(CRESTMAX*2+CRESTGAP,available-row)
-    local lead=icon+crest(frame,gearR,gear,r[1]+icon+gearX,crestWidth)
-    local textWidth=math.max(0,right-r[1]-lead-row)
-    if textWidth<32 then label='' end
     text(frame,moved(r,offset(s,'levelY')),'Level',level,r[1]+r[3]-math.min(28,r[3])+offset(s,'levelX'),math.min(28,r[3]))
-    text(frame,gearR,'Identity',label,r[1]+lead+gearX,textWidth,RARITY[v.rarity])
-    local used=label~='' and math.min(textWidth,(K.TextWidth(frame.widgets.Identity,label) or textWidth)+4) or 0
-    stars(frame,gearR,tier,r[1]+lead+used+gearX,size)
+    local hSlots,hTexts,hActive,hasStateTag={'Left','Centre','Right'},{},0,false
+    for _,slot in ipairs(hSlots) do
+        local raw=s['header'..slot] or ''
+        if raw:find('[state',1,true) then hasStateTag=true end
+        local formatted=AF.Tags:Format(raw,v)
+        hTexts[slot]=formatted
+        if formatted~='' then hActive=hActive+1 end
+    end
     local dead=s.stateColors=='custom' and s.deadColor or frame.appearance.dead
     local offline=s.stateColors=='custom' and s.offlineColor or frame.appearance.offline
-    text(frame,moved(r,offset(s,'stateY')),'State',AF.Tags:Format('[state]',v),r[1]+icon+offset(s,'stateX'),
-        math.max(0,right-r[1]-icon),v.unavailable and offline or v.dead and dead or nil)
+    local stateText=AF.Tags:Format('[state]',v)
+    if frame.unit=='player' and stateText=='' and v.leaderBadge and v.leaderBadge~='' then
+        stateText=v.leaderBadge
+    end
+    if hActive>0 and (v.state=='' or hasStateTag) then
+        -- Custom header text slots replace the fixed bot/state readout in the top strip while keeping Level, ClassIcon and flight gauge clear.
+        if frame.widgets.Crest then K.Hide(frame.widgets.Crest) end
+        text(frame,gearR,'Identity','',r[1]+icon,0)
+        stars(frame,gearR,nil,r[1]+icon,0)
+        text(frame,moved(r,offset(s,'stateY')),'State','',r[1]+icon,0)
+        local width=math.max(1,available/hActive)
+        local position=0
+        local px=frame.appearance.fontPx or 0
+        local h=math.max(r[4],14,px>13 and px+3 or 0)
+        for _,slot in ipairs(hSlots) do
+            local object=frame.widgets['HeaderText'..slot]
+            local value=hTexts[slot]
+            if object then
+                if value~='' and available>0 then
+                    K.Place(object,r[1]+icon+position*width,r[2]+(r[4]-h)/2,width,h)
+                    K.Font(object,frame.appearance.font);K.Text(object,frame.appearance.text);K.SetText(object,value);K.Show(object)
+                    position=position+1
+                else K.SetText(object,'');K.Hide(object) end
+            end
+        end
+    else
+        for _,slot in ipairs(hSlots) do
+            local object=frame.widgets['HeaderText'..slot]
+            if object then K.SetText(object,'');K.Hide(object) end
+        end
+        local gear=label~='' and v.rarity or nil
+        -- Keep all five rank marks together; compact gear to its quality crest before
+        -- clipping text. At impossible widths class/level/flight take precedence.
+        local gearMin=gear and available>=30 and 11 or 0
+        local size=tier and math.min(STAR,math.floor((available-gearMin-(STARS-1)*STARGAP)/STARS)) or 0
+        if size<3 then size=0 end
+        local row=size>0 and STARS*size+(STARS-1)*STARGAP or 0
+        local crestWidth=math.min(CRESTMAX*2+CRESTGAP,available-row)
+        local lead=icon+crest(frame,gearR,gear,r[1]+icon+gearX,crestWidth)
+        local textWidth=math.max(0,right-r[1]-lead-row)
+        if textWidth<32 then label='' end
+        text(frame,gearR,'Identity',label,r[1]+lead+gearX,textWidth,RARITY[v.rarity])
+        local used=label~='' and math.min(textWidth,(K.TextWidth(frame.widgets.Identity,label) or textWidth)+4) or 0
+        stars(frame,gearR,tier,r[1]+lead+used+gearX,size)
+        local badgeColor=v.unavailable and offline or v.dead and dead or (frame.unit=='player' and v.leaderBadge and v.leaderBadge~='' and 'Gold') or nil
+        text(frame,moved(r,offset(s,'stateY')),'State',stateText,r[1]+icon+offset(s,'stateX'),
+            math.max(0,right-r[1]-icon),badgeColor)
+    end
 end
 -- One bounded snapshot 2 s after frames first draw (Mods/AetherfallUI/afui-frames.cfg): real canvas and part rects.
 local N=AF.Native
@@ -135,7 +182,7 @@ local function localShown(widget) return widget and type(widget.flags)=='number'
 local function dump(file)
     local lines={'AFUI frames '..tostring((N:Resource('lazy') or {}).version)..' scale='..tostring(N.Scale())}
     local canvasId
-    for id=0x20e,0x221 do
+    for _,id in ipairs(N.PluginSlots()) do
         local name,x,y,w,h,shown,class,instance,flags=AFCore.Dialog(id)
         if name then lines[#lines+1]=string.format('slot 0x%x %s x=%s y=%s w=%s h=%s shown=%s flags=%s',id,name,tostring(x),tostring(y),tostring(w),tostring(h),tostring(shown),tostring(flags)) end
         if name=='AFHFrames' then canvasId=id end
@@ -178,9 +225,14 @@ AF:Call('UnitFrames','RegisterDump',dump)
 -- Dirty input: the live Codex chest (appearance, geometry, our pin). Its native spot can change or be
 -- reset (pins released, rebuilt row) without any unit value changing; a changed snapshot repaints the header.
 local function snapshot(frame)
+    local s,v=frame.settings,frame.values
+    local parts={s and v and AF.Tags:Format(s.headerLeft or '',v) or '',
+        s and v and AF.Tags:Format(s.headerCentre or '',v) or '',
+        s and v and AF.Tags:Format(s.headerRight or '',v) or ''}
     local widget=chestWidget(frame)
-    if not widget or not AFCore.Rect then return '' end
+    if not widget or not AFCore.Rect then return table.concat(parts,'\31') end
     local x,y,w,h,shown=AFCore.Rect(frame.id,widget,'any')
-    return table.concat({widget,tostring(frame.chestHeld),tostring(shown),tostring(x),tostring(y),tostring(w),tostring(h)},'|')
+    parts[#parts+1]=table.concat({widget,tostring(frame.chestHeld),tostring(frame.portrait~=nil),tostring(shown),tostring(x),tostring(y),tostring(w),tostring(h)},'|')
+    return table.concat(parts,'\31')
 end
 AF:Call('UnitFrames','RegisterElement','Indicators',{Update=update,Disable=releaseChest,Key=snapshot})

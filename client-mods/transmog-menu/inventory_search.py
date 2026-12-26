@@ -23,21 +23,38 @@ DRAW_SITE = 0x4f2079
 # Match count ends at 0x1c; 288 flags at 0x20 end exactly before the query.
 # Keep the existing bounded UTF-16 query and status regions separate.
 FLAGS, QUERY, STATUS = 0x20, 0x140, 0x1c0
+# NOTE: inventory_search.py patches bare x86-64 code caves directly inside Game.dll
+# (not a standalone C++ DLL linked to client-mods/shared/mod_text_catalog.h).
+# Runtime AETHERFALL_MOD_TEXT lookup therefore belongs in AetherfallCore.dll if localized
+# match counts are required dynamically; callers may also pass custom UTF-16 labels via
+# build_strings(no_matches=...) when staging localized Game.dll builds.
+UI_SCALE = 0x1378ec8
 TEXTS = {}
-_strings = bytearray()
-for _name, _text, _wide in [
-    ('edit', 'inventory_search', False),
-    ('clear', 'inventory_search_clear', False),
-    ('count', 'inventory_search_count', False),
-    ('bar', 'inv_scroll', False),
-    ('viewport', 'inv_scrollable', False),
-    ('empty', '', True),
-    ('none', 'No matches', True),
-]:
-    if _wide and len(_strings) % 2:
-        _strings.append(0)
-    TEXTS[_name] = STRINGS + len(_strings)
-    _strings.extend((_text + '\0').encode('utf-16le' if _wide else 'ascii'))
+
+
+def build_strings(no_matches='No matches'):
+    """Encode bounded UTF-16/ASCII strings for the STRINGS cave."""
+    encoded = {}
+    raw = bytearray()
+    for name, text, wide in [
+        ('edit', 'inventory_search', False),
+        ('clear', 'inventory_search_clear', False),
+        ('count', 'inventory_search_count', False),
+        ('bar', 'inv_scroll', False),
+        ('viewport', 'inv_scrollable', False),
+        ('empty', '', True),
+        ('none', no_matches, True),
+    ]:
+        if wide and len(raw) % 2:
+            raw.append(0)
+        encoded[name] = STRINGS + len(raw)
+        raw.extend((text + '\0').encode('utf-16le' if wide else 'ascii'))
+    if len(raw) > 0x100:
+        raise ValueError('Inventory search strings exceed reserved STRINGS cave')
+    return encoded, raw
+
+
+TEXTS, _strings = build_strings()
 
 
 def hexcode(asm, value):
@@ -211,11 +228,15 @@ def poll_code():
     a.branch(b'\x0f\x84', 'status')
     hexcode(a, '498b9424b00500004885d2')
     a.branch(b'\x0f\x84', 'status')
-    # Use actual scaled grid and viewport heights, including a resized window.
+    # Use actual live UI_SCALE and scaled grid/viewport heights, avoiding hardcoded GRID_HEIGHT (1037).
     hexcode(a, 'f20f104a68f20f10d1f20f5c9088000000660fefdb660f2fd3')
     a.branch(b'\x0f\x86', 'status')
-    hexcode(a, 'f20f2a44242cf20f59c1')
-    a.branch(b'\xf2\x0f\x5e\x05', 'grid_height')
+    a.relative(b'\xf2\x0f\x10\x1d', UI_SCALE)
+    hexcode(a, '660f2edb')
+    a.branch(b'\x0f\x8a', 'status')
+    hexcode(a, '660f57c0660f2fd8')
+    a.branch(b'\x0f\x86', 'status')
+    hexcode(a, 'f20f2a44242cf20f59c3')
     hexcode(a, 'f20f5ec2')
     a.branch(b'\xf2\x0f\x5d\x05', 'one')
     hexcode(a, 'f20f5ac0f30f118634040000')
@@ -255,8 +276,6 @@ def poll_code():
     hexcode(a, '4889f1488b06ff9090020000')
     a.label('done')
     hexcode(a, '4883c468415f415e415d415c5f5e5d5bc3')
-    a.label('grid_height')
-    a.emit(struct.pack('<d', GRID_HEIGHT))
     a.label('one')
     a.emit(struct.pack('<d', 1.0))
     return a.finish()

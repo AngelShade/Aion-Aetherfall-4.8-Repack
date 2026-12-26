@@ -3,9 +3,8 @@ import xml.etree.ElementTree as E
 
 CELLS, CATEGORIES, TABS, GROUPS = 16, 14, 8, 16
 DROP_ROWS = 8
-EVENTS = ('GAME_UI_EDITBOX_CHANGED',
-          'GAME_UI_EDITBOX_ENTER', 'GAME_UI_CANCEL_KEY_PRESSED',
-          'GAME_UI_DIALOG_VISIBLE_CHANGED', 'MOUSE_ENTER', 'GAME_UI_MOUSE_ENTER')
+EVENTS = ('GAME_UI_EDITBOX_CHANGED', 'GAME_UI_CANCEL_KEY_PRESSED',
+          'GAME_UI_DIALOG_VISIBLE_CHANGED', 'GAME_UI_MOUSE_ENTER', 'GAME_UI_MOUSE_LEAVE')
 
 
 def dialog(version='1.0'):
@@ -13,7 +12,7 @@ def dialog(version='1.0'):
                      preset='v5_hud_pet_command_s1', flag='not_visible;not_movable', title_height='0',
                      close_offset='4000,4000')  # the client's own corner button, moved off the window
 
-    def widget(kind, name, frame='0,0,1,1', text=None, click=None, border=False):
+    def widget(kind, name, frame='0,0,1,1', text=None, click=None, border=False, wrap=False):
         full = 'AFUIOptions' + name
         attrs = dict(type=kind, name=full, frame=frame)
         if kind in ('button', 'static', 'editbox'):
@@ -21,7 +20,10 @@ def dialog(version='1.0'):
         if kind in ('image', 'static'):
             attrs['flag'] = 'not_active'
         if kind == 'static':
-            attrs['flag'] += ';truncate;not_multiline;not_wordwrap'
+            # Prevent Game.dll UIStatic stranded scrollbar (0x54bb20/0x54d6d0): omit XML text and set invisible scroll_type.
+            attrs['scroll_type'] = 'invisible'
+            attrs['flag'] += ';not_multiline;not_wordwrap;truncate' if not wrap else ';truncate'
+            text = None
         if kind == 'button':
             attrs['style'] = 'pushbutton'
         if kind == 'editbox':
@@ -42,10 +44,10 @@ def dialog(version='1.0'):
     for name in ('Backdrop', 'Sidebar', 'Content'):
         widget('image', name, border=True)
     widget('button', 'TitleDrag', text='Drag window', border=True)
-    widget('static', 'Title', text='Aetherfall Interface')
-    widget('static', 'Version', text=str(version))
+    widget('static', 'Title')
+    widget('static', 'Version')
     for name, text in (('Anchors','Toggle anchors'), ('ResetAnchors','Reset anchors'),
-                       ('Reposition','Reposition window'), ('Install','Install')):
+                       ('Reposition','Reposition window'), ('ResetPage','Reset page'), ('Install','Install')):
         widget('button', name, text=text, click=name, border=True)
     widget('editbox', 'Search', border=True)
     widget('button', 'SearchApply', text='Search', click='SearchApply', border=True)
@@ -65,7 +67,7 @@ def dialog(version='1.0'):
     # Pool members are reused as the category, tab and page change.
     for i in range(1,CELLS+1):
         for part in ('Label','Desc','MinMax','Red','Green','Blue'):
-            node=widget('static',f'Cell{i}{part}')
+            node=widget('static',f'Cell{i}{part}',wrap=(part=='Desc'))
             if part=='Label':
                 node.set('HAlign','center')
         for part in ('Check','Value','Less','More','Track','Apply','Color','HexApply',

@@ -31,7 +31,8 @@ void tick() {
     auto now=GetTickCount64();if(now<next_poll)return;next_poll=now+100;
     Ptr bar=nullptr;
     // Resolve on each tick; addon dialogs can be destroyed/recreated at logout.
-    for(int id=0x20e;id<=0x221;++id){
+    for(int id=0x1bc;id<=0x221;++id){
+        if(!is_plugin_slot(id))continue;
         Ptr candidate=*reinterpret_cast<Ptr*>(g+0x13875c0+id*8);if(!candidate)continue;
         const char* name=method<const char*(__cdecl*)(Ptr)>(candidate,0xa8)(candidate);
         if(name && !std::strcmp(name,"PlayerBotBar")){bar=candidate;break;}
@@ -60,7 +61,7 @@ void tick() {
     }
     auto find=[&](const char* name){return lookup(bar,name,0x200b);};
     auto mode=native_ui::read(find("PlayerBotBarMode"),1);
-    const int current_mode=mode=="1"?1:mode=="2"?2:0;
+    const int current_mode=mode=="1"?1:mode=="2"?2:mode=="0"?0:saved.mode;
     const bool connected=*reinterpret_cast<Ptr*>(g+0x133bb30) && *reinterpret_cast<unsigned char*>(g+0x133bb38)!=0;
     // Seed mode once; Lua reads this before publishing its selected mode.
     const int published_mode=mode.empty()?saved.mode:current_mode;

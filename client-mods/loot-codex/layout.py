@@ -124,8 +124,6 @@ def panel():
         w('static', 'detail_' + str(i), '44,28,204,13', parent=row, color='0.57,0.67,0.74,1')
         w('static', 'rate_' + str(i), '44,41,204,12', parent=row, color='0.84,0.72,0.47,1')
         w('button', 'sources_' + str(i), '164,31,84,20', parent=row, preset='v5_button', visible=False)
-    # Hidden 1 px browser view that only carries native item tooltip events (loot_codex.h tooltip()).
-    E.SubElement(root, 'Widget', type='browser', name='af_codex_tip', frame='0,0,1,1')
     w('static', 'count', '8,608,254,18', color='0.57,0.67,0.74,1')
     w('button', 'market_return', '158,605,104,24', preset='v5_button', visible=False)
     w('button', 'previous', '8,635,76,24', preset='v5_button')
@@ -194,7 +192,11 @@ def target(payload):
         if existing is None: name.set('frame', f'{x + 20},{y},{w - 20},{h}')
         else: x -= 20
         top = max(0, y + (h - 16) // 2 - 1)
-        name.set('flag', ';'.join(filter(None, [name.get('flag'), 'truncate;not_multiline;not_wordwrap'])))
+        existing_flags = []
+        for flag in [f for f in (name.get('flag') or '').split(';') if f] + ['truncate', 'not_multiline', 'not_wordwrap']:
+            if flag not in existing_flags:
+                existing_flags.append(flag)
+        name.set('flag', ';'.join(existing_flags))
         # An image-only button keeps its artwork and hit area above the HP bar.
         button = E.SubElement(container, 'Widget', type='button', name='af_codex_open', frame=f'{x},{top},18,16',
                               tooltip=TARGET_HELP)
@@ -216,10 +218,12 @@ def prepare(client, stage, original, extend_archive, read_pak):
     independent_graphics = independent(client)
     if independent_graphics:
         verify_parts(client)
-    graphics = json.loads(original('Mods/GraphicsMenu/installed.json'))
-    package = json.loads(original('Mods/GraphicsMenu/package/manifest.json'))
-    if graphics.get('restoredAt') or graphics['files'] != package['files']:
-        raise ValueError('Graphics recovery ownership differs')
+        graphics = package = None
+    else:
+        graphics = json.loads(original('Mods/GraphicsMenu/installed.json'))
+        package = json.loads(original('Mods/GraphicsMenu/package/manifest.json'))
+        if graphics.get('restoredAt') or graphics['files'] != package['files']:
+            raise ValueError('Graphics recovery ownership differs')
     replacements = {}
     for rel in sorted(set(TARGETS) | set(MAPS) | set(SKINS)):
         source = original(rel)

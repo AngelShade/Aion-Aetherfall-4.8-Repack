@@ -32,11 +32,7 @@ function PrivateWarehouse_Open()
 end
 
 function PrivateSeasonPass_Open()
-    -- Reuse the already verified, viewport-sized native browser dialog.
-    PrivateWarehouse:Show();
-    PrivateWarehouse:SetText(privateMenuText("Aetherfall Season Pass"));
-    PrivateWarehouse:SetRect(0, 0, 1280, 960);
-    PrivateWarehouseBrowser:LoadUrlWithWebAuth(PRIVATE_SEASON_PASS_URL);
+    if SeasonPassNative_Open then SeasonPassNative_Open() end
 end
 
 function PrivateCompanions_Open()
@@ -51,6 +47,16 @@ function PrivateHelpRequests_Open()
     -- Companions page; the native bridge adds the help section to that navigation.
     if AetherfallCore then AetherfallCore('helpview') end
     PrivateCompanions_Open();
+end
+
+function PrivateCodex_Open()
+    -- Game.dll only authenticates exact window addresses, so this opens the normal
+    -- Central Market route; the native bridge rewrites that navigation to /market/codex.
+    if AetherfallCore then AetherfallCore('codexview') end
+    PrivateWarehouse:Show();
+    PrivateWarehouse:SetText(privateMenuText("Aetherfall Codex"));
+    PrivateWarehouse:SetRect(0, 0, 1280, 960);
+    PrivateWarehouseBrowser:LoadUrlWithWebAuth(PRIVATE_CENTRAL_MARKET_URL);
 end
 
 function PrivateWardrobe_OnLoad()
@@ -88,6 +94,9 @@ function PrivateMenus_Register()
     SLASH_PRIVATECOMPANIONS1 = "/companions";
     SlashCmdList["PRIVATEHELPREQUESTS"] = PrivateHelpRequests_Open;
     SLASH_PRIVATEHELPREQUESTS1 = "/helprequests";
+    SlashCmdList["PRIVATECODEX"] = PrivateCodex_Open;
+    SLASH_PRIVATECODEX1 = "/codex";
+    registerPrivateMenu("Aetherfall Codex", SLASH_PRIVATECODEX1, "aetherfall_codex_up");
     registerPrivateMenu("Player Companions", SLASH_PRIVATECOMPANIONS1, "v5_start_menu_relic_up");
     SlashCmdList["PRIVATESEASONPASS"] = PrivateSeasonPass_Open;
     SLASH_PRIVATESEASONPASS1 = "/seasonpass";

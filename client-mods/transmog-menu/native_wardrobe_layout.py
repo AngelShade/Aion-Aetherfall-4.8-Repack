@@ -48,7 +48,7 @@ def build():
     for name,label in [('Refresh','Refresh'),('Collection','Collection'),('Outfits','Saved Outfits'),('Inventory','Inventory'),
       ('Dyes','Dyes'),('Clear','Clear'),('Previous','Previous'),('Next','Next'),('TryOn','Try On'),('DyeAll','Try On All'),
       ('Palette','Unlock Palette'),('Unlock','Unlock Appearance'),('UnlockAll','Unlock All Ready'),
-      ('Restore','Restore Appearance'),('Reset','Reset Preview'),('RemoveLocked','Remove Locked Skins'),('Apply','Apply Changes'),
+      ('Restore','Restore Appearance'),('Reset','Reset Preview'),('Mane','Back Mane'),('RemoveLocked','Remove Locked Skins'),('Apply','Apply Changes'),
       ('SaveOutfit','Save Current Outfit'),('DeleteOutfit','Delete Outfit'),('ClearTarget','All Equipment Types'),
       ('Left','Left'),('Right','Right'),('Zoom','Zoom'),('Helmet','Helmet'),('Combat','Combat'),('Wings','Wings')]:
         widget('button','Wardrobe'+name,label,'v5_button')
@@ -72,6 +72,9 @@ def build():
         widget('static','WardrobeState'+str(i),parent=content,flags='not_active;truncate;not_multiline;not_wordwrap')
     modal=E.SubElement(root,'Dialog',name='WardrobeConfirm',frame='420,260,440,280',text='Wardrobe',
       preset='v5_dialog',flag='title;not_visible',title_height='25',title_offset='0,5')
+    modal_scripts=E.SubElement(modal,'Scripts')
+    E.SubElement(modal_scripts,'OnLoad').text='WardrobeNative_ConfirmOnLoad();'
+    E.SubElement(modal_scripts,'OnEvent').text='WardrobeNative_ConfirmOnEvent(event, ...);'
     widget('htmlview','WardrobeConfirmText',parent=modal,preset='v5_staticbox',flags='vscroll')
     widget('static','WardrobeConfirmError',parent=modal)
     widget('editbox','WardrobeOutfitName',parent=modal,preset='v5_editbox')

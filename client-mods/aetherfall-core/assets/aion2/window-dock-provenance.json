@@ -1,0 +1,318 @@
+{
+  "27": {
+    "layout": "inventory_dialog",
+    "asset": "Widget/Popup/Popup_Inventory.json",
+    "sha256": "46ff773ac3ba327942c23407815f99add909b9e837bb4a7dac2866bc7750c90e",
+    "nativeMember": "ui/game/inventory_dialog.xml",
+    "nativeSha256": "ecdc5debee5af564a91f8dffca943473816cc30c0f65e9758ed6f31e8c64458f",
+    "x": [
+      1,
+      0,
+      1
+    ],
+    "y": [
+      0,
+      107.0,
+      0
+    ],
+    "xSource": {
+      "widget": "P_ItemTooltip_Inven",
+      "index": 2,
+      "slot": 72
+    },
+    "ySource": {
+      "widget": "P_ItemTooltip_Inven",
+      "index": 2,
+      "slot": 72
+    }
+  },
+  "180": {
+    "layout": "exchange_dialog",
+    "asset": "Widget/FWindow/FWindow_Exchange.json",
+    "sha256": "bf319502825dcc0656c625dccf3678748e28a380a2c46e6f75d99d1c0e5801e1",
+    "nativeMember": "ui/game/exchange_dialog.xml",
+    "nativeSha256": "b8d4ed84eb5e9495db21670c60ff0199839a44a347b65ba0eca4a64ed6a3292a",
+    "x": [
+      0.5,
+      0,
+      0.5
+    ],
+    "y": [
+      0.5,
+      -40.0,
+      0.5
+    ],
+    "xSource": {
+      "widget": "Popup",
+      "index": 216,
+      "slot": 127
+    },
+    "ySource": {
+      "widget": "Popup",
+      "index": 216,
+      "slot": 127
+    }
+  },
+  "266": {
+    "layout": "airline_service_dialog",
+    "asset": "Widget/FWindow/FWindow_NPCTeleport.json",
+    "sha256": "b109759ce4c9204715be6df7708c9b1332aa4183f8200cdd488c9c5926201a21",
+    "nativeMember": "ui/game/airline_service_dialog.xml",
+    "nativeSha256": "218847da48587d303380e71c81c3b08ce67c758804b5fc802ec10765a34d4e84",
+    "x": [
+      1,
+      -52.0,
+      1
+    ],
+    "y": [
+      0,
+      216.0,
+      0
+    ],
+    "xSource": {
+      "widget": "AionSizeBox_1",
+      "index": 16,
+      "slot": 73
+    },
+    "ySource": {
+      "widget": "AionSizeBox_1",
+      "index": 16,
+      "slot": 73
+    }
+  },
+  "247": {
+    "layout": "warehouse_dialog",
+    "asset": "Widget/FWindow/FWindow_Storage.json",
+    "sha256": "4ae40eec9d6fe2d1080510da0b7eb549c908728e20b37b14119d1cf0d43ae2d4",
+    "nativeMember": "ui/game/warehouse_dialog.xml",
+    "nativeSha256": "db6807297265059e9fe3d8ab2d63136e5e8408bffa8e025fd269c167c8915311",
+    "x": [
+      0,
+      0,
+      0
+    ],
+    "y": [
+      0,
+      121.0,
+      0
+    ],
+    "xSource": {
+      "widget": "P_ItemTooltip",
+      "index": 18,
+      "slot": 92
+    },
+    "ySource": {
+      "widget": "Can_Contents",
+      "index": 1,
+      "slot": 75
+    }
+  },
+  "181": {
+    "layout": "trade_dialog",
+    "asset": "Widget/FWindow/FWindow_NPCShop.json",
+    "sha256": "2c2f29acc9312247b4bc8a57ab4eee7a0bf8beabd01cbe257b5cabbac71e56d8",
+    "nativeMember": "ui/game/trade_dialog.xml",
+    "nativeSha256": "e42be939c113305690b32621ab876fb6c1d3db084cdf5c4ecc6ddfa032824079",
+    "x": [
+      0,
+      0,
+      0
+    ],
+    "y": [
+      0,
+      121.0,
+      0
+    ],
+    "xSource": {
+      "widget": "P_ItemTooltip",
+      "index": 14,
+      "slot": 88
+    },
+    "ySource": {
+      "widget": "Can_Contents",
+      "index": 1,
+      "slot": 77
+    }
+  },
+  "184": {
+    "layout": "quest_dialog",
+    "asset": "Widget/FWindow/FWindow_Journal.json",
+    "sha256": "feae884b8c08ef11bde65ed337c08ef760051a17d3101ed3ffa7f34cf4364cbb",
+    "nativeMember": "ui/game/quest_dialog.xml",
+    "nativeSha256": "257a2ecf8e80e6cc73deac4cfede4e24474fef3ba529105c95bd888b19018ae8",
+    "x": [
+      0.5,
+      0.0,
+      0.5
+    ],
+    "y": [
+      0,
+      86.0,
+      0
+    ],
+    "xSource": {
+      "widget": "HBox_Tab",
+      "index": 4,
+      "slot": 64
+    },
+    "ySource": {
+      "widget": "HBox_Tab",
+      "index": 4,
+      "slot": 64
+    }
+  },
+  "235": {
+    "layout": "mailbox_dialog",
+    "asset": "Widget/FWindow/FWindow_Post.json",
+    "sha256": "82848a058dff43b6bc42548471fd364dbfdc9d0ed6ff4061e360a00fd93ec4b7",
+    "nativeMember": "ui/game/mailbox_dialog.xml",
+    "nativeSha256": "07bc61ad78a89d72734e118d6b4f2331affd81d019e362fc14571377294040d1",
+    "x": [
+      0.5,
+      0.0,
+      0.5
+    ],
+    "y": [
+      0,
+      86.0,
+      0
+    ],
+    "xSource": {
+      "widget": "HBox_Tab",
+      "index": 1,
+      "slot": 45
+    },
+    "ySource": {
+      "widget": "HBox_Tab",
+      "index": 1,
+      "slot": 45
+    }
+  },
+  "174": {
+    "layout": "skill_dialog",
+    "asset": "Widget/FWindow/FWindow_Skill.json",
+    "sha256": "07bc8daecec94ae4ca629b904f9865538cb191f652efab4c97a7360d4d50f97a",
+    "nativeMember": "ui/game/skill_dialog.xml",
+    "nativeSha256": "056758a8ee8502037b3061e3e499c3f3cdee8d201478b36391604a6661f7cdf4",
+    "x": [
+      0.5,
+      0.0,
+      0.5
+    ],
+    "y": [
+      0,
+      86.0,
+      0
+    ],
+    "xSource": {
+      "widget": "P_HBox_MainTab",
+      "index": 0,
+      "slot": 52
+    },
+    "ySource": {
+      "widget": "P_HBox_MainTab",
+      "index": 0,
+      "slot": 52
+    }
+  },
+  "302": {
+    "layout": "enchant_dialog",
+    "asset": "Widget/FWindow/FWindow_EnchantGroup.json",
+    "sha256": "d59b9d50fb98dd45d6bd28fa97529aa4bc025354235687112a3e9fcfda99ee21",
+    "nativeMember": "ui/game/enchant_dialog.xml",
+    "nativeSha256": "7c638d73c7356018d2503b1b3650c710ccde7f676d4b5f96005c57365d967562",
+    "x": [
+      0.5,
+      0.0,
+      0.5
+    ],
+    "y": [
+      0,
+      86.0,
+      0
+    ],
+    "xSource": {
+      "widget": "P_TabPanel",
+      "index": 1,
+      "slot": 54
+    },
+    "ySource": {
+      "widget": "P_TabPanel",
+      "index": 1,
+      "slot": 54
+    }
+  },
+  "193": {
+    "layout": "guild_info_dialog",
+    "asset": "Widget/FWindow/FWindow_LegionNew.json",
+    "sha256": "c3a32f0332f907b6dabd6ee73d47b01d684919c640c1f38ccf553772fa847cab",
+    "nativeMember": "ui/game/guild_info_dialog.xml",
+    "nativeSha256": "040869335d1d00eec577d8347a01f24ba33e2b47694995f7b58bfc7fc0c75e91",
+    "x": [
+      0.5,
+      0.0,
+      0.5
+    ],
+    "y": [
+      0,
+      86.0,
+      0
+    ],
+    "xSource": {
+      "widget": "HBox_Tab",
+      "index": 1,
+      "slot": 36
+    },
+    "ySource": {
+      "widget": "VBox_Tab",
+      "index": 8,
+      "slot": 38
+    }
+  },
+  "187": {
+    "layout": "vendor_dialog",
+    "asset": "Widget/FWindow/FWindow_Trade.json",
+    "sha256": "15790b3bae4825fb500cfb37ff2e86395526337d755fc18b1e6b45ecddc5ada0",
+    "nativeMember": "ui/game/vendor_dialog.xml",
+    "nativeSha256": "8099cd02ee9eb4fcc9dcd417296549bbcc7a3f562fe1c2d0bafd66d20f8c59ac",
+    "x": null,
+    "y": [
+      0,
+      86.0,
+      0
+    ],
+    "xSource": null,
+    "ySource": {
+      "widget": "Can_TabList",
+      "index": 3,
+      "slot": 96
+    }
+  },
+  "333": {
+    "layout": "party_match_dialog",
+    "asset": "Widget/FWindow/FWindow_PartyDungeon.json",
+    "sha256": "7b9f3682eb86034bae556daf419cbf4cfb3e50f73077aa32f49f4b94b13d73b8",
+    "nativeMember": "ui/game/party_match_dialog.xml",
+    "nativeSha256": "8b6fee41bec66ec827bd1d28405ce1756f659e4090855a8f4283f38baf1a455d",
+    "x": [
+      0.5,
+      0.0,
+      0.5
+    ],
+    "y": [
+      0,
+      86.0,
+      0
+    ],
+    "xSource": {
+      "widget": "P_HBox_MainTab",
+      "index": 42,
+      "slot": 352
+    },
+    "ySource": {
+      "widget": "Scroll_Tab",
+      "index": 105,
+      "slot": 368
+    }
+  }
+}

@@ -17,7 +17,9 @@ local QUALITY={Poor='poor',Ordinary='ordinary',Good='good',Great='great',Excelle
 -- The borders share one transparent opening: texels 40..215 of 256.
 local OPEN,SPAN=40/256,176/256
 local VIEW,HOST=0x2000,0x2008 -- stock player UI3DView; supported addon container owning a native Model
-local RETRY=20    -- ticks between attempts while a model or a party bot's look is unavailable
+local RETRY=20    -- ticks between attempts while a model or a party member's look is unavailable
+local PARTY_RETRIES=4 -- fast retry rounds for a party member before settling until party/name changes
+local PARTY_UPGRADES=10 -- bounded checks to upgrade an out-of-range fallback portrait once the member enters range
 local SELF=-1     -- Core's source for the player's own body
 local FALLBACK=3  -- failed canvas attempts before the player uses the stock view
 -- Core's target_portrait::Result codes, for the frame report only.
@@ -30,7 +32,7 @@ local canvas
 local function pool()
     if canvas and (AFCore.Dialog(canvas))=='AFHFrames' then return canvas end
     canvas=nil
-    for id=0x20e,0x221 do
+    for _,id in ipairs(AF.Native.PluginSlots()) do
         if (AFCore.Dialog(id))=='AFHFrames' then canvas=id;return id end
     end
 end
@@ -46,7 +48,7 @@ local function release(frame)
     AFCore.WidgetShown(held[1],held[2],false)
     -- Canvas bodies are ours to drop; the stock view keeps the player's.
     if held[3] then
-        frame.portraitReady=nil
+        frame.portraitReady,frame.portraitFallback,frame.portraitUpgrade,frame.portraitLastProbe=nil,nil,nil,nil
         if AFCore.Portrait then AFCore.Portrait(held[1],held[2]) end
     end
 end
@@ -59,28 +61,40 @@ local function wanted(frame)
     if frame.group=='target' then return v.id end
     -- The player's own party row shows the player's own body, as the player frame does.
     if frame.group=='party' and v.name==AF.Native.Call('UnitName','player') then return SELF end
-    if frame.group=='party' and QUALITY[v.rarity] then return v.name end
+    if frame.group=='party' then return v.name end
 end
 -- Build the body before the frame makes room for it; the room follows on the next refresh.
 local function prepare(frame)
     local name=wanted(frame)
-    if not name then frame.portraitReady,frame.portraitRetry=nil,nil;return end
+    if not name then frame.portraitSource,frame.portraitReady,frame.portraitRetry,frame.portraitFailures,frame.portraitFallback,frame.portraitUpgrade,frame.portraitLastProbe=nil,nil,nil,nil,nil,nil,nil;return end
+    if frame.portraitSource~=name then frame.portraitSource,frame.portraitRetry,frame.portraitFailures,frame.portraitFallback,frame.portraitUpgrade,frame.portraitLastProbe=name,nil,nil,nil,nil,nil end
     if frame.portraitReady==name then return end
     frame.portraitReady=nil
     local tick=AF:Call('Lifecycle','Ticks') or 0
     if frame.portraitRetry and frame.portraitRetry[1]==name and tick<frame.portraitRetry[2] then return end
+    if frame.group=='party' and not frame.portraitRetry and (frame.portraitFailures or 0)>PARTY_RETRIES then return end
     local dialog=AFCore.Portrait and pool()
     local ok,why,kind=false,'no frame canvas'
     if dialog then ok,why,kind=AFCore.Portrait(dialog,path(frame),name) end
     -- The frame report (afui-frames*.cfg) shows the last outcome; core 1.3.21 says why a target failed,
     -- 1.3.22 also why the view itself was not usable.
     frame.portraitTries=(frame.portraitTries or 0)+1
-    frame.portraitStatus=ok and 'built' or 'not built: '..tostring(REASON[why] or why or 'unavailable')
+    frame.portraitStatus=ok and (why==1 and 'built (fallback)' or 'built') or 'not built: '..tostring(REASON[why] or why or 'unavailable')
         ..(kind and string.format(' 0x%x',kind) or '')
-    if ok then frame.portraitReady,frame.portraitRetry,frame.portraitFailures=name,nil,nil
+    if ok then
+        frame.portraitReady,frame.portraitRetry,frame.portraitFailures=name,nil,nil
+        if frame.group=='party' and why==1 then
+            frame.portraitFallback,frame.portraitUpgrade,frame.portraitLastProbe=name,{name,tick+RETRY,0},tick
+        else
+            frame.portraitFallback,frame.portraitUpgrade,frame.portraitLastProbe=nil,nil,nil
+        end
     else
-        frame.portraitRetry={name,tick+RETRY}
         frame.portraitFailures=(frame.portraitFailures or 0)+1
+        if frame.group=='party' and frame.portraitFailures>PARTY_RETRIES then
+            frame.portraitRetry=nil
+        else
+            frame.portraitRetry={name,tick+RETRY}
+        end
         -- The player always has the stock view to fall back on.
         if frame.unit=='player' and frame.portraitFailures>=FALLBACK then
             frame.portraitStock,frame.portraitRetry,frame.nativeDirty=true,nil,true
@@ -110,7 +124,7 @@ local function update(frame)
         if frame.portraitHeld and frame.portraitHeld[1]~=dialog then release(frame) end
         local held=dialog and AFCore.Pin(dialog,x,y,0,false,size,size,widget,own and VIEW or HOST)
             and AFCore.WidgetShown(dialog,widget,true)
-        if held then frame.portraitKey,frame.portraitHeld,frame.portraitStatus=key,{dialog,widget,not own},'shown'
+        if held then frame.portraitKey,frame.portraitHeld,frame.portraitStatus=key,{dialog,widget,not own},frame.portraitFallback==source and 'shown (fallback)' or 'shown'
         else
             frame.portraitHeld=frame.portraitHeld or (dialog and {dialog,widget,not own}) or nil
             release(frame);frame.portraitReady=nil;frame.nativeDirty=true
@@ -130,6 +144,20 @@ local function update(frame)
         end
     end
     -- Background behind a canvas model, in the border's opening. The stock view lies under the canvas.
+    if not own and frame.group=='party' and frame.portraitFallback==source and dialog and AFCore.Portrait then
+        local tick=AF:Call('Lifecycle','Ticks') or 0
+        local up=frame.portraitUpgrade
+        local due=up and up[1]==source and tick>=up[2] or not up and tick>=(frame.portraitLastProbe or 0)+RETRY
+        if due then
+            frame.portraitLastProbe=tick
+            if AFCore.Portrait(dialog,widget,source,true) then
+                frame.portraitFallback,frame.portraitUpgrade,frame.portraitStatus=nil,nil,'shown'
+            elseif up and up[1]==source then
+                local tries=up[3]+1
+                frame.portraitUpgrade=tries<PARTY_UPGRADES and {source,tick+RETRY,tries} or nil
+            end
+        end
+    end
     local back=frame.widgets.PortraitBG
     local opacity=(frame.settings.portraitOpacity or 0)/100
     if own or opacity<=0 then K.Hide(back)
@@ -146,12 +174,14 @@ local function construct(frame)
     local dialog=pool()
     if dialog then AFCore.WidgetShown(dialog,path(frame),false) end
 end
-local function disable(frame) hideArt(frame);release(frame);frame.portraitReady,frame.portraitRetry=nil,nil end
+local function disable(frame) hideArt(frame);release(frame);frame.portraitSource,frame.portraitReady,frame.portraitRetry,frame.portraitFailures,frame.portraitFallback,frame.portraitUpgrade,frame.portraitLastProbe=nil,nil,nil,nil,nil,nil,nil end
 -- Dirty input: a portrait turns ready, stock, refused or due for a retry without any unit value changing.
 local function state(frame)
     if frame.group=='targettarget' then return '' end
-    local retry,tick=frame.portraitRetry,AF:Call('Lifecycle','Ticks') or 0
+    local retry,up,tick=frame.portraitRetry,frame.portraitUpgrade,AF:Call('Lifecycle','Ticks') or 0
     return table.concat({tostring(frame.portraitReady),tostring(frame.portraitStock),tostring(frame.portraitRefused),
-        retry and (tick>=retry[2] and 'due' or 'wait') or '-',frame.portraitHeld and tostring(pool()) or '-'},'|')
+        retry and (tick>=retry[2] and 'due' or 'wait') or '-',
+        up and (tick>=up[2] and 'due' or 'wait') or '-',
+        frame.portraitHeld and tostring(pool()) or '-'},'|')
 end
 AF:Call('UnitFrames','RegisterElement','Portrait',{Construct=construct,Update=update,Disable=disable,Key=state})

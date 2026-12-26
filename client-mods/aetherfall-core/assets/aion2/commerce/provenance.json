@@ -1,0 +1,215 @@
+{
+  "source": {
+    "inventory_side": {
+      "asset": "Widget/Popup/Popup_Inventory.json",
+      "assetSha256": "46ff773ac3ba327942c23407815f99add909b9e837bb4a7dac2866bc7750c90e",
+      "widget": "Img_Gradation",
+      "index": 4,
+      "slot": 21,
+      "resource": "sprites/Resource/Sprite/Common/UT_Common_SideBG_Sprite.png",
+      "sha256": "ddd95ccf5a0f526880912e10dc707c801b2382025dcf955ad6f03575d2f24555"
+    },
+    "storage_side": {
+      "asset": "Widget/FWindow/FWindow_Storage.json",
+      "assetSha256": "4ae40eec9d6fe2d1080510da0b7eb549c908728e20b37b14119d1cf0d43ae2d4",
+      "widget": "Img_GradationR",
+      "index": 23,
+      "slot": 95,
+      "resource": "sprites/Resource/Sprite/Common/UT_Common_SideBG_Sprite.png",
+      "sha256": "ddd95ccf5a0f526880912e10dc707c801b2382025dcf955ad6f03575d2f24555"
+    },
+    "mail_line": {
+      "asset": "Widget/FWindow/FWindow_Post.json",
+      "assetSha256": "82848a058dff43b6bc42548471fd364dbfdc9d0ed6ff4061e360a00fd93ec4b7",
+      "widget": "Img_TabLine",
+      "index": 2,
+      "slot": 46,
+      "resource": "donor-export/AION2/Content/UI/Resource/Texture/ETC/UT_GradationBH.png",
+      "sha256": "13441f1596eaa7aed12f2ddb19f6a9a27ff0688acc7a784097dd8615d724080f"
+    },
+    "broker_line": {
+      "asset": "Widget/FWindow/FWindow_Trade.json",
+      "assetSha256": "15790b3bae4825fb500cfb37ff2e86395526337d755fc18b1e6b45ecddc5ada0",
+      "widget": "Img_TabLine",
+      "index": 12,
+      "slot": 97,
+      "resource": "donor-export/AION2/Content/UI/Resource/Texture/ETC/UT_GradationBH.png",
+      "sha256": "13441f1596eaa7aed12f2ddb19f6a9a27ff0688acc7a784097dd8615d724080f"
+    },
+    "shop_rule": {
+      "asset": "Widget/FWindow/FWindow_NPCShop.json",
+      "assetSha256": "2c2f29acc9312247b4bc8a57ab4eee7a0bf8beabd01cbe257b5cabbac71e56d8",
+      "widget": "Img_Line",
+      "index": 23,
+      "slot": 159,
+      "resource": "sprites/Resource/Sprite/Common/UT_Common_ItemTooltip_Line_Sprite.png",
+      "sha256": "816d9cb82ddbd7cf762e0410dfdad7b6b0dbede1ed555b557d0d9718efe81be3"
+    },
+    "count": {
+      "asset": "Widget/Common/Common_Inventory.json",
+      "assetSha256": "6ce772172097776a675ef12cea2a1ef7a4e4b90e45428ed22f6178a41e96d492",
+      "widget": "Bord_Count",
+      "index": 0,
+      "slot": 30,
+      "resource": "sprites/Resource/Sprite/Common/UT_Common_InvenCount_BG_Sprite.png",
+      "sha256": "5a7578d9f71a0aa9510a3ddcec732b0e73c1016d011825951b9cf48fb128c8da"
+    },
+    "crest": {
+      "asset": "Widget/Common/Common_GNB.json",
+      "assetSha256": "50f15714f61c1650d50057674ed42ae20ea1587cb268f931f0adc9919923b781",
+      "widget": "Img_Deco",
+      "index": 8,
+      "slot": 78,
+      "resource": "sprites/Resource/Sprite/Common/UT_Common_GNB_Deco_Sprite.png",
+      "sha256": "f0a59e2e4fe60b27de392de7e740bb6e31e63e2535515fde58752f878931d4ee"
+    },
+    "mail_bullet": {
+      "asset": "Widget/FWindow/FWindow_Post_Read.json",
+      "assetSha256": "a41a38c376d3f4c6edd3997362f2179519d70eb1b04995f085220c7ab0a3be02",
+      "widget": "Img_Bullet_01",
+      "index": 16,
+      "slot": 105,
+      "resource": "sprites/Resource/Sprite/Common/UT_Common_Icon_Bullet_Popup_Sprite.png",
+      "sha256": "2358fa31d49f869448f1d5c007635b66be699dca6e71d8c8bb1d99b6af8ce007"
+    },
+    "broker": {
+      "asset": "Widget/FWindow/FWindow_Trade.json",
+      "assetSha256": "15790b3bae4825fb500cfb37ff2e86395526337d755fc18b1e6b45ecddc5ada0",
+      "widget": "P_Img_Icon",
+      "index": 13,
+      "slot": 92,
+      "resource": "sprites/Resource/Sprite/FWindow_Trade/UT_FWindow_Trade_Icon_TitleServer_Sprite.png",
+      "sha256": "108195e0fe7d3503690d106915bf0fe0a664f45e1b83a2c4dbd11efaa17131ba"
+    }
+  },
+  "assets": {
+    "commerce.dds": "7ed523617d68e8e1e3d65f101903ea7c539c3f8ee215e8406e091e5a260f5231"
+  },
+  "windows": {
+    "27": [
+      "inventory_dialog",
+      [
+        "bottom/af_aion2_commerce_inventory_divider",
+        "bottom/af_aion2_commerce_inventory_count"
+      ]
+    ],
+    "28": [
+      "inventory_attach_dialog",
+      [
+        "bottom/af_aion2_commerce_inventory_attach_count"
+      ]
+    ],
+    "181": [
+      "trade_dialog",
+      [
+        "af_aion2_commerce_shop_rule"
+      ]
+    ],
+    "187": [
+      "vendor_dialog",
+      [
+        "af_aion2_commerce_broker_crest",
+        "af_aion2_commerce_broker_line"
+      ]
+    ],
+    "235": [
+      "mailbox_dialog",
+      [
+        "af_aion2_commerce_mail_crest",
+        "tabsheet/page_list/af_aion2_commerce_mail_list_line",
+        "tabsheet/page_write/af_aion2_commerce_mail_write_line",
+        "tabsheet/page_goods/af_aion2_commerce_mail_goods_line"
+      ]
+    ],
+    "236": [
+      "letter_dialog",
+      [
+        "af_aion2_commerce_letter_sender",
+        "af_aion2_commerce_letter_subject",
+        "af_aion2_commerce_letter_body",
+        "af_aion2_commerce_letter_attachments",
+        "af_aion2_commerce_letter_body_top",
+        "af_aion2_commerce_letter_body_bottom",
+        "af_aion2_commerce_letter_actions"
+      ]
+    ],
+    "239": [
+      "inventory_other_dialog",
+      [
+        "bottom/af_aion2_commerce_inventory_other_count"
+      ]
+    ],
+    "244": [
+      "mailbox_other_dialog",
+      [
+        "af_aion2_commerce_mail_crest",
+        "tabsheet/page_list/af_aion2_commerce_mail_list_line"
+      ]
+    ],
+    "245": [
+      "letter_other_dialog",
+      [
+        "af_aion2_commerce_letter_sender",
+        "af_aion2_commerce_letter_subject",
+        "af_aion2_commerce_letter_body",
+        "af_aion2_commerce_letter_attachments",
+        "af_aion2_commerce_letter_body_top",
+        "af_aion2_commerce_letter_body_bottom",
+        "af_aion2_commerce_letter_actions"
+      ]
+    ],
+    "247": [
+      "warehouse_dialog",
+      [
+        "personal_container/af_aion2_commerce_storage_crest",
+        "guild_container/af_aion2_commerce_storage_guild_crest",
+        "personal_container/af_aion2_commerce_storage_personal_line",
+        "personal_container/account_container/af_aion2_commerce_storage_account_line"
+      ]
+    ]
+  },
+  "regions": {
+    "side": [
+      0,
+      0,
+      250,
+      8
+    ],
+    "divider": [
+      0,
+      10,
+      250,
+      8
+    ],
+    "shop_rule": [
+      0,
+      20,
+      250,
+      8
+    ],
+    "count": [
+      0,
+      30,
+      110,
+      25
+    ],
+    "crest": [
+      114,
+      30,
+      24,
+      26
+    ],
+    "broker": [
+      142,
+      30,
+      26,
+      26
+    ],
+    "mail_bullet": [
+      170,
+      30,
+      12,
+      12
+    ]
+  }
+}

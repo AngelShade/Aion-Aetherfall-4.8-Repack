@@ -14,7 +14,7 @@ def line_texture():
     return b'DDS ' + struct.pack('<31I', *header) + bytes((225, 205, 120, 255)) * 16
 
 
-def dialog(movers=56):
+def dialog(movers=64):
     root = E.Element('Dialog', name='AFUIMovers', frame='0,0,1280,960',
                      preset='v5_hud_pet_command_s1', flag='not_visible;not_movable')
 
@@ -26,13 +26,14 @@ def dialog(movers=56):
             attrs['flag'] = 'not_active'
         if kind == 'static':
             attrs['flag'] += ';truncate;not_multiline;not_wordwrap'
+            attrs['scroll_type'] = 'invisible'
         if kind == 'button':
             attrs['style'] = 'pushbutton'
             if preset:
                 attrs['preset'] = preset
         elif preset:
             attrs['preset'] = preset
-        if text:
+        if text and kind != 'static':
             attrs['text'] = text
         node = E.SubElement(root, 'Widget', **attrs)
         if click:
@@ -67,7 +68,7 @@ def dialog(movers=56):
     for name, frame, text, action in (
         ('Grid', '10,55,74,24', 'Grid: On', 'Grid'),
         ('Less', '88,55,24,24', '-', 'Less'),
-        ('Spacing', '114,55,52,24', '64 px', 'More'),
+        ('Spacing', '114,55,52,24', '64 px', 'Spacing'),
         ('More', '168,55,24,24', '+', 'More'),
         ('Snap', '198,55,80,24', 'Snap: On', 'Snap'),
         ('Sticky', '284,55,86,24', 'Sticky: On', 'Sticky'),
@@ -94,7 +95,16 @@ def dialog(movers=56):
     widget('button', 'NudgeReset', '288,173,82,24', 'Reset frame', 'Reset')
     widget('static', 'NudgeXY', '10,203,360,20')
     widget('static', 'EditorStatus', '10,226,360,20', 'Choose Save / Lock to keep your changes.')
-    widget('static', 'EditorHelp', '10,250,360,20', 'Drag a box. Arrows: 1 px; Shift: 10 px.')
+    widget('static', 'EditorHelp', '10,250,360,20', 'Drag box. Arrows: nudge (Shift x10). R-click: Setup. Shift+R: reset.')
+    scripts = E.SubElement(root, 'Scripts')
+    E.SubElement(scripts, 'OnLoad').text = (
+        "g_AddonName='RelicCalc'; "
+        "AFUIMovers:RegisterHandleCancelKey(); "
+        "AFUIMovers:RegisterEvent('GAME_UI_CANCEL_KEY_PRESSED'); "
+        "AFUIMovers:RegisterEvent('GAME_UI_DIALOG_VISIBLE_CHANGED'); "
+        "AF:Call('MoverEditor','OnLoad');"
+    )
+    E.SubElement(scripts, 'OnEvent').text = "AFUI_MoverEvent(event, ...);"
     return root
 
 

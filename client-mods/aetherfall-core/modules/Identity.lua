@@ -11,6 +11,12 @@ local function stars(rank)
     if not n then return '' end
     return string.rep('★', n) .. string.rep('☆', 5 - n)
 end
+local function matches(title, name)
+    if title == name then return true end
+    if type(title) ~= 'string' or type(name) ~= 'string' then return false end
+    local stem = title:match('^(.-)%.%.%.$') or title:match('^(.-)\226\128\166$')
+    return stem ~= nil and #stem >= 3 and name:sub(1, #stem) == stem
+end
 local function lookup(name)
     if name and name ~= '' then
         local rarity, rank = AFCore.Identity(name)
@@ -73,9 +79,11 @@ function M:Update()
     for i = 1, 6 do
         if not replacing['party' .. i] then
         local row = 'ctn_member' .. i
-        local name = AFCore.Text(D.party, row .. '/title')
+        local title = AFCore.Text(D.party, row .. '/title')
+        local full = AF.Native.Call('UnitName', 'party' .. i)
+        local name = (type(full) == 'string' and full ~= '' and matches(title, full)) and full or title
         local r, k = lookup(name)
-        local placed = fill(D.party, row .. '/af_identity_name_', pg and r or nil, (pg and r) and name or '')
+        local placed = fill(D.party, row .. '/af_identity_name_', pg and r or nil, (pg and r) and (title or name) or '')
         AFCore.SetText(D.party, row .. '/af_identity_rank', (pr and r) and rankText(k) or '')
         nativeName(row .. '/title', not (pg and r and placed))
         end

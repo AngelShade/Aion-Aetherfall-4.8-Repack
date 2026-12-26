@@ -36,6 +36,18 @@ function M:BeforeSetting(key,value)
     S.cameraError=nil
 end
 function M:Status() return S.cameraError end
+function M:DragFix()
+    if AFCore.CameraDragFix then return AFCore.CameraDragFix() and 1 or 0 end
+    return 0
+end
+function M:SetDragFix(value)
+    if not AFCore.SetCameraDragFix or not AFCore.SetCameraDragFix(value == 1 or value == true) then
+        S.cameraError = 'Smooth right-drag toggle unavailable in this client.'
+        return false
+    end
+    S.cameraError = nil
+    return true
+end
 function M:FormatOption(spec)
     local camera=CAMERA[spec.k]; local current,original
     if AFCore.CameraSetting then current,original=AFCore.CameraSetting(camera.name) end

@@ -180,7 +180,7 @@ class Packaging(unittest.TestCase):
 
     def test_options_xml_uses_only_proven_plugin_vocabulary(self):
         root = next(d for d in ET.fromstring(prepare.hud_xml()) if d.attrib['name'] == 'AFUIOptions')
-        widget_attrs = {'type','style','name','frame','preset','flag','text','font','tooltip','HAlign'}
+        widget_attrs = {'type','style','name','frame','preset','flag','text','font','tooltip','HAlign','scroll_type'}
         dialog_attrs = {'name','frame','text','preset','flag','title_height','title_offset',
                         'close_preset','close_offset','shadow_offset'}
         kinds = {'static','image','button','editbox','combobox','spin','container','scrollable','htmlview'}
@@ -228,14 +228,13 @@ class Packaging(unittest.TestCase):
         party = root.find("Widget[@name='AFHFParty']")
         self.assertEqual(party.attrib, dict(type='container', name='AFHFParty', frame='0,0,230,318',
                                           flag='transparent;not_active'))
-        # 42 pooled parts per frame, one native-model host per player/target/party frame, the party container,
-        # and the World Event assistant's 11 passive pieces (layout/event_assistant.py).
-        self.assertEqual(len(root), 3 * 42 + 2 + 1 + 11)
-        self.assertEqual([n.get('name') for n in root][-11:], ['AFHFEvent' + p for p in ('Panel', 'BarBack', 'BarFill', 'Icon', 'Medal', 'Title',
-                         'Group', 'Stage', 'Objective', 'Count', 'Timer')])
-        self.assertEqual(len(party), 6 * 43)
+        # 45 pooled parts per frame (incl. HeaderTextLeft/Centre/Right), one native-model host per
+        # player/target/party frame, and the party container. AFHEvent and AFHInteract are standalone dialogs.
+        self.assertEqual(len(root), 3 * 45 + 2 + 1)
+        self.assertEqual(len(party), 6 * 46)
         frames = ('Player', 'Target', 'TargetTarget') + tuple(f'Party{i}' for i in range(1, 7))
         parts = {'Backdrop', 'HealthBG', 'HealthFill', 'PowerBG', 'PowerFill', 'DPBG', 'DPFill',
+                 'HeaderTextLeft', 'HeaderTextCentre', 'HeaderTextRight',
                  'HealthTextLeft', 'HealthTextCentre', 'HealthTextRight',
                  'PowerTextLeft', 'PowerTextCentre', 'PowerTextRight', 'Level', 'Identity', 'State', 'DPTextCentre',
                  'Star1', 'Star2', 'Star3', 'Star4', 'Star5', 'Crest', 'PortraitBG', 'PortraitBorder', 'ClassIcon'}
@@ -256,12 +255,7 @@ class Packaging(unittest.TestCase):
             self.assertLess(order.index(stem + 'PortraitBG'), order.index(view.get('name')), 'the model draws over its background')
             self.assertLess(order.index(view.get('name')), order.index(stem + 'PortraitBorder'), 'the border draws over the model')
             owner.remove(view)
-        # The World Event assistant's pieces share the canvas; they are passive and take no input.
-        events = [node for node in root if node.get('name', '').startswith('AFHFEvent')]
-        self.assertEqual(len(events), 11)
-        for node in events:
-            self.assertIn('not_active', node.get('flag')); self.assertIn('not_visible', node.get('flag'))
-        loose = [node for node in root if node is not party and node not in events]
+        loose = [node for node in root if node is not party]
         self.assertEqual({node.get('name') for node in loose}, {'AFHF' + frame + part for frame in frames[:3] for part in parts})
         self.assertEqual({node.get('name') for node in party}, {'AFHF' + frame + part for frame in frames[3:] for part in parts})
         for node in [*loose, *party]:
@@ -270,7 +264,21 @@ class Packaging(unittest.TestCase):
             self.assertIn(node.get('type'), ('image', 'static'))
             self.assertTrue({'not_active', 'not_visible'} <= set(node.get('flag').split(';')))
             self.assertEqual(node.get('frame'), '0,0,1,1')
-        self.assertEqual(prepare.BUDGET, 6)
+        # Standalone interactive AFHEvent and AFHInteract dialogs plus HUD click slots / passive AFHChat.
+        by_name = {node.get('name'): node for node in eager if node.tag == 'Dialog'}
+        self.assertIn('AFHEvent', by_name)
+        self.assertIn('AFHInteract', by_name)
+        self.assertEqual([n.get('name') for n in by_name['AFHEvent']],
+                         ['AFHFEvent' + p for p in ('Panel', 'BarBack', 'BarFill', 'Icon', 'Medal', 'Title',
+                          'Group', 'Stage', 'Objective', 'Count', 'Timer', 'Locate', 'Collapse')])
+        self.assertEqual([n.get('name') for n in by_name['AFHInteract']],
+                         ['AFHFInteractBtn', 'AFHFInteractPanelL', 'AFHFInteractPanelM', 'AFHFInteractPanelR',
+                          'AFHFInteractKeyBG', 'AFHFInteractSep',
+                          'AFHFInteractKey', 'AFHFInteractVerb', 'AFHFInteractName'])
+        self.assertIn('not_active', by_name['AFHChat'].get('flag', '').split(';'))
+        self.assertTrue({'AFHTopSlot1', 'AFHTopSlot2', 'AFHTopSlot3'} <= {n.get('name') for n in by_name['AFHTop'] if n.tag == 'Widget'})
+        self.assertIn('AFHMapBtn', {n.get('name') for n in by_name['AFHMap'] if n.tag == 'Widget'})
+        self.assertEqual(prepare.BUDGET, 8)
         self.assertEqual(len(eager), prepare.BUDGET)
 
     def test_unitframes_retained_migrations_are_idempotent_and_preserve_other_dialog_bytes(self):

@@ -14,6 +14,7 @@ Ptr(__cdecl* array_element)(Ptr,size_t)=nullptr;
 Ptr(__cdecl* value_string)(Ptr)=nullptr;
 int(__cdecl* value_integer)(Ptr)=nullptr;
 void(__cdecl* execute_js)(Ptr,Ptr,Ptr)=nullptr;
+std::mutex prior_js_mutex;
 std::unordered_map<Ptr,JSCallback> prior_js;
 DWORD ui_thread=0;
 Ptr host=nullptr, paper=nullptr;
@@ -84,9 +85,11 @@ void move(Ptr widget,Ptr parent){
     if(parent)method<void(__cdecl*)(Ptr,Ptr,int)>(parent,0x2f8)(parent,widget,0);
 }
 #include "wardrobe_mouse.h"
+inline bool is_plugin_slot(int id){return (id>=0x20e && id<=0x221) || (id>=0x1bc && id<=0x1e8);}
 Ptr find_host(){
     auto g=game();if(!g)return nullptr;
-    for(int id=0x20e;id<=0x221;++id){
+    for(int id=0x1bc;id<=0x221;++id){
+        if(!is_plugin_slot(id))continue;
         Ptr p=*reinterpret_cast<Ptr*>(g+0x13875c0+id*8);
         if(!p || !(field<uint64_t>(p,0x30)&1))continue;
         const char* n=method<const char*(__cdecl*)(Ptr)>(p,0xa8)(p);
@@ -173,7 +176,8 @@ bool journey_view(Ptr view){
 }
 Ptr journey_dialog(){
     auto g=game();if(!g)return nullptr;
-    for(int id=0x20e;id<=0x221;++id){
+    for(int id=0x1bc;id<=0x221;++id){
+        if(!is_plugin_slot(id))continue;
         Ptr p=*reinterpret_cast<Ptr*>(g+0x13875c0+id*8);if(!p)continue;
         const char* n=method<const char*(__cdecl*)(Ptr)>(p,0xa8)(p);
         if(n && !std::strcmp(n,"PrivateJourney") && lookup(p,"PrivateJourneyBrowser",0x2012))return p;
@@ -251,7 +255,8 @@ Ptr direct(Ptr parent,const char* name){
 Ptr find(){
     auto g=game();if(!g)return nullptr;
     Ptr companions=nullptr;
-    for(int id=0x20e;id<=0x221;++id){
+    for(int id=0x1bc;id<=0x221;++id){
+        if(!is_plugin_slot(id))continue;
         Ptr p=*reinterpret_cast<Ptr*>(g+0x13875c0+id*8);if(!p)continue;
         const char* n=method<const char*(__cdecl*)(Ptr)>(p,0xa8)(p);
         if(n && !std::strcmp(n,"PlayerBotPull"))return p;
@@ -503,6 +508,13 @@ void __cdecl callback(Ptr view,Ptr object,Ptr name,Ptr args){
         // CodexAction(action, map, x, y, z): coordinates in hundredths, as the page sends them.
         if(codex_view(view) && array_size(args)==5){
             Ptr value=value_string(array_element(args,0));std::string action=string(value);if(value)destroy_string(value);
+            if(action=="event-location"){
+                Command command;command.control="help-location";
+                for(size_t i=1;i<command.codex.size();++i)command.codex[i]=value_integer(array_element(args,i));
+                if(command.codex[1]<=0)return;
+                std::lock_guard<std::mutex> lock(queue_mutex);auto& state=states[view];if(!state)state=std::make_shared<State>();
+                if(state->active && commands.size()<128){command.state=state;commands.push_back(std::move(command));}return;
+            }
             if(action=="map-result"){
                 int token=value_integer(array_element(args,4));bool done=false,ready=false;
                 {std::lock_guard<std::mutex> lock(queue_mutex);auto found=states.find(view);if(found!=states.end() && found->second->active && found->second->codex_completed==token){done=true;ready=found->second->codex_ready;}}
@@ -627,7 +639,9 @@ void __cdecl callback(Ptr view,Ptr object,Ptr name,Ptr args){
         }return;
     }
     if(method_name=="ItemPreview" && !local_view(view)){std::lock_guard<std::mutex> lock(queue_mutex);stock_preview_pending=true;}
-    auto found=prior_js.find(view);if(found!=prior_js.end() && found->second && found->second!=callback)found->second(view,object,name,args);
+    JSCallback prior=nullptr;
+    {std::lock_guard<std::mutex> lock(prior_js_mutex);auto found=prior_js.find(view);if(found!=prior_js.end())prior=found->second;}
+    if(prior && prior!=callback)prior(view,object,name,args);
 }
 void register_methods(Ptr view){
     Ptr object=from_wide(L"AionObject",10), preview=from_wide(L"WardrobePreview",15), control=from_wide(L"WardrobeControl",15),poll=from_wide(L"WardrobePoll",12);
@@ -657,7 +671,8 @@ void register_methods(Ptr view){
 }
 void __cdecl set_js(Ptr view,JSCallback prior){
     if(!view){original_js_set(view,prior);return;}
-    if(prior!=callback)prior_js[view]=prior;original_js_set(view,callback);
+    if(prior!=callback){std::lock_guard<std::mutex> lock(prior_js_mutex);prior_js[view]=prior;}
+    original_js_set(view,callback);
     register_methods(view);
 }
 void __cdecl set_object(Ptr view,Ptr object,Ptr method_name){
@@ -681,7 +696,7 @@ bool initialize(HMODULE module){
     detour(reinterpret_cast<void*>(target),reinterpret_cast<void*>(set_js),sizeof(bytes));return true;
 }
 void destroy(Ptr view){
-    prior_js.erase(view);
+    {std::lock_guard<std::mutex> lock(prior_js_mutex);prior_js.erase(view);}
     std::lock_guard<std::mutex> lock(queue_mutex);
     auto found=states.find(view);if(found!=states.end()){found->second->active=false;states.erase(found);}
 }

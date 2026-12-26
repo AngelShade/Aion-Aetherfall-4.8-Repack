@@ -19,10 +19,10 @@ from lua_package import (GENERATED, HUD_XML, REGISTRY, load_order, lua_payloads,
                          reconcile_toc, remove_members, retired_members)
 
 HERE = Path(__file__).resolve().parent
-NATIVE_VERSION = '1.3.31'  # AFCore.Event: the World Event assistant's data (event_assistant.h).
+NATIVE_VERSION = '1.3.108'  # Fix CStatObjInstance 3D preview weapon +X FX, targetless [F] RMB+LMB/talk-grace dialogue closes, and update diag version.
 PAK = 'Plugin/RelicCalc/RelicCalc.pak'
 PLUGIN_COHORT = [PAK, PAK + '.sig', 'Addon.key', 'bin32/bin32.pak.sig', 'Data/func_pet/func_pet.pak.sig']
-VERSION = '1.4.20'  # The World Event assistant (EventAssistant module on the unit-frame canvas, Core 1.3.31 AFCore.Event).
+VERSION = '1.4.39'  # Add debuff & buff HP bar coloring (debuff priority) on player, target, target of target, and party unit frames.
 LUA = 'AetherfallCore.lua'
 # Native HUD dialog type ids for the design layout (Game.dll dialog table).
 DESIGN_IDS = {'basic_status_dialog': 0x0a, 'quickbar_dialog': 0x10, 'quickbar_dialog_ctrl': 0x12, 'quickbar_dialog_alt': 0x13,
@@ -38,10 +38,9 @@ SECOND_SEP = 0x18
 # ("Too many calls from addon"); the whole RelicCalc plugin is built in one pass,
 # so this layout keeps its load cost small (measure_calls.py).
 POOL = 0     # aura timer labels: none (see BUDGET)
-MOVERS = 56  # mover boxes: child widgets of one overlay window (frames, tooltip, start-menu buttons)
-# All plugins together get 20 dialog slots (Game.dll 0x635093: ids 0x20e..0x221; a dialog that
-# finds no free slot is deleted and its calls do nothing). RelicCalc's own windows use 7.
-BUDGET = 6   # generated startup dialogs; a retained AFHTarget overlay uses one further slot
+MOVERS = 64  # mover boxes: child widgets of one overlay window (frames, tooltip, start-menu buttons)
+# plugin_dialogs.h expands plugin dialog capacity from 20 to 65 slots (0x20e..0x221 + 0x1bc..0x1e8).
+BUDGET = 8   # generated startup dialogs (AFHTop, AFHChat, AFHMap, AFUIOptions, AFUIMovers, AFHFrames, AFHEvent, AFHInteract)
 
 
 def layout_lua(client, mods):
@@ -64,8 +63,11 @@ def layout_lua(client, mods):
     menu = []
     for widget in ('fly_gauge', 'start_button', 'prophet_button', 'btn_radar_map', 'ingame_web', 'companion_menu_button',
                    'season_pass_button', 'journey_menu_button', 'wardrobe_menu_button', 'central_market_button',
-                   'item_shop_container', 'mail_notice', 'aetherfall_broker_button', 'aetherfall_menu_button'):
+                   'item_shop_container', 'mail_notice', 'aetherfall_broker_button', 'aetherfall_menu_button',
+                   'aetherfall_codex_button'):
         node = hud_native.find(start, widget)
+        if node is None and widget == 'aetherfall_codex_button':
+            continue
         assert node is not None, widget
         x, y, w, h = (int(float(v)) for v in node.get('frame').split(','))
         menu.append(f"    {widget} = {{{x}, {y}, {w}, {h}}},")
@@ -102,7 +104,8 @@ def screens():
         return d
 
     def label(parent, name, frame, align=None, text=None, font='ui_default'):
-        w = E.SubElement(parent, 'Widget', type='static', name=name, frame=frame, font=font, flag=label_flag)
+        w = E.SubElement(parent, 'Widget', type='static', name=name, frame=frame, font=font,
+                         scroll_type='invisible', flag=label_flag)
         if align:
             w.set('HAlign', align)
         if text:
@@ -112,16 +115,24 @@ def screens():
     def image(parent, name, frame, preset):
         return E.SubElement(parent, 'Widget', type='image', name=name, frame=frame, preset=preset)
 
-    def button(parent, name, frame, text=None, click=None, preset='v5_button'):
-        w = E.SubElement(parent, 'Widget', type='button', style='pushbutton', name=name, frame=frame, font='ui_default', preset=preset)
+    def button(parent, name, frame, text=None, click=None, preset='v5_button', flag=None):
+        attrs = dict(type='button', style='pushbutton', name=name, frame=frame, font='ui_default')
+        if preset:
+            attrs['preset'] = preset
+        if flag:
+            attrs['flag'] = flag
         if text:
-            w.set('text', text)
+            attrs['text'] = text
+        w = E.SubElement(parent, 'Widget', **attrs)
         if click:
             E.SubElement(E.SubElement(w, 'Scripts'), 'OnClick').text = click
         return w
 
     # HUD data layer (AetherfallHUD.lua). Panels use the HUD panel preset, flat in the layout state.
     top = dialog('AFHTop', '0,0,1280,18', 'v5_hud_quickbar_s1')
+    button(top, 'AFHTopSlot1', '0,0,426,18', click='AFUI_HUDClick(1);', preset=None, flag='transparent')
+    button(top, 'AFHTopSlot2', '426,0,426,18', click='AFUI_HUDClick(2);', preset=None, flag='transparent')
+    button(top, 'AFHTopSlot3', '852,0,428,18', click='AFUI_HUDClick(3);', preset=None, flag='transparent')
     label(top, 'AFHTopLeft', '8,0,420,18')
     label(top, 'AFHTopCenter', '330,0,620,18', 'center')
     label(top, 'AFHTopRight', '852,0,420,18', 'right')
@@ -129,8 +140,11 @@ def screens():
     # The data bar also carries the options/movers events (their dialogs are built on demand).
     E.SubElement(scripts, 'OnLoad').text = 'AFHUD_OnLoad(); AFUI_OnLoad();'
     E.SubElement(scripts, 'OnEvent').text = 'AFHUD_Dispatch(event, ...);'
-    label(dialog('AFHChat', '0,0,380,18', 'v5_hud_quickbar_s1'), 'AFHChatText', '6,0,368,18')
-    label(dialog('AFHMap', '0,0,180,16'), 'AFHMapText', '0,0,180,16', 'center')
+    label(dialog('AFHChat', '0,0,380,18', 'v5_hud_quickbar_s1', flag='not_visible;not_movable;not_active'),
+          'AFHChatText', '6,0,368,18')
+    map_dlg = dialog('AFHMap', '0,0,180,16')
+    button(map_dlg, 'AFHMapBtn', '0,0,180,16', click="AFUI_HUDClick('map');", preset=None, flag='transparent')
+    label(map_dlg, 'AFHMapText', '0,0,180,16', 'center')
     for i in range(1, POOL + 1):
         label(dialog(f'AFHT{i}', '0,0,40,12'), f'AFHT{i}Text', '0,0,40,12', 'center')
 
@@ -145,9 +159,11 @@ def screens():
     from mover_editor import dialog as mover_dialog
     root.append(mover_dialog(MOVERS))
     from layout.unitframes import dialog as unitframes_dialog
-    from layout.event_assistant import widgets as event_assistant_widgets
-    # The World Event assistant's passive pieces share the unit-frame canvas: no dialog slot is free.
-    root.append(event_assistant_widgets(unitframes_dialog()))
+    from layout.event_assistant import dialog as event_assistant_dialog
+    from layout.action_interact import dialog as action_interact_dialog
+    root.append(unitframes_dialog())
+    root.append(event_assistant_dialog())
+    root.append(action_interact_dialog())
     count = sum(1 for r in (root, lazy) for d in r if d.tag == 'Dialog')
     assert count <= BUDGET, f'{count} plugin dialogs exceed the {BUDGET} Aetherfall may use'
     for r in (root, lazy):
@@ -183,12 +199,38 @@ def update_options_xml(xml):
                   lambda m: m[1] + b'"' + str(count).encode() + b'"', updated, count=1)
 
 
+def update_hud_bars_xml(payload):
+    """Upgrade real AFHTop / AFHChat / AFHMap dialogs idempotently while leaving unrelated dialogs untouched."""
+    import re
+    import xml.etree.ElementTree as E
+    updated = payload
+    fresh_by_name = {d.get('name'): d for d in screens()[0] if d.get('name') in ('AFHTop', 'AFHChat', 'AFHMap')}
+    for name, sentinel in (('AFHTop', b'name="AFHTopLeft"'), ('AFHChat', b'name="AFHChatText"'),
+                           ('AFHMap', b'name="AFHMapText"')):
+        if sentinel not in updated:
+            continue
+        pattern = rb'<Dialog\s+[^>]*\bname=["\']' + name.encode() + rb'["\'][^>]*?(?:/\s*>|>.*?</Dialog>)'
+        matches = re.findall(pattern, updated, re.S)
+        if len(matches) != 1:
+            raise ValueError(f'Unexpected installed {name} dialog encoding')
+        fresh = fresh_by_name[name]
+        fresh.tail = None
+        replacement = E.tostring(fresh, encoding='utf-8')
+        updated = re.sub(pattern, lambda _: replacement, updated, count=1, flags=re.S)
+    if updated != payload:
+        count = sum(1 for n in E.fromstring(updated).iter() if n.tag in ('Dialog', 'Widget'))
+        updated = re.sub(rb'(<Screen\b[^>]*\bwidget_cnt=)["\']\d+["\']',
+                         lambda m: m[1] + b'"' + str(count).encode() + b'"', updated, count=1)
+    return updated
+
+
 def update_retained_ui_xml(payload, *, options=False, movers=False):
-    """Update requested editor shells and reconcile the passive startup canvas.
+    """Update requested editor shells and reconcile the startup HUD/overlay dialogs.
 
     Each generator changes only its own dialog and Screen.widget_cnt. This is
     also used for ordinary --update --plugin-only retained-layout migrations.
     """
+    payload = update_hud_bars_xml(payload)
     if movers:
         from mover_editor import update_xml
         payload = update_xml(payload)
@@ -196,7 +238,8 @@ def update_retained_ui_xml(payload, *, options=False, movers=False):
         payload = update_options_xml(payload)
     from layout.unitframes import update_xml
     from layout.event_assistant import update_xml as event_assistant_update_xml
-    return event_assistant_update_xml(update_xml(payload))
+    from layout.action_interact import update_xml as action_interact_update_xml
+    return action_interact_update_xml(event_assistant_update_xml(update_xml(payload)))
 
 
 def identity_dialog(parent):
@@ -259,7 +302,7 @@ def localize_private_menus(data, source):
                        source, re.S)
     if not helper:
         raise ValueError('Missing maintained PrivateMenus translation helpers')
-    for label in (b'Central Market', b'Aetherfall Season Pass', b'Player Companions'):
+    for label in (b'Central Market', b'Player Companions'):
         old = b'PrivateWarehouse:SetText("' + label + b'")'
         new = b'PrivateWarehouse:SetText(privateMenuText("' + label + b'"))'
         if data.count(old) + data.count(new) != 1:
@@ -275,21 +318,43 @@ def localize_private_menus(data, source):
     return data
 
 
+def patch_native_season_pass_menus(data):
+    line_end = b'\r\n' if b'\r\n' in data else b'\n'
+    replacement = (
+        b'function PrivateSeasonPass_Open()' + line_end +
+        b'    if SeasonPassNative_Open then SeasonPassNative_Open() end' + line_end +
+        b'end'
+    )
+    pattern = re.compile(
+        rb'(?m)(?:^PRIVATE_SEASON_PASS_URL\s*=\s*"[^"]*";\r?\n)?'
+        rb'^function PrivateSeasonPass_Open\(\)\r?\n.*?^end',
+        re.S,
+    )
+    updated, count = pattern.subn(lambda _: replacement, data, count=1)
+    if count != 1:
+        raise ValueError('Could not locate PrivateSeasonPass_Open in installed PrivateMenus.lua')
+    return updated
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--client', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--update', action='store_true', help='bridge and plugin only, for a client whose Game.dll already imports the bridge')
     parser.add_argument('--dll-only', action='store_true', help='rebuild only bin64/AetherfallCore.dll for a client that already imports it')
+    parser.add_argument('--event-assets', action='store_true', help='with --dll-only, also stage any new or updated World Event map/tracker DDS assets')
     parser.add_argument('--plugin-only', action='store_true', help='build only the maintained Lua and its signed plugin cohort; retain installed generated layout and native bridge')
     parser.add_argument('--retain-layout', action='store_true', help='with --update, build bridge/Lua while retaining installed generated layouts')
     parser.add_argument('--retain-installed-lua', action='append', default=[], metavar='SOURCE',
                         help='with retained layouts, keep an explicitly named installed Lua source instead of bundling unrelated work; repeatable')
     parser.add_argument('--shared-timer-update', action='store_true', help='with retained layout, include the maintained RelicCalc shared timer owner (WardrobeNative.lua)')
     parser.add_argument('--mod-text-update', action='store_true', help='update installed Wardrobe, Codex, companion bar and private menu presentation while retaining layouts')
+    parser.add_argument('--aion2-native-ui', action='store_true', help='extend the installed native UI skins and window bridge with the optional Aion 2 theme')
+    parser.add_argument('--aion2-refresh-update', action='store_true', help='update Aion 2 Core/Bridge, Wardrobe skin assets and plugin Lua while retaining installed native paks')
     parser.add_argument('--mover-editor-update', action='store_true', help='replace only the installed MoveUI dialog and stage its grid-line texture')
     parser.add_argument('--options-window-update', action='store_true', help='replace only the installed /afui options dialog (geometry, code box)')
     parser.add_argument('--ui-registry-update', action='store_true', help='install the generated native/resource UI catalogue; future updates refresh it automatically')
+    parser.add_argument('--retain-ui-registry', action='store_true', help='with --plugin-only, keep the installed generated UI catalogue')
     parser.add_argument('--shortcut-geometry-update', action='store_true', help='normalize native shortcut artwork, nested shop geometry and square control bounds')
     parser.add_argument('--hud-repair-update', action='store_true', help='update target details, notification mover and persistent companion-bar controls')
     parser.add_argument('--companion-bar-update', action='store_true', help='update the installed companion command-bar Lua while retaining its layout and native bridge')
@@ -302,11 +367,16 @@ def main():
     parser.add_argument('--target-foreground-update', action='store_true', help='put target and target-of-target number labels inside their native frames; build the matching native text setter')
     parser.add_argument('--codex-update', action='store_true', help='add the Codex map panel, target-frame chest and skin to every owned layout variant (client-mods/loot-codex)')
     parser.add_argument('--codex-controller-update', action='store_true', help='update only the installed Codex Lua controller, retaining its existing map layouts and recovery cohort')
-    parser.add_argument('--codex-browser-update', action='store_true', help='with --codex-update, build the matching browser handoff bridge without rebuilding unchanged item/UI indexes')
+    parser.add_argument('--codex-shortcut-update', action='store_true', help='add the movable Codex HUD shortcut button, artwork, and /codex menu')
+    parser.add_argument('--codex-shortcut-layouts-only', action='store_true', help='update only the owned AetherfallUI Codex shortcut layouts/manifest without rebuilding binaries or re-signing plugins')
+    parser.add_argument('--codex-browser-update', action='store_true', help='with --codex-update or --codex-shortcut-update, build the matching browser handoff bridge without rebuilding unchanged item/UI indexes')
     parser.add_argument('--marketplace-window-update', action='store_true', help='update the installed windowed Marketplace controller while retaining native layouts and bridge')
     parser.add_argument('--help-requests-update', action='store_true', help='extend the installed Companions menu owner for the native LFG Help requests button')
     parser.add_argument('--companion-identity-update', action='store_true', help='add the bot rarity and rank labels to the installed HUD layout')
     parser.add_argument('--bot-identity-frames-update', action='store_true', help='move bot rarity and rank into the native target and party frames and remove the loose label window')
+    parser.add_argument('--keymap-update', action='store_true', help='register Interact, NPC Dialogue & Companion Command keybinds in L10N/enu/data/data.pak (native Options -> Key Mapping)')
+    parser.add_argument('--season-pass-native-update', action='store_true', help='install the 100% native Aetherfall Christmas Season Pass dialog, Lua, DDS textures and AionIconBridge.dll')
+    parser.add_argument('--wardrobe-update', action='store_true', help='update installed Wardrobe XML, Lua and theme while retaining other layouts')
     parser.add_argument('--client-mods', type=Path, default=HERE.parent, help='maintained client-mods folder (helpers)')
     args = parser.parse_args()
     if not args.plugin_only and f'CORE_VERSION[]="{NATIVE_VERSION}"' not in (HERE / 'aetherfall_core.cpp').read_text(encoding='utf-8'):
@@ -323,6 +393,14 @@ def main():
         parser.error('--mod-text-update requires --plugin-only or --retain-layout')
     if args.shared_timer_update and not (args.plugin_only or args.retain_layout):
         parser.error('--shared-timer-update requires --plugin-only or --retain-layout')
+    if args.wardrobe_update and not (args.plugin_only or args.retain_layout):
+        parser.error('--wardrobe-update requires --plugin-only or --retain-layout')
+    if args.aion2_native_ui and (not args.retain_layout or args.plugin_only or args.retain_ui_registry):
+        parser.error('--aion2-native-ui requires the native bridge build with --retain-layout')
+    if args.aion2_refresh_update and (not args.update or not args.retain_layout or args.plugin_only or args.dll_only or args.aion2_native_ui or args.retain_ui_registry):
+        parser.error('--aion2-refresh-update requires --update --retain-layout without --plugin-only, --dll-only, --retain-ui-registry, or --aion2-native-ui')
+    if args.retain_ui_registry and (not args.plugin_only or args.ui_registry_update):
+        parser.error('--retain-ui-registry requires --plugin-only and cannot refresh the catalogue')
     if args.options_window_update and not (args.plugin_only or args.retain_layout):
         parser.error('--options-window-update requires --plugin-only or --retain-layout')
     if args.mover_editor_update and not (args.plugin_only or args.retain_layout):
@@ -343,8 +421,10 @@ def main():
         parser.error('--codex-update requires --retain-layout and the matching native build')
     if args.codex_controller_update and (not (args.retain_layout or args.plugin_only) or args.codex_update):
         parser.error('--codex-controller-update requires --retain-layout or --plugin-only, without --codex-update')
-    if args.codex_browser_update and not args.codex_update:
-        parser.error('--codex-browser-update requires --codex-update and its native layout cohort')
+    if args.codex_shortcut_update and (not args.retain_layout or args.plugin_only):
+        parser.error('--codex-shortcut-update requires --retain-layout and the matching native build')
+    if args.codex_browser_update and not (args.codex_update or args.codex_shortcut_update):
+        parser.error('--codex-browser-update requires --codex-update or --codex-shortcut-update')
     if args.companion_identity_update and (not args.retain_layout or args.plugin_only):
         parser.error('--companion-identity-update requires --retain-layout and the matching native build')
     if args.bot_identity_frames_update and (not args.update or not (args.plugin_only or args.retain_layout) or args.companion_identity_update):
@@ -380,6 +460,8 @@ def main():
     files = {}
     before = {}
     customization_inventory = None
+    aion2_native_paths = []
+    aion2_atlas_guard = {}
 
     def stage(relative, data):
         if relative in files and files[relative] != data:
@@ -402,8 +484,44 @@ def main():
         stage('Mods/InstalledMods.json', json.dumps(refresh_inventory(client), indent=2).encode())
         write_manifest(output, client, 'unchanged (inventory refresh only)', files, before)
         return
+    if args.codex_shortcut_layouts_only:
+        if args.update or args.dll_only or args.plugin_only or args.retain_layout or args.codex_shortcut_update:
+            raise ValueError('Codex shortcut layout update is a standalone AetherfallUI resource operation')
+        import codex_shortcut
+        codex_shortcut.prepare(client, stage, original, extend_archive, read_pak)
+        inventory = json.loads(original('Mods/InstalledMods.json'))
+        for records in inventory['features'].values():
+            for entry in records:
+                rel = next((name for name in files if name.lower() == entry.get('path', '').lower()), None)
+                if rel:
+                    entry.update(installedSha256=sha(files[rel]), bytes=len(files[rel]))
+        codex_records = inventory['features'].setdefault('AetherfallCodexShortcut', [])
+        existing_paths = {e.get('path', '').lower() for e in codex_records}
+        for rel, data in files.items():
+            if rel.lower() not in existing_paths:
+                codex_records.append(dict(path=rel, installedSha256=sha(data), bytes=len(data)))
+        stage('Mods/InstalledMods.json', json.dumps(inventory, indent=2).encode())
+        extra_sources = {
+            'codex_shortcut.py': sha((HERE / 'codex_shortcut.py').read_bytes()),
+            '../service-shortcuts/assets/codex-outlined.png': sha((mods / 'service-shortcuts/assets/codex-outlined.png').read_bytes()),
+        }
+        write_manifest(output, client, 'unchanged (Codex classic HUD layouts only)', files, before, extra_sources)
+        return
 
+    aion2_root = HERE / 'assets/aion2'
+    aion2_assets = {
+        'Textures/UI/AetherfallAion2/' + path.relative_to(aion2_root).as_posix(): path
+        for path in sorted(aion2_root.rglob('*.dds'))
+    }
     if not args.dll_only:
+        if not aion2_assets:
+            raise ValueError('Missing Aion 2 skin assets')
+        for relative, source in aion2_assets.items():
+            payload = source.read_bytes()
+            if not payload.startswith(b'DDS '):
+                raise ValueError(f'Invalid Aion 2 DDS: {source}')
+            if original(relative) != payload:
+                stage(relative, payload)
         from mover_editor import LINE_PATH, line_texture
         if original(LINE_PATH) != line_texture():
             stage(LINE_PATH, line_texture())
@@ -419,6 +537,42 @@ def main():
         for relative, payload in event_assistant_assets().items():
             if original(relative) != payload:
                 stage(relative, payload)
+        from layout.action_interact import assets as action_interact_assets
+        for relative, payload in action_interact_assets().items():
+            if original(relative) != payload:
+                stage(relative, payload)
+        if args.season_pass_native_update:
+            spec = importlib.util.spec_from_file_location('season_pass_art', mods / 'season-pass/build_christmas_art.py')
+            sp_art = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(sp_art)
+            season_pass_dds = sp_art.build_all()
+            for relative, payload in season_pass_dds.items():
+                if original(relative) != payload:
+                    stage(relative, payload)
+        else:
+            season_pass_dds = {}
+    elif args.event_assets:
+        from layout.event_assistant import assets as event_assistant_assets
+        for relative, payload in event_assistant_assets().items():
+            if original(relative) != payload:
+                stage(relative, payload)
+        from layout.action_interact import assets as action_interact_assets
+        for relative, payload in action_interact_assets().items():
+            if original(relative) != payload:
+                stage(relative, payload)
+
+    if args.aion2_native_ui:
+        sys.path.insert(0, str(mods / 'dxvk'))
+        sys.path.insert(0, str(mods / 'native-icon-bridge'))
+        from aion2_native import prepare as prepare_native_appearance
+        from aion2_skill import COMPANION_ARCHIVE, COMPANION_INDEX
+        texture_archive = 'Textures/ui/ui.pak'
+        aion2_atlas_guard[texture_archive] = sha(original(texture_archive))
+        bridge = 'bin64/AionIconBridge.dll'
+        aion2_atlas_guard[bridge] = sha(original(bridge))
+        if original(COMPANION_INDEX) is not None:
+            aion2_atlas_guard[COMPANION_ARCHIVE] = sha(original(COMPANION_ARCHIVE))
+        aion2_native_paths = prepare_native_appearance(client, output, stage, original, extend_archive, read_pak, parts)
 
     if args.dll_only or args.update:
         if b'AetherfallCore.dll\0' not in (client / 'bin64/Game.dll').read_bytes():
@@ -527,8 +681,15 @@ def main():
     order = load_order(HERE)
     lua_members = [member for _, member in order]
     addon = lua_payloads(HERE, order)
-    if args.shared_timer_update or args.mod_text_update:
+    if args.shared_timer_update or args.mod_text_update or args.aion2_native_ui or args.aion2_refresh_update or args.wardrobe_update:
         addon['WardrobeNative.lua'] = (mods / 'transmog-menu/WardrobeNative.lua').read_bytes()
+        addon['WardrobeTheme.lua'] = (mods / 'transmog-menu/WardrobeTheme.lua').read_bytes()
+    if args.wardrobe_update:
+        spec = importlib.util.spec_from_file_location('native_wardrobe_layout', mods / 'transmog-menu/native_wardrobe_layout.py')
+        w_layout = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(w_layout)
+        w_xml = w_layout.build()
+        addon['Wardrobe.xml'] = w_xml.replace("encoding='utf-8'", "encoding='utf-16'").encode('utf-16')
     if args.hud_repair_update or args.companion_bar_update or args.mod_text_update:
         addon['PlayerBotBar.lua'] = (mods / 'playerbots/PlayerBotBar.lua').read_bytes()
     if not (args.plugin_only or args.retain_layout):
@@ -612,6 +773,26 @@ def main():
                 import hud_customization
                 changes['AetherfallHUD.xml'] = hud_customization.plugin_xml(changes.get('AetherfallHUD.xml', xml))
                 customization_inventory = hud_customization.prepare(client, stage, original, extend_archive, read_pak, restore_border=args.minimap_border_update)
+            if args.codex_shortcut_update:
+                import codex_shortcut
+                codex_shortcut.prepare(client, stage, original, extend_archive, read_pak)
+            if args.keymap_update:
+                import native_keymap_pak
+                native_keymap_pak.prepare(client, stage, original, extend_archive, read_pak)
+            if args.season_pass_native_update:
+                spec = importlib.util.spec_from_file_location('season_pass_xml', mods / 'season-pass/generate_xml.py')
+                sp_xml = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(sp_xml)
+                changes['SeasonPassTheme.lua'] = (mods / 'season-pass/SeasonPassTheme.lua').read_bytes()
+                changes['SeasonPassNative.lua'] = (mods / 'season-pass/SeasonPassNative.lua').read_bytes()
+                changes['SeasonPass.xml'] = sp_xml.build_xml()
+                sp_entries = ['SeasonPassTheme.lua', 'SeasonPassNative.lua', 'SeasonPass.xml']
+                toc = [line for line in toc if line.strip() not in sp_entries]
+                anchor = toc.index('Wardrobe.xml') + 1 if 'Wardrobe.xml' in toc else toc.index('PrivateMenus.lua')
+                for offset, entry in enumerate(sp_entries):
+                    toc.insert(anchor + offset, entry)
+                changes['PrivateMenus.lua'] = patch_native_season_pass_menus(
+                    changes.get('PrivateMenus.lua', old.read('PrivateMenus.lua')))
         if args.marketplace_window_update:
             spec = importlib.util.spec_from_file_location('marketplace_prepare', mods / 'market-shortcut/prepare_window.py')
             market = importlib.util.module_from_spec(spec)
@@ -622,13 +803,22 @@ def main():
             help_requests = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(help_requests)
             changes['PrivateMenus.lua'] = help_requests.menus(changes.get('PrivateMenus.lua', old.read('PrivateMenus.lua')))
+        if args.codex_shortcut_update:
+            import codex_shortcut
+            changes['PrivateMenus.lua'] = codex_shortcut.menus(changes.get('PrivateMenus.lua', old.read('PrivateMenus.lua')))
         if args.mod_text_update:
             changes['PrivateMenus.lua'] = localize_private_menus(changes.get('PrivateMenus.lua', old.read('PrivateMenus.lua')),
                                                               (mods / 'transmog-menu/PrivateMenus.lua').read_bytes())
         # The companion controller does not change the UI catalogue. Retain the
         # installed generated registry when this is the only changed member.
         bar_only = (args.companion_bar_update and set(changes) <= {'PlayerBotBar.lua'}) or (args.help_requests_update and set(changes) <= {'PrivateMenus.lua'})
-        if args.ui_registry_update or ('AetherfallRegistry.lua' in old.namelist() and not bar_only and not args.options_window_update):
+        if args.retain_ui_registry:
+            if REGISTRY not in old.namelist() or REGISTRY not in toc:
+                raise ValueError('No installed UI catalogue to retain')
+            if any(name.lower().endswith('.xml') and (name not in old.namelist() or old.read(name) != data)
+                   for name, data in changes.items()):
+                raise ValueError('Plugin XML changed; regenerate the UI catalogue')
+        elif args.aion2_native_ui or args.ui_registry_update or (REGISTRY in old.namelist() and not bar_only and not args.options_window_update):
             from ui_registry import generate
             changes['AetherfallRegistry.lua'] = generate(client, output, changes)
         toc = reconcile_toc(toc, lua_members, registry=REGISTRY in changes)
@@ -681,6 +871,22 @@ def main():
             rel = next((name for name in files if name.lower() == entry.get('path', '').lower()), None)
             if rel:
                 entry.update(installedSha256=sha(files[rel]), bytes=len(files[rel]))
+    if args.aion2_native_ui:
+        customization_inventory['features']['AetherfallAion2Skin'] = []
+        for relative in [PAK, *aion2_assets, *aion2_native_paths]:
+            data = files[relative] if relative in files else (client / relative).read_bytes()
+            customization_inventory['features']['AetherfallAion2Skin'].append(
+                dict(path=relative, installedSha256=sha(data), bytes=len(data)))
+    elif args.aion2_refresh_update:
+        records = customization_inventory['features'].setdefault('AetherfallAion2Skin', [])
+        by_path = {entry.get('path'): entry for entry in records if entry.get('path')}
+        for relative in [PAK, *aion2_assets]:
+            data = files[relative] if relative in files else (client / relative).read_bytes()
+            entry = dict(path=relative, installedSha256=sha(data), bytes=len(data))
+            if relative in by_path:
+                by_path[relative].update(entry)
+            else:
+                records.append(entry)
     if 'AetherfallRegistry.lua' in changes:
         customization_inventory['features']['AetherfallUIFoundation'] = [
             dict(path=rel, installedSha256=sha(data), bytes=len(data)) for rel, data in files.items()]
@@ -693,28 +899,67 @@ def main():
     if args.codex_update:
         customization_inventory['features']['AetherfallCodex'] = [
             dict(path=rel, installedSha256=sha(data), bytes=len(data)) for rel, data in files.items()]
-    if args.codex_browser_update:
-        sys.path.insert(0, str(mods / 'native-icon-bridge'))
+    if args.codex_shortcut_update:
+        customization_inventory['features']['AetherfallCodexShortcut'] = [
+            dict(path=rel, installedSha256=sha(data), bytes=len(data)) for rel, data in files.items()]
+    if args.codex_browser_update or args.aion2_native_ui or args.aion2_refresh_update or args.season_pass_native_update:
+        # The optional browser theme and its Core state query ship as one cohort.
+        bridge_source = HERE.parent / 'native-icon-bridge' if (args.aion2_native_ui or args.aion2_refresh_update or args.season_pass_native_update) else mods / 'native-icon-bridge'
+        sys.path.insert(0, str(bridge_source))
         from build_bridge import build as build_browser_bridge
         original('bin64/AionIconBridge.dll')
         bridge = build_browser_bridge(client, output, refresh_indexes=False)
         stage('bin64/AionIconBridge.dll', (output / 'bin64/AionIconBridge.dll').read_bytes())
-        (output / 'codex-browser-inputs.json').write_text(json.dumps(bridge, indent=2), encoding='utf-8')
-        for feature in ('NativeIcons', 'AetherfallCodex'):
+        browser_record = 'aion2-browser-inputs.json' if (args.aion2_native_ui or args.aion2_refresh_update or args.season_pass_native_update) else 'codex-browser-inputs.json'
+        (output / browser_record).write_text(json.dumps(bridge, indent=2), encoding='utf-8')
+        bridge_sha = sha(files['bin64/AionIconBridge.dll'])
+        bridge_bytes = len(files['bin64/AionIconBridge.dll'])
+        for fname, records in customization_inventory['features'].items():
+            for entry in records:
+                if entry.get('path') == 'bin64/AionIconBridge.dll':
+                    entry.update(installedSha256=bridge_sha, bytes=bridge_bytes)
+        features = ['NativeIcons']
+        if args.codex_browser_update:
+            features.append('AetherfallCodex')
+            if args.codex_shortcut_update:
+                features.append('AetherfallCodexShortcut')
+        if args.aion2_native_ui or args.aion2_refresh_update:
+            features.append('AetherfallAion2Skin')
+        if args.season_pass_native_update:
+            features.append('SeasonPassNative')
+        for feature in features:
             records = customization_inventory['features'].setdefault(feature, [])
             records[:] = [r for r in records if r.get('path') != 'bin64/AionIconBridge.dll']
-            records.append(dict(path='bin64/AionIconBridge.dll', installedSha256=sha(files['bin64/AionIconBridge.dll']), bytes=len(files['bin64/AionIconBridge.dll'])))
+            records.append(dict(path='bin64/AionIconBridge.dll', installedSha256=bridge_sha, bytes=bridge_bytes))
             # Indexes are retained in a code-only build, but older inventory
             # snapshots may predate their most recent owning archive update.
             for entry in records:
                 rel = entry.get('path')
-                if rel in bridge['inputGuards']:
+                if rel in files:
+                    entry.update(installedSha256=sha(files[rel]), bytes=len(files[rel]))
+                elif rel in bridge['inputGuards']:
                     entry.update(installedSha256=bridge['inputGuards'][rel], bytes=(client / rel).stat().st_size)
+        if args.season_pass_native_update:
+            sp_records = customization_inventory['features']['SeasonPassNative']
+            sp_records[:] = [r for r in sp_records
+                             if not str(r.get('path', '')).startswith('Textures/UI/AetherfallSeasonPass/')]
+            seen = {r.get('path') for r in sp_records}
+            for rel in [PAK, *sorted(season_pass_dds)]:
+                data = files[rel] if rel in files else (client / rel).read_bytes()
+                if rel in seen:
+                    for r in sp_records:
+                        if r.get('path') == rel:
+                            r.update(installedSha256=sha(data), bytes=len(data))
+                else:
+                    sp_records.append(dict(path=rel, installedSha256=sha(data), bytes=len(data)))
     stage('Mods/InstalledMods.json', json.dumps(customization_inventory, indent=2).encode())
 
     extra_sources = {}
-    if args.shared_timer_update or args.mod_text_update:
+    if args.shared_timer_update or args.mod_text_update or args.aion2_native_ui or args.aion2_refresh_update or args.wardrobe_update:
         extra_sources['../transmog-menu/WardrobeNative.lua'] = sha(addon['WardrobeNative.lua'])
+        extra_sources['../transmog-menu/WardrobeTheme.lua'] = sha(addon['WardrobeTheme.lua'])
+    if args.wardrobe_update:
+        extra_sources['../transmog-menu/native_wardrobe_layout.py'] = sha((mods / 'transmog-menu/native_wardrobe_layout.py').read_bytes())
     if args.mod_text_update:
         extra_sources['../transmog-menu/PrivateMenus.lua'] = sha((mods / 'transmog-menu/PrivateMenus.lua').read_bytes())
     if args.hud_repair_update or args.companion_bar_update or args.mod_text_update:
@@ -722,15 +967,29 @@ def main():
     if args.codex_update or args.codex_controller_update or args.mod_text_update:
         extra_sources['../loot-codex/layout.py'] = sha((mods / 'loot-codex/layout.py').read_bytes())
         extra_sources['../loot-codex/CodexNative.lua'] = sha((mods / 'loot-codex/CodexNative.lua').read_bytes())
+    if args.codex_shortcut_update:
+        extra_sources['codex_shortcut.py'] = sha((HERE / 'codex_shortcut.py').read_bytes())
+        extra_sources['../service-shortcuts/assets/codex-outlined.png'] = sha((mods / 'service-shortcuts/assets/codex-outlined.png').read_bytes())
+    if args.keymap_update:
+        extra_sources['native_keymap_pak.py'] = sha((HERE / 'native_keymap_pak.py').read_bytes())
+    if args.season_pass_native_update:
+        for name in ('SeasonPassTheme.lua', 'SeasonPassNative.lua', 'generate_xml.py', 'build_christmas_art.py'):
+            extra_sources['../season-pass/' + name] = sha((mods / 'season-pass' / name).read_bytes())
     if args.marketplace_window_update:
         for name in ('prepare_window.py', 'MarketplaceWindow.lua'):
             extra_sources['../market-shortcut/' + name] = sha((mods / 'market-shortcut' / name).read_bytes())
+    for path in [*aion2_assets.values(), *sorted(aion2_root.rglob('*.json'))]:
+        extra_sources[path.relative_to(HERE).as_posix()] = sha(path.read_bytes())
+    for relative, digest in aion2_atlas_guard.items():
+        if sha((client / relative).read_bytes()) != digest:
+            raise ValueError('Native atlas input changed during the build: ' + relative)
     write_manifest(output, client, info, files, before, extra_sources, lua_manifest=lua_manifest,
-                   retained_installed_lua=args.retain_installed_lua)
+                   retained_installed_lua=args.retain_installed_lua,
+                   extra_input_guards=aion2_atlas_guard)
 
 
 def write_manifest(output, client, info, files, before, extra_sources=None, version=VERSION, lua_manifest=None,
-                   retained_installed_lua=()):
+                   retained_installed_lua=(), extra_input_guards=None):
     if 'bin64/AetherfallCore.dll' in files:
         from quest_targets import refresh_inventory as refresh_quest_inventory
         relative = 'Mods/InstalledMods.json'
@@ -764,6 +1023,8 @@ def write_manifest(output, client, info, files, before, extra_sources=None, vers
         if data.exists():
             record['questTargets'] = json.loads(data.read_text(encoding='utf-8'))
             record['inputGuards'].update(record['questTargets']['inputs'])
+    if extra_input_guards:
+        record.setdefault('inputGuards', {}).update(extra_input_guards)
     record['sourceHashes'].update(extra_sources or {})
     if lua_manifest is not None:
         record['luaLoadOrder'] = lua_manifest
@@ -783,6 +1044,14 @@ def write_manifest(output, client, info, files, before, extra_sources=None, vers
         record['inputGuards'].update(json.loads(browser_inputs.read_text())['inputGuards'])
         record['sourceHashes'].update({'../native-icon-bridge/' + p.name: sha(p.read_bytes())
             for p in (HERE.parent / 'native-icon-bridge').iterdir() if p.suffix in ('.py', '.cpp', '.h')})
+    aion2_browser = output / 'aion2-browser-inputs.json'
+    if aion2_browser.exists():
+        bridge = json.loads(aion2_browser.read_text(encoding='utf-8'))
+        record.setdefault('inputGuards', {}).update(bridge['inputGuards'])
+        for path, digest in bridge['sourceHashes'].items():
+            if sha(Path(path).read_bytes()) != digest:
+                raise ValueError('Aion 2 browser input changed during the build')
+            record['sourceHashes'][Path(os.path.relpath(path, HERE)).as_posix()] = digest
     (output / 'manifest.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
     print('Built/staged', len(files), 'files; live client unchanged.')
 

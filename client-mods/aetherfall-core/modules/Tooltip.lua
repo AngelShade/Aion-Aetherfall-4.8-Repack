@@ -67,7 +67,7 @@ end
 function M:Find()
     S.tooltips, S.checked = S.tooltips or {}, S.checked or {}
     for id = 1, PLUGIN_FIRST - 1 do
-        local d = dialog(id)
+        local d = not AF.Native.IsPluginSlot(id) and dialog(id)
         if d then
             if S.checked[id] ~= identity(d) then
                 S.checked[id] = identity(d); S.tooltips[id] = nil

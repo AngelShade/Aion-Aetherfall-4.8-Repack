@@ -1,6 +1,6 @@
 -- Registered feature adapters keep the editor independent of frame types.
-local M=AF:NewModule('Shortcuts',{scope='profile',needs={'Placement','HUD'},defaults={menusize={34,'int',24,48,2},menucols={7,'int',1,14,1},menugap={4,'int',0,16,2}}})
-local S={}
+local M=AF:NewModule('Shortcuts',{scope='profile',needs={'Placement','HUD','Appearance'},defaults={menusize={34,'int',24,48,2},menucols={7,'int',1,14,1},menugap={4,'int',0,16,2}}})
+local S={aion2=false}
 local N=AF.Native
 local D=AFCore and AFCore.DIALOG or {}
 local call,n,scale,screen=N.Call,N.Number,N.Scale,N.Screen
@@ -10,7 +10,7 @@ local function get(key) return M.db[key] end
 local function key(id) return AF.Movers:Key(id) end
 local function position(id,d) return AF.Movers:Get(id,d) end
 local function remember(...) return AF.Movers:Remember(...) end
-local function design(id) return AF:Call('Placement','Design',id) end
+local function design(id,width,height) return AF:Call('Placement','Design',id,width,height) end
 local function designRef(id) return AF:Call('Placement','DesignRef',id) end
 local function defaultSpot(id,d) return AF:Call('Placement','DefaultSpot',id,d) end
 local MENU_ID = 0x800
@@ -22,9 +22,25 @@ local MENU_BUTTONS = {
     {'wardrobe_menu_button', 'Wardrobe', 'button'}, {'central_market_button', 'Market', 'button'},
     {'item_shop_container', 'Shop', 'container'},
     {'mail_notice', 'Mail', 'button', {'mail_full_notice', 'express_mail_notice', 'cash_mail_notice'}},
-    -- The interface's own (the core runs "/say .broker" and "/afui" from the start menu's handler).
+    -- The interface's own (the core runs "/say .broker", "/afui", and "/codex" from the start menu's handler).
     {'aetherfall_broker_button', 'Broker', 'button'}, {'aetherfall_menu_button', 'Interface', 'button'},
+    {'aetherfall_codex_button', 'Codex', 'button'},
 }
+local STOCK_COUNT=#MENU_BUTTONS
+for _, button in ipairs(AF.Skin.Aion2Navigation) do
+    MENU_BUTTONS[#MENU_BUTTONS+1] = button
+end
+local DONOR_COUNT=#MENU_BUTTONS-STOCK_COUNT
+local function buttonCount()
+    return S.aion2 and #MENU_BUTTONS or STOCK_COUNT
+end
+local function visualSlot(index)
+    if not S.aion2 then return index end
+    if index>STOCK_COUNT then return MENU_BUTTONS[index].slot end
+    if index==1 then return DONOR_COUNT+2 end
+    if index==2 then return DONOR_COUNT+1 end
+    return index+DONOR_COUNT
+end
 local function menuManaged()
     local d = D.start and N:Resource('menu') and dialog(D.start)
     return d and d.name == 'start_dialog' and d or nil
@@ -36,29 +52,116 @@ local function menuGrid(sw,sh)
     local size = get('menusize') * s
     local ox, oy
     local m = AF.Movers:Get(MENU_GROUP) or (D.start and AF.Movers:Get(D.start))
-    if m then ox, oy = m[1] * sw, m[2] * sh else ox, oy = design(D.start) end
-    if not ox then return end
     local pitch = size + get('menugap') * s
     local maxcols=math.max(1,math.floor((sw+get('menugap')*s)/pitch))
     local maxrows=math.max(1,math.floor((sh+get('menugap')*s)/pitch))
-    local cols=math.min(maxcols,math.max(math.ceil(#MENU_BUTTONS/maxrows),get('menucols')))
-    local width = math.min(cols, #MENU_BUTTONS) * pitch - get('menugap') * s
-    local height = math.ceil(#MENU_BUTTONS / cols) * pitch - get('menugap') * s
+    local count=buttonCount()
+    local cols=math.min(maxcols,math.max(math.ceil(count/maxrows),get('menucols')))
+    local width = math.min(cols, count) * pitch - get('menugap') * s
+    local height = math.ceil(count / cols) * pitch - get('menugap') * s
+    if m then ox, oy = m[1] * sw, m[2] * sh else ox, oy = design(D.start,width,height) end
+    if not ox then return end
     ox, oy = math.max(0, math.min(sw - width, ox)), math.max(0, math.min(sh - height, oy))
     return {x=ox,y=oy,size=size,pitch=pitch,cols=cols,w=width,h=height}
 end
 function M:Metrics()local sw,sh=screen();return menuGrid(sw,sh)end
-local function buttonSpot(k, sw, sh)
-    local layout=featureLayout('start_dialog',D.start)
-    if not MENU_BUTTONS[k] or not featureWidget(layout,MENU_BUTTONS[k][1]) then return end
-    local grid=menuGrid(sw,sh);if not grid then return end
-    local p=AF.Movers:Get(MENU_ID+k)
-    if p then return math.max(0,math.min(sw-grid.size,p[1]*sw)),math.max(0,math.min(sh-grid.size,p[2]*sh)),grid.size,grid.size end
-    return grid.x+((k-1)%grid.cols)*grid.pitch,grid.y+math.floor((k-1)/grid.cols)*grid.pitch,grid.size,grid.size
+local function gridSpot(grid,slot)
+    local index=slot-1
+    return {grid.x+(index%grid.cols)*grid.pitch,grid.y+math.floor(index/grid.cols)*grid.pitch,grid.size,grid.size}
 end
-local function buttonMoverRect(k,sw,sh)
-    local x,y,width,height=buttonSpot(k,sw,sh)
-    if not x then return end
+local function openCell(spots,cell,sw,sh)
+    local x,y,w,h=unpack(cell)
+    if x<0 or y<0 or x+w>sw or y+h>sh then return end
+    for _,other in pairs(spots) do
+        if x<other[1]+other[3] and x+w>other[1] and y<other[2]+other[4] and y+h>other[2] then return end
+    end
+    return cell
+end
+local function freeCell(spots,grid,sw,sh,slot)
+    local size=grid.size
+    local lastRow=math.floor((sh-grid.y-size)/grid.pitch)
+    local lastCol=math.min(grid.cols,math.floor((sw-grid.x-size)/grid.pitch)+1)
+    if slot then
+        local target=gridSpot(grid,slot)
+        local best,bestDistance
+        for row=0,lastRow do
+            for col=0,lastCol-1 do
+                local cell=openCell(spots,gridSpot(grid,row*grid.cols+col+1),sw,sh)
+                if cell then
+                    local dx,dy=cell[1]-target[1],cell[2]-target[2]
+                    local distance=dx*dx+dy*dy
+                    if not bestDistance or distance<bestDistance then best,bestDistance=cell,distance end
+                end
+            end
+        end
+        if best then return best end
+    else
+        for row=0,lastRow do
+            for col=0,lastCol-1 do
+                local cell=openCell(spots,gridSpot(grid,row*grid.cols+col+1),sw,sh)
+                if cell then return cell end
+            end
+        end
+    end
+    for y=0,sh-size,grid.pitch do
+        for x=0,sw-size,grid.pitch do
+            local cell=openCell(spots,{x,y,size,size},sw,sh)
+            if cell then return cell end
+        end
+    end
+end
+local function menuSpots(sw,sh)
+    local spots,pending={},{}
+    local grid=menuGrid(sw,sh)
+    if not grid then return spots end
+    local layout=featureLayout('start_dialog',D.start)
+    local count=buttonCount()
+    for k=1,count do
+        if featureWidget(layout,MENU_BUTTONS[k][1]) then
+            local p=AF.Movers:Get(MENU_ID+k)
+            if p then
+                local size=grid.size
+                spots[k]={math.max(0,math.min(sw-size,p[1]*sw)),math.max(0,math.min(sh-size,p[2]*sh)),size,size}
+            else
+                pending[k]=true
+            end
+        end
+    end
+    for k=1,STOCK_COUNT do
+        if pending[k] then spots[k]=openCell(spots,gridSpot(grid,visualSlot(k)),sw,sh) end
+    end
+    for k=count,STOCK_COUNT+1,-1 do
+        if pending[k] then spots[k]=openCell(spots,gridSpot(grid,visualSlot(k)),sw,sh) end
+    end
+    for k=1,STOCK_COUNT do
+        if pending[k] and not spots[k] then spots[k]=freeCell(spots,grid,sw,sh,visualSlot(k)) or gridSpot(grid,visualSlot(k)) end
+    end
+    for k=count,STOCK_COUNT+1,-1 do
+        if pending[k] and not spots[k] then spots[k]=freeCell(spots,grid,sw,sh) end
+    end
+    return spots,layout
+end
+local function showDonor(name,visible,menu)
+    if S.navInstance~=menu.instance then S.navInstance,S.navShown=menu.instance,{} end
+    S.navShown=S.navShown or {}
+    if S.navShown[name]==visible then return end
+    if AFCore.WidgetShown(D.start,name,visible) then S.navShown[name]=visible end
+end
+local function onAppearance()
+    local enabled=AF:Call('Appearance','UseAion2Layout')==true
+    if S.aion2==enabled then return end
+    S.aion2=enabled
+    if not enabled then
+        local menu=menuManaged()
+        if menu then
+            for k=STOCK_COUNT+1,#MENU_BUTTONS do showDonor(MENU_BUTTONS[k][1],false,menu) end
+        end
+    end
+end
+local function buttonMoverRect(k,sw,sh,spots)
+    local spot=(spots or menuSpots(sw,sh))[k]
+    if not spot then return end
+    local x,y,width,height=unpack(spot)
     if MENU_BUTTONS[k][1]=='item_shop_container' then
         local ui=AFCore.UI
         for _,row in ipairs(ui and ui.skins and ui.skins.af_shortcut_mkt_shop_up or {})do
@@ -71,11 +174,11 @@ local function buttonMoverRect(k,sw,sh)
     end
     return x,y,width,height,0,0
 end
-local function menuBounds()
-    local sw,sh=screen();local x0,y0,x1,y1=math.huge,math.huge,-math.huge,-math.huge
-    for k in ipairs(MENU_BUTTONS) do
-        local x,y,width,height=buttonSpot(k,sw,sh)
-        if x then x0,y0,x1,y1=math.min(x0,x),math.min(y0,y),math.max(x1,x+width),math.max(y1,y+height) end
+local function menuBounds(spots)
+    local x0,y0,x1,y1=math.huge,math.huge,-math.huge,-math.huge
+    for _,spot in pairs(spots) do
+        local x,y,width,height=unpack(spot)
+        x0,y0,x1,y1=math.min(x0,x),math.min(y0,y),math.max(x1,x+width),math.max(y1,y+height)
     end
     if x0<math.huge then return x0,y0,x1-x0,y1-y0 end
 end
@@ -105,26 +208,26 @@ end
 -- left out (RelicCalc registers them from its OnLoad, after every plugin file has run).
 function M:Hold(pinned,sw,sh,menu)
     if menu then
-        local spots, x0, y0, x1, y1 = {}, math.huge, math.huge, -math.huge, -math.huge
-        for k = 1, #MENU_BUTTONS do
-            local x, y, bw, bh = buttonSpot(k, sw, sh)
-            if x then
-                spots[k] = {x, y, bw, bh}
-                x0, y0, x1, y1 = math.min(x0, x), math.min(y0, y), math.max(x1, x + bw), math.max(y1, y + bh)
-            end
-        end
-        if x0 < math.huge then
+        local spots,layout=menuSpots(sw,sh)
+        local x0,y0,width,height=menuBounds(spots)
+        if x0 then
             if not S.menuGaps then S.menuGaps = AFCore.Gaps(D.start, true) end
             pinned[D.start] = true
-            AFCore.Pin(D.start, x0, y0, 0, false, x1 - x0, y1 - y0)
+            local rootHeld=AFCore.Pin(D.start,x0,y0,0,false,width,height)
             for k, b in ipairs(MENU_BUTTONS) do
                 local sp = spots[k]
-                for _, name in ipairs(sp and {b[1], unpack(b[4] or {})} or {}) do
-                    AFCore.Pin(D.start, sp[1] - x0, sp[2] - y0, 0, false, sp[3], sp[4], name, b[3])
-                    pinned[D.start .. ':' .. name] = {D.start, name}
+                if k>STOCK_COUNT then
+                    local held=rootHeld and sp and AFCore.Pin(D.start,sp[1]-x0,sp[2]-y0,0,false,sp[3],sp[4],b[1],b[3])
+                    if held then pinned[D.start..':'..b[1]]={D.start,b[1]} end
+                    if S.aion2 then showDonor(b[1],held==true,menu) end
+                elseif sp then
+                    for _, name in ipairs({b[1], unpack(b[4] or {})}) do
+                        AFCore.Pin(D.start,sp[1]-x0,sp[2]-y0,0,false,sp[3],sp[4],name,b[3])
+                        pinned[D.start..':'..name]={D.start,name}
+                    end
                 end
                 if sp and b[1]=='item_shop_container' then
-                    local layout=featureLayout('start_dialog',D.start);local parent=featureWidget(layout,b[1])
+                    local parent=featureWidget(layout,b[1])
                     if parent then
                         for _,node in pairs(layout.paths) do
                             local r=node.rect
@@ -140,9 +243,16 @@ function M:Hold(pinned,sw,sh,menu)
                 end
             end
         end
-        local gx,gy,gw,gh=menuBounds()
-        AF:Send('RefreshMoverRange',MENU_ID+1,MENU_ID+#MENU_BUTTONS,sw,sh,{id=MENU_GROUP,x=gx,y=gy,w=gw,h=gh})
+        AF:Send('RefreshMoverRange',MENU_ID+1,MENU_ID+#MENU_BUTTONS,sw,sh,x0 and {id=MENU_GROUP,x=x0,y=y0,w=width,h=height})
     end
+end
+function M:OnDisable()
+    S.aion2=false
+    local menu=menuManaged()
+    if menu and S.navShown then
+        for k=STOCK_COUNT+1,#MENU_BUTTONS do showDonor(MENU_BUTTONS[k][1],false,menu) end
+    end
+    S.navInstance,S.navShown=nil,nil
 end
 function M:Align(resetAnchor)
     for k in ipairs(MENU_BUTTONS) do
@@ -158,9 +268,9 @@ end
 function M:ButtonRects()
     local d = menuManaged(); if not d then return {} end
     local sw, sh = screen(); local rects = {}
+    local spots=menuSpots(sw,sh)
     for k in ipairs(MENU_BUTTONS) do
-        local x, y, bw, bh = buttonSpot(k, sw, sh)
-        if x then rects[#rects + 1] = {x, y, bw, bh} end
+        if spots[k] then rects[#rects+1]=spots[k] end
     end
     return rects, {d.x, d.y, d.w, d.h}
 end
@@ -176,12 +286,12 @@ function M:FormatOption(spec)
     return tostring(requested)..(spec.unit or '')..(m and m.cols~=requested and (' ('..m.cols..' fit)') or '')
 end
 function M:Candidates(emit,sw,sh)
-    if menuManaged() then
-        local x,y,width,height=menuBounds()
-        if x then emit({id=MENU_GROUP,x=x,y=y,w=width,h=height,exact=true,label='Shortcuts (all)'},false) end
-    end
-    for k=1,menuManaged() and #MENU_BUTTONS or 0 do
-        local x,y,bw,bh,ox,oy=buttonMoverRect(k,sw,sh)
+    if not menuManaged() then return end
+    local spots=menuSpots(sw,sh)
+    local x,y,width,height=menuBounds(spots)
+    if x then emit({id=MENU_GROUP,x=x,y=y,w=width,h=height,exact=true,label='Shortcuts (all)'},false) end
+    for k=1,buttonCount() do
+        local x,y,bw,bh,ox,oy=buttonMoverRect(k,sw,sh,spots)
         if x then emit({id=MENU_ID+k,x=x,y=y,w=bw,h=bh,ox=ox,oy=oy,exact=true,label=MENU_BUTTONS[k][2]},true) end
     end
 end
@@ -196,10 +306,11 @@ function M:Move(mv,x,y,sw,sh)
     if mv.id==MENU_GROUP then
         local dx,dy=x-mv.x,y-mv.y;local grid=menuGrid(sw,sh)
         if not grid then return false end
+        local spots=menuSpots(sw,sh)
         for index in ipairs(MENU_BUTTONS) do
-            if AF.Movers:Get(MENU_ID+index) then
-                local bx,by=buttonSpot(index,sw,sh)
-                if bx then remember(MENU_ID+index,nil,bx+dx,by+dy,sw,sh) end
+            local spot=spots[index]
+            if spot and AF.Movers:Get(MENU_ID+index) then
+                remember(MENU_ID+index,nil,spot[1]+dx,spot[2]+dy,sw,sh)
             end
         end
         remember(MENU_GROUP,nil,grid.x+dx,grid.y+dy,sw,sh)
@@ -211,8 +322,9 @@ function M:Reset(mv,sw,sh)
     if mv.id==MENU_GROUP then return self:Align(true) end
     local x,y,w,h,ox,oy=buttonMoverRect(mv.id-MENU_ID,sw,sh)
     AF:Send('MoverGeometry',mv.id,x,y,w,h,ox,oy,false,true)
+    AF:Send('HoldLayout')
 end
-local ON_HUD={['/companions']=true,['/seasonpass']=true,['/journey']=true,['/wardrobe']=true,['/privatewarehouse']=true,['/say .broker']=true,['/afui']=true}
+local ON_HUD={['/companions']=true,['/seasonpass']=true,['/journey']=true,['/wardrobe']=true,['/privatewarehouse']=true,['/say .broker']=true,['/afui']=true,['/codex']=true}
 function M:AllowMenu(command)
     if ON_HUD[tostring(command)] and AF:Call('HUD','Active') then S.leftOut=(S.leftOut or 0)+1;return false end
     return true
@@ -220,4 +332,5 @@ end
 function M:Diagnostics() return AF.Copy(S) end
 M:Listen('PinsReleased',function() S.menuGaps=nil end)
 M:Listen('RecoverNativeWindows',function() S.menuGaps=nil end)
+M:Listen('AppearanceChanged',onAppearance)
 AF.Movers:Register('shortcuts',{owner='Shortcuts',order=40,first=MENU_ID+1,last=MENU_GROUP,candidates='Candidates',bounds='Bounds',clamp='Clamp',move='Move',reset='Reset',category='Menus',tab='Shortcuts',group=MENU_GROUP})

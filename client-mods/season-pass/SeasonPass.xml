@@ -1,0 +1,715 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Screen widget_cnt="450">
+  <Dialog name="PrivateSeasonPass" frame="0,0,1280,960" close_offset="4000,4000" flag="not_visible;not_movable;fittoscreenwidth;fittoscreenheight" title_height="0">
+    <Scripts>
+      <OnLoad>SeasonPassNative_OnLoad();</OnLoad>
+      <OnEvent>SeasonPassNative_OnEvent(event, ...);</OnEvent>
+    </Scripts>
+    <Widget type="editbox" name="SeasonPassNativeTx" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeMeta" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeHover" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeIcons" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx1" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx2" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx3" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx4" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx5" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx6" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx7" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx8" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx9" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx10" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx11" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx12" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx13" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx14" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="SeasonPassNativeRx15" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="image" name="SPBackdrop" frame="0,0,1,1" flag="not_active" />
+    <Widget type="image" name="SPTopBar" frame="0,0,1,1" flag="not_active" />
+    <Widget type="static" name="SPBrand" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="static" name="SPCharInfo" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+    <Widget type="button" style="pushbutton" name="SPRefresh" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Refresh" HAlign="center">
+      <Scripts>
+        <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+      </Scripts>
+    </Widget>
+    <Widget type="button" style="pushbutton" name="SPCloseBtn" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+      <Scripts>
+        <OnClick>SeasonPassNative_Close();</OnClick>
+      </Scripts>
+    </Widget>
+    <Widget type="image" name="SPHeroBanner" frame="0,0,1,1" flag="not_active" />
+    <Widget type="static" name="SPHeroKicker" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="static" name="SPHeroTitle" frame="0,0,1,1" font="credit_team" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="static" name="SPHeroSub" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="static" name="SPHeroDates" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="static" name="SPHeroPerks" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="image" name="SPLevelCard" frame="0,0,1,1" flag="not_active" />
+    <Widget type="image" name="SPLevelCrest" frame="0,0,1,1" flag="not_active" />
+    <Widget type="static" name="SPLevelCap" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="static" name="SPLevelNum" frame="0,0,1,1" font="credit_team" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="static" name="SPTierBadge" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+    <Widget type="static" name="SPXpText" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="static" name="SPPctText" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+    <Widget type="image" name="SPXpBg" frame="0,0,1,1" flag="not_active" />
+    <Widget type="image" name="SPXpFill" frame="0,0,1,1" flag="not_active" />
+    <Widget type="static" name="SPNextRew" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="button" style="pushbutton" name="SPUpgradeBtn" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Upgrade Pass" HAlign="center">
+      <Scripts>
+        <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+      </Scripts>
+    </Widget>
+    <Widget type="image" name="SPMainPanel" frame="0,0,1,1" flag="not_active" />
+    <Widget type="button" style="pushbutton" name="SPTab1" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Rewards" HAlign="center">
+      <Scripts>
+        <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+      </Scripts>
+    </Widget>
+    <Widget type="button" style="pushbutton" name="SPTab2" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Missions" HAlign="center">
+      <Scripts>
+        <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+      </Scripts>
+    </Widget>
+    <Widget type="button" style="pushbutton" name="SPTab3" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Unlock Pass" HAlign="center">
+      <Scripts>
+        <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+      </Scripts>
+    </Widget>
+    <Widget type="button" style="pushbutton" name="SPTab4" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Collection" HAlign="center">
+      <Scripts>
+        <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+      </Scripts>
+    </Widget>
+    <Widget type="button" style="pushbutton" name="SPClaimAll" frame="0,0,1,1" font="ui_default" preset="v5_button" text="No rewards to claim" HAlign="center">
+      <Scripts>
+        <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+      </Scripts>
+    </Widget>
+    <Widget type="image" name="SPNavDiv" frame="0,0,1,1" flag="not_active" />
+    <Widget type="container" name="SPRewardsView" frame="0,0,1,1" flag="transparent">
+      <Widget type="button" style="pushbutton" name="SPChap1" frame="0,0,1,1" font="ui_default" preset="v5_button" text="1-5" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPChap2" frame="0,0,1,1" font="ui_default" preset="v5_button" text="6-10" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPChap3" frame="0,0,1,1" font="ui_default" preset="v5_button" text="11-15" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPChap4" frame="0,0,1,1" font="ui_default" preset="v5_button" text="16-20" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPChap5" frame="0,0,1,1" font="ui_default" preset="v5_button" text="21-25" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPChap6" frame="0,0,1,1" font="ui_default" preset="v5_button" text="26-30" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPMyLevel" frame="0,0,1,1" font="ui_default" preset="v5_button" text="My Level" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPPrevPage" frame="0,0,1,1" font="ui_default" preset="v5_button" text="&lt;" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="static" name="SPPageLbl" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPNextPage" frame="0,0,1,1" font="ui_default" preset="v5_button" text="&gt;" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPRailLine1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPRailLine2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPRailLine3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPRailLine4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPLvlHdr1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPLvlTxt1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPLvlHdr2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPLvlTxt2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPLvlHdr3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPLvlTxt3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPLvlHdr4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPLvlTxt4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPLvlHdr5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPLvlTxt5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPTrackBg1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPTrackCrest1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPTrackName1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPTrackSub1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="image" name="SPTrackBg2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPTrackCrest2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPTrackName2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPTrackSub2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="image" name="SPTrackBg3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPTrackCrest3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPTrackName3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPTrackSub3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell1" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName1" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell2" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName2" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell3" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName3" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell4" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName4" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell5" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName5" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell6" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName6" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell7" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell7" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon7" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg7" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty7" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal7" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName7" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState7" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell8" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell8" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon8" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg8" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty8" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal8" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName8" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState8" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell9" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell9" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon9" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg9" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty9" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal9" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName9" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState9" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell10" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell10" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon10" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg10" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty10" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal10" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName10" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState10" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell11" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell11" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon11" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg11" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty11" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal11" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName11" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState11" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell12" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell12" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon12" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg12" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty12" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal12" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName12" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState12" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell13" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell13" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon13" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg13" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty13" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal13" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName13" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState13" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell14" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell14" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon14" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg14" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty14" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal14" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName14" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState14" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPCell15" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPCellWell15" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellIcon15" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPCellQtyBg15" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellQty15" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPCellSeal15" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPCellName15" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPCellState15" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="image" name="SPFinPanel" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPFinTitle" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPFinHint" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPFinBtn1" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPFinWell1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPFinIcon1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPFinTag1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPFinName1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPFinBtn2" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPFinWell2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPFinIcon2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPFinTag2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPFinName2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPFinBtn3" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPFinWell3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPFinIcon3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPFinTag3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPFinName3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    </Widget>
+    <Widget type="container" name="SPMissionsView" frame="0,0,1,1" flag="not_visible;transparent">
+      <Widget type="image" name="SPMSumBg1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMSumTitle1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPMSumVal1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="image" name="SPMSumBarBg1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMSumBarFill1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMSumBg2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMSumTitle2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPMSumVal2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="image" name="SPMSumBarBg2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMSumBarFill2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMSumBg3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMSumTitle3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPMSumVal3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="image" name="SPMSumBarBg3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMSumBarFill3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="button" style="pushbutton" name="SPMFilter1" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Daily" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPMFilter2" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Weekly" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPMFilter3" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Season" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPMFilter4" frame="0,0,1,1" font="ui_default" preset="v5_button" text="All" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="static" name="SPMReset" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPMPrev" frame="0,0,1,1" font="ui_default" preset="v5_button" text="&lt;" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="static" name="SPMPage" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPMNext" frame="0,0,1,1" font="ui_default" preset="v5_button" text="&gt;" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPMRowBg1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowTitle1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPMRowDesc1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="image" name="SPMRowBarBg1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMRowBarFill1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowXp1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowProg1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowState1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="image" name="SPMRowBg2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowTitle2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPMRowDesc2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="image" name="SPMRowBarBg2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMRowBarFill2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowXp2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowProg2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowState2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="image" name="SPMRowBg3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowTitle3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPMRowDesc3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="image" name="SPMRowBarBg3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMRowBarFill3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowXp3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowProg3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowState3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="image" name="SPMRowBg4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowTitle4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPMRowDesc4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="image" name="SPMRowBarBg4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMRowBarFill4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowXp4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowProg4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowState4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="image" name="SPMRowBg5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowTitle5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPMRowDesc5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="image" name="SPMRowBarBg5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMRowBarFill5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowXp5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowProg5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowState5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="image" name="SPMRowBg6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowTitle6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPMRowDesc6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="image" name="SPMRowBarBg6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPMRowBarFill6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPMRowXp6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowProg6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMRowState6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="static" name="SPMNote" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    </Widget>
+    <Widget type="container" name="SPPassesView" frame="0,0,1,1" flag="not_visible;transparent">
+      <Widget type="static" name="SPPassHead" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="image" name="SPPassBg1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPPassCrest1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPPassTag1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassName1" frame="0,0,1,1" font="credit_team" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassPrice1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassInc1" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassPerks1" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" />
+      <Widget type="button" style="pushbutton" name="SPPassFinBtn1" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPPassFinWell1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPPassFinIcon1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPPassFinTag1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPPassFinTxt1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPPassBuy1" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPPassBg2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPPassCrest2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPPassTag2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassName2" frame="0,0,1,1" font="credit_team" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassPrice2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassInc2" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassPerks2" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" />
+      <Widget type="button" style="pushbutton" name="SPPassFinBtn2" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPPassFinWell2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPPassFinIcon2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPPassFinTag2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPPassFinTxt2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPPassBuy2" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPPassBg3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPPassCrest3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPPassTag3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassName3" frame="0,0,1,1" font="credit_team" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassPrice3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassInc3" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="static" name="SPPassPerks3" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" />
+      <Widget type="button" style="pushbutton" name="SPPassFinBtn3" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPPassFinWell3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPPassFinIcon3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPPassFinTag3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPPassFinTxt3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPPassBuy3" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+    </Widget>
+    <Widget type="container" name="SPHistoryView" frame="0,0,1,1" flag="not_visible;transparent">
+      <Widget type="static" name="SPHistInfo" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistPrev" frame="0,0,1,1" font="ui_default" preset="v5_button" text="&lt;" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="static" name="SPHistPage" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistNext" frame="0,0,1,1" font="ui_default" preset="v5_button" text="&gt;" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="static" name="SPHistEmpty" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistRow1" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPHistWell1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPHistIcon1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPHistName1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistSub1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistDate1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistRow2" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPHistWell2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPHistIcon2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPHistName2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistSub2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistDate2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistRow3" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPHistWell3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPHistIcon3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPHistName3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistSub3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistDate3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistRow4" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPHistWell4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPHistIcon4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPHistName4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistSub4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistDate4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistRow5" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPHistWell5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPHistIcon5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPHistName5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistSub5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistDate5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistRow6" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPHistWell6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPHistIcon6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPHistName6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistSub6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistDate6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistRow7" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPHistWell7" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPHistIcon7" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPHistName7" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistSub7" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistDate7" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPHistRow8" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPHistWell8" frame="0,0,1,1" flag="not_active" />
+      <Widget type="image" name="SPHistIcon8" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPHistName8" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistSub8" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPHistDate8" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+    </Widget>
+    <Widget type="static" name="SPStatus" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+    <Widget type="static" name="SPDeadline" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="right" VAlign="middle" />
+    <Widget type="container" name="SPModalShade" frame="0,0,1,1" flag="not_visible;transparent">
+      <Widget type="button" style="pushbutton" name="SPModalScrim" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_CloseModal();</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="image" name="SPModalCard" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPModalKicker" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPModalTitle" frame="0,0,1,1" font="credit_team" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPModalClose" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_CloseModal();</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPModalIconWell" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPModalIcon" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPModalMeta" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPModalDesc" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" />
+      <Widget type="static" name="SPBoxHeader" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxPrev" frame="0,0,1,1" font="ui_default" preset="v5_button" text="&lt;" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="static" name="SPBoxPage" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" HAlign="center" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxNext" frame="0,0,1,1" font="ui_default" preset="v5_button" text="&gt;" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPBoxRow1" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon1" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName1" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow2" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon2" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName2" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow3" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon3" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName3" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow4" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon4" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName4" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow5" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon5" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName5" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow6" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon6" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName6" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow7" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon7" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName7" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow8" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon8" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName8" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow9" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon9" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName9" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow10" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon10" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName10" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow11" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon11" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName11" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="button" style="pushbutton" name="SPBoxRow12" frame="0,0,1,1" font="ui_default" preset="v5_button" HAlign="center" />
+      <Widget type="image" name="SPBoxIcon12" frame="0,0,1,1" flag="not_active" />
+      <Widget type="static" name="SPBoxName12" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" scroll_type="invisible" VAlign="middle" />
+      <Widget type="static" name="SPModalNote" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" />
+      <Widget type="static" name="SPModalError" frame="0,0,1,1" font="ui_default" flag="not_active;multiline;wordwrap" scroll_type="invisible" />
+      <Widget type="button" style="pushbutton" name="SPModalCancel" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Back" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_CloseModal();</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" style="pushbutton" name="SPModalConfirm" frame="0,0,1,1" font="ui_default" preset="v5_button" text="Confirm" HAlign="center">
+        <Scripts>
+          <OnClick>SeasonPassNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+    </Widget>
+  </Dialog>
+</Screen>

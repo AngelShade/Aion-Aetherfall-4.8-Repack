@@ -10,12 +10,46 @@ local BAR_LABELS={
     Normal='Normal: 4 m',Far='Far: 8 m',Pull='Pull',Kill='Kill mark',CC='CC mark',
     Clear='Clear marks',Hint='Travel slots by role; regroup after combat',
 }
+local BAR_TOOLTIPS={
+    Attack='All your companions: attack your selected hostile PvE target',
+    Follow='All your companions: follow you',
+    Stay='All your companions: hold position; skills remain available',
+    Summon='Summon all your active companions near you while out of combat',
+    Guard='All your companions: guard this position',
+    Passive='All your companions: stop attacking and follow without casting',
+    Circle='Circle formation around you while following; regroup after combat',
+    Box='Box formation around you while following; regroup after combat',
+    Line='Companions on both sides; an odd companion covers the front',
+    Spread='A wider circle around you while following; regroup after combat',
+    Close='Set follow spacing to 2 m for all active private companions; keep attack spacing',
+    Normal='Set follow spacing to 4 m for all active private companions; keep attack spacing',
+    Far='Set follow spacing to 8 m for all active private companions; keep attack spacing',
+    Manage='Open the companion roster and individual settings',
+    Pull='Your tank pulls your selected monster back to the party',
+    Kill='Mark your selected monster: every companion focuses it',
+    CC='Mark your selected monster for sleep, paralysis or fear; nobody hits it',
+    Clear='Remove the kill and crowd-control marks',
+}
+local function syncBarTooltips(force)
+    local raw = (AFCore and AFCore.BotBinds and AFCore.BotBinds()) or ''
+    if not force and raw == B.lastBotBinds then return end
+    B.lastBotBinds = raw
+    local binds = {}
+    for key, binding in raw:gmatch('([^|=]+)=([^|=]+)') do binds[key] = binding end
+    for part, tip in pairs(BAR_TOOLTIPS) do
+        local key = binds[part]
+        local text = L(tip)
+        if key and key ~= '' then text = '[' .. key .. '] ' .. text end
+        widget(part):SetTooltip(text)
+    end
+end
 local function localizeBarLabels()
     -- The installed XML still supplies its English captions when no dictionary is present.
     for part,source in pairs(BAR_LABELS) do
         local caption=L(source)
         if caption~=source then widget(part):SetText(caption) end
     end
+    syncBarTooltips(true)
 end
 function PlayerBotBar_ApplyVisibility()
     local identity = tostring(GetServerName() or '') .. ':' .. tostring(UnitName('player') or '')
@@ -27,6 +61,8 @@ function PlayerBotBar_ApplyVisibility()
     if show then PlayerBotBar:Show() else PlayerBotBar:Hide() end
 end
 local function rememberMode()
+    B.persistMode=true
+    if B.loaded then widget('Mode'):SetText(tostring(B.mode)) end
     if AFUI and AFUI.RememberCompanionMode then AFUI.RememberCompanionMode(B.mode) end
 end
 function PlayerBotBar_Layout()
@@ -43,16 +79,19 @@ function PlayerBotBar_Layout()
     for _,name in ipairs({'Guard','Passive','Manage','Circle','Box','Line','Spread','Close','Normal','Far','Pull','Kill','CC','Clear','Hint'}) do visible(name,B.mode==1) end
     widget('More'):SetText(B.mode==1 and '-' or '+')
     widget('More'):SetTooltip(L(B.mode==1 and 'Collapse party commands' or 'Expand party commands'))
-    if B.loaded then widget('Mode'):SetText(tostring(B.mode)) end
+    if B.loaded and B.persistMode then widget('Mode'):SetText(tostring(B.mode)) end
 end
 function PlayerBotBar_Click(name)
     g_AddonName='RelicCalc'
-    if name=='PlayerBotBarHide' then B.previous=B.mode;B.mode=2;PlayerBotBar_Layout();rememberMode();return end
-    if name=='PlayerBotBarIcon' then B.mode=B.previous or 0;PlayerBotBar_Layout();rememberMode();return end
-    if name=='PlayerBotBarMore' then B.mode=B.mode==1 and 0 or 1;PlayerBotBar_Layout();rememberMode();return end
-    if name=='PlayerBotBarManage' then PrivateCompanions_Open();return end
+    if name=='PlayerBotBarHide' then B.previous=B.mode;B.mode=2;rememberMode();PlayerBotBar_Layout();return end
+    if name=='PlayerBotBarIcon' then B.mode=B.previous or 0;rememberMode();PlayerBotBar_Layout();return end
+    if name=='PlayerBotBarMore' then B.mode=B.mode==1 and 0 or 1;rememberMode();PlayerBotBar_Layout();return end
+    if name=='PlayerBotBarManage' then if PrivateCompanions_Open then PrivateCompanions_Open() end;return end
     local command=({PlayerBotBarAttack='attack',PlayerBotBarFollow='follow',PlayerBotBarStay='stay',PlayerBotBarSummon='summon',PlayerBotBarGuard='guard',PlayerBotBarPassive='passive',PlayerBotBarCircle='formation_circle',PlayerBotBarBox='formation_box',PlayerBotBarLine='formation_line',PlayerBotBarSpread='formation_spread',PlayerBotBarClose='distance_close',PlayerBotBarNormal='distance_normal',PlayerBotBarFar='distance_far',PlayerBotBarPull='pull',PlayerBotBarKill='mark_kill',PlayerBotBarCC='mark_cc',PlayerBotBarClear='mark_clear'})[name]
-    if command and B.ready and widget('Tx'):GetText()=='' then widget('Tx'):SetText(command) end
+    if command and B.ready then
+        if widget('Tx'):GetText()=='' then widget('Tx'):SetText(command)
+        else B.pendingCommand=command end
+    end
 end
 function PlayerBotBar_Open()
     g_AddonName='RelicCalc'
@@ -325,31 +364,42 @@ function PlayerBotBar_OnEvent(event)
         PlayerBotPull_Finish()
         -- Keep the dialog hidden until the native bridge supplies its saved
         -- mode and the current character's interface preference has loaded.
-        B.waiting=true;B.ready=false;B.shown=nil;PlayerBotBar:Hide()
+        B.waiting=true;B.ready=false;B.shown=nil;B.pendingCommand=nil;PlayerBotBar:Hide()
         B.matchId=nil
     elseif event=='ADDON_TIMER' then
+        B.timerTicks=(B.timerTicks or 0)+1
         local meta=widget('Meta'):GetText()
         local width,height,mode,ready=meta:match('^(%d+)|(%d+)|(%d+)|(%d+)$')
         if width then
-            if not B.loaded then B.loaded=true;B.mode=tonumber(mode);localizeBarLabels();PlayerBotBar_Layout() end
+            if not B.loaded then B.loaded=true;B.mode=tonumber(mode);B.persistMode=false;localizeBarLabels();PlayerBotBar_Layout() end
             B.ready=ready=='1';B.screenWidth=tonumber(width);B.screenHeight=tonumber(height)
         else B.ready=false end
+        if B.ready and B.pendingCommand and widget('Tx'):GetText()=='' then
+            widget('Tx'):SetText(B.pendingCommand);B.pendingCommand=nil
+        end
         if B.ready and (not AFUI or (AFUI.ready and AFUI.connected)) then B.waiting=false end
         if AFUI and AFUI.ready and (B.identity~=AFUI.identity or B.profile~=AFUI.Get('profile')) then
             B.identity=AFUI.identity;B.profile=AFUI.Get('profile')
             local saved=AFUI.Get('botbarmode')
-            if saved and saved>=0 then B.mode=saved;PlayerBotBar_Layout() end
+            if saved and saved>=0 then B.mode=saved;B.persistMode=false;PlayerBotBar_Layout() end
         end
         if B.openRequested and B.loaded and not B.waiting then
             if AFUI and AFUI.ready and AFUI.ShowCompanionBar then AFUI.ShowCompanionBar() end
-            B.openRequested=nil;B.mode=B.mode==2 and (B.previous or 0) or B.mode;PlayerBotBar_Layout();rememberMode()
+            B.openRequested=nil;B.mode=B.mode==2 and (B.previous or 0) or B.mode;rememberMode();PlayerBotBar_Layout()
         end
         PlayerBotBar_ApplyVisibility()
-        for _,name in ipairs({'Attack','Follow','Stay','Summon','Guard','Passive','Circle','Box','Line','Spread','Close','Normal','Far','Pull','Kill','CC','Clear'}) do widget(name):Enable(B.ready) end
+        if B.loaded then
+            B.bindTick = (B.bindTick or 0) + 1
+            if B.bindTick % 10 == 1 then pcall(syncBarTooltips, false) end
+        end
+        if B.lastReady ~= B.ready then
+            B.lastReady = B.ready
+            for _,name in ipairs({'Attack','Follow','Stay','Summon','Guard','Passive','Circle','Box','Line','Spread','Close','Normal','Far','Pull','Kill','CC','Clear'}) do widget(name):Enable(B.ready) end
+        end
         local result=widget('Rx'):GetText()
         if result~='' then widget('Rx'):SetText('');if result~='sent' then DEFAULT_CHAT_DIALOG:AddMessage(L(result),1,.7,.3) end end
-        -- The terms are optional; a failure here must never stop the command bar.
-        if not B.hireFailed and not pcall(hireTermsTick) then B.hireFailed=true end
+        -- The terms are optional; back off after a transient failure instead of disabling them forever.
+        if (not B.hireRetryAt or B.timerTicks>=B.hireRetryAt) and not pcall(hireTermsTick) then B.hireRetryAt=B.timerTicks+100 end
         if not pcall(pullTick) then PlayerBotPull_Finish() end
         -- RelicCalc has one shared addon timer, already maintained by Wardrobe.
         -- Do not change its .05 second interval or reset its timer here.
@@ -358,7 +408,7 @@ end
 function PlayerBotBar_OnLoad()
     g_AddonName='RelicCalc'
     PlayerBotPull_Finish()
-    B.loaded=false;B.ready=false;B.waiting=true;B.shown=nil;widget('Mode'):SetText('');widget('Tx'):SetText('')
+    B.loaded=false;B.ready=false;B.lastReady=false;B.waiting=true;B.shown=nil;B.pendingCommand=nil;B.persistMode=false;B.hireRetryAt=nil;B.timerTicks=0;widget('Mode'):SetText('');widget('Tx'):SetText('')
     PlayerBotBar:RegisterEvent('PLAYER_ENTERING_WORLD');PlayerBotBar:RegisterEvent('ADDON_TIMER')
     SlashCmdList['PLAYERBOTBAR']=PlayerBotBar_Open;SLASH_PLAYERBOTBAR1='/botbar'
     SlashCmdList['PLAYERBOTPULL']=pullStart;SLASH_PLAYERBOTPULL1='/companionpull'
@@ -367,22 +417,6 @@ function PlayerBotBar_OnLoad()
     PlayerBotBar:Hide();PlayerBotBar_Layout()
     widget('Icon'):SetTooltip(L('Show companion commands. Drag the top grip to move this icon.'))
     widget('Hide'):SetTooltip(L('Hide commands in a movable icon'))
-    widget('Attack'):SetTooltip(L('All your companions: attack your selected hostile PvE target'))
-    widget('Follow'):SetTooltip(L('All your companions: follow you'))
-    widget('Stay'):SetTooltip(L('All your companions: hold position; skills remain available'))
-    widget('Summon'):SetTooltip(L('Summon all your active companions near you while out of combat'))
-    widget('Guard'):SetTooltip(L('All your companions: guard this position'))
-    widget('Passive'):SetTooltip(L('All your companions: stop attacking and follow without casting'))
-    widget('Circle'):SetTooltip(L('Circle formation around you while following; regroup after combat'))
-    widget('Box'):SetTooltip(L('Box formation around you while following; regroup after combat'))
-    widget('Line'):SetTooltip(L('Companions on both sides; an odd companion covers the front'))
-    widget('Spread'):SetTooltip(L('A wider circle around you while following; regroup after combat'))
-    widget('Close'):SetTooltip(L('Set follow spacing to 2 m for all active private companions; keep attack spacing'))
-    widget('Normal'):SetTooltip(L('Set follow spacing to 4 m for all active private companions; keep attack spacing'))
-    widget('Far'):SetTooltip(L('Set follow spacing to 8 m for all active private companions; keep attack spacing'))
-    widget('Manage'):SetTooltip(L('Open the companion roster and individual settings'))
-    widget('Pull'):SetTooltip(L('Your tank pulls your selected monster back to the party'))
-    widget('Kill'):SetTooltip(L('Mark your selected monster: every companion focuses it'))
-    widget('CC'):SetTooltip(L('Mark your selected monster for sleep, paralysis or fear; nobody hits it'))
-    widget('Clear'):SetTooltip(L('Remove the kill and crowd-control marks'))
+    B.lastBotBinds=nil
+    syncBarTooltips(true)
 end

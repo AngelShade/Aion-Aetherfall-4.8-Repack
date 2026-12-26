@@ -5,7 +5,10 @@
 #include <initializer_list>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <string>
 #include "../shared/mod_text_catalog.h"
 
 // Aion 4.8 NA x64 native dlg_loot_roll. Called only on the native UI thread.
@@ -38,7 +41,61 @@ struct Placement {
     double scale=0,width=0,height=0,offsetX=0,offsetY=0;
     Vote identity{};
 } placements[5];
+HMODULE selfModule=nullptr;
 struct StackAnchor {bool custom=false;double x=0,y=0;} anchor;
+bool anchorLoaded=false;
+double savedAnchorX=-1.0,savedAnchorY=-1.0;
+ULONGLONG lastAnchorSaveMs=0;
+std::wstring anchor_path(){
+    if(!selfModule)return {};
+    wchar_t path[32768];
+    DWORD n=GetModuleFileNameW(selfModule,path,32768);
+    if(!n||n>=32768)return {};
+    return (std::filesystem::path(path).parent_path().parent_path()/L"Mods"/L"AetherfallUI"/L"loot-roll-anchor.cfg").wstring();
+}
+void load_anchor(){
+    if(anchorLoaded)return;
+    anchorLoaded=true;
+    auto path=anchor_path();if(path.empty())return;
+    HANDLE file=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+    if(file==INVALID_HANDLE_VALUE)return;
+    char buf[128]{};DWORD got=0;
+    bool ok=ReadFile(file,buf,sizeof(buf)-1,&got,nullptr) && got>0 && got<sizeof(buf);
+    CloseHandle(file);
+    if(!ok)return;
+    double x=0,y=0;
+    if(sscanf_s(buf,"x=%lf\ny=%lf",&x,&y)==2 && std::isfinite(x) && std::isfinite(y)){
+        x=std::max(0.0,std::min(1.0,x));
+        y=std::max(0.0,std::min(1.0,y));
+        anchor={true,x,y};
+        savedAnchorX=x;savedAnchorY=y;
+    }
+}
+void save_anchor_if_dirty(bool force=false){
+    if(!anchor.custom)return;
+    double x=std::max(0.0,std::min(1.0,anchor.x));
+    double y=std::max(0.0,std::min(1.0,anchor.y));
+    if(!std::isfinite(x)||!std::isfinite(y))return;
+    if(std::abs(x-savedAnchorX)<=0.002 && std::abs(y-savedAnchorY)<=0.002)return;
+    ULONGLONG now=GetTickCount64();
+    if(!force && lastAnchorSaveMs && now-lastAnchorSaveMs<250)return;
+    auto path=anchor_path();if(path.empty())return;
+    std::error_code ec;
+    auto dir=std::filesystem::path(path).parent_path();
+    if(!std::filesystem::is_directory(dir,ec))std::filesystem::create_directories(dir,ec);
+    char buf[96]{};
+    int len=std::snprintf(buf,sizeof(buf),"x=%.6f\ny=%.6f\n",x,y);
+    if(len<=0||len>=int(sizeof(buf)))return;
+    std::wstring temp=path+L".tmp";
+    HANDLE file=CreateFileW(temp.c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+    if(file==INVALID_HANDLE_VALUE)return;
+    DWORD written=0;
+    bool ok=WriteFile(file,buf,DWORD(len),&written,nullptr) && written==DWORD(len);
+    CloseHandle(file);
+    if(ok && MoveFileExW(temp.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING)){
+        savedAnchorX=x;savedAnchorY=y;lastAnchorSaveMs=now;
+    }else DeleteFileW(temp.c_str());
+}
 bool moved(const Rect& a,const Rect& b){return std::abs(a.x-b.x)>.01 || std::abs(a.y-b.y)>.01;}
 bool finite(const Rect& r){return std::isfinite(r.x) && std::isfinite(r.y) && std::isfinite(r.w) && std::isfinite(r.h);}
 }
@@ -50,7 +107,7 @@ extern "C" __declspec(dllexport) void AionLootLayout(Ptr dialog){
     Ptr greed=find(dialog,"greed");
     static const auto need=mod_text::label(L"Need"),bid=mod_text::label(L"Bid"),pass=mod_text::label(L"Pass",L"Loot Roll: Pass");
     text(find(dialog,"roll"),rolling?need:bid);text(find(dialog,"abandon"),pass);
-    if(!item)return;
+    if(!item){save_anchor_if_dirty(true);return;}
     Vote& vote=votes[slot];
     bool newItem=!same(vote,item);
     if(newItem){vote={field<int>(item,0x6dc),field<int>(item,0x6d8),field<int>(item,8),false,0};}
@@ -63,6 +120,7 @@ extern "C" __declspec(dllexport) void AionLootLayout(Ptr dialog){
     }
     double scale=*reinterpret_cast<double*>(g+0x1378ec8),width=*reinterpret_cast<double*>(g+0x1378ea8),height=*reinterpret_cast<double*>(g+0x1378eb0);
     if(!std::isfinite(scale) || scale<=0 || scale>4 || !std::isfinite(width) || !std::isfinite(height) || width<=0 || height<=0)return;
+    load_anchor();
     Ptr peers[5]{}, records[5]{}; int count=0;
     // One bounded pass over the native roll list supplies identities for all
     // rows. A newly initialized slot must never look like a title drag.
@@ -85,7 +143,7 @@ extern "C" __declspec(dllexport) void AionLootLayout(Ptr dialog){
             anchor.custom=true;anchor.x=(current.x-p.offsetX)/width;anchor.y=(current.y-p.offsetY)/height;
         }
     }
-    if(!count)return;
+    if(!count){save_anchor_if_dirty(true);return;}
     double h=128*scale,gap=5*scale,step=h+gap;
     int rows=std::max(1,std::min(count,int(std::max(0.0,height-16*scale)/step)));
     int columns=(count+rows-1)/rows;
@@ -117,6 +175,7 @@ extern "C" __declspec(dllexport) void AionLootLayout(Ptr dialog){
     if(held)for(int i=0;i<5;++i)if(peers[i]){
         auto& p=placements[i];bounds(peers[i],{x+p.offsetX,y+p.offsetY,334*scale,h});p.last=field<Rect>(peers[i],0x50);
     }
+    save_anchor_if_dirty();
 
 }
 
@@ -144,4 +203,8 @@ extern "C" __declspec(dllexport) int AionLootCommand(Ptr dialog,Ptr event){
     return 1;
 }
 
-BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID){if(reason==DLL_PROCESS_ATTACH)DisableThreadLibraryCalls(instance);return TRUE;}
+BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID){
+    if(reason==DLL_PROCESS_ATTACH){selfModule=instance;DisableThreadLibraryCalls(instance);}
+    else if(reason==DLL_PROCESS_DETACH)save_anchor_if_dirty(true);
+    return TRUE;
+}

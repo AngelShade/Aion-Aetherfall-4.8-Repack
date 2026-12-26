@@ -1,0 +1,42 @@
+{
+  "donor": "AION 2 Steam build 26581260",
+  "extractorRevision": "2682a36f2875b02a6b0f702bd39bb3a88bc34055",
+  "files": [
+    {
+      "path": "options-title-strip.dds",
+      "source": "/Game/UI/Resource/Sprite/Common_Deco/UT_Common_Deco_PopupMain_Top_L_Sprite",
+      "atlas": "Atlas_Common_Deco.png",
+      "atlasSha256": "c122df118b6f7faae849aee2328623b16069a9945af55c6d76c950f31136c634",
+      "crop": [
+        466.0,
+        44.0,
+        427.0,
+        50.0
+      ],
+      "dimensions": [
+        512,
+        64
+      ],
+      "adaptation": "Mirrored halves as in Popup_Template, composited over AFUI raised fill",
+      "sha256": "1b8f32a9e277b5eadabc757a5981f7d03b923c059e66c1b277d472f9f4e76905"
+    },
+    {
+      "path": "options-button-face.dds",
+      "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_02_Sprite",
+      "atlas": "Atlas_Common.Texture2D_1.png",
+      "atlasSha256": "6c5dc0e31d05f79461aab5af7059b10010ac6acc3712611f6552ef607afb7637",
+      "crop": [
+        336.0,
+        18.0,
+        308.0,
+        66.0
+      ],
+      "dimensions": [
+        256,
+        64
+      ],
+      "adaptation": "Resized to the 4.8 DDS canvas",
+      "sha256": "b771b0b395f3135b68194936a1d9c49ca9cd6eb53a7a2bce5ffc655a1622dd63"
+    }
+  ]
+}

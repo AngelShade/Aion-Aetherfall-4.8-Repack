@@ -8,7 +8,8 @@ for _,path in ipairs({'hp_gauge','hp_gauge_bg','mp_gauge','mp_gauge_bg','dp_gaug
 add(player.visuals,'level',STATIC);add(player.visuals,'dp_level',IMAGE)
 -- The game shows the DP gauge of the current DP level (and its level icon) again on its own DP updates;
 -- hidden alone, the stock bar blinked under the portrait. Parked off screen like the party pieces.
-player.offscreen={'dp_gauge_1','dp_gauge_2','dp_gauge_3','dp_gauge_text','dp_level'}
+-- Stock leader/vice/boost markers are buried under AFHFPlayerBackdrop; park them off screen (keep local shown readable for Indicators mirroring).
+player.offscreen={'dp_gauge_1','dp_gauge_2','dp_gauge_3','dp_gauge_text','dp_level','leader_marker','vice_leader_marker','boost_marker'}
 -- The frame's art is the one shown container; the native dialog box can be larger (it was in game).
 local target={dialog='target',layout='target_dialog',rects={},visuals={},offscreen={}}
 for i=1,7 do

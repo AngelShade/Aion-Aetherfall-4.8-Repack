@@ -14,7 +14,7 @@ CREST = ('Crest', 'PortraitBorder', 'ClassIcon')
 VIEWS = ('Player', 'Target') + tuple(f'Party{i}' for i in range(1, 7))
 BORDERED = ('Backdrop', 'HealthBG', 'PowerBG', 'DPBG')
 EDGES = ('Top', 'Bottom', 'Left', 'Right')
-TEXT = tuple(resource + 'Text' + align for resource in ('Health', 'Power')
+TEXT = tuple(resource + 'Text' + align for resource in ('Header', 'Health', 'Power')
              for align in ('Left', 'Centre', 'Right')) + ('Level', 'Identity', 'State', 'DPTextCentre')
 
 

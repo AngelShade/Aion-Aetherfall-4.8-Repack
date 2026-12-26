@@ -5,7 +5,7 @@ local N=AF.Native
 local n,scale,screen=N.Number,N.Scale,N.Screen
 local dialog=N.Dialog
 local panel,showPanel=N.Panel,N.ShowPanel
-local PLUGIN_FIRST,MOVERS=0x20e,56
+local PLUGIN_FIRST,MOVERS=0x20e,64
 local function w(id) return N.Widget('UI',id) end
 local function ticks() return AF:Call('Lifecycle','Ticks') end
 local function get(key) if key=='profile' then return AF.DB:ProfileName() end;return AF:Call('EditorRender','Setting',key) end
@@ -24,7 +24,6 @@ local function placeBox(i)
     AF:Call('EditorRender','PlaceBox',{movers={[i]=S.movers[i]},selected=S.selected},i)
 end
 local function hideNudge() render('HideNudge') end
-local function placeEditor() render('PlaceEditor') end
 local function editorBoxes() render('Boxes') end
 local function snap(value) return AF:Call('EditorRender','Snap',value) end
 local function editorCategory(mv) return AF.Movers:Category(mv) end
@@ -33,12 +32,36 @@ local function editorStatus(text)
     local caption = text or 'Save before travel. Cancel restores your layout.'
     if w('EditorStatus') then w('EditorStatus'):SetText(AFTranslate and AFTranslate(caption) or caption) end
 end
-function M:ShowNudge()
+function M:ShowNudge(keepInputs)
     local selected=S.selected
+    local selIndex,selTotal=0,0
+    if selected then
+        for i,m in ipairs(S.movers) do
+            if not m.editorHidden then
+                selTotal=selTotal+1
+                if i==selected then selIndex=selTotal end
+            end
+        end
+    end
     AF:Call('EditorRender','ShowNudge',{
         movers=selected and {[selected]=S.movers[selected]} or {},
         selected=selected,editorOrigin=S.editorOrigin,
-    })
+        selIndex=selIndex,selTotal=selTotal,
+    },keepInputs)
+end
+function M:OnLoad()
+    g_AddonName='RelicCalc'
+    if w('EditorX') and w('EditorX').SetMaxLength then w('EditorX'):SetMaxLength(16) end
+    if w('EditorY') and w('EditorY').SetMaxLength then w('EditorY'):SetMaxLength(16) end
+end
+function M:Event(event)
+    g_AddonName='RelicCalc'
+    if not S.unlocked or not S.edit then return end
+    if event=='GAME_UI_CANCEL_KEY_PRESSED' then
+        self:EndEdit(false)
+    elseif event=='GAME_UI_DIALOG_VISIBLE_CHANGED' and ticks()-(S.editorOpenedAt or 0)>3 then
+        local _,ed=panel('Movers');if ed and not ed.shown then self:EndEdit(false) end
+    end
 end
 function M:EditorLayout() render('Layout') end
 function M:BlocksSettings()
@@ -86,6 +109,7 @@ local function moveMover(i,tx,ty)
     if math.abs(tx-mv.x)<.5 and math.abs(ty-mv.y)<.5 then return end
     if AF.Movers:Invoke(mv.id,'move',AF.Copy(mv),tx,ty,sw,sh)==false then return false end
     mv.x,mv.y=tx,ty;placeBox(i)
+    AF:Send('MarkPinsDirty')
     AF.Movers:Invoke(mv.id,'afterMove',AF.Copy(mv))
     if S.selected==i then M:ShowNudge() end
 end
@@ -102,7 +126,7 @@ function M:CaptureEditFrames()
     if not S.edit then return end
     local sw, sh = screen()
     for _, mv in ipairs(S.movers) do
-        local d = mv.id < PLUGIN_FIRST and dialog(mv.id)
+        local d = mv.id < PLUGIN_FIRST and not AF.Native.IsPluginSlot(mv.id) and dialog(mv.id)
         if d and not S.edit.frames[mv.id] then S.edit.frames[mv.id] = {d.name, d.x / sw, d.y / sh} end
     end
 end
@@ -119,7 +143,7 @@ function M:EndEdit(save, quiet, defer)
         if not defer then M:RestoreEditFrames() end
         AF:Send('ResetLayoutCaches',true)
     end
-    S.edit, S.unlocked, S.drag, S.panelDrag, S.selected = nil, false, nil, nil, nil
+    S.edit, S.unlocked, S.drag, S.panelDrag, S.selected, S.wasRDown, S.editorOpenedAt = nil, false, nil, nil, nil, true, nil
     AF.DB:EndDraft();AF:Send('EditorStateChanged',false)
     S.hiddenMovers, S.editorStatus, S.resetConfirm, S.refreshMovers = {}, nil, nil, nil
     showPanel('Movers', false); S.movers = {}
@@ -146,10 +170,17 @@ function M:Editor(action)
     if action == 'Save' or action == 'Cancel' then M:EndEdit(action == 'Save'); return end
     if action ~= 'ResetAll' then S.resetConfirm = nil; editorStatus() end
     local mv = S.selected and S.movers[S.selected]
+    local needsSelection = action=='Apply' or action=='Hide' or action=='CenterH' or action=='CenterV'
+        or action=='Reset' or action=='Left' or action=='Up' or action=='Down' or action=='Right'
+    if needsSelection and not mv then editorStatus('Select a frame first.'); return end
     if action == 'Grid' or action == 'Snap' or action == 'Sticky' then
         local k = ({Grid='showgrid', Snap='snap', Sticky='snapframes'})[action]; AF:Call('EditorRender','Change',k,1-get(k))
     elseif action == 'More' or action == 'Less' then
         local size = get('guidesize') + (action == 'More' and 16 or -16)
+        AF:Call('EditorRender','Change','guidesize',math.max(16,math.min(128,size)))
+    elseif action == 'Spacing' then
+        local _, _, _, shift = AFCore.Cursor()
+        local size = get('guidesize') + (shift and -16 or 16)
         AF:Call('EditorRender','Change','guidesize',math.max(16,math.min(128,size)))
     elseif action == 'Step' then
         local _, _, _, shift = AFCore.Cursor()
@@ -165,7 +196,7 @@ function M:Editor(action)
         end
     elseif action == 'Origin' then S.editorOrigin = (S.editorOrigin or 1) % #ORIGINS + 1
     elseif action == 'Apply' and mv then
-        local x, y = n(w('EditorX'):GetText()), n(w('EditorY'):GetText())
+        local x, y = n(w('EditorX') and w('EditorX'):GetText()), n(w('EditorY') and w('EditorY'):GetText())
         if not x or not y then editorStatus('Enter a number for both X and Y.'); return end
         local sw, sh = screen(); local o = ORIGINS[S.editorOrigin or 1]
         moveMover(S.selected, x + (sw - mv.w) * o[2], y + (sh - mv.h) * o[3])
@@ -215,15 +246,54 @@ local function hitMover(cx,cy,reset)
     end
     return best
 end
+local function hasBit(mask, bit) return math.floor(mask / bit) % 2 == 1 end
 -- Each tick while unlocked: start, follow or end a drag from the core's mouse reading.
 local function dragMovers()
-    local cx, cy, down, shift = AFCore.Cursor()
+    local cx, cy, down, shift, rdown = AFCore.Cursor()
     cx, cy = n(cx), n(cy)
-    if not cx then S.drag, S.panelDrag = nil, nil; return end
+    local keys = AFCore.KeyPoll and AFCore.KeyPoll() or 0
+    if keys > 0 then
+        if hasBit(keys, 1) then
+            M:Editor('Apply')
+            if not S.unlocked then return end
+        end
+        local kShift = hasBit(keys, 32) or (shift and true or false)
+        local step = kShift and 10 or 1
+        local dx = (hasBit(keys, 4) and step or 0) - (hasBit(keys, 2) and step or 0)
+        local dy = (hasBit(keys, 16) and step or 0) - (hasBit(keys, 8) and step or 0)
+        if dx ~= 0 or dy ~= 0 then
+            if S.selected and S.movers[S.selected] then
+                moveMover(S.selected, S.movers[S.selected].x + dx, S.movers[S.selected].y + dy)
+            else
+                editorStatus('Select a frame first.')
+            end
+        end
+    end
+    if not cx then S.drag, S.panelDrag, S.wasRDown = nil, nil, false; return end
     if S.panelDrag then
-        if down then S.editorX, S.editorY = cx / scale() - S.panelDrag.dx, cy / scale() - S.panelDrag.dy; placeEditor()
+        if down then
+            local nx, ny = cx / scale() - S.panelDrag.dx, cy / scale() - S.panelDrag.dy
+            if math.abs(nx - (S.editorX or -1)) >= .5 or math.abs(ny - (S.editorY or -1)) >= .5 then
+                local ex, ey = AF:Call('EditorRender', 'MoveEditor', nx, ny)
+                if ex then S.editorX, S.editorY = ex, ey end
+            end
         else S.panelDrag = nil end
-        S.wasDown = down and true or false; return
+        S.wasDown, S.wasRDown = down and true or false, rdown and true or false; return
+    end
+    if rdown and not S.wasRDown and not onNudge(cx, cy) then
+        local i = hitMover(cx, cy, shift)
+        if i then
+            local mv = S.movers[i]
+            S.selected = i
+            if shift then
+                M:ResetMover(i); editorBoxes(); M:ShowNudge()
+                editorStatus('Reset ' .. tostring(mv.label) .. '. Save to keep; Cancel to undo.')
+            else
+                local tab = AF.Movers:SettingsTab(mv) or 'Movers'
+                if M:EndEdit(true) then AF:Send('OpenOptions', tab) end
+                return
+            end
+        end
     end
     if down and not S.wasDown and onNudge(cx, cy) then
         local x, y = cx / scale() - S.editorX, cy / scale() - S.editorY
@@ -231,13 +301,12 @@ local function dragMovers()
     end
     local drag = S.drag
     if down and not S.wasDown and not onNudge(cx, cy) then
-        local i=hitMover(cx,cy,shift)
+        local i=hitMover(cx,cy,false)
         if i then
             local mv=S.movers[i]
             local changed=S.selected~=i
             S.selected=i
-            if shift then M:ResetMover(i)
-            else S.drag={i=i,x=cx,y=cy,dx=cx-mv.x,dy=cy-mv.y} end
+            S.drag={i=i,x=cx,y=cy,dx=cx-mv.x,dy=cy-mv.y}
             if changed then editorBoxes() end
             M:ShowNudge()
         end
@@ -250,7 +319,7 @@ local function dragMovers()
         end
         if not down then S.drag=nil end
     end
-    S.wasDown = down and true or false
+    S.wasDown, S.wasRDown = down and true or false, rdown and true or false
 end
 function M:Unlock(arg)
     g_AddonName = 'RelicCalc'
@@ -269,9 +338,10 @@ function M:Unlock(arg)
         AF:Send('HideOptions')
         S.hiddenMovers, S.editorFilter, S.editorOrigin = {}, 1, 1
         S.editorOpenedAt = ticks()
-        S.unlocked, S.drag, S.wasDown = true, nil, true; AF:Send('EditorStateChanged',true)  -- a press must start on a box
+        S.unlocked, S.drag, S.wasDown, S.wasRDown = true, nil, true, true; AF:Send('EditorStateChanged',true)  -- a press must start on a box
+        if AFCore.KeyPoll then AFCore.KeyPoll() end
         layoutMovers()
-        DisplayChatMessage(0, 'Aetherfall MoveUI: drag boxes, then Save / Lock. Cancel restores your starting layout. Drag the panel header to move it.', 0.56, 0.89, 0.93)
+        DisplayChatMessage(0, 'Aetherfall MoveUI: drag boxes, then Save / Lock. Esc or Cancel restores your layout. R-click: Setup, Shift+R: reset.', 0.56, 0.89, 0.93)
     else
         if not M:EndEdit(true) then return end
     end
@@ -288,14 +358,14 @@ function M:ResetAll() AF:Send('ResetAllPositions') end
 function M:RefreshMoverRects()
     if S.drag then return end
     for i, mv in ipairs(S.movers) do
-        local d = mv.id < PLUGIN_FIRST and dialog(mv.id)
+        local d = mv.id < PLUGIN_FIRST and not AF.Native.IsPluginSlot(mv.id) and dialog(mv.id)
         if d then
             mv.virtual, mv.shown = nil, d.shown
             local x, y, wd, ht, ox, oy = AF.Movers:Invoke(mv.id,'bounds',mv.id,d)
             local changed = x ~= mv.x or y ~= mv.y or wd ~= mv.w or ht ~= mv.h
             mv.x, mv.y, mv.w, mv.h, mv.ox, mv.oy = x, y, wd, ht, ox, oy
             placeBox(i)
-            if changed and S.selected == i then M:ShowNudge() end
+            if changed and S.selected == i then M:ShowNudge(true) end
         end
     end
 end
@@ -303,7 +373,7 @@ function M:Refresh() if S.unlocked then layoutMovers() end end
 function M:Status(text) editorStatus(text) end
 function M:IsUnlocked() return S.unlocked end
 function M:ClearDrag(refresh)
-    S.drag,S.wasDown,S.panelDrag=nil,true,nil
+    S.drag,S.wasDown,S.wasRDown,S.panelDrag=nil,true,true,nil
     if refresh then S.refreshMovers=S.unlocked end
 end
 function M:Recover(keepEditor)
@@ -359,6 +429,9 @@ end
 function M:Diagnostics() return AF.Copy(S) end
 M:Listen('UnlockEditor',M.UnlockSelected)
 M:Listen('RefreshMovers',M.Refresh)
+M:Listen('AppearanceChanged',function(self)
+    if S.unlocked then self:EditorLayout() end
+end)
 M:Listen('MoverGeometry',M.Geometry)
 M:Listen('MoverGeometries',M.Geometries)
 M:Listen('RefreshMoverRange',M.RefreshRange)
@@ -370,7 +443,7 @@ M:Phase('requests',function()
 end,20)
 M:Phase('editor',function(self)
     if S.unlocked and AF:Call('Lifecycle','IsSettled') and ticks()-(S.editorOpenedAt or 0)>3 then
-        local _,ed=panel('Movers');if ed and not ed.shown then self:EndEdit(false,true) end
+        local _,ed=panel('Movers');if ed and not ed.shown then self:EndEdit(false) end
     end
     if S.unlocked and AF:Call('Lifecycle','IsSettled') then
         dragMovers();if ticks()%5==0 then self:RefreshMoverRects() end

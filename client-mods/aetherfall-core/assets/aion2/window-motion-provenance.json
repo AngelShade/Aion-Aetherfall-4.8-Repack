@@ -1,0 +1,235 @@
+{
+  "windows": {
+    "296": {
+      "layout": "abyss_rank_dialog",
+      "asset": "Widget/FWindow/FWindow_Abyss_Main.json",
+      "sha256": "8521180a90af0870f893ede57e88812af40add0458088a0e8435714be49e15fe",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "227": {
+      "layout": "making_dialog",
+      "asset": "Widget/FWindow/FWindow_Craft.json",
+      "sha256": "cf67c6fd5a31574cfcde284ba173dad5a216b1bf6c7793b3292a4edc96e9b6c4",
+      "target": "Can",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "302": {
+      "layout": "enchant_dialog",
+      "asset": "Widget/FWindow/FWindow_EnchantGroup.json",
+      "sha256": "d59b9d50fb98dd45d6bd28fa97529aa4bc025354235687112a3e9fcfda99ee21",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "303": {
+      "layout": "enchant_option_dialog",
+      "asset": "Widget/FWindow/FWindow_EnchantGroup.json",
+      "sha256": "d59b9d50fb98dd45d6bd28fa97529aa4bc025354235687112a3e9fcfda99ee21",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "180": {
+      "layout": "exchange_dialog",
+      "asset": "Widget/FWindow/FWindow_Exchange.json",
+      "sha256": "bf319502825dcc0656c625dccf3678748e28a380a2c46e6f75d99d1c0e5801e1",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "175": {
+      "layout": "skill_etc_dialog",
+      "asset": "Widget/FWindow/FWindow_GatherSkill.json",
+      "sha256": "f05032cf4bc8e897b5442d0eab0537fefaf4093971b61749e709a20885c7993d",
+      "target": "Can",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "184": {
+      "layout": "quest_dialog",
+      "asset": "Widget/FWindow/FWindow_Journal.json",
+      "sha256": "feae884b8c08ef11bde65ed337c08ef760051a17d3101ed3ffa7f34cf4364cbb",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "185": {
+      "layout": "quest_summary_dialog",
+      "asset": "Widget/FWindow/FWindow_Journal.json",
+      "sha256": "feae884b8c08ef11bde65ed337c08ef760051a17d3101ed3ffa7f34cf4364cbb",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "192": {
+      "layout": "guild_create_dialog",
+      "asset": "Widget/FWindow/FWindow_LegionEstablish.json",
+      "sha256": "50b7969391dc691dd74676f6253a7a723628215880f1f1886f2c3a9d58a7debc",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "193": {
+      "layout": "guild_info_dialog",
+      "asset": "Widget/FWindow/FWindow_LegionNew.json",
+      "sha256": "c3a32f0332f907b6dabd6ee73d47b01d684919c640c1f38ccf553772fa847cab",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.996,
+        0.996
+      ]
+    },
+    "181": {
+      "layout": "trade_dialog",
+      "asset": "Widget/FWindow/FWindow_NPCShop.json",
+      "sha256": "2c2f29acc9312247b4bc8a57ab4eee7a0bf8beabd01cbe257b5cabbac71e56d8",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "266": {
+      "layout": "airline_service_dialog",
+      "asset": "Widget/FWindow/FWindow_NPCTeleport.json",
+      "sha256": "b109759ce4c9204715be6df7708c9b1332aa4183f8200cdd488c9c5926201a21",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "325": {
+      "layout": "indun_info_dialog",
+      "asset": "Widget/FWindow/FWindow_PartyDungeon.json",
+      "sha256": "7b9f3682eb86034bae556daf419cbf4cfb3e50f73077aa32f49f4b94b13d73b8",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "333": {
+      "layout": "party_match_dialog",
+      "asset": "Widget/FWindow/FWindow_PartyDungeon.json",
+      "sha256": "7b9f3682eb86034bae556daf419cbf4cfb3e50f73077aa32f49f4b94b13d73b8",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "235": {
+      "layout": "mailbox_dialog",
+      "asset": "Widget/FWindow/FWindow_Post.json",
+      "sha256": "82848a058dff43b6bc42548471fd364dbfdc9d0ed6ff4061e360a00fd93ec4b7",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "244": {
+      "layout": "mailbox_other_dialog",
+      "asset": "Widget/FWindow/FWindow_Post.json",
+      "sha256": "82848a058dff43b6bc42548471fd364dbfdc9d0ed6ff4061e360a00fd93ec4b7",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "174": {
+      "layout": "skill_dialog",
+      "asset": "Widget/FWindow/FWindow_Skill.json",
+      "sha256": "07bc8daecec94ae4ca629b904f9865538cb191f652efab4c97a7360d4d50f97a",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "277": {
+      "layout": "macro_dialog",
+      "asset": "Widget/FWindow/FWindow_Skill.json",
+      "sha256": "07bc8daecec94ae4ca629b904f9865538cb191f652efab4c97a7360d4d50f97a",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "247": {
+      "layout": "warehouse_dialog",
+      "asset": "Widget/FWindow/FWindow_Storage.json",
+      "sha256": "4ae40eec9d6fe2d1080510da0b7eb549c908728e20b37b14119d1cf0d43ae2d4",
+      "target": "Over",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    },
+    "187": {
+      "layout": "vendor_dialog",
+      "asset": "Widget/FWindow/FWindow_Trade.json",
+      "sha256": "15790b3bae4825fb500cfb37ff2e86395526337d755fc18b1e6b45ecddc5ada0",
+      "target": "Can",
+      "durationMs": 200.0,
+      "slopes": [
+        0.99999996,
+        0.99999996
+      ]
+    }
+  },
+  "unresolved": {
+    "tool_making_dialog": "No exact native registry match",
+    "FWindow/FWindow_NPCTalk": "Opening track is not a two-key opacity reveal",
+    "letter_dialog": "No exact native registry match",
+    "global_option_dialog": "No exact native registry match",
+    "chainskill_dialog": "No exact native registry match",
+    "FWindow/FWindow_WorldMap": "Opening track is not a two-key opacity reveal",
+    "Popup/Popup_Inventory": "No unique opening opacity track for the root",
+    "Popup/Popup_Stat": "Opening track is not a two-key opacity reveal",
+    "Popup/Popup_Stat_OtherCharInfo": "Opening track is not a two-key opacity reveal"
+  }
+}

@@ -1,0 +1,1403 @@
+{
+  "donor": "AION 2 Steam build 26581260",
+  "extractorRevision": "2682a36f2875b02a6b0f702bd39bb3a88bc34055",
+  "files": [
+    {
+      "path": "window.dds",
+      "dimensions": [
+        512,
+        256
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Texture/ETC/UT_Popup_BG_L",
+          "textureSha256": "abeacecd616682161aab132dbcbdfb99852ca9cbe5da7d9a851a109f5b7101d3"
+        },
+        {
+          "widget": "/Game/UI/Widget/Popup/Popup_Template",
+          "objects": [
+            "Img_BG_L",
+            "Img_BG_R",
+            "Img_Dimmed",
+            "Img_Deco_B_1"
+          ],
+          "widgetSha256": "f57964db98cfd26792391582e60a7f49cbe72501b23319f953c6f24f55a0884e"
+        }
+      ],
+      "adaptation": "Composited mirrored popup backdrop halves onto an opaque dimmed base for the AFUI dialog.",
+      "sha256": "9c5e9d3cfbe37812cfa8eb2c167d1db8a8489d959cffc682ea9e9cc33ae869e7"
+    },
+    {
+      "path": "panel.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxList",
+          "objects": [
+            "Img_BG_1",
+            "Img_Frame",
+            "P_Scroll_List"
+          ],
+          "widgetSha256": "28734f618e8b795452ec606d15dbf0d012c2c82a36a8ad84d7eb8edb3a06e326"
+        }
+      ],
+      "adaptation": "Baked the native rounded panel fill for the AFUI side, content and group panels.",
+      "sha256": "7921c35f60644da9d9467386fc5f9a77c41559421b17029a12fabdf6c8cf0989"
+    },
+    {
+      "path": "dropdown-panel.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBox",
+          "objects": [
+            "Img_BG",
+            "Img_Frame",
+            "Img_Down",
+            "Img_Up"
+          ],
+          "widgetSha256": "dced3f07b64dc34d728286e5217a5b135ab8d54133156d1d0d7972f35a338766"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxList",
+          "objects": [
+            "Img_BG_1",
+            "Img_Frame",
+            "P_Scroll_List"
+          ],
+          "widgetSha256": "28734f618e8b795452ec606d15dbf0d012c2c82a36a8ad84d7eb8edb3a06e326"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Native dropdown well and list fill.",
+      "sha256": "7921c35f60644da9d9467386fc5f9a77c41559421b17029a12fabdf6c8cf0989"
+    },
+    {
+      "path": "dropdown-hover.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBox",
+          "objects": [
+            "Img_BG",
+            "Img_Frame",
+            "Img_Down",
+            "Img_Up"
+          ],
+          "widgetSha256": "dced3f07b64dc34d728286e5217a5b135ab8d54133156d1d0d7972f35a338766"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxList",
+          "objects": [
+            "Img_BG_1",
+            "Img_Frame",
+            "P_Scroll_List"
+          ],
+          "widgetSha256": "28734f618e8b795452ec606d15dbf0d012c2c82a36a8ad84d7eb8edb3a06e326"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Blended the native row hover brush over the native list fill.",
+      "sha256": "a37cc8c4315b2a45aba66b2a5ea99c6261f3a0d65f7612a40bd38e4c7e67cc78"
+    },
+    {
+      "path": "dropdown-pressed.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBox",
+          "objects": [
+            "Img_BG",
+            "Img_Frame",
+            "Img_Down",
+            "Img_Up"
+          ],
+          "widgetSha256": "dced3f07b64dc34d728286e5217a5b135ab8d54133156d1d0d7972f35a338766"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxList",
+          "objects": [
+            "Img_BG_1",
+            "Img_Frame",
+            "P_Scroll_List"
+          ],
+          "widgetSha256": "28734f618e8b795452ec606d15dbf0d012c2c82a36a8ad84d7eb8edb3a06e326"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Darkened the native fill for Aion 4.8 pressed feedback.",
+      "sha256": "1547182ec13e4be72d0705cad295a4f78f8d88e67e77aef6c7d6b36f6238b1d3"
+    },
+    {
+      "path": "dropdown-selected.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBox",
+          "objects": [
+            "Img_BG",
+            "Img_Frame",
+            "Img_Down",
+            "Img_Up"
+          ],
+          "widgetSha256": "dced3f07b64dc34d728286e5217a5b135ab8d54133156d1d0d7972f35a338766"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxList",
+          "objects": [
+            "Img_BG_1",
+            "Img_Frame",
+            "P_Scroll_List"
+          ],
+          "widgetSha256": "28734f618e8b795452ec606d15dbf0d012c2c82a36a8ad84d7eb8edb3a06e326"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Native selected row fill.",
+      "sha256": "1cf87c7be7f3e358e4759e55ed018b2f03758f014a0eeeb8e523f3fc09951a0e"
+    },
+    {
+      "path": "dropdown-selected-hover.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBox",
+          "objects": [
+            "Img_BG",
+            "Img_Frame",
+            "Img_Down",
+            "Img_Up"
+          ],
+          "widgetSha256": "dced3f07b64dc34d728286e5217a5b135ab8d54133156d1d0d7972f35a338766"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxList",
+          "objects": [
+            "Img_BG_1",
+            "Img_Frame",
+            "P_Scroll_List"
+          ],
+          "widgetSha256": "28734f618e8b795452ec606d15dbf0d012c2c82a36a8ad84d7eb8edb3a06e326"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Lightened the native selected row fill for Aion 4.8 hover feedback.",
+      "sha256": "0e5da8d0b95b656d97616c78b416440919952ee4c5051e640a53a320d271a5ee"
+    },
+    {
+      "path": "dropdown-disabled.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBox",
+          "objects": [
+            "Img_BG",
+            "Img_Frame",
+            "Img_Down",
+            "Img_Up"
+          ],
+          "widgetSha256": "dced3f07b64dc34d728286e5217a5b135ab8d54133156d1d0d7972f35a338766"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxList",
+          "objects": [
+            "Img_BG_1",
+            "Img_Frame",
+            "P_Scroll_List"
+          ],
+          "widgetSha256": "28734f618e8b795452ec606d15dbf0d012c2c82a36a8ad84d7eb8edb3a06e326"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Dimmed the native fill for Aion 4.8 disabled feedback.",
+      "sha256": "3b07f565ec70a3261ab80cbc5ff301270a232cbc036775162b0ad18e47284dea"
+    },
+    {
+      "path": "dropdown-closed.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_Arrow_Down_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            70,
+            138,
+            64,
+            64
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBox",
+          "objects": [
+            "Img_BG",
+            "Img_Frame",
+            "Img_Down",
+            "Img_Up"
+          ],
+          "widgetSha256": "dced3f07b64dc34d728286e5217a5b135ab8d54133156d1d0d7972f35a338766"
+        }
+      ],
+      "adaptation": "Resized the native dropdown mark without changing its alignment.",
+      "sha256": "cf068b44b75cc4689452cced52d4b286bcfef8ac973baa656aa9cca63e7c7581"
+    },
+    {
+      "path": "dropdown-open.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_Arrow_Up_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            886,
+            2,
+            64,
+            64
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBox",
+          "objects": [
+            "Img_BG",
+            "Img_Frame",
+            "Img_Down",
+            "Img_Up"
+          ],
+          "widgetSha256": "dced3f07b64dc34d728286e5217a5b135ab8d54133156d1d0d7972f35a338766"
+        }
+      ],
+      "adaptation": "Resized the native dropdown mark without changing its alignment.",
+      "sha256": "34cac055d8cb372fa600e39f5a3ae9294718956e39de15d9f5257b69e5b92d51"
+    },
+    {
+      "path": "button-hover.dds",
+      "dimensions": [
+        256,
+        64
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_02_Sprite",
+          "atlas": "Atlas_Common.Texture2D_1.png",
+          "atlasSha256": "6c5dc0e31d05f79461aab5af7059b10010ac6acc3712611f6552ef607afb7637",
+          "crop": [
+            336,
+            18,
+            308,
+            66
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Text_2",
+          "objects": [
+            "P_Img_Button",
+            "P_Img_Dimmed"
+          ],
+          "widgetSha256": "ffd2ae1b60b224f6fa444c6a28dc25947dfbb94c19c4c014c2524af63c31149c"
+        }
+      ],
+      "adaptation": "Increased brightness for a static Aion 4.8 hover state.",
+      "sha256": "5f98b505beb72c010280ea1281dc9af4ca945f09b7e00cce61dc4d4651d10dff"
+    },
+    {
+      "path": "button-pressed.dds",
+      "dimensions": [
+        256,
+        64
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_02_Sprite",
+          "atlas": "Atlas_Common.Texture2D_1.png",
+          "atlasSha256": "6c5dc0e31d05f79461aab5af7059b10010ac6acc3712611f6552ef607afb7637",
+          "crop": [
+            336,
+            18,
+            308,
+            66
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Text_2",
+          "objects": [
+            "P_Img_Button",
+            "P_Img_Dimmed"
+          ],
+          "widgetSha256": "ffd2ae1b60b224f6fa444c6a28dc25947dfbb94c19c4c014c2524af63c31149c"
+        }
+      ],
+      "adaptation": "Reduced brightness for a static Aion 4.8 pressed state.",
+      "sha256": "1019eced18f732b2f392bdfcc8e512067e4f75c2806c19d03910092e3241b86a"
+    },
+    {
+      "path": "button-disabled.dds",
+      "dimensions": [
+        256,
+        64
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_02_Sprite",
+          "atlas": "Atlas_Common.Texture2D_1.png",
+          "atlasSha256": "6c5dc0e31d05f79461aab5af7059b10010ac6acc3712611f6552ef607afb7637",
+          "crop": [
+            336,
+            18,
+            308,
+            66
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Text_2",
+          "objects": [
+            "P_Img_Button",
+            "P_Img_Dimmed"
+          ],
+          "widgetSha256": "ffd2ae1b60b224f6fa444c6a28dc25947dfbb94c19c4c014c2524af63c31149c"
+        }
+      ],
+      "adaptation": "Baked the donor button\u2019s 50 percent black disabled overlay.",
+      "sha256": "be10a3a975b0d9a1a7b434559633dd44f19f068cf446730190ed42f1c46539f5"
+    },
+    {
+      "path": "button-selected.dds",
+      "dimensions": [
+        256,
+        64
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_02_Sprite",
+          "atlas": "Atlas_Common.Texture2D_1.png",
+          "atlasSha256": "6c5dc0e31d05f79461aab5af7059b10010ac6acc3712611f6552ef607afb7637",
+          "crop": [
+            336,
+            18,
+            308,
+            66
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Text_2",
+          "objects": [
+            "P_Img_Button",
+            "P_Img_Dimmed"
+          ],
+          "widgetSha256": "ffd2ae1b60b224f6fa444c6a28dc25947dfbb94c19c4c014c2524af63c31149c"
+        },
+        {
+          "widget": "/Game/UI/Widget/Popup/Popup_HUDEditSetting",
+          "objects": [
+            "Img_BtnFx"
+          ],
+          "widgetSha256": "a89d2dfb32a78047f6de209637805b63fd07ffa45e66c2b72c0ba74b572682b9"
+        }
+      ],
+      "adaptation": "Baked the donor button face with a static selection accent from the HUD editor.",
+      "sha256": "6c8d798940f774505e032cc30b511bb937a7f922b1a019793c9c398277f4a458"
+    },
+    {
+      "path": "button-selected-hover.dds",
+      "dimensions": [
+        256,
+        64
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_02_Sprite",
+          "atlas": "Atlas_Common.Texture2D_1.png",
+          "atlasSha256": "6c5dc0e31d05f79461aab5af7059b10010ac6acc3712611f6552ef607afb7637",
+          "crop": [
+            336,
+            18,
+            308,
+            66
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Text_2",
+          "objects": [
+            "P_Img_Button",
+            "P_Img_Dimmed"
+          ],
+          "widgetSha256": "ffd2ae1b60b224f6fa444c6a28dc25947dfbb94c19c4c014c2524af63c31149c"
+        },
+        {
+          "widget": "/Game/UI/Widget/Popup/Popup_HUDEditSetting",
+          "objects": [
+            "Img_BtnFx"
+          ],
+          "widgetSha256": "a89d2dfb32a78047f6de209637805b63fd07ffa45e66c2b72c0ba74b572682b9"
+        }
+      ],
+      "adaptation": "Baked the donor button face with a static selection accent from the HUD editor.",
+      "sha256": "bb8103ffbdee576a51ce81c36453e5e59a87bb8c378f7859d4574fe96c247930"
+    },
+    {
+      "path": "tab-normal.dds",
+      "dimensions": [
+        128,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Texture/ETC/UT_GradationBH",
+          "textureSha256": "13441f1596eaa7aed12f2ddb19f6a9a27ff0688acc7a784097dd8615d724080f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Tab",
+          "objects": [
+            "P_Img_Button",
+            "FX_Tab_Area_Glow",
+            "FX_Tab_Wide_Glow_1"
+          ],
+          "widgetSha256": "3f12ae5ddd53b92d472ab90eb766ca31c063b06b939c2457eb0958170aba97ca"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting",
+          "objects": [
+            "Img_TabLine"
+          ],
+          "widgetSha256": "539b55f88aac19f321ed2bd30a6448e8dd41773711408d4371a5705404e0717f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Baked a static tab background using the settings divider and the donor tab glow tint.",
+      "sha256": "df4d5209c29b4babf9844b2d76cec417e9886dbcb534e84b922846764bd983e9"
+    },
+    {
+      "path": "tab-hover.dds",
+      "dimensions": [
+        128,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Texture/ETC/UT_GradationBH",
+          "textureSha256": "13441f1596eaa7aed12f2ddb19f6a9a27ff0688acc7a784097dd8615d724080f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Tab",
+          "objects": [
+            "P_Img_Button",
+            "FX_Tab_Area_Glow",
+            "FX_Tab_Wide_Glow_1"
+          ],
+          "widgetSha256": "3f12ae5ddd53b92d472ab90eb766ca31c063b06b939c2457eb0958170aba97ca"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting",
+          "objects": [
+            "Img_TabLine"
+          ],
+          "widgetSha256": "539b55f88aac19f321ed2bd30a6448e8dd41773711408d4371a5705404e0717f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Baked a static tab background using the settings divider and the donor tab glow tint.",
+      "sha256": "10a473eb57d602a05af763bdd7ae7d2036980a830012d0c6c94fa98a23a7a59f"
+    },
+    {
+      "path": "tab-pressed.dds",
+      "dimensions": [
+        128,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Texture/ETC/UT_GradationBH",
+          "textureSha256": "13441f1596eaa7aed12f2ddb19f6a9a27ff0688acc7a784097dd8615d724080f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Tab",
+          "objects": [
+            "P_Img_Button",
+            "FX_Tab_Area_Glow",
+            "FX_Tab_Wide_Glow_1"
+          ],
+          "widgetSha256": "3f12ae5ddd53b92d472ab90eb766ca31c063b06b939c2457eb0958170aba97ca"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting",
+          "objects": [
+            "Img_TabLine"
+          ],
+          "widgetSha256": "539b55f88aac19f321ed2bd30a6448e8dd41773711408d4371a5705404e0717f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Baked a static tab background using the settings divider and the donor tab glow tint.",
+      "sha256": "8c4b7377d259341e754858bfc7d3b85adceaabbcae0489eda24db7fbdcd8809e"
+    },
+    {
+      "path": "tab-selected.dds",
+      "dimensions": [
+        128,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Texture/ETC/UT_GradationBH",
+          "textureSha256": "13441f1596eaa7aed12f2ddb19f6a9a27ff0688acc7a784097dd8615d724080f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Tab",
+          "objects": [
+            "P_Img_Button",
+            "FX_Tab_Area_Glow",
+            "FX_Tab_Wide_Glow_1"
+          ],
+          "widgetSha256": "3f12ae5ddd53b92d472ab90eb766ca31c063b06b939c2457eb0958170aba97ca"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting",
+          "objects": [
+            "Img_TabLine"
+          ],
+          "widgetSha256": "539b55f88aac19f321ed2bd30a6448e8dd41773711408d4371a5705404e0717f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Baked a static tab background using the settings divider and the donor tab glow tint.",
+      "sha256": "ea532d7be517e6cfb0b2c0eb59e222962d794e14ff88b1312f195796562e0f67"
+    },
+    {
+      "path": "tab-selected-hover.dds",
+      "dimensions": [
+        128,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Texture/ETC/UT_GradationBH",
+          "textureSha256": "13441f1596eaa7aed12f2ddb19f6a9a27ff0688acc7a784097dd8615d724080f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Tab",
+          "objects": [
+            "P_Img_Button",
+            "FX_Tab_Area_Glow",
+            "FX_Tab_Wide_Glow_1"
+          ],
+          "widgetSha256": "3f12ae5ddd53b92d472ab90eb766ca31c063b06b939c2457eb0958170aba97ca"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting",
+          "objects": [
+            "Img_TabLine"
+          ],
+          "widgetSha256": "539b55f88aac19f321ed2bd30a6448e8dd41773711408d4371a5705404e0717f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Common/Common_ComboBoxListItem",
+          "objects": [
+            "Img_Normal",
+            "Img_Select",
+            "P_Img_Hover"
+          ],
+          "widgetSha256": "07ab2d384b15e18bdd16d0964232969c036ffe88f28482e585bdea5a6c07c712"
+        }
+      ],
+      "adaptation": "Baked a static tab background using the settings divider and the donor tab glow tint.",
+      "sha256": "ae22de7a705172f71a706e4cd544b80febd62f87822c7533db649d89a0641de4"
+    },
+    {
+      "path": "input.dds",
+      "dimensions": [
+        64,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_InputBox_Sprite",
+          "atlas": "Atlas_Common.Texture2D_1.png",
+          "atlasSha256": "6c5dc0e31d05f79461aab5af7059b10010ac6acc3712611f6552ef607afb7637",
+          "crop": [
+            992,
+            340,
+            30,
+            30
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_RadioInput",
+          "objects": [
+            "Bord_Input"
+          ],
+          "widgetSha256": "b44d09df68c77bfccfffb4800842d39ed4f211705fffac319d57e1703df8670b"
+        }
+      ],
+      "adaptation": "Composited the donor input box onto an opaque base for readable text.",
+      "sha256": "044fbee6b956288d678e84b66c9f2835f99740924970ed03d56d7e678bab82b6"
+    },
+    {
+      "path": "input-disabled.dds",
+      "dimensions": [
+        64,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_InputBox_Sprite",
+          "atlas": "Atlas_Common.Texture2D_1.png",
+          "atlasSha256": "6c5dc0e31d05f79461aab5af7059b10010ac6acc3712611f6552ef607afb7637",
+          "crop": [
+            992,
+            340,
+            30,
+            30
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_RadioInput",
+          "objects": [
+            "Bord_Input"
+          ],
+          "widgetSha256": "b44d09df68c77bfccfffb4800842d39ed4f211705fffac319d57e1703df8670b"
+        }
+      ],
+      "adaptation": "Dimmed the donor input box for disabled fields.",
+      "sha256": "1f8a33e7da31c365b9be7f95de9bf2e2f2948a02c29a20afccfec427b8afe76a"
+    },
+    {
+      "path": "check-off.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_ChkBox_Off_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            727,
+            403,
+            42,
+            42
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Chk",
+          "objects": [
+            "P_Img_Button"
+          ],
+          "widgetSha256": "166e07543680b2254b55e8468b77d27e63a9d1a692c84bda0c8dff36cf4059cb"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_CheckBox",
+          "objects": [
+            "P_Btn_CkBox"
+          ],
+          "widgetSha256": "1dbfe31b6ed9267380007d4a7cab704cb74191accbbcb05d2f9db19956ca4d91"
+        }
+      ],
+      "adaptation": "Resized the donor checkbox without changing its composition.",
+      "sha256": "83056ee385befb6ab813d7dc17b0c64c0ae407e257e7e35bc1fc1225d90921b3"
+    },
+    {
+      "path": "check-off-hover.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_ChkBox_Off_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            727,
+            403,
+            42,
+            42
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Chk",
+          "objects": [
+            "P_Img_Button"
+          ],
+          "widgetSha256": "166e07543680b2254b55e8468b77d27e63a9d1a692c84bda0c8dff36cf4059cb"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_CheckBox",
+          "objects": [
+            "P_Btn_CkBox"
+          ],
+          "widgetSha256": "1dbfe31b6ed9267380007d4a7cab704cb74191accbbcb05d2f9db19956ca4d91"
+        }
+      ],
+      "adaptation": "Lightened the donor checkbox for Aion 4.8 hover feedback.",
+      "sha256": "80d9d0a44b3e8f9ef6e630123fe310d851db988bece649fdc6d3fc7c5946e850"
+    },
+    {
+      "path": "check-off-pressed.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_ChkBox_Off_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            727,
+            403,
+            42,
+            42
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Chk",
+          "objects": [
+            "P_Img_Button"
+          ],
+          "widgetSha256": "166e07543680b2254b55e8468b77d27e63a9d1a692c84bda0c8dff36cf4059cb"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_CheckBox",
+          "objects": [
+            "P_Btn_CkBox"
+          ],
+          "widgetSha256": "1dbfe31b6ed9267380007d4a7cab704cb74191accbbcb05d2f9db19956ca4d91"
+        }
+      ],
+      "adaptation": "Darkened the donor checkbox for Aion 4.8 pressed feedback.",
+      "sha256": "1c5c7847184909ed561b977112f37c94671b71877efcc5318cc367c87d233834"
+    },
+    {
+      "path": "check-off-disabled.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_ChkBox_Off_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            727,
+            403,
+            42,
+            42
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Chk",
+          "objects": [
+            "P_Img_Button"
+          ],
+          "widgetSha256": "166e07543680b2254b55e8468b77d27e63a9d1a692c84bda0c8dff36cf4059cb"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_CheckBox",
+          "objects": [
+            "P_Btn_CkBox"
+          ],
+          "widgetSha256": "1dbfe31b6ed9267380007d4a7cab704cb74191accbbcb05d2f9db19956ca4d91"
+        }
+      ],
+      "adaptation": "Dimmed the donor checkbox for Aion 4.8 disabled feedback.",
+      "sha256": "93fca4d005b60bdf399523107682b96f460d4582b7d9c5e84124287229ec134c"
+    },
+    {
+      "path": "check-on.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_ChkBox_On_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            681,
+            403,
+            42,
+            42
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Chk",
+          "objects": [
+            "P_Img_Button"
+          ],
+          "widgetSha256": "166e07543680b2254b55e8468b77d27e63a9d1a692c84bda0c8dff36cf4059cb"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_CheckBox",
+          "objects": [
+            "P_Btn_CkBox"
+          ],
+          "widgetSha256": "1dbfe31b6ed9267380007d4a7cab704cb74191accbbcb05d2f9db19956ca4d91"
+        }
+      ],
+      "adaptation": "Resized the donor checkbox without changing its composition.",
+      "sha256": "137e9d6db8f8be386313afa7e4d693a07646a42a35038a6bbac5c5dc5e353158"
+    },
+    {
+      "path": "check-on-hover.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_ChkBox_On_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            681,
+            403,
+            42,
+            42
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Chk",
+          "objects": [
+            "P_Img_Button"
+          ],
+          "widgetSha256": "166e07543680b2254b55e8468b77d27e63a9d1a692c84bda0c8dff36cf4059cb"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_CheckBox",
+          "objects": [
+            "P_Btn_CkBox"
+          ],
+          "widgetSha256": "1dbfe31b6ed9267380007d4a7cab704cb74191accbbcb05d2f9db19956ca4d91"
+        }
+      ],
+      "adaptation": "Lightened the donor checkbox for Aion 4.8 hover feedback.",
+      "sha256": "7a1be8709470775f84ecccc31a4458ea8db78e7aa6b7e78d82cbd7af23978032"
+    },
+    {
+      "path": "check-on-pressed.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_ChkBox_On_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            681,
+            403,
+            42,
+            42
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Chk",
+          "objects": [
+            "P_Img_Button"
+          ],
+          "widgetSha256": "166e07543680b2254b55e8468b77d27e63a9d1a692c84bda0c8dff36cf4059cb"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_CheckBox",
+          "objects": [
+            "P_Btn_CkBox"
+          ],
+          "widgetSha256": "1dbfe31b6ed9267380007d4a7cab704cb74191accbbcb05d2f9db19956ca4d91"
+        }
+      ],
+      "adaptation": "Darkened the donor checkbox for Aion 4.8 pressed feedback.",
+      "sha256": "f5dff81e1c359c1380058d16209308842abc0c91162b8c0449ed0ec1caeb9c69"
+    },
+    {
+      "path": "check-on-disabled.dds",
+      "dimensions": [
+        32,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Btn_ChkBox_On_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            681,
+            403,
+            42,
+            42
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/Button/Button_Chk",
+          "objects": [
+            "P_Img_Button"
+          ],
+          "widgetSha256": "166e07543680b2254b55e8468b77d27e63a9d1a692c84bda0c8dff36cf4059cb"
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_CheckBox",
+          "objects": [
+            "P_Btn_CkBox"
+          ],
+          "widgetSha256": "1dbfe31b6ed9267380007d4a7cab704cb74191accbbcb05d2f9db19956ca4d91"
+        }
+      ],
+      "adaptation": "Dimmed the donor checkbox for Aion 4.8 disabled feedback.",
+      "sha256": "3c5d949cf2d9b7cb7084c20404666aa991918ebe97058b135c28aafab495942e"
+    },
+    {
+      "path": "slider-track.dds",
+      "dimensions": [
+        128,
+        24
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Slider_BG_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            449,
+            1009,
+            13,
+            13
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_SliderOption",
+          "objects": [
+            "Img_GaugeBG",
+            "P_Slider_Ratio"
+          ],
+          "widgetSha256": "39ecaa1bab284da02cf5a3267df5eed4f111e6da8db8cfbfa928d66ba4bfca40"
+        }
+      ],
+      "adaptation": "Centered the donor gauge within the original 24-unit hit rectangle.",
+      "sha256": "58486a6ab5d56276abce7d757f7446206865001c98ce1b72a7205c6242d1d3cb"
+    },
+    {
+      "path": "slider-fill.dds",
+      "dimensions": [
+        256,
+        8
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Slider_FG_Sprite",
+          "atlas": "Atlas_Common.Texture2D_1.png",
+          "atlasSha256": "6c5dc0e31d05f79461aab5af7059b10010ac6acc3712611f6552ef607afb7637",
+          "crop": [
+            670,
+            64,
+            254,
+            13
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_SliderOption",
+          "objects": [
+            "Img_GaugeBG",
+            "P_Slider_Ratio"
+          ],
+          "widgetSha256": "39ecaa1bab284da02cf5a3267df5eed4f111e6da8db8cfbfa928d66ba4bfca40"
+        }
+      ],
+      "adaptation": "Resized the donor gauge fill to the existing fill height.",
+      "sha256": "773cc6bb6bb37db000400d95611afda651067598ecb313beaaf306d3791f325e"
+    },
+    {
+      "path": "slider-thumb.dds",
+      "dimensions": [
+        16,
+        32
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/Common/UT_Common_Slider_Thumb_Sprite",
+          "atlas": "Atlas_Common.png",
+          "atlasSha256": "e597f7ffdff4ada4495d83b0ac805642f3188dcc0182f4017e34d5e7735401c4",
+          "crop": [
+            489,
+            714,
+            33,
+            39
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget/FWindow/FWindow_Setting_SliderOption",
+          "objects": [
+            "Img_GaugeBG",
+            "P_Slider_Ratio"
+          ],
+          "widgetSha256": "39ecaa1bab284da02cf5a3267df5eed4f111e6da8db8cfbfa928d66ba4bfca40"
+        }
+      ],
+      "adaptation": "Centered a proportional donor thumb in the existing thumb rectangle.",
+      "sha256": "8212158d8b6a8cc50ce2ff581d0636351ec90c21e73f4d14d7ca63ff50a70fe0"
+    },
+    {
+      "path": "editor-panel.dds",
+      "dimensions": [
+        380,
+        278
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Texture/ETC/UT_Popup_BG_L",
+          "textureSha256": "abeacecd616682161aab132dbcbdfb99852ca9cbe5da7d9a851a109f5b7101d3"
+        },
+        {
+          "source": "/Game/UI/Resource/Sprite/Common_Deco/UT_Common_Deco_Popup_TitleDeco_Line_Sprite",
+          "atlas": "Atlas_Common_Deco.png",
+          "atlasSha256": "c122df118b6f7faae849aee2328623b16069a9945af55c6d76c950f31136c634",
+          "crop": [
+            620,
+            13,
+            377,
+            2
+          ]
+        },
+        {
+          "source": "/Game/UI/Resource/Texture/ETC/UT_GradationBH",
+          "textureSha256": "13441f1596eaa7aed12f2ddb19f6a9a27ff0688acc7a784097dd8615d724080f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Popup/Popup_Template",
+          "objects": [
+            "Img_BG_L",
+            "Img_BG_R",
+            "Img_Dimmed",
+            "Img_Deco_B_1"
+          ],
+          "widgetSha256": "f57964db98cfd26792391582e60a7f49cbe72501b23319f953c6f24f55a0884e"
+        },
+        {
+          "widget": "/Game/UI/Widget/Popup/Popup_HUDEditSetting",
+          "objects": [
+            "Bord_PresetBtn",
+            "Bord_PresetName",
+            "Bord_SnapBtn",
+            "Img_Line_1",
+            "Img_Line_2"
+          ],
+          "widgetSha256": "a89d2dfb32a78047f6de209637805b63fd07ffa45e66c2b72c0ba74b572682b9"
+        }
+      ],
+      "adaptation": "Composited the native popup backdrop and divider art at the existing mover panel dimensions.",
+      "sha256": "bb2ea051394e0811be2521c1005b2f4dbd36796581e28763e177ae27cbe2f6a0"
+    },
+    {
+      "path": "mover-normal.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/HUD/UT_HUD_Edit_Normal_Sprite",
+          "atlas": "Atlas_HUD.png",
+          "atlasSha256": "e7617f8cc9137d2193b7e6e260f2e33063874711e729f4c05a4a3c03c325fc49",
+          "crop": [
+            712,
+            122,
+            14,
+            14
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget_M/HUD_M/HUD_Layer_EditOption_M",
+          "objects": [
+            "P_Img_OutLine",
+            "P_Img_L",
+            "P_Img_Move"
+          ],
+          "widgetSha256": "e8b3c303c0afd13355b15eba5545a33dfcfe17524cd9eb3880d9a2611f96da5f"
+        }
+      ],
+      "adaptation": "Sampled the center of the donor mover frame. Existing AFUI edge widgets supply crisp borders.",
+      "sha256": "d191a54dbb1a8fa5dd548c93d968a9e834a022d83b5266c6dbd711db7c3a4dd8"
+    },
+    {
+      "path": "mover-selected.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/HUD/UT_HUD_Edit_ClickDrag_Sprite",
+          "atlas": "Atlas_HUD.png",
+          "atlasSha256": "e7617f8cc9137d2193b7e6e260f2e33063874711e729f4c05a4a3c03c325fc49",
+          "crop": [
+            616,
+            122,
+            14,
+            14
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget_M/HUD_M/HUD_Layer_EditOption_M",
+          "objects": [
+            "P_Img_OutLine",
+            "P_Img_L",
+            "P_Img_Move"
+          ],
+          "widgetSha256": "e8b3c303c0afd13355b15eba5545a33dfcfe17524cd9eb3880d9a2611f96da5f"
+        }
+      ],
+      "adaptation": "Sampled the center of the donor mover frame. Existing AFUI edge widgets supply crisp borders.",
+      "sha256": "907eef41a800b24bcb1142d6aa3f269475a74334dc7f89ebb088168da07aa3d8"
+    },
+    {
+      "path": "mover-hover.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/HUD/UT_HUD_Edit_Hover_Sprite",
+          "atlas": "Atlas_HUD.png",
+          "atlasSha256": "e7617f8cc9137d2193b7e6e260f2e33063874711e729f4c05a4a3c03c325fc49",
+          "crop": [
+            992,
+            442,
+            14,
+            14
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget_M/HUD_M/HUD_Layer_EditOption_M",
+          "objects": [
+            "P_Img_OutLine",
+            "P_Img_L",
+            "P_Img_Move"
+          ],
+          "widgetSha256": "e8b3c303c0afd13355b15eba5545a33dfcfe17524cd9eb3880d9a2611f96da5f"
+        }
+      ],
+      "adaptation": "Sampled the center of the donor mover frame. Existing AFUI edge widgets supply crisp borders.",
+      "sha256": "0379652d830400e6e718bad39610f219e61c09e514fd1808bd31cff350e2e989"
+    },
+    {
+      "path": "mover-pressed.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/HUD/UT_HUD_Edit_ClickDrag_Sprite",
+          "atlas": "Atlas_HUD.png",
+          "atlasSha256": "e7617f8cc9137d2193b7e6e260f2e33063874711e729f4c05a4a3c03c325fc49",
+          "crop": [
+            616,
+            122,
+            14,
+            14
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget_M/HUD_M/HUD_Layer_EditOption_M",
+          "objects": [
+            "P_Img_OutLine",
+            "P_Img_L",
+            "P_Img_Move"
+          ],
+          "widgetSha256": "e8b3c303c0afd13355b15eba5545a33dfcfe17524cd9eb3880d9a2611f96da5f"
+        }
+      ],
+      "adaptation": "Sampled the center of the donor mover frame. Existing AFUI edge widgets supply crisp borders.",
+      "sha256": "7c7f4a2d308368e9ecf26e1edc17f3d8c35b958d3c05473a71d37de045992460"
+    },
+    {
+      "path": "edge.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "widget": "/Game/UI/Widget/Popup/Popup_Template",
+          "objects": [
+            "Img_BG_L",
+            "Img_BG_R",
+            "Img_Dimmed",
+            "Img_Deco_B_1"
+          ],
+          "widgetSha256": "f57964db98cfd26792391582e60a7f49cbe72501b23319f953c6f24f55a0884e"
+        }
+      ],
+      "adaptation": "Adapted the muted popup divider for single-pixel AFUI border widgets.",
+      "sha256": "9a1a02250a0bd6367adf65ac1146a038eed05a980387fadbec601a368eae23a2"
+    },
+    {
+      "path": "edge-focus.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "widget": "/Game/UI/Widget_M/HUD_M/HUD_Layer_EditOption_M",
+          "objects": [
+            "P_Img_OutLine",
+            "P_Img_L",
+            "P_Img_Move"
+          ],
+          "widgetSha256": "e8b3c303c0afd13355b15eba5545a33dfcfe17524cd9eb3880d9a2611f96da5f"
+        },
+        {
+          "widget": "/Game/UI/Widget/Popup/Popup_HUDEditSetting",
+          "objects": [
+            "Img_BtnFx"
+          ],
+          "widgetSha256": "a89d2dfb32a78047f6de209637805b63fd07ffa45e66c2b72c0ba74b572682b9"
+        }
+      ],
+      "adaptation": "Used the HUD editor highlight for selection edges and guides.",
+      "sha256": "ec16cd1f1010b2401d00e91ad6ccfd81895dbd8ec2a84d04e053a5a2f1442f5d"
+    },
+    {
+      "path": "edge-mover.dds",
+      "dimensions": [
+        4,
+        4
+      ],
+      "sources": [
+        {
+          "source": "/Game/UI/Resource/Sprite/HUD/UT_HUD_Edit_Hover_Sprite",
+          "atlas": "Atlas_HUD.png",
+          "atlasSha256": "e7617f8cc9137d2193b7e6e260f2e33063874711e729f4c05a4a3c03c325fc49",
+          "crop": [
+            992,
+            442,
+            14,
+            14
+          ]
+        },
+        {
+          "widget": "/Game/UI/Widget_M/HUD_M/HUD_Layer_EditOption_M",
+          "objects": [
+            "P_Img_OutLine",
+            "P_Img_L",
+            "P_Img_Move"
+          ],
+          "widgetSha256": "e8b3c303c0afd13355b15eba5545a33dfcfe17524cd9eb3880d9a2611f96da5f"
+        }
+      ],
+      "adaptation": "Adapted the mover hover sprite for the AFUI unselected frame outline.",
+      "sha256": "64991f3170040f8040e1c71e50566fb3f747e9dd21f1df6c4551dea06e2cbd19"
+    }
+  ]
+}

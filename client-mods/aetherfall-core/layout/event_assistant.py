@@ -1,9 +1,9 @@
-"""The World Event assistant's pieces on the passive startup canvas (AFHFrames).
+"""The World Event assistant's standalone interactive dialog (AFHEvent).
 
-Guild Wars 2 shows a running event in a top-right tracker: title, objective, progress bar, timer and the
-player's medal. The plugin's 20 dialog slots are spent (prepare.BUDGET), so these pieces are direct
-children of the unit-frame canvas, which already spans the screen and takes no input. The Lua module
-EventAssistant owns them; UnitFrames never touches them.
+Guild Wars 2 shows a running event in a top-right tracker: title, objective, progress bar, timer,
+and the player's medal. With expanded plugin dialog slots (plugin_dialogs.h, 65 slots), AFHEvent
+owns its own dialog cleanly so UnitFrames canvas visibility never races with it, and interactive
+Locate / Collapse buttons work natively.
 
 The paintings in art/event-assistant were made with Codex image generation in the Aetherfall UI style.
 `assets` only reads the baked DDS files, so preparing the client needs no image library. Run this file
@@ -16,40 +16,56 @@ import xml.etree.ElementTree as E
 ART = Path(__file__).resolve().parents[1] / 'art' / 'event-assistant'
 PREFIX = 'Textures/UI/AetherfallEvents'
 NAME = 'AFHFEvent'
+DIALOG = 'AFHEvent'
 # name -> baked texture size. Icons and medals are square; the panel and bar keep their painted ratio.
 ICONS = ('kill', 'defend', 'escort', 'boss', 'retake', 'group', 'chest')
 MEDALS = ('gold', 'silver', 'bronze')
 SIZES = {**{f'icon-{k}': (64, 64) for k in ICONS}, **{f'medal-{k}': (64, 64) for k in MEDALS},
-         'panel': (512, 160), 'bar-back': (256, 16), 'bar-fill': (256, 16), 'map-event': (64, 64)}
+         'panel': (512, 160), 'bar-back': (256, 16), 'bar-fill': (256, 16), 'map-event': (64, 64), 'map-boss-ring': (128, 128)}
 # Declaration order is drawing order: panel under everything, the bar fill over its trough.
 IMAGES = ('Panel', 'BarBack', 'BarFill', 'Icon', 'Medal')
-TEXTS = (('Title', 'left'), ('Group', 'right'), ('Stage', 'left'), ('Objective', 'left'), ('Count', 'right'), ('Timer', 'right'))
+TEXTS = (('Title', 'left'), ('Group', 'left'), ('Stage', 'left'), ('Objective', 'left'), ('Count', 'left'), ('Timer', 'right'))
 
 
-def widgets(parent):
-    """Append the assistant's passive pieces to the canvas dialog. They start hidden and never take input."""
+def dialog():
+    """Standalone interactive World Event tracker dialog (AFHEvent). Starts hidden."""
+    root = E.Element('Dialog', name=DIALOG, frame='0,0,360,120', flag='transparent;not_visible;not_movable')
     for part in IMAGES:
-        E.SubElement(parent, 'Widget', type='image', name=NAME + part, frame='0,0,1,1', flag='not_active;not_visible')
+        E.SubElement(root, 'Widget', type='image', name=NAME + part, frame='0,0,1,1', flag='not_active;not_visible')
     for part, align in TEXTS:
-        E.SubElement(parent, 'Widget', type='static', name=NAME + part, frame='0,0,1,1', font='ui_default', HAlign=align,
+        E.SubElement(root, 'Widget', type='static', name=NAME + part, frame='0,0,1,1', font='ui_default',
+                     HAlign=align, scroll_type='invisible',
                      flag='not_active;not_visible;truncate;not_multiline;not_wordwrap')
-    return parent
+    for part, action, text in (('Locate', 'locate', 'Map'), ('Collapse', 'collapse', '-')):
+        btn = E.SubElement(root, 'Widget', type='button', style='pushbutton', name=NAME + part,
+                           frame='0,0,1,1', font='ui_default', preset='v5_button',
+                           text=text, flag='not_visible')
+        E.SubElement(E.SubElement(btn, 'Scripts'), 'OnClick').text = f"AFUI_EventClick('{action}');"
+    return root
+
+
+def widgets(parent=None):
+    """Retained compatibility shim: AFHEvent is now its own standalone dialog (no AFHFrames children)."""
+    if parent is not None:
+        return parent
+    return []
 
 
 def update_xml(payload):
-    """Reconcile only the assistant's pieces inside AFHFrames and the Screen count, retaining every other byte.
-
-    layout.unitframes.update_xml rebuilds AFHFrames without them, so this runs after it on retained updates.
-    """
+    """Reconcile standalone AFHEvent (stripping any legacy AFHFEvent* inside AFHFrames) and Screen.widget_cnt."""
     if payload.count(b'</Screen>') != 1:
         raise ValueError('Unexpected HUD XML for the event assistant')
-    block = re.search(rb'<Dialog\s+[^>]*\bname=["\']AFHFrames["\'][^>]*>.*?</Dialog>', payload, re.S)
-    if not block:
-        raise ValueError('The unit-frame canvas AFHFrames is missing')
-    inner = re.sub(rb'\s*<Widget\s+[^>]*\bname=["\']' + NAME.encode() + rb'[A-Za-z]+["\'][^>]*/>', b'', block[0])
-    pieces = b''.join(b'\n    ' + E.tostring(node, encoding='utf-8') for node in widgets(E.Element('Dialog')))
-    rebuilt = inner[:inner.rindex(b'</Dialog>')] + pieces + b'\n  </Dialog>'
-    updated = payload[:block.start()] + rebuilt + payload[block.end():]
+    # Remove any legacy passive AFHFEvent* pieces left inside AFHFrames.
+    updated = re.sub(rb'\s*<Widget\s+[^>]*\bname=["\']' + NAME.encode() + rb'[A-Za-z]+["\'][^>]*/>', b'', payload)
+    pattern = rb'<Dialog\s+[^>]*\bname=["\']' + DIALOG.encode() + rb'["\'][^>]*?(?:/\s*>|>.*?</Dialog>)'
+    matches = list(re.finditer(pattern, updated, re.S))
+    if len(matches) > 1:
+        raise ValueError('Duplicate AFHEvent dialog in HUD XML')
+    replacement = E.tostring(dialog(), encoding='utf-8')
+    if matches:
+        updated = re.sub(pattern, lambda _: replacement, updated, count=1, flags=re.S)
+    else:
+        updated = updated.replace(b'</Screen>', replacement + b'\n</Screen>')
     total = sum(1 for node in E.fromstring(updated).iter() if node.tag in ('Dialog', 'Widget'))
     if not re.search(rb'<Screen\b[^>]*\bwidget_cnt=["\']\d+["\']', updated):
         raise ValueError('HUD XML has no widget count')

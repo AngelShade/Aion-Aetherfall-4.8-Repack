@@ -28,6 +28,16 @@ class SignClientPackages {
         if (Files.isDirectory(backups)) try (var directories = Files.list(backups)) {
             directories.filter(Files::isDirectory).sorted().forEach(candidates::add);
         }
+        String extra = System.getenv("AION_STOCK_SIG_DIR");
+        if (extra != null && !extra.isBlank()) {
+            Path extraDir = Path.of(extra);
+            if (Files.isDirectory(extraDir)) {
+                candidates.add(extraDir);
+                try (var directories = Files.list(extraDir)) {
+                    directories.filter(Files::isDirectory).sorted().forEach(candidates::add);
+                }
+            }
+        }
         for (Path candidate : candidates) {
             Path key = candidate.resolve("Pub.key");
             if (!Files.isRegularFile(key)) continue;

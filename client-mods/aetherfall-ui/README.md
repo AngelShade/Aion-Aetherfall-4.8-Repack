@@ -1,4 +1,8 @@
-# Aetherfall Interface
+# Aetherfall Interface (Switchable UI Skin)
+
+> **Ownership boundary ([ADR-0002](../../docs/adr/ADR-0002-aetherfall-core-vs-aetherfall-ui-ownership.md)):**
+> This folder (`client-mods/aetherfall-ui/`) owns the **switchable UI texture/colour skin** (`Mods/AetherfallUI/`, applied by `Aetherfall Launcher.exe --aetherfall-interface`).
+> The **active modular Lua 5.1 HUD, Core DLL, options window (`/afui`), unit frames, and movers** live in [`client-mods/aetherfall-core/`](../aetherfall-core/ARCHITECTURE.md). The historical `/aui` HUD section at the bottom of this file is retained for reference only.
 
 Switchable Aetherfall skin for the whole Aion 4.8 interface. Plan:
 `docs/AETHERFALL_UI_MOD_PLAN.md`; style: `docs/AETHERFALL_UI_STYLE.md`.
@@ -50,7 +54,25 @@ python client-mods/aetherfall-ui/install.py --stage <stage> --client <client> --
 `review/` in the stage holds before/after contact sheets of every recoloured sheet.
 Rebuild after any other mod changes these archives.
 
-## In-game HUD (original installed 19 October 2026)
+## Artifact & Gate Guardian Stone label fix (`artifact_dialog.py`)
+
+Widens both `artifact_dialog.xml` and `gate_fortifier_dialog.xml` (in
+`Data/ui/game/game.pak` and the overriding `L10N/enu/data/data.pak` entries) by
+`+56 px` so the English labels `"Occupying Race"` and `"Occupying Legion"` fit
+inside `132 px` instead of clipping at `76 px`, while preserving every value-box
+width, vertical coordinate, and unrelated archive member byte-identically:
+
+```
+python client-mods/aetherfall-ui/artifact_dialog.py --self-test
+python client-mods/aetherfall-ui/artifact_dialog.py --client <client> --output <fresh external stage>
+python client-mods/aetherfall-ui/artifact_dialog.py --client <client> --output <stage> --verify-only
+```
+
+`Mods/AetherfallUI` manages neither dialog; after installing, run the
+Launcher's standing checks (`--language-sync` propagates the updated overrides
+into composed locales such as `L10N/fra`).
+
+## Historical In-game HUD (`/aui`, superseded by `client-mods/aetherfall-core/` `/afui`)
 
 `/aui` opens options (General, Unit Frames, Data Texts, Movers, Profiles).
 First login opens the setup options. Choose DPS, Healer or Minimal, then use

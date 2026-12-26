@@ -1,4 +1,4 @@
-"""Run the real nativeDragTick from AetherfallOptions.lua on scripted cursor and window paths."""
+"""Run the real NativeDragTick and besideOwner from modules/Placement.lua on scripted cursor and window paths."""
 from pathlib import Path
 import os
 import re
@@ -7,19 +7,31 @@ import sys
 HERE = Path(__file__).resolve().parent
 if os.environ.get('AION_LUA_TEST_DEPS'):
     sys.path.insert(0, os.environ['AION_LUA_TEST_DEPS'])
-sys.path.insert(0, str(HERE.parents[1] / 'game-server/target/native-wardrobe-test-deps'))
 from lupa.lua51 import LuaRuntime  # noqa: E402
 
-PLUGIN_FIRST = 200
+PLUGIN_FIRST = 0x20e
 TRACKER = 186
 SCREEN = (1920, 1080)
 WIDTH, HEIGHT = 258.75, 756.0
+PLACEMENT = HERE / 'modules/Placement.lua'
+
+
+def placement_text():
+    return PLACEMENT.read_text(encoding='utf-8').replace('\r\n', '\n')
 
 
 def tick_source():
-    text = (HERE / 'AetherfallOptions.lua').read_text(encoding='utf-8')
-    match = re.search(r'local function nativeDragTick\(\).*?\n    U\.nativeDown=down\nend\n', text.replace('\r\n', '\n'), re.S)
-    assert match, 'nativeDragTick not found'
+    text = placement_text()
+    hit = re.search(r'local function nativeDragHit\(.*?\nend\n', text, re.S)
+    tick = re.search(r'function M:NativeDragTick\(\).*?\n    S\.nativeDown=down\nend\n', text, re.S)
+    assert hit and tick, 'nativeDragHit / M:NativeDragTick not found in modules/Placement.lua'
+    return hit.group(0) + '\n' + tick.group(0)
+
+
+def beside_source():
+    text = placement_text()
+    match = re.search(r'local function besideOwner\(.*?\nend\n', text, re.S)
+    assert match, 'besideOwner not found in modules/Placement.lua'
     return match.group(0)
 
 
@@ -41,20 +53,34 @@ def drag(path):
     def remember(id, d, x, y, sw, sh):
         state['saved'] = (x / sw, y / sh)
 
-    g.AFCore = lua.table(Cursor=cursor)
+    g.AFCore = lua.table(Cursor=cursor, Rect=lambda *_: None)
     g.dialog, g.remember = window, remember
     g.screen = lambda: SCREEN
     g.PLUGIN_FIRST = PLUGIN_FIRST
-    g.U = lua.table(settled=True, unlocked=False, nativeDown=False)
+    g.D = lua.table(chat=0x0d)
+    g.M = lua.table()
+    g.S = lua.table(nativeDown=False)
+    g.aion2 = False
     lua.execute('''
+        AF = {
+            Native = { IsPluginSlot = function(id) return id >= 0x20e or (id >= 0x1bc and id <= 0x1e8) end },
+            Call = function(_, mod, method)
+                if mod == 'Lifecycle' and method == 'IsSettled' then return true end
+                if mod == 'Lifecycle' and method == 'IsUnlocked' then return false end
+                return nil
+            end,
+            Send = function() end,
+        }
         function nativeMovable() return true end
         function owned() return false end
         function identity(d) return d.name .. ':' .. tostring(d.instance) end
+        function followOwners() end
     ''')
-    tick = lua.execute(tick_source().replace('local function nativeDragTick', 'function nativeDragTick') + ' return nativeDragTick')
+    lua.execute(tick_source())
+    tick = g.M.NativeDragTick
     for row in path:
         state['row'] = row
-        tick()
+        tick(g.M)
     return state['saved']
 
 
@@ -81,16 +107,20 @@ def main():
     assert drag([(1700 - i * 5, 400, True, 1400 + i * 30, 324, h) for i in range(6)]) is None
     # A window resizing under the press is not a move.
     assert drag([(1700 + i * 5, 400, True, 1400 + i * 5, 324, h + i * 20) for i in range(6)]) is None
-    # Attached windows sit beside their owner, and flip to its left at the right screen edge.
-    source = (HERE / 'AetherfallOptions.lua').read_text(encoding='utf-8').replace('\r\n', '\n')
-    beside = re.search(r'function AFUI_BesideOwner.*?\nend\n', source, re.S).group(0)
+    # Attached windows sit beside their owner (scaled gap, clamped to screen), and flip left at the right edge.
     lua = LuaRuntime(unpack_returned_tuples=True)
-    lua.execute(beside)
-    place = lambda ox, oy: lua.globals().AFUI_BesideOwner(lua.table(x=ox, y=oy, w=456), lua.table(w=456), 1920)
-    assert place(0, 100) == (456, 100)
-    assert place(81, 120) == (537, 120)
-    assert place(1400, 90) == (944, 90)
-    print('OK: real nativeDragTick saves free and edge-stopped drags; animation and resize stay unsaved; attached windows sit beside their owner')
+    ui_scale = [1]
+    lua.globals().scale = lambda: ui_scale[0]
+    beside = lua.execute(beside_source() + '\nreturn besideOwner')
+    place = lambda ox, oy, sh=1080: beside(lua.table(x=ox, y=oy, w=456, h=300), lua.table(w=456, h=300), 1920, sh)
+    assert place(0, 100) == (460, 100)
+    assert place(81, 120) == (541, 120)
+    assert place(1400, 90) == (940, 90)
+    assert place(1400, 950) == (940, 780)
+    ui_scale[0] = 2
+    assert place(0, 100) == (464, 100)
+    assert place(1400, 90) == (936, 90)
+    print('OK: real NativeDragTick saves free and edge-stopped drags; animation and resize stay unsaved; attached windows sit beside their owner')
 
 
 if __name__ == '__main__':

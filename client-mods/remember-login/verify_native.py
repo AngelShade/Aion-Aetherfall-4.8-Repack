@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parent
 fixture=Path(os.environ.get('AION_DEV_ROOT','D:/Proiecte/Project Restructure/Aion Development Workspace'))/'staging/output/remember-login-native-check'
 if '--restart' not in sys.argv:compile_dll(fixture,test=True)
 dll=C.CDLL(str(fixture/'bin64/AionRememberLogin.dll'));p=C.c_void_p
-for name,args,result in [('AionRememberLoad',[p],None),('AionRememberClick',[p,p],C.c_int),('AionRememberAction',[p,C.c_char_p],None),('AionRememberRefresh',[p],None),('AionRememberVisibility',[p,C.c_uint64],None),('AionRememberTestNotice',[p],None),('AionRememberTestDelete',[],C.c_int),('AionRememberTestBase',[p],None)]:
+for name,args,result in [('AionRememberLoad',[p],None),('AionRememberClick',[p,p],C.c_int),('AionRememberAction',[p,C.c_char_p],None),('AionRememberRefresh',[p],None),('AionRememberVisibility',[p,C.c_uint64],None),('AionRememberTestNotice',[p],None),('AionRememberTestDelete',[],C.c_int),('AionRememberTestBase',[p],None),('AionRememberTestDx9Guard',[],C.c_int),('AionRememberTestCrySystemResGuard',[C.c_wchar_p],C.c_int),('AionRememberCrySystemResGuardStatus',[],C.c_int)]:
     f=getattr(dll,name);f.argtypes=args;f.restype=result
 callbacks=[];buffers=[];widgets={};states={};texts={};names={};text_buffers={}
 def callback(result,args,fn):
@@ -42,6 +42,8 @@ if '--restart' in sys.argv:
     print('OK: fresh process restored the synthetic login from Windows vault');sys.exit(0)
 try:
     expect(dll.AionRememberTestDelete()==1)
+    expect(dll.AionRememberTestDx9Guard()==0)
+    expect(dll.AionRememberTestCrySystemResGuard(os.environ.get('AION_CRYSYSTEM_DLL') or None)==0)
     dll.AionRememberLoad(None);dll.AionRememberClick(None,None);dll.AionRememberAction(None,None)
     reset();expect(states[box]==0 and texts[account]==texts[password]=='')
     set_text(account,'fixture_account');set_text(password,'Synthetic-only-9!');submit();reset();expect(not states[box] and texts[password]=='')

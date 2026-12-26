@@ -244,6 +244,7 @@ def main():
     parser.add_argument('--output',type=Path)
     parser.add_argument('--smoke',action='store_true',help='short cold-load/world/options trace for refactor iteration')
     parser.add_argument('--compare-existing',type=Path,help='verify an existing trace with matching source and framework hashes')
+    parser.add_argument('--coverage',action='store_true',help='record Lua line coverage via debug.sethook (implied by --record-reference)')
     args=parser.parse_args()
     expected=FIXTURES/('golden-smoke.jsonl.gz' if args.smoke else 'golden.jsonl.gz')
     output=args.output or (expected.with_name(expected.name+'.pending') if args.record_reference else Path(tempfile.gettempdir())/'aetherfall-current-trace.jsonl.gz')
@@ -270,7 +271,8 @@ def main():
         return
     r=Recorder(output)
     t=Runtime(args.client,r,reference=args.record_reference,
-              current_resources=not args.record_reference,stable_plugin_slots=True)
+              current_resources=not args.record_reference,stable_plugin_slots=True,
+              trace_coverage=(args.record_reference or args.coverage))
     if not args.record_reference:
         provenance=json.loads(expected.with_suffix('.summary.json').read_text())
         assert all(t.framework_hashes.get(name)==sha for name,sha in provenance['frameworkSha256'].items()), 'Client framework differs from the reference environment'

@@ -92,3 +92,178 @@ index 7253f61..f44988a 100644
          DetourTransactionBegin();
          DetourUpdateThread(GetCurrentThread());
          DetourAttach(&(PVOID&)real_SetCursor, zzSetCursor);
+diff --git a/src/AionVersionDll/ip_fix.cpp b/src/AionVersionDll/ip_fix.cpp
+--- a/src/AionVersionDll/ip_fix.cpp
++++ b/src/AionVersionDll/ip_fix.cpp
+@@ -1,45 +1,124 @@
+-#include <algorithm>
+-#include <list>
+-#include <string>
+-#define _WINSOCK_DEPRECATED_NO_WARNINGS
+-#include <winsock2.h>
+-#include "detours.h"
+-
+-static constexpr char officialIp[] = "70.5.0.18";
+-static std::list<std::string> possibleConnectIps = {};
+-
+-static bool contains(const std::list<std::string>& list, const char* element) {
+-    return !list.empty() && std::find(list.begin(), list.end(), element) != list.end();
+-}
+-
+-static decltype(inet_ntoa)* real_inet_ntoa = inet_ntoa;
+-/// This hook gathers all game server IPs from the server list (unrelated calls can happen before the server list and also after login when connecting to the chat server, but that's fine)
+-static char* WINAPI zzinet_ntoa(_In_ struct in_addr in) {
+-    char* addr = real_inet_ntoa(in);
+-    if (!contains(possibleConnectIps, addr)) {
+-        possibleConnectIps.push_back(addr);
+-    }
+-    return addr;
+-}
+-
+-static decltype(lstrcpynA)* real_lstrcpynA = lstrcpynA;
+-static LPSTR WINAPI zzlstrcpynA(_Out_writes_(iMaxLength) LPSTR lpString1, _In_ LPCSTR lpString2, _In_ int iMaxLength) {
+-    if (iMaxLength == 256 && contains(possibleConnectIps, lpString2)) {
+-        possibleConnectIps.clear();
+-        return real_lstrcpynA(lpString1, officialIp, iMaxLength);
+-    }
+-    return real_lstrcpynA(lpString1, lpString2, iMaxLength);
+-}
+-
+-static decltype(connect)* real_connect = connect;
+-static int WSAAPI zzconnect(_In_ SOCKET s, _In_reads_bytes_(namelen) const struct sockaddr FAR* name, _In_ int namelen) {
+-    possibleConnectIps.clear();
+-    return real_connect(s, name, namelen);
+-}
+-
+-/// Allows connecting to unofficial game servers by spoofing the game server IP as an official one
+-void InstallIpFix() {
+-    DetourAttach(&(PVOID&)real_inet_ntoa, zzinet_ntoa);
+-    DetourAttach(&(PVOID&)real_lstrcpynA, zzlstrcpynA);
+-    DetourAttach(&(PVOID&)real_connect, zzconnect);
+-}
+\ No newline at end of file
++#include <cstring>
++#include <intrin.h>
++#define _WINSOCK_DEPRECATED_NO_WARNINGS
++#include <winsock2.h>
++#include <windows.h>
++#include "detours.h"
++
++static constexpr char officialIp[] = "70.5.0.18";
++static constexpr LONG kMaxPossibleIps = 32;
++static constexpr size_t kMaxIpBufferLen = 64;
++
++static volatile LONG possibleConnectIpsLock = 0;
++static volatile LONG possibleConnectIpCount = 0;
++static char possibleConnectIps[kMaxPossibleIps][kMaxIpBufferLen] = {};
++
++static void acquireIpLock() {
++    while (_InterlockedCompareExchange(&possibleConnectIpsLock, 1, 0) != 0) {
++        _mm_pause();
++    }
++}
++
++static void releaseIpLock() {
++    _InterlockedExchange(&possibleConnectIpsLock, 0);
++}
++
++static bool hasDigitPrefixSafe(const char* str) {
++    if (!str) {
++        return false;
++    }
++    __try {
++        char c = str[0];
++        return c >= '0' && c <= '9';
++    } __except (EXCEPTION_EXECUTE_HANDLER) {
++        return false;
++    }
++}
++
++static bool containsLocked(const char* element) {
++    LONG count = possibleConnectIpCount;
++    for (LONG i = 0; i < count; ++i) {
++        if (std::strncmp(possibleConnectIps[i], element, kMaxIpBufferLen) == 0) {
++            return true;
++        }
++    }
++    return false;
++}
++
++static void addPossibleIp(const char* addr) {
++    if (!hasDigitPrefixSafe(addr)) {
++        return;
++    }
++    size_t len = std::strlen(addr);
++    if (len == 0 || len >= kMaxIpBufferLen) {
++        return;
++    }
++    acquireIpLock();
++    if (!containsLocked(addr)) {
++        LONG count = possibleConnectIpCount;
++        if (count < kMaxPossibleIps) {
++            std::memcpy(possibleConnectIps[count], addr, len + 1);
++            _InterlockedExchange(&possibleConnectIpCount, count + 1);
++        } else {
++            std::memmove(possibleConnectIps[0], possibleConnectIps[1], (kMaxPossibleIps - 1) * kMaxIpBufferLen);
++            std::memcpy(possibleConnectIps[kMaxPossibleIps - 1], addr, len + 1);
++        }
++    }
++    releaseIpLock();
++}
++
++static void clearPossibleIps() {
++    acquireIpLock();
++    _InterlockedExchange(&possibleConnectIpCount, 0);
++    releaseIpLock();
++}
++
++static bool consumeMatchingIp(const char* candidate) {
++    if (!hasDigitPrefixSafe(candidate)) {
++        return false;
++    }
++    if (_InterlockedCompareExchange(&possibleConnectIpCount, 0, 0) == 0) {
++        return false;
++    }
++    bool matched = false;
++    acquireIpLock();
++    __try {
++        if (containsLocked(candidate)) {
++            _InterlockedExchange(&possibleConnectIpCount, 0);
++            matched = true;
++        }
++    } __except (EXCEPTION_EXECUTE_HANDLER) {
++        matched = false;
++    }
++    releaseIpLock();
++    return matched;
++}
++
++static decltype(inet_ntoa)* real_inet_ntoa = inet_ntoa;
++/// This hook gathers all game server IPs from the server list (unrelated calls can happen before the server list and also after login when connecting to the chat server, but that's fine)
++static char* WINAPI zzinet_ntoa(_In_ struct in_addr in) {
++    char* addr = real_inet_ntoa(in);
++    addPossibleIp(addr);
++    return addr;
++}
++
++static decltype(lstrcpynA)* real_lstrcpynA = lstrcpynA;
++static LPSTR WINAPI zzlstrcpynA(_Out_writes_(iMaxLength) LPSTR lpString1, _In_ LPCSTR lpString2, _In_ int iMaxLength) {
++    if (iMaxLength == 256 && consumeMatchingIp(lpString2)) {
++        return real_lstrcpynA(lpString1, officialIp, iMaxLength);
++    }
++    return real_lstrcpynA(lpString1, lpString2, iMaxLength);
++}
++
++static decltype(connect)* real_connect = connect;
++static int WSAAPI zzconnect(_In_ SOCKET s, _In_reads_bytes_(namelen) const struct sockaddr FAR* name, _In_ int namelen) {
++    clearPossibleIps();
++    return real_connect(s, name, namelen);
++}
++
++/// Allows connecting to unofficial game servers by spoofing the game server IP as an official one
++void InstallIpFix() {
++    DetourAttach(&(PVOID&)real_inet_ntoa, zzinet_ntoa);
++    DetourAttach(&(PVOID&)real_lstrcpynA, zzlstrcpynA);
++    DetourAttach(&(PVOID&)real_connect, zzconnect);
++}
+\ No newline at end of file

@@ -7,6 +7,7 @@ resource-only definitions remain explicitly unmapped.
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -56,7 +57,9 @@ def shortcut_content_bounds(client, skins):
 def native_types(path):
     # PE parsing is build-time only. Both slots were verified against native
     # FindWidget and the dialog GetType dispatch, not inferred from XML names.
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'game-server/target/native-wardrobe-test-deps'))
+    deps = os.environ.get('AION_LUA_TEST_DEPS')
+    if deps:
+        sys.path.insert(0, deps)
     import pefile
     pe = pefile.PE(str(path), fast_load=True)
     blob, base = pe.get_memory_mapped_image(), pe.OPTIONAL_HEADER.ImageBase
@@ -179,6 +182,13 @@ def refresh_layouts(registry, output, entries):
     return text.encode('utf-8'), changed
 
 
+# The XML names omit the Mail segment in the verified C++ classes.
+DIALOG_TYPE_ALIASES = {
+    ('letter_dialog', 'dlg_letter'): 'dlgmailletter',
+    ('letter_other_dialog', 'dlg_letter_other'): 'dlgmailletterother',
+}
+
+
 def generate(client, output, plugin_members=None):
     client, output = Path(client), Path(output)
     layouts, presets, skins, sources, errors, normalizations = {}, {}, {}, {}, [], []
@@ -191,7 +201,11 @@ def generate(client, output, plugin_members=None):
         staged = output / relative
         archive_path = staged if staged.is_file() else client / relative
         with read_pak(archive_path) as archive:
-            for entry in archive.namelist():
+            entries = list(archive.namelist())
+            if relative == 'Plugin/RelicCalc/RelicCalc.pak' and plugin_members:
+                existing = set(entries)
+                entries.extend(name for name in sorted(plugin_members) if name.lower().endswith('.xml') and name not in existing)
+            for entry in entries:
                 if not entry.lower().endswith('.xml'):
                     continue
                 if relative.startswith('L10N/') and not entry.lower().startswith('ui/'):
@@ -218,7 +232,11 @@ def generate(client, output, plugin_members=None):
                 roots = [root] if root.tag == 'Dialog' else list(root.iter('Dialog'))
                 for index, dialog in enumerate(roots, 1):
                     name = dialog.get('name', '')
-                    native = dialogs.get(re.sub('[^a-z0-9]', '', dialog.get('type', '').lower()), [])
+                    widget_type = dialog.get('type', '').lower()
+                    native_key = DIALOG_TYPE_ALIASES.get((name, widget_type))
+                    if native_key is None:
+                        native_key = re.sub('[^a-z0-9]', '', widget_type)
+                    native = dialogs.get(native_key, [])
                     ids = sorted(set(row['id'] for row in native))
                     nodes = []
 

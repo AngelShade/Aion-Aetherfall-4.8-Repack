@@ -63,21 +63,29 @@ def main():
             for entry in group.findall('item'):
                 child=int(entry.get('id'));check(child in items and child in client,'content exists on server and client')
                 check(1<=int(entry.get('min_count','1'))<=int(entry.get('max_count',entry.get('min_count','1'))),'valid native quantity range')
-    check(boxes[188053646].get('selectable')=='true' and len(boxes[188053646].findall('set/item'))==14,'14 original selectable Mythic weapon/shield options')
-    for e in boxes[188053646].findall('set/item'):
-        t=items[int(e.get('id'))];check(t.get('quality')=='MYTHIC' and t.get('level')=='65','original level-65 Mythic finale')
     check(boxes[188052741].get('selectable')=='true' and len(boxes[188052741].findall('set/item'))==18,'18 original composite choices')
     for race in ['ELYOS','ASMODIANS']:
         choices=[e for s in boxes[188053321].findall('set') if s.get('race')==race for e in s.findall('item')]
         check(len(choices)==2,'physical/magical plume choices for '+race)
     pet=items[190020133].find('actions/adoptpet')
-    check(pet.get('petId')=='900141' and pet.get('expire_minutes','0')=='0','permanent native Stormwing adoption')
-    check(int(items[190100151].get('mask'))&2==0,'character-bound Gyrocopter edition')
-    # Restored original IDs are audited separately; the published season catalog stays stable.
+    check(pet.get('petId')=='900141' and pet.get('minutes','0')=='0','permanent native Stormwing adoption')
+    radama=items[190020061].find('actions/adoptpet')
+    check(radama is not None and radama.get('minutes','0')=='0','permanent native Snowy Radama adoption')
+    check(items[110900932].get('name')=='Dashing Solorius Costume','Free Lv.30 Solorius finale')
+    check(items[190100128].get('name')=='Snowkissed Aetherboard' and items[190100128].find('actions/ride') is not None,'Premium Lv.30 permanent winter mount finale')
+    check(items[187060166].get('name')=="Trillirunerk's Ice Flame Feather" and items[187060166].get('quality')=='MYTHIC' and items[187060166].get('level')=='65','Advanced Lv.30 Mythic winter wings finale')
+    check(188053646 not in rewards,'no Mythic endgame weapon handout in Solorius Starlight')
+    check(sum(t['Omega Enchantment Stone'] for t in totals)==4,'disciplined Omega total (4)')
+    check(sum(t['[Event] Tempering Solution'] for t in totals)==4,'disciplined Tempering total (4)')
+    check(sum(t['Assured Greater Felicitous Socketing (Mythic)'] for t in totals)==2,'disciplined Mythic Assured Felicitous total (2)')
+    check(sum(t['[Event] Empyrean Plume Chest'] for t in totals)==1,'disciplined Plume Chest total (1)')
+    check(sum(t['[Event] Ceramium Medal Box'] for t in totals)==8,'disciplined Ceramium Medal Box total (8)')
+    check(sum(t['[Event] Brilliant Composite Manastone Bundle'] for t in totals)==2,'disciplined Choice Composite total (2)')
+    # Restored original IDs are audited separately; Solorius Starlight uses verified non-empty native boxes.
     for restored in [188052187,188052555,188053068,188053975,188053976,188053979]:
         check(restored not in rewards and len(boxes[restored])>0,'original box restored without changing published pass slot: '+str(restored))
     for track,total in enumerate(totals):print('Track',track,dict(total))
-    print(f'OK: {checks} reward/box checks, all 33 class bundles, faction plume choices, permanent pet, original Mythic choices. Season reward pools unchanged.')
+    print(f'OK: {checks} reward/box checks, all 33 class bundles, faction plume choices, permanent winter pets/mount/wings, anti-handout budgets verified.')
 
 if __name__=='__main__':
     try:main()

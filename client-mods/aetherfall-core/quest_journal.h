@@ -22,6 +22,7 @@ void frame_changed(Ptr self,const Rect* previous){
     Rect journal=screen_rect(self),present=screen_rect(detail),target=present;
     target.x=journal.x+journal.w;target.y=journal.y;
     if(target.x+target.w>global<double>(UI_WIDTH))target.x=journal.x-target.w;
+    if(target.x<0)target.x=0;
     if(present.x==target.x && present.y==target.y)return;
     target=local_rect(detail,target);
     method<uintptr_t(*)(Ptr,const Rect*)>(detail,0x1a8)(detail,&target);

@@ -25,6 +25,9 @@ AF.Config:Register('ActionBars', function()
                 desc = 'Wrap twelve buttons into rows. Narrow viewports can temporarily reduce the columns.'}
             controls[#controls + 1] = {id = prefix .. 'size', kind = 'range', label = 'Button size',
                 key = prefix .. 'size', min = 28, max = 56, step = 2, unit = ' px', order = 3, disabled = disabled}
+            controls[#controls + 1] = {id = prefix .. 'spacing', kind = 'range', label = 'Button spacing',
+                key = prefix .. 'spacing', min = 0, max = 16, step = 1, unit = ' px', order = 3.5, disabled = disabled,
+                desc = 'Gap between buttons on this action bar.'}
         else
             controls[#controls + 1] = {kind = 'description', order = 6, width = 'full',
                 label = 'Rows and button size use native geometry for separated bars.'}

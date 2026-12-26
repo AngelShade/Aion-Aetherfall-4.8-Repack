@@ -1,6 +1,6 @@
 -- Feature-local settings and native placement.
-local M=AF:NewModule('Minimap',{scope='profile',needs={'Placement','HUD'},defaults={mapsize={180,'int',120,320,10}}})
-local S={}
+local M=AF:NewModule('Minimap',{scope='profile',needs={'Placement','HUD','Appearance','Shortcuts'},defaults={mapsize={180,'int',120,320,10}}})
+local border = {}
 local N=AF.Native
 local D=AFCore and AFCore.DIALOG or {}
 local call,n,scale,screen=N.Call,N.Number,N.Scale,N.Screen
@@ -9,18 +9,26 @@ local featureLayout,featureWidget=N.Layout,N.LayoutWidget
 local function get(key) return M.db[key] end
 local function key(id) return AF.Movers:Key(id) end
 local function position(id,d) return AF.Movers:Get(id,d) end
-local function design(id) return AF:Call('Placement','Design',id) end
+local function design(id,width,height) return AF:Call('Placement','Design',id,width,height) end
 local function designRef(id) return AF:Call('Placement','DesignRef',id) end
 -- Independent widgets owned by native radar/subzone dialogs, not new windows.
+local STOCK_BORDER, AION2_BORDER = 'af_minimap_border', 'af_minimap_aion2_border'
 local MAP_ZOOM, MAP_AREA, MAP_SWORD, MAP_CLOCK, MAP_VENDOR = 0x820, 0x821, 0x822, 0x823, 0x824
 local MAP_LABELS = {[MAP_ZOOM]='Minimap Zoom', [MAP_CLOCK]='Minimap Clock', [MAP_VENDOR]='Vendor Notice',
                     [MAP_AREA]='Current Area', [MAP_SWORD]='Area Sword'}
 local function minimapParts()
     local s = scale(); local sw, sh = screen()
     local size = math.min(get('mapsize')*s, sw, sh-18*s)
-    local dx, dy = design(D.radar)
-    local ref = designRef(D.radar)
-    dx, dy = (dx or sw-188*s) + ((ref and ref[3] or 180)*s-size), dy or 22*s
+    local dx,dy,alternate = design(D.radar,size,size)
+    if not alternate then
+        local ref = designRef(D.radar)
+        dx,dy = (dx or sw-188*s) + ((ref and ref[3] or 180)*s-size), dy or 22*s
+    else
+        local menu=AF:Call('Shortcuts','Metrics')
+        if menu and dx<menu.x+menu.w and dx+size>menu.x and dy<menu.y+menu.h and dy+size>menu.y then
+            dy=menu.y+menu.h+8*s
+        end
+    end
     local saved=AF.Movers:Get(D.radar)
     if saved then dx,dy=saved[1]*sw,saved[2]*sh end
     dx,dy=math.max(0,math.min(sw-size,dx)),math.max(0,math.min(sh-size-18*s,dy))
@@ -42,6 +50,50 @@ local function minimapParts()
     end
     return result
 end
+local function restoreBorder(d)
+    if border.active then
+        d = d or dialog(D.radar)
+        if d and d.name == 'radar_dialog' and d.instance == border.instance then
+            AFCore.WidgetShown(D.radar, STOCK_BORDER, true)
+            AFCore.WidgetShown(D.radar, AION2_BORDER, false)
+        end
+    end
+    border = {}
+end
+local function holdBorder(d, pinned, x, y, size)
+    if not AF:Call('Appearance', 'UseAion2Layout') then
+        if border.instance then restoreBorder(d) end
+        return
+    end
+    if not d.instance or not AFCore.Widget or not AFCore.WidgetShown then return end
+    local id = D.radar
+    if border.instance ~= d.instance then
+        border = {instance=d.instance}
+        local stock = AFCore.Widget(id, STOCK_BORDER)
+        local alternate = AFCore.Widget(id, AION2_BORDER)
+        if stock and alternate and stock.type == alternate.type and
+            stock.flags and math.floor(stock.flags) % 2 == 1 then
+            border.kind = stock.type
+        end
+    end
+    if not border.kind then return end
+
+    -- Both frames occupy the same rect. Leave the native frame available when
+    -- the alternate is missing or its native class refuses the pin.
+    if border.x ~= x or border.y ~= y or border.size ~= size then
+        if not AFCore.Pin(id, x, y, 0, false, size, size, AION2_BORDER, border.kind) then
+            restoreBorder(d)
+            border.instance = d.instance
+            return
+        end
+        border.x, border.y, border.size = x, y, size
+    end
+    pinned[id..':'..AION2_BORDER] = {id,AION2_BORDER}
+    if not border.active and AFCore.WidgetShown(id, AION2_BORDER, true) then
+        border.active = AFCore.WidgetShown(id, STOCK_BORDER, false)
+        if not border.active then AFCore.WidgetShown(id, AION2_BORDER, false) end
+    end
+end
 function M:Hold(pinned)
     local id = D.radar; local d = id and dialog(id)
     if not d or d.name ~= 'radar_dialog' then return end
@@ -61,7 +113,8 @@ function M:Hold(pinned)
         pinned[owner..':'..name]={owner,name}
     end
     local mx,my = map[1]-x,map[2]-y
-    child(id,'af_minimap_border',mx,my,map[3],map[4])
+    child(id,STOCK_BORDER,mx,my,map[3],map[4])
+    holdBorder(d,pinned,mx,my,map[3])
     child(id,'radar_wnd',mx+5*s,my+5*s,map[3]-10*s,map[4]-10*s)
     child(id,'radar_sight',mx+5*s,my+5*s,map[3]-10*s,map[4]-10*s)
     local radarLayout=featureLayout(d.name,id);local zoom=featureWidget(radarLayout,'btn_zoom')
@@ -104,4 +157,9 @@ end
 function M:Move(mv,x,y,sw,sh) AF.Movers:Remember(mv.id,nil,x,y,sw,sh);AF:Send('HoldLayout') end
 function M:Reset() AF:Send('HoldLayout') end
 function M:OnAction() self:Align() end
+M:Listen('AppearanceChanged',function(_,enabled)
+    if not enabled then restoreBorder() end
+end)
+M:Listen('PinsReleased',function() restoreBorder() end)
+function M:OnDisable() restoreBorder() end
 AF.Movers:Register('minimap',{owner='Minimap',order=50,first=MAP_ZOOM,last=MAP_VENDOR,candidates='Candidates',move='Move',reset='Reset',category='HUD',tab='Minimap'})

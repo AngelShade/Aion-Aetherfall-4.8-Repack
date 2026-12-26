@@ -33,6 +33,26 @@ def running(client):
     return [line for line in lines if not line.startswith('Aetherfall Launcher|') or str(client).lower() in line.lower()]
 
 
+def _version_tuple(raw):
+    parts = []
+    for piece in str(raw or '').split('.'):
+        try:
+            parts.append(int(piece))
+        except ValueError:
+            break
+    return tuple(parts)
+
+
+def _has_themes(manifest):
+    themes = manifest.get('themes') if isinstance(manifest, dict) else None
+    return isinstance(themes, dict) and bool(themes.get('list') or themes.get('layout'))
+
+
+def _has_ui_preload_archive(manifest):
+    archives = manifest.get('archives') if isinstance(manifest, dict) else None
+    return isinstance(archives, dict) and any(k.lower().replace('\\', '/') == 'data/ui/ui.pak' for k in archives)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stage', type=Path, required=True)
@@ -40,10 +60,25 @@ def main():
     parser.add_argument('--client', type=Path, required=True)
     parser.add_argument('--backup', type=Path, required=True, help='fresh folder outside the client')
     parser.add_argument('--state', choices=['off', 'on', 'layout'], default='on')
+    parser.add_argument('--allow-downgrade', action='store_true',
+                        help='allow installing an older/unthemed manifest over a newer themed manifest')
     args = parser.parse_args()
     client, backup = args.client.resolve(), args.backup.resolve()
     staged_mod = args.stage.resolve() / MOD
     manifest = json.loads((staged_mod / 'manifest.json').read_text(encoding='utf-8'))
+    existing_manifest = client / MOD / 'manifest.json'
+    if existing_manifest.is_file() and not args.allow_downgrade:
+        current = json.loads(existing_manifest.read_text(encoding='utf-8-sig'))
+        loses_themes = _has_themes(current) and not _has_themes(manifest)
+        loses_preload = _has_ui_preload_archive(current) and not _has_ui_preload_archive(manifest)
+        older_version = _version_tuple(manifest.get('version')) < _version_tuple(current.get('version'))
+        if loses_themes or loses_preload or older_version:
+            raise SystemExit(
+                f"Refusing to downgrade Mods/AetherfallUI/manifest.json "
+                f"(live version={current.get('version')} -> staged version={manifest.get('version')}, "
+                f"loses_themes={loses_themes}, loses_data_ui_pak={loses_preload}). "
+                "Pass --allow-downgrade to override."
+            )
     if client in backup.parents or backup == client:
         raise SystemExit('backup must be outside the client')
     if backup.exists() and any(backup.iterdir()):

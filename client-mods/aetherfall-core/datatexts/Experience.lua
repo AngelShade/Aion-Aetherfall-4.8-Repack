@@ -1,4 +1,6 @@
-AF.DataTexts:Register('xp', {label = 'Experience', text = function(context)
+AF.DataTexts:Register('xp', {
+    label = 'Experience',
+    text = function(context)
         local L = AFTranslate or function(value) return value end
         local cur, maximum, recoverable, repose, reposeMax = AFCore.Exp()
         cur, maximum = AF.Native.Number(cur), AF.Native.Number(maximum)
@@ -9,4 +11,18 @@ AF.DataTexts:Register('xp', {label = 'Experience', text = function(context)
             text = text .. string.format(L('  repose %d%%'), math.floor(100 * repose / reposeMax + .5))
         end
         return text
-end})
+    end,
+    tooltip = function()
+        local L = AFTranslate or function(v) return v end
+        local cur, maximum = AFCore.Exp()
+        cur, maximum = AF.Native.Number(cur), AF.Native.Number(maximum)
+        if cur and maximum and maximum > 0 then
+            return string.format(L('Experience: %s / %s — Click to open Skills'), AF.Tags:Number(cur, false), AF.Tags:Number(maximum, false))
+        end
+        return L('Click to open Skills')
+    end,
+    onClick = function()
+        if AFCore and AFCore.ToggleDialog then return AFCore.ToggleDialog(174) end
+        return false
+    end,
+})

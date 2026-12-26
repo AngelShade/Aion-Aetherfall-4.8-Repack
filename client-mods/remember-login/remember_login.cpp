@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <cstdio>
 #include "remember_lifecycle.h"
+#include "dx9_nv_guard.h"
+#include "crysystem_res_guard.h"
 #include "../shared/mod_text_catalog.h"
 #ifndef REMEMBER_TEST
 #include <tlhelp32.h>
@@ -202,7 +204,80 @@ extern "C" __declspec(dllexport) void AionRememberTestBase(unsigned char* base){
 extern "C" __declspec(dllexport) int AionRememberTestDelete(){return erase()?1:0;}
 extern "C" __declspec(dllexport) DWORD AionRememberTestError(){return testVaultError;}
 extern "C" __declspec(dllexport) int AionRememberTestTarget(wchar_t* out){wchar_t name[96];if(!target(name))return 0;wcscpy_s(out,96,name);return 1;}
+extern "C" __declspec(dllexport) int AionRememberTestDx9Guard(){
+    if(!dx9_nv_guard::is_nvidia_dx9_umd_path(L"C:\\Windows\\System32\\DriverStore\\FileRepository\\nv_dispig\\nvd3dumx.dll"))return 1;
+    if(!dx9_nv_guard::is_nvidia_dx9_umd_path(L"C:\\Windows\\System32\\DriverStore\\FileRepository\\nv_dispig\\nvldumdx.dll"))return 2;
+    if(dx9_nv_guard::is_nvidia_dx9_umd_path(L"C:\\Windows\\System32\\aticfx64.dll"))return 3;
+    if(dx9_nv_guard::is_nvidia_dx9_umd_path(L"C:\\Windows\\System32\\igd9dxva64.dll"))return 4;
+    if(!dx9_nv_guard::is_system_d3d9_path(L"C:\\Windows\\System32\\d3d9.dll",L"C:\\Windows\\System32"))return 5;
+    if(dx9_nv_guard::is_system_d3d9_path(L"C:\\Game\\bin64\\d3d9.dll",L"C:\\Windows\\System32"))return 6;
+    if(dx9_nv_guard::is_system_d3d9_path(L"C:\\Windows\\System32\\sub\\d3d9.dll",L"C:\\Windows\\System32"))return 7;
+    dx9_nv_guard::D3dddiArgCreateDevice cd{};cd.Interface=9;cd.Flags=0x5;
+    UINT b=0,a=0;
+    if(!dx9_nv_guard::clear_allow_multithreading(&cd,&b,&a)||b!=0x5||a!=0x4||cd.Flags!=0x4)return 8;
+    if(dx9_nv_guard::clear_allow_multithreading(&cd,&b,&a)||b!=0x4||a!=0x4)return 9;
+    cd.Interface=10;cd.Flags=0x1;
+    if(dx9_nv_guard::clear_allow_multithreading(&cd,&b,&a)||cd.Flags!=0x1)return 10;
+    return 0;
+}
+extern "C" __declspec(dllexport) int AionRememberTestCrySystemResGuard(const wchar_t* cry_path){
+    using namespace crysystem_res_guard;
+    if(!is_sibling_crysystem_path(L"C:\\Aion\\bin64\\crysystem.dll",L"C:\\Aion\\bin64"))return 1;
+    if(!is_sibling_crysystem_path(L"C:\\Aion\\bin64\\CrySystem.DLL",L"C:\\Aion\\bin64\\"))return 2;
+    if(!is_sibling_crysystem_path(L"\\\\?\\C:\\Aion\\bin64\\crysystem.dll",L"C:\\Aion\\bin64"))return 3;
+    if(is_sibling_crysystem_path(L"C:\\Other\\bin64\\crysystem.dll",L"C:\\Aion\\bin64"))return 4;
+    if(is_sibling_crysystem_path(L"C:\\Aion\\bin64\\sub\\crysystem.dll",L"C:\\Aion\\bin64"))return 5;
+    if(is_sibling_crysystem_path(L"C:\\Aion\\bin64\\d3d9.dll",L"C:\\Aion\\bin64"))return 6;
+    if(is_sibling_crysystem_path(L"C:\\Aion\\bin64\\crysystem.dll",L""))return 7;
+
+    auto* buf=static_cast<unsigned char*>(VirtualAlloc(nullptr,0x60000,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
+    if(!buf)return 8;
+    auto free_buf=[&](){VirtualFree(buf,0,MEM_RELEASE);};
+    if(patch_mapped_pe(buf,0x60000,true)!=PatchResult::InvalidHeader){free_buf();return 9;}
+    auto* dos=reinterpret_cast<IMAGE_DOS_HEADER*>(buf);
+    dos->e_magic=IMAGE_DOS_SIGNATURE;dos->e_lfanew=0x80;
+    auto* nt=reinterpret_cast<IMAGE_NT_HEADERS64*>(buf+0x80);
+    nt->Signature=IMAGE_NT_SIGNATURE;nt->OptionalHeader.Magic=IMAGE_NT_OPTIONAL_HDR64_MAGIC;
+    nt->OptionalHeader.SizeOfImage=0x50800;
+    if(patch_mapped_pe(buf,0x60000,true)!=PatchResult::InvalidHeader){free_buf();return 10;}
+    nt->OptionalHeader.SizeOfImage=0x60000;
+    // Partial match must leave both sites untouched (atomic verification).
+    memcpy(buf+RVA_WIDTH_BOUNDS,EXPECTED_WIDTH_STOCK,BOUNDS_PATCH_LEN);
+    if(patch_mapped_pe(buf,0x60000,true)!=PatchResult::Mismatch){free_buf();return 11;}
+    if(memcmp(buf+RVA_WIDTH_BOUNDS,EXPECTED_WIDTH_STOCK,BOUNDS_PATCH_LEN)!=0){free_buf();return 12;}
+    memcpy(buf+RVA_HEIGHT_BOUNDS,EXPECTED_HEIGHT_STOCK,BOUNDS_PATCH_LEN);
+    DWORD oldp=0;
+    if(!VirtualProtect(buf+RVA_WIDTH_BOUNDS,PATCH_SPAN_BYTES,PAGE_EXECUTE_READ,&oldp)){free_buf();return 13;}
+    if(patch_mapped_pe(buf,0x60000,true)!=PatchResult::Patched){free_buf();return 14;}
+    if(memcmp(buf+RVA_WIDTH_BOUNDS,EXPECTED_WIDTH_PATCHED,BOUNDS_PATCH_LEN)!=0){free_buf();return 15;}
+    if(memcmp(buf+RVA_HEIGHT_BOUNDS,EXPECTED_HEIGHT_PATCHED,BOUNDS_PATCH_LEN)!=0){free_buf();return 16;}
+    uint32_t wmax=0,hmax=0;
+    memcpy(&wmax,buf+RVA_WIDTH_BOUNDS+MAX_DIM_OFFSET,4);
+    memcpy(&hmax,buf+RVA_HEIGHT_BOUNDS+MAX_DIM_OFFSET,4);
+    if(wmax!=16384u||hmax!=16384u){free_buf();return 17;}
+    if(patch_mapped_pe(buf,0x60000,true)!=PatchResult::AlreadyPatched){free_buf();return 18;}
+    free_buf();
+
+    if(cry_path && *cry_path){
+        HANDLE f=CreateFileW(cry_path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+        if(f==INVALID_HANDLE_VALUE)return 19;
+        auto* raw=static_cast<unsigned char*>(VirtualAlloc(nullptr,0x60000,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
+        DWORD got=0;
+        bool ok=raw && ReadFile(f,raw,0x60000,&got,nullptr) && got==0x60000;
+        CloseHandle(f);
+        if(!ok){if(raw)VirtualFree(raw,0,MEM_RELEASE);return 20;}
+        // First section maps 1:1 (VA 0x1000 == Raw 0x1000, size 0x306000), so raw buffer matches mapped offsets.
+        const PatchResult r1=patch_mapped_pe(raw,0x60000,true);
+        const PatchResult r2=patch_mapped_pe(raw,0x60000,true);
+        VirtualFree(raw,0,MEM_RELEASE);
+        if(r1!=PatchResult::Patched||r2!=PatchResult::AlreadyPatched)return 21;
+    }
+    return 0;
+}
 #endif
+extern "C" __declspec(dllexport) int AionRememberCrySystemResGuardStatus(){
+    return static_cast<int>(InterlockedCompareExchange(&crysystem_res_guard::g_status,0,0));
+}
 extern "C" __declspec(dllexport) int AionStartupSuppressSplash(){
 #ifndef REMEMBER_TEST
     return startup::begin()?1:0;
@@ -210,10 +285,18 @@ extern "C" __declspec(dllexport) int AionStartupSuppressSplash(){
     return 0;
 #endif
 }
-BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID){
+BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID reserved){
     if(reason==DLL_PROCESS_ATTACH){
         module=instance;DisableThreadLibraryCalls(instance);
-
+#ifndef REMEMBER_TEST
+        crysystem_res_guard::install(instance);
+        dx9_nv_guard::install(instance);
+#endif
+    } else if(reason==DLL_PROCESS_DETACH && !reserved){
+#ifndef REMEMBER_TEST
+        dx9_nv_guard::uninstall();
+        crysystem_res_guard::uninstall();
+#endif
     }
     return TRUE;
 }

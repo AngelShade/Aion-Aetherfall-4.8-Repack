@@ -80,6 +80,10 @@ AFHUD_Accent = call('HUD', 'Accent')
 AFHUD_Apply = call('HUD', 'Apply')
 AFHUD_Update = call('HUD', 'Update')
 AFHUD_Invalidate = call('HUD', 'Invalidate')
+AFUI_MoverEvent = call('MoverEditor', 'Event')
+AFUI_HUDClick = call('HUD', 'Click')
+AFUI_EventClick = call('EventAssistant', 'Click')
+AFUI_InteractClick = call('ActionInteract', 'Click')
 
 -- Keep the event in a function argument: native widget calls can synchronously
 -- dispatch another event and replace the XML script's global `event`.

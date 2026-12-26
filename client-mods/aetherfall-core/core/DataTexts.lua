@@ -24,6 +24,21 @@ function D:Text(name, context)
     if memo and context == memoContext then memo[name] = {text} end
     return text
 end
+function D:Tooltip(name, context)
+    local source = sources[name]
+    if not source then return end
+    if type(source.tooltip) == 'function' then
+        local ok, tip = pcall(source.tooltip, context or {})
+        return ok and tip or nil
+    end
+    return type(source.tooltip) == 'string' and source.tooltip or nil
+end
+function D:Click(name, context)
+    local source = sources[name]
+    if not source or type(source.onClick) ~= 'function' then return false end
+    local ok, handled = pcall(source.onClick, context or {})
+    return ok and handled ~= false
+end
 function D:Entries()
     local entries = {}
     for name, spec in pairs(sources) do entries[#entries + 1] = {name = name, label = spec.label or name} end

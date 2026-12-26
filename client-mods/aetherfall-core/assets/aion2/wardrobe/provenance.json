@@ -1,0 +1,95 @@
+{
+  "prefix": "Textures/UI/AetherfallAion2/wardrobe",
+  "donors": {
+    "frame": {
+      "file": "UT_FWindow_Skin_Bg_Frame_Sprite.png",
+      "sha256": "a3a7033d4982111e326e722266009c4c4064148479fb175f6ecb1b42329b4692"
+    },
+    "set_bg": {
+      "file": "UT_FWindow_Skin_Bg_Frame_Set_Sprite.png",
+      "sha256": "ae9e4101dd24953986bcd353dff1d5ff4be7a36a714aa649340d122f6a39eea9"
+    },
+    "rays": {
+      "file": "UT_FWindow_Skin_Bg_Frame_Bottom_Sprite.png",
+      "sha256": "e7721056a96f5704f25067f8fbe6f359aaf184b89f0002b1da21cb49a95b57b8"
+    },
+    "halo": {
+      "file": "UT_FWindow_Skin_SkinCombine_SlotBG_Sprite.png",
+      "sha256": "c9e1a4f02fe108b033722459ee5454e2b92d587f12b9367527629abb0a44ccde"
+    },
+    "gold_btn": {
+      "file": "UT_FWindow_Skin_Bg_Btn_Sprite.png",
+      "sha256": "19dee8228215082ea995f33538d5401c99dc4f2fd32e9863099971f0dd87d8ae"
+    },
+    "slot_select": {
+      "file": "UT_FWindow_Skin_ShopSlot_Select_Sprite.png",
+      "sha256": "504c237ec26833d7cad96bb4c31b2e7c38817e13d0333810c1df7d74deb50c43"
+    }
+  },
+  "outputs": {
+    "button.dds": {
+      "bytes": 30848,
+      "sha256": "1d2a4b922f755f688f80a3e386bad4647c963103a8096c83bd7010ff5a5986a1"
+    },
+    "button_disabled.dds": {
+      "bytes": 30848,
+      "sha256": "12fe490c9dac2792fe1938831cbbe4f29f70a805deafb025d46670a43b6403be"
+    },
+    "button_down.dds": {
+      "bytes": 30848,
+      "sha256": "c22212ca838ace813e6224832f3ca1d0a67077fe9544e78d944c45b6e0c67d66"
+    },
+    "button_over.dds": {
+      "bytes": 30848,
+      "sha256": "a52bb580e4790ebc254b4f8d349574a14982a8525e00b3287cd238181640421f"
+    },
+    "button_selected.dds": {
+      "bytes": 30848,
+      "sha256": "0500e817a49f40fa86b1185b2e21fba4e94adee925e669d9afb670dd2371abc2"
+    },
+    "card.dds": {
+      "bytes": 82048,
+      "sha256": "00175af76d7331afa49a222f5023bec1f977fdd613c47ef988ddc2f5fc869db0"
+    },
+    "card_over.dds": {
+      "bytes": 82048,
+      "sha256": "962fef2d2d7809348104400dbe7f009c0b4b15d3f4e535022acd0bceac6661b0"
+    },
+    "card_selected.dds": {
+      "bytes": 82048,
+      "sha256": "33164709b8012f4120473e3be1bbc35e40d1e36d44ccb2255b57eb85af7d9bdd"
+    },
+    "field.dds": {
+      "bytes": 41088,
+      "sha256": "e4419738d263778161d219b1edc6905ef8cc7e9c3b44b543fb9ae39a6101f57d"
+    },
+    "panel.dds": {
+      "bytes": 131200,
+      "sha256": "f2a28d7f540c0cf893654436632c63a352b43942b3806770eedf5fe1c3547751"
+    },
+    "preview.dds": {
+      "bytes": 524416,
+      "sha256": "ff19fc89c1b95a04fc9a8082642fdc3f7d0996950a72411653d814d500d4b6b9"
+    },
+    "primary.dds": {
+      "bytes": 30848,
+      "sha256": "6f1c37385d42763ff3c2f269f09401b8b2f80512800900a1786b4c4111633e6d"
+    },
+    "primary_down.dds": {
+      "bytes": 30848,
+      "sha256": "1657c1dadfe00b417b468f44463d5712d9d7a42e06a9a6c2577fcbb6a0ddcbce"
+    },
+    "primary_over.dds": {
+      "bytes": 30848,
+      "sha256": "0fffdb10c6153bb2bbda9d52ade8bf5c8127ba3e5e349637705677867fb7aa37"
+    },
+    "selection.dds": {
+      "bytes": 16512,
+      "sha256": "859a7992e80014037f593ebb3fc8f405acbff2d80b13e64afcfbf10b9062a80c"
+    },
+    "window.dds": {
+      "bytes": 65664,
+      "sha256": "03d0607d111d8466b371eb4829f20fcbe7bd34944622963927d01813b4f85e70"
+    }
+  }
+}

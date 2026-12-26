@@ -1,5 +1,5 @@
 -- Resource labels belong to native target frames; only passive DP uses a plugin.
-local M = AF:NewModule('TargetDetails', {scope='profile', defaults={
+local M = AF:NewModule('TargetDetails', {scope='profile', needs={'UnitFrames'}, defaults={
     healthFormat={'[current]/[max]','string',128}, manaFormat={'[current]/[max]','string',128},
     dpFormat={'[current]/[max]','string',128}, assistFormat={'[current]/[max]','string',128},
     targetAbbreviate={0,'toggle'},
@@ -53,7 +53,10 @@ function resourceValue(cur, maximum, format)
 end
 local TARGET_PANELS = {'container1', 'container2', 'container3', 'container4', 'container7'}
 
-function M:Available(unit) return w('Target') ~= nil and AFCore.SetText ~= nil and not replacing[unit or 'target'] end
+function M:Available(unit)
+    local group = unit or 'target'
+    return w('Target') ~= nil and AFCore.SetText ~= nil and not replacing[group] and not AF:Call('UnitFrames', 'IsEnabled', group)
+end
 function M:Update()
     if not w('Target') or not AFCore.SetText then return end
     local assistName, _, _, _, _, assistShown = AFCore.Dialog(D.target_assist)

@@ -12,7 +12,7 @@ import zlib
 def inputs():
     root = Path(__file__).resolve().parents[2] / 'game-server/config'
     mappings = [('central-market', '/market', 'market.html'), ('playerbots', '/market/companions', 'bots.html'),
-                ('season-pass', '/market/pass', 'pass.html'), ('account', '/market/account', 'account.html'),
+                ('account', '/market/account', 'account.html'),
                 ('wardrobe', '/market/wardrobe', 'wardrobe.html'), ('codex', '/market/codex', 'codex.html'),
                 ('journey', '/journey', 'journey.html'), ('ingameshop', '/shop', 'connection.html')]
     rows = [(prefix if p.name == index else prefix + '/media/' + p.name, p)

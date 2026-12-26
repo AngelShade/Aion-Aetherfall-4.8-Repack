@@ -8,9 +8,11 @@ function M:Diagnostics() return AF.Copy(S) end
 M:Phase('watch', function()
     if not S.deadline then return end
     for id = 1, PLUGIN_FIRST - 1 do
-        local name, x, y, wd, ht, shown, class = AFCore.Dialog(id)
-        if name and shown and not S.seen[id] then
-            S.seen[id] = string.format('0x%x %s class 0x%x %dx%d at %d,%d', id, name ~= '' and name or '(unnamed)', class or 0, wd, ht, x, y)
+        if not AF.Native.IsPluginSlot(id) then
+            local name, x, y, wd, ht, shown, class = AFCore.Dialog(id)
+            if name and shown and not S.seen[id] then
+                S.seen[id] = string.format('0x%x %s class 0x%x %dx%d at %d,%d', id, name ~= '' and name or '(unnamed)', class or 0, wd, ht, x, y)
+            end
         end
     end
     if AF:Call('Lifecycle', 'Ticks') >= S.deadline then

@@ -9,6 +9,10 @@ local S = {
 }
 AF.Skin = S
 function S.SetAccent(colour) S.Aether = colour end
+local optionsStyles, activeOptionsStyle = {}, nil
+function S.RegisterOptionsStyle(name, style) optionsStyles[name] = style end
+function S.UseOptionsStyle(name) activeOptionsStyle = optionsStyles[name] end
+function S.ActiveOptionsStyle() return activeOptionsStyle end
 local fixedWidths = {[24]=true,[44]=true,[52]=true,[58]=true,[60]=true,[62]=true,[74]=true,[76]=true,[80]=true,[82]=true,[86]=true,[88]=true,[98]=true,[100]=true,[116]=true,[136]=true,[158]=true}
 local root, cache = 'Textures/UI/AetherfallOptions/', setmetatable({}, {__mode='k'})
 local function call(object, method, ...)
@@ -27,6 +31,14 @@ function S.Image(object, state, name)
     local ok = call(object, 'SetUIImage', state, name:find('/',1,true) and name or root .. name)
     if ok then images[state] = name end
     return not not ok
+end
+local function optionsArt(role)
+    return activeOptionsStyle and activeOptionsStyle[role]
+end
+local function chromeImage(object, state, fallback, artwork)
+    if artwork and S.Image(object, state, artwork) then return true end
+    S.Image(object, state, fallback)
+    return false
 end
 local colours, stateColours = setmetatable({}, {__mode='k'}), setmetatable({}, {__mode='k'})
 local shown, texts = setmetatable({}, {__mode='k'}), setmetatable({}, {__mode='k'})
@@ -134,15 +146,20 @@ function S.Border(object, width, height, token)
         if type(token) == 'string' and token:match('^#%x%x%x%x%x%x$') then
             S.ImageColor(line, token, 1)
         else
-            S.Image(line, 0, token == 'Gold' and 'line-gold' or token == 'Aether' and 'line-aether' or 'line')
+            local fallback = token == 'Gold' and 'line-gold' or token == 'Aether' and 'line-aether' or 'line'
+            local themed = optionsArt('borders')
+            chromeImage(line, 0, fallback, themed and themed[token])
         end
         if state.shown ~= true then call(line, 'Show'); state.shown = true end
     end
 end
 function S.Panel(object, width, height, raised)
     local texture=raised=='Abyss' and 'fill-abyss' or raised and 'fill-raised' or 'fill-deep'
-    S.Image(object, 0, texture)
+    chromeImage(object, 0, texture, optionsArt(raised=='Abyss' and 'window' or 'panel'))
     S.Border(object, width, height, 'Line')
+end
+function S.EditorPanel(object)
+    chromeImage(object, 0, 'editor-panel', optionsArt('editorPanel'))
 end
 local function sized(object, texture, width, height)
     if object and not edges(object) and height == 24 and fixedWidths[width] then
@@ -150,10 +167,15 @@ local function sized(object, texture, width, height)
     end
     return texture
 end
-function S.Button(object, width, height, selected, disabled)
+function S.Button(object, width, height, selected, disabled, role)
     if type(width) == 'boolean' then selected, width, height = width, nil, nil end
+    local faces = optionsArt(role or 'button')
+    local custom = faces and (disabled and faces.disabled or selected and faces.selected or faces.normal)
     for state, texture in pairs({[0]=selected and 'button-selected' or 'button', [1]='button-over', [2]='button-down', [256]=selected and 'button-selected' or 'button', [1024]='button-disabled'}) do
-        S.Image(object, state, sized(object, disabled and 'button-disabled' or texture, width, height))
+        local artwork = custom and custom[state]
+        if not artwork or not S.Image(object, state, artwork) then
+            S.Image(object, state, sized(object, disabled and 'button-disabled' or texture, width, height))
+        end
     end
     S.Border(object, width, height, selected and 'Aether' or 'Line')
     S.Text(object, disabled and 'Disabled' or selected and 'Aether' or 'Ice')
@@ -166,34 +188,60 @@ function S.Button(object, width, height, selected, disabled)
 end
 -- A mover box: a lighter translucent fill with a bright outline, readable over the dark editor overlay.
 function S.Mover(object, selected)
-    for _, state in ipairs({0,256,1024}) do S.Image(object, state, selected and 'fill-aether-deep' or 'fill-raised') end
-    S.Image(object, 1, 'fill-aether-deep'); S.Image(object, 2, 'fill-deep')
+    local faces = optionsArt('mover')
+    local normal = faces and (selected and faces.selected or faces.normal)
+    for _, state in ipairs({0,256,1024}) do
+        chromeImage(object, state, selected and 'fill-aether-deep' or 'fill-raised', normal)
+    end
+    chromeImage(object, 1, 'fill-aether-deep', faces and faces.hover)
+    chromeImage(object, 2, 'fill-deep', faces and faces.pressed)
     S.Border(object, nil, nil, selected and 'Aether' or 'Gold')
     S.Text(object, 'Ice')
 end
 function S.Check(object, on, disabled)
-    for _, state in ipairs({0,1,2,256,1024}) do S.Image(object, state, on and 'check-on' or 'check-off') end
+    local faces = optionsArt(on and 'checkOn' or 'checkOff')
+    for _, state in ipairs({0,1,2,256,1024}) do
+        chromeImage(object, state, on and 'check-on' or 'check-off', faces and faces[disabled and 1024 or state])
+    end
     S.Text(object, disabled and 'Disabled' or 'Aether')
 end
 function S.Field(object, width, height, disabled)
-    S.Image(object, 0, sized(object, 'field', width, height) == 'field' and 'fill-abyss' or sized(object, 'field', width, height))
+    local texture = sized(object, 'field', width, height)
+    chromeImage(object, 0, texture == 'field' and 'fill-abyss' or texture, optionsArt(disabled and 'fieldDisabled' or 'field'))
     S.Border(object, width, height, 'Line')
     S.Text(object, disabled and 'Disabled' or 'Ice')
 end
-function S.Track(object, width, height)
-    S.Image(object, 0, 'fill-abyss'); S.Border(object, width, height, 'Line')
+function S.DropdownArrow(object, open)
+    chromeImage(object, 0, 'arrow', optionsArt(open and 'dropdownOpen' or 'dropdownClosed'))
+end
+function S.Track(object, width, height, swatch)
+    if chromeImage(object, 0, 'fill-abyss', optionsArt(swatch and 'field' or 'sliderTrack')) and not swatch then
+        S.HideEdges(object)
+    else
+        S.Border(object, width, height, 'Line')
+    end
 end
 function S.Fill(object, token)
-    S.Image(object, 0, token == 'Gold' and 'fill-gold' or token == 'Deep' and 'fill-deep' or 'fill-aether')
+    local fallback = token == 'Gold' and 'fill-gold' or token == 'Deep' and 'fill-deep' or 'fill-aether'
+    chromeImage(object, 0, fallback, not token and optionsArt('sliderFill'))
 end
 function S.LineImage(object, token)
-    S.Image(object, 0, token == 'Gold' and 'line-gold' or 'line-aether')
+    chromeImage(object, 0, token == 'Gold' and 'line-gold' or 'line-aether', optionsArt('guide'))
 end
-function S.Thumb(object) S.Image(object, 0, 'thumb') end
+function S.Thumb(object) chromeImage(object, 0, 'thumb', optionsArt('sliderThumb')) end
 function S.Color(object, rgb)
     local r,g,b = unpack(rgb or {1,1,1})
-    S.SetText(object, '###')  -- plain characters: the game font has no block glyph guarantee
-    S.Text(object, tostring(r) .. ',' .. tostring(g) .. ',' .. tostring(b) .. ',1')
+    local hex = string.format('#%02x%02x%02x',
+        math.floor(math.max(0,math.min(1,tonumber(r) or 1))*255+.5),
+        math.floor(math.max(0,math.min(1,tonumber(g) or 1))*255+.5),
+        math.floor(math.max(0,math.min(1,tonumber(b) or 1))*255+.5))
+    -- Paint the swatch button itself with the RGB444 solid DDS tile (zero glyph dependence).
+    S.SetText(object, '')
+    local tile = string.format('Textures/UI/AetherfallUnitFrames/solid-%x%x%x.dds',
+        math.floor(tonumber(hex:sub(2,3),16)/17+.5),
+        math.floor(tonumber(hex:sub(4,5),16)/17+.5),
+        math.floor(tonumber(hex:sub(6,7),16)/17+.5))
+    for _, state in ipairs({0,1,2,256,1024}) do S.Image(object, state, tile) end
 end
 
 -- StaticImage has no verified RGB setter in the client framework. Select a
@@ -216,7 +264,7 @@ function S.ImageColor(object, hex, alpha)
 end
 
 -- Both AF.Skin:Button(widget, selected) and sized dot calls are public.
-for _, name in ipairs({'Pixel','Image','Text','Font','Place','Remember','HideEdges','Show','SetText','Enable','Forget','Hide','Border','Panel','Mover','Button','Check','Field','Track','Fill','LineImage','Thumb','Color','ImageColor'}) do
+for _, name in ipairs({'Pixel','Image','Text','Font','Place','Remember','HideEdges','Show','SetText','Enable','Forget','Hide','Border','Panel','EditorPanel','Mover','Button','Check','Field','DropdownArrow','Track','Fill','LineImage','Thumb','Color','ImageColor'}) do
     local method = S[name]
     S[name] = function(first, ...)
         if first == S then return method(...) end

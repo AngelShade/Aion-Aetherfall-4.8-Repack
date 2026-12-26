@@ -1,0 +1,14 @@
+{
+  "donorBuild": 26581260,
+  "widget": "Widget/HUD/HUD_QuickSlotHolder.json",
+  "widgetName": "P_Img_EmptySlot",
+  "crop": "Resource/Sprite/Common_Slot/UT_Common_Slot_QuickSlotSkill_Empty_Sprite.png",
+  "cropSha256": "0be4868dce59e13cc02408d857a0f244147032eebdb270335b6406faf857af53",
+  "output": "quickslot-rim.dds",
+  "sha256": "ee549b9037b90dfe5268178d49f9c1ec46e0a889b018cc85b5092880b56b7379",
+  "size": [
+    64,
+    64
+  ],
+  "adaptation": "Resampled native 70px empty slot to 64px and cleared centre, retaining only donor rim pixels."
+}

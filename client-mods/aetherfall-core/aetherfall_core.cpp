@@ -1,6 +1,8 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <commctrl.h>
+#include <intrin.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -11,6 +13,7 @@
 #include <cstring>
 #include <cwchar>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <deque>
 #include <vector>
@@ -19,6 +22,8 @@
 #include <optional>
 #include <winhttp.h>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <map>
 #include <mutex>
 #include <set>
@@ -29,6 +34,7 @@
 #include "../shared/mod_text_catalog.h"
 #pragma comment(lib, "winhttp.lib")
 #pragma comment(lib, "user32.lib")  // cursor and button state for addon dragging ("cursor")
+#pragma comment(lib, "comctl32.lib")  // SetWindowSubclass for toggleable Raw Input right-drag fix
 
 // Aion 4.8 NA x64 Lua bridge for the Aetherfall Interface. Data commands read
 // engine state that native windows already display and push Lua values. The
@@ -45,7 +51,7 @@
 // remain native and unchanged.
 namespace {
 using Ptr=void*;
-constexpr char CORE_VERSION[]="1.3.31";  // AFCore.Event: the World Event assistant's data (event_assistant.h).
+constexpr char CORE_VERSION[]="1.3.108";  // Fix CStatObjInstance 3D preview weapon +X FX, targetless [F] RMB+LMB/talk-grace dialogue closes, and update diag version.
 constexpr uintptr_t PREFERRED=0x10000000;  // Game.dll has no relocations.
 unsigned char* image=nullptr;
 unsigned char* game(){return image;}
@@ -63,6 +69,7 @@ constexpr size_t REPOSE_CURRENT=0x1318f38, REPOSE_MAX=0x1318f40;
 constexpr size_t INFO=0x1319618, PLAYER_AURAS=0x17ad30, TARGET_RECORD=0x17bd80, TARGET_TARGET_RECORD=0x17c4c0;
 constexpr size_t SKILL_TEMPLATE=0xa65020, STRINGS_BEGIN=0xed13f0, STRINGS_END=0xed13f8;
 constexpr size_t DIALOGS=0x13875c0, DIALOG_LIMIT=0x224, SYSTEM=0x1311088, PLUGIN_LAST=0x221;
+inline bool is_plugin_dialog_slot(int id){return (id>=0x20e && id<=0x221) || (id>=0x1bc && id<=0x1e8);}
 constexpr size_t CHAT_COMMAND=0x628270;  // runs one plugin slash command (market-shortcut buttons)
 // The chat box's own submit (Game.dll 0x680ab0: chat input dialog, wide text), as typing a line and
 // pressing Enter: built-in commands such as /say (the server's ".broker"), then plugin slash commands.
@@ -110,9 +117,12 @@ bool readable(const void* p,size_t n){
 }
 
 #include "quest_targets.h"
-#include "camera_turn.h"
 #include "camera_settings.h"
 #include "slash_lookup.h"
+#include "membership_icon.h"
+#include "teardown_guard.h"
+#include "addon_lifecycle.h"
+#include "aion2_skills_gate.h"
 
 // Native string table: sorted 20-byte rows {int id, ..., const wchar_t* at +0xc}
 // (the lookup GetUnlearnedSkillList inlines with bsearch and comparator 0xa873d0).
@@ -163,15 +173,32 @@ int aura_list(const char* unit,const Aura*& list){
 // MSVC std::map<object id, Item*> of the bag inventory; Kinah is item 182400001.
 // Mirrors GetInventoryItemCount: items flagged at +0x6bc are not counted.
 long long kinah(){
-    Ptr player=global<Ptr>(PLAYER);if(!player)return -1;
-    Ptr head=field<Ptr>(player,ITEM_TREE);if(!head)return -1;
+    Ptr player=global<Ptr>(PLAYER);if(!player || !readable(player,ITEM_TREE+sizeof(Ptr)))return -1;
+    Ptr head=field<Ptr>(player,ITEM_TREE);if(!head || !readable(head,0x30))return -1;
     Ptr node=field<Ptr>(head,0);
     for(int guard=0;node && node!=head && guard<8192;++guard){
+        if(!readable(node,0x30))break;
         Ptr item=field<Ptr>(node,0x20);
-        if(item && field<int>(item,0xc)==KINAH && !field<int>(item,0x6bc))return field<long long>(item,0x10);
+        if(item && readable(item,0x6c0) && field<int>(item,0xc)==KINAH && !field<int>(item,0x6bc))return field<long long>(item,0x10);
         Ptr right=field<Ptr>(node,0x10);
-        if(!field<char>(right,0x29)){node=right;while(!field<char>(field<Ptr>(node,0),0x29))node=field<Ptr>(node,0);}
-        else{Ptr parent=field<Ptr>(node,8);while(!field<char>(parent,0x29) && node==field<Ptr>(parent,0x10)){node=parent;parent=field<Ptr>(node,8);}node=parent;}
+        if(!right || !readable(right,0x30))break;
+        if(!field<char>(right,0x29)){
+            node=right;
+            int depth=0;
+            while(depth++<64 && readable(node,0x30)){
+                Ptr left=field<Ptr>(node,0);
+                if(!left || !readable(left,0x30) || field<char>(left,0x29))break;
+                node=left;
+            }
+        }else{
+            Ptr parent=field<Ptr>(node,8);
+            int depth=0;
+            while(depth++<64 && parent && readable(parent,0x30) && !field<char>(parent,0x29) && node==field<Ptr>(parent,0x10)){
+                node=parent;
+                parent=field<Ptr>(node,8);
+            }
+            node=parent;
+        }
     }
     return 0;
 }
@@ -183,8 +210,8 @@ constexpr int ITEMVIEW=0x2011,STATIC=0x2022,GAUGE=0x200e;
 // UI3DView ("3dview" in layouts; constructor 0x486360, 0x920 bytes): build a body from a look, clear it.
 constexpr int VIEW3D=0x2000;
 constexpr size_t VIEW3D_BYTES=0x920,VIEW3D_MODEL=0x487dd0,VIEW3D_CLEAR=0x488650;
-#include "target_portrait.h"
 #include "unit_class.h"
+#include "target_portrait.h"
 Ptr dialog(int id){return id>0 && id<=int(DIALOG_LIMIT)?global<Ptr>(DIALOGS+size_t(id)*8):nullptr;}
 bool shown(Ptr w){return w && (method<int(*)(Ptr)>(w,0xb8)(w)&1);}
 // The local shown flag does not include hidden parent containers/dialogs.
@@ -289,8 +316,8 @@ Ptr widget(int id,const char* name,int type){
 
 #include "render_slots.h"
 #include "portrait_view.h"
-#include "quest_dialog.h"
 #include "help_quest.h"
+#include "market_tooltip.h"
 #include "quest_journal.h"
 
 // Pinned windows. The game re-places some HUD dialogs itself before Lua hears of it: the
@@ -643,6 +670,13 @@ bool configure_tooltips(const Pin& policy){
     if(installed && p.id==policy.id && p.wmode==policy.wmode && p.umode==policy.umode && p.x==policy.x && p.y==policy.y
        && p.ux==policy.ux && p.uy==policy.uy && p.clamp==policy.clamp){
         if(policy.wmode!=4 && policy.umode!=4)return true;
+        for(int id=0x1ec;id<=0x1ef;++id){
+            Ptr d=dialog(id);
+            if(!tooltip_class(d) || !shown(d))continue;
+            Rect current=field<Rect>(d,0x50);
+            tooltip_set_rect(d,&current);
+        }
+        return true;
     }
     // Recheck the installed client's RTTI and original entry before any writes. A
     // changed class table is refused, rather than replacing another mod's hook.
@@ -665,9 +699,9 @@ bool configure_tooltips(const Pin& policy){
         }
     }
     tooltip_policy=policy;tooltip_enabled=true;
-    // Also apply an option change to an already-visible tooltip. New instances are
-    // caught by their class slot on their very first native placement.
-    for(int id=0x1ec;id<=0x1ee;++id){
+    // Also apply an option change to an already-visible tooltip (including alternate map slot 0x1ef).
+    // New instances are caught by their class slot on their very first native placement.
+    for(int id=0x1ec;id<=0x1ef;++id){
         Ptr d=dialog(id);
         if(!tooltip_class(d) || !shown(d))continue;
         Rect current=field<Rect>(d,0x50);
@@ -720,15 +754,76 @@ bool chat_submit(const wchar_t* line){
 }
 // Start-menu buttons of the interface: their commands, as the market-shortcut buttons run theirs.
 using CommandFn=int(*)(Ptr,Ptr);
+bool aion2_shortcut_command(const char* name);
+bool save_file(const char* name,const char* data,size_t n);
+void record_start_click(const char* name,const char* command,int rc){
+    if(!name)return;
+    const char* expect=command;
+    if(!expect){
+        if(!std::strcmp(name,"central_market_button"))expect="/privatewarehouse";
+        else if(!std::strcmp(name,"season_pass_button"))expect="/seasonpass";
+        else if(!std::strcmp(name,"companion_menu_button"))expect="/companions";
+        else if(!std::strcmp(name,"journey_menu_button"))expect="/journey";
+        else if(!std::strcmp(name,"wardrobe_menu_button"))expect="/wardrobe";
+        else if(!std::strcmp(name,"item_shop") || !std::strcmp(name,"item_shop_gf") || !std::strcmp(name,"item_ingame_web_shop"))expect="/privatecashshop";
+        else return;
+    }
+    const slash_names::List* list=slash_names::current.load(std::memory_order_acquire);
+    const size_t n=list?list->names.size():0;
+    const int known=(list && expect && expect[0]=='/')?(slash_names::known(*list,expect)?1:0):-1;
+    const auto snap=addon_lifecycle::capture_snapshot();
+    char buf[640]{};
+    const int len=std::snprintf(buf,sizeof buf,
+        "ver=%s\nbtn=%s\ncmd=%s\nrc=%d\naddons=%d\nslash=inst:%llu,list:%llu,stock:%llu,n:%zu,known:%d\n"
+        "td=%llu,%llu,%llu,%llu\n"
+        "gstate=%d\nchat_push=%d\ndrops=%llu\n"
+        "addon=name:%s,lua:%d,q:%llu,tmr:%llu,dlgs:%llu,thr:0x%x,uiq:%llu,subs:%llu\n"
+        "lc=%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu\n"
+        "last_err=%s\n",
+        CORE_VERSION,name,expect?expect:"none",rc,snap.active_addons,
+        static_cast<unsigned long long>(AetherfallSlashDiagnostics[0]),
+        static_cast<unsigned long long>(AetherfallSlashDiagnostics[1]),
+        static_cast<unsigned long long>(AetherfallSlashDiagnostics[2]),n,known,
+        static_cast<unsigned long long>(AetherfallTeardownGuardDiagnostics[0]),
+        static_cast<unsigned long long>(AetherfallTeardownGuardDiagnostics[1]),
+        static_cast<unsigned long long>(AetherfallTeardownGuardDiagnostics[2]),
+        static_cast<unsigned long long>(AetherfallTeardownGuardDiagnostics[3]),
+        snap.gstate,snap.chat_push,static_cast<unsigned long long>(snap.push_drops),
+        snap.addon_name[0]?snap.addon_name:"none",
+        snap.lua_ok,static_cast<unsigned long long>(snap.q_sz),static_cast<unsigned long long>(snap.tmr_sz),
+        static_cast<unsigned long long>(snap.dlgs),snap.thr_exit,
+        static_cast<unsigned long long>(snap.ui_q),static_cast<unsigned long long>(snap.ev_subs),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[0]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[1]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[2]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[3]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[4]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[5]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[6]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[7]),
+        snap.last_err[0]?snap.last_err:"none");
+    if(len>0)save_file("afui-start-diag.cfg",buf,size_t(std::min<int>(len,int(sizeof buf-1))));
+}
 int start_command(Ptr self,Ptr event){
     auto original=reinterpret_cast<CommandFn>(own_table(self)->original[START_COMMAND/8]);
     Ptr button=event?*static_cast<Ptr*>(event):nullptr;
     const char* name=button?method<const char*(*)(Ptr)>(button,0xa8)(button):nullptr;
     const char* command=nullptr;
-    if(name && !std::strcmp(name,"aetherfall_broker_button")){chat_submit(L"/say .broker");return 1;}
+    if(name && aion2_shortcut_command(name))return 1;
+    if(name && !std::strcmp(name,"aetherfall_broker_button")){
+        const bool ok=chat_submit(L"/say .broker");
+        record_start_click(name,"/say .broker",ok?1:0);
+        return 1;
+    }
     if(name && !std::strcmp(name,"aetherfall_menu_button"))command="/afui";
-    if(!command)return original(self,event);
-    native<int(*)(const char*)>(CHAT_COMMAND)(command);
+    if(name && !std::strcmp(name,"aetherfall_codex_button"))command="/codex";
+    if(!command){
+        const int rc=original(self,event);
+        record_start_click(name,nullptr,rc);
+        return rc;
+    }
+    const int rc=native<int(*)(const char*)>(CHAT_COMMAND)(command);
+    record_start_click(name,command,rc);
     return 1;
 }
 // A class vtable's length: consecutive readable entries that point into Game.dll, at most
@@ -742,7 +837,7 @@ size_t vtable_slots(void** vt){
     for(;n<VTABLE_SLOTS;++n){
         if(!readable(vt+n,sizeof(void*)))break;
         auto v=static_cast<unsigned char*>(vt[n]);
-        if(v<game() || v>=end)break;
+        if((v<game() || v>=end) && !teardown_guard::is_guarded_slot(v))break;
     }
     return n;
 }
@@ -754,6 +849,9 @@ void help_journal_show(Ptr,uint64_t,int);
 void help_journal_visible(Ptr,int);
 void hire_show(Ptr,uint64_t,int);
 void hire_hide(Ptr,uint64_t,int);
+int asmo_body_detail_command(Ptr,Ptr);
+int asmo_option_command(Ptr,Ptr);
+void asmo_option_load(Ptr,int);
 bool hook(Ptr d){
     if(Table* known=own_table(d)){
         if(!known->ready)hook_refusal="native class slot installation was refused";
@@ -775,6 +873,10 @@ bool hook(Ptr d){
         && vt[0x468/8]==game()+0x852bb0;
     // DlgQuest (Q): its Collect reward claims a finished help request; stock events pass through.
     bool questJournal=low==game()+0xcd07b8 && slots>0x450/8 && vt[0x450/8]==game()+0x849c30;
+    // DlgCreateCharBodyDetail (0x20C) & DlgGlobalOption (0xF8): Asmodian back mane toggle checkboxes.
+    bool asmoBodyDetail=low==game()+0xc921b8 && slots>START_COMMAND/8 && vt[START_COMMAND/8]==game()+0x6ab9c0;
+    bool asmoGlobalOpt=low==game()+0xca4c48 && slots>START_COMMAND/8 && vt[START_COMMAND/8]==game()+0x6f8650
+        && vt[0x468/8]==game()+0x6fca60;
     if(hire && (slots<=START_COMMAND/8 || vt[START_COMMAND/8]!=game()+0x80f7f0
        || vt[0xd0/8]!=game()+0x5ac3e0 || vt[0xd8/8]!=game()+0x5ac4a0)){
         hook_refusal="Find Group native command/visibility slots changed";return false;
@@ -820,6 +922,11 @@ bool hook(Ptr d){
         add(0xd0,reinterpret_cast<void*>(&hire_show));
         add(0xd8,reinterpret_cast<void*>(&hire_hide));
     }
+    if(asmoBodyDetail)add(START_COMMAND,reinterpret_cast<void*>(&asmo_body_detail_command));
+    if(asmoGlobalOpt){
+        add(START_COMMAND,reinterpret_cast<void*>(&asmo_option_command));
+        add(0x468,reinterpret_cast<void*>(&asmo_option_load));
+    }
     Table* t=&tables[table_count];
     *t=Table{};t->native=vt;t->slots=slots;t->copy[0]=vt[-1];
     std::memcpy(t->copy+1,vt,slots*sizeof(void*));t->original=t->copy+1;
@@ -844,11 +951,21 @@ bool hook(Ptr d){
 // Native class slots stay routed while the bridge is loaded. No selected policy
 // means native pass-through, including new objects of the same class. Releasing
 // a policy never changes an object's identity or writes into a retired object.
+#include "event_assistant.h"
 #include "loot_codex.h"
 #include "lfg_hire.h"
 #include "help_journal.h"
 #include "companion_identity.h"
-#include "event_assistant.h"
+#include "asmodian_custom.h"
+#include "bust_physics.h"
+#include "bust_slider.h"
+
+ULONGLONG codex_view_until=0;
+extern "C" __declspec(dllexport) bool AetherfallTakeCodexView(){
+    bool wanted=codex_view_until && GetTickCount64()<codex_view_until;
+    codex_view_until=0;
+    return wanted;
+}
 
 void unhook(Ptr d){
     (void)d;
@@ -907,7 +1024,8 @@ bool set_party_overlay(bool on,bool refresh=false){
     void* current=table && table->ready?table->original[PARTY_RECT_CHANGED/8]:
         (*static_cast<void***>(party))[PARTY_RECT_CHANGED/8];
     if(current!=game()+PARTY_NATIVE_LAYOUT)return false;
-    for(int id=0x20e;id<=int(PLUGIN_LAST);++id){
+    for(int id=0x1bc;id<=int(PLUGIN_LAST);++id){
+        if(!is_plugin_dialog_slot(id))continue;
         Ptr canvas=dialog(id);
         const char* name=canvas?method<const char*(*)(Ptr)>(canvas,0xa8)(canvas):nullptr;
         if(!name || std::strcmp(name,"AFHFrames"))continue;
@@ -992,6 +1110,7 @@ int kind_type(const char* kind){
     if(!kind || is_kind(kind,"itemview"))return ITEMVIEW;
     if(is_kind(kind,"any"))return 0;  // "#n": the child itself
     if(is_kind(kind,"static"))return STATIC;
+    if(is_kind(kind,"image"))return 0x2021;
     if(is_kind(kind,"button"))return BUTTON;
     if(is_kind(kind,"container"))return CONTAINER;
     if(is_kind(kind,"flygauge"))return FLYGAUGE;
@@ -1021,13 +1140,23 @@ bool backdrop_background(Ptr w){
         || !std::strncmp(name,"bg_",3) || (size>=3 && !std::strcmp(name+size-3,"_bg"))
         || std::strstr(name,"_bg_") || (size>=11 && !std::strcmp(name+size-11,"_background"));
 }
+#include "aion2_atlas.h"
+#include "aion2_shortcuts.h"
 #include "backdrops.h"
 
 bool is(const char* a,const char* b){return !std::strcmp(a,b);}
 
+std::wstring win32_long_path(std::wstring path){
+    if(path.size()<MAX_PATH-12 || path.rfind(L"\\\\?\\",0)==0)return path;
+    std::replace(path.begin(),path.end(),L'/',L'\\');
+    if(path.rfind(L"\\\\",0)==0)return L"\\\\?\\UNC\\"+path.substr(2);
+    return L"\\\\?\\"+path;
+}
+
 // Interface files: <client>/Mods/AetherfallUI/<name>, name [A-Za-z0-9_.-] ending in
 // .cfg (settings, read and written) or exactly state.json (launcher state, read only).
-bool mod_file(const char* name,bool writing,wchar_t (&path)[MAX_PATH]){
+// Uses 32,768-wchar buffers and \\?\ extended prefixes so installs >= 183 chars do not silently drop saves.
+bool mod_file(const char* name,bool writing,std::wstring& path){
     if(!name)return false;
     size_t len=std::strlen(name);
     bool settings=len>=5 && len<=80 && !std::strcmp(name+len-4,".cfg");
@@ -1036,45 +1165,61 @@ bool mod_file(const char* name,bool writing,wchar_t (&path)[MAX_PATH]){
         char c=name[i];
         if(!((c>='a' && c<='z') || (c>='A' && c<='Z') || (c>='0' && c<='9') || c=='-' || c=='_' || c=='.'))return false;
     }
-    wchar_t folder[MAX_PATH];
-    DWORD got=GetModuleFileNameW(reinterpret_cast<HMODULE>(image),folder,MAX_PATH);
-    if(!got || got>=MAX_PATH)return false;
-    for(int up=0;up<2;++up){wchar_t* cut=std::wcsrchr(folder,L'\\');if(!cut)return false;*cut=0;}  // <client>\bin64\Game.dll
-    wchar_t manifest[MAX_PATH];
-    if(std::swprintf(manifest,MAX_PATH,L"%ls\\Mods\\AetherfallUI\\manifest.json",folder)<0 || GetFileAttributesW(manifest)==INVALID_FILE_ATTRIBUTES)return false;
-    return std::swprintf(path,MAX_PATH,L"%ls\\Mods\\AetherfallUI\\%hs",folder,name)>=0;
+    std::wstring folder(32768,L'\0');
+    DWORD got=GetModuleFileNameW(reinterpret_cast<HMODULE>(image),folder.data(),DWORD(folder.size()));
+    if(!got || got>=folder.size())return false;
+    folder.resize(got);
+    for(int up=0;up<2;++up){size_t cut=folder.find_last_of(L"\\/");if(cut==std::wstring::npos)return false;folder.resize(cut);}  // <client>\bin64\Game.dll
+    const std::wstring manifest=win32_long_path(folder+L"\\Mods\\AetherfallUI\\manifest.json");
+    if(GetFileAttributesW(manifest.c_str())==INVALID_FILE_ATTRIBUTES)return false;
+    std::wstring wname(name,name+len);  // already verified ASCII subset above
+    path=win32_long_path(folder+L"\\Mods\\AetherfallUI\\"+wname);
+    return true;
 }
 
-// At most 64 KiB; nil when missing or unreadable.
-int read_file(Ptr L,const char* name){
-    wchar_t path[MAX_PATH];
-    if(!mod_file(name,false,path))return nil(L);
-    HANDLE f=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
-    if(f==INVALID_HANDLE_VALUE)return nil(L);
-    static char buffer[65536];
-    DWORD got=0;
+// Small bounded interface files only; reject a truncated read.
+template<size_t capacity>
+bool read_mod_file(const char* name,char (&buffer)[capacity],DWORD& got){
+    std::wstring path;
+    if(!mod_file(name,false,path))return false;
+    HANDLE f=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+    if(f==INVALID_HANDLE_VALUE)return false;
     bool ok=ReadFile(f,buffer,sizeof buffer,&got,nullptr)!=0;
     LARGE_INTEGER size{};
     ok=ok && GetFileSizeEx(f,&size) && size.QuadPart==got;
     CloseHandle(f);
-    return ok?push(L,buffer,size_t(got)):nil(L);
+    return ok;
+}
+int read_file(Ptr L,const char* name){
+    static char buffer[65536];
+    DWORD got=0;
+    return read_mod_file(name,buffer,got)?push(L,buffer,size_t(got)):nil(L);
 }
 
 // At most 32 KiB, written to a temporary file and moved over the old one.
 bool save_file(const char* name,const char* data,size_t n){
     if(!data || n>32768)return false;
-    wchar_t target[MAX_PATH],temporary[MAX_PATH];
+    std::wstring target;
     if(!mod_file(name,true,target))return false;
-    if(std::swprintf(temporary,MAX_PATH,L"%ls.tmp",target)<0)return false;
-    HANDLE f=CreateFileW(temporary,GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+    const std::wstring temporary=win32_long_path(target+L".tmp");
+    HANDLE f=CreateFileW(temporary.c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
     if(f==INVALID_HANDLE_VALUE)return false;
     DWORD written=0;
     bool ok=WriteFile(f,data,DWORD(n),&written,nullptr) && written==n && FlushFileBuffers(f);
     CloseHandle(f);
-    if(ok)ok=MoveFileExW(temporary,target,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0;
-    if(!ok)DeleteFileW(temporary);
+    if(ok)ok=MoveFileExW(temporary.c_str(),target.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0;
+    if(!ok)DeleteFileW(temporary.c_str());
     return ok;
 }
+
+#include "aion2_lobby.h"
+#include "camera_turn.h"
+#include "plugin_dialogs.h"
+#include "native_keymap.h"
+#include "action_interact.h"
+#include "quest_dialog.h"
+#include "mixed_race_ack.h"
+#include "weapon_plus_fx.h"
 
 int dispatch(Ptr L){
     const char* cmd=text(L,1);
@@ -1089,6 +1234,30 @@ int dispatch(Ptr L){
         return data.empty()?nil(L):push(L,data.data(),data.size());
     }
     if(is(cmd,"money")){long long k=kinah();return k<0?nil(L):push(L,double(k));}
+    if(is(cmd,"cameradragfix"))return boolean(L,camera_turn_fix::is_enabled());
+    if(is(cmd,"setcameradragfix")){
+        Value* v=arg(L,2);
+        if(!v)return boolean(L,false);
+        const bool on=v->tt==1?v->v.b!=0:v->tt==3?v->v.n!=0:false;
+        return boolean(L,camera_turn_fix::set_enabled(on));
+    }
+    if(is(cmd,"actioninteract"))return action_interact::query_options(L);
+    if(is(cmd,"setactioninteract")){
+        const char* key=text(L,2);Value* v=arg(L,3);
+        if(!key || !v)return boolean(L,false);
+        const bool on=v->tt==1?v->v.b!=0:v->tt==3?v->v.n!=0:false;
+        return boolean(L,action_interact::set_option(key,on));
+    }
+    if(is(cmd,"interactprompt"))return action_interact::query_prompt(L);
+    if(is(cmd,"botbinds")){
+        const auto s=native_keymap::logic::format_bot_binds(native_keymap::read_live());
+        return push(L,s.data(),s.size());
+    }
+    if(is(cmd,"pluginslots")){
+        push(L,double(plugin_dialogs::TOTAL_SLOTS));
+        push(L,double(plugin_dialogs::installed?1:0));
+        return 2;
+    }
     if(is(cmd,"camerasetting") || is(cmd,"setcamerasetting")){
         auto setting=camera_setting(text(L,2));
         Ptr value=setting?camera_variable(*setting):nullptr;
@@ -1126,6 +1295,20 @@ int dispatch(Ptr L){
         if(a.time>0)push(L,double(a.time)/1000.0);else nil(L);
         nil(L);  // original total duration is unavailable; never synthesize it
         push(L,double(a.time));push(L,double(a.first));return 8+push(L,a.time>0?2.0:0.0);
+    }
+    if(is(cmd,"aurastate")){
+        const char* unit=text(L,2);
+        if(unit && !std::strcmp(unit,"party")){
+            const char* name=text(L,3);
+            if(name && *name){
+                int mask=unit_class::party_aura_mask(name);
+                return mask<0?nil(L):push(L,double(mask));
+            }
+            char buf[2048];size_t n=unit_class::party_aura_states(buf,sizeof buf);
+            return push(L,buf,n);
+        }
+        const Aura* list=nullptr;int count=aura_list(unit,list);
+        return count<0?nil(L):push(L,double(unit_class::aura_mask(list,count)));
     }
     if(is(cmd,"playerid")){
         // Native actor identity is +0x30 (also copied by target-record 0x17bf2f).
@@ -1191,13 +1374,29 @@ int dispatch(Ptr L){
             return 1+push(L,double(why));
         }
         if(!name || !*name){native<void(*)(Ptr)>(VIEW3D_CLEAR)(view);return boolean(L,true);}
+        // Party portraits prefer the live spawned character (validated look + real visible gear)
+        // via PARTY_RECORD's object ID, falling back to normalized cached server look when out of range.
+        // Optional arg 5 (liveOnly): upgrade check for an existing fallback portrait without rebuilding it.
+        bool live_only=arg(L,5) && arg(L,5)->tt==1 && arg(L,5)->v.b!=0;
+        int member_id=0,member_cls=unit_class::NONE;
+        if(unit_class::member_info(name,member_id,member_cls) && member_id>0 &&
+           target_portrait::show_object(view,member_id)==target_portrait::READY){
+            return boolean(L,true);
+        }
+        if(live_only)return boolean(L,false);
         int model=0;std::array<uint8_t,0x60> body;
-        if(!companion_identity::look(name,model,body))return boolean(L,false);
+        if(!companion_identity::look(name,model,body)){boolean(L,false);return 1+push(L,double(target_portrait::NO_MODEL));}
+        target_portrait::normalize_look(model,member_cls,body);
         native<void(*)(Ptr,int,float,const uint8_t*)>(VIEW3D_MODEL)(view,model,1.0f,body.data());
-        return boolean(L,true);
+        if(!field<Ptr>(view,0x470) && !field<Ptr>(view,0x478)){
+            native<void(*)(Ptr)>(VIEW3D_CLEAR)(view);
+            boolean(L,false);return 1+push(L,double(target_portrait::MESH_NOT_BUILT));
+        }
+        boolean(L,true);return 1+push(L,1.0);  // 2nd result 1 = out-of-range fallback look (eligible for live upgrade)
     }
     if(is(cmd,"helpview")){help_view_until=GetTickCount64()+30000;return boolean(L,true);}
-    if(is(cmd,"slashes"))return boolean(L,slash_names::publish(text(L,2),text_length(L,2)));
+    if(is(cmd,"codexview")){codex_view_until=GetTickCount64()+30000;return boolean(L,true);}
+    if(is(cmd,"slashes"))return boolean(L,slash_names::publish(text(L,2),text_length(L,2),L,find_addon_name_by_lua(L)));
     if(is(cmd,"widget")){
         // Read one live node (optionally its nth child), without opening windows,
         // invoking layout/painting, or retaining object pointers between calls.
@@ -1274,6 +1473,30 @@ int dispatch(Ptr L){
         int budget=2048;
         Value* recursive=arg(L,6);
         return boolean(L,backdrop(int(number(L,2,0)),text(L,4)?text(L,4):"",kind_arg(L,5),float(a),0,budget,recursive && recursive->tt==1 && recursive->v.b));
+    }
+    if(is(cmd,"aion2atlas")){
+        const double theme=number(L,2,-1);
+        if(theme< -2 || theme>=aion2_atlas::THEME_COUNT || !std::isfinite(theme) || theme!=std::floor(theme))
+            return boolean(L,false);
+        if(theme<0)clear_opening_motions();
+        return boolean(L,theme==-2?aion2_lobby::leave_world():aion2_lobby::apply_profile(int(theme)));
+    }
+    if(is(cmd,"aion2status")){
+        aion2_lobby::sync_aion2_diagnostics();
+        boolean(L,InterlockedCompareExchangePointer(&aion2_atlas::active,nullptr,nullptr)!=nullptr);
+        boolean(L,aion2_atlas::installed.load(std::memory_order_acquire));
+        boolean(L,aion2_atlas::last_render_thread.load(std::memory_order_acquire)>0);
+        push(L,double(aion2_lobby::tick_count.load(std::memory_order_acquire)));
+        push(L,double(aion2_atlas::last_theme.load(std::memory_order_acquire)));
+        push(L,double(aion2_atlas::fail_stage.load(std::memory_order_acquire)));
+        push(L,double(aion2_atlas::fail_atlas.load(std::memory_order_acquire)));
+        push(L,double(aion2_atlas::last_tex_id.load(std::memory_order_acquire)));
+        return 8;
+    }
+    if(is(cmd,"aion2reveal")){
+        const double id=number(L,2,0);
+        if(!std::isfinite(id) || id<1 || id>DIALOG_LIMIT || id!=std::floor(id))return boolean(L,false);
+        return boolean(L,reveal_backdrop(int(id)));
     }
     if(is(cmd,"backdropprune")){prune_backdrops();return boolean(L,true);}
     if(is(cmd,"backdropclear")){clear_backdrops();return boolean(L,true);}
@@ -1418,6 +1641,10 @@ int dispatch(Ptr L){
         auto state=bridge?reinterpret_cast<int(__cdecl*)()>(GetProcAddress(bridge,"AionBrokerState")):nullptr;
         return push(L,double(state?state():-1));
     }
+    // Aion 2 custom skills state from the server (AFW1 v2 command 3): 1 enabled, 0 disabled, -1 not yet received.
+    if(is(cmd,"aion2skillsstate")){
+        return push(L,double(aion2_skills_gate::query_bridge_state()));
+    }
     // Show or hide one widget of a native dialog by path, through the same flag setters
     // "setshown" uses for whole dialogs. Returns false when the widget does not exist.
     if(is(cmd,"widgetshown")){
@@ -1461,15 +1688,72 @@ int dispatch(Ptr L){
         return push(L,method<const wchar_t*(*)(Ptr)>(s,0x298)(s));
     }
     if(is(cmd,"cursor")){
-        // Cursor for addon dragging: x, y in game-window client pixels, client width and
-        // height, left button down, Shift down. Nil unless the game window is in front.
+        // Cursor for addon interaction: x, y in game-window client pixels, client width and
+        // height, left down, Shift, right down, Ctrl, Alt. Nil unless the game window is in front.
         HWND hwnd=GetForegroundWindow();DWORD pid=0;
         if(!hwnd || !GetWindowThreadProcessId(hwnd,&pid) || pid!=GetCurrentProcessId())return nil(L);
         POINT p{};RECT client{};
         if(!GetCursorPos(&p) || !ScreenToClient(hwnd,&p) || !GetClientRect(hwnd,&client))return nil(L);
+        const bool swapped=GetSystemMetrics(SM_SWAPBUTTON)!=0;
         push(L,double(p.x));push(L,double(p.y));push(L,double(client.right));push(L,double(client.bottom));
-        boolean(L,(GetAsyncKeyState(GetSystemMetrics(SM_SWAPBUTTON)?VK_RBUTTON:VK_LBUTTON)&0x8000)!=0);
-        return 5+boolean(L,(GetAsyncKeyState(VK_SHIFT)&0x8000)!=0);
+        boolean(L,(GetAsyncKeyState(swapped?VK_RBUTTON:VK_LBUTTON)&0x8000)!=0);
+        boolean(L,(GetAsyncKeyState(VK_SHIFT)&0x8000)!=0);
+        boolean(L,(GetAsyncKeyState(swapped?VK_LBUTTON:VK_RBUTTON)&0x8000)!=0);
+        boolean(L,(GetAsyncKeyState(VK_CONTROL)&0x8000)!=0);
+        return 8+boolean(L,(GetAsyncKeyState(VK_MENU)&0x8000)!=0);
+    }
+    if(is(cmd,"wheel"))return push(L,double(quest_dialog::take_ui_wheel(quest_dialog::parse_wheel_owner(text(L,2)))));
+    if(is(cmd,"keypoll"))return push(L,double(quest_dialog::take_ui_key_poll(quest_dialog::parse_key_owner(text(L,2)))));
+    if(is(cmd,"showlocation")){
+        const double m=number(L,2,0),x=number(L,3,0),y=number(L,4,0),z=number(L,5,0);
+        if(!std::isfinite(m) || m<=0 || m!=std::floor(m)
+           || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))return boolean(L,false);
+        return boolean(L,codex::show_location(int(m),float(x),float(y),float(z)));
+    }
+    if(is(cmd,"triggerinteract"))return boolean(L,action_interact::try_interact_key());
+    if(is(cmd,"toggledialog")){
+        const double id=number(L,2,0);
+        if(!std::isfinite(id) || id<=0 || id>DIALOG_LIMIT || id!=std::floor(id))return boolean(L,false);
+        return boolean(L,aion2_shortcuts::toggle_dialog(int(id)));
+    }
+    if(is(cmd,"clipboard")){
+        Value* v=arg(L,2);
+        if(v && v->tt==4){
+            const char* src=text(L,2);const size_t n=text_length(L,2);
+            if(!src || n>32768)return boolean(L,false);
+            const int wlen=n?MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,src,int(n),nullptr,0):0;
+            if(n && wlen<=0)return boolean(L,false);
+            HGLOBAL mem=GlobalAlloc(GMEM_MOVEABLE,size_t(wlen+1)*sizeof(wchar_t));
+            if(!mem)return boolean(L,false);
+            wchar_t* dst=static_cast<wchar_t*>(GlobalLock(mem));
+            if(!dst){GlobalFree(mem);return boolean(L,false);}
+            if(wlen)MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,src,int(n),dst,wlen);
+            dst[wlen]=0;
+            GlobalUnlock(mem);
+            if(!OpenClipboard(nullptr)){GlobalFree(mem);return boolean(L,false);}
+            const bool ok=EmptyClipboard()!=0 && SetClipboardData(CF_UNICODETEXT,mem)!=nullptr;
+            CloseClipboard();
+            if(!ok)GlobalFree(mem);
+            return boolean(L,ok);
+        }
+        if(!IsClipboardFormatAvailable(CF_UNICODETEXT) || !OpenClipboard(nullptr))return nil(L);
+        std::string out;bool ok=false;
+        if(HANDLE data=GetClipboardData(CF_UNICODETEXT)){
+            if(const wchar_t* w=static_cast<const wchar_t*>(GlobalLock(data))){
+                const size_t wlen=wcsnlen(w,32768);
+                if(wlen==0){ok=true;}
+                else{
+                    const int need=WideCharToMultiByte(CP_UTF8,0,w,int(wlen),nullptr,0,nullptr,nullptr);
+                    if(need>0 && need<=32768){
+                        out.resize(size_t(need));
+                        ok=WideCharToMultiByte(CP_UTF8,0,w,int(wlen),out.data(),need,nullptr,nullptr)==need;
+                    }
+                }
+                GlobalUnlock(data);
+            }
+        }
+        CloseClipboard();
+        return ok?push(L,out.data(),out.size()):nil(L);
     }
     if(is(cmd,"save"))return boolean(L,save_file(text(L,2),text(L,3),text_length(L,3)));
     if(is(cmd,"read"))return read_file(L,text(L,2));
@@ -1524,6 +1808,15 @@ struct Reg { const char* name; Ptr fn; };
 // Read-only diagnostics for external inspection: state 0 waiting, 1 registered,
 // 2 timed out; image base seen; polls; last observed function pointer.
 extern "C" __declspec(dllexport) volatile uintptr_t AetherfallCoreDiagnostics[4]={0,0,0,0};
+void remove_stale_plugin_cache(unsigned char* g){
+    std::wstring folder(32768,L'\0');
+    DWORD got=GetModuleFileNameW(reinterpret_cast<HMODULE>(g),folder.data(),DWORD(folder.size()));
+    if(!got || got>=folder.size())return;
+    folder.resize(got);
+    for(int up=0;up<2;++up){size_t cut=folder.find_last_of(L"\\/");if(cut==std::wstring::npos)return;folder.resize(cut);}  // <client>\bin64\Game.dll
+    const std::wstring cache_dir=win32_long_path(folder+L"\\Plugin\\Cache");
+    RemoveDirectoryW(cache_dir.c_str());  // Non-recursive: clears only an empty leftover from a crash/force-close.
+}
 bool try_install(){
     auto g=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"Game.dll"));
     if(!g)return false;
@@ -1534,10 +1827,23 @@ bool try_install(){
     if(previous->fn!=g+LUA_DUPLICATE_FN || duplicate->fn!=previous->fn || duplicate->name!=previous->name)return false;
     if(!readable(previous->name,35) || std::strcmp(previous->name,"UnregisterPredefinedQuestIndicator"))return false;
     image=g;
+    remove_stale_plugin_cache(g);
     install_quest_targets();
     install_camera_turn();
     install_slash_lookup();
+    addon_lifecycle::install();
+    asmodian_custom::install();
+    bust_physics::install();
+    bust_slider::install();
+    weapon_plus_fx::install();
+    install_membership_icon();
+    install_market_tooltip();
+    install_teardown_guard();
+    action_interact::load_preference();
+    plugin_dialogs::install();
+    native_keymap::install();
     quest_dialog::install();
+    mixed_race_ack::install();
     quest_journal::install();
     install_addon_queue_limit(g);
     DWORD old=0;
@@ -1547,10 +1853,15 @@ bool try_install(){
     return true;
 }
 DWORD WINAPI waiter(LPVOID){
-    for(int poll=0;poll<120000;++poll){  // up to two minutes
-        AetherfallCoreDiagnostics[2]=uintptr_t(poll);
+    const ULONGLONG started=GetTickCount64();
+    constexpr ULONGLONG deadline_ms=120000;  // up to two minutes wall-clock
+    for(uintptr_t poll=0;;++poll){
+        AetherfallCoreDiagnostics[2]=poll;
         if(try_install()){AetherfallCoreDiagnostics[0]=1;return 0;}
-        Sleep(1);
+        if(GetTickCount64()-started>=deadline_ms)break;
+        // Progressive backoff avoids 1 kHz loader/VAD polling while Game.dll unpacks.
+        const DWORD delay=poll<20?1u:poll<60?5u:15u;
+        Sleep(delay);
     }
     AetherfallCoreDiagnostics[0]=2;
     return 0;
@@ -1561,12 +1872,26 @@ DWORD WINAPI waiter(LPVOID){
 // registration is applied, 0 while waiting, 2 when it timed out unapplied.
 extern "C" __declspec(dllexport) int AetherfallCoreStatus(){return int(AetherfallCoreDiagnostics[0]);}
 
+extern "C" __declspec(dllexport) bool AetherfallUseAion2Layout(){
+    return InterlockedCompareExchangePointer(&aion2_atlas::active,nullptr,nullptr)!=nullptr;
+}
+
 // Called by AionIconBridge's browser event pump, which already runs on the native UI thread.
 extern "C" __declspec(dllexport) void AetherfallCodexTick(){
     if(!image)return;
+    camera_turn_fix::tick();
+    action_interact::tick();
+    quest_dialog::tick();
+    aion2_skills_gate::tick();
+    aion2_lobby::tick();
+    tick_opening_motions();
+    weapon_plus_fx::tick();
+    asmodian_custom::tick();
+    bust_physics::tick();
     if(help_quest::poll())if(Ptr tracker=dialog(0xba))native<void(*)(Ptr,int)>(0x856bf0)(tracker,1);
     help_journal::tick();
-    event_assistant::tick();
+    event_assistant::tick(codex::map_open());
+    market_tooltip::tick();
     codex::tick();
 }
 extern "C" __declspec(dllexport) void AetherfallHelpRequestTrack(){

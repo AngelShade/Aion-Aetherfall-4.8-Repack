@@ -1,0 +1,77 @@
+{
+  "buttons": [
+    {
+      "action": "quest",
+      "donorWidget": "Widget/HUD/HUD_MenuButton_Quest.json",
+      "donorSelector": "",
+      "widgetSha256": "e28ce5cae26e2aaca9d9281ef2d0383449d7a3f90bff0f9c5ef4107750a99679",
+      "sprite": "Resource/Sprite/HUD/UT_HUD_Menu_Journal_Sprite.png",
+      "spriteSha256": "d355e912d03befdeb15c064e30bc374acca0fa5dd9db14fb8ab6caf5101b6cd3",
+      "label": "STR_KEYMAP_TOGGLEDIALOG_QUEST",
+      "nativeDialog": 184,
+      "stockCommand": "menu_quest",
+      "stockRva": "0x8b6252"
+    },
+    {
+      "action": "skill",
+      "donorWidget": "Widget/HUD/HUD_MenuButton_Skill.json",
+      "donorSelector": "",
+      "widgetSha256": "91700d3a3305b3fb795e2f2b23135d05a2dd0ccdd89ac81a4436c8330e9a7a74",
+      "sprite": "Resource/Sprite/HUD/UT_HUD_Menu_Skill_Sprite.png",
+      "spriteSha256": "b18da711458c71daf536fe379796f6b4c5703759a76cfb3e1d3e49aa4f3f817f",
+      "label": "STR_KEYMAP_TOGGLEDIALOG_SKILL",
+      "nativeDialog": 174,
+      "stockCommand": "menu_skill",
+      "stockRva": "0x8b6200"
+    },
+    {
+      "action": "inventory",
+      "donorWidget": "Widget/HUD/HUD_MenuButton_Inventory.json",
+      "donorSelector": "",
+      "widgetSha256": "8bad1cfc5b38f55879a20cc46c2fcbbe17af5d1930d29f6106c450bf446174be",
+      "sprite": "Resource/Sprite/HUD/UT_HUD_Menu_Cube_Sprite.png",
+      "spriteSha256": "8d6a8a767889a7613894af022c7ea77a47202a1070cdbd6f8144173f93607bd3",
+      "label": "STR_KEYMAP_TOGGLEDIALOG_INVENTORY",
+      "nativeDialog": 27,
+      "stockCommand": "menu_inventory",
+      "stockRva": "0x8b61d7"
+    },
+    {
+      "action": "instance_info",
+      "donorWidget": "Widget/HUD/HUD_Menu.json",
+      "donorSelector": "P_DailyDungeon",
+      "widgetSha256": "d97700d514c31a02aa08514a7c7887be50a61530416d2a08777cdf48958f6a03",
+      "sprite": "Resource/Sprite/HUD/UT_HUD_Btn_Menu_DailyDungeon_Sprite.png",
+      "spriteSha256": "164529c287f3c052c75c47702d010d893a851e7ec7abde35459d0f7032050b34",
+      "label": "STR_KEYMAP_TOGGLEDIALOG_INDUN_COOLTIME",
+      "nativeDialog": 322,
+      "stockCommand": "menu_induncooltime",
+      "stockRva": "0x8b62ff"
+    },
+    {
+      "action": "party_match",
+      "donorWidget": "Widget/HUD/HUD_Menu.json",
+      "donorSelector": "P_PartyDungeon",
+      "widgetSha256": "d97700d514c31a02aa08514a7c7887be50a61530416d2a08777cdf48958f6a03",
+      "sprite": "Resource/Sprite/HUD/UT_HUD_Btn_Menu_PartyDungeon_Sprite.png",
+      "spriteSha256": "b3be25510bf31bf9d0214ae33ebb4b0d3ec2bd9dda4e827225337a57ea611ab3",
+      "label": "STR_KEYMAP_TOGGLE_PARTY_MATCH",
+      "nativeDialog": 333,
+      "stockCommand": "comm_party_match",
+      "stockRva": "0x8b6665"
+    },
+    {
+      "action": "system_menu",
+      "donorWidget": "Widget/HUD/HUD_Menu.json",
+      "donorSelector": "P_Setting",
+      "widgetSha256": "d97700d514c31a02aa08514a7c7887be50a61530416d2a08777cdf48958f6a03",
+      "sprite": "Resource/Sprite/HUD/UT_HUD_Btn_SystemMenu_Setting_Sprite.png",
+      "spriteSha256": "61c7f6c80d37301b07c238cafe646cdb4b53b17f33cd6d6ef69d6f0f68169a87",
+      "label": "STR_KEYMAP_TOGGLEDIALOG_SYSTEM_MENU",
+      "nativeDialog": 31,
+      "stockCommand": "menu_systemmenu",
+      "stockRva": "0x8b637a"
+    }
+  ],
+  "ddsSha256": "f39ccb83acdfb22d4c8286abed4c6765e28b8b74068bee281bd44ad9965a8447"
+}

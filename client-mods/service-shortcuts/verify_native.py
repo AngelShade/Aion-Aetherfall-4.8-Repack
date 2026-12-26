@@ -156,7 +156,8 @@ def verify(client, out, manifest_path):
         widgets, visible, names = {}, {}, {}
         moves, events = [], []
         all_names = ['central_market_button', 'season_pass_button', 'companion_menu_button',
-                     'journey_menu_button', 'item_shop_container', 'item_ingame_web_shop',
+                     'journey_menu_button', 'wardrobe_menu_button', 'aetherfall_codex_button',
+                     'item_shop_container', 'item_ingame_web_shop',
                      'item_shop', 'item_shop_gf', 'fly_gauge']
         for name in all_names:
             buf = C.create_string_buffer(0x300)
@@ -212,12 +213,14 @@ def verify(client, out, manifest_path):
                     put('item_shop_container', [v * scale for v in anchor])
                     for shop in ['item_shop', 'item_shop_gf', 'item_ingame_web_shop']:
                         put(shop, [v * scale for v in ((17, 24, 30, 35) if shop == variant else (501, 501, 30, 35))])
-                    for name in all_names[:4]:
+                    for name in all_names[:6]:
                         put(name, (-1, -1, -1, -1))
                     layout()
                     label = f'style{style}/scale{scale}/{variant}'
                     check(get('central_market_button') == (mx * scale, my * scale, 34 * scale, 36 * scale), label + '/Market')
-                    for name, offset in [('season_pass_button', 0), ('companion_menu_button', -40), ('journey_menu_button', 40)]:
+                    for name, offset in [('season_pass_button', 0), ('companion_menu_button', -40),
+                                         ('journey_menu_button', 40), ('wardrobe_menu_button', 80),
+                                         ('aetherfall_codex_button', 120)]:
                         check(get(name) == ((mx + offset) * scale, (my - 34) * scale, 34 * scale, 32 * scale), label + '/' + name)
                         check(get(name)[1] >= 0 and get(name)[1] + get(name)[3] + 2 * scale == my * scale, label + '/' + name + '/row-gap')
                     count = len(moves)
@@ -225,6 +228,7 @@ def verify(client, out, manifest_path):
                     check(len(moves) == count, label + '/idempotent')
         expected = {'central_market_button': b'/privatewarehouse', 'season_pass_button': b'/seasonpass',
                     'companion_menu_button': b'/companions', 'journey_menu_button': b'/journey',
+                    'wardrobe_menu_button': b'/wardrobe', 'aetherfall_codex_button': b'/codex',
                     'item_shop': b'/privatecashshop', 'item_shop_gf': b'/privatecashshop',
                     'item_ingame_web_shop': b'/privatecashshop'}
         for name, command in expected.items():
@@ -252,13 +256,14 @@ def verify(client, out, manifest_path):
             check(len(moves) == count, f'Invalid scale {value} does not move widgets')
         C.c_double.from_address(mem + 0x1378ec8).value = 1
         # Each absent shortcut must leave other present shortcuts supported.
-        for missing in ['season_pass_button', 'companion_menu_button', 'journey_menu_button']:
+        for missing in ['season_pass_button', 'companion_menu_button', 'journey_menu_button',
+                        'wardrobe_menu_button', 'aetherfall_codex_button']:
             saved = widgets.pop(missing)
-            for name in all_names[:4]:
+            for name in all_names[:6]:
                 if name in widgets:
                     put(name, (-1, -1, -1, -1))
             layout()
-            check(all(get(name)[0] >= 0 for name in all_names[:4] if name in widgets), 'Missing ' + missing + '/other shortcuts work')
+            check(all(get(name)[0] >= 0 for name in all_names[:6] if name in widgets), 'Missing ' + missing + '/other shortcuts work')
             widgets[missing] = saved
         saved = {name: widgets.pop(name) for name in ['companion_menu_button', 'journey_menu_button']}
         put('season_pass_button', (-1, -1, -1, -1))

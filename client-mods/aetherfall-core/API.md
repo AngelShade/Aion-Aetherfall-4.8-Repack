@@ -55,7 +55,7 @@ ones (`basic_status`, `target`, `target_assist`, `party`, `radar`, `start`,
 | Function | Returns / does |
 | --- | --- |
 | `AFCore.Dialog(id)` | layout name, x, y, width, height (screen pixels), shown, class RVA, instance identity, native flags (movable bit `0x8`). Instance identities are session-only. |
-| `AFCore.Rect(id[, widget, kind])` | absolute pixel rectangle, using the client's conversion through all parent containers and native offsets (`kind`: `"itemview"`, `"static"`, `"gauge"`), and effective shown |
+| `AFCore.Rect(id[, widget, kind])` | absolute pixel rectangle, using the client's conversion through all parent containers and native offsets (`kind`: `"itemview"`, `"static"`, `"image"`, `"button"`, `"container"`, `"flygauge"`, `"gauge"`, `"any"`), and effective shown |
 | `AFCore.Slot(id, i[, prefix])` | item view `prefix..i` (default `shortcut`): type, template id, id, count, gauge value, gauge max, shown |
 | `AFCore.Gauge(id, widget)` | value, max, shown (for example the cast bars' `"delay"`) |
 | `AFCore.Text(id, widget)` | text of a static widget |
@@ -72,7 +72,17 @@ ones (`basic_status`, `target`, `target_assist`, `party`, `radar`, `start`,
 | `AFCore.Translate(text)` | the selected language pack's caption for an exact English caption or format string, else the text itself (core 1.3.18); also `AFTranslate` |
 | `AFCore.Scale()` | engine UI scale, screen width, screen height (pixels) |
 | `AFCore.ModPath(name)` | path under `Mods/AetherfallUI/`, whatever the client's working folder |
-| `AFCore.Cursor()` | mouse x, y (screen pixels), left button down, Shift down; nil when the game is not in front. Use it to drag frames inside your own window |
+| `AFCore.Cursor()` | mouse x, y (screen pixels), left button down, Shift down, right button down, Ctrl down, Alt down (Core 1.3.104; backward-compatible); nil when the game is not in front. |
+| `AFCore.Wheel([owner])` | Core 1.3.105: atomic per-owner `WM_MOUSEWHEEL` notch delta (`>0` up, `<0` down, `0` none). Omit `owner` for `'AFUIOptions'` (backward-compatible). Supported owners: `'AFUIOptions'`, `'PrivateSeasonPass'`, `'PrivateWardrobe'` (inside `WardrobeScroll` and strictly outside `WardrobePreviewFrame` so 3D zoom stays owned by `wardrobe_mouse.h`), and `'DlgNewMap'` (inside visible `af_codex_panel`). Auto-cleared per owner when its surface closes. |
+| `AFCore.KeyPoll([owner])` | Core 1.3.105: atomic per-owner bitmask of latched UI keys (`1`=Enter on focused EditBox, `2`=Left, `4`=Right, `8`=Up, `16`=Down while `AFUIMovers` is open and no text box has focus, `32`=Shift). Omit `owner` for `'AFUIOptions'`/`'AFUIMovers'` (backward-compatible); `'PrivateWardrobe'` latches Enter in `PrivateWardrobe`/`WardrobeConfirm`; `'DlgNewMap'` latches Enter in `af_codex_panel`. |
+| `AFCore.ShowLocation(map, x, y, z)` | Core 1.3.104: opens the World Map and pans/pins the requested world coordinate via `codex::show_location`. |
+| `AFCore.TriggerInteract()` | Core 1.3.104: triggers the nearby `[F]` interact action (`Talk`/`Loot`/`Gather`/`Use`) directly on the UI thread. |
+| `AFCore.ToggleDialog(id)` | Core 1.3.104: toggles one allowlisted native game window (`27, 30, 31, 174, 184, 193, 229, 322, 333`) via Game.dll's prolog-guarded dispatcher (`0x952ce0`). |
+| `AFCore.Clipboard([text])` | Core 1.3.104: UI-thread Win32 UTF-8 clipboard writer (with `text`, max 32 KiB) or reader (no argument, returns UTF-8 string or `nil`). |
+| `AFCore.ActionInteract()` / `SetActionInteract(key, on)` | Query (`autoTarget`, `nearbyInteract`, `dialogKeys`) or toggle Aion 2 forward auto-target, nearby `[F]` interact, and BDO NPC dialogue hotkeys. |
+| `AFCore.InteractPrompt()` | Nearby interactable prompt state (`active`, `verb`, `name`, `distance`, `actionCode`, `objectId`). |
+| `AFCore.BotBinds()` | Pipe-delimited live Companion Command keybinds from native `Options -> Key Mapping`. |
+| `AFCore.PluginSlots()` | Active plugin dialog slot capacity (`65` with `plugin_dialogs.h`) and expansion flag (`1`/`0`). |
 | `AFCore.SaveFile(name, text)` | writes `Mods/AetherfallUI/<name>` (`[A-Za-z0-9_.-]`, ending `.cfg`, at most 32 KiB); true when written |
 
 Plugin Lua dialogs use pixels divided by `GetUIScale()`. To place your frame on a
@@ -80,17 +90,12 @@ native widget, call `AFCore.Rect` and divide each value by `GetUIScale()`.
 The shown results of `Rect`, `Slot` and `Gauge` include the owning dialog and all
 parent containers, so locally shown content under a hidden bar/container is false.
 
-## Window budget: 20 for all plugins
+## Window budget: 65 for all plugins (`plugin_dialogs.h`)
 
-The client gives every plugin together 20 windows (`<Dialog>`s). A window created when all
-20 are taken is deleted by the client; its Lua object stays but nothing you do to it shows.
-The Interface startup generator uses six dialogs, including the passive `AFHFrames`
-unit-frame canvas. Retained installations also keep their existing `AFHTarget`
-readout dialog. The owner's collection uses 17 of 20 slots after this addition
-(RelicCalc 7, PlayerBotBar, BrokerSwapTimer, Interface 7).
-Put many frames inside one window as child widgets (bars, labels, buttons) instead of one
-window per frame, and drag them yourself with `AFCore.Cursor()`, as Aetherfall's movers do.
-`/afcore` lists the slots in use ("plugin window slots: N/20").
+Stock Aion gave every plugin together 20 windows (`0x20e..0x221`); `AetherfallCore` (`plugin_dialogs.h`, 1.3.62+) expands plugin dialog capacity to **65 slots** (`0x20e..0x221` plus 45 verified-unused slots `0x1bc..0x1e8` inside `g_Dialogs[0..0x224]`, checked via `AFCore.IsPluginSlot(id)` and `AFCore.PluginSlots()`).
+The Interface startup generator uses eight dialogs (`AFHTop`, `AFHChat`, `AFHMap`, `AFUIOptions`, `AFUIMovers`, `AFHFrames`, standalone interactive `AFHEvent`, and standalone interactive `AFHInteract`). Retained installations also keep their existing `AFHTarget` readout dialog.
+Still group repetitive frames (movers, unit-frame parts, option cells) inside one window as child widgets instead of one window per frame, and drag them with `AFCore.Cursor()`.
+`/afcore` lists the slots in use.
 
 ## Writing a plugin that loads
 
@@ -98,7 +103,7 @@ The client's plugin loader aborts a whole XML file at the first attribute it doe
 not know. Use only this vocabulary (taken from plugins that load):
 
 - `Dialog`: `name`, `frame`, `text`, `preset`, `flag`, `title_height`, `title_offset`, `close_preset`, `close_offset`, `shadow_offset`
-- `Widget`: `type`, `style`, `name`, `frame`, `preset`, `flag`, `text`, `font`, `tooltip`, `HAlign`
+- `Widget`: `type`, `style`, `name`, `frame`, `preset`, `flag`, `text`, `font`, `tooltip`, `HAlign`, `scroll_type`
 - dialog flags: `title`, `close`, `not_visible`, `not_movable`; static widgets: `not_active;truncate;not_multiline;not_wordwrap`
 - `Scripts` with `OnLoad`, `OnEvent`, `OnClick`
 
@@ -136,7 +141,7 @@ All positions are screen pixels (the engine's screen size from `AFCore.Scale()`)
 | `AFCore.SetShown(dialog, on)` | Native show/hide. |
 | `AFCore.Dialog(dialog)` | layout name, x, y, w, h, shown, class (vtable RVA), session-only instance identity, native flags (`0x8` movable). The original seven return fields retain their order. |
 | `AFCore.PopupOwner(dialog)` | Read-only owner dialog type for a verified native popup menu; nil for other classes or an unavailable owner. Does not create, move or hook windows. |
-| `AFCore.Cursor()` | mouse x, y, left button down, Shift down (nil when the game is not in front). |
+| `AFCore.Cursor()` | mouse x, y, left down, Shift, right down, Ctrl, Alt (nil when the game is not in front). |
 | `AFCore.Command(text)` | One line through the chat box as if typed and sent, e.g. `"/say .broker"`. |
 | `AFCore.SaveFile(name, text)` / `AFCore.ReadFile(name)` | Bounded `name.cfg` files in `Mods/AetherfallUI`. |
 

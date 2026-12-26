@@ -1,5 +1,5 @@
--- Feature-local settings and native placement.
-local M=AF:NewModule('TargetPanels',{scope='profile',needs={'Placement'},defaults={}})
+-- Unit-frame native target panel geometry (Altitude / Distance).
+local M=AF:NewModule('TargetPanels',{scope='profile',needs={'Placement','UnitFrames'},defaults={}})
 local S={}
 local N=AF.Native
 local D=AFCore and AFCore.DIALOG or {}
@@ -24,7 +24,12 @@ local function targetDetailRect(id)
     -- target-assist layout has no distance panel; do not invent one.
     if not node or node.kind~='container' or node.parent~='' or #node.rect~=4 then return end
     local s=scale();local sw,sh=screen();local p=AF.Movers:Get(id)
-    local x,y=d.x+node.rect[1]*s,d.y+node.rect[2]*s
+    local xOffset=node.rect[1]*s
+    if id==TARGET_DETAILS then
+        local dw=AF:Call('UnitFrames','DialogSize',spec[1],d)
+        if n(dw) and dw>251*s then xOffset=xOffset+(dw-251*s) end
+    end
+    local x,y=d.x+xOffset,d.y+node.rect[2]*s
     if p then x,y=p[1]*sw,p[2]*sh end
     local width,height=node.rect[3]*s,node.rect[4]*s
     return math.max(0,math.min(sw-width,x)),math.max(0,math.min(sh-height,y)),width,height,node.path,spec[1]

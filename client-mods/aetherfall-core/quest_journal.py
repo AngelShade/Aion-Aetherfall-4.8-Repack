@@ -62,8 +62,12 @@ def generate(client, output):
         rows.append('    {0x%x,%d,%d,%d,0x%x,{%s}},' %
                     (at, len(old), row['offset'], kinds[row['kind']], row['target'], ','.join('0x%02x' % v for v in padded)))
     checks = {
-        # Native Windows-message owner runs before shortcut filtering (0x16f710)
-        # and F's normal interact action. The old dialog OnInput hook ran too late.
+        # CGame::ProcessWindowMessage (0x29400) and all 3 call sites (0x1b53e, 0x565d1, 0x56606):
+        # runs BEFORE both the UI-focus-gated 0x296ee -> 0x552c70 call and the shortcut dispatcher 0x170e20.
+        0x1b53e: 'e8bdde0000',
+        0x565d1: 'e82a2efdff',
+        0x56606: 'e8f52dfdff',
+        0x29400: '488bc44881ec48050000488958f8',
         0x296ee: 'e87d955200',
         0x552c70: '488bc44881ec88000000488958f8488970e8',
         0x3f616d: '4983f90e7230', 0x3f6394: '4883f90e737d', 0x63bf70: '4883f90e722a',

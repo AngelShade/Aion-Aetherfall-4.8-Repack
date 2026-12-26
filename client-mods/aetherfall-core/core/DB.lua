@@ -187,7 +187,7 @@ end
 function DB:Reset()
     I.values, I.character, I.positions, I.bindings, I.windows, I.stored, I.scopes = {}, {}, {}, {}, {}, {}, {}
     I.account, I.sequence, I.accountSequence, I.accountDirty = {values={}, profiles={}}, 0, 0, nil
-    I.saveAt, I.saveError, I.draft, I.filename, I.path = nil, nil, nil, nil, nil
+    I.saveAt, I.saveError, I.draft, I.filename, I.path, I.identity = nil, nil, nil, nil, nil, nil
 end
 function DB:Migrate(settings)
     local changed = false

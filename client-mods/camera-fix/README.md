@@ -22,7 +22,12 @@ cursor again, so upstream never re-arms after the first drag and a stale move
 from the click point leaks in after the game re-centres the cursor (a 600+ px
 snap). `corrected` re-arms from each button-down message instead.
 
-Only `camera_fix.cpp` changes; exports and all other fixes are unchanged.
+Only `camera_fix.cpp` and `ip_fix.cpp` change (`ip_fix.cpp` replaces the
+unsynchronized `std::list<std::string>` used across `inet_ntoa`, `connect` and
+`lstrcpynA(..., 256)` with a spinlock-guarded fixed table and digit-prefix
+pre-filter so background socket/HTTP threads cannot crash main-thread
+`lstrcpynA(..., 256)` calls during character mesh/animation loading); exports
+and all other fixes are unchanged.
 
 ```powershell
 ./build.ps1 -OutputRoot <fresh short path>

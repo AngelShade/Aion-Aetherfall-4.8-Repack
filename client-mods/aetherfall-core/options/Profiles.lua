@@ -43,8 +43,9 @@ AF.Config:Register('Profiles', function()
         {id='Scope', name='Account', groups={
             {name='Account profiles', options={
                 select('accountProfile', 'Account profile', 'account', 'Profiles saved for every character on this account.'),
-                button('useAccountProfile', 'Use', 'UseAccount', false, nil, 'Copy the selected account profile into the current profile.'),
-                button('saveAccountProfile', 'Save current to account', 'SaveAccount', false, nil, 'Store the current profile where all your characters can use it.', 2),
+                button('useAccountProfile', 'Use', 'UseAccount', true, nil, 'Copy the selected account profile into the current profile.'),
+                button('deleteAccountProfile', 'Delete', 'DeleteAccount', true, nil, 'Delete the selected account profile.'),
+                button('saveAccountProfile', 'Save current to account', 'SaveAccount', false, nil, 'Store the current profile where all your characters can use it.'),
             }},
             {name='Copy from another character', options={
                 {id='sourceCharacter', label='Character', kind='select', get=get('character'), set=set('character'),
@@ -62,7 +63,9 @@ AF.Config:Register('Profiles', function()
         {id='Share', name='Share', groups={{name='Export and import', options={
             {id='sharingScope', label='Include', kind='select', choices={'Profile', 'Character', 'Account', 'All scopes'},
                 map={'profile','character','account','all'}, get=get('sharing'), set=set('sharing'), desc='Which settings the exported code carries.'},
-            button('exportProfile', 'Export', 'Export', false, nil, 'Write the code into the box below and into afui-export.cfg.'),
+            button('exportProfile', 'Export', 'Export', false, nil, 'Write the code into the box below, copy to clipboard when supported, and save to afui-export.cfg.'),
+            button('copyProfileCode', 'Copy', 'CopyCode', false, nil, 'Copy the code from the box to your clipboard.'),
+            button('pasteProfileCode', 'Paste', 'PasteCode', false, nil, 'Paste a profile code from your clipboard into the box below.'),
             button('importProfile', 'Import', 'Import', true, nil, 'Apply the code in the box. With an empty box, afui-export.cfg is read.'),
             {id='profileCode', label='Profile code', kind='input', get=get('code'), set=set('code'), width='full', maxLength=32768,
                 desc='Select the code and copy it, or paste one here and press Import.'},

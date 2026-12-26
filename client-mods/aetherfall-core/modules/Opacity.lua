@@ -1,6 +1,6 @@
 -- Feature-local settings and native placement.
 local M = AF:NewModule('Opacity', {
-    scope = 'profile', needs = {'Placement', 'Tooltip', 'Lifecycle', 'ActionBars'},
+    scope = 'profile', needs = {'Placement', 'Tooltip', 'Lifecycle', 'ActionBars', 'Appearance'},
     defaults = {
         playeralpha = {-1, 'int', -1, 100, 1}, targetalpha = {-1, 'int', -1, 100, 1},
         assistalpha = {-1, 'int', -1, 100, 1}, partyalpha = {-1, 'int', -1, 100, 1},
@@ -43,13 +43,16 @@ end
 local function backgroundName(name)
     return name=='bg' or name=='background' or name=='backdrop' or name:match('^bg_')
         or name:match('_bg$') or name:match('_bg_') or name:match('_background$')
+        or name:match('_backdrop$') ~= nil or name:match('^af_aion2_quest_panel_') ~= nil
 end
 local backdropRegistry, backdropPresets
+-- World Map region/globe overlays stay readable regardless of window opacity.
+local PRESERVE_PRESETS = {new_map_mini_bg = true, new_map_icon_bg = true}
 local function backdropPreset(name)
     if backdropRegistry ~= AFCore.UI or not backdropPresets then
         backdropRegistry, backdropPresets = AFCore.UI, {}
     end
-    if not name or not backdropRegistry then return false end
+    if not name or PRESERVE_PRESETS[name] or not backdropRegistry then return false end
     if backdropPresets[name] ~= nil then return backdropPresets[name] end
     local found, safe = false, true
     -- A tiled skin on a passive panel is a frame/background, including the
@@ -75,11 +78,12 @@ local PLUGIN_OPACITY = {PlayerBotBar='windowsalpha', AFUIOptions='windowsalpha',
 S.opacityDone = {}
 function M:Apply()
     if not AFCore.Backdrop then return end
-    if not S.opacitySwept or AF:Call('Lifecycle','Ticks') - S.opacitySwept >= 100 or AF:Call('Lifecycle','Ticks') < S.opacitySwept then
+    if not S.opacitySwept or AF:Call('Lifecycle','Ticks') - S.opacitySwept >= 600 or AF:Call('Lifecycle','Ticks') < S.opacitySwept then
         S.opacitySwept, S.opacityDone = AF:Call('Lifecycle','Ticks'), {}
         if AFCore.PruneBackdrops then AFCore.PruneBackdrops() end
     end
     S.opacityApplied,S.opacityRefused=0,0
+    local aion2 = AF:Call('Appearance','UseAion2Layout')==true
     local refused
     local function apply(id,alpha,path)
         if AFCore.Backdrop(id,alpha,path,'any',false) then S.opacityApplied=S.opacityApplied+1
@@ -87,14 +91,16 @@ function M:Apply()
     end
     -- A dialog is complete only when every selection succeeded; a widget the
     -- game has not created yet is retried on the next pass.
-    local function prepared(id,d,alpha)
+    local function prepared(id,d,alpha,donorBar)
         local signature=identity(d)..'|'..alpha
+        if donorBar then signature=signature..'|aion2' end
         if S.opacityDone[id]==signature then return true end
         refused=nil
         return false,signature
     end
+    local isPlugin = AF.Native.IsPluginSlot
     for id = 1, 0x20e - 1 do
-        local d = dialog(id)
+        local d = not isPlugin(id) and dialog(id)
         -- Native 1.2.68 retains a still-owned selection across hide/show. Prepare
         -- existing hidden dialogs too, so the first draw has the same policy as
         -- later draws; visibility remains entirely native.
@@ -115,20 +121,23 @@ function M:Apply()
                 alpha=backgroundAlpha()
             end
             local done,signature
-            if alpha then done,signature=prepared(id,d,alpha) end
+            if alpha then done,signature=prepared(id,d,alpha,bar and aion2) end
             if alpha and not done then
                 apply(id,alpha)
                 local layout=featureLayout(d.name,id)
                 for _,node in pairs(layout and layout.paths or {})do
                     local kind=node.kind
+                    local name=node.attributes.name or ''
+                    local donorBarBorder=bar and name:match('^bg_aion2shortcut%d+$')
                     -- Chat's opaque panel is a tabpage skin, not a bg-named
                     -- image. Select its exact preset; never fade chat_list_*.
                     local chatPage=id==D.chat and kind=='tabpage'
                         and node.attributes.preset=='v5_chat_tabpage'
                     local passivePanel = (kind=='image' or kind=='container' or kind=='static' or kind=='tabpage')
                         and backdropPreset(node.attributes.preset)
-                    if chatPage or passivePanel or ((kind=='image' or kind=='container' or kind=='static' or kind=='gauge')
-                        and backgroundName(node.attributes.name or '')) or (bar and kind=='itemview') then
+                    if (not donorBarBorder or aion2) and (chatPage or passivePanel
+                        or ((kind=='image' or kind=='container' or kind=='static' or kind=='gauge') and backgroundName(name))
+                        or (bar and kind=='itemview')) then
                         apply(id,alpha,node.path)
                     end
                 end
@@ -139,7 +148,7 @@ function M:Apply()
     -- Resolve addon dialogs by their native names, as the companion bridge
     -- does. The guarded skin setter preserves title text and child controls;
     -- visibility and geometry still belong to the normal queued widget API.
-    for id=0x20e,0x221 do
+    for _,id in ipairs(AF.Native.PluginSlots()) do
         local d=dialog(id)
         local group=d and PLUGIN_OPACITY[d.name]
         if d and group~=nil then
@@ -164,6 +173,9 @@ function M:BackgroundAlpha(group) return backgroundAlpha(group) end
 function M:Reset() S.opacityDone={} end
 function M:Diagnostics() return AF.Copy(S) end
 M:Listen('BackdropsCleared',M.Reset)
+M:Listen('AppearanceChanged',function(self)
+    if AF:Call('Lifecycle','IsHudOn') and AF:Call('Lifecycle','IsSettled') then self:Apply() end
+end,-10)
 M:Listen('UnitFramesChanged', function(self, unit, on)
     if unit ~= 'player' then return end
     replacing[unit] = on or nil

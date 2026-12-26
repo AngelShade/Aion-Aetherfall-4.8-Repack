@@ -68,13 +68,33 @@ def scenarios(t):
     pages = t.g.AF.Config.Pages(t.g.AF.Config)
     assert len(pages) >= 15, 'missing shipped options pages'
     kinds = set()
+    interactive_parts = ('Check', 'Value', 'Less', 'More', 'Track', 'Apply', 'Color', 'Hex', 'HexApply',
+                         'Edit', 'MinMax', 'Desc', 'Label',
+                         'Red', 'RedLess', 'RedMore', 'RedTrack',
+                         'Green', 'GreenLess', 'GreenMore', 'GreenTrack',
+                         'Blue', 'BlueLess', 'BlueMore', 'BlueTrack')
     for _, page in pages.items():
         for _, tab in page['tabs'].items():
             call(t, 'Select', page['id'], tab['id'])
             d = call(t, 'Diagnostics')
             assert d['page'] == page['id'] and d['tab'] == tab['id']
-            for _, entry in d['cells'].items():
+            for idx, entry in d['cells'].items():
                 kinds.add(entry['kind'])
+                shown = []
+                for part in interactive_parts:
+                    wn = f'AFUIOptionsCell{idx}{part}'
+                    w = t.widgets.get(wn)
+                    if w and w['visible'] == 1:
+                        rx, ry, rw, rh = [v / t.scale for v in w['rect']]
+                        shown.append((part, rx, ry, rw, rh))
+                for i in range(len(shown)):
+                    p1, x1, y1, w1, h1 = shown[i]
+                    for j in range(i + 1, len(shown)):
+                        p2, x2, y2, w2, h2 = shown[j]
+                        assert not (x1 < x2 + w2 - 0.5 and x2 < x1 + w1 - 0.5 and y1 < y2 + h2 - 0.5 and y2 < y1 + h1 - 0.5), (
+                            f"Overlap on {page['id']}/{tab['id']}/{entry['id']} ({entry['kind']}): "
+                            f"{p1} {(x1,y1,w1,h1)} vs {p2} {(x2,y2,w2,h2)}"
+                        )
             assert_modules(t)
     t.mark('options-renderer-all-kinds-and-widths')
     t.lua.execute('''
@@ -481,7 +501,7 @@ def main():
     if output.resolve() == expected.resolve():
         parser.error('write to a fresh external output; reviewed reference is promoted separately')
     recorder = Recorder(output)
-    runtime = Runtime(args.client, recorder, current_resources=True)
+    runtime = Runtime(args.client, recorder, current_resources=True, trace_coverage=False)
     try:
         scenarios(runtime)
     finally:

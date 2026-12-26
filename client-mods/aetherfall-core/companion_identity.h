@@ -78,18 +78,20 @@ void work(std::string id,std::vector<std::string> asked){
         std::lock_guard<std::mutex> guard(lock);
         ULONGLONG now=GetTickCount64();
         if(ok){
-            // Full: drop names not refreshed for a minute first, then other non-bots; never a recently seen bot.
+            // Full: drop names not refreshed for a minute first, then entries with neither bot rank nor portrait look.
             if(cache.size()>MAX_CACHED){
                 for(auto it=cache.begin();it!=cache.end();)it=now-it->second.at>60000 && now-it->second.seen>=KEEP_MS?cache.erase(it):std::next(it);
-                for(auto it=cache.begin();cache.size()>MAX_CACHED && it!=cache.end();)it=it->second.rarity.empty()?cache.erase(it):std::next(it);
+                for(auto it=cache.begin();cache.size()>MAX_CACHED && it!=cache.end();)it=it->second.rarity.empty() && !it->second.model?cache.erase(it):std::next(it);
             }
-            // A name with no answer is a person or a monster. Remember that too, so it isn't asked again at once.
+            // A name with no answer has neither bot rank nor portrait look. Remember that too, so it isn't asked again at once.
             for(const auto& name:asked){
                 auto found=answers.find(name);Entry entry=found==answers.end()?Entry{}:found->second;entry.at=now;
                 Entry& old=cache[name];
-                if(!entry.rarity.empty())entry.seen=now;
-                else if(!old.rarity.empty() && now-old.seen<KEEP_MS){entry=old;entry.at=now;}  // a gap, not a dismissal
-                if(!entry.rarity.empty() && !entry.model && old.model && old.rarity==entry.rarity){entry.model=old.model;entry.look=old.look;}
+                bool has_info=!entry.rarity.empty() || entry.model!=0;
+                bool had_info=!old.rarity.empty() || old.model!=0;
+                if(has_info)entry.seen=now;
+                else if(had_info && now-old.seen<KEEP_MS){entry=old;entry.at=now;}  // a gap, not a dismissal
+                if(!entry.model && old.model && old.rarity==entry.rarity){entry.model=old.model;entry.look=old.look;}
                 old=entry;
             }
         }
@@ -104,9 +106,11 @@ int query(Ptr L,const char* name){
     {
         std::lock_guard<std::mutex> guard(lock);
         auto found=cache.find(key);
-        if(found!=cache.end()){known=!found->second.rarity.empty();rarity=found->second.rarity;rank=found->second.rank;}
-        if(found==cache.end() || now-found->second.at>FRESH_MS)if(wanted.size()<MAX_ASKED)wanted.insert(key);
-        if(!wanted.empty() && !running && now-last_fetch>=RETRY_MS){asked.assign(wanted.begin(),wanted.end());wanted.clear();last_fetch=now;running=true;}
+        bool fresh=found==cache.end();
+        if(!fresh){known=!found->second.rarity.empty();rarity=found->second.rarity;rank=found->second.rank;}
+        if(fresh || now-found->second.at>FRESH_MS)if(wanted.size()<MAX_ASKED)wanted.insert(key);
+        ULONGLONG wait=fresh?250:RETRY_MS;
+        if(!wanted.empty() && !running && now-last_fetch>=wait){asked.assign(wanted.begin(),wanted.end());wanted.clear();last_fetch=now;running=true;}
     }
     if(!asked.empty()){
         std::string id=help_quest::session();
@@ -116,14 +120,14 @@ int query(Ptr L,const char* name){
     if(!known)return nil(L);
     push(L,rarity.c_str());return 1+push(L,rank.c_str());
 }
-// The cached look of a bot, for a portrait. Never asks the server: query() above already does.
+// The cached look of a party member, for a portrait. Never asks the server: query() above already does.
 bool look(const char* name,int& model,std::array<uint8_t,0x60>& bytes){
     if(!name || !*name || std::strlen(name)>64)return false;
     std::lock_guard<std::mutex> guard(lock);
     auto found=cache.find(name);
     if(found==cache.end() || found->second.look.size()!=LOOK_BYTES || !found->second.model)return false;
-    // The stock portrait passes the 66 bytes and leaves the seven values after them clear (Game.dll 0x60fc05).
-    bytes.fill(0);std::memcpy(bytes.data(),found->second.look.data(),LOOK_BYTES);
+    // The stock portrait passes the 66 bytes, clears leg-length byte 0x3e (0x60fcbe), and leaves the rest clear (0x60fc05).
+    bytes.fill(0);std::memcpy(bytes.data(),found->second.look.data(),LOOK_BYTES);bytes[0x3e]=0;
     model=found->second.model;return true;
 }
 }

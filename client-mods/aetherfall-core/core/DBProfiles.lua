@@ -253,6 +253,14 @@ function DB:ProfileSaveAccount(name)
         I.accountDirty = true; return true
     end)
 end
+function DB:ProfileDeleteAccount(name)
+    if not I.account.profiles[name] then return nil, 'Choose an account profile.' end
+    return self:ProfileTransaction(function()
+        I.account.profiles[name] = nil
+        I.accountDirty = true
+        return true
+    end)
+end
 function DB:ProfileUseAccount(name)
     local code = I.account.profiles[name]
     if not code then return nil, 'Choose an account profile.' end

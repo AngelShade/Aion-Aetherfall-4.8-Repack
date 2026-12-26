@@ -193,14 +193,20 @@ and dispatches to its owner. Legacy aliases retain old saved values. There is no
 shared mutable template instance. Bars 5 and 6 select enable and opacity fields
 while their native geometry remains unchanged.
 
-### Lazy options and widget toolkit
+### Startup XML shells, lazy option factories, and widget toolkit
 
-`options/<Module>.lua` registers a factory with
-`AF.Config:Register('Module', function() return pages end)`. Factories run when
-first requested by `/afui`. The initial plugin XML contains no options dialog.
-The first queued request builds the single options dialog from the first entry
-of `AFUI_LAZY`, then waits two ticks before showing it. The five-dialog budget
-includes this lazy dialog.
+`prepare.py:screens()` emits the `AFUIOptions`, `AFUIMovers`, and `AFHFrames`
+shells in startup XML so native clicks, keyboard input, and `Escape` work
+reliably without late-created shell bugs (see
+[ADR-0002](../../docs/adr/ADR-0002-aetherfall-core-vs-aetherfall-ui-ownership.md)).
+The current generator emits no deferred XML documents; `AetherfallLazy.lua`
+remains dormant unless a future late-created shell passes its own native input
+proof.
+
+`options/<Module>.lua` registers a deferred option-tree factory with
+`AF.Config:Register('Module', function() return pages end)`. `core/Config.lua`
+evaluates those factories lazily on demand when `/afui` is opened. The
+five-dialog budget includes the options dialog.
 
 Pages declare category, optional parent, tabs, captioned groups and options.
 Config normalizes and merges contributions by page and tab. The renderer owns

@@ -1,0 +1,291 @@
+{
+  "feature": "dynamic-events-loot",
+  "currencyId": 186099001,
+  "currencyClientName": "aetherfall_warden_mark",
+  "items": [
+    {
+      "id": 186099001,
+      "prototype": 186000147,
+      "xmlFile": "client_items_misc.xml",
+      "clientName": "aetherfall_warden_mark",
+      "name": "Warden's Mark",
+      "nameKey": "STR_AETHERFALL_WARDEN_MARK",
+      "descriptionKey": "STR_AETHERFALL_WARDEN_MARK_DESC",
+      "nameStringId": 9902001,
+      "descriptionStringId": 9902002,
+      "description": "A stamped seal awarded by Road Wardens for defending Atreia's roads during World Events. Account-bound. Exchange with a Warden Quartermaster for supplies, satchels, and cosmetics.",
+      "overrides": {
+        "level": "1",
+        "max_stack_count": "10000",
+        "quality": "rare",
+        "price": "0",
+        "can_exchange": "FALSE",
+        "can_sell_to_npc": "FALSE",
+        "can_deposit_to_character_warehouse": "TRUE",
+        "can_deposit_to_account_warehouse": "TRUE",
+        "can_deposit_to_guild_warehouse": "FALSE",
+        "extra_inventory": "1"
+      }
+    },
+    {
+      "id": 188099001,
+      "prototype": 188052640,
+      "xmlFile": "client_items_misc.xml",
+      "clientName": "aetherfall_raider_satchel",
+      "name": "Raider's Satchel",
+      "nameKey": "STR_AETHERFALL_RAIDER_SATCHEL",
+      "descriptionKey": "STR_AETHERFALL_RAIDER_SATCHEL_DESC",
+      "nameStringId": 9902003,
+      "descriptionStringId": 9902004,
+      "description": "A heavy satchel seized from road raiders during World Events. Open it to receive recovery serums, battle scrolls, and a chance at manastones or enchantment stones matched to your level.",
+      "markPrice": 15,
+      "overrides": {
+        "level": "1",
+        "max_stack_count": "1000",
+        "casting_delay": "1500",
+        "quality": "rare",
+        "can_exchange": "FALSE",
+        "can_sell_to_npc": "FALSE",
+        "can_deposit_to_character_warehouse": "TRUE",
+        "can_deposit_to_account_warehouse": "TRUE",
+        "can_deposit_to_guild_warehouse": "FALSE"
+      }
+    },
+    {
+      "id": 188099002,
+      "prototype": 188050174,
+      "xmlFile": "client_items_misc.xml",
+      "clientName": "aetherfall_warden_rations",
+      "name": "Warden's Field Rations",
+      "nameKey": "STR_AETHERFALL_WARDEN_RATIONS",
+      "descriptionKey": "STR_AETHERFALL_WARDEN_RATIONS_DESC",
+      "nameStringId": 9902005,
+      "descriptionStringId": 9902006,
+      "description": "Field-issue apothecary supplies packed by the Road Wardens. Open to receive 5 Recovery Serums matched to your level.",
+      "markPrice": 6,
+      "overrides": {
+        "level": "1",
+        "max_stack_count": "1000",
+        "casting_delay": "1000",
+        "quality": "common",
+        "can_exchange": "FALSE",
+        "can_sell_to_npc": "FALSE",
+        "can_deposit_to_character_warehouse": "TRUE",
+        "can_deposit_to_account_warehouse": "TRUE",
+        "can_deposit_to_guild_warehouse": "FALSE"
+      }
+    },
+    {
+      "id": 188099003,
+      "prototype": 188050175,
+      "xmlFile": "client_items_misc.xml",
+      "clientName": "aetherfall_warden_scrolls",
+      "name": "Warden's Scroll Case",
+      "nameKey": "STR_AETHERFALL_WARDEN_SCROLLS",
+      "descriptionKey": "STR_AETHERFALL_WARDEN_SCROLLS_DESC",
+      "nameStringId": 9902007,
+      "descriptionStringId": 9902008,
+      "description": "A waxed leather case of road-march scrolls. Open to receive movement and combat speed scrolls matched to your level.",
+      "markPrice": 8,
+      "overrides": {
+        "level": "1",
+        "max_stack_count": "1000",
+        "casting_delay": "1000",
+        "quality": "rare",
+        "can_exchange": "FALSE",
+        "can_sell_to_npc": "FALSE",
+        "can_deposit_to_character_warehouse": "TRUE",
+        "can_deposit_to_account_warehouse": "TRUE",
+        "can_deposit_to_guild_warehouse": "FALSE"
+      }
+    },
+    {
+      "id": 188099004,
+      "prototype": 188050174,
+      "xmlFile": "client_items_misc.xml",
+      "clientName": "aetherfall_warden_manastones",
+      "name": "Warden's Manastone Pouch",
+      "nameKey": "STR_AETHERFALL_WARDEN_MANASTONES",
+      "descriptionKey": "STR_AETHERFALL_WARDEN_MANASTONES_DESC",
+      "nameStringId": 9902009,
+      "descriptionStringId": 9902010,
+      "description": "A stitched pouch of cut manastones recovered along Atreia's highways. Open to receive 2 Rare Manastones matched to your level.",
+      "markPrice": 12,
+      "overrides": {
+        "level": "1",
+        "max_stack_count": "1000",
+        "casting_delay": "1000",
+        "quality": "rare",
+        "can_exchange": "FALSE",
+        "can_sell_to_npc": "FALSE",
+        "can_deposit_to_character_warehouse": "TRUE",
+        "can_deposit_to_account_warehouse": "TRUE",
+        "can_deposit_to_guild_warehouse": "FALSE"
+      }
+    },
+    {
+      "id": 122099001,
+      "prototype": 122000490,
+      "xmlFile": "client_items_etc.xml",
+      "clientName": "aetherfall_event_ring_ambush",
+      "name": "Waystone Warlord's Signet",
+      "nameKey": "STR_AETHERFALL_EVENT_RING_AMBUSH",
+      "descriptionKey": "STR_AETHERFALL_EVENT_RING_AMBUSH_DESC",
+      "nameStringId": 9902011,
+      "descriptionStringId": 9902012,
+      "description": "A heavy iron signet pried from the warlord who led the Ambush on the Road. Its scarred band still hums with battle-worn Aether.",
+      "overrides": {}
+    },
+    {
+      "id": 120099001,
+      "prototype": 120000453,
+      "xmlFile": "client_items_etc.xml",
+      "clientName": "aetherfall_event_earring_supply",
+      "name": "Ashbrand Captain's Earring",
+      "nameKey": "STR_AETHERFALL_EVENT_EARRING_SUPPLY",
+      "descriptionKey": "STR_AETHERFALL_EVENT_EARRING_SUPPLY_DESC",
+      "nameStringId": 9902013,
+      "descriptionStringId": 9902014,
+      "description": "A soot-darkened brass earring taken from the raider captain of the Burning Supply Line.",
+      "overrides": {}
+    },
+    {
+      "id": 121099001,
+      "prototype": 121000399,
+      "xmlFile": "client_items_etc.xml",
+      "clientName": "aetherfall_event_necklace_reclaim",
+      "name": "Roadbreaker's Pendant",
+      "nameKey": "STR_AETHERFALL_EVENT_NECKLACE_RECLAIM",
+      "descriptionKey": "STR_AETHERFALL_EVENT_NECKLACE_RECLAIM_DESC",
+      "nameStringId": 9902015,
+      "descriptionStringId": 9902016,
+      "description": "A hammered waystone shard hung on a chain, taken from the raiders who held the highway.",
+      "overrides": {}
+    },
+    {
+      "id": 125099001,
+      "prototype": 125001816,
+      "xmlFile": "client_items_armor.xml",
+      "clientName": "aetherfall_warden_hood",
+      "name": "Road Warden's Hood",
+      "nameKey": "STR_AETHERFALL_WARDEN_HOOD",
+      "descriptionKey": "STR_AETHERFALL_WARDEN_HOOD_DESC",
+      "nameStringId": 9902017,
+      "descriptionStringId": 9902018,
+      "description": "A weathered travel hood worn by Atreia's Road Wardens. Can be used to remodel headgear appearance.",
+      "markPrice": 40,
+      "overrides": {
+        "can_exchange": "FALSE",
+        "can_deposit_to_character_warehouse": "TRUE",
+        "can_deposit_to_account_warehouse": "TRUE",
+        "can_deposit_to_guild_warehouse": "FALSE"
+      }
+    },
+    {
+      "id": 110999001,
+      "prototype": 110900166,
+      "xmlFile": "client_items_armor.xml",
+      "clientName": "aetherfall_warden_coat",
+      "name": "Road Warden's Greatcoat",
+      "nameKey": "STR_AETHERFALL_WARDEN_COAT",
+      "descriptionKey": "STR_AETHERFALL_WARDEN_COAT_DESC",
+      "nameStringId": 9902019,
+      "descriptionStringId": 9902020,
+      "description": "A road-tested coat issued by the Warden Quartermasters to veteran defenders of the highways. Can be used to remodel armor appearance.",
+      "markPrice": 60,
+      "overrides": {
+        "quality": "rare",
+        "can_exchange": "FALSE",
+        "can_deposit_to_character_warehouse": "TRUE",
+        "can_deposit_to_account_warehouse": "TRUE",
+        "can_deposit_to_guild_warehouse": "FALSE"
+      }
+    },
+    {
+      "id": 187099001,
+      "prototype": 187000014,
+      "xmlFile": "client_items_etc.xml",
+      "clientName": "aetherfall_warden_wings",
+      "name": "Road Warden's Wing Feathers",
+      "nameKey": "STR_AETHERFALL_WARDEN_WINGS",
+      "descriptionKey": "STR_AETHERFALL_WARDEN_WINGS_DESC",
+      "nameStringId": 9902021,
+      "descriptionStringId": 9902022,
+      "description": "Broad, wind-swept wing feathers awarded to Daevas who have answered many Road Warden calls.",
+      "markPrice": 100,
+      "overrides": {
+        "can_exchange": "FALSE",
+        "can_deposit_to_character_warehouse": "TRUE",
+        "can_deposit_to_account_warehouse": "TRUE",
+        "can_deposit_to_guild_warehouse": "FALSE"
+      }
+    }
+  ],
+  "goodslists": [
+    {
+      "id": 60020,
+      "name": "aetherfall_warden_supplies",
+      "description": "STR_SALE_SUPPLY_ALL",
+      "category": "3",
+      "itemIds": [188099001, 188099002, 188099003, 188099004]
+    },
+    {
+      "id": 60021,
+      "name": "aetherfall_warden_cosmetics",
+      "description": "STR_SALE_EVENT_ITEM_ALL",
+      "category": "3",
+      "itemIds": [125099001, 110999001, 187099001]
+    }
+  ],
+  "npcs": [
+    {
+      "id": 839181,
+      "prototype": 700475,
+      "clientName": "Aetherfall_Event_Chest",
+      "name": "World Event Chest",
+      "nameKey": "STR_AETHERFALL_EVENT_CHEST",
+      "nameStringId": 9902100,
+      "role": "chest",
+      "overrides": {
+        "ui_type": "craft_ui_always",
+        "hide_map": "0",
+        "hide_path": "0",
+        "hide_shadow": "0",
+        "talking_distance": "5.000000",
+        "talk_delay_time": "2"
+      }
+    },
+    {
+      "id": 839182,
+      "prototype": 203179,
+      "clientName": "Warden_Quartermaster_L",
+      "name": "Warden Quartermaster",
+      "nameKey": "STR_AETHERFALL_WARDEN_QM_L",
+      "nameStringId": 9902101,
+      "titleKey": "STR_AETHERFALL_WARDEN_QM_TITLE",
+      "titleStringId": 9902103,
+      "title": "World Event Goods",
+      "role": "quartermaster",
+      "race": "ELYOS",
+      "goodslists": [60020, 60021],
+      "dialogFile": "dialogs/warden_quartermaster_l.html",
+      "greeting": "Light guide your steps, Daeva. Every road you defend earns Warden's Marks — bring them to me for field rations, scroll cases, Raider's Satchels, and Warden gear."
+    },
+    {
+      "id": 839183,
+      "prototype": 203659,
+      "clientName": "Warden_Quartermaster_D",
+      "name": "Warden Quartermaster",
+      "nameKey": "STR_AETHERFALL_WARDEN_QM_D",
+      "nameStringId": 9902102,
+      "titleKey": "STR_AETHERFALL_WARDEN_QM_TITLE",
+      "titleStringId": 9902103,
+      "title": "World Event Goods",
+      "role": "quartermaster",
+      "race": "ASMODIANS",
+      "goodslists": [60020, 60021],
+      "dialogFile": "dialogs/warden_quartermaster_d.html",
+      "greeting": "Blood for blood, Daeva. Every road you defend earns Warden's Marks — bring them to me for field rations, scroll cases, Raider's Satchels, and Warden gear."
+    }
+  ]
+}

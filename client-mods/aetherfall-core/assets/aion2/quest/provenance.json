@@ -1,0 +1,67 @@
+{
+  "source": {
+    "gradient": {
+      "tree": "Widget/FWindow/FWindow_NPCTalk_QuestInfo.json",
+      "treeSha256": "ef39831bdc6fdfe34708c8584bc704043302ad9894b0105426890337595fa467",
+      "widget": "Img_Divider_B",
+      "index": 18,
+      "slot": 205,
+      "source": "donor-export/AION2/Content/UI/Resource/Texture/ETC/UT_GradationV.png",
+      "sourceSha256": "9bdcc158dd037c4d197498538960229c85eed06149efe4b59b09ceb5515b1e1a",
+      "tint": "9B8967"
+    },
+    "bullet": {
+      "tree": "Widget/FWindow/FWindow_NPCTalk_QuestInfo.json",
+      "treeSha256": "ef39831bdc6fdfe34708c8584bc704043302ad9894b0105426890337595fa467",
+      "widget": "Img_Bullet",
+      "index": 13,
+      "slot": 87,
+      "source": "sprites/Resource/Sprite/Common/UT_Common_Icon_Bullet_Popup_Sprite.png",
+      "sourceSha256": "2358fa31d49f869448f1d5c007635b66be699dca6e71d8c8bb1d99b6af8ce007",
+      "tint": "B7F7FF"
+    },
+    "main-button": {
+      "tree": "Widget/Button/Button_Text_1.json",
+      "treeSha256": "0976b48452abbe16aa431acf707fd7feec92ac87afa997142ba4159de316b406",
+      "widget": "P_Img_Button",
+      "index": 6,
+      "slot": 27,
+      "source": "donor-export/AION2/Content/UI/Resource/Texture/UIFX/UT_Common_Btn_Main.png",
+      "sourceSha256": "970a26e1d5127dda5baea64d3be6abb29b837ba77d76a92841e81c24c47c07bc"
+    },
+    "confirmation": {
+      "tree": "Widget/FWindow/FWindow_NPCTalk_QuestInfo.json",
+      "treeSha256": "ef39831bdc6fdfe34708c8584bc704043302ad9894b0105426890337595fa467",
+      "widget": "P_Btn_Accept",
+      "index": 63
+    }
+  },
+  "frames": "a59a644aef11b446b0da43afd4640b26dce75b24edb1b5092fa7a47a1621e94d",
+  "themes": {
+    "aether": {
+      "stock": "2a77ff16d0fa12c476d7d288ff4dde6b4c86337b883073d13d60e43fc47a65e1",
+      "shared": "3c8d6ffbf2e101d1d285cd5076c5cc648b6d51c561c01d2f1684bff3ce11af5a",
+      "donor": "5c3aede552c81b4781dd5687be6074db09d56cbb05ddabae12cee01f7b0645a2"
+    },
+    "ember": {
+      "stock": "f38ce0851f2cbc427ca6a4b7b0629581c60531f27f870926ceed85c827ac8719",
+      "shared": "cfa260a0a63939375b10c2548c07ae4a4f93b0ae922750a96e34f2b0fbbed41f",
+      "donor": "aeaf82d80be187575baae177afafa283ac1c7258bfca3b5b34a51df8d90ef340"
+    },
+    "gold": {
+      "stock": "70179a8ff735214a0ce8065fc73e70ce475fd4cf10e0b1115371735b0ac038c2",
+      "shared": "af815907bb5f1106f2cd9b1c35fc57cfb075c731918e0035bf5a47f7481681f9",
+      "donor": "602f0bd4ff859e571c53891f55d37953d036cc319b4d9ab9e2efeb6446e5f262"
+    },
+    "ice": {
+      "stock": "5583d8f95eba5a98a28214204706d7444fb7f73c2cf512ccbafc8e2e74cf3184",
+      "shared": "ad8816b6b45812c4c287c151e00f95a7480758e315aec2f4630f6fb3a3eccb6b",
+      "donor": "e7ef2f006a6e3fd94b30d46f8749799925d276683743a779158a1732c611b5d1"
+    },
+    "jade": {
+      "stock": "513d123b5a367bbd777e04f37aecd065b3e6dff8a51aa3a13a81d01826cec250",
+      "shared": "da31049084e3c9812705cf3a21b463d53af1e58ee915a5d8b9f579aabf8173bc",
+      "donor": "b7681de898d9767dc35df9174b3cbd168f01ad3474154f400652318bad7fc51c"
+    }
+  }
+}

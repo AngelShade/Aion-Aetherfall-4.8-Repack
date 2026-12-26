@@ -1,7 +1,8 @@
 -- Feature-local settings and native placement.
 AF.DB:RegisterTemplate('ActionBar', {
     enabled = {1, 'toggle'}, rows = {12, 'int', 1, 12, 1},
-    size = {40, 'int', 28, 56, 2}, opacity = {-1, 'int', -1, 100, 1},
+    size = {40, 'int', 28, 56, 2}, spacing = {2, 'int', 0, 16, 1},
+    opacity = {-1, 'int', -1, 100, 1},
 })
 local instances = {}
 local legacyEnabled = {[3] = 'altbar', [4] = 'extrabar', [5] = 'sepbar'}
@@ -14,7 +15,7 @@ for i = 1, 6 do
                             only = i >= 5 and {enabled=true, opacity=true} or nil}
 end
 local M = AF:NewModule('ActionBars', {
-    scope = 'profile', needs = {'Placement', 'Visibility'}, instances = instances,
+    scope = 'profile', needs = {'Placement', 'Visibility', 'Appearance'}, instances = instances,
     migrate = function(settings)
         -- The legacy separated-bars switch represented both native instances.
         if settings.sepbar ~= nil and settings['bar6.enabled'] == nil then
@@ -37,6 +38,8 @@ local function design(id) return AF:Call('Placement','Design',id) end
 local function designRef(id) return AF:Call('Placement','DesignRef',id) end
 local BAR_LAYOUT = {{'shortcut','quickbar_dialog'}, {'shortcut_ctrl','quickbar_dialog_ctrl'},
                     {'shortcut_alt','quickbar_dialog_alt'}, {'shortcut_extra','quickbar_dialog_extra'}}
+local SEPARATED = {'shortcut_sep','shortcut_sep2'}
+local rims, rimGeometry = {}, {}
 S.barFit = {}
 local function barDialog(i, d)
     return d and BAR_LAYOUT[i] and d.name == BAR_LAYOUT[i][2]
@@ -61,8 +64,8 @@ function M:Metrics(i)
     for k=1,12 do local node=featureWidget(layout,'shortcut'..k);if not node or node.parent~=container.path then return end;slots[k]=node.path end
     local s = n((AFCore.Scale())) or 1
     local sw, sh = screen()
-    local requested, size = bar(i).rows, bar(i).size
-    local pitch, gap = (size + 2) * s, 2 * s
+    local requested, size, gapPx = bar(i).rows, bar(i).size, bar(i).spacing or 2
+    local pitch, gap = (size + gapPx) * s, gapPx * s
     local padw, padh = i == 1 and 52 * s or 0, i == 1 and 8 * s or 0
     local maxcols = math.max(1, math.min(12, math.floor((sw - padw + gap) / pitch)))
     local maxrows = math.max(1, math.floor((sh - padh + gap) / pitch))
@@ -73,9 +76,100 @@ function M:Metrics(i)
             ox = container.rect[1]*s, oy = container.rect[2]*s, container=container.path,slots=slots,
             w = cw + padw, h = math.max(i == 1 and 48 * s or 0, ch + padh)}
 end
+local function restoreRims(id, state, current)
+    if state.active and current and current.instance == state.instance then
+        for _, path in ipairs(state.paths) do AFCore.WidgetShown(id, path, false) end
+    end
+    rims[id] = nil
+end
+
+local function holdRims(id, current, pinned, geometry)
+    local state = rims[id]
+    if not current.instance or not AFCore.WidgetShown then return end
+    if not state or state.instance ~= current.instance then
+        state = {instance=current.instance, paths={}}
+        rims[id] = state
+        local layout = featureLayout(current.name, id)
+        for index=1,12 do
+            local node = featureWidget(layout, 'bg_aion2shortcut' .. index)
+            if not node or node.kind ~= 'image' then state.failed = true; return end
+            state.paths[index] = node.path
+        end
+    end
+    if state.failed then return end
+
+    -- Bars 1–4 resize their slots in this owner. Separated bars (5 & 6) can be rotated
+    -- natively via v5_shortcut_sep_change_type, so sync rim rects from live shortcut1..12.
+    if geometry then
+        local signature = table.concat({geometry.ox,geometry.oy,geometry.per,geometry.pitch,geometry.size}, ':')
+        if state.geometry ~= signature then
+            for index, path in ipairs(state.paths) do
+                local col, row = (index-1)%geometry.per, math.floor((index-1)/geometry.per)
+                if not AFCore.Pin(id,geometry.ox+col*geometry.pitch,geometry.oy+row*geometry.pitch,
+                                  0,false,geometry.size,geometry.size,path,'any') then
+                    for _, added in ipairs(state.paths) do AFCore.Pin(id,nil,nil,nil,nil,nil,nil,added) end
+                    restoreRims(id,state,current)
+                    state.failed = true
+                    rims[id] = state
+                    return
+                end
+            end
+            state.geometry = signature
+        end
+    else
+        local rects, sig = {}, {}
+        for index = 1, 12 do
+            local sx, sy, sw, sh = AFCore.Rect(id, 'container/shortcut' .. index, 'itemview')
+            if not (n(sx) and n(sy) and n(sw) and n(sh) and sw > 0 and sh > 0) then break end
+            local rx, ry = sx - current.x, sy - current.y
+            rects[index] = {rx, ry, sw, sh}
+            sig[index] = string.format('%.1f,%.1f,%.1f,%.1f', rx, ry, sw, sh)
+        end
+        if #rects == 12 then
+            local signature = table.concat(sig, ';')
+            if state.geometry ~= signature then
+                for index, path in ipairs(state.paths) do
+                    local r = rects[index]
+                    if not AFCore.Pin(id, r[1], r[2], 0, false, r[3], r[4], path, 'any') then
+                        for _, added in ipairs(state.paths) do AFCore.Pin(id,nil,nil,nil,nil,nil,nil,added) end
+                        restoreRims(id,state,current)
+                        state.failed = true
+                        rims[id] = state
+                        return
+                    end
+                end
+                state.geometry = signature
+            end
+            state.pinned = true
+        end
+    end
+    if not state.active then
+        for _, path in ipairs(state.paths) do
+            if not AFCore.WidgetShown(id,path,true) then
+                for _, added in ipairs(state.paths) do AFCore.WidgetShown(id,added,false) end
+                if geometry or state.pinned then
+                    for _, added in ipairs(state.paths) do AFCore.Pin(id,nil,nil,nil,nil,nil,nil,added) end
+                end
+                state.failed = true
+                return
+            end
+        end
+        state.active = true
+    end
+    if geometry or state.pinned then
+        for _, path in ipairs(state.paths) do pinned[id .. ':' .. path] = {id, path} end
+    end
+end
+
+local function clearRims()
+    for id, state in pairs(rims) do restoreRims(id, state, dialog(id)) end
+end
+
 function M:Hold(pinned)
     local s = n((AFCore.Scale())) or 1
     local sw, sh = screen()
+    local enabled = AF:Call('Appearance','UseAion2Layout')
+    if enabled then rimGeometry = {} end
     for i, b in ipairs(BAR_LAYOUT) do
         local id = D[b[1]]; local d = id and dialog(id)
         local m=barDialog(i,d) and M:Metrics(i)
@@ -94,10 +188,16 @@ function M:Hold(pinned)
                 AFCore.Pin(id, ox + c * pitch, oy + r * pitch, 0, false, m.size, m.size, slot, 'itemview')
                 pinned[id .. ':' .. slot] = {id, slot}
             end
+            if enabled then rimGeometry[i] = {id=id, dialog=d, metrics=m} end
             if i == 1 then
                 local px = ox + cw + 6 * s
-                for _, e in ipairs({{'page_up', px, 3 * s, 'button'}, {'page_down', px, h0 - 18 * s, 'button'},
-                                    {'page', px, h0 / 2 - 6 * s, 'static'}, {'lock', 1 * s, h0 / 2 - 10 * s, 'button'}}) do
+                -- Keep page_up / page / page_down grouped cleanly around vertical center so tall bars
+                -- (e.g. rows = 1) don't spread the controls hundreds of pixels apart.
+                local pageY = h0 / 2 - 6 * s
+                local upY = math.max(3 * s, pageY - 15 * s)
+                local downY = math.min(h0 - 18 * s, pageY + 12 * s)
+                for _, e in ipairs({{'page_up', px, upY, 'button'}, {'page_down', px, downY, 'button'},
+                                    {'page', px, pageY, 'static'}, {'lock', 1 * s, h0 / 2 - 10 * s, 'button'}}) do
                     AFCore.Pin(id, e[2], e[3], 0, false, 0, 0, e[1], e[4]); pinned[id .. ':' .. e[1]] = {id, e[1]}
                 end
             end
@@ -111,6 +211,24 @@ function M:Hold(pinned)
         end
     end
 end
+
+function M:HoldRims(pinned)
+    if not AF:Call('Appearance','UseAion2Layout') then return end
+    for index=1,4 do
+        local row = rimGeometry[index]
+        if row then holdRims(row.id,row.dialog,pinned,row.metrics) end
+    end
+    for _, name in ipairs(SEPARATED) do
+        local id = D[name]
+        local current = id and dialog(id)
+        if current and current.name == 'quickbar_dialog_sep' then holdRims(id,current,pinned) end
+    end
+end
+M:Listen('AppearanceChanged',function(_,enabled)
+    if not enabled then clearRims() end
+end,-5)
+M:Listen('PinsReleased',clearRims)
+function M:OnDisable() clearRims() end
 function M:IsEnabled(index) return bar(index).enabled end
 function M:BackgroundAlpha(id, fallback)
     local names = {'shortcut', 'shortcut_ctrl', 'shortcut_alt', 'shortcut_extra', 'shortcut_sep', 'shortcut_sep2'}

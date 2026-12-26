@@ -12,13 +12,14 @@ function M:IsUnlocked() return S.unlocked end
 function M:IsHudOn() return S.hudOn end
 function M:Identity() return S.identity end
 function M:Entry() return S.entry end
-local function recoverLayout(keepEditor,keepPins)
+local function recoverLayout(keepEditor,keepPins,settleDelay)
     AF:Send('PrepareRecoverEditor',keepEditor)
     S.settled=false;AF:Send('MarkPinsDirty')
     if not keepEditor and not keepPins then AF:Send('ReleaseLayoutPins') end
     AF:Send('ResetLayoutCaches',true)
     AF:Send('RecoverNativeWindows')
     S.sizeSince=S.ticks
+    S.settleDelay=settleDelay or 1
     AF:Send('RecoverShownSnapshot')
     AF:Send('RecoverEditor',keepEditor)
     AF:Send('InvalidateHUD')
@@ -29,7 +30,7 @@ function M:Enter()
     if S.identity~=identity or not S.connected then S.entry=(S.entry or 0)+1 end
     if S.identity~=identity then
         AF:Send('DiscardEditor')
-        if S.ready then AF.DB:Save() end
+        if S.ready and AF.DB:SaveAt() then AF.DB:Save() end
         -- The saved file is keyed by the identity read at this moment, as it always was.
         local ok,why=pcall(function() return AF.DB:Load((assert(playerIdentity(),'character is not connected'))) end)
         if not ok then S.loadError=tostring(why);AF.DB:Reset() end
@@ -68,10 +69,14 @@ function M:OnEvent(event,...)
         local focused=AFCore.Cursor()~=nil
         if S.focused==true and not focused then
             S.settled=false;AF:Send('ClearEditorDrag')
-        elseif S.focused==false and focused then recoverLayout(true) end
+        elseif S.focused==false and focused then recoverLayout(true,nil,20) end
         S.focused=focused
         if S.lastSize~=size then
-            S.lastSize,S.sizeSince=size,S.ticks;AF:Send('ClearEditorDrag',true)
+            local resized=S.lastSize~=nil
+            S.lastSize=size
+            if resized then
+                S.sizeSince,S.settleDelay=S.ticks,20;AF:Send('ClearEditorDrag',true)
+            end
         end
         local primary,chat=D.basic_status and dialog(D.basic_status),D.chat and dialog(D.chat)
         local worldShown=(primary and primary.shown) or (chat and chat.shown)
@@ -82,18 +87,27 @@ function M:OnEvent(event,...)
         if zone=='' then zone=nil end  -- read between areas; not a zone change
         if focused and zone and S.zone and zone~=S.zone then recoverLayout(false,true) end
         S.zone=zone or S.zone
-        S.settled=focused and sw>=800 and sh>=600 and S.ticks-(S.sizeSince or 0)>=20
-        S.settled=S.settled and not S.suspended
-        if S.settled then AF:Send('RestoreEditor') end
+        local wasSettled=S.settled
+        local readyView=(not primary and not chat) or (worldShown and true or false)
+        S.settled=focused and sw>=800 and sh>=600 and readyView and not S.suspended and S.ticks-(S.sizeSince or 0)>=(S.settleDelay or 1)
+        if S.settled then
+            if not wasSettled then
+                AF:Send('MarkPinsDirty')
+                AF:Send('QueueVisibleSettings','SETTLED')
+            end
+            AF:Send('RestoreEditor')
+        end
         for _,phase in ipairs(AF.Events.phases) do AF.Events:RunPhase(phase) end
+        if S.settled and not wasSettled then AF:Send('Settled') end
         if S.ticks%20==0 then S.alive=S.ticks end
         AF.Events:Advance(S.ticks)
     elseif event=='USER_CHANGED_TARGET' or event=='GAME_UI_DIALOG_VISIBLE_CHANGED' then
         if S.ready and S.connected and S.settled and not S.suspended and playerIdentity()==S.identity
-            and AFCore.Cursor()~=nil and S.hudOn then AF:Send('QueueVisibleSettings') end
+            and AFCore.Cursor()~=nil and S.hudOn then AF:Send('QueueVisibleSettings',event) end
     elseif event=='PLAYER_ENTERING_WORLD' then
         local previous=S.identity
         self:Enter();if playerIdentity() then S.connected=true end
+        local zone=N.Call('GetZoneText');S.zone=(zone and zone~='') and zone or nil
         recoverLayout(false,previous~=nil and previous==S.identity)
     elseif event=='ADDON_EXIT' then
         AF:Send('DiscardEditor');if S.ready then AF.DB:Save() end

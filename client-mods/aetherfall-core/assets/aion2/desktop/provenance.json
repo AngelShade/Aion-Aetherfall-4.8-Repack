@@ -1,0 +1,116 @@
+{
+  "source": [
+    {
+      "asset": "Widget/FWindow/FWindow_Journal.json",
+      "assetSha256": "feae884b8c08ef11bde65ed337c08ef760051a17d3101ed3ffa7f34cf4364cbb",
+      "widget": "Img_Vignetting",
+      "index": 8,
+      "slot": 58,
+      "texture": "donor-export/AION2/Content/UI/Resource/Texture/BG/UT_BG_Vignetting.png",
+      "sha256": "5cec15565bc8cf6a93d57abb7b1bef8e85600f01d87bdc8d52b76653a79e13e5"
+    },
+    {
+      "asset": "Widget/FWindow/FWindow_Journal.json",
+      "assetSha256": "feae884b8c08ef11bde65ed337c08ef760051a17d3101ed3ffa7f34cf4364cbb",
+      "widget": "Img_BG_Noise",
+      "index": 5,
+      "slot": 54,
+      "texture": "donor-export/AION2/Content/UI/Resource/Texture/BG/UT_BG_Noise.png",
+      "sha256": "92c15b0553f17c7c027c666dd7053b99e602ac9d6c7b7a904cf745ab6269effe"
+    },
+    {
+      "asset": "Widget/FWindow/FWindow_Journal.json",
+      "assetSha256": "feae884b8c08ef11bde65ed337c08ef760051a17d3101ed3ffa7f34cf4364cbb",
+      "widget": "Img_Gradation",
+      "index": 6,
+      "slot": 55,
+      "texture": "donor-export/AION2/Content/UI/Resource/Texture/BG/UT_BG_Journal.png",
+      "sha256": "06ea350d7c416c93ae2ae2e79221261012083e7b1d042c9438096e9ef8a1d12b"
+    },
+    {
+      "asset": "Widget/FWindow/FWindow_Exchange.json",
+      "assetSha256": "bf319502825dcc0656c625dccf3678748e28a380a2c46e6f75d99d1c0e5801e1",
+      "widget": "Img_GradationR",
+      "index": 19,
+      "slot": 123,
+      "texture": "sprites/Resource/Sprite/Common/UT_Common_SideBG_Sprite.png",
+      "sha256": "ddd95ccf5a0f526880912e10dc707c801b2382025dcf955ad6f03575d2f24555"
+    },
+    {
+      "action": "quit_game",
+      "label": "STR_SYSTEM_MENU_DIALOG__QUIT_GAME",
+      "texture": "Resource/Sprite/HUD/UT_HUD_Btn_SystemMenu_Power_Sprite.png",
+      "sha256": "d63685618e3de8e65a02c596ac429de17987b9df594c1a5a7ce9b2258971a987"
+    },
+    {
+      "action": "logout",
+      "label": "STR_SYSTEM_MENU_DIALOG__LOGOUT",
+      "texture": "Resource/Sprite/HUD/UT_HUD_Btn_SystemMenu_Logout_Sprite.png",
+      "sha256": "0c47dfac8095be9b552b16d0f573e7249fc2e203490a7e6a5d01fd3bb4e5d47d"
+    },
+    {
+      "action": "goto_select",
+      "label": "STR_SYSTEM_MENU_DIALOG__GOTO_SELECT",
+      "texture": "Resource/Sprite/HUD/UT_HUD_Btn_SystemMenu_CharSelect_Sprite.png",
+      "sha256": "91b1dabff2529b2e282302754694cda264b75a2e7b642e71bb0845c8b7a266d8"
+    },
+    {
+      "action": "option",
+      "label": "STR_SYSTEM_MENU_DIALOG__OPTION",
+      "texture": "Resource/Sprite/HUD/UT_HUD_Btn_SystemMenu_Setting_Sprite.png",
+      "sha256": "61c7f6c80d37301b07c238cafe646cdb4b53b17f33cd6d6ef69d6f0f68169a87"
+    },
+    {
+      "widget": "af_aion2_title_apply_icon",
+      "texture": "Resource/Sprite/FWindow_Title/UT_FWindow_Title_Icon_Apply_Sprite.png",
+      "sha256": "bf952a1bb80a3ef3ead0cab5a38e635f8f1fef6548e10db2a7cb356867613959"
+    },
+    {
+      "widget": "af_aion2_attendance_icon",
+      "texture": "Resource/Sprite/Common/UT_Common_Icon_Schedule_Sprite.png",
+      "sha256": "ffce9f39f3b12389a7f15a8ca1418da422310e2dc81dc92b92d62a88eaa609ce"
+    }
+  ],
+  "assets": {
+    "journal.dds": "44f35fa4debc05fc07e87f7e23887f1bf29f2cf272f60b6308811000b9248f84",
+    "exchange.dds": "0415545bb44b411aafc4e8d9bb02f1a2626d6198c5843bce6d6a25ca8c94e2a7",
+    "system-menu.dds": "57e3e71bd3cedaf30dc6295e847dd2287d9f6be0aab73153781d00e1fd8b8b61",
+    "character-panels.dds": "daa4b2bae0232c7b32c29f714e22c699975b75df4c5ca91e3870bdff5d816a02"
+  },
+  "windows": {
+    "30": [
+      "player_info_dialog",
+      [
+        "af_aion2_title_apply_icon"
+      ]
+    ],
+    "426": [
+      "login_event_dialog",
+      [
+        "af_aion2_attendance_icon"
+      ]
+    ],
+    "31": [
+      "system_menu_dialog",
+      [
+        "af_aion2_system_quit_game_icon",
+        "af_aion2_system_logout_icon",
+        "af_aion2_system_goto_select_icon",
+        "af_aion2_system_option_icon"
+      ]
+    ],
+    "184": [
+      "quest_dialog",
+      [
+        "af_aion2_journal_backdrop"
+      ]
+    ],
+    "180": [
+      "exchange_dialog",
+      [
+        "player_bg/af_aion2_exchange_backdrop",
+        "other_bg/af_aion2_exchange_backdrop"
+      ]
+    ]
+  }
+}

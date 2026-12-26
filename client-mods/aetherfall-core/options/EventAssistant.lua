@@ -3,9 +3,11 @@ AF.Config:Register('EventAssistant', function()
         {name='World Event assistant', options={
             {kind='toggle', key='enabled', label='Show the World Event assistant', order=1,
              desc='A panel with the world event around you: its part, objective, progress, time left and your medal so far.'},
-            {kind='range', key='offsetX', label='Left/right', unit=' px', order=2, desc='Negative moves left, positive right. 0 is the automatic place.'},
-            {kind='range', key='offsetY', label='Up/down', unit=' px', order=3, desc='Negative moves up, positive down. 0 is the automatic place.'},
-            {kind='description', label='The automatic place is the top right, below the minimap. The event also stays in your quest journal and tracker.', width='full', order=4},
+            {kind='execute', label='Position in MoveUI', action='unlock', text='MoveUI', order=2,
+             desc='Open the MoveUI overlay to drag and save the World Event tracker anywhere on screen.'},
+            {kind='range', key='offsetX', label='Left/right', unit=' px', order=3, desc='Negative moves left, positive right. 0 is the automatic place (resets any MoveUI drag).'},
+            {kind='range', key='offsetY', label='Up/down', unit=' px', order=4, desc='Negative moves up, positive down. 0 is the automatic place (resets any MoveUI drag).'},
+            {kind='description', label='You can always drag the World Event box in /moveui while enabled (a live preview appears while unlocked), or via MoveUI above.', width='full', order=5},
         }},
     }}}}}
 end)

@@ -1,0 +1,170 @@
+{
+  "donor": {
+    "title-decoration": {
+      "tree": "Widget/FWindow/FWindow_Title.json",
+      "treeSha256": "e0b23fb2a848af0262bd5df6313cafdcaed0a52574397cddb858a0c675b912d7",
+      "widget": "Img_Deco_T_1",
+      "index": 19,
+      "slot": 118,
+      "source": "sprites/Resource/Sprite/Common_Deco/UT_Common_Deco_Popup_Top_L_Sprite.png",
+      "sourceSha256": "c65ad5c1a5398bba8c57a576d9fa0536c127b44944c8303f0471edd65f243641"
+    },
+    "title-row": {
+      "tree": "Widget/FWindow/FWindow_Title_TitleListItem.json",
+      "treeSha256": "e28e794ed6cde190243390958a53b6d90e0a6cdb21bf897d497a3d197bf9da35",
+      "widget": "Img_BG",
+      "index": 28,
+      "slot": 85,
+      "source": "sprites/Resource/Sprite/FWindow_Title/UT_FWindow_Title_Slot_Sprite.png",
+      "sourceSha256": "77b27af1c33342349a163b84b627d33339ecaa2bdb7e46123ecef8907b78150b"
+    },
+    "title-selected": {
+      "tree": "Widget/FWindow/FWindow_Title_TitleCategoryListItem.json",
+      "treeSha256": "095ebe977ef667629fb1eda1ef24a94e019cd820b8f67549e1bd7b18f1937f23",
+      "widget": "Img_Select_Line2",
+      "index": 17,
+      "slot": 71,
+      "source": "donor-export/AION2/Content/UI/Resource/Texture/UIFX/UT_Common_Slot_Frame_FX.png",
+      "sourceSha256": "77f3cbac756512be05eae82ef54d898b9fb3798b1473eb8df59e94eca5c05741",
+      "tint": "A2DEFF"
+    },
+    "abyss-panel": {
+      "tree": "Widget/FWindow/FWindow_Abyss_Main.json",
+      "treeSha256": "8521180a90af0870f893ede57e88812af40add0458088a0e8435714be49e15fe",
+      "widget": "P_Img_BG",
+      "index": 45,
+      "slot": 205,
+      "source": "donor-export/AION2/Content/UI/Resource/Texture/BG/UT_BG_Abyss_ContentBG_02.png",
+      "sourceSha256": "8918781dd53d8309a7f8c275a42ffdb884ebdddcf2725c6809d1528811c96e73"
+    },
+    "abyss-decoration": {
+      "tree": "Widget/FWindow/FWindow_Abyss_Main.json",
+      "treeSha256": "8521180a90af0870f893ede57e88812af40add0458088a0e8435714be49e15fe",
+      "widget": "Img_Deco_T_1",
+      "index": 30,
+      "slot": 141,
+      "source": "sprites/Resource/Sprite/FWindow_Abyss/UT_FWindow_Abyss_DecoL_Sprite.png",
+      "sourceSha256": "2dd4e0446e74933e9596101f4b1b669cda9106a380718d836c5880d956ac9090"
+    },
+    "abyss-header": {
+      "tree": "Widget/FWindow/FWindow_RankingMain_SlotRankInfo.json",
+      "treeSha256": "ee3fda57c84a160050240a4698db7b7e3d9c74265ee14348c8e5d3143bfaf51d",
+      "widget": "Img_RankBG",
+      "index": 1,
+      "slot": 13,
+      "source": "sprites/Resource/Sprite/FWindow_Ranking/UT_FWindow_Ranking_RankBG_Sprite.png",
+      "sourceSha256": "e6ba144113d7d3e4c280ede8a69133031f100240feeefed46c759e2fad58c2e7"
+    },
+    "group-panel": {
+      "tree": "Widget/FWindow/FWindow_PartyDungeon.json",
+      "treeSha256": "7b9f3682eb86034bae556daf419cbf4cfb3e50f73077aa32f49f4b94b13d73b8",
+      "widget": "Img_BG",
+      "index": 43,
+      "slot": 314,
+      "source": "donor-export/AION2/Content/UI/Resource/Texture/ETC/UT_PartyDungeon_List_BG.png",
+      "sourceSha256": "0f32c4e4677a3c7b7066758e3bd468b61efc7dd4bac2a77890aa95a8c7d9244a"
+    },
+    "group-track": {
+      "tree": "Widget/FWindow/FWindow_PartyDungeon.json",
+      "treeSha256": "7b9f3682eb86034bae556daf419cbf4cfb3e50f73077aa32f49f4b94b13d73b8",
+      "widget": "Img_GaugeBG",
+      "index": 62,
+      "slot": 326,
+      "source": "sprites/Resource/Sprite/FWindow_PartyDungeon/UT_FWindow_PartyDungeon_Gague_BG_Sprite.png",
+      "sourceSha256": "a2a1471406329b1ed692cb2f7142e43513d967b1dae2ee723fa2d3f3305d4fa0"
+    },
+    "group-header": {
+      "tree": "Widget/FWindow/FWindow_PartyDungeon.json",
+      "treeSha256": "7b9f3682eb86034bae556daf419cbf4cfb3e50f73077aa32f49f4b94b13d73b8",
+      "widget": "Img_Title1",
+      "index": 70,
+      "slot": 333,
+      "source": "donor-export/AION2/Content/UI/Resource/Texture/ETC/UT_GradationH.png",
+      "sourceSha256": "1bcd4dc16ec2c1f90498bbe8a4b4fd145b8d3d48444f598e9541025f25244a54",
+      "tint": "121F29"
+    }
+  },
+  "themes": {
+    "title": {
+      "aether": {
+        "stock": "2a77ff16d0fa12c476d7d288ff4dde6b4c86337b883073d13d60e43fc47a65e1",
+        "shared": "3c8d6ffbf2e101d1d285cd5076c5cc648b6d51c561c01d2f1684bff3ce11af5a",
+        "donor": "c7b0eef46cb35c2b703ddb1216ef931df510f112111f9f8fc31947a0a7e81e07"
+      },
+      "ember": {
+        "stock": "f38ce0851f2cbc427ca6a4b7b0629581c60531f27f870926ceed85c827ac8719",
+        "shared": "cfa260a0a63939375b10c2548c07ae4a4f93b0ae922750a96e34f2b0fbbed41f",
+        "donor": "5622648c3581e73fe916a51e2c3621248fa331264103c172dfda3f7ab98e5663"
+      },
+      "gold": {
+        "stock": "70179a8ff735214a0ce8065fc73e70ce475fd4cf10e0b1115371735b0ac038c2",
+        "shared": "af815907bb5f1106f2cd9b1c35fc57cfb075c731918e0035bf5a47f7481681f9",
+        "donor": "3907083897f12d26048eeff9c74c248396f41ebaccaac1423f456afd49dd0d22"
+      },
+      "ice": {
+        "stock": "5583d8f95eba5a98a28214204706d7444fb7f73c2cf512ccbafc8e2e74cf3184",
+        "shared": "ad8816b6b45812c4c287c151e00f95a7480758e315aec2f4630f6fb3a3eccb6b",
+        "donor": "7bd7eeff6fd657ca6b7e5c721e503029820ebb5c9f5c30c2ba02f0a83f2a60a4"
+      },
+      "jade": {
+        "stock": "513d123b5a367bbd777e04f37aecd065b3e6dff8a51aa3a13a81d01826cec250",
+        "shared": "da31049084e3c9812705cf3a21b463d53af1e58ee915a5d8b9f579aabf8173bc",
+        "donor": "632bb47da7174514e79cfab7b20b90d449486713fd4dcbcbfa35436e80489f16"
+      }
+    },
+    "abyss": {
+      "aether": {
+        "stock": "2a77ff16d0fa12c476d7d288ff4dde6b4c86337b883073d13d60e43fc47a65e1",
+        "shared": "3c8d6ffbf2e101d1d285cd5076c5cc648b6d51c561c01d2f1684bff3ce11af5a",
+        "donor": "e218f2e0d87e45f3d099554a58b234cb4f7763efaf479a2bc887c3618e42f267"
+      },
+      "ember": {
+        "stock": "f38ce0851f2cbc427ca6a4b7b0629581c60531f27f870926ceed85c827ac8719",
+        "shared": "cfa260a0a63939375b10c2548c07ae4a4f93b0ae922750a96e34f2b0fbbed41f",
+        "donor": "f58ca6485694908f619139199dc48ecede409f5e256207e9bdcc908af7938f27"
+      },
+      "gold": {
+        "stock": "70179a8ff735214a0ce8065fc73e70ce475fd4cf10e0b1115371735b0ac038c2",
+        "shared": "af815907bb5f1106f2cd9b1c35fc57cfb075c731918e0035bf5a47f7481681f9",
+        "donor": "67dac0e5c98c33ceb9359cfcec3b0387d20143fd1d40c97d982d2072dbe5a037"
+      },
+      "ice": {
+        "stock": "5583d8f95eba5a98a28214204706d7444fb7f73c2cf512ccbafc8e2e74cf3184",
+        "shared": "ad8816b6b45812c4c287c151e00f95a7480758e315aec2f4630f6fb3a3eccb6b",
+        "donor": "ef27806182fd91ddae21988d8d4a0327a3bfca9a47173774988f9baa27934db0"
+      },
+      "jade": {
+        "stock": "513d123b5a367bbd777e04f37aecd065b3e6dff8a51aa3a13a81d01826cec250",
+        "shared": "da31049084e3c9812705cf3a21b463d53af1e58ee915a5d8b9f579aabf8173bc",
+        "donor": "3ad8dcf5802911eb50fe2a4aeaa26973ad04b3718e0181ae282ebce26d3f3310"
+      }
+    },
+    "group": {
+      "aether": {
+        "stock": "2a77ff16d0fa12c476d7d288ff4dde6b4c86337b883073d13d60e43fc47a65e1",
+        "shared": "3c8d6ffbf2e101d1d285cd5076c5cc648b6d51c561c01d2f1684bff3ce11af5a",
+        "donor": "40d03173e54fb7855a26f51fbf2ce2069b2fe49e9f407463a5aae265c86d129d"
+      },
+      "ember": {
+        "stock": "f38ce0851f2cbc427ca6a4b7b0629581c60531f27f870926ceed85c827ac8719",
+        "shared": "cfa260a0a63939375b10c2548c07ae4a4f93b0ae922750a96e34f2b0fbbed41f",
+        "donor": "4f9d34931e9f38187825df4cc5cb78a2a0aaa668dd9eb17a801a140b5f3eb93b"
+      },
+      "gold": {
+        "stock": "70179a8ff735214a0ce8065fc73e70ce475fd4cf10e0b1115371735b0ac038c2",
+        "shared": "af815907bb5f1106f2cd9b1c35fc57cfb075c731918e0035bf5a47f7481681f9",
+        "donor": "b989b65078be167165c2de59dd798f49ef7ddd91ab55e4550ceee0d3b3493427"
+      },
+      "ice": {
+        "stock": "5583d8f95eba5a98a28214204706d7444fb7f73c2cf512ccbafc8e2e74cf3184",
+        "shared": "ad8816b6b45812c4c287c151e00f95a7480758e315aec2f4630f6fb3a3eccb6b",
+        "donor": "d93e1fe81351a80b20118460091071357866ff300aec490339a105aa84941d07"
+      },
+      "jade": {
+        "stock": "513d123b5a367bbd777e04f37aecd065b3e6dff8a51aa3a13a81d01826cec250",
+        "shared": "da31049084e3c9812705cf3a21b463d53af1e58ee915a5d8b9f579aabf8173bc",
+        "donor": "d78566b2e1b278eeb21800bae2b682c313f69f7e29be54b77db564109333e223"
+      }
+    }
+  }
+}

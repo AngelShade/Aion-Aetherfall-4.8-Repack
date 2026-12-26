@@ -1,0 +1,33 @@
+{
+  "radar-frame.dds": {
+    "widget": "AION2/Content/UI/Widget/HUD/HUD_MiniMap.json",
+    "sprites": [
+      {
+        "widget": "Img_Frame",
+        "source": "Resource/Sprite/HUD/UT_HUD_Minimap_Frame_Sprite.png",
+        "atlas": "Resource/Sprite/HUD/Atlas_HUD.Texture2D_1.png",
+        "uv": [
+          1013,
+          2,
+          8,
+          44
+        ],
+        "sha256": "48dcd3a396277d1b322c154cca8eeb60587d5414659f020e54790ed9011df197"
+      },
+      {
+        "widget": "Img_BG",
+        "source": "Resource/Sprite/HUD/UT_HUD_Minimap_BG_Sprite.png",
+        "atlas": "Resource/Sprite/HUD/Atlas_HUD.png",
+        "uv": [
+          598,
+          122,
+          14,
+          14
+        ],
+        "sha256": "37358c239dc710c52006b992e2e2a0ab1e1b1092fcbf02cc7cc68dd162d78aa8"
+      }
+    ],
+    "transform": "Composite the side and bottom frame strokes over the donor background at the inside of its two-pixel shadow. Mirror the bottom stroke at the top where the 4.8 map has no attached header. Clear the central six pixels in each axis and use native five-pixel nine-slice margins.",
+    "sha256": "8e9345c9bc4c62579ee94359e10480a1d933a9603fb4b1dc19099b9f8f83daed"
+  }
+}

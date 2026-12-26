@@ -271,7 +271,7 @@ function C.Click(name)
     if name=='back'then if #C.history>0 then restore(table.remove(C.history))end;return end
     if name=='previous'or name=='next'then if C.data then C.query.page=math.max(0,math.min(C.data.pages-1,(C.data.page or 0)+(name=='next'and 1 or -1)));fetch()end;return end
     if name=='filters_toggle'then C.draft.minLevel=api('read','level_min')or '';C.draft.maxLevel=api('read','level_max')or '';C.draft.area=api('read','area')or '';C.expanded=not C.expanded;filters(true);layout();C.query.page=0;fetch();return end
-    if name=='reset'then C.query={view=C.query.view=='npcs'and 'npcs'or 'items',page=0};text('search','');filters();fetch();return end
+    if name=='reset'then api('clear');C.selected=nil;C.expanded=false;C.query={view=C.query.view=='npcs'and 'npcs'or 'items',page=0};text('search','');filters();layout();fetch();return end
     if name=='apply'then apply();return end
     if name=='world_drops'then C.query.world=C.data and C.data.includeWorld and 0 or 1;C.query.page=0;fetch();return end
     if name=='dismiss'then dismiss();return end
@@ -298,6 +298,26 @@ function C.OnEvent(event)
         C.open=true;for name,label in pairs({brand='AETHERFALL  |  CODEX',back='Back',items='Items',npcs='Creatures',search_go='Search',reset='Reset filters',apply='Apply filters',level_dash='to',previous='Previous',next='Next',menu_previous='Previous',menu_next='Next'})do text(name,label)end
         filters(true);layout()
         if C.suspended then local s=C.suspended;write('search',s.search);write('level_min',s.low);write('level_max',s.high);write('area',s.area);C.suspended=nil end
+    end
+    if AFCore and AFCore.Wheel then
+        local delta=AFCore.Wheel('DlgNewMap')
+        if delta and delta~=0 then
+            if C.menu then
+                local maxPage=math.max(0,math.ceil(#choices(C.menu)/12)-1)
+                if delta>0 and C.menuPage>0 then C.Click('menu_previous')
+                elseif delta<0 and C.menuPage<maxPage then C.Click('menu_next') end
+            elseif C.data and C.data.pages and C.data.pages>1 then
+                local cur=C.data.page or 0
+                if delta>0 and cur>0 then C.Click('previous')
+                elseif delta<0 and cur+1<C.data.pages then C.Click('next') end
+            end
+        end
+    end
+    if AFCore and AFCore.KeyPoll then
+        local mask=AFCore.KeyPoll('DlgNewMap')
+        if mask and mask%2==1 then
+            if C.expanded then apply() else C.Click('search_go') end
+        end
     end
     if action then
         local kind,id,world=action:match('^market:(%d+):(%d+):(%d+)$')

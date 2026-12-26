@@ -14,7 +14,9 @@ function M:Hold()
     if d.shown and not S.mapShown then
         AFCore.Movable(id, true)
         local mx, my = get('mapx'), get('mapy')
-        if mx >= 0 and my >= 0 then AFCore.Move(id, math.min(sw - d.w, mx * sw), math.min(sh - d.h, my * sh)) end
+        if mx >= 0 and my >= 0 then
+            AFCore.Move(id, math.max(0, math.min(sw - d.w, mx * sw)), math.max(0, math.min(sh - d.h, my * sh)))
+        end
         S.mapAt = AF:Call('Lifecycle','Ticks')
     end
     S.mapShown = d.shown

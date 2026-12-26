@@ -301,12 +301,45 @@ def store(mod, data):
     return digest
 
 
+def _version_tuple(raw):
+    parts = []
+    for piece in str(raw or '').split('.'):
+        try:
+            parts.append(int(piece))
+        except ValueError:
+            break
+    return tuple(parts)
+
+
+def _is_modern_manifest(manifest):
+    if not isinstance(manifest, dict):
+        return False
+    themes = manifest.get('themes')
+    if isinstance(themes, dict) and (themes.get('list') or themes.get('layout')):
+        return True
+    archives = manifest.get('archives') or {}
+    if any(k.lower().replace('\\', '/') == 'data/ui/ui.pak' for k in archives):
+        return True
+    return _version_tuple(manifest.get('version')) >= (1, 3)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--client', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True, help='fresh staging folder outside source and client')
+    parser.add_argument('--allow-downgrade', action='store_true',
+                        help='allow legacy v1.0.0 build without Aion 2 themes or Data/ui/ui.pak over a newer manifest')
     args = parser.parse_args()
     client, output = args.client.resolve(), args.output.resolve()
+    existing_manifest = client / 'Mods' / 'AetherfallUI' / 'manifest.json'
+    if existing_manifest.is_file() and not args.allow_downgrade:
+        current = json.loads(existing_manifest.read_text(encoding='utf-8-sig'))
+        if _is_modern_manifest(current):
+            raise SystemExit(
+                f"Refusing to build legacy v{VERSION} over themed Mods/AetherfallUI/manifest.json "
+                f"(version={current.get('version')}, themes/Data/ui/ui.pak present). "
+                "Use the themed Aion 2 interface pipeline, or pass --allow-downgrade explicitly."
+            )
     for forbidden in (client, HERE.parents[1]):
         if output == forbidden or forbidden in output.parents:
             raise SystemExit('output must be outside the client and the source tree')

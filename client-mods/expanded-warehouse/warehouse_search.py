@@ -84,7 +84,7 @@ def search_widgets(dialog):
                 parent.remove(existing)
         ET.SubElement(parent, 'Widget', dict(type='editbox', name='warehouse_' + label + '_query', frame='15,30,330,24',
                      preset='v5_editbox', font='ui_editbox', h_padding='4', v_padding='4',
-                     alphanumeric='False', tabstop='1', max_length='63'))
+                     alphanumeric='False', tabstop='1', max_length='63', defbutton='true'))
         ET.SubElement(parent, 'Widget', dict(type='button', name='warehouse_' + label + '_search', frame='350,30,95,24',
                      preset='v5_button', font='ui_default', text='STR_WHO_DIALOG__SEARCH'))
         ET.SubElement(parent, 'Widget', dict(type='button', name='warehouse_' + label + '_clear', frame='450,30,95,24',
@@ -125,6 +125,7 @@ def _scanner(base, state, list_offset, query, limit):
     a.branch(b'\x0f\x84', 'done')
     emit(a, '41c7450801000000')  # active search
     emit(a, '498b9eb8030000498baec00300004829dd48c1ed03')
+    emit(a, '41896d0c')  # [state+0x0c]=vector length at last scan
     emit(a, '31f6')  # index=0
     a.label('loop')
     emit(a, '81fe')
@@ -162,6 +163,24 @@ def _scanner(base, state, list_offset, query, limit):
     return a.finish()
 
 
+def _rescan(base, scanners):
+    """Re-apply active character/account warehouse search filters on OnVisible or tab/event refresh."""
+    a = Assembler(base)
+    emit(a, '534883ec204889cb')  # rbx=warehouse dialog
+    for state_addr, scan_addr, label in [
+        (STATE_CHARACTER, scanners[0], 'check_account'),
+        (STATE_ACCOUNT, scanners[1], 'done'),
+    ]:
+        a.relative(b'\x48\x8d\x05', state_addr)
+        emit(a, '83780800')  # active?
+        a.branch(b'\x0f\x84', label)
+        emit(a, '4889d9')
+        a.relative(b'\xe8', scan_addr)
+        a.label(label)
+    emit(a, '4883c4205bc3')
+    return a.finish()
+
+
 def _clear(base, query, scanner):
     a = Assembler(base)
     emit(a, '5341544883ec284889cb4989cc')
@@ -180,7 +199,7 @@ def _clear(base, query, scanner):
 
 def _dispatch(base, scanners, clears):
     a = Assembler(base)
-    emit(a, '53564883ec284889cb488b32')  # rbx=dialog, rsi=clicked widget
+    emit(a, '53564883ec284889cb488b32')  # rbx=dialog, rsi=clicked/submitted widget
     for index, name in enumerate(NAMES[:4]):
         emit(a, '488b034889d9')
         a.relative(b'\x48\x8d\x15', TEXT[name])
@@ -191,20 +210,49 @@ def _dispatch(base, scanners, clears):
         emit(a, 'b801000000')
         a.branch(b'\xe9', 'done')
         a.label('next' + str(index))
+    # Also run search when Enter is pressed inside either query editbox (defbutton=true).
+    for q_idx, (q_name, scan_addr) in enumerate([(NAMES[4], scanners[0]), (NAMES[5], scanners[1])]):
+        emit(a, '488b034889d9')
+        a.relative(b'\x48\x8d\x15', TEXT[q_name])
+        emit(a, 'ff90400300004839f0')
+        a.branch(b'\x0f\x85', 'qnext' + str(q_idx))
+        emit(a, '4889d9')
+        a.relative(b'\xe8', scan_addr)
+        emit(a, 'b801000000')
+        a.branch(b'\xe9', 'done')
+        a.label('qnext' + str(q_idx))
+    # Non-search events (sort, tab change, deposit/withdraw refresh): run native handler
+    # first inside _event (calling EVENT_SITE + 10 is tail-jumped; see _rescan below for
+    # post-event / OnVisible callers). Do NOT pre-scan stale list state inside _dispatch.
     emit(a, '31c0')
     a.label('done')
     emit(a, '4883c4285e5bc3')
     return a.finish()
 
 
-def _event(base, dispatch):
+def _event(base, dispatch, rescan=None):
     a = Assembler(base)
     emit(a, '4883ec4848894c242048895424284c894424304c894c2438')
     a.relative(b'\xe8', dispatch)
     emit(a, '488b4c2420488b5424284c8b4424304c8b4c24384883c44885c0')
     a.branch(b'\x0f\x85', 'handled')
-    emit(a, '488bc44881ec88000000')
-    a.relative(b'\xe9', EVENT_SITE + 10)
+    if rescan is not None:
+        # Save dialog pointer (rcx) and invoke native handler as a real call so active
+        # warehouse filters re-scan AFTER sort/tab/deposit/withdraw updates the list.
+        # Reserve 0x30 bytes (16-byte aligned after push rbx): [rsp+0x00..0x20) is shadow
+        # space for both callees, [rsp+0x20] holds native rax, saved rbx sits at [rsp+0x30].
+        # Original prologue is `mov rax,rsp; sub rsp,0x88` (ret resumes at EVENT_SITE+10).
+        emit(a, '534889cb4883ec30')
+        a.branch(b'\xe8', 'call_native')
+        emit(a, '48894424204889d9')
+        a.relative(b'\xe8', rescan)
+        emit(a, '488b4424204883c4305bc3')
+        a.label('call_native')
+        emit(a, '488bc44881ec88000000')
+        a.relative(b'\xe9', EVENT_SITE + 10)
+    else:
+        emit(a, '488bc44881ec88000000')
+        a.relative(b'\xe9', EVENT_SITE + 10)
     a.label('handled')
     emit(a, '31c0c3')
     return a.finish()
@@ -272,9 +320,10 @@ def patch_search_dll(payload):
     add('scan_account', lambda base: _scanner(base, STATE_ACCOUNT, 0x548, NAMES[5], ACCOUNT_SLOTS))
     add('clear_char', lambda base: _clear(base, NAMES[4], blocks['scan_char'][0]))
     add('clear_account', lambda base: _clear(base, NAMES[5], blocks['scan_account'][0]))
+    add('rescan', lambda base: _rescan(base, [blocks['scan_char'][0], blocks['scan_account'][0]]))
     add('dispatch', lambda base: _dispatch(base, [blocks['scan_char'][0], blocks['scan_account'][0]],
                                            [blocks['clear_char'][0], blocks['clear_account'][0]]))
-    add('event', lambda base: _event(base, blocks['dispatch'][0]))
+    add('event', lambda base: _event(base, blocks['dispatch'][0], blocks['rescan'][0]))
     add('draw', _draw)
     for base, code in blocks.values():
         data[base:base + len(code)] = code
