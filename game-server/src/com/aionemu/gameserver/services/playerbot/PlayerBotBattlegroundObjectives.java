@@ -26,6 +26,11 @@ final class PlayerBotBattlegroundObjectives {
  static boolean mechanicEnemy(Player bot,Npc npc,List<Player> party) {
   // battleground() checks the position first, so bots without one (fixtures, map transfer) leave here safely.
   if(!enabled() || !PlayerBotPvpSeek.battleground(bot))return false;
+  int map=bot.getWorldId();
+  if((PlayerBotBattlegroundPlay.isBasicBgMap(map) || PlayerBotBattlegroundPlay.isArenaMap(map)) && !PlayerBotBattlegroundPlay.enabledForMap(map))return false;
+  if(PlayerBotBattlegroundPlay.isNonCombatObject(map,npc))return false;
+  var field=PlayerBotBattlegroundPlay.field(map);
+  if(field!=null && PlayerBotBattlegroundPlay.use(field,npc.getNpcId()))return false;
   boolean yes=objective(true,true,npc.getMaster()==npc,bot.isEnemy(npc),!npc.isDead(),
    npc.getWorldMapInstance()==bot.getWorldMapInstance() && PositionUtil.isInRange(bot,npc,RANGE) && PlayerBotTargetEligibility.visible(bot,npc));
   if(yes && SEEN.add(npc.getObjectId())){TARGETED.incrementAndGet();if(SEEN.size()>20000)SEEN.clear();}

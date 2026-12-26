@@ -4,7 +4,9 @@ import java.io.File;
 import java.util.Set;
 
 import com.aionemu.commons.configuration.Property;
+import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.templates.npc.NpcRating;
+import com.aionemu.gameserver.world.WorldMapType;
 
 public class InstanceConfig {
 
@@ -59,8 +61,33 @@ public class InstanceConfig {
 	public static float INSTANCE_DIFFICULTY_DMG = 1;
 
 	/**
+	 * Multiplier for all character XP gained while inside instanced maps (0 = disable XP, 1 = native, up to 100).
+	 * Personal housing studios (Oriel/Pernon) are excluded.
+	 */
+	@Property(key = "gameserver.instance.xp_multiplier", defaultValue = "1.0")
+	public static float INSTANCE_XP_MULTIPLIER = 1.0f;
+
+	/**
 	 * Location of instance *.java handlers
 	 */
 	@Property(key = "gameserver.instance.handler_directory", defaultValue = "./data/handlers/instance")
 	public static File HANDLER_DIRECTORY;
+
+	public static void validate() {
+		if (!Float.isFinite(INSTANCE_XP_MULTIPLIER) || INSTANCE_XP_MULTIPLIER < 0f || INSTANCE_XP_MULTIPLIER > 100f)
+			throw new IllegalArgumentException("gameserver.instance.xp_multiplier must be between 0 and 100");
+	}
+
+	/**
+	 * Effective XP multiplier for a player: applies {@link #INSTANCE_XP_MULTIPLIER} inside instanced maps
+	 * except personal housing studios (Oriel/Pernon).
+	 */
+	public static float effectiveXpMultiplier(Player player) {
+		if (player == null || !player.isInInstance())
+			return 1f;
+		int worldId = player.getWorldId();
+		if (worldId == WorldMapType.HOUSING_IDLF_PERSONAL.getId() || worldId == WorldMapType.HOUSING_IDDF_PERSONAL.getId())
+			return 1f;
+		return INSTANCE_XP_MULTIPLIER;
+	}
 }

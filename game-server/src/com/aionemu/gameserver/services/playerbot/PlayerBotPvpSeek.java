@@ -82,8 +82,8 @@ final class PlayerBotPvpSeek {
  boolean tick(PlayerBotSession session,PlayerBotNavigation navigation,long now) {
   Player bot=session.bot();
   // Ordinary bots leave here, before any map data is read (a battleground check only for bots in an instance).
-  boolean pvpLeaning=PlayerBotLeanings.pvp(bot),visit=session.riftVisiting(now);
-  arena=session.autonomous() && PlayerBotConfig.PVP_BATTLEGROUNDS && battleground(bot) && PlayerBotWorldActivity.occupied(bot);home=false;
+  boolean pvpLeaning=PlayerBotLeanings.pvp(bot),visit=session.riftVisiting(now) || PlayerBotPvp.inEnemyHomeland(bot);
+  arena=session.autonomous() && PlayerBotConfig.PVP_BATTLEGROUNDS && battleground(bot) && (PlayerBotWorldActivity.occupied(bot) || PlayerBotBattlegroundPlay.activeMatch(bot));home=false;
   if(arena){if(PlayerBotPvp.hp(bot)<40){release();return false;}return hunt(session,navigation,bot,now);}
   if(!pvpLeaning && !visit){release();return false;}
   Race land=pvpLeaning?PlayerBotTerritory.homeland(bot.getWorldId()):Race.NONE;
@@ -106,8 +106,11 @@ final class PlayerBotPvpSeek {
    if(home)PlayerBotPvpStats.DEFENDS.incrementAndGet();
    PlayerBotWorldActivities.close(bot);PlayerBotQuestRoutes.close(bot);
   }
-  // Close enough for the normal engagement rules to take over.
-  if(PositionUtil.isInRange(bot,chosen,PlayerBotConfig.PVP_NOTICE_DISTANCE)){PlayerBotPvpStats.SEEK_ARRIVED.incrementAndGet();visited.put(target,now);release();navigation.stop();return false;}
+  // Close enough with line of sight (or contact range) for the normal engagement rules to take over.
+  if(PositionUtil.isInRange(bot,chosen,PlayerBotConfig.PVP_NOTICE_DISTANCE)
+   && (PositionUtil.isInRange(bot,chosen,6) || com.aionemu.gameserver.world.geo.GeoService.getInstance().canSee(bot,chosen))) {
+   PlayerBotPvpStats.SEEK_ARRIVED.incrementAndGet();visited.put(target,now);release();navigation.stop();return false;
+  }
   if(now-refreshed>=REFRESH_MS && PositionUtil.getDistance(chosen,x,y,z)>MOVED){x=chosen.getX();y=chosen.getY();z=chosen.getZ();refreshed=now;}
   if(!navigation.move(x,y,z) && navigation.routeFailed()){visited.put(target,now);release();restUntil=now+REST_MS;return false;}
   return true;

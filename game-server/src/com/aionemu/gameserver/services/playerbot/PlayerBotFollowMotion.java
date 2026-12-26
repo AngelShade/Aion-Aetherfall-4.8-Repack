@@ -33,6 +33,9 @@ final class PlayerBotFollowMotion implements PlayerBotMoveController.FollowSourc
 	// Mover-thread steering cache.
 	private Point steering;
 	private long nextProbe;
+	private final ArrayDeque<Point> detour = new ArrayDeque<>();
+	private Point detourGoal;
+	private long nextDetour;
 	// The slot projected onto the owner's floor (stairs, slopes); shared with needed().
 	private volatile Point slotRaw, slotGround;
 	private long nextGround;
@@ -83,6 +86,9 @@ final class PlayerBotFollowMotion implements PlayerBotMoveController.FollowSourc
 		blockedSince = 0;
 		steering = null;
 		nextProbe = 0;
+		detour.clear();
+		detourGoal = null;
+		nextDetour = 0;
 		return bot.getMoveController() instanceof PlayerBotMoveController mover && mover.startFollow(this);
 	}
 
@@ -110,24 +116,33 @@ final class PlayerBotFollowMotion implements PlayerBotMoveController.FollowSourc
 		if (!leaderMoving && planar <= (walking ? ARRIVE : REST) && Math.abs(bot.getZ() - goal.z()) <= 2.5) {
 			blockedSince = 0;
 			steering = null;
+			detour.clear();
 			return null;
 		}
-		// Re-probe five times a second while walking; back off while blocked.
+		// Re-probe five times a second while walking; prompt retry while blocked so corner pathing engages immediately.
 		if (steering != null && now < nextProbe && distance(steering, goal) < 1)
 			return step(steering);
-		nextProbe = now + (blockedSince != 0 ? 600 : 200);
+		nextProbe = now + (blockedSince != 0 ? 250 : 200);
+		boolean proved = false;
 		Point target = reach(goal, true);
 		if (target == null) {
 			Point leader = ownerPoint();
 			if (Math.hypot(bot.getX() - leader.x(), bot.getY() - leader.y()) <= 2.2 && Math.abs(bot.getZ() - leader.z()) <= 2) {
 				blockedSince = 0;
 				steering = null;
+				detour.clear();
 				return null; // slot unreachable, but already beside the owner
 			}
 			target = reach(leader, false);
 		}
 		if (target == null)
 			target = trailTarget();
+		if (target != null) {
+			proved = true;
+			detour.clear();
+		} else {
+			target = detourStep(now, goal);
+		}
 		if (target == null) {
 			if (blockedSince == 0)
 				blockedSince = now;
@@ -136,24 +151,54 @@ final class PlayerBotFollowMotion implements PlayerBotMoveController.FollowSourc
 		}
 		blockedSince = 0;
 		steering = target;
-		return step(target);
+		return proved
+			? step(target, true, PlayerBotWater.floorLimit(PlayerBotWater.minimumZ(bot), bot.getZ(), bot.getZ()))
+			: step(target);
+	}
+
+	/** Fast in-RAM Detour corner detour when direct follow is obstructed by a wall/pillar/doorway. */
+	private Point detourStep(long now, Point goal) {
+		while (!detour.isEmpty() && Math.hypot(detour.peekFirst().x() - bot.getX(), detour.peekFirst().y() - bot.getY()) < .6)
+			detour.removeFirst();
+		boolean staleGoal = detourGoal == null || distance(detourGoal, goal) > 3.0;
+		if ((detour.isEmpty() || staleGoal) && now >= nextDetour) {
+			nextDetour = now + 350;
+			detour.clear();
+			detourGoal = goal;
+			var corners = PlayerBotMeshRoute.quickPath(bot.getWorldId(), new Point(bot.getX(), bot.getY(), bot.getZ()), goal, PlayerBotWater.minimumZ(bot));
+			if (corners.isEmpty())
+				corners = PlayerBotMeshRoute.quickPath(bot.getWorldId(), new Point(bot.getX(), bot.getY(), bot.getZ()), ownerPoint(), PlayerBotWater.minimumZ(bot));
+			for (Point c : corners)
+				detour.addLast(c);
+		}
+		return detour.peekFirst();
 	}
 
 	@Override
 	public void blocked(long now) {
-		if (blockedSince == 0)
-			blockedSince = now;
 		steering = null;
-		nextProbe = now + 600;
+		if (!detour.isEmpty()) {
+			detour.removeFirst();
+			if (detour.isEmpty())
+				nextDetour = 0;
+		}
+		if (detour.isEmpty() && now >= nextDetour) {
+			// Allow immediate re-steer into local Detour corner pathing on the same tick instead of freezing 600 ms.
+			nextProbe = now;
+		} else {
+			if (blockedSince == 0)
+				blockedSince = now;
+			nextProbe = now + 250;
+		}
 	}
 
 	private Point ownerPoint() {
 		return new Point(owner.getX(), owner.getY(), owner.getZ());
 	}
 
-	/** Native straight-line ground walk; slots are preferences clipped to the owner's floor. */
+	/** Native straight-line water-safe ground walk; slots are preferences clipped to the owner's floor. */
 	private Point reach(Point goal, boolean slot) {
-		Vector3f reached = GeoService.getInstance().findGroundMovementCollision(bot.getWorldId(), bot.getInstanceId(), bot.getX(), bot.getY(),
+		Vector3f reached = PlayerBotWater.walk(bot, bot.getWorldId(), bot.getInstanceId(), bot.getX(), bot.getY(),
 			bot.getZ(), goal.x(), goal.y(), goal.z());
 		if (reached == null || !Float.isFinite(reached.x) || !Float.isFinite(reached.y) || !Float.isFinite(reached.z))
 			return null;
@@ -217,6 +262,10 @@ final class PlayerBotFollowMotion implements PlayerBotMoveController.FollowSourc
 
 	private static PlayerBotMoveController.FollowStep step(Point point) {
 		return new PlayerBotMoveController.FollowStep(point.x(), point.y(), point.z());
+	}
+
+	private static PlayerBotMoveController.FollowStep step(Point point, boolean proved, float minZ) {
+		return new PlayerBotMoveController.FollowStep(point.x(), point.y(), point.z(), proved, minZ);
 	}
 
 	private static double distance(Point a, Point b) {

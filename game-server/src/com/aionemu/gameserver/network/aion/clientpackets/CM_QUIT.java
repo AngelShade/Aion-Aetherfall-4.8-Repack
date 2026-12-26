@@ -8,10 +8,12 @@ import com.aionemu.gameserver.model.account.PlayerAccountData;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.VisibleObject;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.model.gameobjects.player.PlayerCommonData;
 import com.aionemu.gameserver.network.aion.AionClientPacket;
 import com.aionemu.gameserver.network.aion.AionConnection;
 import com.aionemu.gameserver.network.aion.AionConnection.State;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_QUIT_RESPONSE;
+import com.aionemu.gameserver.services.DialogService;
 import com.aionemu.gameserver.services.player.PlayerLeaveWorldService;
 import com.aionemu.gameserver.utils.PositionUtil;
 import com.aionemu.gameserver.utils.audit.AuditLogger;
@@ -42,11 +44,19 @@ public class CM_QUIT extends AionClientPacket {
 		boolean charEditScreen = false;
 
 		if (player != null) {
-			charEditScreen = player.getCommonData().isInEditMode();
+			PlayerCommonData pcd = player.getCommonData();
+			charEditScreen = pcd.isInEditMode();
 			if (charEditScreen) {
-				VisibleObject target = player.getTarget();
-				if (!(target instanceof Npc npc) || (!npc.getObjectTemplate().supportsAction(DialogAction.EDIT_CHARACTER_ALL) && !npc.getObjectTemplate().supportsAction(DialogAction.EDIT_CHARACTER_GENDER)) || !PositionUtil.isInTalkRange(player, npc)) {
-					AuditLogger.log(player, "tried to enter the plastic surgery screen without targeting the respective npc within talk distance");
+				int editNpcObjId = pcd.getEditModeNpcObjectId();
+				int editAction = pcd.getEditModeDialogAction();
+				boolean validAction = editAction == DialogAction.EDIT_CHARACTER_ALL || editAction == DialogAction.EDIT_CHARACTER_GENDER;
+				VisibleObject obj = validAction && editNpcObjId != 0 ? player.getKnownList().getObject(editNpcObjId) : null;
+				if (!(obj instanceof Npc npc) || !npc.isSpawned() || npc.isDead() || !player.getKnownList().sees(npc)
+					|| npc.getWorldId() != player.getWorldId() || npc.getInstanceId() != player.getInstanceId()
+					|| !npc.getObjectTemplate().supportsAction(editAction) || !DialogService.isInteractionAllowed(player, npc)
+					|| !PositionUtil.isInTalkRange(player, npc)) {
+					pcd.setInEditMode(false);
+					AuditLogger.log(player, "tried to enter the plastic surgery screen without an eligible dialog npc within talk distance");
 					return;
 				}
 			} else {

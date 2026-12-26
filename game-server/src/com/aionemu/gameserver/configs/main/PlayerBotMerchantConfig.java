@@ -4,6 +4,9 @@ import com.aionemu.commons.configuration.Property;
 
 /** Road merchant module settings, documented in config/playerbots/road-merchants.properties. */
 public final class PlayerBotMerchantConfig {
+ @Property(key="gameserver.playerbots.merchants.enable",defaultValue="true") public static boolean ENABLED = true;
+ @Property(key="gameserver.playerbots.merchants.max_item_level",defaultValue="65") public static int MAX_ITEM_LEVEL = 65;
+ @Property(key="gameserver.playerbots.merchants.allow_crafted_gear",defaultValue="true") public static boolean ALLOW_CRAFTED_GEAR = true;
  @Property(key="gameserver.playerbots.merchants.price.scale_percent",defaultValue="100") public static int PRICE_SCALE;
  @Property(key="gameserver.playerbots.merchants.price.level_divisor",defaultValue="6") public static int PRICE_LEVEL_DIVISOR;
  @Property(key="gameserver.playerbots.merchants.price.minimum",defaultValue="1000") public static long PRICE_MINIMUM;
@@ -39,5 +42,12 @@ public final class PlayerBotMerchantConfig {
  @Property(key="gameserver.playerbots.merchants.shop.max_listed",defaultValue="10") public static int SHOP_MAX_LISTED;
  @Property(key="gameserver.playerbots.merchants.shop.stop_minutes",defaultValue="30") public static int SHOP_STOP_MINUTES;
  @Property(key="gameserver.playerbots.merchants.shop.close_range",defaultValue="15") public static int SHOP_CLOSE_RANGE;
+ @Property(key="gameserver.playerbots.merchants.shop.prefer_town_squares",defaultValue="true") public static boolean PREFER_TOWN_SQUARES = true;
+ @Property(key="gameserver.playerbots.merchants.shop.square_radius",defaultValue="25") public static int SHOP_SQUARE_RADIUS = 25;
+ @Property(key="gameserver.playerbots.merchants.shop.square_spacing",defaultValue="8") public static int SHOP_SQUARE_SPACING = 8;
+ @Property(key="gameserver.playerbots.merchants.price.market_variance_percent",defaultValue="12") public static int MARKET_PRICE_VARIANCE_PERCENT = 12;
+ @Property(key="gameserver.playerbots.merchants.stock.prefer_unique_across_merchants",defaultValue="true") public static boolean PREFER_UNIQUE_STOCK = true;
+ @Property(key="gameserver.playerbots.merchants.career_percent",defaultValue="12") public static int CAREER_PERCENT = 12;
+ @Property(key="gameserver.playerbots.merchants.promote_none_to_merchant",defaultValue="false") public static boolean PROMOTE_NONE_TO_MERCHANT = false;
  private PlayerBotMerchantConfig(){}
 }

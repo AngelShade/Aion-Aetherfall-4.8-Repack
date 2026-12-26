@@ -87,6 +87,10 @@ public class FortressSiege extends Siege<FortressLocation> {
 				ThreadPoolManager.getInstance().schedule(() -> spawnFactionTroopAssault(oppositeRace), Rnd.get(600, 1800) * 1000); // Faction Balance NPCs
 			}
 		}
+		if (getSiegeLocationId() > 10000) {
+			com.aionemu.gameserver.services.panesterra.PanesterraService.getInstance().ensureFortressTeams(getSiegeLocationId());
+			com.aionemu.gameserver.services.panesterra.PanesterraService.getInstance().startFortressSiege(getSiegeLocation());
+		}
 		// Check for Balaur Assault
 		if (SiegeConfig.BALAUR_AUTO_ASSAULT)
 			BalaurAssaultService.getInstance().onSiegeStart(this);
@@ -173,6 +177,9 @@ public class FortressSiege extends Siege<FortressLocation> {
 			sendRewardsToParticipants(getSiegeCounter().getRaceCounter(SiegeRace.ELYOS), isBossKilled() ? SiegeResult.FAIL : SiegeResult.EMPTY);
 		}
 
+		if (getSiegeLocationId() > 10000) {
+			com.aionemu.gameserver.services.panesterra.PanesterraService.getInstance().stopFortressSiege(getSiegeLocation());
+		}
 		// Update outpost status
 		// Certain fortresses are changing outpost ownership
 		updateOutpostStatusByFortress(getSiegeLocation());

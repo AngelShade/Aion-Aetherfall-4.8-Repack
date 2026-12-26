@@ -137,19 +137,23 @@ public class PlayerReviveService {
 	}
 
 	public static void kiskRevive(Player player, int skillId) {
-		if (player.isInPrison())
+		if (player.isInPrison()) {
 			TeleportService.teleportToPrison(player);
-		else if (player.isInCustomState(CustomPlayerState.EVENT_MODE))
+			return;
+		} else if (player.isInCustomState(CustomPlayerState.EVENT_MODE)) {
 			TeleportService.teleportToEvent(player);
+			return;
+		}
 
 		Kisk kisk = player.getKisk();
 		if (kisk != null && kisk.isActive()) {
-			kisk.resurrectionUsed();
+			WorldPosition kiskPos = kisk.getPosition();
 			revive(player, 30, 30, false, skillId);
+			kisk.resurrectionUsed();
 			PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_REBIRTH_MASSAGE_ME());
 			player.getGameStats().updateStatsAndSpeedVisually();
 			player.unsetResPosState();
-			TeleportService.teleportTo(player, kisk.getPosition());
+			TeleportService.teleportTo(player, kiskPos);
 		}
 	}
 

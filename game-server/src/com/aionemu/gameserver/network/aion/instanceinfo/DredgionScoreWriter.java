@@ -6,6 +6,7 @@ import java.util.List;
 import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.instance.DredgionRoom;
+import com.aionemu.gameserver.model.instance.instancescore.DredgionInstanceScore;
 import com.aionemu.gameserver.model.instance.instancescore.PvpInstanceScore;
 import com.aionemu.gameserver.model.instance.playerreward.PvpInstancePlayerReward;
 
@@ -29,7 +30,13 @@ public class DredgionScoreWriter extends InstanceScoreWriter<PvpInstanceScore<Pv
 		fillTableWithGroup(buf, Race.ASMODIANS);
 		int elyosScore = instanceScore.getElyosPoints();
 		int asmosScore = instanceScore.getAsmodiansPoints();
-		writeD(buf, instanceScore.getInstanceProgressionType().isEndProgress() ? (asmosScore > elyosScore ? 1 : 0) : 255);
+		int winnerCode = 255;
+		if (instanceScore.getInstanceProgressionType().isEndProgress()) {
+			Race winnerRace = instanceScore instanceof DredgionInstanceScore dredgion ? dredgion.getWinnerRace()
+				: instanceScore.getRaceWithHighestPoints();
+			winnerCode = winnerRace == Race.ASMODIANS ? 1 : winnerRace == Race.ELYOS ? 0 : 255;
+		}
+		writeD(buf, winnerCode);
 		writeD(buf, elyosScore);
 		writeD(buf, asmosScore);
 		dredgionRooms.forEach(d -> writeC(buf, d.getState()));
@@ -38,10 +45,16 @@ public class DredgionScoreWriter extends InstanceScoreWriter<PvpInstanceScore<Pv
 	private void fillTableWithGroup(ByteBuffer buf, Race race) {
 		int count = 0;
 		for (Player player : players) {
+			if (count >= 6) {
+				break;
+			}
 			if (race != player.getRace()) {
 				continue;
 			}
 			PvpInstancePlayerReward playerReward = instanceScore.getPlayerReward(player.getObjectId());
+			if (playerReward == null) {
+				continue;
+			}
 			writeD(buf, playerReward.getOwnerId()); // playerObjectId
 			writeD(buf, player.getAbyssRank().getRank().getId()); // playerRank
 			writeD(buf, playerReward.getPvPKills()); // pvpKills

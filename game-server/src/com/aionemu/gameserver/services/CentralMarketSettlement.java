@@ -1,6 +1,8 @@
 package com.aionemu.gameserver.services;
 
 import java.sql.*;
+import java.util.*;
+import com.aionemu.gameserver.utils.idfactory.IDFactory;
 import static com.aionemu.gameserver.services.CentralMarketService.*;
 
 /** Per-order claims, sharing the matching transaction and custody rows. */
@@ -23,6 +25,10 @@ final class CentralMarketSettlement {
 	}
 
 	static String collect(Connection c,int account,long id,int returnBasisPoints) throws SQLException {
+		return collect(c,account,id,returnBasisPoints,null);
+	}
+
+	static String collect(Connection c,int account,long id,int returnBasisPoints,List<Runnable> committed) throws SQLException {
 		var order=row(c,"SELECT * FROM central_market_orders WHERE id=? AND account_id=? FOR UPDATE",id,account);
 		if(order==null) throw new IllegalArgumentException("Select one of your orders.");
 		var claim=row(c,"SELECT * FROM central_market_settlements WHERE order_id=? FOR UPDATE",id);
@@ -33,6 +39,9 @@ final class CentralMarketSettlement {
 			if(held!=quantity) throw new SQLException("Purchase collection custody mismatch");
 			update(c,"UPDATE central_market_stock SET order_id=NULL WHERE order_id=? AND account_id=?",id,account);
 			update(c,"UPDATE central_market_settlements SET collected_quantity=collected_quantity+? WHERE order_id=?",quantity,id);
+			List<Integer> mergedIds=new ArrayList<>();
+			consolidateMarketStacks(c,account,parseVariantItemId(str(order,"variant")),mergedIds);
+			if(committed!=null && !mergedIds.isEmpty()) committed.add(() -> { for(int releasedId:mergedIds) IDFactory.getInstance().releaseId(releasedId); });
 			return "Collected "+quantity+" items into Market Warehouse. Transfer them to Inventory when ready.";
 		}
 		long gross=claim==null?0:lng(claim,"gross");

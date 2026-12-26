@@ -1,9 +1,10 @@
 package consolecommands;
 
+import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.model.templates.TitleTemplate;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.utils.PacketSendUtility;
-import com.aionemu.gameserver.utils.chathandlers.ChatProcessor;
 import com.aionemu.gameserver.utils.chathandlers.ConsoleCommand;
 
 /**
@@ -23,31 +24,25 @@ public class Givetitle extends ConsoleCommand {
 			return;
 		}
 
-		if (!ChatProcessor.getInstance().isCommandAllowed(admin, "set")) {
-			PacketSendUtility.sendMessage(admin, "You dont have enough rights to execute this command");
-			return;
-		}
-
 		final Player player = admin.getTarget() instanceof Player target ? target : admin;
 
 		int titleId;
 		try {
 			titleId = Integer.parseInt(params[0]);
 		} catch (NumberFormatException e) {
-			PacketSendUtility.sendMessage(admin, "You should enter valid second params!");
+			PacketSendUtility.sendMessage(admin, "Invalid title ID: " + params[0]);
 			return;
 		}
-		if (titleId <= 263)
-			setTitle(player, titleId);
-		PacketSendUtility.sendMessage(admin, "Added " + titleId + " to" + player.getCommonData().getName());
-	}
-
-	private void setTitle(Player player, int value) {
-
-		if (player.getTitleList().contains(value)) {
+		TitleTemplate titleTemplate = DataManager.TITLE_DATA.getTitleTemplate(titleId);
+		if (titleTemplate == null) {
+			PacketSendUtility.sendMessage(admin, "Invalid title ID: " + titleId);
+			return;
+		}
+		if (player.getTitleList().contains(titleId)) {
 			PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_TOOLTIP_LEARNED_TITLE());
 			return;
 		}
-		player.getTitleList().addTitle(value, false, 0);
+		if (player.getTitleList().addTitle(titleId, false, 0))
+			PacketSendUtility.sendMessage(admin, "Added title \"" + titleTemplate.getL10n() + "\" (" + titleId + ") to " + player.getCommonData().getName());
 	}
 }

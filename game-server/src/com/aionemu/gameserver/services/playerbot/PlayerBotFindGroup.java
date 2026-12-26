@@ -25,10 +25,24 @@ import com.aionemu.gameserver.utils.PositionUtil;
  * There is no second roster, saved party, quest progress or persistent timer store. */
 public final class PlayerBotFindGroup {
  enum Tab { RECRUIT, APPLY, INSTANCE }
- enum Intent { JOIN, START, WAIT, HELP, LEAD, LEAVE, HELLO, TRADE, ITEMS, FOLLOW, STAY, ATTACK, STATUS, THANKS, TELEPORT, UNKNOWN }
+ enum Intent { JOIN, START, WAIT, HELP, LEAD, LEAVE, HELLO, TRADE, ITEMS, FOLLOW, STAY, GUARD, PASSIVE, ATTACK, PULL, AOE_ON, AOE_OFF, LOOT_ON, LOOT_OFF, FOCUS_HEAL, FOCUS_HEAL_CLEAR, HEALER_DPS_ON, HEALER_DPS_OFF, SAVE_MANA_ON, SAVE_MANA_OFF, FLEE, STATUS, THANKS, TELEPORT, UNKNOWN }
  private static final Pattern TRADE = Pattern.compile("\\b(trade|exchange|swap)\\b");
  private static final Pattern ITEMS = Pattern.compile("\\b(items?|inventory|what do you have|selling|sell|buy|shop|spare)\\b");
  private static final Pattern ATTACK = Pattern.compile("\\b(attack|kill (?:it|that|this|my target)|assist me|help me fight)\\b");
+ private static final Pattern PULL = Pattern.compile("^(?:pull(?: it| that| this| target)?)[!. ]*$");
+ private static final Pattern GUARD = Pattern.compile("^(?:guard(?: here| this)?)[!. ]*$");
+ private static final Pattern PASSIVE = Pattern.compile("^(?:passive|stand down|don't attack|dont attack)[!. ]*$");
+ private static final Pattern AOE_ON = Pattern.compile("\\baoe\\s+(?:on|enable|yes|true)\\b");
+ private static final Pattern AOE_OFF = Pattern.compile("\\baoe\\s+(?:off|disable|no|false)\\b");
+ private static final Pattern LOOT_ON = Pattern.compile("\\bloot\\s+(?:on|enable|yes|true)\\b");
+ private static final Pattern LOOT_OFF = Pattern.compile("\\bloot\\s+(?:off|disable|no|false)\\b");
+ private static final Pattern FOCUS_HEAL_CLEAR = Pattern.compile("\\bfocus\\s+heal\\s+(?:clear|off|none|reset)\\b");
+ private static final Pattern FOCUS_HEAL = Pattern.compile("\\bfocus\\s+heal\\s+([a-zA-Z0-9_]+)\\b");
+ private static final Pattern HEALER_DPS_ON = Pattern.compile("\\bhealer\\s+dps\\s+(?:on|enable|yes|true)\\b");
+ private static final Pattern HEALER_DPS_OFF = Pattern.compile("\\bhealer\\s+dps\\s+(?:off|disable|no|false)\\b");
+ private static final Pattern SAVE_MANA_ON = Pattern.compile("\\bsave\\s+mana\\s+(?:on|enable|yes|true)\\b");
+ private static final Pattern SAVE_MANA_OFF = Pattern.compile("\\bsave\\s+mana\\s+(?:off|disable|no|false)\\b");
+ private static final Pattern FLEE = Pattern.compile("^(?:flee|retreat|fall back|regroup)[!. ]*$");
  private static final Pattern STATUS = Pattern.compile("\\b(how are you|how's it going|status|where are you|you ok|your hp|your mana)\\b");
  private static final Pattern JOIN = Pattern.compile("\\b(inv(?:ite)?|join|group|party|apply)\\b");
  private static final Pattern START = Pattern.compile("\\b(ready|start|go|begin|let's go|lets go|rdy)\\b");
@@ -72,6 +86,11 @@ public final class PlayerBotFindGroup {
   FreeHelp(Post post,Player human){this.post=post;this.human=human;}
  }
  private static final Map<Integer,FreeHelp> FREE_HELP=new ConcurrentHashMap<>();
+ /** Per-bot cooldown after a failed group adoption, so a bot can never loop joining and leaving a party. */
+ private static final Map<Integer,Long> JOIN_BACKOFF=new ConcurrentHashMap<>();
+ static final long JOIN_BACKOFF_MS=30_000L;
+ static void joinFailed(Player bot){if(bot!=null)JOIN_BACKOFF.put(bot.getObjectId(),System.currentTimeMillis()+JOIN_BACKOFF_MS);}
+ static boolean joinBackedOff(int botId,long now){return now<JOIN_BACKOFF.getOrDefault(botId,0L);}
  /** Transient rendezvous in the current native party. No saved membership or timer. */
  static final class EntranceMeeting {
   final Player bot,human;final ServerWideGroup group;final PlayerBotWorldTravel.Place entrance;final int channel;
@@ -102,6 +121,24 @@ public final class PlayerBotFindGroup {
  private static final Map<com.aionemu.gameserver.model.Race,Long> NEXT_ANNOUNCEMENT = new EnumMap<>(com.aionemu.gameserver.model.Race.class);
 
  private static final long ROLE_PATIENCE=45_000;
+ static final long POST_LIFETIME_MS=900_000L;
+ static final long BOT_PARTY_IDLE_MS=300_000L;
+ static final int CAPITAL_BOT_PARTIES=3;
+ static final int MAX_BOT_PARTIES_PER_MAP=6;
+ static final int MAX_BOT_PARTIES_PER_RACE=16;
+ static final double BOT_ONLY_JOIN_DISTANCE=250.0;
+ static final double FOLLOW_START_DISTANCE=6.5,FOLLOW_STOP_DISTANCE=4.5,FOLLOW_MAX_DZ=2.5,FOLLOW_OFFSET_DISTANCE=20.0;
+ static boolean followerNeedsMove(double distance,double dz,boolean moving){return dz>FOLLOW_MAX_DZ || distance>(moving?FOLLOW_STOP_DISTANCE:FOLLOW_START_DISTANCE);}
+ static PlayerBotNavigation.Point followSlot(float lx,float ly,float lz,byte headingByte,int index){
+  double heading=headingByte*Math.PI/60,back=-(2.5+1.5*((index-1)/2)),side=(index%2==0?-1:1)*1.8;
+  return new PlayerBotNavigation.Point(
+   lx+(float)(Math.cos(heading)*back-Math.sin(heading)*side),
+   ly+(float)(Math.sin(heading)*back+Math.cos(heading)*side),
+   lz);
+ }
+ static boolean botOnlyStale(boolean grouped,long created,long lastJoin,long now){return now-created>POST_LIFETIME_MS || grouped && now-Math.max(created,lastJoin)>BOT_PARTY_IDLE_MS;}
+ static boolean capitalPartySlotOpen(long existingParties){return existingParties<CAPITAL_BOT_PARTIES;}
+ static boolean botPartySlotOpen(long onMap,long onRace){return onMap<MAX_BOT_PARTIES_PER_MAP && onRace<MAX_BOT_PARTIES_PER_RACE;}
  private static final class Post {
   volatile long lastJoin=System.currentTimeMillis();
   final Player bot;
@@ -155,12 +192,26 @@ public final class PlayerBotFindGroup {
  }
  private static boolean free(Player bot) {
   var session=PlayerBotService.getInstance().currentActor(bot);
-  return session != null && session.autonomous() && !PlayerBotRoadDuty.assigned(bot) && resident(bot) && !bot.isInTeam() && !bot.isTrading() && bot.getFlightPath()==null;
+  return session != null && session.autonomous() && !PlayerBotRoadDuty.assigned(bot) && resident(bot)
+   && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)==null
+   && !bot.isInTeam() && !bot.isTrading() && bot.getFlightPath()==null;
+ }
+ static boolean hasActiveFreeHelp(Post post,Player controller) {
+  if(post==null || controller==null)return false;
+  var scope=FREE_HELP.get(post.bot.getObjectId());
+  return scope!=null && scope.post==post && scope.human==controller && !scope.ended && requestOpen(post);
+ }
+ static boolean canAdoptForPost(Player controller,Player leader) {
+  if(controller==null || leader==null || !controller.isOnline() || controller.isDead())return false;
+  var post=POSTS.get(leader.getObjectId());
+  return post!=null && forming(post) && post.controller==controller && hasActiveFreeHelp(post,controller)
+   && PlayerBotService.getInstance().companions(controller).size()<Math.min(5,PlayerBotRaidPolicy.limit());
  }
  private static boolean forming(Post post) {
   var team=post.bot.getPlayerGroup();
   return post.tab!=Tab.APPLY && !post.expired && !post.finished && team!=null && !team.isFull() && team.size()<post.need.members()
    && (post.controller==null ? team.isLeader(post.bot) : post.controller.isOnline() && PlayerBotTeams.same(post.bot,post.controller)
+    && hasActiveFreeHelp(post,post.controller)
     && leadsFor(team.getLeaderObject(),post));
  }
  /** The party leader admits recruits for this post: its poster, its human, or a companion the human gave the lead. */
@@ -376,6 +427,15 @@ public final class PlayerBotFindGroup {
   return enabled() && (MEETINGS.containsKey(bot.getObjectId()) || groupPost(bot)!=null || post!=null && !post.expired && post.controller==null && post.gathering!=null);
  }
 
+ private static PlayerBotNavigation.Point validatedFollowTarget(Player leader,double distance,int index) {
+  if(distance>FOLLOW_OFFSET_DISTANCE)return new PlayerBotNavigation.Point(leader.getX(),leader.getY(),leader.getZ());
+  var slot=followSlot(leader.getX(),leader.getY(),leader.getZ(),leader.getHeading(),index);
+  float z=com.aionemu.gameserver.world.geo.GeoService.getInstance().getZ(leader.getWorldId(),slot.x(),slot.y(),leader.getZ()+2f,leader.getZ()-2f,leader.getInstanceId());
+  if(Float.isFinite(z) && Math.abs(z-leader.getZ())<=2f && com.aionemu.gameserver.world.geo.GeoService.getInstance().isPlayerBotLanding(leader.getWorldId(),leader.getInstanceId(),slot.x(),slot.y(),z))
+   return new PlayerBotNavigation.Point(slot.x(),slot.y(),z);
+  return new PlayerBotNavigation.Point(leader.getX(),leader.getY(),leader.getZ());
+ }
+
  /** Called only by the actor's normal decision while native actions/support are safe. */
  static boolean travel(PlayerBotSession session,PlayerBotNavigation navigation) {
   if(!enabled() || !session.autonomous())return false;
@@ -383,16 +443,14 @@ public final class PlayerBotFindGroup {
   if(post!=null && post.bot!=bot) {
    var leader=post.bot;
    if(!leader.isSpawned() || leader.isDead() || leader.getWorldId()!=bot.getWorldId() || leader.getInstanceId()!=bot.getInstanceId())return true;
-   // Companion formation/follow is keyed to a human owner's roster: for a bot
-   // leader every member resolved to the same front slot and inherited the
-   // companion catch-up speed. Keep members in a loose column behind the leader.
-   // The party can disband between the lookup above and here.
-   var column=leader.getPlayerGroup();
-   int index=column==null?1:Math.max(1,column.getMembers().indexOf(bot));
-   double heading=leader.getHeading()*Math.PI/60,back=-(2.5+1.5*((index-1)/2)),side=(index%2==0?-1:1)*1.8;
-   float x=leader.getX()+(float)(Math.cos(heading)*back-Math.sin(heading)*side),y=leader.getY()+(float)(Math.sin(heading)*back+Math.cos(heading)*side);
-   if(PositionUtil.getDistance(bot,leader)>6 || Math.hypot(bot.getX()-x,bot.getY()-y)>3)navigation.move(x,y,leader.getZ());
-   else navigation.stop();
+   double distance=PositionUtil.getDistance(bot,leader),dz=Math.abs(bot.getZ()-leader.getZ());
+   boolean moving=bot.getMoveController().isInMove();
+   if(followerNeedsMove(distance,dz,moving)) {
+    var column=leader.getPlayerGroup();
+    int index=column==null?1:Math.max(1,column.getMembers().indexOf(bot));
+    var target=validatedFollowTarget(leader,distance,index);
+    navigation.followPoint(target.x(),target.y(),target.z());
+   } else navigation.stop();
    return true;
   }
   if(post==null)post=POSTS.get(bot.getObjectId());
@@ -420,12 +478,22 @@ public final class PlayerBotFindGroup {
   var post=POSTS.get(leader.getObjectId());var own=POSTS.get(member.getObjectId());
   if(!enabled() || post==null || post.expired || post.tab==Tab.APPLY
    || leader==member || !free(member) || !(free(leader) || forming(post)) || !posterReady(post,leader) || !socialIdle(member)
+   || joinBackedOff(member.getObjectId(),System.currentTimeMillis())
+   || post.controller!=null && !canAdoptForPost(post.controller,leader)
    || leader.getRace()!=member.getRace() || post.controller==null && (leader.getWorldId()!=member.getWorldId() || leader.getInstanceId()!=member.getInstanceId()
-    || PositionUtil.getDistance(leader,member)>(post.need.instance()?900:250))
+    || PositionUtil.getDistance(leader,member)>BOT_ONLY_JOIN_DISTANCE)
    || !post.need.instance() && leader.getWorldId()!=post.need.map() || !PlayerBotGroupNeeds.unfinished(leader,post.need)
    || own!=null && own.gathering!=null || !PlayerBotGroupNeeds.useful(member,post.need)
    || leader.getBlockList().contains(member.getObjectId()) || member.getBlockList().contains(leader.getObjectId())
    || member.getPlayerSettings().isInDeniedStatus(DeniedStatus.GROUP))return false;
+  if(post.controller==null && leader.getPlayerGroup()==null) {
+   var formed=POSTS.values().stream()
+    .filter(p->p.controller==null && !p.expired && p.bot.getRace()==leader.getRace()
+     && p.bot.getPlayerGroup()!=null && p.bot.getPlayerGroup().getMembers().stream().allMatch(Player::isWorldBot))
+    .toList();
+   long mapParties=formed.stream().filter(p->p.bot.getWorldId()==leader.getWorldId()).count();
+   if(!botPartySlotOpen(mapParties,formed.size()))return false;
+  }
   var team=leader.getPlayerGroup();var members=team==null?List.of(leader):team.getMembers();
   // Reserve a human seat only while no human has joined. After that, count the
   // human's role and fill the actual run, through its current native leader.
@@ -529,7 +597,7 @@ public final class PlayerBotFindGroup {
   if(MEETINGS.containsKey(post.bot.getObjectId())){refresh(post);return;}
   if (post.bot.isInTeam() && System.currentTimeMillis()<post.joiningUntil) return;
   refresh(post);
-  if (!(free(post.bot) || forming(post)) || !PlayerBotGroupNeeds.unfinished(post.bot,post.need) || System.currentTimeMillis()-post.created>900000
+  if (!(free(post.bot) || forming(post)) || !PlayerBotGroupNeeds.unfinished(post.bot,post.need) || botOnlyStale(post.bot.getPlayerGroup()!=null,post.created,post.lastJoin,System.currentTimeMillis())
    || post.need.instance() && !PlayerBotGroupNeeds.applicant(post.bot,post.need)) { retire(post); return; }
   register(post);
  }
@@ -563,6 +631,20 @@ public final class PlayerBotFindGroup {
   return cap/BRACKETS.length+(b<cap%BRACKETS.length?1:0);
  }
 
+ /** Compact level tag shown right after an instance name in Find Group and LFG chat. */
+ static String instanceLevelTag(int minLevel,int maxLevel) {
+  if (minLevel<=0) return "";
+  if (maxLevel<=minLevel) return "Lv"+minLevel;
+  if (maxLevel>=65) return "Lv"+minLevel+"+";
+  return "Lv"+minLevel+"-"+maxLevel;
+ }
+ /** Build an instance listing within the 50-char native limit without clipping the level requirement. */
+ static String instancePostText(String count,String missing,String title,int minLevel,int maxLevel,String purpose) {
+  String level=instanceLevelTag(minLevel,maxLevel);
+  String base=count+" need "+missing+": "+title+(level.isEmpty()?"":" ("+level+")");
+  if (!purpose.isEmpty() && base.length()+1+purpose.length()<=MAX_POST) return base+" "+purpose;
+  return base.length()<=MAX_POST ? base : fit(base);
+ }
  /** Post text for Recruit/Instance: where it is and what is still missing (client limit 50). */
  private static String text(Post post) {
   var bot=post.bot;var need=post.need;
@@ -573,8 +655,11 @@ public final class PlayerBotFindGroup {
   String count=members.size()+"/"+Math.min(6,need.members());
   // Put live recruitment status first so a long dungeon/map title cannot
   // truncate the count or missing role at the native 50-character limit.
-  if (post.tab==Tab.INSTANCE)
-   return fit(count+" need "+missing+": "+need.title()+" "+(need.quest()>0?"quest":bot.getLevel()>=65?"gear":"XP"));
+  if (post.tab==Tab.INSTANCE) {
+   var group=com.aionemu.gameserver.dataholders.DataManager.AUTO_GROUP.getTemplateByInstanceMaskId(need.mask());
+   int minLevel=group!=null?group.getMinLvl():need.minLevel(),maxLevel=group!=null?group.getMaxLvl():need.maxLevel();
+   return instancePostText(count,missing,need.title(),minLevel,maxLevel,need.quest()>0?"quest":bot.getLevel()>=65?"gear":"XP");
+  }
   var map=com.aionemu.gameserver.dataholders.DataManager.WORLD_MAPS_DATA.getTemplate(bot.getWorldId());
   return fit(count+" need "+missing+" ["+(map==null?"?":map.getName())+"]: "+PlayerBotGroupNeeds.difficulty(need.npc()));
  }
@@ -671,6 +756,8 @@ public final class PlayerBotFindGroup {
   if (controller==bot && reopens(post)) { post.controller=null; return; }
   if (post.tab==Tab.APPLY || controller==bot || !PlayerBotTeams.same(bot,controller)) withdraw(post);
   if (controller==bot) { POSTS.remove(bot.getObjectId(),post); return; }
+  // A paid hire or unrelated adoption must not keep an old autonomous LFG post recruiting strangers into the party.
+  if (!freeHelpControl(controller,bot)) { withdraw(post); POSTS.remove(bot.getObjectId(),post); return; }
   post.controller=controller;
  }
 
@@ -846,14 +933,22 @@ public final class PlayerBotFindGroup {
  static boolean freeHelpControl(Player human,Player bot) {
   if(human==null || human.isPlayerBot() || !human.isOnline() || !PlayerBotTeams.same(human,bot))return false;
   var scope=FREE_HELP.get(bot.getObjectId());
-  if(scope==null && bot.getPlayerGroup()!=null) {
-   for(var member:bot.getPlayerGroup().getMembers()) {
-    var candidate=FREE_HELP.get(member.getObjectId());
-    if(candidate!=null && candidate.human==human && !candidate.ended){scope=candidate;break;}
-   }
-   if(scope!=null){scope.members.add(bot.getObjectId());FREE_HELP.putIfAbsent(bot.getObjectId(),scope);}
-  }
   if(scope!=null && scope.human==human && System.currentTimeMillis()<scope.graceUntil && PlayerBotTeams.same(scope.post.bot,human))return true;
+  boolean stale=scope==null || scope.ended || scope.human!=human || !requestOpen(scope.post) || !PlayerBotTeams.same(scope.post.bot,human);
+  if(stale && bot.getPlayerGroup()!=null) {
+   FreeHelp fresh=null;
+   for(var member:bot.getPlayerGroup().getMembers()) {
+    if(member==bot)continue;
+    var candidate=FREE_HELP.get(member.getObjectId());
+    if(candidate!=null && candidate.human==human && !candidate.ended && requestOpen(candidate.post) && PlayerBotTeams.same(candidate.post.bot,human)){fresh=candidate;break;}
+   }
+   if(fresh!=null) {
+    if(scope!=null)scope.members.remove(bot.getObjectId());
+    fresh.members.add(bot.getObjectId());
+    FREE_HELP.put(bot.getObjectId(),fresh);
+    scope=fresh;
+   }
+  }
   return scope!=null && scope.human==human && !scope.ended && requestOpen(scope.post)
    && (scope.post.controller==null || scope.post.controller==human) && PlayerBotTeams.same(scope.post.bot,human);
  }
@@ -996,7 +1091,52 @@ public final class PlayerBotFindGroup {
    || post.need.instance() || PlayerBotGroupNeeds.helping(post.need) || post.need.quest()<=0 && post.need.npc()<=0
    || !PlayerBotGroupNeeds.applicant(human,post.need) || !PlayerBotGroupNeeds.unfinished(post.bot,post.need))throw new IllegalArgumentException("This LFG need changed or you are not eligible. Refresh its details.");
   PlayerBotHelpObjectives.accept(post.bot,human,post.need);
-  return "Help request accepted. Join this bot through the native Find Group invitation; your accepted objective is saved.";
+  if(PlayerBotTeams.same(human,post.bot))return "Help request accepted. You are already in "+post.bot.getName()+"'s party.";
+  if(PlayerBotHelpKick.kicked(post.bot.getObjectId(),human.getObjectId()))return "Help request accepted. "+post.bot.getName()+" will not party with you right now.";
+  if(human.isDead())return "Help request accepted. Revive first, then join "+post.bot.getName()+"'s group.";
+  if(human.getPlayerSettings().isInDeniedStatus(DeniedStatus.GROUP))return "Help request accepted. Your settings are blocking group invitations.";
+  var botGroup=post.bot.getPlayerGroup();
+  if(!human.isInTeam()) {
+   if(botGroup!=null && botGroup.size()>=post.need.members())return "Help request accepted. "+post.bot.getName()+"'s party is currently full.";
+   if(REQUESTS.offer(()->autoJoinHelp(post,human)))return "Help request accepted. Joining "+post.bot.getName()+"'s party automatically.";
+   return "Help request accepted. Find Group is busy; whisper "+post.bot.getName()+" for an invite if needed.";
+  }
+  var humanGroup=human.getPlayerGroup();
+  if(humanGroup!=null && !human.isInAlliance() && !humanGroup.isFull() && botGroup==null && !post.bot.isInTeam()
+   && humanGroup.isLeader(human)
+   && PlayerBotService.getInstance().companions(human).size()<Math.min(5,PlayerBotRaidPolicy.limit())) {
+   if(REQUESTS.offer(()->autoJoinHelp(post,human)))return "Help request accepted. Adding "+post.bot.getName()+" to your party automatically.";
+   return "Help request accepted. Find Group is busy; invite "+post.bot.getName()+" when ready.";
+  }
+  return "Help request accepted. Leave your current party or make room to join "+post.bot.getName()+"'s group.";
+ }
+ private static void autoJoinHelp(Post post,Player human) {
+  if(!enabled() || POSTS.get(post.bot.getObjectId())!=post || !canTalk(post.bot,human) || !(free(post.bot) || forming(post)))return;
+  if(PlayerBotTeams.same(human,post.bot) || human.isDead() || PlayerBotHelpKick.kicked(post.bot.getObjectId(),human.getObjectId())
+   || human.getPlayerSettings().isInDeniedStatus(DeniedStatus.GROUP)
+   || !PlayerBotGroupNeeds.unfinished(post.bot,post.need) || !PlayerBotGroupNeeds.applicant(human,post.need))return;
+  var botGroup=post.bot.getPlayerGroup();
+  if(!human.isInTeam()) {
+   if(botGroup!=null && botGroup.size()>=post.need.members())return;
+   var inviter=botGroup==null?post.bot:botGroup.getLeaderObject();
+   if(inviter==null || !inviter.isWorldBot() || inviter.isDead() || !inviter.isSpawned() || POSTS.get(inviter.getObjectId())!=post)return;
+   new com.aionemu.gameserver.model.team.group.events.PlayerGroupInvite(inviter).acceptRequest(inviter,human);
+   return;
+  }
+  var humanGroup=human.getPlayerGroup();
+  if(humanGroup==null || human.isInAlliance() || humanGroup.isFull() || botGroup!=null || post.bot.isInTeam())return;
+  var leader=humanGroup.getLeaderObject();
+  if(leader!=human || leader.isDead() || !leader.isSpawned())return;
+  if(PlayerBotService.getInstance().companions(human).size()>=Math.min(5,PlayerBotRaidPolicy.limit()))return;
+  var previous=FREE_HELP.get(post.bot.getObjectId());
+  if(previous!=null){previous.ended=true;for(int id:previous.members)FREE_HELP.remove(id,previous);}
+  var scope=new FreeHelp(post,human);
+  scope.members.add(post.bot.getObjectId());
+  FREE_HELP.put(post.bot.getObjectId(),scope);
+  new com.aionemu.gameserver.model.team.group.events.PlayerGroupInvite(leader).acceptRequest(leader,post.bot);
+  if(!PlayerBotTeams.same(human,post.bot)){scope.ended=true;FREE_HELP.remove(post.bot.getObjectId(),scope);return;}
+  PlayerBotHelpObjectives.joined(post.bot,human);
+  offerTeleport(post,human);
  }
 
  /** Filter stale bot ads immediately on refresh, even before the incremental cleanup reaches them. */
@@ -1021,6 +1161,20 @@ public final class PlayerBotFindGroup {
   if (text.matches("(?:tp|teleport(?: me)?|port me|summon me|bring me(?: there)?)[!.? ]*")) return Intent.TELEPORT;
   if (text.matches("(?:follow(?: me)?|come(?: here| with me)?|with me)[!. ]*")) return Intent.FOLLOW;
   if (text.matches("(?:stay|stay here|wait here|hold here|stop here)[!. ]*")) return Intent.STAY;
+  if (GUARD.matcher(text).matches()) return Intent.GUARD;
+  if (PASSIVE.matcher(text).matches()) return Intent.PASSIVE;
+  if (PULL.matcher(text).matches()) return Intent.PULL;
+  if (AOE_ON.matcher(text).find()) return Intent.AOE_ON;
+  if (AOE_OFF.matcher(text).find()) return Intent.AOE_OFF;
+  if (LOOT_ON.matcher(text).find()) return Intent.LOOT_ON;
+  if (LOOT_OFF.matcher(text).find()) return Intent.LOOT_OFF;
+  if (FOCUS_HEAL_CLEAR.matcher(text).find()) return Intent.FOCUS_HEAL_CLEAR;
+  if (FOCUS_HEAL.matcher(text).find()) return Intent.FOCUS_HEAL;
+  if (HEALER_DPS_ON.matcher(text).find()) return Intent.HEALER_DPS_ON;
+  if (HEALER_DPS_OFF.matcher(text).find()) return Intent.HEALER_DPS_OFF;
+  if (SAVE_MANA_ON.matcher(text).find()) return Intent.SAVE_MANA_ON;
+  if (SAVE_MANA_OFF.matcher(text).find()) return Intent.SAVE_MANA_OFF;
+  if (FLEE.matcher(text).matches()) return Intent.FLEE;
   if (TRADE.matcher(text).find()) return Intent.TRADE;
   if (ITEMS.matcher(text).find()) return Intent.ITEMS;
   if (ATTACK.matcher(text).find()) return Intent.ATTACK;
@@ -1047,20 +1201,35 @@ public final class PlayerBotFindGroup {
    post=members.stream().filter(p->addressed(message,p.bot.getName())).findFirst().orElse(members.isEmpty()?null:members.get(0));
   }
   if (post==null) {
-   Player bot=type==ChatType.WHISPER && receiver!=null && receiver.isWorldBot() ? receiver : null;
-   if (bot==null && (type==ChatType.GROUP || type==ChatType.GROUP_LEADER) && sender.getCurrentTeam()!=null)
-    bot=sender.getCurrentTeam().getMembers().stream().filter(p->p.isWorldBot() && addressed(message,p.getName())).findFirst().orElse(null);
-   if (bot==null || !canTalk(bot,sender)) return;
-   final Player speaker=bot;boolean party=type!=ChatType.WHISPER;
-   REQUESTS.offer(()->{
-    long now=System.currentTimeMillis();
-    if (now-LAST_TALK.getOrDefault(speaker.getObjectId(),0L)<2500) return;
-    LAST_TALK.put(speaker.getObjectId(),now);
-    if (LAST_TALK.size()>4096) LAST_TALK.entrySet().removeIf(e->now-e.getValue()>60000);
-    Intent action=intent(message.replaceAll("(?i)(?<![\\p{L}\\p{N}_])"+Pattern.quote(speaker.getName())+"(?![\\p{L}\\p{N}_])", " ").replaceFirst("^[ ,:]+", ""));
-    if (!talk(speaker,sender,action,party) && (action==Intent.HELLO || action==Intent.HELP || action==Intent.UNKNOWN && !party))
-     speak(speaker,sender,"Hi! I can trade, show what items I can spare, follow, stay, attack your target, or tell you how I'm doing. Just ask.",party);
-   });
+   boolean partyChat=type==ChatType.GROUP || type==ChatType.GROUP_LEADER || type==ChatType.ALLIANCE;
+   Player bot=type==ChatType.WHISPER && receiver!=null && receiver.isPlayerBot() ? receiver : null;
+   if (bot==null && partyChat && sender.getCurrentTeam()!=null)
+    bot=sender.getCurrentTeam().getMembers().stream().filter(p->p.isPlayerBot() && addressed(message,p.getName())).findFirst().orElse(null);
+   if (bot!=null) {
+    if (!canTalkCompanion(bot,sender)) return;
+    final Player speaker=bot;boolean party=type!=ChatType.WHISPER;
+    REQUESTS.offer(()->{
+     long now=System.currentTimeMillis();
+     if (now-LAST_TALK.getOrDefault(speaker.getObjectId(),0L)<1200) return;
+     LAST_TALK.put(speaker.getObjectId(),now);
+     if (LAST_TALK.size()>4096) LAST_TALK.entrySet().removeIf(e->now-e.getValue()>60000);
+     Intent action=intent(message.replaceAll("(?i)(?<![\\p{L}\\p{N}_])"+Pattern.quote(speaker.getName())+"(?![\\p{L}\\p{N}_])", " ").replaceFirst("^[ ,:]+", ""));
+     if (!talk(speaker,sender,action,party,message) && (action==Intent.HELLO || action==Intent.HELP || action==Intent.UNKNOWN && !party))
+      speakCompanion(speaker,sender,"Hi! I can follow, stay, guard, flee, go passive, attack, pull, toggle AoE/loot/healer dps/save mana, focus heal, trade, or report status.",party);
+    });
+    return;
+   }
+   // Party/alliance-wide natural commands for owned companions (private alts, Temporary Bots, and adopted world bots).
+   if (partyChat) {
+    Intent partyAction=intent(message);
+    if (isCompanionOrder(partyAction)) {
+     var owned=PlayerBotService.getInstance().companions(sender).stream()
+      .filter(s->!s.closing() && canTalkCompanion(s.bot(),sender)).toList();
+     if (!owned.isEmpty()) {
+      REQUESTS.offer(()->talkParty(owned,sender,partyAction,message));
+     }
+    }
+   }
    return;
   }
   if (!canTalk(post.bot,sender) || type==ChatType.WHISPER && sender.isInCustomState(CustomPlayerState.NO_WHISPERS_MODE)) return;
@@ -1073,6 +1242,25 @@ public final class PlayerBotFindGroup {
   return resident(bot) && !player.isPlayerBot() && player.isOnline() && player.isSpawned() && bot.getRace()==player.getRace()
    && !bot.getBlockList().contains(player.getObjectId()) && !player.getBlockList().contains(bot.getObjectId());
  }
+ private static boolean canTalkCompanion(Player bot,Player player) {
+  if (canTalk(bot,player)) return true;
+  var session=PlayerBotService.getInstance().currentActor(bot);
+  return session!=null && !session.closing() && !session.autonomous() && session.owner()==player
+   && !bot.isDead() && bot.isSpawned() && !player.isPlayerBot() && player.isOnline() && player.isSpawned()
+   && bot.getRace()==player.getRace();
+ }
+ private static boolean isCompanionOrder(Intent action) {
+  return switch (action) {
+   case FOLLOW, STAY, GUARD, PASSIVE, ATTACK, PULL, AOE_ON, AOE_OFF, LOOT_ON, LOOT_OFF,
+        FOCUS_HEAL, FOCUS_HEAL_CLEAR, HEALER_DPS_ON, HEALER_DPS_OFF, SAVE_MANA_ON, SAVE_MANA_OFF, FLEE, STATUS -> true;
+   default -> false;
+  };
+ }
+ private static String extractFocusHealTarget(String message) {
+  if (message==null) return null;
+  var matcher=FOCUS_HEAL.matcher(message.toLowerCase(Locale.ROOT).replace('\u2019','\'').replaceAll("\\s+"," ").strip());
+  return matcher.find() ? matcher.group(1) : null;
+ }
 
  private static void answer(Post post,Player sender,ChatType type,String message) {
   if (!enabled() || POSTS.get(post.bot.getObjectId())!=post || !canTalk(post.bot,sender)) return;
@@ -1082,7 +1270,7 @@ public final class PlayerBotFindGroup {
   if (now-post.lastReply<2500) return;
   post.lastReply=now;
   Intent action=intent(message.replaceAll("(?i)(?<![\\p{L}\\p{N}_])"+Pattern.quote(post.bot.getName())+"(?![\\p{L}\\p{N}_])", " ").replaceFirst("^[ ,:]+", ""));
-  if (talk(post.bot,sender,action,party)) return;
+  if (talk(post.bot,sender,action,party,message)) return;
   if (!party) {
    if (post.controller!=null && !forming(post)) { say(post,sender,"I'm already helping a party. Good luck finding a group!",false); return; }
    if (post.tab==Tab.APPLY || PlayerBotGroupNeeds.helping(post.need)) {
@@ -1168,42 +1356,133 @@ public final class PlayerBotFindGroup {
     com.aionemu.gameserver.utils.PacketSendUtility.sendPacket(member,new SM_MESSAGE(bot,message,ChatType.GROUP));
   } else whisper(bot,human,message);
  }
+ private static void speakCompanion(Player bot,Player human,String message,boolean party) {
+  if (!canTalkCompanion(bot,human)) return;
+  if (party && PlayerBotTeams.same(bot,human)) {
+   ChatType channel=human.isInAlliance() ? ChatType.ALLIANCE : ChatType.GROUP;
+   for (var member : PlayerBotTeams.members(bot)) if (!member.isPlayerBot() && member.isOnline() && member.isSpawned())
+    com.aionemu.gameserver.utils.PacketSendUtility.sendPacket(member,new SM_MESSAGE(bot,message,channel));
+  } else if (!human.isInCustomState(CustomPlayerState.NO_WHISPERS_MODE))
+   com.aionemu.gameserver.utils.PacketSendUtility.sendPacket(human,new SM_MESSAGE(bot,message,ChatType.WHISPER));
+ }
+ private static void talkParty(List<PlayerBotSession> companions,Player human,Intent action,String rawMessage) {
+  if (companions.isEmpty()) return;
+  var spokesman=companions.get(0).bot();
+  if (action==Intent.PULL) {
+   try {
+    String reply=PlayerBotMarks.pull(human,companions);
+    var tank=companions.stream().filter(s->s.combatRole()==PlayerBotRules.Role.TANK).findFirst().map(PlayerBotSession::bot).orElse(spokesman);
+    speakCompanion(tank,human,reply,true);
+   } catch (IllegalArgumentException e) { speakCompanion(spokesman,human,e.getMessage(),true); }
+   return;
+  }
+  if (action==Intent.STATUS) {
+   var sb=new StringBuilder();
+   for (var s : companions) {
+    if (!sb.isEmpty()) sb.append(" | ");
+    sb.append(s.bot().getName()).append(' ').append(Math.round(PlayerBotDefense.health(s.bot()))).append("% HP/")
+     .append(Math.round(PlayerBotDefense.mana(s.bot()))).append("% MP");
+   }
+   speakCompanion(spokesman,human,sb.toString(),true);
+   return;
+  }
+  try {
+   String ack=switch (action) {
+    case FOLLOW -> { PlayerBotSession.applyEach(companions,s->s.command(PlayerBotRules.Order.FOLLOW)); yield "Right behind you."; }
+    case STAY -> { PlayerBotSession.applyEach(companions,s->s.command(PlayerBotRules.Order.STAY)); yield "Holding position."; }
+    case GUARD -> { PlayerBotSession.applyEach(companions,s->s.command(PlayerBotRules.Order.GUARD)); yield "Guarding this spot."; }
+    case PASSIVE -> { PlayerBotSession.applyEach(companions,s->s.command(PlayerBotRules.Order.PASSIVE)); yield "Standing down; following peacefully."; }
+    case FLEE -> { PlayerBotSession.applyEach(companions,PlayerBotSession::flee); yield "Falling back to you!"; }
+    case ATTACK -> { PlayerBotSession.applyEach(companions,PlayerBotSession::attackSelectedTarget); yield "On your target!"; }
+    case AOE_ON -> { PlayerBotSession.applyEach(companions,s->s.setAreaSkills(true)); yield "Area skills enabled."; }
+    case AOE_OFF -> { PlayerBotSession.applyEach(companions,s->s.setAreaSkills(false)); yield "Holding area skills."; }
+    case LOOT_ON -> { PlayerBotSession.applyEach(companions,s->s.setAutoLoot(true)); yield "Auto-loot enabled."; }
+    case LOOT_OFF -> { PlayerBotSession.applyEach(companions,s->s.setAutoLoot(false)); yield "Auto-loot paused."; }
+    case SAVE_MANA_ON -> { PlayerBotSession.applyEach(companions,s->s.setSaveMana(true)); yield "Conserving mana below 50%."; }
+    case SAVE_MANA_OFF -> { PlayerBotSession.applyEach(companions,s->s.setSaveMana(false)); yield "Full mana usage restored."; }
+    case HEALER_DPS_ON -> {
+     var healers=companions.stream().filter(s->s.combatRole()==PlayerBotRules.Role.HEALER).toList();
+     PlayerBotSession.applyEach(healers.isEmpty()?companions:healers,s->s.setHealerDps(true));
+     yield "Healer DPS weaving enabled.";
+    }
+    case HEALER_DPS_OFF -> {
+     var healers=companions.stream().filter(s->s.combatRole()==PlayerBotRules.Role.HEALER).toList();
+     PlayerBotSession.applyEach(healers.isEmpty()?companions:healers,s->s.setHealerDps(false));
+     yield "Pure healing only.";
+    }
+    case FOCUS_HEAL_CLEAR -> {
+     var healers=companions.stream().filter(s->s.combatRole()==PlayerBotRules.Role.HEALER || s.combatRole()==PlayerBotRules.Role.SUPPORT).toList();
+     PlayerBotSession.applyEach(healers.isEmpty()?companions:healers,s->s.setFocusHeal("clear"));
+     yield "Focus heal cleared.";
+    }
+    case FOCUS_HEAL -> {
+     String target=extractFocusHealTarget(rawMessage);
+     var healers=companions.stream().filter(s->s.combatRole()==PlayerBotRules.Role.HEALER || s.combatRole()==PlayerBotRules.Role.SUPPORT).toList();
+     var targets=healers.isEmpty()?companions:healers;
+     String[] msg={null};
+     PlayerBotSession.applyEach(targets,s->{ String r=s.setFocusHeal(target); if (msg[0]==null) msg[0]=r; });
+     yield msg[0];
+    }
+    default -> null;
+   };
+   if (ack!=null) speakCompanion(spokesman,human,ack,true);
+  } catch (IllegalArgumentException e) { speakCompanion(spokesman,human,e.getMessage(),true); }
+ }
 
- /** Everyday requests any Find Group bot understands; false leaves the message to the post conversation. */
- private static boolean talk(Player bot,Player human,Intent action,boolean party) {
+ /** Everyday requests any Find Group bot or owned companion understands; false leaves the message to the post conversation. */
+ private static boolean talk(Player bot,Player human,Intent action,boolean party,String rawMessage) {
   var session=PlayerBotService.getInstance().currentActor(bot);
   if (session==null) return false;
   boolean mine=session.owner()==human && !session.autonomous();
   switch (action) {
    case TRADE -> {
-    if (!PositionUtil.isInRange(bot,human,5) || bot.getWorldId()!=human.getWorldId()) { speak(bot,human,"Come within 5 m and say 'trade' again; I'll open a trade.",party); return true; }
+    if (!PositionUtil.isInRange(bot,human,5) || bot.getWorldId()!=human.getWorldId()) { speakCompanion(bot,human,"Come within 5 m and say 'trade' again; I'll open a trade.",party); return true; }
     PlayerBotWorldTrade.request(human,bot);
     // The native trade explains a refusal itself (busy, combat, distance).
-    if (bot.isTrading()) speak(bot,human,"Trade's open. Offer what you like; lock to see my quote, then confirm or cancel.",party);
+    if (bot.isTrading()) speakCompanion(bot,human,"Trade's open. Offer what you like; lock to see my quote, then confirm or cancel.",party);
     return true;
    }
    case ITEMS -> {
-    if (!PositionUtil.isInRange(bot,human,5) || bot.getWorldId()!=human.getWorldId()) { speak(bot,human,"Come within 5 m and ask again; I'll list what I can spare.",party); return true; }
-    try { PlayerBotWorldTrade.shop(human,bot.getName()); speak(bot,human,"I've sent you the list of what I can spare.",party); }
-    catch (IllegalArgumentException e) { speak(bot,human,e.getMessage(),party); }
+    if (!PositionUtil.isInRange(bot,human,5) || bot.getWorldId()!=human.getWorldId()) { speakCompanion(bot,human,"Come within 5 m and ask again; I'll list what I can spare.",party); return true; }
+    try { PlayerBotWorldTrade.shop(human,bot.getName()); speakCompanion(bot,human,"I've sent you the list of what I can spare.",party); }
+    catch (IllegalArgumentException e) { speakCompanion(bot,human,e.getMessage(),party); }
     return true;
    }
-   case FOLLOW, STAY, ATTACK -> {
-    if (!mine) { speak(bot,human,"I'm not in your party as your companion, so I can't take orders yet. Invite me first!",party); return true; }
+   case FOLLOW, STAY, GUARD, PASSIVE, FLEE, ATTACK, PULL, AOE_ON, AOE_OFF, LOOT_ON, LOOT_OFF,
+        FOCUS_HEAL, FOCUS_HEAL_CLEAR, HEALER_DPS_ON, HEALER_DPS_OFF, SAVE_MANA_ON, SAVE_MANA_OFF -> {
+    if (!mine) { speakCompanion(bot,human,"I'm not in your party as your companion, so I can't take orders yet. Invite me first!",party); return true; }
     try {
-     if (action==Intent.ATTACK) { session.attackSelectedTarget(); speak(bot,human,"On it!",party); }
-     else { session.command(action==Intent.FOLLOW ? PlayerBotRules.Order.FOLLOW : PlayerBotRules.Order.STAY); speak(bot,human,action==Intent.FOLLOW?"Right behind you.":"I'll hold here.",party); }
-    } catch (IllegalArgumentException e) { speak(bot,human,e.getMessage(),party); }
+     switch (action) {
+      case ATTACK -> { session.attackSelectedTarget(); speakCompanion(bot,human,"On it!",party); }
+      case PULL -> { String msg=PlayerBotMarks.pull(human,PlayerBotService.getInstance().companions(human)); speakCompanion(bot,human,msg,party); }
+      case FOLLOW -> { session.command(PlayerBotRules.Order.FOLLOW); speakCompanion(bot,human,"Right behind you.",party); }
+      case STAY -> { session.command(PlayerBotRules.Order.STAY); speakCompanion(bot,human,"I'll hold here.",party); }
+      case GUARD -> { session.command(PlayerBotRules.Order.GUARD); speakCompanion(bot,human,"Guarding this spot.",party); }
+      case PASSIVE -> { session.command(PlayerBotRules.Order.PASSIVE); speakCompanion(bot,human,"Standing down; I'll just follow.",party); }
+      case FLEE -> { session.flee(); speakCompanion(bot,human,"Falling back to you!",party); }
+      case AOE_ON -> { session.setAreaSkills(true); speakCompanion(bot,human,"Area skills on.",party); }
+      case AOE_OFF -> { session.setAreaSkills(false); speakCompanion(bot,human,"Holding area skills.",party); }
+      case LOOT_ON -> { session.setAutoLoot(true); speakCompanion(bot,human,"I'll collect drops.",party); }
+      case LOOT_OFF -> { session.setAutoLoot(false); speakCompanion(bot,human,"Skipping corpse loot.",party); }
+      case FOCUS_HEAL_CLEAR -> speakCompanion(bot,human,session.setFocusHeal("clear"),party);
+      case FOCUS_HEAL -> speakCompanion(bot,human,session.setFocusHeal(extractFocusHealTarget(rawMessage)),party);
+      case HEALER_DPS_ON -> { session.setHealerDps(true); speakCompanion(bot,human,"Healer DPS weaving enabled.",party); }
+      case HEALER_DPS_OFF -> { session.setHealerDps(false); speakCompanion(bot,human,"Pure healing only.",party); }
+      case SAVE_MANA_ON -> { session.setSaveMana(true); speakCompanion(bot,human,"Conserving mana below 50%.",party); }
+      case SAVE_MANA_OFF -> { session.setSaveMana(false); speakCompanion(bot,human,"Full mana usage restored.",party); }
+      default -> {}
+     }
+    } catch (IllegalArgumentException e) { speakCompanion(bot,human,e.getMessage(),party); }
     return true;
    }
    case STATUS -> {
     var map=com.aionemu.gameserver.dataholders.DataManager.WORLD_MAPS_DATA.getTemplate(bot.getWorldId());
     String where=bot.getWorldId()==human.getWorldId() && bot.getInstanceId()==human.getInstanceId()
      ? "about "+Math.round(PositionUtil.getDistance(bot,human))+" m from you" : "in "+(map==null?"another area":map.getName());
-    speak(bot,human,"I'm at "+Math.round(PlayerBotDefense.health(bot))+"% HP and "+Math.round(PlayerBotDefense.mana(bot))+"% MP, "+where+".",party);
+    speakCompanion(bot,human,"I'm at "+Math.round(PlayerBotDefense.health(bot))+"% HP and "+Math.round(PlayerBotDefense.mana(bot))+"% MP, "+where+".",party);
     return true;
    }
-   case THANKS -> { speak(bot,human,"Anytime!",party); return true; }
+   case THANKS -> { speakCompanion(bot,human,"Anytime!",party); return true; }
    default -> { return false; }
   }
  }

@@ -1,0 +1,164 @@
+{
+  "id": "bandit-stockpile",
+  "title": "Bandit Supply Raid",
+  "minLevel": 6,
+  "maxLevel": 35,
+  "weight": 3,
+  "occupyOnFailure": true,
+  "namedDrop": 120099001,
+  "races": ["KRALL", "BROWNIE", "GOBLIN", "LYCAN", "SHULACK", "RATMAN"],
+  "first": "defend-carts",
+  "stages": [
+    {
+      "id": "defend-carts",
+      "type": "DEFEND",
+      "object": "supply",
+      "title": "Hold the Supply Depot",
+      "objective": "Protect the supply crates on {road}",
+      "rating": "NORMAL",
+      "wave": 3,
+      "perParticipant": 50,
+      "seconds": 150,
+      "success": "burn-stash",
+      "failure": "recover-supplies",
+      "say": {
+        "start": [
+          "notice|{enemy} are rushing the road depot on {road}!",
+          "warden|Form up around the supply crates! Don't let them torch a single load!"
+        ],
+        "progress": [
+          "warden|Hold the line! Keep them off those crates!",
+          "warden|Only a little longer — their assault is faltering!"
+        ],
+        "success": [
+          "warden|The supplies are intact! Now we hit their stockpile {place}."
+        ],
+        "failure": [
+          "notice|The raiders smashed the depot and scattered the supplies!",
+          "warden|Salvage whatever crates survived before the looters haul them off!"
+        ]
+      }
+    },
+    {
+      "id": "recover-supplies",
+      "type": "COLLECT",
+      "object": "supplies",
+      "title": "Salvage the Cargo",
+      "objective": "Recover {count} scattered supply crates",
+      "rating": "NORMAL",
+      "count": 5,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 240,
+      "setback": true,
+      "success": "burn-stash",
+      "failure": "rout-stragglers",
+      "say": {
+        "start": [
+          "notice|Gather the scattered supply crates around {road}!",
+          "bots|Grab the intact crates while we watch the brush!"
+        ],
+        "progress": [
+          "warden|Keep scooping them up before more scavengers arrive!"
+        ],
+        "success": [
+          "warden|That's enough salvaged to push on. Their main stash is {place}!"
+        ],
+        "failure": [
+          "warden|Too slow — push through the scavengers left on the road!"
+        ]
+      }
+    },
+    {
+      "id": "rout-stragglers",
+      "type": "KILL",
+      "title": "Clear the Looters",
+      "objective": "Defeat the scavenging raiders",
+      "rating": "NORMAL",
+      "count": 6,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 180,
+      "setback": true,
+      "success": "burn-stash",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Cut through the looters blocking the path!",
+          "bots|Clear the road so we can hit their stash!"
+        ],
+        "progress": [
+          "bots|They're scattering!"
+        ],
+        "success": [
+          "warden|Path is clear — straight to their camp {place}!"
+        ],
+        "failure": [
+          "notice|The raiders hold {road} with our plundered stores."
+        ]
+      }
+    },
+    {
+      "id": "burn-stash",
+      "type": "DESTROY",
+      "object": "crate",
+      "title": "Burn the Raider Stash",
+      "objective": "Destroy {count} stockpile crates at the camp",
+      "rating": "ELITE",
+      "count": 4,
+      "perParticipant": 34,
+      "wave": 3,
+      "seconds": 300,
+      "group": true,
+      "success": "quartermaster-boss",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Smash the raider stockpile {place}!",
+          "warden|Crack every crate they hoarded. Starve them off {road}!"
+        ],
+        "progress": [
+          "warden|More crates splintered! Keep hitting them!",
+          "boss|Hands off my plunder, Daevas!"
+        ],
+        "success": [
+          "warden|Their whole stash is in ruins. Watch out — their master-at-arms is storming out!",
+          "boss|You dare burn my stores? I'll take your gear to replace them!"
+        ],
+        "failure": [
+          "notice|The raiders drove defenders out of their camp."
+        ]
+      }
+    },
+    {
+      "id": "quartermaster-boss",
+      "type": "BOSS",
+      "title": "Break {boss}",
+      "objective": "Defeat {boss}",
+      "rating": "BOSS",
+      "count": 2,
+      "wave": 2,
+      "seconds": 600,
+      "phases": [65, 30],
+      "success": "end",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|{boss} charges out to defend the camp!",
+          "warden|Bring {boss} down once and for all!"
+        ],
+        "phase": [
+          "boss|Escorts! Cut them down!",
+          "boss|Guard me while I catch my breath!"
+        ],
+        "success": [
+          "notice|{boss} has fallen! The supply route along {road} is secure.",
+          "warden|Clean work. Merchants can travel {road} in peace tonight."
+        ],
+        "failure": [
+          "notice|{boss} reclaims the camp and rallies the bandits."
+        ]
+      }
+    }
+  ]
+}

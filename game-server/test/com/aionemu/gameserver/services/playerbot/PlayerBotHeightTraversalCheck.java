@@ -45,13 +45,21 @@ public final class PlayerBotHeightTraversalCheck {
   }
   var actor=(Actor)unsafe.allocateInstance(Actor.class);actor.spawned=true;actor.movable=true;actor.world=actor.instance=1;
   var mover=new PlayerBotMoveController(actor);field(mover,"heightPlan",plan);field(mover,"heightWorld",1);field(mover,"heightInstance",1);field(mover,"heightTime",.2);mover.setIsJumping(true);
-  mover.abortMove();check(mover.traversingHeight() && mover.isJumping(),"midair order cannot freeze actor or skip landing");
-  var flag=PlayerBotMoveController.class.getDeclaredField("interruptedHeight");flag.setAccessible(true);
-  check(flag.getBoolean(mover),"midair stop queues horizontal interruption for gravity mover");
-  actor.spawned=false;mover.abortMove();check(!mover.traversingHeight() && !mover.isJumping(),"despawn cleans transient airborne state without World/task mutation");
-  for(boolean transfer:new boolean[]{true,false}) {
-   actor.spawned=true;actor.dead=!transfer;actor.world=transfer?2:1;field(mover,"heightPlan",plan);mover.setIsJumping(true);mover.abortMove();
-   check(!mover.traversingHeight() && !mover.isJumping(),"death or map transfer never retains old airborne path");
+  com.aionemu.gameserver.configs.main.ThreadConfig.BASE_THREAD_POOL_SIZE=1;
+  com.aionemu.gameserver.configs.main.ThreadConfig.SCHEDULED_THREAD_POOL_SIZE=1;
+  try {
+   mover.abortMove();check(mover.traversingHeight() && mover.isJumping(),"midair order cannot freeze actor or skip landing");
+   var flag=PlayerBotMoveController.class.getDeclaredField("interruptedHeight");flag.setAccessible(true);
+   check(flag.getBoolean(mover),"midair stop queues horizontal interruption for gravity mover");
+   actor.spawned=false;mover.abortMove();check(!mover.traversingHeight() && !mover.isJumping(),"despawn cleans transient airborne state without World/task mutation");
+   for(boolean transfer:new boolean[]{true,false}) {
+    actor.spawned=true;actor.dead=!transfer;actor.world=transfer?2:1;field(mover,"heightPlan",plan);mover.setIsJumping(true);mover.abortMove();
+    check(!mover.traversingHeight() && !mover.isJumping(),"death or map transfer never retains old airborne path");
+   }
+  } finally {
+   com.aionemu.gameserver.taskmanager.tasks.PlayerMoveTaskManager.getInstance().removePlayer(actor);
+   com.aionemu.gameserver.utils.ThreadPoolManager.getInstance().shutdown();
+   for(Thread t:Thread.getAllStackTraces().keySet())if(t.getName().equals("DeadLockDetector"))t.interrupt();
   }
  }
  static PlayerBotEngine.Action action(String name){return new PlayerBotEngine.Action(){public String name(){return name;}public boolean isUseful(){return true;}public boolean isPossible(){return true;}public boolean execute(){return true;}};}
@@ -146,6 +154,33 @@ public final class PlayerBotHeightTraversalCheck {
   check(!new PlayerBotHeightTraversal.Plan(0,0,0,1,0,0,1,Float.NaN).valid(),"nonfinite launch cannot reach mover");
   check(!new PlayerBotHeightTraversal.Plan(0,0,0,1,0,0,1,1,1).valid(),"horizontal duration cannot be zero");
   check(PlayerBotHeightTraversal.plan(level(-4),1,-.5f,0,0,3,0,-4,6,0)==null,"expired shared search deadline cannot begin collision work");
+  // Gentle cross-slope (0.12 m higher at side = -0.3 m, ~22 deg) must not trip the takeoff ankle ray,
+  // while a >= 0.35 m lateral barrier or a 0.2 m center barrier remains blocked.
+  var crossSlope=new GeoMap(921);
+  add(crossSlope,mesh(new float[]{-2,-1,0, 1,-1,0, 1,1,.8f, -2,1,.8f},new short[]{0,1,2,0,2,3}));
+  check(PlayerBotHeightTraversal.segment(crossSlope,1,new Vector3f(0,0,.4f),new Vector3f(.2f,0,.65f)),"gentle lateral cross-slope clears takeoff body segment");
+  var lowCenter=new GeoMap(922);
+  add(lowCenter,mesh(new float[]{.1f,-1,0, .1f,1,0, .1f,1,.2f, .1f,-1,.2f},new short[]{0,1,2,0,2,3}));
+  check(!PlayerBotHeightTraversal.segment(lowCenter,1,new Vector3f(0,0,0),new Vector3f(.2f,0,0)),"center 0.05 m ray still blocks a 0.2 m lip");
+  var sideBarrier=new GeoMap(923);
+  add(sideBarrier,mesh(new float[]{.1f,.2f,0, .1f,.5f,0, .1f,.5f,.5f, .1f,.2f,.5f},new short[]{0,1,2,0,2,3}));
+  check(!PlayerBotHeightTraversal.segment(sideBarrier,1,new Vector3f(0,0,0),new Vector3f(.2f,0,0)),"lateral 0.35 m ray still blocks a 0.5 m side barrier");
+  // Takeoff zone clears a 0.2 m curb/lip while keeping >= 0.35 m barriers and closed doors blocked.
+  var takeoffCurb=level(-4);add(takeoffCurb,mesh(new float[]{-.25f,-10,0, -.25f,10,0, -.25f,10,.2f, -.25f,-10,.2f},new short[]{0,1,2,0,2,3}));
+  check(plan(takeoffCurb,-.5f,3,-4)!=null,"planned jump clears a 0.2 m lip inside the 0.6 m takeoff zone");
+  var takeoffBarrier=new GeoMap(924);
+  add(takeoffBarrier,mesh(new float[]{.1f,-1,0, .1f,1,0, .1f,1,.5f, .1f,-1,.5f},new short[]{0,1,2,0,2,3}));
+  check(!PlayerBotHeightTraversal.takeoffSegment(takeoffBarrier,1,new Vector3f(0,0,0),new Vector3f(.2f,0,0)),"takeoffSegment still blocks a 0.5 m barrier");
+  var takeoffDoor=new GeoMap(925);var tDoor=new DespawnableNode();tDoor.id=7;tDoor.type=DespawnableType.DOOR_STATE1;
+  tDoor.setCollisionIntentions(CollisionIntention.PHYSICAL.getId());tDoor.attachChild(new Geometry("tdoor",mesh(new float[]{.1f,-1,0, .1f,1,0, .1f,1,.25f, .1f,-1,.25f},new short[]{0,1,2,0,2,3})));
+  tDoor.setTransform(new Matrix3f(),new Vector3f(),new Vector3f(1,1,1));tDoor.updateModelBound();takeoffDoor.attachChild(tDoor);takeoffDoor.updateModelBound();tDoor.setActive(1,true);
+  check(!PlayerBotHeightTraversal.takeoffSegment(takeoffDoor,1,new Vector3f(0,0,0),new Vector3f(.2f,0,0)),"takeoffSegment still blocks a closed dynamic door at foot height");
+  // Narrow ledge ring tolerance: 6/8 supported passes, 5/8 razor edge fails.
+  var narrowEdge=new GeoMap(926);add(narrowEdge,floor(-.22f,10,0));
+  var edgePlan=new PlayerBotHeightTraversal.Plan(-2,0,0,0,0,0,1,3);
+  check(PlayerBotHeightTraversal.landing(narrowEdge,1,edgePlan),"narrow ledge missing 1 ring sample (7/8) is accepted");
+  var razorEdge=new GeoMap(927);add(razorEdge,floor(-.1f,10,0));
+  check(!PlayerBotHeightTraversal.landing(razorEdge,1,edgePlan),"razor cliff missing 3 ring samples (5/8) is rejected");
   moverChecks(p);
   combatFollowChecks();
   System.out.println("OK: "+checks+" native jump/drop/height/body/door/gravity checks; no spawned actors/World/SQL/IDs");

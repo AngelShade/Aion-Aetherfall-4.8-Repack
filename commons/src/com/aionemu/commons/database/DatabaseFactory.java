@@ -36,6 +36,14 @@ public class DatabaseFactory {
 		config.setPassword(DatabaseConfig.DATABASE_PASSWORD);
 		config.setMaximumPoolSize(DatabaseConfig.DATABASE_CONNECTIONS_MAX);
 		config.setConnectionTimeout(DatabaseConfig.DATABASE_TIMEOUT);
+		if (DatabaseConfig.DATABASE_URL != null
+			&& (DatabaseConfig.DATABASE_URL.startsWith("jdbc:mysql:") || DatabaseConfig.DATABASE_URL.startsWith("jdbc:mariadb:"))) {
+			config.addDataSourceProperty("cachePrepStmts", "true");
+			config.addDataSourceProperty("prepStmtCacheSize", "250");
+			config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+			config.addDataSourceProperty("useServerPrepStmts", "true");
+			config.addDataSourceProperty("rewriteBatchedStatements", "true");
+		}
 
 		dataSource = new HikariDataSource(config);
 	}

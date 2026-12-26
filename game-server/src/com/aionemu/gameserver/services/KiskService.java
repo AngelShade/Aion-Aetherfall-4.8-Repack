@@ -7,6 +7,7 @@ import com.aionemu.gameserver.model.animations.ActionAnimation;
 import com.aionemu.gameserver.model.gameobjects.Kisk;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_ACTION_ANIMATION;
+import com.aionemu.gameserver.network.aion.serverpackets.SM_BIND_POINT_INFO;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_KISK_UPDATE;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.services.teleport.TeleportService;
@@ -34,8 +35,8 @@ public class KiskService {
 		}
 
 		for (Integer obj : ownerPlayer.keySet()) {
-			if (ownerPlayer.get(obj).equals(kisk)) {
-				ownerPlayer.remove(obj);
+			if (kisk.equals(ownerPlayer.get(obj))) {
+				ownerPlayer.remove(obj, kisk);
 				break;
 			}
 		}
@@ -45,8 +46,8 @@ public class KiskService {
 			PacketSendUtility.sendPacket(creator, new SM_KISK_UPDATE(kisk));
 
 		for (Player member : kisk.getCurrentMemberList()) {
-			TeleportService.sendKiskBindPoint(member);
 			member.setKisk(null);
+			PacketSendUtility.sendPacket(member, new SM_BIND_POINT_INFO((Kisk) null));
 			if (member.isDead()) // player has died and is not revived
 				member.getController().showResurrectionOptions();
 		}

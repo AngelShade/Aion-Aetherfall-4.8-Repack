@@ -35,11 +35,13 @@ final class PlayerBotMarket {
  private static final AtomicLong VISITS=new AtomicLong(),BOUGHT=new AtomicLong(),LISTED=new AtomicLong(),POSTED=new AtomicLong();
  private static final long VIEW_MILLIS=30000;
  private static final int RETURN_BASIS_POINTS=6500;
+ static final int STONE_BATCH=10;
+ static final long COMPANION_ENHANCE_INTERVAL_MS=60_000L;
  private PlayerBotMarket() {}
 
  private static boolean eligible(PlayerBotSession session) {
   // Winding down still runs with the market switched off, so nothing stays stranded inside it.
-  return (PlayerBotEconomyConfig.ECONOMY_ENABLED && PlayerBotEconomyConfig.MARKET_ENABLED || WINDING.containsKey(session.bot().getObjectId())) && (session.generated() || session.autonomous()) && !session.borrowed() && !session.closing();
+  return CentralMarketService.isReady() && (PlayerBotEconomyConfig.ECONOMY_ENABLED && PlayerBotEconomyConfig.MARKET_ENABLED || WINDING.containsKey(session.bot().getObjectId())) && (session.generated() || session.autonomous()) && !session.borrowed() && !session.closing();
  }
  /** Every market transaction takes the shared market lock, so all bots together share one budget. */
  private static synchronized boolean admit() {
@@ -58,8 +60,10 @@ final class PlayerBotMarket {
  static boolean idle(PlayerBotSession session,boolean background) {
   Player bot=session.bot();long now=System.currentTimeMillis();
   if(!eligible(session) || now<NEXT.getOrDefault(bot.getObjectId(),0L) || !background && !PlayerBotPass.rewardIdle(session) || !PlayerBotWarehouse.idle(bot))return false;
-  // Phase 4: a TRADER-leaning bot visits the market more often.
-  NEXT.put(bot.getObjectId(),now+(long)(Math.max(60,PlayerBotEconomyConfig.MARKET_INTERVAL_SECONDS)*1000L*PlayerBotLeanings.pace(bot,PlayerBotLeanings.Activity.MARKET))+bot.getObjectId()%60000);
+  // Phase 4: a TRADER-leaning bot visits the market more often; companions actively enhancing do not wait 15 minutes between stone runs.
+  long interval=(long)(Math.max(60,PlayerBotEconomyConfig.MARKET_INTERVAL_SECONDS)*1000L*PlayerBotLeanings.pace(bot,PlayerBotLeanings.Activity.MARKET))+bot.getObjectId()%60000;
+  if(!background && PlayerBotCare.needsMarket(session))interval=Math.min(interval,COMPANION_ENHANCE_INTERVAL_MS);
+  NEXT.put(bot.getObjectId(),now+interval);
   try {
    PlayerBotGearPolicy.state(session);
    PlayerBotService.getInstance().checkpointForOwnerAction(session);
@@ -101,21 +105,42 @@ final class PlayerBotMarket {
   if(ledger.kinah()>0){perform(bot,Map.of("action","kinah","source","0","direction","withdraw","quantity",Long.toString(ledger.kinah())));return true;}
   return false;
  }
- /** Saved equipment goals first, then what the selected craft is short of. Held goods and live orders are not bought twice. */
+ /** Saved equipment goals, enhancement stones/manastones (reserved so goals cannot starve them), then craft inputs. */
  private static List<Need> needs(PlayerBotSession session,CompanionLedger ledger) {
   Player bot=session.bot();var needs=new ArrayList<Need>();var ordered=new HashSet<Integer>();
+  int limit=Math.max(1,PlayerBotEconomyConfig.MARKET_NEEDS_PER_VISIT);
   for(var order:ledger.orders())if(order.side().equals("B") && (order.live() || order.uncollected()>0))ordered.add(order.itemId());
+  var stoneNeeds=new ArrayList<Need>();
+  if(PlayerBotCare.stoneAllowance(session)>0) {
+   Item target=PlayerBotCare.enhancementTarget(session);
+   if(target!=null && PlayerBotCare.bestStone(bot,target)==null) {
+    var stone=PlayerBotCare.marketStone(bot,target);
+    if(stone!=null && !ordered.stream().anyMatch(id->{var t=DataManager.ITEM_DATA.getItemTemplate(id);return t!=null && PlayerBotCare.stone(t,target);}))stoneNeeds.add(new Need(stone.getTemplateId(),STONE_BATCH,false,true,false));
+   }
+   var role=session.combatRole();
+   var orderedTargets=new ArrayList<>(PlayerBotCare.manastoneTargets(session));
+   // Prefer ordinary sockets ahead of ancient special sockets when shopping on the market.
+   orderedTargets.sort(Comparator.comparingInt(t->t.special()?1:0));
+   for(var socketTarget:orderedTargets) {
+    if(PlayerBotCare.bestManastone(bot,role,socketTarget)!=null)continue;
+    var ms=PlayerBotCare.marketManastone(bot,role,socketTarget);
+    if(ms!=null && !ordered.stream().anyMatch(id->{var t=DataManager.ITEM_DATA.getItemTemplate(id);return t!=null && PlayerBotCare.manastoneFits(bot,role,t,socketTarget);})) {
+     int open=0;for(var st:orderedTargets)if(st.special()==socketTarget.special())open+=PlayerBotCare.manastoneSlotsFree(st.item(),st.fusion(),st.special());
+     stoneNeeds.add(new Need(ms.getTemplateId(),Math.min(STONE_BATCH,Math.max(1,open)),false,true,false));
+     break;
+    }
+   }
+  }
+  int goalCap=Math.max(0,limit-stoneNeeds.size());
+  if(!session.autonomous())needs.addAll(stoneNeeds);
+  int goalsAdded=0;
   for(var goal:new TreeMap<>(PlayerBotGearPolicy.state(session).goals).values()) {
+   if(goalsAdded>=goalCap || needs.size()>=limit)break;
    var parts=goal.split(":");if(parts.length!=3)continue;int item=Integer.parseInt(parts[0]);
-   if(!ordered.contains(item) && bot.getInventory().getItemCountByItemId(item)==0 && bot.getEquipment().getEquippedItemsByItemId(item).isEmpty())needs.add(new Need(item,1,true,false,false));
-   if(needs.size()>=PlayerBotEconomyConfig.MARKET_NEEDS_PER_VISIT)return needs;
+   if(!ordered.contains(item) && bot.getInventory().getItemCountByItemId(item)==0 && bot.getEquipment().getEquippedItemsByItemId(item).isEmpty()){needs.add(new Need(item,1,true,false,false));goalsAdded++;}
   }
-  Item target=PlayerBotCare.enhancementTarget(session);
-  if(target!=null && PlayerBotCare.bestStone(bot,target)==null && PlayerBotCare.stoneAllowance(session)>0) {
-   var stone=PlayerBotCare.marketStone(bot,target);
-   if(stone!=null && !ordered.stream().anyMatch(id->{var t=DataManager.ITEM_DATA.getItemTemplate(id);return t!=null && PlayerBotCare.stone(t,target);}))needs.add(new Need(stone.getTemplateId(),1,false,true,false));
-   if(needs.size()>=PlayerBotEconomyConfig.MARKET_NEEDS_PER_VISIT)return needs;
-  }
+  if(session.autonomous())for(var sn:stoneNeeds)if(needs.size()<limit)needs.add(sn);
+  if(needs.size()>=limit)return needs;
   // A world bot's trade inputs reach the market even outside its awake work turn; that is what makes the market its first stop.
   var craft=session.autonomous()?null:PlayerBotFocus.craftingPlan(session);
   var missing=session.autonomous()?PlayerBotProfessions.inputs(bot):craft==null?Map.<Integer,Long>of():craft.missing();
@@ -172,6 +197,16 @@ final class PlayerBotMarket {
   if(ask<=0)return 0;
   return CentralMarketRules.ladder(quote.base(),quote.floor(),quote.ceiling()).stream().filter(p->p>=ask && p<=limit).findFirst().orElse(0L);
  }
+ static long buyLimit(long alternative,long value,boolean stone,boolean hasSource,int overpayPercent,int dropSourcePercent) {
+  if(alternative<=0 || value<=0)return 0;
+  int over=Math.max(0,overpayPercent),drop=Math.max(0,dropSourcePercent);
+  long withOverpay=Math.min(CentralMarketRules.MAX_KINAH,value+value/100*over+value%100*over/100);
+  // Enhancement stones and manastones exist in global drops and their simulated ask floor can sit
+  // on the next ladder tick above generatedFloor/anchor; allow the configured overpay margin.
+  long limit=stone?withOverpay:Math.min(alternative,withOverpay);
+  if(!stone && hasSource)limit=Math.min(limit,value/100*drop+value%100*drop/100);
+  return Math.max(0,limit);
+ }
  private static double improvement(PlayerBotSession session,ItemTemplate template) {
   return improvement(session,template,0,0);
  }
@@ -195,10 +230,10 @@ final class PlayerBotMarket {
     || (template.isWeapon() || template.isArmor()) && !PlayerBotCombatGear.usable(template))continue;
    double gain=need.equipment()?improvement(session,template):1;if(gain<=0)continue;
    if(need.equipment() && PlayerBotQuestCrafting.productPlan(bot,0,need.item(),1).stage()==PlayerBotQuestCrafting.Stage.CRAFT)continue;
-   var quote=CentralMarketService.companionQuote(bot,need.item());String variant=need.item()+":0:0";long alternative=Math.min(EconomyPrices.replacement(template),EconomyPrices.generatedFloor(template));
+   var quote=CentralMarketService.companionQuote(bot,need.item());String variant=need.item()+":0:0";
+   long alternative=need.stone()?CentralMarketService.scalePrice(template,EconomyPrices.anchor(template)):Math.min(EconomyPrices.replacement(template),EconomyPrices.generatedFloor(template));
    long value=fair(quote,alternative);if(value<=0)continue;
-   long limit=Math.min(alternative,value+value*PlayerBotEconomyConfig.MARKET_OVERPAY_PERCENT/100);
-   if(PlayerBotQuestMaterials.hasSource(bot,need.item()))limit=Math.min(limit,value*PlayerBotEconomyConfig.MARKET_DROP_SOURCE_PERCENT/100);
+   long limit=buyLimit(alternative,value,need.stone(),!need.stone() && PlayerBotQuestMaterials.hasSource(bot,need.item()),PlayerBotEconomyConfig.MARKET_OVERPAY_PERCENT,PlayerBotEconomyConfig.MARKET_DROP_SOURCE_PERCENT);
    long allowance=(long)(budget*Math.min(1,Math.max(0.1,gain*4)));
    // Trade inputs also stay inside the trade's own daily budget.
    if(need.stone())allowance=Math.min(allowance,PlayerBotCare.stoneAllowance(session));
@@ -258,7 +293,7 @@ final class PlayerBotMarket {
  /** Equipment follows the care rules for unwanted gear; materials count only above the working reserve. */
  private static long surplus(PlayerBotSession session,Item item,Set<Integer> upgrades) {
   Player bot=session.bot();var t=item.getItemTemplate();
-  if(item.isEquipped() || PlayerBotQuestSync.state(session).protectedItems.contains(item.getObjectId()) || !item.isTradeable() || item.getExpireTime()!=0 || !CentralMarketService.eligible(t) || PlayerBotGearPolicy.referenced(bot,item)
+  if(item.isEquipped() || PlayerBotQuestSync.state(session).protectedItems.contains(item.getObjectId()) || item.getExpireTime()!=0 || !CentralMarketService.eligible(t) || PlayerBotGearPolicy.referenced(bot,item)
    || PlayerBotGearPolicy.goal(bot,t) || PlayerBotGearPolicy.generated(bot,item) || PlayerBotRoadMerchants.merchandise(bot,item) || PlayerBotCare.worldQuestItem(bot,t.getTemplateId())
    || PlayerBotQuestMaterials.protectedItem(session,t.getTemplateId()))return 0;
   // A world bot's trade goods sell by its own style. This replaces the single material reserve for them.

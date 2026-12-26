@@ -69,7 +69,7 @@ public class PvPArenaService {
 		int hour = now.getHour();
 		int day = now.getDayOfWeek().getValue();
 		if (day == 6)
-			return hour >= 10 || hour == 1 || hour == 2;
+			return hour == 0 || hour == 1 || hour >= 10;
 		else if (day == 7)
 			return hour == 0 || hour == 1 || hour >= 10;
 		else

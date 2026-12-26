@@ -54,6 +54,14 @@ public final class PlayerBotPopulationPolicy {
   return residents.stream().filter(id->!active.contains(id) && !retiring.contains(id) && retries.getOrDefault(id,0L)<=now).findFirst().orElse(null);
  }
  static long deadline(long now,RandomGenerator rng,int minimum,int maximum){return Math.addExact(now,1000L*between(rng,minimum,maximum));}
+ /** Town residents rotate unseen more often than field residents when town rotation is enabled. */
+ static long nextPlacementDeadline(long now,RandomGenerator rng,boolean atHub,boolean townRotation,int townMin,int townMax,int normalMin,int normalMax) {
+  if(atHub && townRotation) {
+   int min=Math.max(60,townMin),max=Math.max(min,townMax);
+   return deadline(now,rng,min,max);
+  }
+  return deadline(now,rng,normalMin,normalMax);
+ }
  static int level(Settings s,int playerLevelLimit,RandomGenerator rng) {
   if(!s.randomLevels())return s.startingLevel();
   int max=s.syncLevels()?Math.max(s.minLevel(),Math.min(65,playerLevelLimit)):s.maxLevel();

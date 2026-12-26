@@ -54,6 +54,21 @@ public final class PlayerBotBattlegroundCheck {
   check(seek.contains("(arena || !guarded(") && seek.contains("!arena && visited.containsKey(p.getObjectId())"),"Guards and the lone arena opponent are never avoided");
   check(pvp.contains("PlayerBotPvpSeek.battleground(bot)?100:PlayerBotConfig.PVP_AGGRESSION)"),"In a battleground the bot always starts the fight");
   check(session.contains("&& (!PlayerBotFindGroup.committed(bot) || bot.isInInstance())"),"Bots that joined through Find Group still fight inside the instance");
+  var roadDuty=Files.readString(src.resolve("PlayerBotRoadDuty.java"));
+  var sessionLf=session.replace("\r\n","\n");
+  check(sessionLf.contains("!PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated\n\t\t\t&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)\n\t\t\t&& PlayerBotBattlegroundPlay.ready(bot)\n\t\t\t&& PlayerBotKamar.travel")
+   && sessionLf.contains("!PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated\n\t\t\t&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)\n\t\t\t&& PlayerBotBattlegroundPlay.ready(bot)\n\t\t\t&& PlayerBotOphidanBridge.travel")
+   && sessionLf.contains("!PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated\n\t\t\t&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)\n\t\t\t&& PlayerBotBattlegroundPlay.ready(bot)\n\t\t\t&& PlayerBotIronWall.travel")
+   && sessionLf.contains("!PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated\n\t\t\t&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)\n\t\t\t&& PlayerBotBattlegroundPlay.ready(bot)\n\t\t\t&& PlayerBotIdgelDome.travel")
+   && sessionLf.contains("!PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated\n\t\t\t&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)\n\t\t\t&& PlayerBotBattlegroundPlay.ready(bot)\n\t\t\t&& PlayerBotArenas.travel")
+   && sessionLf.contains("!PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated\n\t\t\t&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)\n\t\t\t&& PlayerBotBattlegroundPlay.ready(bot)\n\t\t\t&& PlayerBotBattlegroundPlay.arenaFallbackTravel")
+   && sessionLf.contains("(!PlayerBotRoadDuty.assigned(bot) || bgStrategy)"),
+   "Road-duty bots suspended by matchSuspended still travel and seek inside battlegrounds and arenas");
+  check(pvp.contains("if(PlayerBotRoadDuty.onDuty(bot))mayStart=false;"),"Suspended road-duty bots may initiate PvP inside matches");
+  check(roadDuty.contains("if(!matchSuspended(bot) && PlayerBotWardenConfig.ENABLED && publicWarden(bot) && !PlayerBotWardenBeats.field("),
+   "Suspended road wardens may engage BG/arena NPCs outside open-world beats");
+  check(seek.contains("(PlayerBotWorldActivity.occupied(bot) || PlayerBotBattlegroundPlay.activeMatch(bot))"),
+   "Active bot-vs-bot BG/arena matches keep PvP-leaning bots seeking even without a human present");
   check(stats.contains("in battlegrounds and arenas \"+BATTLEGROUND_SEEKS.get()") && config.contains("gameserver.playerbots.pvp.battlegrounds.enable = "),"Reported and documented");
   nativeCompanionEntry(root);
   mixedDredgionSignals();
@@ -190,7 +205,9 @@ public final class PlayerBotBattlegroundCheck {
    check(PlayerBotDredgionParty.humanObjective(bot,n->true)==a,"An engaged human leader takes priority over other active humans");
    group.brands=Map.of(0,b.id);
    check(PlayerBotDredgionParty.humanObjective(bot,n->true)==b,"Native numbered marks supersede individual target choices");
-   group.brands=Map.of(0,b.id,14,b.id);
+   group.brands=Map.of(0,b.id,PlayerBotMarks.FEAR_BRAND,b.id);
+   check(PlayerBotDredgionParty.humanObjective(bot,n->true)==b,"Native Skull fear brand does not mimic Zzz sleep exclusion");
+   group.brands=Map.of(0,b.id,PlayerBotMarks.SLEEP_BRAND,b.id);
    check(PlayerBotDredgionParty.humanObjective(bot,n->true)==a,"A native sleep mark is protected from mixed-party focus");
    leader.scene=otherScene;
    check(PlayerBotDredgionParty.humanObjective(bot,n->true)==null,"Human calls from another match do not direct this party");

@@ -21,21 +21,28 @@ public final class PlayerBotEnhanceCheck {
  private static int checks;
  private static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
  private static final class Life extends PlayerLifeStats {Life(){super(null);}@Override public boolean isAboutToDie(){return false;}}
- private static final class Stats extends PlayerGameStats {Stats(){super(null);}@Override public void updateStatsVisually(){}}
- private static final class Outfit extends Equipment {List<Item> contents=List.of();Outfit(Player bot){super(bot);}@Override public List<Item> getEquippedItems(){return contents;}}
+ private static final class Stats extends PlayerGameStats {
+  Stats(Player owner){super(owner);}
+  @Override public void updateStatsVisually(){}
+  @Override public void updateStatsAndSpeedVisually(){}
+  @Override public void updateSpeedInfo(){}
+ }
+ private static final class Outfit extends Equipment {List<Item> contents=List.of();Outfit(Player bot){super(bot);}@Override public List<Item> getEquippedItems(){return contents;}@Override public List<Item> getEquippedItemsWithoutStigma(){return contents;}}
  private static final class Bot extends Player {
   PlayerStorage cube;PlayerCommonData common;PlayerEffectController effects;TransformModel transform;Life life;Stats stats;Outfit outfit;PlayerController controller;
+  boolean playerBot=true,worldBot=true,pvpMode=false;PlayerClass pc=PlayerClass.GLADIATOR;
   Bot(){super(null,null);}
   @Override public Account getAccount(){return new Account(7);}
   @Override public int getObjectId(){return 7101;}
-  @Override public boolean isPlayerBot(){return true;}
-  @Override public boolean isWorldBot(){return true;}
+  @Override public boolean isPlayerBot(){return playerBot;}
+  @Override public boolean isWorldBot(){return worldBot;}
   @Override public boolean isSpawned(){return true;}
   @Override public boolean isOnline(){return false;}
   @Override public boolean isDead(){return false;}
   @Override public boolean isInPrison(){return false;}
   @Override public boolean isStaff(){return false;}
   @Override public PlayerStorage getInventory(){return cube;}
+  @Override public Storage getStorage(int storageType){return storageType==StorageType.CUBE.getId()?cube:null;}
   @Override public PlayerCommonData getCommonData(){return common;}
   @Override public PlayerEffectController getEffectController(){return effects;}
   @Override public TransformModel getTransformModel(){return transform;}
@@ -43,21 +50,28 @@ public final class PlayerBotEnhanceCheck {
   @Override public PlayerGameStats getGameStats(){return stats;}
   @Override public Equipment getEquipment(){return outfit;}
   @Override public PlayerController getController(){return controller;}
-  @Override public PlayerClass getPlayerClass(){return PlayerClass.GLADIATOR;}
+  @Override public PlayerClass getPlayerClass(){return pc;}
   @Override public byte getLevel(){return 65;}
   @Override public Race getRace(){return Race.ELYOS;}
   @Override public Gender getGender(){return Gender.MALE;}
   @Override public boolean hasCooldown(Item item){return false;}
+  @Override public boolean isPvpTarget(Creature target){return pvpMode;}
+  @Override public boolean isInInstance(){return true;}
  }
  public static void main(String[] args)throws Exception {
   EconomyStaticData.load();var f=Unsafe.class.getDeclaredField("theUnsafe");f.setAccessible(true);var unsafe=(Unsafe)f.get(null);
-  var bot=(Bot)unsafe.allocateInstance(Bot.class);bot.cube=new PlayerStorage(bot,StorageType.CUBE);bot.cube.setLimit(30);
+  var bot=(Bot)unsafe.allocateInstance(Bot.class);bot.playerBot=true;bot.worldBot=true;bot.pc=PlayerClass.GLADIATOR;bot.cube=new PlayerStorage(bot,StorageType.CUBE);bot.cube.setLimit(30);
   bot.common=new PlayerCommonData(7101);bot.common.setPlayerClass(PlayerClass.GLADIATOR);bot.effects=new PlayerEffectController(bot);bot.transform=new TransformModel(bot);bot.life=(Life)unsafe.allocateInstance(Life.class);
-  bot.stats=(Stats)unsafe.allocateInstance(Stats.class);bot.outfit=new Outfit(bot);bot.controller=new PlayerController();bot.controller.setOwner(bot);
+  bot.stats=new Stats(bot);bot.outfit=new Outfit(bot);bot.controller=new PlayerController();bot.controller.setOwner(bot);
+  check(PlayerBotEconomyConfig.ENHANCE_TARGET_LEVEL==15 && PlayerBotEconomyConfig.ENHANCE_MANASTONES,"Default enhance cap raised to +15 with manastone socketing enabled");
+  var sword65=new Item(8110,DataManager.ITEM_DATA.getItemTemplate(100001383),1,true,1);
+  var armor65=new Item(8111,DataManager.ITEM_DATA.getItemTemplate(110601500),1,true,8);
+  sword65.setEnchantLevel(14);check(PlayerBotCare.target(sword65),"Native +15 weapon remains eligible at +14 under default +15 target");
+  sword65.setEnchantLevel(15);check(!PlayerBotCare.target(sword65),"Default +15 target stops at +15");
   var weapon=new Item(8101,DataManager.ITEM_DATA.getItemTemplate(100000096),1,true,1);
   check(weapon.getItemTemplate().isWeapon() && PlayerBotCare.target(weapon),"An equipped native weapon is an enhancement target");
-  weapon.setEnchantLevel(9);check(PlayerBotCare.target(weapon),"The configured +10 target replaces the old +5 cap");
-  weapon.setEnchantLevel(10);check(!PlayerBotCare.target(weapon),"Desired level is respected");weapon.setEnchantLevel(0);
+  weapon.setEnchantLevel(9);check(PlayerBotCare.target(weapon),"The configured target respects native item cap below +10");
+  weapon.setEnchantLevel(10);check(!PlayerBotCare.target(weapon),"Native +10 item cap is respected");weapon.setEnchantLevel(0);
   for(int id=166000001;id<=166000201;id++)check(PlayerBotCare.stone(DataManager.ITEM_DATA.getItemTemplate(id),weapon),"Every recognized old/new native stone is admitted, including 196-201: "+id);
   for(int id=166020000;id<=166020003;id++)check(PlayerBotCare.stone(DataManager.ITEM_DATA.getItemTemplate(id),weapon),"Native Omega aliases are recognized: "+id);
   weapon.setAmplified(true);
@@ -101,9 +115,100 @@ public final class PlayerBotEnhanceCheck {
   check(!state.enchant && state.enhanceSpent==0 && state.enhanceBudget==0,"Existing companion toggle stays off and older saved spending metadata remains readable");
   var saved=new Properties();saved.setProperty("enhanceDay","2026-11-07");saved.setProperty("enhanceBudget","10000");saved.setProperty("enhanceSpent","2500");state.loadEnhance(saved);
   check(state.enhanceDay.equals("2026-11-07") && state.enhanceBudget-state.enhanceSpent==7500,"Durable native Care metadata reloads the remaining daily stone allowance");
+  check(PlayerBotCare.computeEnhanceBudget(0,1_050_000,0,50_000,15,false)==150_000,"Depositing Kinah later in the same day lifts a previously zero enhancement allowance");
+  check(PlayerBotCare.computeEnhanceBudget(150_000,950_000,100_000,50_000,15,false)==150_000,"Spending already-budgeted Kinah does not inflate or shrink the same-day enhancement allowance");
+  check(PlayerBotCare.computeEnhanceBudget(150_000,1_950_000,100_000,50_000,15,false)==300_000,"Additional Kinah added after partial spend raises the allowance by 15% of the new deposit");
+  check(PlayerBotCare.computeEnhanceBudget(300_000,250_000,0,50_000,15,true)==30_000,"A new calendar day recomputes the enhancement allowance from current spare Kinah");
   weapon.setEquipped(false);weapon.setEnchantLevel(8);weapon.setAmplified(false);weapon.setTuneCount(0);
   check(PlayerBotCare.disposable(weapon,false,false,false,false),"Unused enhanced gear passes the shared surplus shape guard");
   check(!PlayerBotCare.disposable(weapon,true,false,false,false) && !PlayerBotCare.disposable(weapon,false,true,false,false) && !PlayerBotCare.disposable(weapon,false,false,true,false) && !PlayerBotCare.disposable(weapon,false,false,false,true),"Protected, upgrade, quest and future gear stay excluded even when enhanced");
-  System.out.println("OK: "+checks+" bot stone, weapon, native offscreen consumption/roll and variant purchase checks");
+
+  // Part A: weapon-first enchanting, class-appropriate manastone scoring/fitting/socketing & transactional SQL stone save
+  PlayerBotEconomyConfig.ENHANCE_TARGET_LEVEL=15;
+  sword65.setEnchantLevel(4);armor65.setEnchantLevel(0);bot.outfit.contents=List.of(armor65,sword65);
+  check(PlayerBotCare.enhancementTarget(session)==sword65,"Equipped weapons lead armor by up to 5 enchant levels");
+  var msAtk=DataManager.ITEM_DATA.getItemTemplate(167000518);
+  var msCrit=DataManager.ITEM_DATA.getItemTemplate(167000558);
+  var msMb=DataManager.ITEM_DATA.getItemTemplate(167000555);
+  var msHp=DataManager.ITEM_DATA.getItemTemplate(167000551);
+  var msMp=DataManager.ITEM_DATA.getItemTemplate(167000552);
+  var msAncientHp=DataManager.ITEM_DATA.getItemTemplate(167020024);
+  check(PlayerBotCare.manastoneScore(bot,PlayerBotRules.Role.MELEE,msCrit)>PlayerBotCare.manastoneScore(bot,PlayerBotRules.Role.MELEE,msHp)
+   && PlayerBotCare.manastoneScore(bot,PlayerBotRules.Role.MELEE,msAtk)>PlayerBotCare.manastoneScore(bot,PlayerBotRules.Role.MELEE,msHp)
+   && PlayerBotCare.manastoneScore(bot,PlayerBotRules.Role.MELEE,msMb)==0 && PlayerBotCare.manastoneScore(bot,PlayerBotRules.Role.MELEE,msMp)==0,
+   "Gladiator manastone scoring prefers Crit/Attack over HP and rejects Magic Boost/MP");
+  bot.pc=PlayerClass.SORCERER;
+  check(PlayerBotCare.manastoneScore(bot,PlayerBotRules.Role.RANGED,msMb)>PlayerBotCare.manastoneScore(bot,PlayerBotRules.Role.RANGED,msHp)
+   && PlayerBotCare.manastoneScore(bot,PlayerBotRules.Role.RANGED,msAtk)==0,"Sorcerer manastone scoring prefers Magic Boost and rejects Physical Attack");
+  bot.pc=PlayerClass.GLADIATOR;
+  var lowTarget=new PlayerBotCare.SocketTarget(weapon,false,false);
+  var swordTarget=new PlayerBotCare.SocketTarget(sword65,false,false);
+  var armorSpecialTarget=new PlayerBotCare.SocketTarget(armor65,false,true);
+  check(!PlayerBotCare.manastoneFits(bot,PlayerBotRules.Role.MELEE,msCrit,lowTarget)
+   && PlayerBotCare.manastoneFits(bot,PlayerBotRules.Role.MELEE,msCrit,swordTarget)
+   && !PlayerBotCare.manastoneFits(bot,PlayerBotRules.Role.MELEE,msCrit,armorSpecialTarget)
+   && PlayerBotCare.manastoneFits(bot,PlayerBotRules.Role.MELEE,msAncientHp,armorSpecialTarget)
+   && !PlayerBotCare.manastoneFits(bot,PlayerBotRules.Role.MELEE,msAncientHp,swordTarget),
+   "Native slotLevel cap and normal vs special/ancient manastone slot compatibility are enforced");
+  var heldHp=new Item(8120,msHp,2,false,0);var heldMb=new Item(8121,msMb,2,false,0);var heldCrit=new Item(8122,msCrit,2,false,0);
+  bot.cube.onLoadHandler(heldHp);bot.cube.onLoadHandler(heldMb);bot.cube.onLoadHandler(heldCrit);
+  check(PlayerBotCare.bestManastone(bot,PlayerBotRules.Role.MELEE,swordTarget)==heldCrit,"Held best class-appropriate manastone is chosen over HP or wrong-archetype stones");
+  RatesConfig.MANASTONE_CHANCES=new float[]{100,100};
+  check(PlayerBotCare.backgroundSocketAttempt(bot,PlayerBotRules.Role.MELEE,heldCrit,swordTarget)
+   && heldCrit.getItemCount()==1 && sword65.getItemStonesSize()==1 && PlayerBotCare.stats().contains("sockets=1/1"),
+   "Native manastone socketing consumes one stone, sockets the equipped weapon, and records worldstats");
+  List<String> stoneSql=new ArrayList<>();boolean[] stoneCommitted={false};
+  var stoneStmt=(java.sql.PreparedStatement)java.lang.reflect.Proxy.newProxyInstance(PlayerBotEnhanceCheck.class.getClassLoader(),new Class<?>[]{java.sql.PreparedStatement.class},(p,m,a)->switch(m.getName()){
+   case "executeBatch"->new int[]{1};
+   case "close","setInt","addBatch"->null;
+   default->null;
+  });
+  var stoneConn=(java.sql.Connection)java.lang.reflect.Proxy.newProxyInstance(PlayerBotEnhanceCheck.class.getClassLoader(),new Class<?>[]{java.sql.Connection.class},(p,m,a)->switch(m.getName()){
+   case "getAutoCommit"->false;
+   case "commit"->{stoneCommitted[0]=true;yield null;}
+   case "prepareStatement"->{stoneSql.add((String)a[0]);yield stoneStmt;}
+   default->null;
+  });
+  var writtenStones=com.aionemu.gameserver.dao.ItemStoneListDAO.storeCompanionStones(stoneConn,bot);
+  boolean stayedNewBeforeCommit=writtenStones.size()==1 && writtenStones.get(0).getPersistentState()==Persistable.PersistentState.NEW;
+  com.aionemu.gameserver.dao.ItemStoneListDAO.companionStonesCommitted(writtenStones);
+  check(stayedNewBeforeCommit && !stoneCommitted[0] && stoneSql.size()==1 && stoneSql.get(0).startsWith("INSERT INTO `item_stones`")
+   && writtenStones.get(0).getPersistentState()==Persistable.PersistentState.UPDATED,
+   "Companion item_stones persist transactionally without internal commit and mark UPDATED only after commit");
+
+  // Part B: configurable PvE damage multiplier (PvE only, never affects PvP or human players)
+  check(PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER==1.25f && !PlayerBotConfig.COMBAT_PVE_DAMAGE_COMPANIONS_ONLY,"Default bot PvE damage multiplier is 1.25 for all playerbots");
+  float savedMul=PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER;boolean savedCompOnly=PlayerBotConfig.COMBAT_PVE_DAMAGE_COMPANIONS_ONLY;
+  try {
+   check(com.aionemu.gameserver.utils.stats.StatFunctions.botPveDamageMultiplier(bot)==1.25f,"Default 1.25x PvE multiplier applies to playerbot");
+   PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=1.5f;
+   float m15=com.aionemu.gameserver.utils.stats.StatFunctions.botPveDamageMultiplier(bot);
+   PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=10f;
+   float mCap=com.aionemu.gameserver.utils.stats.StatFunctions.botPveDamageMultiplier(bot);
+   PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=0.01f;
+   float mLow=com.aionemu.gameserver.utils.stats.StatFunctions.botPveDamageMultiplier(bot);
+   PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=Float.NaN;
+   float mNan=com.aionemu.gameserver.utils.stats.StatFunctions.botPveDamageMultiplier(bot);
+   check(m15==1.5f && mCap==5.0f && mLow==0.1f && mNan==1.0f,"Bot PvE multiplier honors custom values and clamps safely to 0.1..5.0");
+   PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=1.25f;PlayerBotConfig.COMBAT_PVE_DAMAGE_COMPANIONS_ONLY=true;
+   float soloWorld=com.aionemu.gameserver.utils.stats.StatFunctions.botPveDamageMultiplier(bot);
+   bot.worldBot=false;
+   float ownedComp=com.aionemu.gameserver.utils.stats.StatFunctions.botPveDamageMultiplier(bot);
+   bot.playerBot=false;
+   float humanMul=com.aionemu.gameserver.utils.stats.StatFunctions.botPveDamageMultiplier(bot);
+   bot.playerBot=true;bot.worldBot=true;PlayerBotConfig.COMBAT_PVE_DAMAGE_COMPANIONS_ONLY=false;
+   check(soloWorld==1.0f && ownedComp==1.25f && humanMul==1.0f,"companions_only excludes solo world bots while keeping owned companions boosted and humans untouched");
+   var other=(Bot)unsafe.allocateInstance(Bot.class);other.pc=PlayerClass.GLADIATOR;other.common=new PlayerCommonData(7102);other.stats=new Stats(other);
+   bot.pvpMode=false;PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=1.0f;
+   float pve1=com.aionemu.gameserver.utils.stats.StatFunctions.adjustDamageByPvpOrPveModifiers(bot,other,100f,0,false,com.aionemu.gameserver.model.SkillElement.NONE);
+   PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=2.0f;
+   float pve2=com.aionemu.gameserver.utils.stats.StatFunctions.adjustDamageByPvpOrPveModifiers(bot,other,100f,0,false,com.aionemu.gameserver.model.SkillElement.NONE);
+   bot.pvpMode=true;PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=1.0f;
+   float pvp1=com.aionemu.gameserver.utils.stats.StatFunctions.adjustDamageByPvpOrPveModifiers(bot,other,100f,0,false,com.aionemu.gameserver.model.SkillElement.NONE);
+   PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=2.0f;
+   float pvp2=com.aionemu.gameserver.utils.stats.StatFunctions.adjustDamageByPvpOrPveModifiers(bot,other,100f,0,false,com.aionemu.gameserver.model.SkillElement.NONE);
+   check(Math.abs(pve2-pve1*2f)<0.01f && Math.abs(pvp2-pvp1)<0.001f,"PvE multiplier scales PvE damage cleanly and never affects PvP damage");
+  } finally {PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER=savedMul;PlayerBotConfig.COMBAT_PVE_DAMAGE_COMPANIONS_ONLY=savedCompOnly;}
+  System.out.println("OK: "+checks+" bot stone, weapon, manastone, PvE multiplier and variant purchase checks");
  }
 }

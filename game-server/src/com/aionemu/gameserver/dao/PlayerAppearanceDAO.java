@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,8 +21,37 @@ import com.aionemu.gameserver.model.gameobjects.player.PlayerAppearance;
 public class PlayerAppearanceDAO {
 
 	private static final Logger log = LoggerFactory.getLogger(PlayerAppearanceDAO.class);
+	private static volatile boolean schemaReady;
+
+	/**
+	 * One-time schema migration ensuring {@code player_appearance.hide_mane} exists on existing databases.
+	 * Uses its own connection so DDL never implicitly commits an active caller transaction.
+	 */
+	public static void ensureSchema() {
+		if (schemaReady)
+			return;
+		synchronized (PlayerAppearanceDAO.class) {
+			if (schemaReady)
+				return;
+			try (Connection con = DatabaseFactory.getConnection(); Statement stmt = con.createStatement()) {
+				boolean present = false;
+				try (ResultSet rs = stmt.executeQuery(
+					"SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'player_appearance' AND COLUMN_NAME = 'hide_mane' LIMIT 1")) {
+					present = rs.next();
+				}
+				if (!present) {
+					stmt.executeUpdate("ALTER TABLE player_appearance ADD COLUMN hide_mane TINYINT(1) NOT NULL DEFAULT 0");
+					log.info("Added player_appearance.hide_mane column for Asmodian back mane customization.");
+				}
+				schemaReady = true;
+			} catch (Exception e) {
+				log.error("Could not ensure player_appearance.hide_mane column: {}", e.getMessage(), e);
+			}
+		}
+	}
 
 	public static PlayerAppearance load(int playerId) {
+		ensureSchema();
 		PlayerAppearance pa = new PlayerAppearance();
 		try (Connection con = DatabaseFactory.getConnection();
 				 PreparedStatement stmt = con.prepareStatement("SELECT * FROM player_appearance WHERE player_id = ?")) {
@@ -81,6 +111,7 @@ public class PlayerAppearanceDAO {
 					pa.setFacialRate(resultSet.getInt("facial_rate"));
 					pa.setVoice(resultSet.getInt("voice"));
 					pa.setHeightScale(resultSet.getFloat("height"));
+					pa.setHideMane(resultSet.getInt("hide_mane") != 0);
 				}
 			}
 		} catch (Exception e) {
@@ -108,15 +139,16 @@ public class PlayerAppearanceDAO {
     }
     /** Same native appearance fields, joining the caller's creation transaction. */
     public static void store(Connection c,int id,PlayerAppearance pa)throws SQLException {
+        ensureSchema();
         try(PreparedStatement ps=c.prepareStatement("REPLACE INTO player_appearance ("
 			+ "player_id, face, hair, deco, tattoo, face_contour, expression, jaw_line, skin_rgb, hair_rgb, lip_rgb, eye_rgb, face_shape,"
 			+ "forehead, eye_height, eye_space, eye_width, eye_size, eye_shape, eye_angle,"
 			+ "brow_height, brow_angle, brow_shape, nose, nose_bridge, nose_width, nose_tip, "
 			+ "cheek, lip_height, mouth_size, lip_size, smile, lip_shape, chin_height, cheek_bones, ear_shape,"
 			+ "head_size, neck, neck_length, shoulders, shoulder_size , torso, chest, waist, hips, arm_thickness, arm_length, hand_size,"
-			+ "leg_thickness, leg_length, foot_size, facial_rate, voice, height)" + " VALUES "
+			+ "leg_thickness, leg_length, foot_size, facial_rate, voice, height, hide_mane)" + " VALUES "
 			+ "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-			+ "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?, ?, ?" + ")")) {
+			+ "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?, ?, ?, ?" + ")")) {
 				ps.setInt(1, id);
 				ps.setInt(2, pa.getFace());
 				ps.setInt(3, pa.getHair());
@@ -171,6 +203,7 @@ public class PlayerAppearanceDAO {
 				ps.setInt(52, pa.getFacialRate());
 				ps.setInt(53, pa.getVoice());
 				ps.setFloat(54, pa.getHeightScale());
+				ps.setInt(55, pa.isHideMane() ? 1 : 0);
 				ps.execute();
         }
     }

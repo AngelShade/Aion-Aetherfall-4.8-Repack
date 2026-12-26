@@ -64,20 +64,59 @@ public class Terrain {
 		float distanceY = targetY - ray.origin.y;
 		float distance2D = (float) Math.sqrt(distanceX * distanceX + distanceY * distanceY);
 		float checkDistanceLimit = distance2D + HEIGHTMAP_UNIT_SIZE;
+		float stepX = Math.copySign(HEIGHTMAP_UNIT_SIZE, distanceX);
+		float stepY = Math.copySign(HEIGHTMAP_UNIT_SIZE, distanceY);
 		TempVars vars = TempVars.get();
 		for (int checkDistance = 0; checkDistance < checkDistanceLimit; checkDistance += HEIGHTMAP_UNIT_SIZE) {
-			float distanceFactor = checkDistance / distance2D;
+			float distanceFactor = distance2D == 0 ? 0 : checkDistance / distance2D;
 			float x = ray.origin.x + distanceX * distanceFactor;
 			float y = ray.origin.y + distanceY * distanceFactor;
 			if (collideNearXY(x, y, ray, vars.vect1, vars.vect2, vars.vect3, results)
-				|| collideNearXY(x + HEIGHTMAP_UNIT_SIZE, y, ray, vars.vect1, vars.vect2, vars.vect3, results)
-				|| collideNearXY(x, y + HEIGHTMAP_UNIT_SIZE, ray, vars.vect1, vars.vect2, vars.vect3, results)) {
+				|| collideNearXY(x + stepX, y, ray, vars.vect1, vars.vect2, vars.vect3, results)
+				|| collideNearXY(x, y + stepY, ray, vars.vect1, vars.vect2, vars.vect3, results)
+				|| collideNearXY(x + stepX, y + stepY, ray, vars.vect1, vars.vect2, vars.vect3, results)) {
 				vars.release();
 				return true;
 			}
 		}
 		vars.release();
 		return false;
+	}
+
+	public float getZAt(float x, float y) {
+		if (heightmap == null || x < 0 || y < 0)
+			return Float.NaN;
+		int xIndexNorth = (int) (x / HEIGHTMAP_UNIT_SIZE);
+		int yIndexWest = (int) (y / HEIGHTMAP_UNIT_SIZE);
+		int yIndexEast = yIndexWest + 1;
+		float z2 = getZ(xIndexNorth, yIndexEast);
+		if (Float.isNaN(z2))
+			return Float.NaN;
+		int xIndexSouth = xIndexNorth + 1;
+		float z3 = getZ(xIndexSouth, yIndexWest);
+		if (Float.isNaN(z3))
+			return Float.NaN;
+		float z1 = getZ(xIndexNorth, yIndexWest);
+		float z4 = getZ(xIndexSouth, yIndexEast);
+		int xNorth = xIndexNorth * HEIGHTMAP_UNIT_SIZE;
+		int yWest = yIndexWest * HEIGHTMAP_UNIT_SIZE;
+		int yEast = yWest + HEIGHTMAP_UNIT_SIZE;
+		int xSouth = xNorth + HEIGHTMAP_UNIT_SIZE;
+		TempVars vars = TempVars.get();
+		try {
+			Vector3f p1or4 = vars.vect1;
+			Vector3f p2 = vars.vect2.set(xNorth, yEast, z2);
+			Vector3f p3 = vars.vect3.set(xSouth, yWest, z3);
+			Vector3f contactPoint = vars.vect4;
+			Ray ray = new Ray(vars.vect5.set(x, y, HEIGHTMAP_MAX_Z_EXCLUSIVE), vars.vect6.set(0, 0, -1));
+			if ((!Float.isNaN(z1) && ray.intersectWhere(p1or4.set(xNorth, yWest, z1), p2, p3, contactPoint))
+				|| (!Float.isNaN(z4) && ray.intersectWhere(p1or4.set(xSouth, yEast, z4), p2, p3, contactPoint))) {
+				return contactPoint.z;
+			}
+			return Float.NaN;
+		} finally {
+			vars.release();
+		}
 	}
 
 	/**
@@ -116,7 +155,7 @@ public class Terrain {
 		if (distance > ray.getLimit())
 			return false;
 		if (results != null) {
-			if (results.shouldInvalidateSlopingSurface() && getMaximumZDiff(p1or4, p2, p3) > HEIGHTMAP_UNIT_SIZE) // height diff >2m means >45° elevation
+			if (results.shouldInvalidateSlopingSurface() && getMaximumZDiff(p1or4, p2, p3) > HEIGHTMAP_UNIT_SIZE && isSteeperThan45Degrees(p1or4, p2, p3)) // true triangle surface angle >45°
 				contactPoint.setZ(Float.NaN);
 			results.addCollision(new CollisionResult(contactPoint, distance));
 		}
@@ -184,5 +223,15 @@ public class Terrain {
 
 	private float getMaximumZDiff(Vector3f v1, Vector3f v2, Vector3f v3) {
 		return Math.max(v1.z, Math.max(v2.z, v3.z)) - Math.min(v1.z, Math.min(v2.z, v3.z));
+	}
+
+	/**
+	 * Both terrain sub-triangles have orthogonal {@value #HEIGHTMAP_UNIT_SIZE} m legs meeting at {@code rightAngleVertex}.
+	 * Surface slope tan(angle) = sqrt(dz1² + dz2²) / {@value #HEIGHTMAP_UNIT_SIZE}, so angle > 45° iff dz1² + dz2² > {@value #HEIGHTMAP_UNIT_SIZE}².
+	 */
+	private boolean isSteeperThan45Degrees(Vector3f rightAngleVertex, Vector3f adjacent1, Vector3f adjacent2) {
+		float dz1 = adjacent1.z - rightAngleVertex.z;
+		float dz2 = adjacent2.z - rightAngleVertex.z;
+		return dz1 * dz1 + dz2 * dz2 > HEIGHTMAP_UNIT_SIZE * HEIGHTMAP_UNIT_SIZE;
 	}
 }

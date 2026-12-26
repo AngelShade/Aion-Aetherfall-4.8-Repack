@@ -138,7 +138,7 @@ public final class AetherfallBoonService {
 	 * first stat packets. The Account tab list follows CM_LEVEL_READY; the daily stipend is mailed after.
 	 */
 	public static void onEnterWorld(Player p) {
-		if (p.isPlayerBot())
+		if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_BOONS || p.isPlayerBot())
 			return;
 		try (Connection c = DatabaseFactory.getConnection()) {
 			State state = compute(c, p.getAccount().getId(), p.getAccount().getCreationDate(), Instant.now());
@@ -163,7 +163,7 @@ public final class AetherfallBoonService {
 
 	/** Called after native load/factory checkpoint and before spawn, with the session's dedicated identity flag. */
 	public static void onBotEnterWorld(Player p, boolean dedicated) {
-		if (!p.isPlayerBot())
+		if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_BOONS || !p.isPlayerBot())
 			return;
 		BotChronicle known = botChronicles.get(p.getObjectId());
 		if (known != null && known.player == p)
@@ -327,7 +327,7 @@ public final class AetherfallBoonService {
 
 	/** Recomputes the account's boons, reapplies their stats and updates the Account tab. */
 	public static void refresh(Player p) {
-		if (p.isPlayerBot())
+		if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_BOONS || p.isPlayerBot())
 			return;
 		ThreadPoolManager.getInstance().execute(() -> {
 			try (Connection c = DatabaseFactory.getConnection()) {
@@ -574,6 +574,8 @@ public final class AetherfallBoonService {
 	}
 
 	private static void apply(Player p, State state, boolean notify) {
+		if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_BOONS)
+			return;
 		StatOwner owner = owners.computeIfAbsent(p.getObjectId(), id -> new StatOwner() {});
 		p.getGameStats().endEffect(owner);
 		List<IStatFunction> functions = new ArrayList<>();
@@ -613,6 +615,8 @@ public final class AetherfallBoonService {
 	 * only packs whose bit is set; SM_PACKAGE_INFO_NOTIFY supplies their remaining time.
 	 */
 	public static int packMask(int account) {
+		if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_BOONS)
+			return 0;
 		State state = accounts.get(account);
 		int mask = 0;
 		if (state != null)
@@ -624,6 +628,8 @@ public final class AetherfallBoonService {
 
 	/** Fills the Account tab list. Sent after login and whenever the boons change. */
 	public static void sendPackList(Player p) {
+		if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_BOONS)
+			return;
 		State state = accounts.get(p.getAccount().getId());
 		if (state == null || p.getClientConnection() == null)
 			return;
@@ -677,6 +683,8 @@ public final class AetherfallBoonService {
 	}
 
 	public static State state(Player p) {
+		if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_BOONS)
+			return null;
 		if (p.isPlayerBot()) {
 			BotChronicle tracker = botChronicles.get(p.getObjectId());
 			return tracker == null || tracker.player != p ? null : tracker.dedicated ? tracker.state : accounts.get(p.getAccount().getId());

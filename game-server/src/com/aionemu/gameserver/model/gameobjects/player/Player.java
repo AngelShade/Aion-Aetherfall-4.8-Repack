@@ -478,12 +478,9 @@ public class Player extends Creature {
 
 	public void setCubeLimit() {
 		int expansions = getNpcExpands() + getQuestExpands() + getItemExpands();
-		int base = StorageType.CUBE.getLimit();
-		if (CustomConfig.UNIFIED_INVENTORY) {
-			base = CustomConfig.UNIFIED_INVENTORY_SLOTS;
-			expansions = Math.max(0, Math.min(expansions, CustomConfig.UNIFIED_INVENTORY_MAX_EXPANSIONS));
-		}
-		getInventory().setLimit(base + expansions * getInventory().getRowLength());
+		int configuredLimit = CustomConfig.computeCubeLimit(expansions);
+		int cubeItems = Math.max(0, getInventory().getLimit() - getInventory().getFreeSlots());
+		getInventory().setLimit(CustomConfig.applyCubeOccupiedFloor(configuredLimit, cubeItems));
 	}
 
 	public PlayerClass getPlayerClass() {

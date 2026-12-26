@@ -37,6 +37,7 @@ public final class PlayerBotEngine {
 	private String lastAction = "idle";
 	private State state = State.NON_COMBAT;
 	private int attempts;
+	volatile PlayerBotArbitration.Memory arbitrationMemory;
 
 	/** Re-resolve retained action keys from fresh, state-specific strategies on each tick. */
 	public boolean tick(State newState, List<Strategy> strategies, List<Multiplier> multipliers, int budget) {

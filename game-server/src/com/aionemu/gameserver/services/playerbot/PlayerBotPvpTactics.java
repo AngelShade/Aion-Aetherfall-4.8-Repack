@@ -128,6 +128,9 @@ final class PlayerBotPvpTactics {
    if(incoming!=null && incoming.getFirstTarget()==bot && incoming.getSkillTemplate().getProperties()!=null
     && incoming.getSkillTemplate().getProperties().getTargetRelation()==TargetRelationAttribute.ENEMY){pressure[0]=true;pressure[1]=true;}
   });
+  // A visibly stronger opponent puts immediate pressure on defensive cooldowns instead of waiting for 30% HP.
+  boolean outmatched=target instanceof Player enemy && PlayerBotPvp.power(enemy)>PlayerBotPvp.power(bot)*1.25;
+  if(outmatched && pressure[0])pressure[1]=true;
   double distance=PositionUtil.getDistance(bot,target);
   boolean melee=target instanceof Player p && !PlayerBotCombatPosition.ranged(p.getPlayerClass(),PlayerBotRules.roleFor(p.getPlayerClass()));
   boolean meleeClose=rangedRole && (melee || target.getTarget()==bot) && distance<kiteDistance(wits);

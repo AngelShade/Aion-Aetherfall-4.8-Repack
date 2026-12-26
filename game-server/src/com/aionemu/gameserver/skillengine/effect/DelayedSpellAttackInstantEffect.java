@@ -27,10 +27,15 @@ public class DelayedSpellAttackInstantEffect extends DamageEffect {
 
 		AttackUtil.calculateSkillResult(effect, valueWithDelta, this, true); // ignores shields on retail
 		final int finalPosition = this.position;
+		final long token = effect.armKillingBlowForPosition(finalPosition, delay + 500L);
 		ThreadPoolManager.getInstance().schedule(() ->  {
+			try {
 				effect.getEffected().getController().onAttack(effect, TYPE.DELAYDAMAGE, effect.getReserveds(finalPosition).getValue(), true,
 					LOG.DELAYEDSPELLATKINSTANT, hopType);
 				effect.getEffector().getObserveController().notifyAttackObservers(effect.getEffected(), effect.getSkillId());
+			} finally {
+				effect.releaseKillingBlow(token);
+			}
 		}, delay);
 	}
 

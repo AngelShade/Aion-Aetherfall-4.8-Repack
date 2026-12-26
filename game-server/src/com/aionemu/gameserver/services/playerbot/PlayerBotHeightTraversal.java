@@ -6,7 +6,7 @@ import com.aionemu.gameserver.geoEngine.models.GeoMap;
 /** Aion headless jump/drop adapter for MovementActions::JumpTo; ordinary walking stays strict.
  * The bounded ballistic envelope is a host adaptation, not a client physics emulation. */
 public final class PlayerBotHeightTraversal {
- public static final float GRAVITY=9.81f, MAX_RISE=1.6f, MAX_DROP=12, MAX_RANGE=8;
+ public static final float GRAVITY=9.81f, MAX_RISE=1.6f, MAX_DROP=12, MAX_RANGE=8, TAKEOFF_CURB_RADIUS=.6f;
  static final double FOLLOW_PRIORITY=PlayerBotEngine.MOVE+5;
  static boolean followRequired(boolean autonomous,PlayerBotRules.Order order,boolean leaderAlive,boolean movable,boolean mission,float dx,float dy,float dz) {
   return !autonomous && leaderAlive && movable && !mission && (order==PlayerBotRules.Order.FOLLOW || order==PlayerBotRules.Order.PASSIVE)
@@ -71,7 +71,8 @@ public final class PlayerBotHeightTraversal {
    }
    while(sample<=samples && System.nanoTime()<deadline) {
     Vector3f next=candidate.at(candidate.seconds*sample/samples);
-    if(!segment(map,instance,previous,next)){nextVariant();break;}
+    boolean takeoff=isTakeoffStep(candidate,previous,next);
+    if(!(takeoff?takeoffSegment(map,instance,previous,next):segment(map,instance,previous,next))){nextVariant();break;}
     previous=next;sample++;
    }
    if(prepared && sample>samples){done=true;result=candidate;}
@@ -126,21 +127,42 @@ public final class PlayerBotHeightTraversal {
   // A planned jump may choose a wide landing. Already airborne gravity must
   // settle on its actual first supporting floor, including a narrow ledge.
   if(plan.falling())return true;
-  // A supported body-sized landing, rather than a single ray on an edge.
+  // A supported body-sized landing, allowing up to 2 missing edge samples on a narrow ledge
+  // while still rejecting razor cliffs and any wall intersecting the body ring.
+  int supported=0;
   for(int d=0;d<8;d++) {
    float dx=.3f*(float)Math.cos(d*Math.PI/4),dy=.3f*(float)Math.sin(d*Math.PI/4);
-   float support=PlayerBotGroundSupport.floor(map,instance,plan.endX+dx,plan.endY+dy,plan.endZ+.3f,plan.endZ-.4f);
-   if(!Float.isFinite(support) || Math.abs(support-plan.endZ)>.35)return false;
    for(float h:new float[]{.1f,.75f,1.5f})if(!PlayerBotGroundNavigation.clearTraversal(map,instance,
     new Vector3f(plan.endX,plan.endY,plan.endZ+h),new Vector3f(plan.endX+dx,plan.endY+dy,plan.endZ+h)))return false;
+   float support=PlayerBotGroundSupport.floor(map,instance,plan.endX+dx,plan.endY+dy,plan.endZ+.3f,plan.endZ-.4f);
+   if(Float.isFinite(support) && Math.abs(support-plan.endZ)<=.35)supported++;
   }
+  return supported>=6;
+ }
+ /** True inside the first horizontal takeoff zone of a planned jump (not vertical falls or midair leaps). */
+ public static boolean isTakeoffStep(Plan plan,Vector3f from,Vector3f to) {
+  return plan!=null && !plan.falling() && !plan.leap() && from!=null && to!=null
+   && Math.hypot(from.x-plan.x(),from.y-plan.y())<TAKEOFF_CURB_RADIUS
+   && Math.hypot(to.x-plan.x(),to.y-plan.y())<=TAKEOFF_CURB_RADIUS;
+ }
+ /** First 0.6 m of a planned jump lets feet clear a small lip/curb (<= 0.30 m) while keeping
+  * strict 0.35/0.75/1.5 m body clearance and rejecting any closed door along the step. */
+ public static boolean takeoffSegment(GeoMap map,int instance,Vector3f from,Vector3f to) {
+  if(map==null || from==null || to==null || !finite(from.x,from.y,from.z,to.x,to.y,to.z))return false;
+  if(PlayerBotGroundNavigation.closedDoorBetween(map,instance,new Vector3f(from.x,from.y,from.z+.05f),new Vector3f(to.x,to.y,to.z+.05f)))return false;
+  double distance=Math.hypot(to.x-from.x,to.y-from.y);
+  float dx=distance<.001?1:(float)((to.x-from.x)/distance),dy=distance<.001?0:(float)((to.y-from.y)/distance);
+  for(float side:new float[]{-.3f,0,.3f})for(float height:new float[]{.35f,.75f,1.5f})
+   if(!PlayerBotGroundNavigation.clearTraversal(map,instance,new Vector3f(from.x-dy*side,from.y+dx*side,from.z+height),
+    new Vector3f(to.x-dy*side,to.y+dx*side,to.z+height)))return false;
   return true;
  }
  public static boolean segment(GeoMap map,int instance,Vector3f from,Vector3f to) {
   if(map==null || from==null || to==null || !finite(from.x,from.y,from.z,to.x,to.y,to.z))return false;
   double distance=Math.hypot(to.x-from.x,to.y-from.y);
   float dx=distance<.001?1:(float)((to.x-from.x)/distance),dy=distance<.001?0:(float)((to.y-from.y)/distance);
-  for(float side:new float[]{-.3f,0,.3f})for(float height:new float[]{.05f,.75f,1.5f})
+  // Center keeps the low 0.05 m foot ray; lateral rays clear a 0.35 m step/cross-slope (0.3 m * tan 45 deg = 0.30 m).
+  for(float side:new float[]{-.3f,0,.3f})for(float height:new float[]{side==0?.05f:.35f,.75f,1.5f})
    if(!PlayerBotGroundNavigation.clearTraversal(map,instance,new Vector3f(from.x-dy*side,from.y+dx*side,from.z+height),
     new Vector3f(to.x-dy*side,to.y+dx*side,to.z+height)))return false;
   return true;

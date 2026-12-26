@@ -19,6 +19,7 @@ public class DropNpc {
 
 	private final int objectIdId;
 	private Set<Integer> allowedLooters = new HashSet<>();
+	private int primaryLooterId = 0;
 	private Collection<Player> inRangePlayers = new ArrayList<>();
 	private Collection<Player> playerStatus = new ArrayList<>();
 	private Player lootingPlayer = null;
@@ -46,6 +47,15 @@ public class DropNpc {
 
 	public Set<Integer> getAllowedLooters() {
 		return allowedLooters;
+	}
+
+	/** Primary team looter under LEADER or ROUNDROBIN rules (0 for solo or FREEFORALL). */
+	public int getPrimaryLooterId() {
+		return primaryLooterId;
+	}
+
+	public void setPrimaryLooterId(int primaryLooterId) {
+		this.primaryLooterId = primaryLooterId;
 	}
 
 	public boolean isAllowedToLoot(Player player) {

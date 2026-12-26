@@ -1,0 +1,195 @@
+{
+  "id": "balaur-scouts",
+  "title": "Balaur Reconnaissance",
+  "minLevel": 25,
+  "maxLevel": 65,
+  "weight": 3,
+  "occupyOnFailure": true,
+  "namedDrop": 122099001,
+  "schedule": {
+    "everyMinutes": 240,
+    "atMinute": 15
+  },
+  "races": ["DRAKAN", "NAGA", "DRAGONET", "DRAGON", "LIZARDMAN"],
+  "first": "intercept-orders",
+  "stages": [
+    {
+      "id": "intercept-orders",
+      "type": "COLLECT",
+      "object": "scrolls",
+      "title": "Intercept Scout Dispatches",
+      "objective": "Gather {count} dropped scout dispatches",
+      "rating": "NORMAL",
+      "count": 5,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 240,
+      "success": "clear-ridge",
+      "failure": "ambush-patrol",
+      "say": {
+        "start": [
+          "notice|{enemy} forward scouts dropped encrypted dispatches along {road}!",
+          "warden|Collect those dispatches while we sweep the perimeter!"
+        ],
+        "progress": [
+          "warden|Every scroll we seize exposes their staging point!"
+        ],
+        "success": [
+          "warden|Look at these markings — their landing ridge is just {place}. Take it from them!"
+        ],
+        "failure": [
+          "notice|Balaur couriers burned part of the trail — cut through their patrol!"
+        ]
+      }
+    },
+    {
+      "id": "ambush-patrol",
+      "type": "KILL",
+      "title": "Silence the Outriders",
+      "objective": "Eliminate the Balaur vanguard",
+      "rating": "NORMAL",
+      "count": 7,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 240,
+      "setback": true,
+      "success": "clear-ridge",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Defeat the Balaur vanguard blocking access {place}!"
+        ],
+        "progress": [
+          "bots|Don't let a single scout escape to warn them!"
+        ],
+        "success": [
+          "warden|Vanguard down! Push up to their staging ridge {place}!"
+        ],
+        "failure": [
+          "notice|The Balaur fortify {road}."
+        ]
+      }
+    },
+    {
+      "id": "clear-ridge",
+      "type": "CAPTURE",
+      "title": "Claim the Staging Ridge",
+      "objective": "Hold the Balaur camp {place} until secured",
+      "rating": "ELITE",
+      "count": 40,
+      "perParticipant": 0,
+      "wave": 3,
+      "seconds": 300,
+      "group": true,
+      "success": "seal-beacons",
+      "failure": "break-vanguard",
+      "say": {
+        "start": [
+          "notice|Capture the Balaur staging camp {place}!",
+          "warden|Drive them out of the camp and hold the ground!"
+        ],
+        "progress": [
+          "warden|Stay inside the camp — we're pushing back their banner!",
+          "bots|Almost secured! Watch for counter-drops!"
+        ],
+        "success": [
+          "warden|The ridge is ours! Now smash their summoning beacons before reinforcements drop!"
+        ],
+        "failure": [
+          "notice|Enemy reinforcements overwhelmed the ridge — break their elite vanguard!"
+        ]
+      }
+    },
+    {
+      "id": "break-vanguard",
+      "type": "KILL",
+      "title": "Break the Shock Squad",
+      "objective": "Defeat the Balaur elite vanguard",
+      "rating": "ELITE",
+      "count": 4,
+      "perParticipant": 34,
+      "wave": 2,
+      "seconds": 300,
+      "group": true,
+      "setback": true,
+      "success": "seal-beacons",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Break the Balaur elite vanguard {place}!"
+        ],
+        "progress": [
+          "warden|Focus down their strongest fighters!"
+        ],
+        "success": [
+          "warden|Now move in and destroy their summoning beacons!"
+        ],
+        "failure": [
+          "notice|The Balaur vanguard holds the ridge above {road}."
+        ]
+      }
+    },
+    {
+      "id": "seal-beacons",
+      "type": "DESTROY",
+      "object": "portal",
+      "title": "Shatter the Field Beacons",
+      "objective": "Destroy {count} Balaur field stones",
+      "rating": "ELITE",
+      "count": 4,
+      "perParticipant": 34,
+      "wave": 3,
+      "seconds": 330,
+      "group": true,
+      "success": "commander",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Destroy the Balaur field beacons before their commander lands!",
+          "warden|Bring down those stones right now!"
+        ],
+        "progress": [
+          "warden|Another beacon cracked! Keep going!"
+        ],
+        "success": [
+          "warden|All beacons shattered! Brace yourselves — {boss} is dropping in personally!",
+          "boss|Insects! You ruin my forward post — I shall carve your wings off!"
+        ],
+        "failure": [
+          "notice|Balaur portals lock down the ridge."
+        ]
+      }
+    },
+    {
+      "id": "commander",
+      "type": "BOSS",
+      "title": "Slay {boss}",
+      "objective": "Defeat {boss}",
+      "rating": "BOSS",
+      "count": 2,
+      "wave": 2,
+      "seconds": 600,
+      "phases": [75, 50, 25],
+      "success": "end",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|{boss} leads the Balaur counterstrike!",
+          "warden|Everyone on {boss}!"
+        ],
+        "phase": [
+          "boss|Drakan, descend and purge them!",
+          "boss|Form a drake shield! Cut their lines!",
+          "boss|You dare bleed a Balaur commander?! Crush them!"
+        ],
+        "success": [
+          "notice|{boss} has been slain! The Balaur threat along {road} collapses.",
+          "warden|That will keep the legion off {road}. Well fought!"
+        ],
+        "failure": [
+          "notice|{boss} fortifies the ridge above {road}."
+        ]
+      }
+    }
+  ]
+}

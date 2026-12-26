@@ -87,8 +87,10 @@ public class AccountService {
 		CharacterBanInfo cbi = PlayerPunishmentsDAO.getCharBanInfo(playerId);
 		PlayerAppearance appereance = PlayerAppearanceDAO.load(playerId);
 		// Load only equipment and its stones to display on character selection screen
-		List<PlayerAccountData.VisibleItem> equipment = InventoryDAO.loadVisibleEquipment(playerId);
+		PlayerAccountData.CharWeaponFx[] fxHolder = { PlayerAccountData.CharWeaponFx.NONE };
+		List<PlayerAccountData.VisibleItem> equipment = InventoryDAO.loadVisibleEquipment(playerId, fx -> fxHolder[0] = fx);
 		PlayerAccountData playerAccData = new PlayerAccountData(playerCommonData, appereance, cbi, equipment);
+		playerAccData.setCharWeaponFx(fxHolder[0]);
 		PlayerDAO.setCreationDeletionTime(playerAccData);
 		return playerAccData;
 	}

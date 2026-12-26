@@ -527,12 +527,24 @@ final class PlayerBotQuestMaterials {
   if(!session.world() || bot.isInInstance())return false;plan(session);
   state.excluded.entrySet().removeIf(e->e.getValue()<=now);
   var decision=new PlayerBotWorldTravel.Decision(bot);
-  var selection=decision.nearest(state.places,p->!state.excluded.containsKey(p));
-  if(selection==null || !Double.isFinite(selection.score()))return false;
-  var destination=selection.place();double distance=decision.distance(selection);
+  // Keep an in-flight destination until arrival, stall, exclusion or requirement change
+  // instead of switching to another spawn every tick while walking around curves.
+  PlayerBotWorldTravel.Place destination=state.destination;
+  double distance=Double.POSITIVE_INFINITY;
+  if(destination!=null && !state.excluded.containsKey(destination) && state.places.contains(destination)) {
+   distance=decision.distance(destination);
+   if(!Double.isFinite(distance))destination=null;
+  } else destination=null;
+  if(destination==null) {
+   var selection=decision.nearest(state.places,p->!state.excluded.containsKey(p));
+   if(selection==null || !Double.isFinite(selection.score()))return false;
+   destination=selection.place();distance=decision.distance(selection);
+  }
   if(!destination.equals(state.destination)){state.destination=destination;state.progress=now;state.best=distance;}
+  if(distance<=4){state.excluded.put(destination,now+60000);state.destination=null;return false;}
+  if(destination.map()==bot.getWorldId() && navigation.tripProtectedFor("PlayerBotQuestMaterials",destination.x(),destination.y(),destination.z())){state.progress=now;return false;}
   if(distance+1<state.best){state.best=distance;state.progress=now;}
-  if(distance<=4 || now-state.progress>30000){state.excluded.put(destination,now+60000);state.destination=null;return false;}
+  if(now-state.progress>30000){state.excluded.put(destination,now+60000);state.destination=null;return false;}
   boolean moved=data.aerial().contains(destination)?aerialMove(session,destination,navigation,decision):decision.move(destination,navigation);
   // A place the walker reported as unreachable leaves the choice at once, instead of being asked for every tick until the 30 s stall rule.
   if(!moved && navigation.routeFailed()){state.excluded.put(destination,now+120000);state.destination=null;}

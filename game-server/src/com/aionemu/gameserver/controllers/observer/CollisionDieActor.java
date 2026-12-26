@@ -37,7 +37,8 @@ public class CollisionDieActor extends AbstractCollisionObserver {
 	}
 
 	public static void kill(Creature creature) {
-		if (creature.getController().die() && creature instanceof Player player)
+		if (creature.getController().die() && creature instanceof Player player
+			&& !(player.isWorldBot() && com.aionemu.gameserver.services.playerbot.PlayerBotSieges.activeParticipant(player)))
 			PlayerReviveService.scheduleReviveAtBase(player, 2500, 0);
 	}
 }

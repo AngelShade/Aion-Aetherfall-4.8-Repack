@@ -5,6 +5,7 @@ import java.nio.file.*;
 import java.util.*;
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.Race;
+import com.aionemu.gameserver.model.templates.zone.ZoneClassName;
 import com.aionemu.gameserver.model.templates.zone.ZoneInfo;
 
 /** Prepared road beats. Geometry searches belong to the offline builder, never the actor tick. */
@@ -86,7 +87,14 @@ final class PlayerBotWardenBeats {
      residents.add(new Boundary(spawn.getX(),spawn.getY(),spawn.getZ(),65,"native friendly resident cluster"));
    }
    for(var p:residents)if(residents.stream().filter(q->Math.abs(p.z()-q.z())<20 && Math.hypot(p.x()-q.x(),p.y()-q.y())<=70).limit(5).count()>=5)add(p);
-   zones=DataManager.ZONE_DATA.getZones(map).stream().filter(z->z.getZoneTemplate().getName().matches(".*(VILLAGE|TOWN|CITY|FORTRESS|CITADEL).*" )).toList();
+   zones=DataManager.ZONE_DATA.getZones(map).stream().filter(z->settlementZone(z,boundaries)).toList();
+  }
+  static boolean settlementZone(ZoneInfo z,List<Boundary> boundaries) {
+   var t=z.getZoneTemplate();
+   return settlementZone(t.getName(),t.getZoneType(),boundaries.isEmpty() || boundaries.stream().anyMatch(b->z.getArea().isInside3D(b.x(),b.y(),b.z())));
+  }
+  static boolean settlementZone(String name,ZoneClassName type,boolean hasBoundaryInside) {
+   return type==ZoneClassName.SUB && name!=null && name.matches(".*(VILLAGE|TOWN|CITY|FORTRESS|CITADEL).*") && hasBoundaryInside;
   }
   private static long cell(int x,int y){return ((long)x<<32)|Integer.toUnsignedLong(y);}
   boolean contains(PlayerBotNavigation.Point p) {

@@ -55,7 +55,7 @@ public class TargetRangeProperty {
 				if (properties.getTargetMaxCount() == 1 && properties.getFirstTarget() != FirstTargetAttribute.POINT)
 					break;
 				if (skillEffector instanceof Player effector) {
-					var protectedTravellers=com.aionemu.gameserver.services.playerbot.PlayerBotWardens.supportMembers(effector);
+					var protectedTravellers=com.aionemu.gameserver.services.playerbot.PlayerBotSupport.publicSupportMembers(effector);
 					if(!protectedTravellers.isEmpty()) {
 						effectedList.clear();if(checkCommonRequirements(effector,skillEffector,skillTemplate))effectedList.add(effector);
 						for(Player member:protectedTravellers)if(checkCommonRequirements(member,skillEffector,skillTemplate)
@@ -73,8 +73,13 @@ public class TargetRangeProperty {
 					}
 					if (team != null) {
 						effectedList.clear();
+						boolean bot = effector.isPlayerBot();
+						boolean botDueling = bot && com.aionemu.gameserver.services.DuelService.getInstance().isDueling(effector);
 						for (Player member : team.getMembers()) {
 							if (!member.isPlaying())
+								continue;
+							if (bot && com.aionemu.gameserver.services.playerbot.PlayerBotSupport.duelBlocked(member == effector, botDueling,
+								com.aionemu.gameserver.services.DuelService.getInstance().isDueling(member)))
 								continue;
 							if (!checkCommonRequirements(member, skillEffector, skillTemplate))
 								continue;

@@ -36,7 +36,15 @@ public class UnstableIdeEnergyAI extends NpcAI {
 	}
 
 	private void scheduleSkill(int delay) {
+		cancelSkillTask();
 		skillTask = ThreadPoolManager.getInstance().schedule(() -> AIActions.useSkill(this, 21559), delay);
+	}
+
+	private void cancelSkillTask() {
+		Future<?> task = skillTask;
+		skillTask = null;
+		if (task != null)
+			task.cancel(true);
 	}
 
 	@Override
@@ -50,7 +58,7 @@ public class UnstableIdeEnergyAI extends NpcAI {
 
 	@Override
 	protected void handleDespawned() {
-		skillTask.cancel(true);
+		cancelSkillTask();
 		super.handleDespawned();
 	}
 }

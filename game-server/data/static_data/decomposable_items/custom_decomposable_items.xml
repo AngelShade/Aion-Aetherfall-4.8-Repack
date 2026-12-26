@@ -21553,7 +21553,7 @@
 		<set>
 			<item id="188052993" chance="48"/><!-- +8 Snowball -->
 			<item id="188052994" chance="5"/><!-- +9 Snowball -->
-			<item id="188052994" chance="1"/><!-- +9 Snowball -->
+			<item id="188052995" chance="1"/><!-- +10 Brilliant Snowball -->
 			<bundle chance="34.5">
 				<item id="188052996"/><!-- [Event] Broken Snow Bundle -->
 				<item id="182007148"/><!-- [Event] Snowflake Crystal -->

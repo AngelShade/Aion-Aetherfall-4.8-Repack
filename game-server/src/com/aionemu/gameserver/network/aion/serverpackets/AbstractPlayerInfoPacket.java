@@ -5,6 +5,7 @@ import java.util.List;
 import com.aionemu.gameserver.configs.main.SecurityConfig;
 import com.aionemu.gameserver.dao.MailDAO;
 import com.aionemu.gameserver.dao.PlayerSettingsDAO;
+import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.account.CharacterBanInfo;
 import com.aionemu.gameserver.model.account.PlayerAccountData;
 import com.aionemu.gameserver.model.gameobjects.Item;
@@ -16,6 +17,7 @@ import com.aionemu.gameserver.network.aion.AionConnection;
 import com.aionemu.gameserver.network.aion.AionServerPacket;
 import com.aionemu.gameserver.services.BrokerService;
 import com.aionemu.gameserver.services.LegionService;
+import com.aionemu.gameserver.services.WeaponPlusAura;
 import com.aionemu.gameserver.services.player.MultiClientingService;
 
 /**
@@ -95,7 +97,7 @@ public abstract class AbstractPlayerInfoPacket extends AionServerPacket {
 		writeC(playerAppearance.getLegLength());
 		writeC(playerAppearance.getShoulders());
 		writeC(playerAppearance.getFaceShape());
-		writeC(0x00); // always 0 may be acessLevel
+		writeC(pcd.getRace() == Race.ASMODIANS && playerAppearance.isHideMane() ? 1 : 0); // look[0x41]: Asmodian back mane/tail hide flag
 		writeC(0x00); // sometimes 0xC7 (199) for all chars, else 0
 		writeC(0x00); // sometimes 0x04 (4) for all chars, else 0
 		writeF(playerAppearance.getHeightScale());
@@ -159,7 +161,7 @@ public abstract class AbstractPlayerInfoPacket extends AionServerPacket {
 			writeD(item.getItemSkinTemplate().getTemplateId());
 			writeD(item.getGodStoneId());
 			writeDyeInfo(item.getItemColor());
-			writeH(item.getItemEnchantParam());
+			writeH(WeaponPlusAura.packEnchantParam(item));
 			writeH(0); // 4.7
 		}
 	}

@@ -1,91 +1,91 @@
-# level	track (0 free, 1 premium, 2 advanced)	item_id	quantity	name	description	class_bundle (NONE/NORMAL/GREATER/MAJOR)
-1	0	186000237	20	Ancient Coin	Ancient Coins toward level-65 equipment and supplies from Ancient Coin merchants.	NONE
-1	1	166020000	1	Omega Enchantment Stone	Endgame equipment enchantment material, including eligible equipment amplification. Enchantment can fail.	NONE
-1	2	166020000	2	Omega Enchantment Stone	Endgame equipment enchantment material, including eligible equipment amplification. Enchantment can fail.	NONE
-2	0	186000236	15	Blood Mark	Blood Marks toward equipment and supplies from Blood Mark merchants.	NONE
-2	1	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-2	2	166030013	2	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-3	0	188053666	1	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-3	1	188052741	2	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-3	2	188052741	3	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-4	0	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-4	1	188053666	2	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-4	2	188053666	3	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-5	0	188052741	2	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-5	1	188053750	2	Gladiator Stigma Bundle	One random chargeable normal stigma of your advanced class per bundle. Duplicate copies are used for 4.8 stigma charging.	NORMAL
-5	2	188053761	2	Gladiator Greater Stigma Bundle	One random chargeable greater stigma of your advanced class per bundle. Duplicate copies are used for 4.8 stigma charging.	GREATER
-6	0	186000237	20	Ancient Coin	Ancient Coins toward level-65 equipment and supplies from Ancient Coin merchants.	NONE
-6	1	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-6	2	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-7	0	186000237	20	Ancient Coin	Ancient Coins toward level-65 equipment and supplies from Ancient Coin merchants.	NONE
-7	1	166020000	1	Omega Enchantment Stone	Endgame equipment enchantment material, including eligible equipment amplification. Enchantment can fail.	NONE
-7	2	166020000	2	Omega Enchantment Stone	Endgame equipment enchantment material, including eligible equipment amplification. Enchantment can fail.	NONE
-8	0	186000236	15	Blood Mark	Blood Marks toward equipment and supplies from Blood Mark merchants.	NONE
-8	1	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-8	2	166030013	2	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-9	0	188053666	1	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-9	1	188052741	2	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-9	2	188052741	3	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-10	0	188053321	1	[Event] Empyrean Plume Chest	Choose an Attack or Magic Boost Empyrean Plume for your faction in the native selection window. Each chest gives one plume.	NONE
-10	1	188053761	2	Gladiator Greater Stigma Bundle	One random chargeable greater stigma of your advanced class per bundle. Duplicate copies are used for 4.8 stigma charging.	GREATER
-10	2	188053772	2	Gladiator Major Stigma Bundle	One random chargeable major stigma of your advanced class per bundle. Duplicate copies are used for 4.8 stigma charging.	MAJOR
-11	0	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-11	1	166150019	2	Assured Greater Felicitous Socketing (Mythic)	100% manastone socketing aid for eligible Mythic equipment up to level 65. Consumed with the socketing attempt.	NONE
-11	2	166150019	3	Assured Greater Felicitous Socketing (Mythic)	100% manastone socketing aid for eligible Mythic equipment up to level 65. Consumed with the socketing attempt.	NONE
-12	0	186000237	20	Ancient Coin	Ancient Coins toward level-65 equipment and supplies from Ancient Coin merchants.	NONE
-12	1	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-12	2	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-13	0	186000237	20	Ancient Coin	Ancient Coins toward level-65 equipment and supplies from Ancient Coin merchants.	NONE
-13	1	166020000	1	Omega Enchantment Stone	Endgame equipment enchantment material, including eligible equipment amplification. Enchantment can fail.	NONE
-13	2	166020000	2	Omega Enchantment Stone	Endgame equipment enchantment material, including eligible equipment amplification. Enchantment can fail.	NONE
-14	0	186000236	15	Blood Mark	Blood Marks toward equipment and supplies from Blood Mark merchants.	NONE
-14	1	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-14	2	166030013	2	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-15	0	166020000	1	Omega Enchantment Stone	Endgame equipment enchantment material, including eligible equipment amplification. Enchantment can fail.	NONE
-15	1	110900234	1	[Event] Dynasty Light Armor	Permanent native event Dynasty Light Armor appearance. An event edition for equipment remodeling.	NONE
-15	2	110900233	1	[Event] Dynasty Heavy Armor	Permanent native event Dynasty Heavy Armor appearance. An event edition for equipment remodeling.	NONE
-16	0	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-16	1	188053666	2	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-16	2	188053666	3	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-17	0	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-17	1	166150019	2	Assured Greater Felicitous Socketing (Mythic)	100% manastone socketing aid for eligible Mythic equipment up to level 65. Consumed with the socketing attempt.	NONE
-17	2	166150019	3	Assured Greater Felicitous Socketing (Mythic)	100% manastone socketing aid for eligible Mythic equipment up to level 65. Consumed with the socketing attempt.	NONE
-18	0	186000237	20	Ancient Coin	Ancient Coins toward level-65 equipment and supplies from Ancient Coin merchants.	NONE
-18	1	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-18	2	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-19	0	168100002	1	Aether Palette	Opens every dye color in the Wardrobe palette for your whole account. Dye equipment freely and without limits.	NONE
-19	1	166020000	1	Omega Enchantment Stone	Endgame equipment enchantment material, including eligible equipment amplification. Enchantment can fail.	NONE
-19	2	166020000	2	Omega Enchantment Stone	Endgame equipment enchantment material, including eligible equipment amplification. Enchantment can fail.	NONE
-20	0	188053750	2	Gladiator Stigma Bundle	One random chargeable normal stigma of your advanced class per bundle. Duplicate copies are used for 4.8 stigma charging.	NORMAL
-20	1	188053772	2	Gladiator Major Stigma Bundle	One random chargeable major stigma of your advanced class per bundle. Duplicate copies are used for 4.8 stigma charging.	MAJOR
-20	2	188053321	2	[Event] Empyrean Plume Chest	Choose an Attack or Magic Boost Empyrean Plume for your faction in the native selection window. Each chest gives one plume.	NONE
-21	0	188053666	1	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-21	1	188052741	2	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-21	2	188052741	3	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-22	0	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-22	1	188053666	2	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-22	2	188053666	3	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-23	0	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-23	1	166150019	2	Assured Greater Felicitous Socketing (Mythic)	100% manastone socketing aid for eligible Mythic equipment up to level 65. Consumed with the socketing attempt.	NONE
-23	2	166150019	3	Assured Greater Felicitous Socketing (Mythic)	100% manastone socketing aid for eligible Mythic equipment up to level 65. Consumed with the socketing attempt.	NONE
-24	0	186000237	20	Ancient Coin	Ancient Coins toward level-65 equipment and supplies from Ancient Coin merchants.	NONE
-24	1	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-24	2	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-25	0	188053761	1	Gladiator Greater Stigma Bundle	One random chargeable greater stigma of your advanced class per bundle. Duplicate copies are used for 4.8 stigma charging.	GREATER
-25	1	190100151	1	Shugo Gyrocopter	Permanent character-bound Shugo Gyrocopter. Ride at level 60. This edition cannot be traded.	NONE
-25	2	166150019	5	Assured Greater Felicitous Socketing (Mythic)	100% manastone socketing aid for eligible Mythic equipment up to level 65. Consumed with the socketing attempt.	NONE
-26	0	186000236	15	Blood Mark	Blood Marks toward equipment and supplies from Blood Mark merchants.	NONE
-26	1	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-26	2	166030013	2	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-27	0	188053666	1	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-27	1	188052741	2	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-27	2	188052741	3	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-28	0	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one of 18 level-60 composite manastones per bundle in the native selection window. Pick stats for your build.	NONE
-28	1	188053666	2	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-28	2	188053666	3	[Event] Ceramium Medal Box	Open each native event box for 1-3 Ceramium Medals toward Abyss equipment. Quantity is random.	NONE
-29	0	166030013	1	[Event] Tempering Solution	Native event material for tempering eligible plumes and accessories. Tempering can fail.	NONE
-29	1	166150019	2	Assured Greater Felicitous Socketing (Mythic)	100% manastone socketing aid for eligible Mythic equipment up to level 65. Consumed with the socketing attempt.	NONE
-29	2	166150019	3	Assured Greater Felicitous Socketing (Mythic)	100% manastone socketing aid for eligible Mythic equipment up to level 65. Consumed with the socketing attempt.	NONE
-30	0	188052319	1	[Event] Dragon Lord's Wing Box	Native event box containing Tiamat's Spectral Wings. A permanent Dragon Lord wing reward; equip at level 60.	NONE
-30	1	190020133	1	[Event] Stormwing Egg	Adopt a permanent Stormwing pet from this native event egg. Supports automatic looting and automatic food/scroll use.	NONE
-30	2	188053646	1	Nether Dragon King's Sealed Box	Choose one level-65 Mythic Nether Dragon King weapon or shield from 14 native options. Keep the original item stats and selection window.	NONE
+# level	track(0=Free,1=Premium,2=Advanced)	item_id	count	name	description	class_bundle(optional:NORMAL,GREATER,MAJOR)
+1	0	164002111	10	Greater Running Scroll (1 hour)	Ten 1-hour running speed scrolls for winter travel across Atreia.	NONE
+1	1	188053940	3	[Event] Santa Dandi Transformation Candy Box	Three festive Solorius Dandi transformation candy boxes matched to your class and faction.	NONE
+1	2	188051720	1	[Event] Unidentifiable Solorius Box	A mystery Solorius box containing festive cookies, wine, or seasonal home decor.	NONE
+2	0	186000237	15	Ancient Coin	Fifteen Ancient Coins toward veteran merchant gear and remodeling supplies.	NONE
+2	1	166000193	2	Gamma Enchantment Stone	Two mid-tier enchantment stones to reinforce leveling and veteran gear.	NONE
+2	2	166000194	2	Delta Enchantment Stone	Two high-tier enchantment stones for Fabled and Eternal equipment.	NONE
+3	0	164002112	10	Greater Courage Scroll (1 hour)	Ten 1-hour physical attack speed scrolls for dungeon and open-world hunts.	NONE
+3	1	164002114	15	Major Crit Strike Scroll (1 hour)	Fifteen 1-hour physical critical strike scrolls for endgame combat.	NONE
+3	2	188053848	3	Healthy Polar Bear Transformation Candy Box	Three festive Polar Bear candy boxes (3 candies each) matched to your faction.	NONE
+4	0	166000191	2	Alpha Enchantment Stone	Two foundational enchantment stones to strengthen early gear.	NONE
+4	1	166100007	10	Supplements (Eternal)	Ten Eternal enchantment supplements to improve upgrade odds.	NONE
+4	2	166100010	10	Supplements (Mythic)	Ten Mythic enchantment supplements for high-grade gear attempts.	NONE
+5	0	125040048	1	[Event] Solorius Deer Hat	Festive Solorius reindeer headgear for the winter celebration.	NONE
+5	1	125040125	1	Siel's Solorius Beret	Classic winter Solorius beret appearance for seasonal fashion.	NONE
+5	2	110900680	1	Snowman Skin	Playful Solorius snowman costume appearance for holiday events.	NONE
+6	0	164002113	10	Greater Awakening Scroll (1 hour)	Ten 1-hour casting speed scrolls for mages and support classes.	NONE
+6	1	164002115	15	Major Crit Spell Scroll (1 hour)	Fifteen 1-hour magical critical strike scrolls for endgame encounters.	NONE
+6	2	169620053	3	Berdin's 20% Drop Amulet	Three temporary drop-rate boost amulets for dungeon runs and boss hunts.	NONE
+7	0	186000236	10	Blood Mark	Ten Blood Marks earned toward Katalam and Danaria PvP equipment.	NONE
+7	1	169620053	2	Berdin's 20% Drop Amulet	Two temporary drop-rate boost amulets for hunting and instance farming.	NONE
+7	2	166150016	2	Felicitous Socketing (Mythic)	Two Mythic manastone socketing aids to improve difficult slot odds.	NONE
+8	0	188053940	2	[Event] Santa Dandi Transformation Candy Box	Two festive Solorius Dandi transformation candy boxes matched to your faction.	NONE
+8	1	166150004	2	Felicitous Socketing (Eternal)	Two Eternal manastone socketing aids for Eternal armor and weapons.	NONE
+8	2	166000195	2	Epsilon Enchantment Stone	Two endgame enchantment stones for Eternal and Mythic gear.	NONE
+9	0	166000192	2	Beta Enchantment Stone	Two enchantment stones for stepping up mid-level equipment.	NONE
+9	1	166000194	2	Delta Enchantment Stone	Two high-tier enchantment stones for veteran upgrades.	NONE
+9	2	186000051	2	Major Ancient Crown	Two Major Ancient Crowns exchangeable for Abyss Points.	NONE
+10	0	188051720	1	[Event] Unidentifiable Solorius Box	A mystery Solorius gift box with festive treats or holiday housing items.	NONE
+10	1	190020061	1	Snowy Radama Egg	Permanent wintry Snowy Radama companion egg for the Solorius season.	NONE
+10	2	110900961	1	Refined Santa Coat	Tailored Solorius winter coat appearance for seasonal styling.	NONE
+11	0	161000004	2	Tombstone of Revival	Two emergency self-revival stones for dangerous expeditions.	NONE
+11	1	186000052	2	Greater Ancient Crown	Two Greater Ancient Crowns exchangeable for Abyss Points.	NONE
+11	2	188053666	1	[Event] Ceramium Medal Box	Opens for 1 to 3 Ceramium Medals toward Abyss officer equipment.	NONE
+12	0	186000237	20	Ancient Coin	Twenty Ancient Coins for veteran gear and consumables.	NONE
+12	1	188053666	1	[Event] Ceramium Medal Box	Opens for 1 to 3 Ceramium Medals toward Abyss officer equipment.	NONE
+12	2	188053745	1	Elegant High Grade Composite Manastone Bundle	Awards one random high-grade level 65 composite manastone.	NONE
+13	0	169620002	2	[Event] Lodas Amulet	Two festive XP boost amulets to accelerate leveling and quests.	NONE
+13	1	188053905	1	Faded High Grade Composite Manastone Bundle	Awards one random high-grade composite manastone for endgame socketing.	NONE
+13	2	166100011	10	Greater Supplements (Mythic)	Ten Greater Mythic supplements for high-level enchantment pushes.	NONE
+14	0	166150003	2	Felicitous Socketing (Fabled)	Two Fabled manastone socketing aids for mid-tier gear builds.	NONE
+14	1	166100008	10	Greater Supplements (Eternal)	Ten Greater Eternal supplements to bolster upgrade chances.	NONE
+14	2	188053761	1	Gladiator Greater Stigma Bundle	Class-matched chargeable Greater Stigma bundle for your ascended class.	GREATER
+15	0	169600206	1	[Emotion Card] Snowman	Permanent Solorius Snowman emote card for winter celebrations.	NONE
+15	1	125045436	1	Snowkissed Boarding Hat	Winter alpine boarding headgear appearance.	NONE
+15	2	110900508	1	Frosted Ensemble	Elegant frost-trimmed winter attire appearance.	NONE
+16	0	186000236	15	Blood Mark	Fifteen Blood Marks for endgame PvP battleground gear.	NONE
+16	1	188053750	1	Gladiator Stigma Bundle	Class-matched chargeable Normal Stigma bundle for your ascended class.	NORMAL
+16	2	166030013	1	[Event] Tempering Solution	Scarce Tempering Solution for attempting an Empyrean Plume or accessory upgrade.	NONE
+17	0	166000193	2	Gamma Enchantment Stone	Two mid-tier enchantment stones for steady weapon and armor growth.	NONE
+17	1	166000194	2	Delta Enchantment Stone	Two high-tier enchantment stones for veteran upgrades.	NONE
+17	2	188053666	1	[Event] Ceramium Medal Box	Opens for 1 to 3 Ceramium Medals toward Abyss officer gear.	NONE
+18	0	188053848	2	Healthy Polar Bear Transformation Candy Box	Two Polar Bear candy boxes (3 candies each) matched to your faction.	NONE
+18	1	166150018	1	Assured Greater Felicitous Socketing (Eternal)	Guaranteed manastone socketing aid for Eternal equipment.	NONE
+18	2	166020000	1	Omega Enchantment Stone	Precious Omega Enchantment Stone for high-tier enchantment pushes.	NONE
+19	0	186000053	2	Ancient Crown	Two Ancient Crowns exchangeable for Abyss Points.	NONE
+19	1	188053745	1	Elegant High Grade Composite Manastone Bundle	Awards one random high-grade level 65 composite manastone.	NONE
+19	2	166150019	1	Assured Greater Felicitous Socketing (Mythic)	Guaranteed manastone socketing aid for Mythic equipment.	NONE
+20	0	188053750	1	Gladiator Stigma Bundle	Class-matched chargeable Normal Stigma bundle for your ascended class.	NORMAL
+20	1	110900738	1	Snowkissed Boarding Outfit	Matching winter alpine boarding outfit appearance.	NONE
+20	2	188053321	1	[Event] Empyrean Plume Chest	Choose one faction-matched Attack or Magic Boost Empyrean Plume to temper.	NONE
+21	0	186000237	25	Ancient Coin	Twenty-five Ancient Coins for veteran merchant exchanges.	NONE
+21	1	188053666	1	[Event] Ceramium Medal Box	Opens for 1 to 3 Ceramium Medals toward Abyss officer equipment.	NONE
+21	2	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one level 65 composite manastone tailored to your build.	NONE
+22	0	166100005	10	Greater Supplements (Fabled)	Ten Greater Fabled supplements for gear enchantment attempts.	NONE
+22	1	166030013	1	[Event] Tempering Solution	Scarce Tempering Solution for attempting an Empyrean Plume or accessory upgrade.	NONE
+22	2	188053772	1	Gladiator Major Stigma Bundle	Class-matched chargeable Major Stigma bundle for your ascended class.	MAJOR
+23	0	169620010	2	Berdin's 50% XP Amulet	Two temporary 50% XP amulets to help characters reach level 65.	NONE
+23	1	166000195	2	Epsilon Enchantment Stone	Two endgame enchantment stones for Eternal and Mythic gear.	NONE
+23	2	188053666	1	[Event] Ceramium Medal Box	Opens for 1 to 3 Ceramium Medals toward Abyss officer equipment.	NONE
+24	0	186000236	15	Blood Mark	Fifteen Blood Marks for endgame PvP progression.	NONE
+24	1	188053761	1	Gladiator Greater Stigma Bundle	Class-matched chargeable Greater Stigma bundle for your ascended class.	GREATER
+24	2	166030013	1	[Event] Tempering Solution	Scarce Tempering Solution for attempting an Empyrean Plume or accessory upgrade.	NONE
+25	0	188051879	1	Solorius Furniture Set Box	Complete Solorius housing collection containing Display, Functional, Decorative, and Garden packs.	NONE
+25	1	168100002	1	Aether Palette	Unlocks reusable color customization inside the Aetherfall Wardrobe.	NONE
+25	2	190020133	1	[Event] Stormwing Egg	Permanent Stormwing companion with automatic looting and dual combat buff slots.	NONE
+26	0	188053666	1	[Event] Ceramium Medal Box	Opens for 1 to 3 Ceramium Medals toward Abyss officer gear.	NONE
+26	1	166020000	1	Omega Enchantment Stone	Precious Omega Enchantment Stone for endgame enchantment attempts.	NONE
+26	2	166020000	1	Omega Enchantment Stone	Precious Omega Enchantment Stone for endgame enchantment attempts.	NONE
+27	0	166000194	2	Delta Enchantment Stone	Two high-tier enchantment stones for Fabled and Eternal gear.	NONE
+27	1	188053666	1	[Event] Ceramium Medal Box	Opens for 1 to 3 Ceramium Medals toward Abyss officer equipment.	NONE
+27	2	188053666	1	[Event] Ceramium Medal Box	Opens for 1 to 3 Ceramium Medals toward Abyss officer equipment.	NONE
+28	0	188053904	1	Faded Middle Grade Composite Manastone Bundle	Awards one random middle-grade composite manastone.	NONE
+28	1	166150019	1	Assured Greater Felicitous Socketing (Mythic)	Guaranteed manastone socketing aid for Mythic equipment.	NONE
+28	2	166030013	1	[Event] Tempering Solution	Scarce Tempering Solution for attempting an Empyrean Plume or accessory upgrade.	NONE
+29	0	186000237	30	Ancient Coin	Thirty Ancient Coins for veteran equipment and consumables.	NONE
+29	1	188052741	1	[Event] Brilliant Composite Manastone Bundle	Choose one level 65 composite manastone tailored to your build.	NONE
+29	2	166020000	1	Omega Enchantment Stone	Precious Omega Enchantment Stone for endgame enchantment pushes.	NONE
+30	0	110900932	1	Dashing Solorius Costume	Grand Free Solorius finale: tailored seasonal holiday outfit appearance.	NONE
+30	1	190100128	1	Snowkissed Aetherboard	Grand Premium Solorius finale: permanent winter Snowkissed Aetherboard mount.	NONE
+30	2	187060166	1	Trillirunerk's Ice Flame Feather	Grand Advanced Solorius finale: permanent Mythic level 65 frost-flame wings.	NONE

@@ -64,6 +64,7 @@ public class PlayerAppearance implements Cloneable {
 	private int facialRate;
 	private int voice;
 	private float heightScale;
+	private boolean hideMane;
 
 	public int getFace() {
 		return face;
@@ -487,5 +488,13 @@ public class PlayerAppearance implements Cloneable {
 
 	public void setHeightScale(float heightScale) {
 		this.heightScale = heightScale;
+	}
+
+	public boolean isHideMane() {
+		return hideMane;
+	}
+
+	public void setHideMane(boolean hideMane) {
+		this.hideMane = hideMane;
 	}
 }

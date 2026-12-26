@@ -65,7 +65,9 @@ final class PlayerBotNavigation {
 	private static final java.util.concurrent.atomic.AtomicLong LEAP_LOG=new java.util.concurrent.atomic.AtomicLong(),NO_LANDING_LOG=new java.util.concurrent.atomic.AtomicLong(),PACING_LOG=new java.util.concurrent.atomic.AtomicLong();
 	static long pacingEvents(){return PACING_LOG.get();}
 	private final PlayerBotMotionWatch motionWatch=new PlayerBotMotionWatch();
-	private Point localOrigin,localGoal,localBest,approachTargetPoint,approachDestination;
+	private Point localOrigin,localGoal,localBest,approachTargetPoint,approachDestination,approachFallback;
+	private boolean approachFallbackNearSide;
+	private double approachFallbackDist;
 	private java.util.List<PlayerBotHazards.Area> localHazards;
 	private double localScore;
 	private int localCursor,localLimit,approachCursor,heightCursor;
@@ -75,6 +77,7 @@ final class PlayerBotNavigation {
 	private Point preparedJumpOrigin;
 	private float preparedJumpSpeed;
 	private static final int[] HEIGHT_DIRECTIONS={0,30,-30,60,-60,90,-90,135,-135,180};
+	private static final int ASCENDING_HEIGHT_DIRECTIONS=7; // 0, +-30, +-60, +-90 deg for flanking ledges when climbing
 	private static final float[] HEIGHT_REACHES={2,3,4,6,8};
 	private Creature approachTarget;
 	private float approachRange;
@@ -167,7 +170,10 @@ final class PlayerBotNavigation {
 			var reached=recordingPoints.get(recordingCursor++);recordingReached.add(new Point(reached.x(),reached.y(),reached.z()));
 			PlayerBotRouteMemory.remember(bot.getWorldId(),recordingStart,recordingGoal,recordingReached);
 		}
-		if(walkRouteOwned)while(!route.isEmpty() && routeHeadIndex<=state.reachedIndex()){route.removeFirst();routeHeadIndex++;}
+		if(walkRouteOwned)while(!route.isEmpty() && routeHeadIndex<=state.reachedIndex()){
+			Point reached=route.removeFirst();routeHeadIndex++;
+			if(routeWorld==bot.getWorldId() && routeInstance==bot.getInstanceId())meshJourney.observe(reached);
+		}
 		publishedDestination=state.active() && state.current()!=null?new Point(state.current().x(),state.current().y(),state.current().z()):null;
 		if(state.blocked()) {
 			roadProbeDone=false;
@@ -181,7 +187,13 @@ final class PlayerBotNavigation {
 		for(Point point:route){points.add(new com.aionemu.gameserver.controllers.movement.PlayerBotMoveController.WalkPoint(index++,point.x(),point.y(),point.z()));if(points.size()==com.aionemu.gameserver.controllers.movement.PlayerBotMoveController.WALK_POINTS)break;}
 		return points;
 	}
+	private boolean summonMoving() {
+		return bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotSummonMoveController mover
+			&& !mover.hasFailed() && mover.isInMove() && publishedDestination != null
+			&& publishedWorld == bot.getWorldId() && publishedInstance == bot.getInstanceId();
+	}
 	private boolean refreshWalk() {
+		if(summonMoving())return true;
 		if(!(bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover))return false;
 		synchronized(mover) {
 			var state=mover.walkStatus();if(state.generation()!=walkGeneration || !state.active() || state.current()==null)return false;
@@ -194,6 +206,7 @@ final class PlayerBotNavigation {
 	 * its three-second lease, revive a failed corridor or keep a search nominated. */
 	boolean retainCurrent(){
 		if(bot.isCasting() || bot instanceof Player player && (player.isTrading() || player.isLooting()) || bot.isDead() || !bot.canPerformMove())return false;
+		if(summonMoving() && !route.isEmpty())return true;
 		if(!(bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover))return false;
 		var state=mover.walkStatus();return state.generation()==walkGeneration && state.active() && !state.blocked();
 	}
@@ -221,6 +234,7 @@ final class PlayerBotNavigation {
 		cancelTicket(heightSearchToken);
 		clearSearch();
 		routeSearch=new PlayerBotRouteSearch(bot.getWorldId(),start,goal,bot.getWorldMapInstance().getParent().getWorldSize(),4096,PlayerBotConfig.TERRAIN_SEGMENT_METRES,meshJourney,meshAdmission,worldMovement,PlayerBotWater.minimumZ(bot));
+		routeSearch.hazards(hazards);
 		if(PlayerBotRouteSearch.recentlyUnreachable(bot.getWorldId(),start,goal))routeSearch.refuse("route recently unreachable from here; choosing another");
 		lookahead=ahead;searchProgress=now;
 		if(routeSearch.pending())terrain.request(searchToken,terrainPriority(PositionUtil.getDistance(bot,goal.x(),goal.y(),goal.z())));
@@ -259,8 +273,9 @@ final class PlayerBotNavigation {
 			&& PositionUtil.getDistance(publishedGoal.x(),publishedGoal.y(),publishedGoal.z(),goal.x(),goal.y(),goal.z())<.25
 			&& (retainCurrent() || PositionUtil.getDistance(bot,publishedDestination.x(),publishedDestination.y(),publishedDestination.z())>.75)
 			&& now-lastProgress<4000
-			&& !handoverDue(walkRouteOwned,route.size(),PositionUtil.getDistance(publishedDestination.x(),publishedDestination.y(),publishedDestination.z(),goal.x(),goal.y(),goal.z()),
-				Math.hypot(publishedDestination.x()-bot.getX(),publishedDestination.y()-bot.getY()),bot.getGameStats().getMovementSpeedFloat())
+			&& (meshJourney.awaitsTransition(publishedDestination)
+				|| !meshJourney.awaitsTransition(publishedDestination) && !handoverDue(walkRouteOwned,route.size(),PositionUtil.getDistance(publishedDestination.x(),publishedDestination.y(),publishedDestination.z(),goal.x(),goal.y(),goal.z()),
+				Math.hypot(publishedDestination.x()-bot.getX(),publishedDestination.y()-bot.getY()),bot.getGameStats().getMovementSpeedFloat()))
 			&& PlayerBotHazards.safePath(new Point(bot.getX(),bot.getY(),bot.getZ()),publishedDestination,hazards);
 	}
 	/** Owner, 9 Nov: a walk was published 6-12 m at a time and the mover stopped at the end of each piece, so bots
@@ -322,7 +337,7 @@ final class PlayerBotNavigation {
 			if(PlayerBotHazards.safePath(at,next,hazards) && !Boolean.TRUE.equals(PlayerBotMeshRoute.lineBlocked(bot.getWorldId(),at,next)))break;
 			passed--;
 		}
-		for(int i=0;i<passed;i++){route.removeFirst();routeHeadIndex++;}
+		for(int i=0;i<passed;i++){meshJourney.observe(route.removeFirst());routeHeadIndex++;}
 	}
 	/** A supported jump or drop is for a height change, or a gap straight ahead. Walking already failed here, so a
 	 * hop on the same floor off to the side is only a sidestep that the next turn reverses (the "bouncing" of 9 Nov). */
@@ -333,6 +348,7 @@ final class PlayerBotNavigation {
 	private void prefetchAhead(Point goal,long now) {
 		if(!partialRoute || route.isEmpty() || routeSearch!=null)return;
 		if(worldMovement && (continuationUnavailable || now<nextContinuation))return;
+		if(meshJourney.awaitsTransition(route.peekLast()))return;
 		// Begin future work while a complete walking horizon remains, not only
 		// at the last two points. Keep at most the configured horizon plus the
 		// mover's normal two-second lookahead; do not resolve an entire world trip.
@@ -348,7 +364,7 @@ final class PlayerBotNavigation {
 		if(routeSearch!=null && routeSearch.pending() && routeSearch.targets(goal) && terrain.waiting(searchToken))return true;
 		if(localOrigin==null || localGoal==null || !localOrigin.equals(new Point(bot.getX(),bot.getY(),bot.getZ()))
 			|| !hazards.equals(localHazards))return false;
-		return localCursor<localLimit && terrain.waiting(localSearchToken) || heightCursor<(localGoal.z()<bot.getZ()-.3f?HEIGHT_DIRECTIONS.length:5)*HEIGHT_REACHES.length && terrain.waiting(heightSearchToken);
+		return localCursor<localLimit && terrain.waiting(localSearchToken) || heightCursor<(localGoal.z()<bot.getZ()-.3f?HEIGHT_DIRECTIONS.length:ASCENDING_HEIGHT_DIRECTIONS)*HEIGHT_REACHES.length && terrain.waiting(heightSearchToken);
 	}
 	boolean escapeHazards() {
 		Point destination = PlayerBotHazards.escape(new Point(bot.getX(), bot.getY(), bot.getZ()), hazards, bot.getHeading());
@@ -506,6 +522,43 @@ final class PlayerBotNavigation {
 		status="pursuing owner directly";return true;
 	}
 
+	/** Summon follow using recorded master footsteps and FOLLOW Z-tolerance instead of rigid TRACK. */
+	boolean followMaster(Player master, float stopRange) {
+		if (bot.isCasting() || !bot.canPerformMove() || bot.isDead()) { cancelTicket(approachSearchToken); return false; }
+		if (routeWorld != bot.getWorldId() || routeInstance != bot.getInstanceId()) { stop(); routeWorld = bot.getWorldId(); routeInstance = bot.getInstanceId(); }
+		record(master);
+		Point here = new Point(bot.getX(), bot.getY(), bot.getZ());
+		PlayerBotNavigationTrail.consume(trail, here);
+		boolean visible = GeoService.getInstance().canSee(bot, master);
+		if (PositionUtil.isInRange(bot, master, stopRange, false) && visible) {
+			stop();
+			return false;
+		}
+		Point masterPos = new Point(master.getX(), master.getY(), master.getZ());
+		if (bot.isFlying()) return move(masterPos.x(), masterPos.y(), masterPos.z(), false, Intent.FOLLOW);
+		Point destination = PlayerBotNavigationTrail.target(trail, here, masterPos, visible);
+		boolean trailTarget = destination != masterPos;
+		return move(destination.x(), destination.y(), destination.z(), false, trailTarget ? Intent.FOLLOW_TRAIL : Intent.FOLLOW);
+	}
+
+	static double approachTargetDrift(double distanceToTarget) {
+		return distanceToTarget>40 ? Math.min(20.0,distanceToTarget*.25) : .5;
+	}
+	static boolean distantMovingChaseAnchored(float range,boolean perimeterTarget,boolean keepPerimeter,double distanceToTarget) {
+		return range<8 && !perimeterTarget && !keepPerimeter && distanceToTarget>40;
+	}
+	static boolean sameSideOfBulkhead(float botX,float targetX,float candX) {
+		if(Math.abs(botX-targetX)<.05f)return true;
+		return botX<targetX ? candX<=targetX-.1f : candX>=targetX+.1f;
+	}
+	static boolean nearSideOfTarget(float botX,float botY,float targetX,float targetY,float candX,float candY) {
+		return (candX-targetX)*(botX-targetX)+(candY-targetY)*(botY-targetY)>=0f;
+	}
+	static boolean betterApproachFallback(boolean currentNearSide,double currentDist,boolean candNearSide,double candDist) {
+		if(candNearSide!=currentNearSide)return candNearSide;
+		return candDist<currentDist;
+	}
+
 	boolean approach(Creature target, float range) {
 		if(bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover && (mover.traversingHeight() || mover.ridingPlatform()))return true;
 		if(bot.isCasting() || !bot.canPerformMove() || bot.isDead()){cancelTicket(approachSearchToken);return false;}
@@ -515,20 +568,76 @@ final class PlayerBotNavigation {
 			stop();
 			return false;
 		}
-		var point = PlayerBotCombatPosition.point(bot,target,range);
+		// Predict a moving target 0.35-0.45 s ahead (capped at 3 m, LOS-clamped) and damp long closing moves like WoW ReachCombatTo.
+		float chaseX=target.getX(),chaseY=target.getY(),chaseZ=target.getZ();
+		var targetMove=target.getMoveController();
+		if(targetMove!=null && targetMove.isInMove() && target.getGameStats()!=null) {
+			float targetSpeed=target.getGameStats().getMovementSpeedFloat();
+			if(Float.isFinite(targetSpeed) && targetSpeed>0.1f) {
+				double lead=Math.min(3.0, targetSpeed*0.4);
+				double vx=targetMove.getTargetX2()-chaseX,vy=targetMove.getTargetY2()-chaseY,vlen=Math.hypot(vx,vy);
+				double dirX,dirY;
+				if(vlen>0.1){dirX=vx/vlen;dirY=vy/vlen;}
+				else{double rad=target.getHeading()*Math.PI/60;dirX=Math.cos(rad);dirY=Math.sin(rad);}
+				float px=chaseX+(float)(dirX*lead),py=chaseY+(float)(dirY*lead);
+				if(GeoService.getInstance().canSee(target,px,py,chaseZ,IgnoreProperties.ANY_RACE)){chaseX=px;chaseY=py;}
+			}
+		}
+		float effectiveRange=range;
+		double distToGo=PositionUtil.getDistance(bot,chaseX,chaseY,chaseZ)-range;
+		if(targetMove!=null && targetMove.isInMove() && distToGo>=6.0 && range<8) {
+			effectiveRange=(float)(range+Math.min(3.0,distToGo*0.35));
+		}
+		var point = PlayerBotCombatPosition.point(bot.getX(),bot.getY(),bot.getZ(),chaseX,chaseY,chaseZ,
+			Math.max(.5f,effectiveRange-.35f)+bot.getObjectTemplate().getBoundRadius().getMaxOfFrontAndSide()
+				+target.getObjectTemplate().getBoundRadius().getMaxOfFrontAndSide(),
+			bot.getHeading(),bot.isFlying());
 		if (!visible || !bot.isFlying()) {
+			boolean bulkheadTarget=target instanceof Npc npc && PlayerBotDredgion.isBlockingBarrier(npc.getNpcId());
 			boolean solidObjective=target instanceof Npc npc && npc.getSpawn()!=null && npc.hasStatic()
-				&& PlayerBotDredgion.value(PlayerBotDredgion.ship(bot.getWorldId()),npc.getNpcId(),true)>0;
-			if (range<8 && !solidObjective) return move(target.getX(),target.getY(),target.getZ(),false,Intent.TRACK);
+				&& (PlayerBotDredgion.value(PlayerBotDredgion.ship(bot.getWorldId()),npc.getNpcId(),true)>0
+					|| PlayerBotDredgion.isBulkhead(npc.getNpcId())
+					|| PlayerBotDredgion.portal(PlayerBotDredgion.ship(bot.getWorldId()),npc.getNpcId())
+					|| PlayerBotBattlegroundPlay.isSolidObjective(bot.getWorldId(),npc.getNpcId()));
+			boolean perimeterTarget=solidObjective
+				|| target instanceof Npc npc && npc.getSpawn()!=null && npc.hasStatic()
+				|| range<8 && !bot.isFlying() && !GeoService.getInstance().isPlayerBotLanding(bot.getWorldId(),bot.getInstanceId(),target.getX(),target.getY(),target.getZ());
+			boolean keepPerimeter=range<8 && !perimeterTarget && approachTarget==target && approachDestination!=null && approachTargetPoint!=null
+				&& PositionUtil.getDistance(approachTargetPoint.x(),approachTargetPoint.y(),approachTargetPoint.z(),target.getX(),target.getY(),target.getZ())<=.5;
+			if (range<8 && !perimeterTarget && !keepPerimeter) {
+				double distToTarget=PositionUtil.getDistance(bot,target);
+				if (distantMovingChaseAnchored(range,perimeterTarget,keepPerimeter,distToTarget)) {
+					// Anchor distant patrolling melee targets (e.g. Terath 233369 / Chantra 216875) with
+					// approachTargetDrift hysteresis and Intent.TRAVEL so trackingGoal() never resets
+					// meshJourney back to wp[0] while bots are still leaving the start cabin.
+					Point targetPoint=new Point(target.getX(),target.getY(),target.getZ());
+					long now=System.currentTimeMillis();
+					double targetDrift=approachTargetDrift(distToTarget);
+					if (approachTarget!=target || approachRange!=range || approachTargetPoint==null
+						|| PositionUtil.getDistance(approachTargetPoint.x(),approachTargetPoint.y(),approachTargetPoint.z(),targetPoint.x(),targetPoint.y(),targetPoint.z())>targetDrift
+						|| now-approachSelected>=4000 && !progressing(now) && !bot.getMoveController().isInMove()
+							&& !planningRoute() && !waitingForTerrainWork()) {
+						cancelTicket(approachSearchToken);approachTarget=target;approachTargetPoint=targetPoint;approachRange=range;approachCursor=0;approachDestination=null;
+						approachFallback=null;approachFallbackNearSide=false;approachFallbackDist=Double.POSITIVE_INFINITY;approachSelected=now;
+					}
+					return move(approachTargetPoint.x(),approachTargetPoint.y(),approachTargetPoint.z(),true,Intent.TRAVEL);
+				}
+				if (move(chaseX,chaseY,chaseZ,false,Intent.TRACK)) return true;
+			}
+			boolean perimeterProbe=solidObjective || perimeterTarget || range<8;
 			Point targetPoint=new Point(target.getX(),target.getY(),target.getZ());
 			long now=System.currentTimeMillis();
 			int candidates=bot.isFlying()?5:20;
+			// Scale retarget drift with distance so far-off patrolling targets (e.g. Terath Gravity guard 233369)
+			// don't reset meshJourney back to wp[0] every 0.5m while bots are still leaving the start cabin.
+			double targetDrift=approachTargetDrift(PositionUtil.getDistance(bot,target));
 			if(approachTarget!=target || approachRange!=range || approachTargetPoint==null
-				|| PositionUtil.getDistance(approachTargetPoint.x(),approachTargetPoint.y(),approachTargetPoint.z(),targetPoint.x(),targetPoint.y(),targetPoint.z())>.5
-				|| solidObjective && approachDestination==null && approachCursor>=candidates && now-approachSelected>=4000
+				|| PositionUtil.getDistance(approachTargetPoint.x(),approachTargetPoint.y(),approachTargetPoint.z(),targetPoint.x(),targetPoint.y(),targetPoint.z())>targetDrift
+				|| perimeterProbe && approachDestination==null && approachCursor>=candidates && now-approachSelected>=4000
 				|| approachDestination!=null && now-approachSelected>=4000 && !progressing(now) && !bot.getMoveController().isInMove()
 					&& !planningRoute() && !waitingForTerrainWork()) {
 				cancelTicket(approachSearchToken);approachTarget=target;approachTargetPoint=targetPoint;approachRange=range;approachCursor=0;approachDestination=null;
+				approachFallback=null;approachFallbackNearSide=false;approachFallbackDist=Double.POSITIVE_INFINITY;
 			}
 			// MovementActions checks an existing move before building a new path.
 			// The normal mover still checks floor/body/doors, hazards and progress;
@@ -543,12 +652,13 @@ final class PlayerBotNavigation {
 			if(approachCursor==0 && !bot.isFlying()) {
 				Vector3f direct=PlayerBotWater.walk(bot,bot.getWorldId(),bot.getInstanceId(),bot.getX(),bot.getY(),bot.getZ(),point.x(),point.y(),point.z());
 				if(direct!=null && Float.isFinite(direct.z) && Math.hypot(direct.x-point.x(),direct.y-point.y())<.3
-					&& firingSight(target,direct,range,solidObjective)) {
-					cancelTicket(approachSearchToken);approachDestination=new Point(direct.x,direct.y,direct.z);approachSelected=now;
+					&& (!bulkheadTarget || sameSideOfBulkhead(bot.getX(),target.getX(),direct.x))
+					&& firingSight(target,direct,range,perimeterProbe)) {
+					cancelTicket(approachSearchToken);approachDestination=new Point(direct.x,direct.y,direct.z);approachFallback=null;approachSelected=now;
 					return move(approachDestination.x(),approachDestination.y(),approachDestination.z(),true);
 				}
 			}
-			if(solidObjective && approachCursor>=candidates){routeFailure=true;return false;}
+			if(perimeterProbe && approachCursor>=candidates){routeFailure=true;return false;}
 			try(var lease=terrain.begin(approachSearchToken,terrainPriority(PositionUtil.getDistance(bot,target)))) {
 			 if(lease==null){status="waiting to plan firing position";return true;}
 			 double[] factors=bot.isFlying()?new double[]{1}:new double[]{1,.85,.7,.55};
@@ -558,32 +668,53 @@ final class PlayerBotNavigation {
 				double dx=(point.x()-target.getX())*factor,dy=(point.y()-target.getY())*factor;
 				float x=target.getX()+(float)(Math.cos(angle)*dx-Math.sin(angle)*dy);
 				float y=target.getY()+(float)(Math.sin(angle)*dx+Math.cos(angle)*dy);
+				if(bulkheadTarget && !sameSideOfBulkhead(bot.getX(),target.getX(),x))continue;
 				Vector3f ground=bot.isFlying()
-					? (GeoService.getInstance().canSee(bot,x,y,point.z(),com.aionemu.gameserver.geoEngine.collision.IgnoreProperties.ANY_RACE) ? new Vector3f(x,y,point.z()) : null)
+					? (GeoService.getInstance().canSee(bot,x,y,point.z(),PlayerBotSieges.flightIgnore(bot)) ? new Vector3f(x,y,point.z()) : null)
 					: PlayerBotWater.walk(bot,bot.getWorldId(),bot.getInstanceId(),bot.getX(),bot.getY(),bot.getZ(),x,y,point.z());
+				boolean directWalk=ground!=null && Float.isFinite(ground.z) && Math.hypot(ground.x-x,ground.y-y)<.3;
+				if(directWalk && (!bulkheadTarget || sameSideOfBulkhead(bot.getX(),target.getX(),ground.x))
+					&& firingSight(target,ground,range,perimeterProbe)) {
+					approachDestination=new Point(ground.x,ground.y,ground.z);approachFallback=null;break;
+				}
 				// A range shell is an XY preference, not a floor at the caster's Z.
-				// If a direct walk cannot reach it, prove its support from the target's
-				// own native floor; the retained path then finds the detour from us.
-				if(!bot.isFlying() && (ground==null || !Float.isFinite(ground.z) || Math.hypot(ground.x-x,ground.y-y)>=.3)) {
-					if(solidObjective) {
-						// The NPC center can sit inside its own collision mesh.
+				// If a direct walk cannot reach it, record a near-side static-floor fallback while
+				// continuing to check other angles for a directly walkable spot (avoids landing behind
+				// thin bulkheads or Cabin Surkanas when angle=0/+45 is occluded).
+				if(!bot.isFlying() && !directWalk) {
+					if(perimeterProbe) {
+						// The NPC center can sit inside its own collision mesh or pedestal.
+						// Query PHYSICAL | PHYSICAL_SEE_THROUGH: sight-transparent Dredgion floors
+						// (e.g. bu_ab_dreadgion_hangar_02b.cgf under 700493/700846/701449) still support players.
 						var geo=GeoService.getInstance();
-						float z=geo.getZ(bot.getWorldId(),x,y,target.getZ(),bot.getInstanceId());
+						float z=geo.playerBotStaticFloor(bot.getWorldId(),bot.getInstanceId(),x,y,target.getZ()+2f,target.getZ()-2f);
+						if(solidObjective && !Float.isFinite(z))z=geo.playerBotStaticFloor(bot.getWorldId(),bot.getInstanceId(),x,y,target.getZ()+2f,target.getZ()-4f);
 						ground=PlayerBotWater.safe(bot,z) && geo.isPlayerBotLanding(bot.getWorldId(),bot.getInstanceId(),x,y,z)?new Vector3f(x,y,z):null;
 					}else ground=PlayerBotWater.walk(bot,bot.getWorldId(),bot.getInstanceId(),target.getX(),target.getY(),target.getZ(),x,y,target.getZ());
+					if(ground!=null && Float.isFinite(ground.z) && Math.hypot(ground.x-x,ground.y-y)<.3
+						&& (!bulkheadTarget || sameSideOfBulkhead(bot.getX(),target.getX(),ground.x))
+						&& firingSight(target,ground,range,perimeterProbe)) {
+						boolean nearSide=nearSideOfTarget(bot.getX(),bot.getY(),target.getX(),target.getY(),ground.x,ground.y);
+						double candDist=PositionUtil.getDistance(bot,ground.x,ground.y,ground.z);
+						if(approachFallback==null || betterApproachFallback(approachFallbackNearSide,approachFallbackDist,nearSide,candDist)) {
+							approachFallback=new Point(ground.x,ground.y,ground.z);
+							approachFallbackNearSide=nearSide;
+							approachFallbackDist=candDist;
+						}
+					}
 				}
-				if (ground!=null && Float.isFinite(ground.z) && Math.hypot(ground.x-x,ground.y-y)<.3
-					&& firingSight(target,ground,range,solidObjective)) {approachDestination=new Point(ground.x,ground.y,ground.z);break;}
 			 }
 
 			}
 			if(approachDestination==null && approachCursor<candidates){terrain.request(approachSearchToken,terrainPriority(PositionUtil.getDistance(bot,target)));status="planning firing position";return true;}
+			if(approachDestination==null && approachFallback!=null){approachDestination=approachFallback;approachFallback=null;}
 			cancelTicket(approachSearchToken);approachSelected=now;
 			if(approachDestination==null && solidObjective){stopMovement();routeFailure=true;status="no reachable firing position for Dredgion objective";return false;}
+			if(approachDestination==null && perimeterProbe){stopMovement();routeFailure=true;status="no reachable melee stand-off position";return false;}
 			if(approachDestination==null)approachDestination=bot.isFlying()?point:targetPoint;
 			return move(approachDestination.x(),approachDestination.y(),approachDestination.z(),true);
 		}
-		cancelTicket(approachSearchToken);approachTarget=null;approachDestination=null;
+		cancelTicket(approachSearchToken);approachTarget=null;approachDestination=null;approachFallback=null;
 		return move(point.x(),point.y(),point.z(),false,Intent.TRACK);
 	}
 
@@ -615,10 +746,65 @@ final class PlayerBotNavigation {
 	boolean move(float targetX, float targetY, float targetZ) {
 		return move(targetX,targetY,targetZ,false);
 	}
+	/** Short local tactical evade/retreat/kite step that never enters whole-route travel planning. */
+	boolean evade(float targetX, float targetY, float targetZ) {
+		return moveTo(targetX,targetY,targetZ,false,Intent.EVADE,false,false);
+	}
+	/** Short local tactical positioning/strafe/facing step that never enters whole-route travel planning. */
+	boolean track(float targetX, float targetY, float targetZ) {
+		return moveTo(targetX,targetY,targetZ,false,Intent.TRACK,false,false);
+	}
+	boolean tracking() {
+		return routeIntent==Intent.TRACK || routeIntent==Intent.EVADE;
+	}
+	/** Moving-target ground follow without whole-route trip ownership (e.g. Find Group followers). */
+	boolean followPoint(float targetX, float targetY, float targetZ) {
+		return move(targetX,targetY,targetZ,false,Intent.FOLLOW);
+	}
+	/** Choose a horizon target along a road leg under whole-route travel so passing each 8 m waypoint does not replan. */
+	static Point wholeRoadGoal(Point liveGoal,Point goal,java.util.List<Point> ahead) {
+		if(goal==null)return null;
+		if(liveGoal!=null){
+			if(PositionUtil.getDistance(liveGoal.x(),liveGoal.y(),liveGoal.z(),goal.x(),goal.y(),goal.z())<.25)return liveGoal;
+			if(ahead!=null)for(Point p:ahead)
+				if(p!=null && PositionUtil.getDistance(liveGoal.x(),liveGoal.y(),liveGoal.z(),p.x(),p.y(),p.z())<.25)return liveGoal;
+		}
+		if(ahead!=null && !ahead.isEmpty()){
+			for(int i=ahead.size()-1;i>=0;i--){
+				Point p=ahead.get(i);
+				if(p!=null && Float.isFinite(p.x()) && Float.isFinite(p.y()) && Float.isFinite(p.z()))return p;
+			}
+		}
+		return goal;
+	}
 	/** Road waypoints share the mover's proved corridor. Logical arrival remains
 	 * the caller's floor-aware decision; appending a tail never awards arrival. */
 	boolean road(Point goal,java.util.List<Point> ahead) {
 		if(goal==null)return false;
+		if(PlayerBotConfig.NAVIGATION_WHOLE_ROUTE) {
+			boolean villageBeat=bot instanceof Player warden && PlayerBotRoadDuty.inVillageBeat(warden,goal);
+			if(villageBeat) {
+				if(wholeRoute!=null)wholeRoute.pause();
+				wholeRouteHandling=false;
+				boolean moving=moveTo(goal.x(),goal.y(),goal.z(),false,Intent.TRAVEL,true,false);
+				cancelTicket(roadSearchToken);
+				return moving;
+			}
+			Point liveGoal=wholeRoute!=null && wholeRoute.live()?wholeRoute.goal():null;
+			Point target=wholeRoadGoal(liveGoal,goal,ahead);
+			if(target!=goal && bot instanceof Player warden && com.aionemu.gameserver.configs.main.PlayerBotWardenConfig.ENABLED
+				&& !PlayerBotRoadDuty.permitsGoal(warden,target.x(),target.y(),target.z()))target=goal;
+			boolean moving=move(target.x(),target.y(),target.z(),false,Intent.TRAVEL,true);
+			if(!moving && target!=goal && routeFailure)
+				moving=move(goal.x(),goal.y(),goal.z(),false,Intent.TRAVEL,true);
+			if(wholeRouteHandling){
+				cancelTicket(roadSearchToken);
+				if(!moving && atWholeRouteEnd(goal) && !roadEndpoint(new Point(bot.getX(),bot.getY(),bot.getZ()),goal))failWholeRouteInteraction(goal);
+				return moving;
+			}
+			if(moving && ahead!=null && !ahead.isEmpty())appendRoad(goal,ahead);else cancelTicket(roadSearchToken);
+			return moving;
+		}
 		syncWalk();
 		if(bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover) {
 			synchronized(mover) {
@@ -634,11 +820,6 @@ final class PlayerBotNavigation {
 			}
 		}
 		boolean moving=move(goal.x(),goal.y(),goal.z(),false,Intent.TRAVEL,true);
-		if(PlayerBotConfig.NAVIGATION_WHOLE_ROUTE && wholeRouteHandling){
-			cancelTicket(roadSearchToken);
-			if(!moving && atWholeRouteEnd(goal) && !roadEndpoint(new Point(bot.getX(),bot.getY(),bot.getZ()),goal))failWholeRouteInteraction(goal);
-			return moving;
-		}
 		if(moving && ahead!=null && !ahead.isEmpty())appendRoad(goal,ahead);else cancelTicket(roadSearchToken);
 		return moving;
 	}
@@ -748,6 +929,20 @@ final class PlayerBotNavigation {
 		return TRIP_WALKER.walk(frames->frames.map(f->{String c=f.getClassName();c=c.substring(c.lastIndexOf('.')+1);int inner=c.indexOf('$');return inner<0?c:c.substring(0,inner);})
 			.filter(n->!n.equals("PlayerBotNavigation") && !n.equals("PlayerBotWholeRoute") && !n.equals("PlayerBotWorldTravel")).findFirst().orElse("unknown"));
 	}
+	/** Dynamic events (including World Boss rallies) and Level-9 Ascension take over ordinary activity trips immediately and retarget across stages. */
+	private static boolean urgentTrip(String who){return "PlayerBotDynamicEvents".equals(who) || "PlayerBotWorldAscension".equals(who);}
+	/** True when another task holds a protected whole-route trip that would deny this far destination. */
+	boolean tripProtectedFor(String caller,float x,float y,float z){
+		if(!PlayerBotConfig.NAVIGATION_WHOLE_ROUTE || wholeRoute==null || !wholeRoute.live() || urgentTrip(caller))return false;
+		long now=System.currentTimeMillis();
+		if(tripOwner==null || caller.equals(tripOwner) || now-tripAsked>TRIP_IDLE_MS || now-tripSince>=TRIP_PROTECTED_MS)return false;
+		Point current=wholeRoute.goal();
+		if(current==null || PositionUtil.getDistance(current.x(),current.y(),current.z(),x,y,z)<.25)return false;
+		double dist=PositionUtil.getDistance(bot,x,y,z);
+		if(dist<=TRIP_LOCAL)return false;
+		if(!urgentTrip(tripOwner) && dist<=TRIP_DETOUR && PositionUtil.getDistance(bot,current.x(),current.y(),current.z())>TRIP_DETOUR)return false;
+		return true;
+	}
 	private Trip claimTrip(Point goal,long now){
 		if(!wholeRoute.live() || tripOwner==null || now-tripAsked>TRIP_IDLE_MS){tripOwner=tripCaller();tripSince=tripAsked=now;return Trip.TAKE;}
 		Point current=wholeRoute.goal();
@@ -760,14 +955,18 @@ final class PlayerBotNavigation {
 			tripAsked=now;
 			// Small shifts and nearby goals are the owner steering its own trip; the route object decides whether to re-plan.
 			if(shift<TRIP_LOCAL || near)return Trip.SAME;
+			if(urgentTrip(who)){tripSince=now;return Trip.TAKE;}
 			if(now-tripSince<TRIP_RETARGET_MS){PlayerBotWholeRoute.note("kept trip: "+who+" changed its far destination within 10 s");return Trip.KEEP;}
 			tripSince=now;return Trip.TAKE;
 		}
+		if(urgentTrip(who)){
+			PlayerBotWholeRoute.note("urgent trip takeover: "+tripOwner+" -> "+who);tripOwner=who;tripSince=tripAsked=now;return Trip.TAKE;
+		}
 		if(near){PlayerBotWholeRoute.note("side step during "+tripOwner+" trip; asked by "+who);return Trip.LOCAL;}
 		// A short errand beside the path (a gather node in sight) may interrupt a long trip; the long trip is planned again afterwards.
-		// A trip that is itself close to its end is never interrupted this way, so two nearby errands cannot take turns.
+		// A trip that is itself close to its end (or an urgent event rally) is never interrupted this way.
 		boolean errand=PositionUtil.getDistance(bot,goal.x(),goal.y(),goal.z())<=TRIP_DETOUR;
-		if(errand && PositionUtil.getDistance(bot,current.x(),current.y(),current.z())>TRIP_DETOUR){
+		if(!urgentTrip(tripOwner) && errand && PositionUtil.getDistance(bot,current.x(),current.y(),current.z())>TRIP_DETOUR){
 			PlayerBotWholeRoute.note("detour within 45 m during "+tripOwner+" trip; asked by "+who);tripOwner=who;tripSince=tripAsked=now;return Trip.TAKE;
 		}
 		if(now-tripSince>=TRIP_PROTECTED_MS){PlayerBotWholeRoute.note("trip taken over after 60 s: "+tripOwner+" -> "+who);tripOwner=who;tripSince=tripAsked=now;return Trip.TAKE;}
@@ -788,13 +987,16 @@ final class PlayerBotNavigation {
 		return moveTo(targetX,targetY,targetZ,firingIntent,intent,roadIntent);
 	}
 	private boolean moveTo(float targetX,float targetY,float targetZ,boolean firingIntent,Intent intent,boolean roadIntent) {
+		return moveTo(targetX,targetY,targetZ,firingIntent,intent,roadIntent,true);
+	}
+	private boolean moveTo(float targetX,float targetY,float targetZ,boolean firingIntent,Intent intent,boolean roadIntent,boolean allowWholeRoute) {
 		if(!roadIntent)cancelTicket(roadSearchToken);
 		routeFailure=false;
 		syncWalk();
 		if(!Float.isFinite(targetX) || !Float.isFinite(targetY) || !Float.isFinite(targetZ)){stop();return false;}
 		// Safety/follow/new orders replace a pending firing branch. Its ticket
 		// must not own a queue turn that this successor can never consume.
-		if(!firingIntent){cancelTicket(approachSearchToken);approachTarget=null;approachDestination=null;}
+		if(!firingIntent){cancelTicket(approachSearchToken);approachTarget=null;approachDestination=null;approachFallback=null;}
 		if(bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover && (mover.traversingHeight() || mover.ridingPlatform()))return true;
 		if (bot.isCasting() || !bot.canPerformMove() || bot.isDead()) {
 			if(PlayerBotConfig.NAVIGATION_WHOLE_ROUTE && wholeRoute!=null){if(bot.isDead() || !bot.isSpawned()){wholeRoute.close();wholeRoute=null;}else wholeRoute.pause();}
@@ -812,7 +1014,7 @@ final class PlayerBotNavigation {
 		if(routeWorld!=bot.getWorldId() || routeInstance!=bot.getInstanceId()) {
 			if(PlayerBotConfig.NAVIGATION_WHOLE_ROUTE && wholeRoute!=null){wholeRoute.close();wholeRoute=null;}
 			meshJourney.close();
-			cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);localOrigin=null;approachTarget=null;approachDestination=null;clearSearch();clearRoute();partialRoute=lookahead=false;routeGoal=null;publishedGoal=null;publishedDestination=null;
+			cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);localOrigin=null;approachTarget=null;approachDestination=null;approachFallback=null;clearSearch();clearRoute();partialRoute=lookahead=false;routeGoal=null;publishedGoal=null;publishedDestination=null;
 		}
 		Point goal = trackingGoal(new Point(targetX,targetY,targetZ),intent,now);
 		targetX=goal.x();targetY=goal.y();targetZ=goal.z();
@@ -820,10 +1022,18 @@ final class PlayerBotNavigation {
 			cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);stopMovement();
 			routeFailure=true;status="destination is off the warden's beat";return false;
 		}
+		if(!bot.isFlying()){
+			double escapeDistance=PositionUtil.getDistance(bot,targetX,targetY,targetZ);
+			if(escapeDistance>=0.15){
+				// A goal that has already thrown this bot off a ledge twice is not reachable from here.
+				if(abandonGoal){abandonGoal=false;stop();routeFailure=true;status="goal unreachable after leaping clear";return false;}
+				if(ledgeEscape(actualPosition,goal,escapeDistance,now))return true;
+			}
+		}
 		if(PlayerBotConfig.NAVIGATION_WHOLE_ROUTE){
-			if(wholeRouteEnabled(true,worldMovement,intent) && !firingIntent && !bot.isFlying()
+			if(allowWholeRoute && wholeRouteEnabled(true,worldMovement,intent) && !firingIntent && !bot.isFlying()
 				&& bot instanceof Player independent && !independent.getController().isInCombat()
-				&& queuedPlatform==null && PlayerBotConfig.NAVMESH_ENABLED && PlayerBotMeshRoute.usesSharedNavigationMemory(bot.getWorldId())
+				&& queuedPlatform==null && bot.getWorldId()!=400010000 && PlayerBotConfig.NAVMESH_ENABLED && PlayerBotMeshRoute.usesSharedNavigationMemory(bot.getWorldId())
 				&& bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover){
 				if(wholeRoute==null)wholeRoute=newWholeRoute(mover);
 				var claim=claimTrip(goal,now);
@@ -859,15 +1069,12 @@ final class PlayerBotNavigation {
 		if (bot.isFlying()) {
 			cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);
 			clearRoute();clearSearch();partialRoute=lookahead=false;
-			boolean moved = PlayerBotFlight.move(bot, targetX, targetY, targetZ, hazards);
+			boolean moved = PlayerBotFlight.move(bot, targetX, targetY, targetZ, hazards, PlayerBotSieges.flightIgnore(bot));
 			status = moved ? "flying" : "air route blocked";
 			return moved;
 		}
 		double goalDistance = PositionUtil.getDistance(bot, targetX, targetY, targetZ);
 		if (goalDistance < 0.15) { stop(); status="at navigation waypoint"; return false; }
-		// A goal that has already thrown this bot off a ledge twice is not reachable from here.
-		if(abandonGoal){abandonGoal=false;stop();routeFailure=true;status="goal unreachable after leaping clear";return false;}
-		if(ledgeEscape(actualPosition,goal,goalDistance,now))return true;
 		// Pacing on one spot (owner, 9 Nov): give this destination up so the planner picks another, and log what
 		// the bot was doing so the cause can be found from the log.
 		if(intent!=Intent.TRAVEL)motionWatch.clear();
@@ -900,7 +1107,8 @@ final class PlayerBotNavigation {
 				jump=meshJourney.pendingJump();
 			}
 			if(preparedJump!=null && preparedJump!=jump)cancelTicket(heightSearchToken);
-			if(jump!=null && PositionUtil.getDistance(player,jump.start().x(),jump.start().y(),jump.start().z())<=.75)
+			if(jump!=null && PositionUtil.getDistance(player,jump.start().x(),jump.start().y(),jump.start().z())<=.75
+				&& (preparedJump==jump || !mover.isInMove() || Math.hypot(player.getX()-jump.start().x(),player.getY()-jump.start().y())<=.2))
 				return prepareJump(player,mover,jump,actualPosition,goalDistance,now);
 			var boarding=meshJourney.pendingRide();
 			if(queuedPlatform!=null && queuedPlatform!=boarding)leavePlatformQueue(player);
@@ -934,7 +1142,7 @@ final class PlayerBotNavigation {
 			if(worldMovement){continuationFailures=0;nextContinuation=0;continuationUnavailable=false;}
 		}
 		if (goalDistance < closestGoalDistance - 0.5) { closestGoalDistance = goalDistance; lastProgress = now; }
-		while (!walkRouteOwned && !route.isEmpty() && PositionUtil.getDistance(bot,route.peekFirst().x(),route.peekFirst().y(),route.peekFirst().z())<.01){route.removeFirst();routeHeadIndex++;}
+		while (!walkRouteOwned && !route.isEmpty() && PositionUtil.getDistance(bot,route.peekFirst().x(),route.peekFirst().y(),route.peekFirst().z())<.2){route.removeFirst();routeHeadIndex++;}
 		if(!route.isEmpty() && !PlayerBotHazards.safePath(new Point(bot.getX(),bot.getY(),bot.getZ()),route.peekFirst(),hazards)) {
 			cancelTicket(localSearchToken);localOrigin=null;discardLookahead();clearRoute();partialRoute=false;
 			status="route interrupted by fresh hazard";stopMovement();return false;
@@ -993,12 +1201,17 @@ final class PlayerBotNavigation {
 					continuationFailures++;continuationUnavailable=continuationFailures>=6;
 					nextContinuation=now+Math.min(2000,200L<<Math.min(continuationFailures-1,3));
 				} else if(routeSearch.route().isEmpty() && route.isEmpty()) {
-					if(!routeSearch.reason().startsWith("route recently unreachable"))PlayerBotRouteSearch.failed(bot.getWorldId(),routeSearch.start(),routeSearch.finalGoal());
-					status=routeSearch.reason();clearSearch();lookahead=partialRoute=false;
-					// Exhausted walking must yield to the existing bounded native jump
-					// adapter instead of returning before that branch on every retry.
-					groundRouteUnavailable=true;nextSearch=now+3000;cancelTicket(searchToken);stopMovement();
-					cancelTicket(localSearchToken);localOrigin=null;nextHeightSearch=0;
+					if(routeSearch.reason().startsWith("already at prepared destination")) {
+						status=routeSearch.reason();clearSearch();lookahead=partialRoute=false;
+						groundRouteUnavailable=false;cancelTicket(searchToken);
+					} else {
+						if(!routeSearch.reason().startsWith("route recently unreachable"))PlayerBotRouteSearch.failed(bot.getWorldId(),routeSearch.start(),routeSearch.finalGoal());
+						status=routeSearch.reason();clearSearch();lookahead=partialRoute=false;
+						// Exhausted walking must yield to the existing bounded native jump
+						// adapter instead of returning before that branch on every retry.
+						groundRouteUnavailable=true;nextSearch=now+3000;cancelTicket(searchToken);stopMovement();
+						cancelTicket(localSearchToken);localOrigin=null;nextHeightSearch=0;
+					}
 				} else {
 					if(worldMovement){continuationFailures=0;nextContinuation=0;continuationUnavailable=false;}
 					groundRouteUnavailable=false;
@@ -1006,6 +1219,9 @@ final class PlayerBotNavigation {
 					boolean fresh=route.isEmpty();Point planned=routeSearch.start();
 					partialRoute=routeSearch.partial();route.addAll(routeSearch.route());status=routeSearch.reason();clearSearch();lookahead=false;
 					if(fresh)dropPassedCorners(planned);
+					// Skip already-reached leading corners (<0.2 m) before step selection rejects <0.15 m
+					// and wipes the entire valid route (reproduced on Terath portal 3004402 -> 701452).
+					while(!walkRouteOwned && route.size()>1 && PositionUtil.getDistance(bot,route.peekFirst().x(),route.peekFirst().y(),route.peekFirst().z())<.2){route.removeFirst();routeHeadIndex++;}
 					nextSearch=partialRoute?0:now+3000;lastProgress=now;
 				}
 			}
@@ -1051,7 +1267,8 @@ final class PlayerBotNavigation {
 		double angle = Math.toDegrees(Math.atan2(targetY - bot.getY(), targetX - bot.getX()));
 		float distance = (float) Math.min(Math.max(6,bot.getGameStats().getMovementSpeedFloat()*2), Math.hypot(targetX - bot.getX(), targetY - bot.getY()));
 		Point origin=new Point(bot.getX(),bot.getY(),bot.getZ()),segmentGoal=new Point(targetX,targetY,targetZ);
-		int[] offsets=route.isEmpty() && intent==Intent.EVADE?new int[]{0,30,-30,60,-60,90,-90}:new int[]{0};
+		boolean summonSteer = route.isEmpty() && bot instanceof com.aionemu.gameserver.model.gameobjects.Summon;
+		int[] offsets=route.isEmpty() && intent==Intent.EVADE?new int[]{0,30,-30,60,-60,90,-90}:summonSteer?new int[]{0,30,-30,60,-60}:new int[]{0};
 		if(!origin.equals(localOrigin) || !segmentGoal.equals(localGoal) || !hazards.equals(localHazards) || localLimit!=offsets.length) {
 			cancelTicket(localSearchToken);localOrigin=origin;localGoal=segmentGoal;localHazards=hazards;localLimit=offsets.length;localCursor=heightCursor=0;heightSearch=null;localBest=null;localScore=Double.NEGATIVE_INFINITY;
 		}
@@ -1062,7 +1279,7 @@ final class PlayerBotNavigation {
 			// One goalward probe costs the same as a single native mover step. Like
 			// WoW's MovePoint it never queues behind other bots' planning; only the
 			// multi-candidate evasion fan keeps the shared terrain quota.
-			boolean single=offsets.length==1;
+			boolean single=offsets.length==1 || summonSteer && localCursor==0;
 			try(var lease=single?null:terrain.begin(localSearchToken,terrainPriority(goalDistance))) {
 			 if(!single && lease==null){status="waiting to plan supported step";return true;}
 			 long deadline=single?Long.MAX_VALUE:lease.deadlineNanos();
@@ -1076,13 +1293,15 @@ final class PlayerBotNavigation {
 				float wantedX=x,wantedY=y;x=collision.x;y=collision.y;float z=collision.z;
 				if(!Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(z)
 					|| Math.hypot(x-bot.getX(),y-bot.getY())<.15 && z>=bot.getZ()-1.25f)continue;
-				if(intent!=Intent.EVADE && (Math.hypot(x-wantedX,y-wantedY)>.15
+				if(intent!=Intent.EVADE && !(summonSteer && offset!=0) && (Math.hypot(x-wantedX,y-wantedY)>.15
 					|| intent!=Intent.FOLLOW && Math.hypot(wantedX-targetX,wantedY-targetY)<.15 && Math.abs(z-targetZ)>.75))continue;
+				if(summonSteer && offset!=0 && Math.hypot(x-bot.getX(),y-bot.getY())<.4)continue;
 				Point candidate=new Point(x,y,z);
 				if(!PlayerBotHazards.safePath(origin,candidate,hazards))continue;
 				double score=-PositionUtil.getDistance(x,y,z,targetX,targetY,targetZ)-Math.abs(offset)*.015;
 				if(score>localScore){localScore=score;localBest=candidate;}
 				if(offset==0 && Math.hypot(x-wantedX,y-wantedY)<.1){localCursor=offsets.length;break;}
+				if(single)break;
 			 }
 			}
 			if(localCursor<offsets.length){terrain.request(localSearchToken,terrainPriority(goalDistance));status="planning supported step";return true;}
@@ -1092,7 +1311,7 @@ final class PlayerBotNavigation {
 		// A blocked approach on the same/higher floor needs a route around the
 		// structure first. Exhaustive jump candidates cannot climb a whole storey
 		// and previously delayed the only useful walking search for minutes.
-		if(best==null && (intent==Intent.FOLLOW_TRAIL || intent==Intent.FOLLOW && controlledFollow()) && !groundRouteUnavailable && targetZ>=bot.getZ()-.75f)
+		if(best==null && (intent==Intent.FOLLOW_TRAIL || intent==Intent.FOLLOW) && !groundRouteUnavailable && targetZ>=bot.getZ()-.75f)
 			return beginGroundRoute(origin,goal,goalDistance,now);
 		if(best==null && !route.isEmpty()) {
 			// Replan a freshly obstructed corridor instead of pressing against its
@@ -1114,7 +1333,7 @@ final class PlayerBotNavigation {
 				float speed=com.aionemu.gameserver.utils.stats.StatFunctions.adjustStatByMovementModifier(bot,
 					com.aionemu.gameserver.model.stats.container.StatEnum.SPEED,bot.getGameStats().getMovementSpeedFloat());
 				boolean descending=targetZ<bot.getZ()-.3f;
-				int candidates=(descending?HEIGHT_DIRECTIONS.length:5)*HEIGHT_REACHES.length;
+				int candidates=(descending?HEIGHT_DIRECTIONS.length:ASCENDING_HEIGHT_DIRECTIONS)*HEIGHT_REACHES.length;
 				while(heightCursor<candidates && System.nanoTime()<deadline) {
 					int offset=HEIGHT_DIRECTIONS[heightCursor/HEIGHT_REACHES.length];float reach=HEIGHT_REACHES[heightCursor%HEIGHT_REACHES.length];
 					// A destination almost directly below an edge still needs enough
@@ -1134,11 +1353,11 @@ final class PlayerBotNavigation {
 					boolean safe=true;Point previous=new Point(plan.x(),plan.y(),plan.z());
 					for(int sample=1;sample<=32;sample++){var p=plan.at(plan.seconds()*sample/32);Point next=new Point(p.x,p.y,p.z);
 						if(!PlayerBotHazards.safePath(previous,next,hazards)){safe=false;break;}previous=next;}
-					if(safe && PlayerBotWater.safe(bot,plan.z()) && mover.startHeightTraversal(plan)){cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);localOrigin=null;nextHeightSearch=now+500;groundRouteUnavailable=false;routeFailure=false;discardLookahead();clearRoute();partialRoute=false;publishedGoal=null;status="jumping to verified landing";return true;}
+					if(safe && PlayerBotWater.safe(bot,plan.z()) && mover.startHeightTraversal(plan)){cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);localOrigin=null;nextHeightSearch=now+500;nextSearch=0;groundRouteUnavailable=false;routeFailure=false;discardLookahead();clearRoute();partialRoute=false;publishedGoal=null;status="jumping to verified landing";return true;}
 				}
 			 }
 			}
-			if(heightCursor<(targetZ<bot.getZ()-.3f?HEIGHT_DIRECTIONS.length:5)*HEIGHT_REACHES.length){terrain.request(heightSearchToken,terrainPriority(goalDistance));status="planning supported height traversal";return true;}
+			if(heightCursor<(targetZ<bot.getZ()-.3f?HEIGHT_DIRECTIONS.length:ASCENDING_HEIGHT_DIRECTIONS)*HEIGHT_REACHES.length){terrain.request(heightSearchToken,terrainPriority(goalDistance));status="planning supported height traversal";return true;}
 			nextHeightSearch=now+500;
 		}else cancelTicket(heightSearchToken);
 		// Short direct movement/descent failed: retain a real route search instead
@@ -1188,35 +1407,45 @@ final class PlayerBotNavigation {
 				wholeRoute.close();wholeRoute=null;
 			}
 		}
-		clearLeapSearch();cancelTicket(waterSearchToken); if(bot instanceof Player player)leavePlatformQueue(player);transportCongested=false;cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);localOrigin=null;approachTarget=null;approachDestination=null;clearRoute();clearSearch();meshJourney.close();partialRoute=lookahead=routeFailure=groundRouteUnavailable=false;routeGoal=null;progressWaypoint=null;pausedAt=0;continuationFailures=0;nextContinuation=0;continuationUnavailable=false;stopMovement();status="ready";
+		clearLeapSearch();cancelTicket(waterSearchToken); if(bot instanceof Player player)leavePlatformQueue(player);transportCongested=false;cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);localOrigin=null;approachTarget=null;approachDestination=null;approachFallback=null;clearRoute();clearSearch();meshJourney.close();partialRoute=lookahead=routeFailure=groundRouteUnavailable=false;routeGoal=null;progressWaypoint=null;pausedAt=0;continuationFailures=0;nextContinuation=0;continuationUnavailable=false;stopMovement();status="ready";
 	}
 	/** A short rest/equipment/self-cast pause retains the same journey, not a new destination. */
 	void pause() {
 		if(PlayerBotConfig.NAVIGATION_WHOLE_ROUTE && wholeRoute!=null)wholeRoute.pause();
 		if(pausedAt==0)pausedAt=System.currentTimeMillis();
 		cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);cancelTicket(roadSearchToken);
-		localOrigin=null;approachTarget=null;approachDestination=null;
+		localOrigin=null;approachTarget=null;approachDestination=null;approachFallback=null;
 		// Do not reserve shared query capacity during an arbitrarily long recovery.
 		if(routeSearch!=null && routeSearch.prepared()){clearSearch();lookahead=false;}
 		meshJourney.pause();
 		stopMovement();status="movement paused for native action";
 	}
+	static final float DREDGION_SAME_FLOOR_GAP=5f, DREDGION_MAX_SAME_FLOOR_DROP=4f;
+	static boolean allowDredgionLedgeLeap(float botZ,float goalZ,float landZ) {
+		return Math.abs(botZ-goalZ)>DREDGION_SAME_FLOOR_GAP || botZ-landZ<=DREDGION_MAX_SAME_FLOOR_DROP;
+	}
 	/** Runs ahead of all planning, so it holds no matter which layer has the bot stuck. */
 	private boolean ledgeEscape(Point at,Point goal,double goalDistance,long now) {
 		if(!(bot instanceof Player player) || !(player.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover))return false;
-		if (PlayerBotDredgion.aboard(player)) {
-			clearLeapSearch();
-			ledgeStall.clear();
-			return false;
-		}
-		boolean wanted=goalDistance>3 && !waitingForTransport() && !player.isInGlidingState() && !player.isTrading() && !player.isLooting() && PlayerBotWater.safe(player,at.z());
+		boolean dredgion=PlayerBotBattlegroundPlay.aboardAny(player);
+		boolean wanted=goalDistance>3 && !waitingForTransport() && !player.isInGlidingState() && !player.isTrading() && !player.isLooting()
+			&& (dredgion || PlayerBotWater.safe(player,at.z()));
 		var tier=PlayerBotLedgeLeap.tier(ledgeStall.observe(now,player.getWorldId(),player.getInstanceId(),at.x(),at.y(),at.z(),wanted));
 		if(tier==PlayerBotLedgeLeap.Tier.NONE || leapSearch==null && now<nextLeapSearch) {
 			if(tier==PlayerBotLedgeLeap.Tier.NONE)clearLeapSearch();
 			return false;
 		}
+		// Inside Dredgion allow only wall/door-checked ballistic LEAP (capped by leapBudget);
+		// never phase through bulkheads (GHOST) or teleport (RELOCATE).
+		if(dredgion && (tier!=PlayerBotLedgeLeap.Tier.LEAP || leapBudget.spent(now) || !PlayerBotWater.safe(player,at.z()))) {
+			clearLeapSearch();
+			ledgeStall.clear();
+			return false;
+		}
 		// People are watching in a town. A stuck bot there waits for the move to open ground instead of sinking through a floor.
 		if(tier==PlayerBotLedgeLeap.Tier.GHOST && settled(player.getWorldId(),at)){clearLeapSearch();return false;}
+		// Active siege participants must not ghost-phase through fortress walls or cobblestone ramps onto buried meshes.
+		if(tier==PlayerBotLedgeLeap.Tier.GHOST && PlayerBotSieges.activeParticipant(player)){clearLeapSearch();return false;}
 		if(leapBudget.spent(now) && leapsLimited(player)) {
 			// Each leap only takes a lost bot further down. The planner moves it to a fresh camp instead.
 			clearLeapSearch();ledgeStall.clear();goalLost=abandonGoal=true;
@@ -1255,6 +1484,11 @@ final class PlayerBotNavigation {
 				if(tier==PlayerBotLedgeLeap.Tier.RELOCATE)ledgeStall.rewind(now,PlayerBotLedgeLeap.GHOST_MS);
 				return false;
 			}
+			if(dredgion && !allowDredgionLedgeLeap(at.z(),goal.z(),escape.landing().z())) {
+				nextLeapSearch=now+LEAP_RETRY_MS;
+				ledgeStall.clear();
+				return false;
+			}
 			boolean launched;
 			if(escape.plan()!=null)launched=mover.startHeightTraversal(escape.plan());
 			else {
@@ -1274,6 +1508,7 @@ final class PlayerBotNavigation {
 			lastLeapGoal=goal;lastLeapAt=now;
 			ledgeStall.clear();
 			cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);cancelTicket(roadSearchToken);
+			if(wholeRoute!=null){wholeRoute.close();wholeRoute=null;}
 			meshJourney.close();clearSearch();clearRoute();lookahead=partialRoute=groundRouteUnavailable=false;localOrigin=null;publishedGoal=null;nextSearch=0;
 			lastProgress=now;status="leaping off a ledge";
 			return true;
@@ -1415,7 +1650,11 @@ final class PlayerBotNavigation {
 				float floor=GeoService.getInstance().playerBotStaticFloor(world(),instance(),point.x(),point.y(),point.z()+2.5f,point.z()-2.5f);
 				return Float.isFinite(floor) && floor>=minimumZ()?new Point(point.x(),point.y(),floor):null;
 			}
-			public boolean safe(Point from,Point to){return PlayerBotHazards.safePath(from,to,hazards);}
+			public boolean safe(Point from,Point to){
+				return PlayerBotHazards.safePath(from,to,hazards)
+					&& (!(com.aionemu.gameserver.configs.main.PlayerBotWardenConfig.ENABLED && bot instanceof Player warden)
+						|| PlayerBotRoadDuty.permitsSegment(warden,from.x(),from.y(),from.z(),to.x(),to.y(),to.z()));
+			}
 			public boolean reachable(Point from,Point to){
 				var end=PlayerBotWater.walk(bot,world(),instance(),from.x(),from.y(),from.z(),to.x(),to.y(),to.z());
 				return end!=null && Float.isFinite(end.z) && Math.hypot(end.x-to.x(),end.y-to.y())<=.15 && Math.abs(end.z-to.z())<=2;
@@ -1428,6 +1667,13 @@ final class PlayerBotNavigation {
 			public void abort(long generation){mover.cancelWalk(generation);}
 		},PlayerBotMeshRoute.relocationStore(),meshAdmission,terrain);
 	}
-	private void stopMovement() { publishedGoal=null;publishedDestination=null;if (bot.getMoveController().isInMove()) bot.getMoveController().abortMove(); }
+	private void stopMovement() {
+		publishedGoal=null;publishedDestination=null;
+		if (bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover) {
+			if (mover.hasPendingMotion()) mover.abortMove();
+		} else if (bot.getMoveController().isInMove()) {
+			bot.getMoveController().abortMove();
+		}
+	}
 	String status() { return waitingForTerrainWork()?"waiting for terrain work budget":status; }
 }

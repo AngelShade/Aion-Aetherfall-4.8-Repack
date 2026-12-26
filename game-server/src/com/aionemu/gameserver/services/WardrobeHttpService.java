@@ -30,14 +30,20 @@ public final class WardrobeHttpService {
 			String path = x.getRequestURI().getPath(), method = x.getRequestMethod();
 			if (!method.equals("GET") && !method.equals("POST")) { send(x,405,"application/json","{\"error\":\"Method not allowed.\"}"); return; }
 			if (method.equals("GET") && path.equals("/market/wardrobe")) {
-				send(x,200,"text/html",Files.readString(MEDIA.resolve("wardrobe.html"))); return;
+				String page = Files.readString(MEDIA.resolve("wardrobe.html"));
+				if (Aion2WebAppearance.enabled(x.getRequestURI().getRawQuery())) {
+					page = Aion2WebAppearance.decorate(page, "/market/wardrobe/media/wardrobe-aion2.css?v=1",
+						"<body>", "<body class=\"aion2-wardrobe\">");
+				}
+				send(x,200,"text/html",page); return;
 			}
-			if (method.equals("GET") && path.matches("/market/wardrobe/media/wardrobe\\.(css|js)")) {
+			if (method.equals("GET") && path.matches("/market/wardrobe/media/wardrobe(?:\\.(css|js)|-aion2\\.css)")) {
 				String file = path.substring(path.lastIndexOf('/')+1);
 				send(x,200,file.endsWith(".js") ? "application/javascript" : "text/css",file.endsWith(".css") ? WindowTextScale.css(Files.readString(MEDIA.resolve(file))) : Files.readString(MEDIA.resolve(file))); return;
 			}
 			boolean action = path.equals("/market/wardrobe/action");
 			if (!action && !path.equals("/market/wardrobe/state")) { send(x,404,"application/json","{\"error\":\"Not found.\"}"); return; }
+			if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_WARDROBE) { send(x,403,"application/json","{\"error\":\"Wardrobe is disabled on this server.\"}"); return; }
 			if (!method.equals(action ? "POST" : "GET")) { send(x,405,"application/json","{\"error\":\"Method not allowed.\"}"); return; }
 			Map<String,String> args = parse(action ? new String(x.getRequestBody().readNBytes(8193),StandardCharsets.UTF_8) : x.getRequestURI().getRawQuery());
 			Player p = MarketplaceService.findPlayer(args.getOrDefault("session_id",""));

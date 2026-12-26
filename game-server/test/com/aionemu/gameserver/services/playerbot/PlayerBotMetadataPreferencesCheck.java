@@ -49,7 +49,7 @@ public final class PlayerBotMetadataPreferencesCheck {
    bad=new HashMap<>(values("preferences",12001));bad.put("loot","yes");rejects("preferences",bad);
    bad=new HashMap<>(values("behavior",12001));bad.put("questCombat","yes");rejects("behavior",bad);
    bad=new HashMap<>(values("spacing",12001));bad.put("follow","NaN");rejects("spacing",bad);
-   bad=new HashMap<>(values("spacing",12001));bad.put("attack","19");rejects("spacing",bad);
+   bad=new HashMap<>(values("spacing",12001));bad.put("attack","26");rejects("spacing",bad);
    bad=new HashMap<>(values("formation",12001));bad.put("formation","INVALID");rejects("formation",bad);
    bad=new HashMap<>(values("party-rewards",12001));bad.put("npc.1401","-1");rejects("party-rewards",bad);
    var prefs=new PlayerBotPreferences(directory);db.stored=values("preferences",12001);

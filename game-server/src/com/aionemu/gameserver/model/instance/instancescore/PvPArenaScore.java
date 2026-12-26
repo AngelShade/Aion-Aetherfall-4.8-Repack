@@ -76,6 +76,8 @@ public class PvPArenaScore extends InstanceScore<PvPArenaPlayerReward> {
 	}
 
 	public final void setRndZone() {
+		if (zones.isEmpty())
+			return;
 		int index = Rnd.nextInt(zones.size());
 		zone = zones.remove(index);
 	}
@@ -92,6 +94,8 @@ public class PvPArenaScore extends InstanceScore<PvPArenaPlayerReward> {
 
 	public synchronized void setRndPosition(int objectId) {
 		PvPArenaPlayerReward reward = getPlayerReward(objectId);
+		if (reward == null)
+			return;
 		int position = reward.getPosition();
 		if (position != 0) {
 			clearPosition(position, Boolean.FALSE);
@@ -134,19 +138,22 @@ public class PvPArenaScore extends InstanceScore<PvPArenaPlayerReward> {
 	}
 
 	public int getRank(PvPArenaPlayerReward reward) {
-		List<PvPArenaPlayerReward> sortedByPoints = getPlayerRewards().stream().sorted(Comparator.comparing(PvPArenaPlayerReward::getScorePoints))
-			.toList();
-
-		int rank = -1;
-		for (PvPArenaPlayerReward r : sortedByPoints) {
-			if (r.getScorePoints() >= reward.getScorePoints())
+		if (reward == null)
+			return 0;
+		int rank = 0;
+		int scorePoints = reward.getScorePoints();
+		for (PvPArenaPlayerReward r : getPlayerRewards()) {
+			if (r.getScorePoints() > scorePoints)
 				rank++;
 		}
 		return rank;
 	}
 
 	public boolean reachedScoreGap() {
-		IntSummaryStatistics points = getPlayerRewards().stream().mapToInt(InstancePlayerReward::getPoints).summaryStatistics();
+		Collection<PvPArenaPlayerReward> rewards = getPlayerRewards();
+		if (rewards.size() < 2)
+			return false;
+		IntSummaryStatistics points = rewards.stream().mapToInt(InstancePlayerReward::getPoints).summaryStatistics();
 		int maxPoints = points.getMax();
 		int minPoints = points.getMin();
 		return maxPoints - minPoints >= maxScoreGap;

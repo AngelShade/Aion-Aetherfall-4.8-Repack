@@ -31,6 +31,12 @@ import com.aionemu.gameserver.utils.audit.AuditLogger;
 public class SummonController extends CreatureController<Summon> {
 
 	private long lastAttackMillis = 0;
+	private volatile boolean relocatingWithMaster;
+
+	/** Guards same-map companion relocation so despawn/respawn does not dismiss a live bot spirit by distance. */
+	public void setRelocatingWithMaster(boolean relocating) {
+		this.relocatingWithMaster = relocating;
+	}
 	/** Native attack deadline, also used by the headless owner's pet driver. */
 	public long getNextAttackMillis() {
 		return lastAttackMillis + Math.max(0, getOwner().getGameStats().getAttackSpeed().getCurrent());
@@ -47,6 +53,7 @@ public class SummonController extends CreatureController<Summon> {
 
 	/** Apply the core follow task's 50m ceiling to headless bot spirits only. */
 	public boolean checkMasterRange() {
+		if (relocatingWithMaster) return true;
 		Summon summon = getOwner();
 		if (!summon.isSpawned() || summon.isDead() || summon.isBeingReleased()) return false;
 		if (!summon.isPet() || !getMaster().isPlayerBot() || PositionUtil.isInRange(getMaster(), summon, 50)) return true;
@@ -57,7 +64,7 @@ public class SummonController extends CreatureController<Summon> {
 	@Override
 	public void notKnow(VisibleObject object) {
 		super.notKnow(object);
-		if (getOwner().getMaster().equals(object))
+		if (!relocatingWithMaster && getOwner().getMaster().equals(object))
 			SummonsService.release(getOwner(), UnsummonType.DISTANCE);
 	}
 

@@ -40,6 +40,91 @@ public final class PlayerBotGroundNavigation {
 		return walk(map,instance,x,y,z,targetX,targetY,targetZ,Float.NEGATIVE_INFINITY);
 	}
 
+	/** Fast floor + center-body check for an already navmesh-proved corridor step, avoiding 0.35 m x 12-ray walks on clear ground.
+	 * Falls back to full {@link PlayerBotWater#walk} if floor support is missing/steep or the center body ray hits an obstacle. */
+	public static Vector3f walkCorridor(com.aionemu.gameserver.model.gameobjects.Creature actor, int world, int instance,
+		float x, float y, float z, float targetX, float targetY, float targetZ) {
+		if (!Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(z)
+			|| !Float.isFinite(targetX) || !Float.isFinite(targetY) || !Float.isFinite(targetZ)) {
+			return new Vector3f(x, y, z);
+		}
+		double distance = Math.hypot(targetX - x, targetY - y);
+		if (distance < 0.001) {
+			return PlayerBotWater.walk(actor, world, instance, x, y, z, targetX, targetY, targetZ);
+		}
+		var geo = com.aionemu.gameserver.world.geo.GeoService.getInstance();
+		float minimumZ = PlayerBotWater.floorLimit(PlayerBotWater.minimumZ(actor), z, z);
+		float dx = (float) ((targetX - x) / distance), dy = (float) ((targetY - y) / distance);
+		int steps = Math.max(1, (int) Math.ceil(distance / 1.0));
+		float curX = x, curY = y, curZ = z;
+		for (int i = 1; i <= steps; i++) {
+			float travelled = (float) Math.min(distance, i * 1.0);
+			float nextX = x + dx * travelled, nextY = y + dy * travelled;
+			float horiz = (float) Math.hypot(nextX - curX, nextY - curY);
+			float floor = geo.playerBotStaticFloor(world, instance, nextX, nextY, curZ + 0.6f + horiz, curZ - 0.85f - horiz);
+			if (!Float.isFinite(floor) || floor < minimumZ || floor - curZ > horiz + 0.25f || curZ - floor > horiz + 0.35f) {
+				return PlayerBotWater.walk(actor, world, instance, x, y, z, targetX, targetY, targetZ);
+			}
+			if (!geo.playerBotClearBodyRay(world, instance, new Vector3f(curX, curY, curZ + 1.0f), new Vector3f(nextX, nextY, floor + 1.0f))) {
+				return PlayerBotWater.walk(actor, world, instance, x, y, z, targetX, targetY, targetZ);
+			}
+			curX = nextX; curY = nextY; curZ = floor;
+		}
+		return new Vector3f(curX, curY, curZ);
+	}
+
+	/** Cheap endpoint floor + center-body/door check for corner handoffs on mesh-proved corridors (replaces full-edge 0.35 m re-walks).
+	 * Probes tightly around {@code targetZ} first so overhead bridges/roofs are never selected as the corner floor, and falls back to
+	 * {@link PlayerBotWater#walk} on missing floor or rolling-crest ray clips instead of returning {@code null} and falsely blocking the edge. */
+	public static Vector3f checkCorridorEdge(com.aionemu.gameserver.model.gameobjects.Creature actor, int world, int instance,
+		float x, float y, float z, float targetX, float targetY, float targetZ) {
+		if (!Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(z)
+			|| !Float.isFinite(targetX) || !Float.isFinite(targetY) || !Float.isFinite(targetZ)) {
+			return null;
+		}
+		var geo = com.aionemu.gameserver.world.geo.GeoService.getInstance();
+		double edgeLen = Math.hypot(targetX - x, targetY - y);
+		float endFloor = geo.playerBotStaticFloor(world, instance, targetX, targetY, targetZ + 2.5f, targetZ - 2.5f);
+		float top = Math.max(z, targetZ) + 4.6f;
+		float bottom = Math.min(z, targetZ) - 4.6f;
+		if (!Float.isFinite(endFloor)) {
+			endFloor = geo.playerBotStaticFloor(world, instance, targetX, targetY, top, bottom);
+		}
+		if (!Float.isFinite(endFloor)) {
+			return PlayerBotWater.walk(actor, world, instance, x, y, z, targetX, targetY, targetZ);
+		}
+		float minZ = PlayerBotWater.floorLimit(PlayerBotWater.minimumZ(actor), z, z);
+		if (endFloor < minZ) {
+			return null;
+		}
+		if (edgeLen > 0.05) {
+			// If the single-probe floor jumped to a different storey or overhead slab (> 2 m off targetZ),
+			// verify by actual ground walk before rejecting the corner as a different floor.
+			double zTol = Math.max(2.0, Math.min(4.5, edgeLen * 0.25));
+			if (Math.abs(endFloor - targetZ) > zTol) {
+				return PlayerBotWater.walk(actor, world, instance, x, y, z, targetX, targetY, targetZ);
+			}
+			if (edgeLen <= 8.0) {
+				if (!geo.playerBotClearBodyRay(world, instance, new Vector3f(x, y, z + 1.0f), new Vector3f(targetX, targetY, endFloor + 1.0f))) {
+					return PlayerBotWater.walk(actor, world, instance, x, y, z, targetX, targetY, targetZ);
+				}
+			} else {
+				float midX = (x + targetX) * 0.5f, midY = (y + targetY) * 0.5f;
+				float midGuessZ = (z + targetZ) * 0.5f;
+				float midFloor = geo.playerBotStaticFloor(world, instance, midX, midY, midGuessZ + 2.5f, midGuessZ - 2.5f);
+				if (!Float.isFinite(midFloor)) {
+					midFloor = geo.playerBotStaticFloor(world, instance, midX, midY, top, bottom);
+				}
+				float midZ = Float.isFinite(midFloor) ? midFloor : (z + endFloor) * 0.5f;
+				if (!geo.playerBotClearBodyRay(world, instance, new Vector3f(x, y, z + 1.0f), new Vector3f(midX, midY, midZ + 1.0f))
+					|| !geo.playerBotClearBodyRay(world, instance, new Vector3f(midX, midY, midZ + 1.0f), new Vector3f(targetX, targetY, endFloor + 1.0f))) {
+					return PlayerBotWater.walk(actor, world, instance, x, y, z, targetX, targetY, targetZ);
+				}
+			}
+		}
+		return new Vector3f(targetX, targetY, endFloor);
+	}
+
 	/** Optional bot water boundary is tested at every supported step, including hidden dips. */
 	public static Vector3f walk(GeoMap map, int instance, float x, float y, float z, float targetX, float targetY, float targetZ, float minimumZ) {
 		Vector3f start = new Vector3f(x, y, z);
@@ -65,6 +150,23 @@ public final class PlayerBotGroundNavigation {
 				start.z = floor;
 			}
 		}
+		boolean recoveredUnderground = false;
+		if (!Float.isFinite(floor) || !enclosedBelowTerrain(map, instance, x, y, floor)) {
+			float terrainZ = map.getTerrainZ(x, y);
+			if (Float.isFinite(terrainZ) && z < terrainZ - 0.3f && !enclosedBelowTerrain(map, instance, x, y, z)) {
+				float surface = support(map, instance, x, y, terrainZ + 2.5f, terrainZ - 0.5f, aheadX, aheadY);
+				if (!Float.isFinite(surface)) surface = terrainZ;
+				if (clear(map, instance, new Vector3f(x, y, surface + 0.1f), new Vector3f(x, y, surface + 1.6f))) {
+					floor = surface;
+					start.z = surface;
+					recoveredUnderground = true;
+				} else {
+					floor = Float.NaN;
+				}
+			} else if (Float.isFinite(floor)) {
+				floor = Float.NaN;
+			}
+		}
 		// A center ray alone can report success through a missing floor or beside
 		// an object touching the actor's body. Validate the walking strip below.
 		if (!Float.isFinite(floor)) return start;
@@ -72,8 +174,10 @@ public final class PlayerBotGroundNavigation {
 		if(floor<minimumZ)return new Vector3f(x,y,z);
 		Vector3f current = new Vector3f(x, y, floor);
 		// Vertical correction is a walking destination, not a relocation. Reject a body obstruction during it.
-		for(float height:new float[]{0.75f,1.5f})
-			if (!clear(map, instance, new Vector3f(x, y, z + height), new Vector3f(x, y, floor + height))) return start;
+		if (!recoveredUnderground) {
+			for(float height:new float[]{0.75f,1.5f})
+				if (!clear(map, instance, new Vector3f(x, y, z + height), new Vector3f(x, y, floor + height))) return start;
+		}
 		if (distance < 0.001) return current;
 		float dx = (float)((targetX - x) / distance), dy = (float)((targetY - y) / distance);
 		int steps = Math.min(128, (int)Math.ceil(distance / STEP));
@@ -82,7 +186,7 @@ public final class PlayerBotGroundNavigation {
 			float nextX = x + dx * travelled, nextY = y + dy * travelled;
 			float ground = support(map, instance, nextX, nextY, current.z + 0.6f, current.z - 0.85f, dx, dy);
 			float horizontal = (float)Math.hypot(nextX - current.x, nextY - current.y);
-			if (!Float.isFinite(ground) || ground < minimumZ || ground - current.z > horizontal + 0.15f || current.z - ground > horizontal + 0.3f) break;
+			if (!Float.isFinite(ground) || ground < minimumZ || ground - current.z > horizontal + 0.15f || current.z - ground > horizontal + 0.3f || !enclosedBelowTerrain(map, instance, nextX, nextY, ground)) break;
 			Vector3f next = new Vector3f(nextX, nextY, ground);
 			boolean pass = true;
 			for (float side : new float[]{-0.3f, 0, 0.3f}) for (float height : new float[]{0.75f, 1.5f})
@@ -94,11 +198,42 @@ public final class PlayerBotGroundNavigation {
 		return current;
 	}
 
+	/** A surface below the terrain heightmap is only valid inside a roofed cave or building, never on a buried prop foundation. */
+	static boolean enclosedBelowTerrain(GeoMap map, int instance, float x, float y, float z) {
+		if (map == null || !map.hasTerrain() || !Float.isFinite(z)) return true;
+		float terrainZ = map.getTerrainZ(x, y);
+		if (!Float.isFinite(terrainZ) || z >= terrainZ - 0.3f) return true;
+		for (float[] offset : new float[][]{{0, 0}, {1.5f, 0}, {-1.5f, 0}, {0, 1.5f}, {0, -1.5f}}) {
+			float px = x + offset[0], py = y + offset[1];
+			float tZ = offset[0] == 0 && offset[1] == 0 ? terrainZ : map.getTerrainZ(px, py);
+			if (!Float.isFinite(tZ) || z >= tZ - 0.3f) continue;
+			// Require full 1.8 m headroom directly overhead; accept sloping cave roofs down to 0.5 m on the 1.5 m ring.
+			float head = offset[0] == 0 && offset[1] == 0 ? 1.8f : 0.5f;
+			if (tZ < z + head || !hasOverheadRoof(map, instance, px, py, z + head, tZ - 0.2f)) return false;
+		}
+		return true;
+	}
+
+	private static boolean hasOverheadRoof(GeoMap map, int instance, float x, float y, float bottom, float top) {
+		if (top <= bottom) return false;
+		CollisionResults results = new CollisionResults(
+			(byte) (CollisionIntention.PHYSICAL.getId() | CollisionIntention.PHYSICAL_SEE_THROUGH.getId()),
+			instance, IgnoreProperties.ANY_RACE);
+		results.boundSegment(x, y, top, x, y, bottom);
+		Ray ray = new Ray(new Vector3f(x, y, top), new Vector3f(0, 0, -1));
+		ray.setLimit(top - bottom);
+		map.collideWith(ray, results);
+		for (CollisionResult hit : results)
+			if (hit.getGeometry() == null || !hit.getGeometry().isWalkBlocker())
+				return true;
+		return false;
+	}
+
 	/** Population landing requires supported feet, body clearance and a walkable exit. */
 	public static boolean landing(GeoMap map,int instance,float x,float y,float z) {
 		if(map==null || !Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(z))return false;
 		float floor=PlayerBotGroundSupport.floor(map,instance,x,y,z+0.2f,z-0.3f);
-		if(!Float.isFinite(floor) || Math.abs(floor-z)>0.3f)return false;
+		if(!Float.isFinite(floor) || Math.abs(floor-z)>0.3f || !enclosedBelowTerrain(map,instance,x,y,floor))return false;
 		for(int direction=0;direction<8;direction++) {
 			float dx=(float)Math.cos(direction*Math.PI/4),dy=(float)Math.sin(direction*Math.PI/4);
 			for(float height:new float[]{0.75f,1.5f})if(!clear(map,instance,new Vector3f(x,y,z+height),new Vector3f(x+dx*0.4f,y+dy*0.4f,z+height)))return false;

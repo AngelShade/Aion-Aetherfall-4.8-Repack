@@ -5,6 +5,7 @@ import static com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAG
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.controllers.attack.DamageInfo;
@@ -30,6 +31,7 @@ import com.aionemu.gameserver.questEngine.QuestEngine;
 import com.aionemu.gameserver.questEngine.model.QuestEnv;
 import com.aionemu.gameserver.services.abyss.AbyssPointsService;
 import com.aionemu.gameserver.services.abyss.GloryPointsService;
+import com.aionemu.gameserver.services.autogroup.AutoGroupUtility;
 import com.aionemu.gameserver.services.item.ItemService;
 import com.aionemu.gameserver.services.player.PlayerReviveService;
 import com.aionemu.gameserver.services.teleport.TeleportService;
@@ -55,6 +57,7 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 	protected PvPArenaScore instanceScore;
 	private Future<?> instanceTask;
 	private boolean isInterrupted;
+	private final AtomicBoolean ended = new AtomicBoolean();
 
 	public PvPArenaInstance(WorldMapInstance instance) {
 		super(instance);
@@ -117,15 +120,54 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 	}
 
 	private void endInstance() {
+		if (!ended.compareAndSet(false, true))
+			return;
+		if (instanceTask != null && !instanceTask.isDone())
+			instanceTask.cancel(false);
+
 		instance.forEachNpc(npc -> npc.getController().delete());
 		instanceScore.setInstanceProgressionType(InstanceProgressionType.END_PROGRESS);
 		instanceTask = ThreadPoolManager.getInstance().schedule(() -> instance.forEachPlayer(this::leaveInstance), 60000);
 
+		if (isInterrupted) {
+			refundAndReviveInterrupted();
+			broadcastResults();
+			return;
+		}
+
 		calculateRewards();
 		reward();
 		broadcastResults();
-		if (!isInterrupted)
-			completeRun(p -> getStatReward(p) != null && instanceScore.getRank(getStatReward(p)) == 0);
+		completeRun(p -> getStatReward(p) != null && instanceScore.getRank(getStatReward(p)) == 0);
+	}
+
+	private void refundAndReviveInterrupted() {
+		int ticketItemId = getEntryTicketItemId();
+		int ticketCount = getEntryTicketCount();
+		for (Player player : instance.getPlayersInside()) {
+			if (player.isDead()) {
+				PlayerReviveService.revive(player, 100, 100, false, 0);
+				player.getGameStats().updateStatsAndSpeedVisually();
+				player.unsetResPosState();
+			}
+			if (ticketItemId > 0 && ticketCount > 0 && !AutoGroupUtility.serverOwnedBot(player)) {
+				ItemService.addItem(player, ticketItemId, ticketCount);
+				PacketSendUtility.sendMessage(player, "The arena match did not have enough players. Your entry ticket has been refunded.");
+			}
+		}
+	}
+
+	private int getEntryTicketItemId() {
+		return switch (mapId) {
+			case 300350000, 300360000 -> 186000135;
+			case 300450000 -> 186000184;
+			case 300550000 -> 186000185;
+			default -> 0;
+		};
+	}
+
+	private int getEntryTicketCount() {
+		return mapId == 300550000 ? 3 : getEntryTicketItemId() > 0 ? 1 : 0;
 	}
 
 	@Override
@@ -134,11 +176,13 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 		PvPArenaPlayerReward winnerReward = null;
 		if (lastAttacker != victim && lastAttacker instanceof Player winner) {
 			winnerReward = getStatReward(winner);
-			winnerReward.addPvPKill();
+			if (winnerReward != null)
+				winnerReward.addPvPKill();
 			QuestEngine.getInstance().onKillInWorld(new QuestEnv(victim, winner, 0), winner.getWorldId()); // Notify Kill-Quests
 		}
 		calculateAndUpdatePoints(victim, Math.round(pointsPerKill * getRunnerUpScoreMod(victimReward, winnerReward)));
-		updatePoints(victimReward, victim, lastAttacker, pointsPerDeath, false); // Update victim points after rewarding the winner
+		if (victimReward != null)
+			updatePoints(victimReward, victim, lastAttacker, pointsPerDeath, false); // Update victim points after rewarding the winner
 		applyMoraleBoost(victim);
 		return true;
 	}
@@ -163,6 +207,8 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 
 		DamageList damageList = victim.getAggroList().getFinalDamageList();
 		int totalDamage = damageList.getTotalDamage();
+		if (totalDamage <= 0)
+			return;
 		Collection<DamageInfo<?>> damages = (Collection<DamageInfo<?>>) (shouldMergeGroupDamage() ? damageList.toTeamDamages().getCreatureOrTeamDamages() : damageList.getCreatureDamages());
 		for (DamageInfo<?> damageInfo : damages) {
 			int rewardPoints = points * damageInfo.getDamage() / totalDamage;
@@ -170,6 +216,8 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 				updatePoints(getStatReward(attacker), attacker, victim, rewardPoints);
 			} else if (damageInfo.getAttacker() instanceof TemporaryPlayerTeam<?> team) {
 				Player leader = team.getLeaderObject();
+				if (leader == null)
+					continue;
 				updatePoints(getStatReward(leader), leader, victim, rewardPoints);
 				team.getOnlineMembers().stream().filter(p -> !p.equals(leader)).forEach(p -> sendSystemMsg(p, victim, rewardPoints));
 			}
@@ -195,7 +243,7 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 	}
 
 	protected void updatePoints(PvPArenaPlayerReward receiver, Player player, VisibleObject victim, int rewardPoints, boolean broadcastPackets) {
-		if (receiver == null)
+		if (receiver == null || instanceScore.isRewarded())
 			return;
 
 		receiver.addPoints(rewardPoints, instanceScore);
@@ -346,15 +394,20 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 		if (instanceScore.regPlayerReward(player)) {
 			instanceScore.setRndPosition(player.getObjectId());
 		} else {
-			instanceScore.portToPosition(player);
-			getPlayerSpecificReward(player).updateBonusTime();
+			PvPArenaPlayerReward reward = getPlayerSpecificReward(player);
+			if (reward != null && reward.hasLogoutTime()) {
+				instanceScore.portToPosition(player);
+				reward.updateBonusTime();
+			}
 		}
 		sendEntryPacket(player);
 	}
 
 	@Override
 	public void onPlayerLogout(Player player) {
-		getPlayerSpecificReward(player).updateLogoutTime();
+		PvPArenaPlayerReward reward = getPlayerSpecificReward(player);
+		if (reward != null)
+			reward.updateLogoutTime();
 	}
 
 	private void clearDebuffs(Player player) {
@@ -393,6 +446,11 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 			endMoraleBoost(player);
 			instanceScore.clearPosition(playerReward.getPosition(), Boolean.FALSE);
 			instanceScore.removePlayerReward(playerReward);
+			if (instanceScore instanceof com.aionemu.gameserver.model.instance.instancescore.HarmonyArenaScore harmonyScore) {
+				HarmonyGroupReward groupReward = harmonyScore.getGroupReward(player.getObjectId());
+				if (groupReward != null && harmonyScore.getPlayersInside(groupReward).stream().noneMatch(p -> !p.equals(player)))
+					harmonyScore.removeHarmonyGroup(groupReward);
+			}
 			broadcastUpdate(InstanceScoreType.UPDATE_INSTANCE_BUFFS_AND_SCORE);
 		}
 	}
@@ -522,7 +580,7 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 
 			int score = reward.getScorePoints();
 			// Score Formula to verify: floor(scoreAp * winnerKills * winnerPoints / (winnerKills * winnerPoints + loserKills * loserPoints))
-			float scoreRate = score / (float) totalPoints;
+			float scoreRate = totalPoints <= 0 ? 0f : Math.max(0, score) / (float) totalPoints;
 
 			int rank = instanceScore.getRank(reward);
 			if (isInterrupted)
@@ -593,10 +651,13 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 
 	private void reward() {
 		for (Player player : instance.getPlayersInside()) {
-			if (player.isDead())
-				PlayerReviveService.duelRevive(player);
+			if (player.isDead()) {
+				PlayerReviveService.revive(player, 100, 100, false, 0);
+				player.getGameStats().updateStatsAndSpeedVisually();
+				player.unsetResPosState();
+			}
 			PvPArenaPlayerReward reward = getPlayerSpecificReward(player);
-			if (!reward.isRewarded()) {
+			if (reward != null && !reward.isRewarded()) {
 				reward.setRewarded();
 
 				ArenaRewardItem apReward = reward.getAp();

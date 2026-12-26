@@ -61,6 +61,20 @@ public final class PlayerBotFieldActivityCheck {
    var plan=PlayerBotPopulationRotation.plan(2500,2500,true,2,23,2358,registered,2358,2358,120);
    check(plan.admissionSlots()==0 && plan.provisionSlots()==(registered<capacity?1:0),"Finite saved reserve never grows the full active target: "+registered);
   }
+  // Natural town roaming dwell variation and faster unseen town rotation.
+  var delays=new HashSet<Integer>();
+  for(long seed=1;seed<=40;seed++){int d=PlayerBotWorldActivities.rpgPauseDelay(10000,seed*7919L);check(d>=5000 && d<=16000,"Varied RPG pause stays within 50%..160% of base");delays.add(d);}
+  check(delays.size()>5,"RPG dwell times vary across visits instead of locking every bot to 10 s");
+  long townDue=PlayerBotPopulationPolicy.nextPlacementDeadline(1000L,new Random(1),true,true,900,1800,3600,18000);
+  check(townDue>=901000L && townDue<=1801000L,"Idle town bot uses shorter town rotation window");
+  long fieldDue=PlayerBotPopulationPolicy.nextPlacementDeadline(1000L,new Random(1),false,true,900,1800,3600,18000);
+  check(fieldDue>=3601000L && fieldDue<=18001000L,"Field bot retains normal world relocation window");
+  long disabledDue=PlayerBotPopulationPolicy.nextPlacementDeadline(1000L,new Random(1),true,false,900,1800,3600,18000);
+  check(disabledDue>=3601000L && disabledDue<=18001000L,"Disabling town rotation restores normal window in towns");
+  var here=new PlayerBotWorldPlacement.Location(Race.ELYOS,110010000,1536,1511,573,10,65,true,true);
+  var otherDistrict=new PlayerBotWorldPlacement.Location(Race.ELYOS,110010000,1857,1557,590,10,65,true,true);
+  check(PlayerBotWorldPlacement.orderAwayFrom(List.of(here,otherDistrict),110010000,1536,1511,573,120f).getFirst().equals(otherDistrict),"Town rotation prefers another district/settlement over the same spot");
+  check(PlayerBotWorldPlacement.orderAwayFrom(List.of(here),110010000,1536,1511,573,120f).equals(List.of(here)),"Single-destination fallback stays intact");
   System.out.println("OK: "+checks+" field activity/native XP/local hunt/finite reserve checks; no World/DB/IDs");
  }
 }

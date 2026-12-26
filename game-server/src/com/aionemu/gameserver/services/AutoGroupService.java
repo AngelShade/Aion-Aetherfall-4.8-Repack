@@ -2,6 +2,7 @@ package com.aionemu.gameserver.services;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Future;
 
 import com.aionemu.gameserver.configs.main.AutoGroupConfig;
 import com.aionemu.gameserver.model.ChatType;
@@ -18,6 +19,7 @@ import com.aionemu.gameserver.services.instance.PeriodicInstanceManager;
 import com.aionemu.gameserver.services.instance.PvPArenaService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
+import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.WorldMapInstance;
 
 /**
@@ -25,12 +27,18 @@ import com.aionemu.gameserver.world.WorldMapInstance;
  */
 public class AutoGroupService {
 
+	private static final long INVITE_TIMEOUT_MS = 120000L;
+
 	private final Map<WorldMapInstance, AutoInstance> autoInstances = new ConcurrentHashMap<>();
 	private final Map<Integer, List<LookingForParty>> lookingParties = new ConcurrentHashMap<>();
 	private final Set<Integer> penalties = ConcurrentHashMap.newKeySet();
 	private final Map<Integer, CompanionEntry> companionEntries = new ConcurrentHashMap<>();
+	private final Map<InviteKey, Future<?>> inviteTimeoutTasks = new ConcurrentHashMap<>();
 
 	private record CompanionEntry(Player owner, Player bot, AutoInstance instance, long expiresAt) {
+	}
+
+	private record InviteKey(int objectId, WorldMapInstance instance) {
 	}
 
 	private AutoGroupService() {
@@ -112,6 +120,7 @@ public class AutoGroupService {
 			lfp.getMembers().keySet().forEach(id -> {
 				searchAndRemoveAdditionalRegistrations(id);
 				AutoGroupUtility.sendWindowToPlayerIfOnline(id, maskId, 4);
+				scheduleInviteTimeout(id, autoInstance);
 			});
 		}
 	}
@@ -124,6 +133,7 @@ public class AutoGroupService {
 				removeSearchEntry(lfp);
 				lfp.setStartEnterTime();
 				AutoGroupUtility.sendWindowToPlayerIfOnline(lfp.getLeaderObjId(), maskId, 4);
+				scheduleInviteTimeout(lfp.getLeaderObjId(), autoInstance);
 				searchAndRemoveAdditionalRegistrations(lfp.getLeaderObjId());
 				return true;
 			}
@@ -136,17 +146,23 @@ public class AutoGroupService {
 		List<LookingForParty> parties = lookingParties.get(maskId);
 		if (parties == null || parties.isEmpty())
 			return;
+		List<LookingForParty> invited = new ArrayList<>();
 		synchronized (parties) {
-			for (LookingForParty lfp : parties) {
+			Iterator<LookingForParty> it = parties.iterator();
+			while (it.hasNext() && autoInstance.getRegisteredAGPlayers().size() < autoInstance.getMaxPlayers()) {
+				LookingForParty lfp = it.next();
 				if (lfp.getEntryRequestType() == EntryRequestType.QUICK_GROUP_ENTRY && !lfp.isOnStartEnterTask()
 					&& autoInstance.addLookingForParty(lfp) == AGQuestion.ADDED) {
-					removeSearchEntry(lfp);
+					it.remove();
 					lfp.setStartEnterTime();
-					AutoGroupUtility.sendWindowToPlayerIfOnline(lfp.getLeaderObjId(), maskId, 4);
-					searchAndRemoveAdditionalRegistrations(lfp.getLeaderObjId());
-					return;
+					invited.add(lfp);
 				}
 			}
+		}
+		for (LookingForParty lfp : invited) {
+			AutoGroupUtility.sendWindowToPlayerIfOnline(lfp.getLeaderObjId(), maskId, 4);
+			scheduleInviteTimeout(lfp.getLeaderObjId(), autoInstance);
+			searchAndRemoveAdditionalRegistrations(lfp.getLeaderObjId());
 		}
 	}
 
@@ -187,8 +203,71 @@ public class AutoGroupService {
 		if (player.isInAlliance())
 			PlayerAllianceService.removePlayer(player);
 
+		cancelInviteTimeout(player.getObjectId(), instance.getInstance());
 		instance.onPressEnter(player);
 		PacketSendUtility.sendPacket(player, new SM_AUTO_GROUP(instanceMaskId, 5));
+	}
+
+	public void failedEnter(Player player, int instanceMaskId) {
+		AutoInstance autoInstance = getAutoInstance(player, instanceMaskId);
+		if (autoInstance == null || player.getWorldMapInstance() == autoInstance.getInstance())
+			return;
+		cancelEnter(player, instanceMaskId);
+	}
+
+	private void scheduleInviteTimeout(int objectId, AutoInstance autoInstance) {
+		WorldMapInstance worldInstance = autoInstance.getInstance();
+		if (worldInstance == null)
+			return;
+		InviteKey key = new InviteKey(objectId, worldInstance);
+		Future<?> previous = inviteTimeoutTasks.put(key,
+			ThreadPoolManager.getInstance().schedule(() -> expirePendingInvite(objectId, autoInstance), INVITE_TIMEOUT_MS));
+		if (previous != null)
+			previous.cancel(false);
+	}
+
+	private void cancelInviteTimeout(int objectId, WorldMapInstance worldInstance) {
+		if (worldInstance == null)
+			return;
+		Future<?> task = inviteTimeoutTasks.remove(new InviteKey(objectId, worldInstance));
+		if (task != null)
+			task.cancel(false);
+	}
+
+	private void cancelInviteTimeoutsForInstance(WorldMapInstance worldInstance) {
+		if (worldInstance == null)
+			return;
+		inviteTimeoutTasks.entrySet().removeIf(entry -> {
+			if (entry.getKey().instance() != worldInstance)
+				return false;
+			entry.getValue().cancel(false);
+			return true;
+		});
+	}
+
+	private void expirePendingInvite(int objectId, AutoInstance autoInstance) {
+		WorldMapInstance worldInstance = autoInstance.getInstance();
+		inviteTimeoutTasks.remove(new InviteKey(objectId, worldInstance));
+		if (!autoInstance.getRegisteredAGPlayers().containsKey(objectId))
+			return;
+		Player player = World.getInstance().getPlayer(objectId);
+		if (player != null && player.getWorldMapInstance() == worldInstance)
+			return;
+		int maskId = autoInstance.getAutoGroupType().getTemplate().getMaskId();
+		companionEntries.remove(objectId);
+		for (CompanionEntry entry : companionEntries.values()) {
+			if (entry.instance() == autoInstance && entry.owner().getObjectId() == objectId
+				&& companionEntries.remove(entry.bot().getObjectId(), entry)) {
+				cancelEnter(entry.bot(), maskId);
+			}
+		}
+		if (player != null) {
+			cancelEnter(player, maskId);
+		} else {
+			autoInstance.getRegisteredAGPlayers().remove(objectId);
+			penalisePlayerAndScheduleRemoval(objectId);
+			destroyOrAddPlayersFromQuickEntries(autoInstance);
+		}
 	}
 
 	/** Retain companion custody only across an accepted, matched native entry. */
@@ -239,8 +318,10 @@ public class AutoGroupService {
 		if (player.isInInstance()) {
 			int obj = player.getObjectId();
 			AutoInstance autoInstance = autoInstances.get(player.getWorldMapInstance());
-			if (autoInstance != null && autoInstance.getRegisteredAGPlayers().containsKey(obj))
+			if (autoInstance != null && autoInstance.getRegisteredAGPlayers().containsKey(obj)) {
+				cancelInviteTimeout(obj, autoInstance.getInstance());
 				autoInstance.onEnterInstance(player);
+			}
 		}
 	}
 
@@ -249,6 +330,7 @@ public class AutoGroupService {
 		AutoInstance autoInstance = getAutoInstance(player, instanceMaskId);
 		if (autoInstance != null) {
 			int objectId = player.getObjectId();
+			cancelInviteTimeout(objectId, autoInstance.getInstance());
 			autoInstance.unregister(player);
 			penalisePlayerAndScheduleRemoval(objectId);
 			destroyOrAddPlayersFromQuickEntries(autoInstance);
@@ -289,38 +371,51 @@ public class AutoGroupService {
 		for (CompanionEntry entry : companionEntries.values())
 			if (entry.owner() == player && companionEntries.remove(entry.bot().getObjectId(), entry))
 				cancelEnter(entry.bot(), entry.instance().getAutoGroupType().getTemplate().getMaskId());
-		// A generated actor can leave before pressing Enter. Its current map is
-		// still outdoors, so the normal current-instance lookup cannot find it.
-		if (player.isPlayerBot())
-			for (var pending : autoInstances.values())
-				if (pending.getInstance() != player.getWorldMapInstance() && pending.getRegisteredAGPlayers().containsKey(objectId))
-					cancelEnter(player, pending.getAutoGroupType().getTemplate().getMaskId());
+		// Unregister any pending (unentered) match invitations for both bots and humans.
+		for (var pending : autoInstances.values())
+			if (pending.getInstance() != player.getWorldMapInstance() && pending.getRegisteredAGPlayers().containsKey(objectId))
+				cancelEnter(player, pending.getAutoGroupType().getTemplate().getMaskId());
 		for (LookingForParty lfp : getSearchEntries(objectId)) {
 			if (lfp.isOnStartEnterTask()) {
 				for (AutoInstance autoInstance : autoInstances.values()) {
 					cancelEnter(player, autoInstance.getAutoGroupType().getTemplate().getMaskId());
 				}
-			} else if (lfp.isLeader(objectId)) {
-				lfp.setLeaderObjId(lfp.getMembers().keySet().stream().filter(id -> id != objectId).findFirst().orElse(0));
-				if (generatedPopulationBot(player))
-					lfp.unregisterMember(objectId);
-				if (lfp.getLeaderObjId() == 0) {
-					removeSearchEntry(lfp);
-				}
 			} else {
-				lfp.unregisterMember(objectId);
-				checkQueueForNewMatches(lfp.getMaskId());
+				boolean recheck = false;
+				List<LookingForParty> parties = lookingParties.get(lfp.getMaskId());
+				if (parties != null) {
+					synchronized (parties) {
+						if (parties.contains(lfp)) {
+							boolean wasLeader = lfp.isLeader(objectId);
+							lfp.unregisterMember(objectId);
+							if (lfp.getMembers().isEmpty()) {
+								parties.remove(lfp);
+							} else if (wasLeader) {
+								lfp.setLeaderObjId(lfp.getMembers().keySet().iterator().next());
+								recheck = true;
+							} else {
+								recheck = true;
+							}
+						}
+					}
+				}
+				if (recheck)
+					checkQueueForNewMatches(lfp.getMaskId());
 			}
 		}
 
 		AutoInstance autoInstance = autoInstances.get(player.getWorldMapInstance());
 		if (autoInstance != null && autoInstance.getRegisteredAGPlayers().containsKey(objectId)) {
-			destroyIfPossible(autoInstance);
+			cancelInviteTimeout(objectId, autoInstance.getInstance());
+			autoInstance.onLeaveInstance(player);
+			destroyOrAddPlayersFromQuickEntries(autoInstance);
 		}
 	}
 
 	private void removeSearchEntry(LookingForParty lfp) {
 		List<LookingForParty> lfps = lookingParties.get(lfp.getMaskId());
+		if (lfps == null)
+			return;
 		synchronized (lfps) {
 			lfps.remove(lfp);
 		}
@@ -380,17 +475,28 @@ public class AutoGroupService {
 
 	public void cancelRegistration(LookingForParty lfp, Player player, int maskId) {
 		int objectId = player.getObjectId();
-		if (lfp != null) {
+		if (lfp == null)
+			return;
+		List<LookingForParty> parties = lookingParties.get(maskId);
+		if (parties == null)
+			return;
+		boolean removedLeader = false;
+		boolean removedMember = false;
+		synchronized (parties) {
 			if (lfp.isLeader(objectId)) {
-				lookingParties.get(maskId).remove(lfp);
-				penaliseParty(lfp);
-				lfp.getMembers().keySet().forEach(id -> AutoGroupUtility.sendWindowToPlayerIfOnline(id, maskId, 2));
-			} else {
+				removedLeader = parties.remove(lfp);
+			} else if (parties.contains(lfp) && lfp.isMember(objectId)) {
 				lfp.unregisterMember(objectId);
-				AutoGroupUtility.sendWindowToPlayer(player, maskId, 2);
-				penalisePlayerAndScheduleRemoval(objectId);
-				checkQueueForNewMatches(maskId);
+				removedMember = true;
 			}
+		}
+		if (removedLeader) {
+			penaliseParty(lfp);
+			lfp.getMembers().keySet().forEach(id -> AutoGroupUtility.sendWindowToPlayerIfOnline(id, maskId, 2));
+		} else if (removedMember) {
+			AutoGroupUtility.sendWindowToPlayer(player, maskId, 2);
+			penalisePlayerAndScheduleRemoval(objectId);
+			checkQueueForNewMatches(maskId);
 		}
 	}
 
@@ -403,6 +509,7 @@ public class AutoGroupService {
 		WorldMapInstance instance = autoInstance.getInstance();
 		if (autoInstance.getRegisteredAGPlayers().isEmpty() && instance.getPlayersInside().stream().noneMatch(Player::isOnline)) {
 			autoInstances.remove(instance);
+			cancelInviteTimeoutsForInstance(instance);
 			companionEntries.values().removeIf(entry -> entry.instance() == autoInstance);
 			InstanceService.destroyInstance(instance);
 			return true;
@@ -525,10 +632,29 @@ public class AutoGroupService {
 				|| System.currentTimeMillis() - instance.getStartInstanceTime() > type.getMaximumJoinTime()
 				|| score != null && score.getInstanceProgressionType() == com.aionemu.gameserver.model.instance.InstanceProgressionType.END_PROGRESS)
 				continue;
-			for (var race : List.of(com.aionemu.gameserver.model.Race.ELYOS, com.aionemu.gameserver.model.Race.ASMODIANS)) {
-				int maximum = com.aionemu.gameserver.dataholders.DataManager.INSTANCE_COOLTIME_DATA.getMaxMemberCount(type.getTemplate().getInstanceMapId(), race);
-				int occupied = (int) members.stream().filter(member -> member.race() == race).count();
-				counts[race == com.aionemu.gameserver.model.Race.ELYOS ? 6 : 7] += Math.max(0, maximum - occupied);
+			if (type.isPvpArena()) {
+				int mapId = type.getTemplate().getInstanceMapId();
+				int totalMax = Math.max(
+					com.aionemu.gameserver.dataholders.DataManager.INSTANCE_COOLTIME_DATA.getMaxMemberCount(mapId, com.aionemu.gameserver.model.Race.ELYOS),
+					com.aionemu.gameserver.dataholders.DataManager.INSTANCE_COOLTIME_DATA.getMaxMemberCount(mapId, com.aionemu.gameserver.model.Race.ASMODIANS));
+				int open = Math.max(0, totalMax - members.size());
+				int elyosOccupied = (int) members.stream().filter(member -> member.race() == com.aionemu.gameserver.model.Race.ELYOS).count();
+				int asmoOccupied = members.size() - elyosOccupied;
+				int elyosOpen = 0, asmoOpen = 0;
+				for (int i = 0; i < open; i++) {
+					if (elyosOccupied + elyosOpen <= asmoOccupied + asmoOpen)
+						elyosOpen++;
+					else
+						asmoOpen++;
+				}
+				counts[6] += elyosOpen;
+				counts[7] += asmoOpen;
+			} else {
+				for (var race : List.of(com.aionemu.gameserver.model.Race.ELYOS, com.aionemu.gameserver.model.Race.ASMODIANS)) {
+					int maximum = com.aionemu.gameserver.dataholders.DataManager.INSTANCE_COOLTIME_DATA.getMaxMemberCount(type.getTemplate().getInstanceMapId(), race);
+					int occupied = (int) members.stream().filter(member -> member.race() == race).count();
+					counts[race == com.aionemu.gameserver.model.Race.ELYOS ? 6 : 7] += Math.max(0, maximum - occupied);
+				}
 			}
 		}
 		var result = new ArrayList<PopulationQueue>();

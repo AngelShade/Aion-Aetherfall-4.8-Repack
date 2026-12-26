@@ -100,7 +100,12 @@ public class DropService {
 			return;
 		}
 
-		if (dropNpc.isBeingLooted()) {
+		VisibleObject visObj = World.getInstance().findVisibleObject(npcObjectId);
+		boolean eventChest = visObj instanceof Npc chestNpc
+			&& chestNpc.getNpcId() == com.aionemu.gameserver.services.dynamicevents.EventSpawns.EVENT_CHEST_NPC;
+		boolean individualMultiLoot = eventChest || dropNpc.getLootGroupRules() == null && dropNpc.getAllowedLooters().size() > 1;
+
+		if (!individualMultiLoot && dropNpc.isBeingLooted()) {
 			if (!dropNpc.getLootingPlayer().isPlaying()) {
 				log.warn("{} is offline but was still set as drop looter for {}", dropNpc.getLootingPlayer(),
 					World.getInstance().findVisibleObject(npcObjectId));
@@ -111,8 +116,7 @@ public class DropService {
 		}
 
 		dropNpc.setLootingPlayer(player);
-		VisibleObject visObj = World.getInstance().findVisibleObject(npcObjectId);
-		if (visObj instanceof Npc npc) {
+		if (visObj instanceof Npc npc && !eventChest) {
 			ScheduledFuture<?> decayTask = (ScheduledFuture<?>) npc.getController().cancelTask(TaskId.DECAY);
 			if (decayTask != null) {
 				long remaingDecayTime = decayTask.getDelay(TimeUnit.MILLISECONDS);
@@ -164,20 +168,27 @@ public class DropService {
 		if (dropNpc == null)
 			return;
 
-		if (!player.equals(dropNpc.getLootingPlayer()))
+		Npc npc = (Npc) World.getInstance().findVisibleObject(npcObjectId);
+		boolean eventChest = npc != null && npc.getNpcId() == com.aionemu.gameserver.services.dynamicevents.EventSpawns.EVENT_CHEST_NPC;
+		boolean individualMultiLoot = eventChest || dropNpc.getLootGroupRules() == null && dropNpc.getAllowedLooters().size() > 1;
+		if (!individualMultiLoot && !player.equals(dropNpc.getLootingPlayer()))
 			return;// cheater :)
 
 		Set<DropItem> dropItems = DropRegistrationService.getInstance().getCurrentDropMap().get(npcObjectId);
-		dropNpc.setLootingPlayer(null);
+		if (player.equals(dropNpc.getLootingPlayer()))
+			dropNpc.setLootingPlayer(null);
 
-		Npc npc = (Npc) World.getInstance().findVisibleObject(npcObjectId);
 		if (npc != null) {
+			if (eventChest) {
+				return;
+			}
 			if (dropItems == null || dropItems.isEmpty()) {
 				npc.getController().delete();
 				return;
 			}
 
-			RespawnService.scheduleDecayTask(npc, dropNpc.getRemaingDecayTime());
+			if (dropNpc.getRemaingDecayTime() > 0)
+				RespawnService.scheduleDecayTask(npc, dropNpc.getRemaingDecayTime());
 
 			LootGroupRules lootGroupRules = dropNpc.getLootGroupRules();
 			if (lootGroupRules != null && dropNpc.getInRangePlayers().size() > 1 && dropNpc.getAllowedLooters().size() == 1) {
@@ -288,6 +299,14 @@ public class DropService {
 			if (player.getInventory().getFirstItemByItemId(itemId) != null
 				|| player.getStorage(StorageType.REGULAR_WAREHOUSE.getId()).getFirstItemByItemId(itemId) != null) {
 				PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_CAN_NOT_GET_LORE_ITEM(template.getL10n()));
+				Npc loreNpc = World.getInstance().findVisibleObject(npcObjectId) instanceof Npc n ? n : null;
+				if (loreNpc != null && loreNpc.getNpcId() == com.aionemu.gameserver.services.dynamicevents.EventSpawns.EVENT_CHEST_NPC) {
+					synchronized (dropItems) {
+						dropItems.remove(requestedItem);
+					}
+					if (!autoLoot)
+						resendDropList(player, npcObjectId, dropNpc, dropItems);
+				}
 				return;
 			}
 		}
@@ -300,10 +319,10 @@ public class DropService {
 				return;
 			}
 
+			requestedItem.setNpcObj(npcObjectId);
 			if (autoLoot && !canAutoLoot(player, requestedItem))
 				return;
 
-			requestedItem.setNpcObj(npcObjectId);
 			if (!canDistribute(player, requestedItem)) {
 				return;
 			}
@@ -311,11 +330,15 @@ public class DropService {
 
 		if (!requestedItem.tryBeginCollection()) return;
 		try {
-			if (requestedItem.getCount() <= 0) return;
+			if ( requestedItem.getCount() <= 0) return;
 			long initialCount = requestedItem.getCount();
-			// Kinah is distributed to all group/alliance members nearby.
+			Npc lootedNpc = World.getInstance().findVisibleObject(npcObjectId) instanceof Npc n ? n : null;
+			boolean eventChest = lootedNpc != null
+				&& lootedNpc.getNpcId() == com.aionemu.gameserver.services.dynamicevents.EventSpawns.EVENT_CHEST_NPC;
+			boolean personalBound = dropNpc.getLootGroupRules() == null && !requestedItem.getPlayerObjIds().isEmpty();
+			// Kinah is distributed to all group/alliance members nearby, except on individual event/chest drops.
 			if (itemId == ItemId.KINAH) {
-				var team = player.getCurrentTeam();
+				var team = personalBound ? null : player.getCurrentTeam();
 				if (team == null) {
 					requestedItem.setCount(ItemService.addItem(player, itemId, requestedItem.getCount()));
 				} else {
@@ -323,10 +346,18 @@ public class DropService {
 						.filterMembers(m -> m.isPlaying() && !m.isDead() && !m.isMentor() && PositionUtil.isInRange(m, player, GroupConfig.GROUP_MAX_DISTANCE));
 					distributeEqually(requestedItem, entitledPlayers);
 				}
-			} else if (requestedItem.isQuestDrop()) {
+			} else if (requestedItem.isQuestDrop() || personalBound) {
 				// Eligibility belongs to this slot, not the party's ordinary roll/misc winner.
 				requestedItem.setWinningPlayer(player);
-				requestedItem.setCount(ItemService.addItem(player, itemId, requestedItem.getCount()));
+				long remaining = ItemService.addItem(player, itemId, requestedItem.getCount());
+				if (remaining > 0 && eventChest) {
+					com.aionemu.gameserver.services.mail.SystemMailService.sendMail("World Event", player.getName(), "World Event Chest",
+						"Your bag was full, so your chest reward came by mail.", itemId, remaining, 0,
+						com.aionemu.gameserver.model.gameobjects.LetterType.NORMAL);
+					PacketSendUtility.sendMessage(player, "[Event] Your bag was full, so " + template.getName() + " was sent to your mailbox.");
+					remaining = 0;
+				}
+				requestedItem.setCount(remaining);
 			} else if (!player.isInTeam() && !requestedItem.isDistributeItem() && !requestedItem.isItemWonNotCollected() && dropNpc.getDistributionId() == 0) {
 				requestedItem.setCount(ItemService.addItem(player, itemId, requestedItem.getCount()));
 			} else if (!requestedItem.isDistributeItem()) {
@@ -334,21 +365,27 @@ public class DropService {
 					ItemQuality quality = DataManager.ITEM_DATA.getItemTemplate(itemId).getItemQuality();
 					if (lootGroupRules.isMisc(quality)) {
 						Collection<Player> members = dropNpc.getInRangePlayers();
-
-						if (members.size() > lootGroupRules.getNrMisc()) {
-							lootGroupRules.setNrMisc(lootGroupRules.getNrMisc() + 1);
-						} else {
-							lootGroupRules.setNrMisc(1);
-						}
-
-						int i = 0;
-						for (Player p : members) {
-							i++;
-							if (i == lootGroupRules.getNrMisc()) {
-								requestedItem.setWinningPlayer(p);
-								break;
+						Player chosen = null;
+						int totalMembers = members.size();
+						for (int attempt = 0; attempt < totalMembers; attempt++) {
+							if (totalMembers > lootGroupRules.getNrMisc()) {
+								lootGroupRules.setNrMisc(lootGroupRules.getNrMisc() + 1);
+							} else {
+								lootGroupRules.setNrMisc(1);
 							}
+							int i = 0;
+							for (Player p : members) {
+								i++;
+								if (i == lootGroupRules.getNrMisc()) {
+									if (p != null && p.isOnline() && !p.getInventory().isFull(template.getExtraInventoryId()))
+										chosen = p;
+									break;
+								}
+							}
+							if (chosen != null)
+								break;
 						}
+						requestedItem.setWinningPlayer(chosen != null ? chosen : player);
 					} else {
 						requestedItem.setWinningPlayer(player);
 					}
@@ -359,7 +396,8 @@ public class DropService {
 				if (requestedItem.getWinningPlayer() != null) {
 					requestedItem.setCount(ItemService.addItem(requestedItem.getWinningPlayer(), itemId, requestedItem.getCount(), false, new TempTradeDropPredicate(dropNpc)));
 
-					winningNormalActions(player, dropNpc, requestedItem);
+					if (requestedItem.getCount() < initialCount)
+						winningNormalActions(player, dropNpc, requestedItem);
 				}
 			} else if (!autoLoot && requestedItem.isDistributeItem()) { // handles distribution of item to correct player and messages accordingly
 				if (!player.equals(requestedItem.getWinningPlayer())) {
@@ -396,7 +434,7 @@ public class DropService {
 			}
 
 			if (!autoLoot)
-				resendDropList(dropNpc.getLootingPlayer(), npcObjectId, dropNpc, dropItems);
+				resendDropList(player, npcObjectId, dropNpc, dropItems);
 		} finally { requestedItem.endCollection(); }
 	}
 
@@ -413,18 +451,28 @@ public class DropService {
 
 	private void resendDropList(Player player, int npcObjectId, DropNpc dropNpc, Set<DropItem> dropItems) {
 		Npc npc = (Npc) World.getInstance().findVisibleObject(npcObjectId);
-		if (dropItems.size() != 0) {
-			if (player != null) {
-				PacketSendUtility.sendPacket(player, new SM_LOOT_ITEMLIST(dropNpc, dropItems, player));
-			}
+		boolean eventChest = npc != null && npc.getNpcId() == com.aionemu.gameserver.services.dynamicevents.EventSpawns.EVENT_CHEST_NPC;
+		boolean hasVisibleForPlayer;
+		synchronized (dropItems) {
+			hasVisibleForPlayer = player != null && dropItems.stream().anyMatch(i -> i.canViewDropItem(player.getObjectId()));
+		}
+		if (hasVisibleForPlayer) {
+			PacketSendUtility.sendPacket(player, new SM_LOOT_ITEMLIST(dropNpc, dropItems, player));
 		} else {
 			if (player != null) {
 				PacketSendUtility.sendPacket(player, new SM_LOOT_STATUS(npcObjectId, Status.CLOSE_DROP_LIST));
 				player.unsetState(CreatureState.LOOTING);
 				player.setState(CreatureState.ACTIVE);
+				player.setLootingNpcOid(0);
 				PacketSendUtility.broadcastPacket(player, new SM_EMOTION(player, EmotionType.END_LOOT, 0, npcObjectId), true);
+				if (eventChest) {
+					dropNpc.getAllowedLooters().remove(player.getObjectId());
+					com.aionemu.gameserver.services.dynamicevents.DynamicEventService.finishChestLooting(npc, player);
+				} else if (dropNpc.getLootGroupRules() == null) {
+					dropNpc.getAllowedLooters().remove(player.getObjectId());
+				}
 			}
-			if (npc != null) {
+			if (npc != null && !eventChest && dropItems.isEmpty()) {
 				npc.getController().delete();
 			}
 		}

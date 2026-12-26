@@ -256,7 +256,7 @@ public class NpcMoveController extends CreatureMoveController<Npc> {
 		if (targetX == 0 && targetY == 0) {
 			targetX = owner.getSpawn().getX();
 			targetY = owner.getSpawn().getY();
-			targetZ = owner.getSpawn().getZ();
+			targetZ = owner.getHomeZ();
 			clearBackSteps();
 		} else if (owner.getAi().getState() == AIState.FIGHT || owner.getAi().getState() == AIState.FOLLOWING) {
 			tryStoreStep(targetX, targetY, targetZ);
@@ -304,7 +304,7 @@ public class NpcMoveController extends CreatureMoveController<Npc> {
 		if (GeoDataConfig.GEO_NPC_MOVE && GeoDataConfig.MODE == Mode.ON && owner.getAi().getSubState() != AISubState.WALK_PATH
 			&& owner.getAi().getState() != AIState.RETURNING && owner.getGameStats().getNextGeoZUpdate() < System.currentTimeMillis()) {
 			// fix Z if npc doesn't move to spawn point
-			if (owner.getSpawn().getX() != targetDestX || owner.getSpawn().getY() != targetDestY || owner.getSpawn().getZ() != targetDestZ) {
+			if (owner.getSpawn().getX() != targetDestX || owner.getSpawn().getY() != targetDestY || owner.getHomeZ() != targetDestZ) {
 				float geoZ = GeoService.getInstance().getZ(owner.getWorldId(), newX, newY, newZ + 2, Math.min(newZ, ownerZ) - 2, owner.getInstanceId());
 				if (!Float.isNaN(geoZ)) {
 					if (Math.abs(newZ - geoZ) > 1)
@@ -426,6 +426,7 @@ public class NpcMoveController extends CreatureMoveController<Npc> {
 		this.currentStep = step;
 		this.pointX = dest == null ? step.getX() : dest.getX();
 		this.pointY = dest == null ? step.getY() : dest.getY();
+		this.pointZ = GeoService.getInstance().resolveNpcGroundZ(owner, owner.getWorldId(), owner.getInstanceId(), this.pointX, this.pointY, this.pointZ);
 		this.destination = Destination.POINT;
 	}
 
@@ -513,10 +514,11 @@ public class NpcMoveController extends CreatureMoveController<Npc> {
 		Point3D step = lastSteps == null || lastSteps.isEmpty() ? null : lastSteps.removeLast();
 		if (step != null && !lastSteps.isEmpty() && PositionUtil.isInRange(owner, step.getX(), step.getY(), step.getZ(), 2))
 			step = lastSteps.removeLast();
-		if (step == null || GeoService.getInstance().canSee(owner, spawn.getX(), spawn.getY(), spawn.getZ(), IgnoreProperties.ANY_RACE)) {
+		float homeZ = owner.getHomeZ();
+		if (step == null || GeoService.getInstance().canSee(owner, spawn.getX(), spawn.getY(), homeZ, IgnoreProperties.ANY_RACE)) {
 			targetDestX = spawn.getX();
 			targetDestY = spawn.getY();
-			targetDestZ = spawn.getZ();
+			targetDestZ = homeZ;
 			if (owner.getAi().isLogging())
 				AILogger.moveinfo(owner, "recall back step: spawn point");
 		} else {

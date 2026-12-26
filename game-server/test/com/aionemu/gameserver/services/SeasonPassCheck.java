@@ -15,7 +15,7 @@ public final class SeasonPassCheck {
 	private static void check(boolean ok,String name) { checks++; if(!ok) throw new AssertionError(name); }
 	private static void refused(Runnable r,String name) { boolean ok=false; try { r.run(); } catch(IllegalArgumentException e) { ok=true; } check(ok,name); }
 	private static long value(Connection c,String sql,Object... args) throws SQLException { return lng(row(c,sql,args),"n"); }
-	private static final Instant NOW=Instant.parse("2026-10-03T10:00:00Z");
+	private static final Instant NOW=Instant.parse("2026-12-12T10:00:00Z");
 	public static void main(String[] args) throws Exception {
 		SeasonPassService.load(Path.of("game-server/config/season-pass"));
 		Season s=SeasonPassService.season;
@@ -23,12 +23,13 @@ public final class SeasonPassCheck {
 		check(s.claimable(s.ends())&&!s.claimable(s.claimsEnd()),"grace period permits claims until its exclusive deadline");
 		check(s.level(999)==0&&s.level(1000)==1&&s.level(999999)==30,"level boundaries and cap");
 		Upgrade premium=upgrade(s,0,1,2500,false,NOW);
-		check(premium.cost()==1500000&&premium.xp()==2500&&!premium.boost(),"Premium preserves XP");
+		check(premium.cost()==15_000_000L&&premium.xp()==2500&&!premium.boost(),"Premium preserves XP");
 		Upgrade advanced=upgrade(s,0,2,2500,false,NOW), upgraded=upgrade(s,1,2,2500,false,NOW);
-		check(advanced.cost()==3000000&&advanced.xp()==12500&&advanced.boost(),"Advanced grants ten levels");
-		check(upgraded.cost()==1500000&&upgraded.xp()==advanced.xp(),"Premium to Advanced charges only the difference");
-		check(upgrade(s,1,2,29500,false,NOW).xp()==30000,"boost stops at final level");
-		check(upgrade(s,1,2,2500,true,NOW).xp()==2500,"boost never repeats");
+		check(s.advancedLevels()==0&&advanced.cost()==35_000_000L&&advanced.xp()==2500&&advanced.boost(),"Advanced unlocks tier 2 with zero instant level skips");
+		check(upgraded.cost()==20_000_000L&&upgraded.xp()==advanced.xp(),"Premium to Advanced charges only the difference");
+		Season boostedSeason=new Season(s.id(),s.serverName(),s.name(),s.subtitle(),s.zone(),s.starts(),s.ends(),s.claimsEnd(),s.levels(),s.xpPerLevel(),s.premiumKinah(),s.advancedKinah(),5);
+		check(upgrade(boostedSeason,1,2,29500,false,NOW).xp()==30000,"boost stops at final level when configured");
+		check(upgrade(boostedSeason,1,2,2500,true,NOW).xp()==2500,"boost never repeats");
 		refused(()->upgrade(s,2,1,0,true,NOW),"downgrade refused");
 		refused(()->upgrade(s,1,1,0,false,NOW),"duplicate purchase refused");
 		refused(()->upgrade(s,0,3,0,false,NOW),"invalid tier refused");
@@ -38,8 +39,8 @@ public final class SeasonPassCheck {
 		check(!canClaim(s,free,0,0,false,NOW)&&!canClaim(s,free,0,1000,true,NOW),"unearned and duplicate claims refused");
 		check(canClaim(s,paid,2,1000,false,s.ends())&&!canClaim(s,paid,2,1000,false,s.claimsEnd()),"retroactive paid claims and grace deadline");
 		Mission daily=SeasonPassService.missions.getFirst(), weekly=SeasonPassService.missions.stream().filter(m->m.cadence()==Cadence.WEEKLY).findFirst().orElseThrow();
-		check(period(daily,s,Instant.parse("2026-10-03T21:01:00Z")).equals("2026-10-04"),"Bucharest midnight resets independently of UTC");
-		check(period(weekly,s,NOW).equals("2026-09-28")&&period(weekly,s,Instant.parse("2026-10-04T21:01:00Z")).equals("2026-10-05"),"weekly resets on local Monday");
+		check(period(daily,s,Instant.parse("2026-12-12T22:01:00Z")).equals("2026-12-13"),"Bucharest midnight resets independently of UTC");
+		check(period(weekly,s,NOW).equals("2026-12-07")&&period(weekly,s,Instant.parse("2026-12-13T22:01:00Z")).equals("2026-12-14"),"weekly resets on local Monday");
 		Instant dst=Instant.parse("2026-10-24T21:00:00Z");
 		check(Duration.between(dst,reset(daily,s,dst)).toHours()==25,"DST autumn day spans 25 hours");
 		check(reset(weekly,s,s.ends().minusSeconds(1)).equals(s.ends()),"mission resets cannot extend the season");
@@ -65,6 +66,10 @@ public final class SeasonPassCheck {
 			check(post.statusCode()==403,"anonymous purchase cannot mutate state");
 			var wrongMethod=client.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(base+"/market/pass/action")).GET().build(),java.net.http.HttpResponse.BodyHandlers.ofString());
 			check(wrongMethod.statusCode()==405,"GET cannot claim or purchase");
+			for(String retired:List.of("/market/pass","/market/pass/media/pass.css","/market/pass/media/pass.js")) {
+				var gone=client.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(base+retired)).GET().build(),java.net.http.HttpResponse.BodyHandlers.ofString());
+				check(gone.statusCode()==404,"retired Season Pass HTML/CSS/JS route returns 404: "+retired);
+			}
 		} finally { server.stop(0); }
 	}
 	private static void catalog() throws Exception {
@@ -124,14 +129,14 @@ public final class SeasonPassCheck {
 					SeasonPassService.event(c,102,Event.LOGIN,NOW); c.commit();
 					check(value(c,"SELECT xp n FROM season_pass_progress WHERE player_id=102")==150,"characters own separate progress");
 					check(SeasonPassService.rival(c,101,102,NOW.toEpochMilli())&&!SeasonPassService.rival(c,101,102,NOW.toEpochMilli()+1799999)&&SeasonPassService.rival(c,101,102,NOW.toEpochMilli()+1800000),"PvP victim cooldown persists"); c.commit();
-					update(c,"INSERT INTO inventory(item_unique_id,item_id,item_count,item_owner,item_location) VALUES(1001,182400001,4000000,101,0)"); c.commit();
-					var bought=SeasonPassService.purchase(c,101,1,1001,4000000,NOW); c.commit();
-					check(bought.cost()==1500000&&value(c,"SELECT item_count n FROM inventory WHERE item_unique_id=1001")==2500000&&value(c,"SELECT tier n FROM season_pass_progress WHERE player_id=101")==1,"Kinah debit and entitlement commit together");
-					SeasonPassService.purchase(c,101,2,1001,2500000,NOW); c.rollback();
-					check(value(c,"SELECT item_count n FROM inventory WHERE item_unique_id=1001")==2500000&&value(c,"SELECT tier n FROM season_pass_progress WHERE player_id=101")==1,"failed upgrade rolls back both debit and entitlement"); c.commit();
-					SeasonPassService.purchase(c,101,2,1001,2500000,NOW); c.commit();
-					check(value(c,"SELECT item_count n FROM inventory WHERE item_unique_id=1001")==1000000&&value(c,"SELECT xp n FROM season_pass_progress WHERE player_id=101")==10550,"Advanced upgrade persists differential price and exact boost");
-					boolean invalid=false; try {SeasonPassService.purchase(c,102,1,1001,1000000,NOW);} catch(IllegalArgumentException|SQLException e){invalid=true;c.rollback();} check(invalid,"foreign coin or insufficient balance cannot buy");
+					update(c,"INSERT INTO inventory(item_unique_id,item_id,item_count,item_owner,item_location) VALUES(1001,182400001,40000000,101,0)"); c.commit();
+					var bought=SeasonPassService.purchase(c,101,1,1001,40000000,NOW); c.commit();
+					check(bought.cost()==15000000&&value(c,"SELECT item_count n FROM inventory WHERE item_unique_id=1001")==25000000&&value(c,"SELECT tier n FROM season_pass_progress WHERE player_id=101")==1,"Kinah debit and entitlement commit together");
+					SeasonPassService.purchase(c,101,2,1001,25000000,NOW); c.rollback();
+					check(value(c,"SELECT item_count n FROM inventory WHERE item_unique_id=1001")==25000000&&value(c,"SELECT tier n FROM season_pass_progress WHERE player_id=101")==1,"failed upgrade rolls back both debit and entitlement"); c.commit();
+					SeasonPassService.purchase(c,101,2,1001,25000000,NOW); c.commit();
+					check(value(c,"SELECT item_count n FROM inventory WHERE item_unique_id=1001")==5000000&&value(c,"SELECT xp n FROM season_pass_progress WHERE player_id=101")==550,"Advanced upgrade persists differential price without instant level boost");
+					boolean invalid=false; try {SeasonPassService.purchase(c,102,1,1001,5000000,NOW);} catch(IllegalArgumentException|SQLException e){invalid=true;c.rollback();} check(invalid,"foreign coin or insufficient balance cannot buy");
 					Reward reward=SeasonPassService.rewards.get(0);
 					update(c,"INSERT INTO inventory(item_unique_id,item_id,item_count,item_owner,item_location) VALUES(1002,?,?,101,127)",reward.item(),reward.count());
 					SeasonPassService.saveReward(c,101,reward,2001,1002,NOW); c.rollback();

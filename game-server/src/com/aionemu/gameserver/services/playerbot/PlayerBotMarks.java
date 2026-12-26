@@ -39,12 +39,17 @@ public final class PlayerBotMarks {
    return taggedAt!=0;
   }
  }
- private static final class Marks { volatile Npc kill, cc; volatile long ccFreeSince; volatile Pull pull; }
+ private static final class Marks { volatile Npc kill, cc, fear; volatile long ccFreeSince; volatile Pull pull; }
  private static final Map<Integer,Marks> MARKS=new ConcurrentHashMap<>();
- // Installed NA v5_sign.dds: icons 1-4, 5, 6 and Zzz use these native brand IDs.
- private static final int[] ATTACK_BRANDS={0,1,2,3,7,8};
- private static final int SLEEP_BRAND=14;
+ // Verified against live 4.8 NA Game.dll (0x1744d0/0x49fa20/0x4a04f0) and ui_preload.xml v5_tactics_sign1..16:
+ // 0..5 = icons 1-6, 6 = Zzz (sleep), 13 = Skull (fear).
+ static final int[] ATTACK_BRANDS={0,1,2,3,4,5};
+ static final int SLEEP_BRAND=6;
+ static final int FEAR_BRAND=13;
 
+ static boolean isFear(SkillTemplate skill) {
+  return skill!=null && skill.hasAnyEffect(EffectType.FEAR);
+ }
  static boolean nativeCcMarked(Player member,Npc npc) {
   return nativeCcMarked(member,(Creature)npc);
  }
@@ -52,6 +57,11 @@ public final class PlayerBotMarks {
   var team=PlayerBotConfig.NATIVE_MARKS ? member.getCurrentTeam() : null;
   return team!=null && target!=null && target.isSpawned() && !target.isDead()
    && team.getBrandTargetId(SLEEP_BRAND)==target.getObjectId();
+ }
+ static boolean nativeFearMarked(Player member,Creature target) {
+  var team=PlayerBotConfig.NATIVE_MARKS ? member.getCurrentTeam() : null;
+  return team!=null && target!=null && target.isSpawned() && !target.isDead()
+   && team.getBrandTargetId(FEAR_BRAND)==target.getObjectId();
  }
  static int nativeAttackMark(Player member,IntPredicate eligible) {
   var team=PlayerBotConfig.NATIVE_MARKS ? member.getCurrentTeam() : null;
@@ -76,13 +86,13 @@ public final class PlayerBotMarks {
  }
 
  private static boolean alive(Npc npc){return npc!=null && npc.isSpawned() && !npc.isDead();}
- static boolean longControl(SkillTemplate skill){return skill!=null && skill.hasAnyEffect(EffectType.SLEEP,EffectType.PARALYZE,EffectType.FEAR);}
+ static boolean longControl(SkillTemplate skill){return skill!=null && skill.hasAnyEffect(EffectType.SLEEP,EffectType.PARALYZE);}
  static boolean controlled(Npc npc) {
   return npc.getEffectController().isAbnormalSet(AbnormalState.SLEEP) || npc.getEffectController().isUnderFear()
    || npc.getEffectController().isAbnormalSet(AbnormalState.PARALYZE);
  }
 
- /** Owner command: kill, cc or clear on the owner's selected monster. Returns the message for the owner. */
+ /** Owner command: kill, cc, fear or clear on the owner's selected monster. Returns the message for the owner. */
  public static String mark(Player owner,List<PlayerBotSession> companions,String kind) {
   if(!PlayerBotConfig.MARKS)throw new IllegalArgumentException("Companion target marks are disabled on this server.");
   if(kind.equals("clear")){MARKS.remove(owner.getObjectId());return "Companion target marks cleared.";}
@@ -90,15 +100,22 @@ public final class PlayerBotMarks {
   if(!PositionUtil.isInRange(owner,npc,45))throw new IllegalArgumentException("The marked monster must be within 45m of you.");
   var marks=MARKS.computeIfAbsent(owner.getObjectId(),id->new Marks());
   switch(kind) {
-   case "kill" -> {if(marks.cc==npc)marks.cc=null;marks.kill=npc;return "Kill mark: companions focus "+npc.getName()+" once it is in the fight.";}
+   case "kill" -> {if(marks.cc==npc)marks.cc=null;if(marks.fear==npc)marks.fear=null;marks.kill=npc;return "Kill mark: companions focus "+npc.getName()+" once it is in the fight.";}
    case "cc" -> {
     var controller=companions.stream().filter(s->!s.bot().isDead()).filter(s->PlayerBotSkills.read(s.bot()).stream()
      .anyMatch(e->e.kind()==SkillKind.CONTROL && longControl(e.template()))).map(s->s.bot().getName()).findFirst().orElse(null);
-    if(controller==null)throw new IllegalArgumentException("None of your companions has a sleep, paralysis or fear skill to hold a crowd-control mark.");
-    if(marks.kill==npc)marks.kill=null;marks.cc=npc;marks.ccFreeSince=0;
+    if(controller==null)throw new IllegalArgumentException("None of your companions has a sleep or paralysis skill to hold a crowd-control mark. Use .bot mark fear (or the native Skull brand) for Spiritmaster fear.");
+    if(marks.kill==npc)marks.kill=null;if(marks.fear==npc)marks.fear=null;marks.cc=npc;marks.ccFreeSince=0;
     return "Crowd-control mark: companions leave "+npc.getName()+" alone and "+controller+" keeps it controlled.";
    }
-   default -> throw new IllegalArgumentException("Use .bot mark kill|cc|clear.");
+   case "fear" -> {
+    var controller=companions.stream().filter(s->!s.bot().isDead()).filter(s->PlayerBotSkills.read(s.bot()).stream()
+     .anyMatch(e->isFear(e.template()))).map(s->s.bot().getName()).findFirst().orElse(null);
+    if(controller==null)throw new IllegalArgumentException("None of your companions has a fear skill to hold a fear mark.");
+    if(marks.kill==npc)marks.kill=null;if(marks.cc==npc)marks.cc=null;marks.fear=npc;
+    return "Fear mark: "+controller+" will keep "+npc.getName()+" feared during combat.";
+   }
+   default -> throw new IllegalArgumentException("Use .bot mark kill|cc|fear|clear.");
   }
  }
 
@@ -123,6 +140,28 @@ public final class PlayerBotMarks {
   if(controlled(npc) || npc.getAggroList().stream().findAny().isEmpty()){marks.ccFreeSince=0;return true;}
   if(marks.ccFreeSince==0)marks.ccFreeSince=now;
   return now-marks.ccFreeSince<PlayerBotConfig.MARKS_CC_RELEASE_MS;
+ }
+ static boolean fearMarked(Player owner,Creature target) {
+  if(!(target instanceof Npc npc) || !alive(npc))return false;
+  if(nativeFearMarked(owner,npc))return true;
+  var marks=PlayerBotConfig.MARKS ? MARKS.get(owner.getObjectId()) : null;if(marks==null || marks.fear!=npc)return false;
+  return true;
+ }
+ /** A free fear mark (Skull brand or .bot mark fear) that a fear skill should (re)apply now. */
+ static boolean keepFeared(Player owner,Npc npc,SkillTemplate skill) {
+  return isFear(skill) && fearMarked(owner,npc) && !npc.getEffectController().isUnderFear();
+ }
+ /** The free fear mark, if any, for Spiritmaster fear target selection. */
+ static Npc fearTarget(Player owner) {
+  var marks=PlayerBotConfig.MARKS ? MARKS.get(owner.getObjectId()) : null;
+  if(marks!=null && marks.fear!=null) {
+   if(alive(marks.fear)) {if(!marks.fear.getEffectController().isUnderFear())return marks.fear;}
+   else marks.fear=null;
+  }
+  var team=PlayerBotConfig.NATIVE_MARKS ? owner.getCurrentTeam() : null;if(team==null)return null;
+  var target=World.getInstance().findVisibleObject(team.getBrandTargetId(FEAR_BRAND));
+  return target instanceof Npc npc && alive(npc) && !npc.getEffectController().isUnderFear()
+   && npc.getWorldId()==owner.getWorldId() && npc.getInstanceId()==owner.getInstanceId() ? npc : null;
  }
  /** A free crowd-control mark that a long control skill should (re)apply now. */
  static boolean keepControlled(Player owner,Npc npc,SkillTemplate skill) {

@@ -57,13 +57,15 @@ public final class PlayerBotActivityChatCheck {
 
     private static void phrases() {
         for (Activity activity : Activity.values()) {
+            int count = phraseCount(activity);
+            check(count >= 24, activity + " has at least twenty-four variants");
             Set<String> seen = new HashSet<>();
-            for (int variant = 0; variant < 8; variant++) {
+            for (int variant = 0; variant < count; variant++) {
                 String line = phrase(activity, NAMES, variant, seen);
                 check(safe(line), activity + " produces a safe short line for each variant");
                 seen.add(line);
             }
-            check(seen.size() == 8, activity + " has eight distinct variants");
+            check(seen.size() == count, activity + " has distinct variants for full pool");
             check(phrase(activity, NAMES, 0, seen) == null, activity + " suppresses exhausted variants");
         }
         int different = 0;
@@ -157,6 +159,22 @@ public final class PlayerBotActivityChatCheck {
         check(activityKey(Activity.REST, NAMES).equals(activityKey(Activity.REST,
             new Names("Another Quest", "Another Npc", "Another Monster", "Another Player"))),
             "Irrelevant target names do not bypass the rest reminder");
+        // Dynamic Event participation supersedes stale normal activities, patrol chatter and idle/stuck noise.
+        check(classify(new Snapshot("patrol assigned road | Warden patrolling assigned road", "REWARD", false, false, false,
+            false, false, true, false, false, NAMES, true, true, true, true)) == Activity.EVENT_WARDEN_PREP,
+            "Preparing Dynamic Event Warden calls defenders to rally instead of muttering patrol chatter");
+        check(classify(new Snapshot("patrol assigned road | Warden patrolling assigned road", "REWARD", false, false, false,
+            false, false, true, false, false, NAMES, true, true, true)) == Activity.EVENT_WARDEN_LEAD,
+            "Active Dynamic Event Warden leads instead of muttering normal patrol chatter");
+        check(classify(new Snapshot("engaged | world: travelling to HUNT quest", "HUNT", true, false, false,
+            false, false, false, false, false, NAMES, true, false, true)) == Activity.EVENT_FIGHT,
+            "Active Dynamic Event combat uses event fight chatter");
+        check(classify(new Snapshot("ready | world: planning paused: participating in dynamic event", "REWARD", false, false, false,
+            false, false, false, false, false, NAMES, true, false, true)) == Activity.EVENT_OBJECTIVE,
+            "Event bot at the event spot uses event objective chatter instead of paused quest chatter");
+        check(classify(new Snapshot("ready | world: travelling to HUNT quest", "FARM", false, false, false,
+            false, false, false, false, false, NAMES, true, false, false)) == Activity.EVENT_RALLY,
+            "Event bot travelling to an active Dynamic Event uses rally chatter instead of stale gear-farm chatter");
     }
 
     private static void names() {
@@ -228,15 +246,28 @@ public final class PlayerBotActivityChatCheck {
     private static void repetition() {
         Limiter limiter = new Limiter(64, 64);
         Settings rapid = new Settings(0, 0, 100);
+        int craftCount = phraseCount(Activity.CRAFT);
         Set<String> lines = new HashSet<>();
-        for (int variant = 0; variant < 8; variant++)
+        for (int variant = 0; variant < craftCount; variant++)
             check(limiter.emit(1, "craft", Activity.CRAFT, NAMES, 35, START, Set.of(101), rapid,
                 (id, line) -> lines.add(line)), "Choose another production variant while prior lines are protected");
-        check(lines.size() == 8, "The same bot never repeats a protected line");
+        check(lines.size() == craftCount, "The same bot never repeats a protected line");
         check(!limiter.emit(1, "craft", Activity.CRAFT, NAMES, 35, START + 599_999, Set.of(101), rapid, (id, line) -> true),
             "Exhausted variants stay suppressed for the whole ten minutes");
         check(limiter.emit(1, "craft", Activity.CRAFT, NAMES, 35, START + 600_000, Set.of(101), rapid, (id, line) -> true),
             "A line becomes available at the ten-minute boundary");
+        Limiter daily = new Limiter(64, 64);
+        Settings dayWindow = new Settings(0, 0, 100, DEFAULT_HISTORY_MS);
+        Set<String> dailyLines = new HashSet<>();
+        for (int variant = 0; variant < craftCount; variant++)
+            check(daily.emit(7, "craft", Activity.CRAFT, NAMES, 99, START, Set.of(101), dayWindow,
+                (id, line) -> dailyLines.add(line)), "Daily history chooses distinct variants");
+        check(dailyLines.size() == craftCount, "Daily window exhausts full craft pool without repeats");
+        check(!daily.emit(7, "craft", Activity.CRAFT, NAMES, 99, START + DEFAULT_HISTORY_MS - 1, Set.of(101), dayWindow,
+            (id, line) -> true), "Exhausted variants stay suppressed across the full 24-hour window");
+        check(daily.emit(7, "craft", Activity.CRAFT, NAMES, 99, START + DEFAULT_HISTORY_MS, Set.of(101), dayWindow,
+            (id, line) -> true), "Lines reopen after 24 hours");
+        check(MAX_HISTORY_PER_BOT >= 256, "Per-bot history cap holds at least 256 recent lines");
     }
 
     private static void acceptedSends() {
@@ -297,6 +328,34 @@ public final class PlayerBotActivityChatCheck {
         String session = Files.readString(gameServer.resolve("src/com/aionemu/gameserver/services/playerbot/PlayerBotSession.java"));
         check(session.contains("PlayerBotActivityChat.observe(this,System.currentTimeMillis())"),
             "Normal session tick invokes production observation");
+        Path extraPool = gameServer.resolve("config/playerbots/activity-chat.tsv");
+        int extraRows = 0, invalidRows = 0;
+        Set<String> seenRows = new HashSet<>();
+        if (Files.isRegularFile(extraPool)) {
+            for (String row : Files.readAllLines(extraPool, java.nio.charset.StandardCharsets.UTF_8)) {
+                if (row.isBlank() || row.startsWith("#"))
+                    continue;
+                String[] parts = row.split("\t", 2);
+                if (parts.length != 2) {
+                    invalidRows++;
+                    continue;
+                }
+                try {
+                    Activity.valueOf(parts[0].strip().toUpperCase(java.util.Locale.ROOT));
+                    String raw = parts[1].strip();
+                    String expanded = raw.replace("$q", NAMES.quest()).replace("$n", NAMES.npc())
+                        .replace("$m", NAMES.monster()).replace("$p", NAMES.player());
+                    if (!safe(expanded) || !seenRows.add(parts[0].strip() + "\t" + raw))
+                        invalidRows++;
+                    else
+                        extraRows++;
+                } catch (IllegalArgumentException badActivity) {
+                    invalidRows++;
+                }
+            }
+        }
+        check(extraRows >= 10_000 && invalidRows == 0,
+            "Optional activity-chat.tsv provides 10,000+ unique valid lines (got " + extraRows + ", invalid " + invalidRows + ")");
     }
 
     private PlayerBotActivityChatCheck() {}

@@ -86,6 +86,25 @@ public final class PlayerBotRoadDutyCheck {
   int merchant=identity(PlayerBotRoadDuty.Career.MERCHANT),ordinary=identity(PlayerBotRoadDuty.Career.NONE);
   check(PlayerBotRoadDuty.career(merchant)==PlayerBotRoadDuty.Career.MERCHANT,"merchant identity stays independently allocated");
   check(PlayerBotRoadDuty.career(ordinary)==PlayerBotRoadDuty.Career.NONE,"an ordinary resident does not gain a road career");
+  boolean bucketPreserved=true;
+  int merchants12=0,merchants30=0,wardens30=0,none30=0;
+  for(int sample=0;sample<1000;sample++) {
+   int bucket=Math.floorMod(Integer.rotateLeft(sample*0x9e3779b9,13),100);
+   var c12=PlayerBotRoadDuty.career(sample,12);
+   var c30=PlayerBotRoadDuty.career(sample,30);
+   if(c12==PlayerBotRoadDuty.Career.MERCHANT)merchants12++;
+   if(c30==PlayerBotRoadDuty.Career.MERCHANT)merchants30++;
+   else if(c30==PlayerBotRoadDuty.Career.WARDEN)wardens30++;
+   else none30++;
+   if(bucket<12 && (c12!=PlayerBotRoadDuty.Career.MERCHANT || c30!=PlayerBotRoadDuty.Career.MERCHANT))bucketPreserved=false;
+   if(bucket>=12 && bucket<36 && (c12!=PlayerBotRoadDuty.Career.WARDEN || c30!=PlayerBotRoadDuty.Career.WARDEN))bucketPreserved=false;
+   if(bucket>=36 && bucket<54 && (c12!=PlayerBotRoadDuty.Career.NONE || c30!=PlayerBotRoadDuty.Career.MERCHANT))bucketPreserved=false;
+   if(bucket>=54 && (c12!=PlayerBotRoadDuty.Career.NONE || c30!=PlayerBotRoadDuty.Career.NONE))bucketPreserved=false;
+  }
+  check(bucketPreserved,"expanded merchant percent preserves 0..11 merchants and 12..35 wardens");
+  check(merchants12>80 && merchants12<160,"default 12% merchant band produces ~12% merchants");
+  check(merchants30>250 && merchants30<350 && wardens30>200 && wardens30<280 && none30>400,"30% merchant band yields ~30% merchants, ~24% wardens, and remaining ordinary residents");
+  check(PlayerBotRoadDuty.career(1,5)==PlayerBotRoadDuty.career(1,12) && PlayerBotRoadDuty.career(1,99)==PlayerBotRoadDuty.career(1,64),"merchant percent clamps safely to 12..64");
  }
  private static Properties saved(String career,PlayerBotPatrolRoutes.Route route) {
   var p=new Properties();
@@ -179,10 +198,79 @@ public final class PlayerBotRoadDutyCheck {
   check(!PlayerBotPatrolRoutes.suitable(road,PlayerBotRoadDuty.Career.WARDEN),"a road without monsters refuses a Warden on any map");
   check(PlayerBotPatrolRoutes.suitable(road,PlayerBotRoadDuty.Career.MERCHANT),"merchants are not gated by monsters");
  }
+ private static void townSquaresAndRotation() {
+  // Merchant road-end shop gating: never open on cliffside/outskirts road ends when town squares exist.
+  check(!PlayerBotRoadDuty.shouldAutoOpenAtRoadEnd(true,true,true),"town-square mode suppresses auto-open on road ends even on flat ground");
+  check(!PlayerBotRoadDuty.shouldAutoOpenAtRoadEnd(true,true,false),"town-square mode suppresses auto-open on cliffside road ends");
+  check(PlayerBotRoadDuty.shouldAutoOpenAtRoadEnd(true,false,true),"maps without town squares allow flat safe road-end shops");
+  check(!PlayerBotRoadDuty.shouldAutoOpenAtRoadEnd(true,false,false),"maps without town squares refuse cliffside road-end shops");
+  check(PlayerBotRoadDuty.shouldAutoOpenAtRoadEnd(false,true,true),"disabling town-square preference permits flat road-end shops");
+  check(!PlayerBotRoadDuty.shouldAutoOpenAtRoadEnd(false,true,false),"disabling town-square preference still refuses unsafe slopes");
+  // Merchant route rotation picks an alternative reachable road rather than pacing one road forever.
+  var r1=route("road-1",20,false);var r2=route("road-2",20,false);var r3=route("road-3",20,false);
+  check(PlayerBotRoadDuty.nextMerchantRoute(List.of(r1,r2,r3),r1,20,Map.of(r2.id(),2,r3.id(),0))==r3,"merchant rotates to the least-used alternative route");
+  check(PlayerBotRoadDuty.nextMerchantRoute(List.of(r1),r1,20,Map.of())==r1,"single-route map retains current route cleanly");
+  // Town square scoring, Z-stack separation, slope/cliff guard, NPC clearance and stall spacing.
+  check(PlayerBotTownSquares.zoneScore("ELYOS_SQUARE_110010000",com.aionemu.gameserver.model.templates.zone.ZoneClassName.SUB)==20,"square SUB zone receives top priority");
+  check(PlayerBotTownSquares.zoneScore("PANDAEMONIUM_PLAZA_120010000",com.aionemu.gameserver.model.templates.zone.ZoneClassName.SUB)==20,"plaza SUB zone receives top priority");
+  check(PlayerBotTownSquares.zoneScore("VERTERON_CITADEL_210030000",com.aionemu.gameserver.model.templates.zone.ZoneClassName.SUB)==8,"citadel SUB zone receives settlement priority");
+  check(PlayerBotTownSquares.zoneScore("ELYOS_SQUARE_110010000",com.aionemu.gameserver.model.templates.zone.ZoneClassName.FORT)==0,"non-SUB zones do not score as squares");
+  check(PlayerBotTownSquares.isFlatSlope(100f,new float[]{100.3f,99.8f,100.5f,99.6f},1.2f),"flat plaza passes 4-cardinal slope guard");
+  check(!PlayerBotTownSquares.isFlatSlope(100f,new float[]{100.0f,100.0f,97.5f,100.0f},1.2f),"cliff drop rejects stall spot");
+  check(!PlayerBotTownSquares.isFlatSlope(100f,new float[]{100.0f,Float.NaN,100.0f,100.0f},1.2f),"missing cardinal floor rejects stall spot");
+  check(!PlayerBotTownSquares.spotClearOfNpcs(10,10,5,List.of(new float[]{11,10,5}),3f),"stall overlapping a static NPC is rejected");
+  check(PlayerBotTownSquares.spotClearOfNpcs(10,10,5,List.of(new float[]{11,10,15}),3f),"NPC on another floor does not block stall");
+  check(!PlayerBotTownSquares.spotSpaced(10,10,5,List.of(new float[]{15,10,5}),8f),"two stalls closer than square_spacing collide");
+  check(PlayerBotTownSquares.spotSpaced(10,10,5,List.of(new float[]{18.1f,10,5}),8f),"stalls spaced beyond square_spacing are both valid");
+  var upperHall=new PlayerBotTownSquares.HubPoint(1855,1518,805,true);
+  var lowerHall=new PlayerBotTownSquares.HubPoint(1857,1557,590,true);
+  var plazaA=new PlayerBotTownSquares.HubPoint(1536,1511,573,true);
+  var plazaB=new PlayerBotTownSquares.HubPoint(1545,1520,573,false);
+  var loneVendor=new PlayerBotTownSquares.HubPoint(300,300,100,false);
+  var squares=PlayerBotTownSquares.clusterHubs(110010000,Race.ELYOS,List.of(upperHall,lowerHall,plazaA,plazaB,loneVendor),
+   p->p.x()<1600 && p.x()>1500?new PlayerBotTownSquares.ZoneMatch("ELYOS_SQUARE_110010000",20):new PlayerBotTownSquares.ZoneMatch("",0));
+  check(squares.size()==3,"stacked halls stay separated by Z and lone roadside vendor is excluded");
+  check(squares.getFirst().zoneName().equals("ELYOS_SQUARE_110010000"),"central square ranks ahead of isolated halls");
+  check(PlayerBotTownSquares.candidateOffsets(100,100,50,25).stream().allMatch(pt->Math.hypot(pt.x()-100,pt.y()-100)<=25.01),"stall candidates stay inside configured square_radius");
+ }
+ private static void shopPolish() {
+  var regionalSigns=new HashSet<String>();
+  var housingSigns=new HashSet<String>();
+  for(int bot=100;bot<160;bot++) {
+   String reg=PlayerBotRoadMerchants.shopSign(PlayerBotRoadDuty.Rank.TRADER,false,bot,0);
+   String hou=PlayerBotRoadMerchants.shopSign(PlayerBotRoadDuty.Rank.TRADER,true,bot,0);
+   check(!reg.isBlank() && reg.length()<=40 && !reg.contains("regional goods"),"regional shop sign is natural and <= 40 chars");
+   check(!hou.isBlank() && hou.length()<=40 && !hou.contains("house goods"),"housing shop sign is natural and <= 40 chars");
+   regionalSigns.add(reg);housingSigns.add(hou);
+  }
+  check(regionalSigns.size()>=12,"regional merchants display varied titles");
+  check(housingSigns.size()>=8,"housing merchants display varied titles");
+  check(PlayerBotRoadMerchants.shopSign(PlayerBotRoadDuty.Rank.MASTER,false,42,0).startsWith("[Fine] ") || PlayerBotRoadMerchants.shopSign(PlayerBotRoadDuty.Rank.MASTER,false,42,0).length()<=40,"master sign stays bounded");
+  check(PlayerBotRoadMerchants.shopSign(PlayerBotRoadDuty.Rank.LEGENDARY,false,42,0).length()<=40,"legendary sign stays bounded");
+  check(PlayerBotRoadMerchants.applyMarketVariance(10000,1,200,5,0)==10000,"zero variance leaves anchor price unchanged");
+  long first=PlayerBotRoadMerchants.applyMarketVariance(10000,17,501,3,12);
+  check(first==PlayerBotRoadMerchants.applyMarketVariance(10000,17,501,3,12),"variance is deterministic within a cycle");
+  boolean below=false,above=false;
+  for(int bot=1;bot<=100;bot++) {
+   long p=PlayerBotRoadMerchants.applyMarketVariance(10000,bot,501,3,12);
+   check(p>=8800 && p<=11200,"variance stays within +/-12%");
+   if(p<10000)below=true;
+   if(p>10000)above=true;
+  }
+  check(below && above,"market variance produces both below- and above-anchor prices");
+  check(PlayerBotRoadMerchants.applyMarketVariance(10000,17,501,3,99)>=6000 && PlayerBotRoadMerchants.applyMarketVariance(10000,17,501,3,99)<=14000,"variance clamps safely at 40%");
+  int t0=PlayerBotRoadMerchants.stockSortTier(true,true,false);
+  int t1=PlayerBotRoadMerchants.stockSortTier(true,true,true);
+  int t2=PlayerBotRoadMerchants.stockSortTier(true,false,false);
+  int t3=PlayerBotRoadMerchants.stockSortTier(true,false,true);
+  int t4=PlayerBotRoadMerchants.stockSortTier(false,false,false);
+  int t5=PlayerBotRoadMerchants.stockSortTier(false,false,true);
+  check(t0<t1 && t1<t2 && t2<t3 && t3<t4 && t4<t5,"unique peer items sort ahead while preserving instance quality priority");
+ }
  public static void main(String[] args)throws Exception {
   // RoadDuty's existing rank table loads eagerly; only its nonzero weight is needed by these pure checks.
   PlayerBotMerchantConfig.CHANCE_PEDDLER=1;
-  advance();progress();careers();migration();routes();merchants();shopStops();guards();
+  advance();progress();careers();migration();routes();merchants();shopStops();guards();townSquaresAndRotation();shopPolish();
   System.out.println("OK: "+checks+" road duty checks");
  }
  private PlayerBotRoadDutyCheck(){}

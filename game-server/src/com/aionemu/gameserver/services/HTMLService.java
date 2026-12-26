@@ -17,6 +17,7 @@ import com.aionemu.gameserver.model.templates.Guides.SurveyTemplate;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_QUESTIONNAIRE;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.services.item.ItemService;
+import com.aionemu.gameserver.services.reward.AdventService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.idfactory.IDFactory;
 import com.aionemu.gameserver.world.World;
@@ -106,6 +107,10 @@ public class HTMLService {
 		}
 
 		if (SurveyService.getInstance().isActive(player, messageId)) {
+			return;
+		}
+
+		if (AdventService.getInstance().redeemSurveyReward(player, messageId)) {
 			return;
 		}
 

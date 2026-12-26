@@ -1,51 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <spawns xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../spawns.xsd">
 	<spawn_map map_id="301220000">
-		<!-- Asmodian Command Center -->
-		<spawn npc_id="284898">
-            <spot x="759.6926" y="193.08823" z="274.07935" h="107"/>
-		</spawn>
-		<!-- Asmodian Guardian Statue -->
-		<spawn npc_id="233509">
-            <spot x="282.8941" y="397.1582" z="238.19958" h="17"/>
-            <spot x="288.48572" y="391.0157" z="238.44504" h="17"/>
-            <spot x="330.5174" y="626.4679" z="247.56335" h="47"/>
-            <spot x="336.02963" y="632.04083" z="247.60094" h="47"/>
-            <spot x="583.67206" y="706.60284" z="221.16817" h="70"/>
-            <spot x="589.2145" y="699.71484" z="220.97418" h="70"/>
-            <spot x="704.6312" y="636.25616" z="212.23868" h="37"/>
-            <spot x="711.9732" y="639.1954" z="212.27075" h="37"/>
-		</spawn>
-		<!-- Asmodian Headquarters Alpha -->
-		<spawn npc_id="284899">
-            <spot x="763.8642" y="189.37134" z="274.07935" h="107"/>
-		</spawn>
-		<!-- Asmodian Headquarters Beta -->
-		<spawn npc_id="284900">
-            <spot x="768.5295" y="185.39845" z="274.07935" h="107"/>
-		</spawn>
-		<!-- Asmodian Holy Grounds -->
-		<spawn npc_id="284897">
-            <spot x="745.2875" y="207.81712" z="274.07935" h="107"/>
-		</spawn>
-		<!-- Asmodian Sentry Post Alpha -->
-		<spawn npc_id="284895">
-            <spot x="761.377" y="200.61345" z="274.07935" h="107"/>
-		</spawn>
-		<!-- Asmodian Sentry Post Beta -->
-		<spawn npc_id="284896">
-            <spot x="740.9066" y="211.90474" z="274.07935" h="107"/>
-		</spawn>
+		<!-- Faction Guardian Statues (233509/233529) and Quest NPCs (802054/802055) are spawned dynamically per raceStartPosition in IronWallWarfrontInstance (and PvpMapHandler spawns its own statues). -->
 		<!-- Command Center Teleport Statue -->
 		<spawn npc_id="831908">
             <spot x="275.36435" y="394.63763" z="238.6496"/>
             <spot x="333.8643" y="619.35913" z="247.49542" h="13"/>
             <spot x="596.111" y="703.76086" z="221.37837" h="60"/>
             <spot x="705.65625" y="625.4901" z="212.17818" h="13"/>
-		</spawn>
-		<!-- Defense Post -->
-		<spawn npc_id="284894">
-            <spot x="756.74835" y="204.44847" z="274.07935" h="107"/>
 		</spawn>
 		<!-- Enchanted Book -->
 		<spawn npc_id="831919">
@@ -98,21 +60,6 @@
 		<!-- Grazda Battleship -->
 		<spawn npc_id="831920">
             <spot x="280.7464" y="390.61313" z="238.64665"/>
-		</spawn>
-		<!-- Guard Post -->
-		<spawn npc_id="284891">
-            <spot x="744.66235" y="215.27452" z="274.07935" h="107"/>
-		</spawn>
-		<!-- Lundvarr -->
-		<spawn npc_id="802054">
-            <spot x="275.96332" y="388.9553" z="238.80952"/>
-            <spot x="339.92102" y="616.5719" z="248.19652" h="30"/>
-            <spot x="596.2369" y="708.6041" z="221.5747" h="60"/>
-            <spot x="708.82666" y="622.88904" z="213.18858" h="7"/>
-		</spawn>
-		<!-- Northern Approach Post -->
-		<spawn npc_id="284892">
-            <spot x="748.5778" y="211.55566" z="274.07935" h="107"/>
 		</spawn>
 		<!-- Opposition Territory -->
 		<spawn npc_id="284879">
@@ -434,10 +381,6 @@
             <spot x="348.24933" y="622.2164" z="247.4666" h="53"/>
             <spot x="588.8857" y="712.10706" z="221.44656" h="90"/>
             <spot x="716.8079" y="625.9592" z="212.04214" h="47"/>
-		</spawn>
-		<!-- Southern Approach Post -->
-		<spawn npc_id="284893">
-            <spot x="752.8638" y="207.76741" z="274.07935" h="107"/>
 		</spawn>
 		<!-- Supply Box -->
 		<spawn npc_id="233512">

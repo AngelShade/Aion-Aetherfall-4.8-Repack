@@ -1,6 +1,8 @@
 package com.aionemu.gameserver.ai;
 
 import java.util.Collection;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.aionemu.gameserver.controllers.observer.DialogObserver;
 import com.aionemu.gameserver.model.gameobjects.Creature;
@@ -61,6 +63,7 @@ public class AIActions {
 
 	public static void handleUseItemFinish(AbstractAI<? extends Creature> ai, Player player) {
 		ai.getPosition().getWorldMapInstance().getInstanceHandler().handleUseItemFinish(player, ((Npc) ai.getOwner()));
+		com.aionemu.gameserver.services.dynamicevents.DynamicEventService.objectUsed((Npc) ai.getOwner(), player);
 	}
 
 	public static void registerDrop(AbstractAI<? extends Creature> ai, Player player, Collection<Player> registeredPlayers) {
@@ -84,28 +87,47 @@ public class AIActions {
 	 */
 	public static void addRequest(AbstractAI<? extends Creature> ai, Player player, int requestId, int rangeOrCooldownSeconds, AIRequest request,
 		Object... requestParams) {
-		boolean requested = player.getResponseRequester().putRequest(requestId, new RequestResponseHandler<Creature>(ai.getOwner()) {
+		AtomicBoolean closed = new AtomicBoolean();
+		AtomicReference<DialogObserver> observerRef = new AtomicReference<>();
+		Runnable removeObserver = () -> {
+			closed.set(true);
+			DialogObserver observer = observerRef.getAndSet(null);
+			if (observer != null)
+				player.getObserveController().removeObserver(observer);
+		};
+		RequestResponseHandler<Creature> handler = new RequestResponseHandler<Creature>(ai.getOwner()) {
 
 			@Override
 			public void denyRequest(Creature requester, Player responder) {
+				removeObserver.run();
 				request.denyRequest(requester, responder);
 			}
 
 			@Override
 			public void acceptRequest(Creature requester, Player responder) {
+				removeObserver.run();
 				request.acceptRequest(requester, responder, requestId);
 			}
-		});
+		};
+		boolean requested = player.getResponseRequester().putRequest(requestId, handler);
 
 		if (requested) {
-			if (rangeOrCooldownSeconds > 0) {
-				player.getObserveController().addObserver(new DialogObserver(ai.getOwner(), player, rangeOrCooldownSeconds) {
+			if (rangeOrCooldownSeconds > 0 && !closed.get()) {
+				DialogObserver observer = new DialogObserver(ai.getOwner(), player, rangeOrCooldownSeconds) {
 
 					@Override
 					public void tooFar() {
-						request.denyRequest(requester, responder);
+						removeObserver.run();
+						if (responder.getResponseRequester().remove(requestId, handler))
+							request.denyRequest(requester, responder);
 					}
-				});
+				};
+				observerRef.set(observer);
+				if (closed.get()) {
+					observerRef.compareAndSet(observer, null);
+				} else {
+					player.getObserveController().addObserver(observer);
+				}
 			}
 			PacketSendUtility.sendPacket(player, new SM_QUESTION_WINDOW(requestId, ai.getObjectId(), rangeOrCooldownSeconds, requestParams));
 		}

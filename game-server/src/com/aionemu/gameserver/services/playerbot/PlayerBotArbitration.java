@@ -13,8 +13,7 @@ import java.util.*;
 public final class PlayerBotArbitration {
 	private static final int MAX_PENDING = 16, MAX_QUEUE = 512;
 	private static final long LIFETIME = 10000;
-	private static final Map<PlayerBotEngine, Memory> MEMORIES = Collections.synchronizedMap(new WeakHashMap<>());
-	private static final class Memory {
+	static final class Memory {
 		State state;
 		Object context;
 		final Map<String, Pending> pending = new LinkedHashMap<>();
@@ -24,7 +23,17 @@ public final class PlayerBotArbitration {
 	public record Result(boolean executed, String action, int attempts) {}
 
 	private static Memory memory(PlayerBotEngine engine) {
-		synchronized (MEMORIES) { return MEMORIES.computeIfAbsent(engine, ignored -> new Memory()); }
+		Memory memory = engine.arbitrationMemory;
+		if (memory == null) {
+			synchronized (engine) {
+				memory = engine.arbitrationMemory;
+				if (memory == null) {
+					memory = new Memory();
+					engine.arbitrationMemory = memory;
+				}
+			}
+		}
+		return memory;
 	}
 	/** Call before early exits too: no continuation can cross native lifecycle/context changes. */
 	public static void context(PlayerBotEngine engine, Object context) {
@@ -35,7 +44,14 @@ public final class PlayerBotArbitration {
 		}
 	}
 	public static void clear(PlayerBotEngine engine) {
-		synchronized (MEMORIES) { MEMORIES.remove(engine); }
+		Memory memory = engine.arbitrationMemory;
+		if (memory != null) {
+			synchronized (memory) {
+				memory.state = null;
+				memory.context = null;
+				memory.pending.clear();
+			}
+		}
 	}
 
 	public static Result run(PlayerBotEngine engine, State state, List<Strategy> strategies,

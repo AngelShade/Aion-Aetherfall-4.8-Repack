@@ -8,10 +8,10 @@ public final class PlayerBotWardenConfig {
  @Property(key="gameserver.playerbots.wardens.walk",defaultValue="true") public static boolean WALK;
  @Property(key="gameserver.playerbots.wardens.invite_range",defaultValue="30") public static int INVITE_RANGE;
  @Property(key="gameserver.playerbots.wardens.question_seconds",defaultValue="60") public static int QUESTION_SECONDS;
- @Property(key="gameserver.playerbots.wardens.escort_minutes",defaultValue="15") public static int ESCORT_MINUTES;
- @Property(key="gameserver.playerbots.wardens.escort_cooldown_minutes",defaultValue="10") public static int ESCORT_COOLDOWN;
- @Property(key="gameserver.playerbots.wardens.leash",defaultValue="150") public static int LEASH;
- @Property(key="gameserver.playerbots.wardens.leash_warning",defaultValue="125") public static int LEASH_WARNING;
+ @Property(key="gameserver.playerbots.wardens.escort_minutes",defaultValue="20") public static int ESCORT_MINUTES;
+ @Property(key="gameserver.playerbots.wardens.escort_cooldown_minutes",defaultValue="3") public static int ESCORT_COOLDOWN;
+ @Property(key="gameserver.playerbots.wardens.leash",defaultValue="250") public static int LEASH;
+ @Property(key="gameserver.playerbots.wardens.leash_warning",defaultValue="210") public static int LEASH_WARNING;
  @Property(key="gameserver.playerbots.wardens.fair_damage_percent",defaultValue="20") public static int FAIR_DAMAGE;
  @Property(key="gameserver.playerbots.wardens.return_run_distance",defaultValue="40") public static int RETURN_RUN;
  @Property(key="gameserver.playerbots.wardens.spacing",defaultValue="40") public static int SPACING;
@@ -34,7 +34,7 @@ public final class PlayerBotWardenConfig {
  @Property(key="gameserver.playerbots.wardens.title.elyos",defaultValue="115") public static int TITLE_ELYOS;
  @Property(key="gameserver.playerbots.wardens.title.asmodians",defaultValue="134") public static int TITLE_ASMODIANS;
  @Property(key="gameserver.playerbots.wardens.bounty_kills",defaultValue="15") public static int BOUNTY_KILLS;
- @Property(key="gameserver.playerbots.wardens.bounty_corridor",defaultValue="100") public static int BOUNTY_CORRIDOR;
+ @Property(key="gameserver.playerbots.wardens.bounty_corridor",defaultValue="150") public static int BOUNTY_CORRIDOR;
  @Property(key="gameserver.playerbots.wardens.bounty_ticket_every",defaultValue="3") public static int BOUNTY_TICKET_EVERY;
  @Property(key="gameserver.playerbots.wardens.bounty_tickets",defaultValue="1") public static int BOUNTY_TICKETS;
  @Property(key="gameserver.playerbots.wardens.bounty_xp_percent",defaultValue="100") public static int BOUNTY_XP_PERCENT;

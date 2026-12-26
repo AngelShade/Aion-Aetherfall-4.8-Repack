@@ -105,7 +105,8 @@ public abstract class AbstractCharacterEditPacket extends AionClientPacket {
 		playerAppearance.setLegLength(readUC());
 		playerAppearance.setShoulders(readUC()); // shoulder width, unlike shoulderSize
 		playerAppearance.setFaceShape(readUC());
-		readC(); // unused
+		int hideManeFlags = readUC(); // look[0x41]: consume wire byte unconditionally (never short-circuit behind &&)
+		playerAppearance.setHideMane(race == Race.ASMODIANS && (hideManeFlags & 1) != 0);
 		readH(); // padding
 		float heightScale = readF();
 		// Stricter than retail: retail keeps NaN, which the client can't render, we use the default height instead

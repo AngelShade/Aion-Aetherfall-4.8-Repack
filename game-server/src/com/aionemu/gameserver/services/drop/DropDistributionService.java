@@ -23,6 +23,7 @@ import com.aionemu.gameserver.world.World;
 /** Per-item custody; Player.inRoll is an oldest-pending compatibility view. */
 public class DropDistributionService {
  public static final int PASS=0, NEED=1, GREED=2;
+ public enum HumanRollState { WAITING, CLAIMED, ALL_PASSED }
  private static final int MAX_ACTIVE=5;
  private final Map<DropItem,Round> active=new IdentityHashMap<>();
  private final Map<Integer,LinkedHashSet<Round>> pending=new HashMap<>();
@@ -32,11 +33,15 @@ public class DropDistributionService {
   final DropNpc corpse;final DropItem item;final LootGroupRules rules;final int mode,itemId;
   final boolean needGreed;
   final List<Player> members;final Map<Integer,Player> awaiting=new LinkedHashMap<>();int winningTier,tiedWinners;
+  boolean humanClaimed;
   Round(DropNpc corpse,DropItem item,LootGroupRules rules,int mode,List<Player> members){
    this.corpse=corpse;this.item=item;this.rules=rules;this.mode=mode;itemId=item.getDropTemplate().getItemId();this.members=List.copyOf(members);
    needGreed=mode==2&&GroupConfig.LOOT_NEED_GREED;
    members.forEach(p->awaiting.put(p.getObjectId(),p));
   }
+ }
+ public static HumanRollState evaluateHumanRollState(boolean humanClaimed,boolean humanAwaiting){
+  return humanClaimed?HumanRollState.CLAIMED:humanAwaiting?HumanRollState.WAITING:HumanRollState.ALL_PASSED;
  }
  public static DropDistributionService getInstance(){return SingletonHolder.instance;}
  /** Called after native corpse/item loot-right checks; repeat requests never restart a timer. */
@@ -105,8 +110,12 @@ public class DropDistributionService {
    roll=PASS;bid=0;
   }
   if(r.needGreed&&roll==NEED&&!canNeed(p,template)){
-   roll=GREED;
-   PacketSendUtility.sendMessage(p,"Need requires an item you can use or a required quest objective. Rolling Greed instead.");
+   if(PlayerBotLoot.passOnInvalidNeed(p)){
+    roll=PASS;
+   }else{
+    roll=GREED;
+    PacketSendUtility.sendMessage(p,"Need requires an item you can use or a required quest objective. Rolling Greed instead.");
+   }
   }
   respond(r,p,roll,bid);drain();
  }
@@ -128,6 +137,12 @@ public class DropDistributionService {
   }
   return usable||PlayerBotLoot.needsObjective(p,item.getTemplateId());
  }
+ public synchronized HumanRollState humanRollState(Player p,int npcId,int index,int itemId,int mode){
+  Round r=find(p,npcId,index,itemId,mode);if(r==null)return HumanRollState.ALL_PASSED;
+  boolean humanAwaiting=false;
+  for(Player pendingPlayer:r.awaiting.values())if(!pendingPlayer.isPlayerBot()){humanAwaiting=true;break;}
+  return evaluateHumanRollState(r.humanClaimed,humanAwaiting);
+ }
  private Round find(Player p,int npcId,int index,int itemId,int mode){
   Set<Round> rolls=pending.get(p.getObjectId());if(rolls==null)return null;
   for(Round r:rolls)if(r.corpse.getObjectId()==npcId&&r.item.getIndex()==index&&r.itemId==itemId&&r.mode==mode&&r.awaiting.get(p.getObjectId())==p)return r;
@@ -135,7 +150,18 @@ public class DropDistributionService {
  }
  private synchronized void expire(Round r){
   if(active.get(r.item)!=r)return;
-  if(!current(r))discard(r);else for(Player p:new ArrayList<>(r.awaiting.values()))respond(r,p,PASS,0);
+  if(!current(r))discard(r);
+  else{
+   for(Player p:new ArrayList<>(r.awaiting.values()))if(!p.isPlayerBot())respond(r,p,PASS,0);
+   if(active.get(r.item)==r){
+    var template=DataManager.ITEM_DATA.getItemTemplate(r.itemId);
+    for(Player p:new ArrayList<>(r.awaiting.values())){
+     int vote=PlayerBotLoot.timeoutVote(p,template,r.humanClaimed,r.mode);
+     if(vote!=PASS&&r.needGreed&&vote==NEED&&template!=null&&!canNeed(p,template))vote=GREED;
+     respond(r,p,vote,0);
+    }
+   }
+  }
   drain();
  }
  /** Legacy timeout adapters resolve exact per-item custody, never Player.inRoll's next item. */
@@ -162,6 +188,7 @@ public class DropDistributionService {
    if(r.mode==2)PacketSendUtility.sendPacket(other,value==0?SM_SYSTEM_MESSAGE.STR_MSG_DICE_GIVEUP_OTHER(p.getName()):SM_SYSTEM_MESSAGE.STR_MSG_DICE_RESULT_OTHER(p.getName(),(int)value,r.corpse.getMaxRoll()));
    else PacketSendUtility.sendPacket(other,value==0?SM_SYSTEM_MESSAGE.STR_MSG_PAY_GIVEUP_OTHER(p.getName()):SM_SYSTEM_MESSAGE.STR_MSG_PAY_RESULT_OTHER(p.getName()));
   }
+  if(tier>0&&!p.isPlayerBot())r.humanClaimed=true;
   if(tier>0&&(tier>r.winningTier||tier==r.winningTier&&value>r.item.getHighestValue())){
    r.winningTier=tier;r.tiedWinners=1;r.item.setHighestValue(value);r.item.setWinningPlayer(p);
   }else if(tier>0&&tier==r.winningTier&&value==r.item.getHighestValue()&&Rnd.get(1,++r.tiedWinners)==1)r.item.setWinningPlayer(p);

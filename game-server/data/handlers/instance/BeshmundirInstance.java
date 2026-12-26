@@ -46,7 +46,8 @@ public class BeshmundirInstance extends GeneralInstanceHandler {
 
 	@Override
 	public void onDie(Npc npc) {
-        if (npc.getNpcId()==216263 || npc.getNpcId()==216182) completeRun(npc);
+		if (npc.getNpcId() == 216183 || npc.getNpcId() == 216264) // Stormwing
+			completeRun(npc);
 		switch (npc.getNpcId()) {
 			case 216583: // Brutal Soulwatcher (Difficult)
 			case 216587: // Brutal Soulwatcher (Normal)

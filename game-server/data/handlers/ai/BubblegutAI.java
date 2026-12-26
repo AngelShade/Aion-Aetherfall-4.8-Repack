@@ -1,14 +1,16 @@
 package ai;
 
-import com.aionemu.gameserver.ai.AIActions;
 import com.aionemu.gameserver.ai.AIName;
 import com.aionemu.gameserver.model.gameobjects.Npc;
+import com.aionemu.gameserver.skillengine.SkillEngine;
 
 /**
  * @author Luzien
  */
 @AIName("bubblegut")
-public class BubblegutAI extends GeneralNpcAI {
+public class BubblegutAI extends AggressiveNpcAI {
+
+	private static final int STICKY_PROTECTION_FLUID = 16447;
 
 	public BubblegutAI(Npc owner) {
 		super(owner);
@@ -17,7 +19,18 @@ public class BubblegutAI extends GeneralNpcAI {
 	@Override
 	protected void handleSpawned() {
 		super.handleSpawned();
-		AIActions.useSkill(this, 16447);
+		applyProtectionFluid();
+	}
+
+	@Override
+	protected void handleBackHome() {
+		super.handleBackHome();
+		applyProtectionFluid();
+	}
+
+	private void applyProtectionFluid() {
+		if (!getOwner().getEffectController().hasAbnormalEffect(STICKY_PROTECTION_FLUID))
+			SkillEngine.getInstance().applyEffectDirectly(STICKY_PROTECTION_FLUID, getOwner(), getOwner());
 	}
 
 }

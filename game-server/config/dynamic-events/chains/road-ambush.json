@@ -5,6 +5,7 @@
   "maxLevel": 65,
   "weight": 3,
   "occupyOnFailure": true,
+  "namedDrop": 122099001,
   "schedule": {
     "everyMinutes": 120,
     "atMinute": 45

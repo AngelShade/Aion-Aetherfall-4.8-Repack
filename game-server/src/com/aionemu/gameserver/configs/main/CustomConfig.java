@@ -3,10 +3,14 @@ package com.aionemu.gameserver.configs.main;
 import java.util.Set;
 
 import org.quartz.CronExpression;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.aionemu.commons.configuration.Property;
 
 public class CustomConfig {
+
+	private static final Logger log = LoggerFactory.getLogger(CustomConfig.class);
 
 	@Property(key = "gameserver.quests.altgard.restoration.enable", defaultValue = "true")
 	public static boolean ALTGARD_QUEST_RESTORATION_ENABLE;
@@ -137,13 +141,33 @@ public class CustomConfig {
 	@Property(key = "gameserver.cube.expansion_limit", defaultValue = "11")
 	public static int CUBE_EXPANSION_LIMIT;
 
+	/**
+	 * Optional starting inventory cube slots (0 = mode default: 189 unified, 72 legacy).
+	 * Non-zero values are rounded to the nearest multiple of 9 inside 27..ceiling.
+	 */
+	@Property(key = "gameserver.cube.starting_slots", defaultValue = "0")
+	public static int CUBE_STARTING_SLOTS;
+
+	/**
+	 * Optional maximum inventory cube slots (0 = mode default: 288 unified, 126 legacy).
+	 * Non-zero values are rounded to the nearest multiple of 9 inside effectiveStart..ceiling.
+	 */
+	@Property(key = "gameserver.cube.max_slots", defaultValue = "0")
+	public static int CUBE_MAX_SLOTS;
+
 	/** Requires the matching 4.8 NA native inventory client patch. */
 	@Property(key = "gameserver.inventory.unified", defaultValue = "false")
 	public static boolean UNIFIED_INVENTORY;
 
+	public static final int CUBE_ROW_LENGTH = 9;
+	public static final int CUBE_MIN_SLOTS = 27;
 	public static final int UNIFIED_INVENTORY_SLOTS = 189;
 	/** Native inventory patch reserves 288 cells: 189 base plus eleven nine-slot expansions. */
 	public static final int UNIFIED_INVENTORY_MAX_EXPANSIONS = 11;
+	public static final int UNIFIED_INVENTORY_MAX_SLOTS = 288;
+	public static final int LEGACY_INVENTORY_DEFAULT_NPC_EXPANDS = 5;
+	public static final int LEGACY_INVENTORY_DEFAULT_SLOTS = 72;
+	public static final int LEGACY_INVENTORY_MAX_SLOTS = 126;
 
 	/** Legacy key retained for old settings files. Shipped native warehouses always use 360/540. */
 	@Property(key = "gameserver.warehouse.expanded", defaultValue = "true")
@@ -157,6 +181,113 @@ public class CustomConfig {
 	 */
 	@Property(key = "gameserver.npcexpands.limit", defaultValue = "5")
 	public static int NPC_CUBE_EXPANDS_SIZE_LIMIT;
+
+	/** True when starting_slots or max_slots overrides the active mode defaults. */
+	public static boolean hasCustomCubeSlots() {
+		return CUBE_STARTING_SLOTS > 0 || CUBE_MAX_SLOTS > 0;
+	}
+
+	/** Unified mode and custom slot caps send effective total slots in itemExpands (npc=0, quest=0). */
+	public static boolean usesEffectiveCubeWireEncoding() {
+		return UNIFIED_INVENTORY || hasCustomCubeSlots();
+	}
+
+	public static int getCubeCeiling() {
+		return UNIFIED_INVENTORY ? UNIFIED_INVENTORY_MAX_SLOTS : LEGACY_INVENTORY_MAX_SLOTS;
+	}
+
+	private static int normalizeCubeSlotCount(int raw, int min, int max) {
+		int rounded = ((raw + (CUBE_ROW_LENGTH / 2)) / CUBE_ROW_LENGTH) * CUBE_ROW_LENGTH;
+		return Math.max(min, Math.min(max, rounded));
+	}
+
+	public static int getEffectiveCubeStart() {
+		if (CUBE_STARTING_SLOTS > 0)
+			return normalizeCubeSlotCount(CUBE_STARTING_SLOTS, CUBE_MIN_SLOTS, getCubeCeiling());
+		return UNIFIED_INVENTORY ? UNIFIED_INVENTORY_SLOTS : LEGACY_INVENTORY_DEFAULT_SLOTS;
+	}
+
+	public static int getEffectiveCubeMax() {
+		int start = getEffectiveCubeStart();
+		int ceiling = getCubeCeiling();
+		if (CUBE_MAX_SLOTS > 0)
+			return normalizeCubeSlotCount(CUBE_MAX_SLOTS, start, ceiling);
+		return ceiling;
+	}
+
+	/** Base slot count to which DB npc_expands + quest_expands + item_expands are added. */
+	public static int getCubeFormulaBase() {
+		return UNIFIED_INVENTORY || CUBE_STARTING_SLOTS > 0 ? getEffectiveCubeStart() : CUBE_MIN_SLOTS;
+	}
+
+	public static int getEffectiveCubeMaxExpansions() {
+		if (hasCustomCubeSlots())
+			return (getEffectiveCubeMax() - getEffectiveCubeStart()) / CUBE_ROW_LENGTH;
+		return UNIFIED_INVENTORY ? Math.max(0, Math.min(CUBE_EXPANSION_LIMIT, UNIFIED_INVENTORY_MAX_EXPANSIONS)) : Math.max(0, CUBE_EXPANSION_LIMIT);
+	}
+
+	/** Expansion budget measured from {@link #getCubeFormulaBase()} (includes legacy 5 starting NPC tiers when starting_slots=0). */
+	public static int getEffectiveCubeMaxExpansionsFromBase() {
+		if (hasCustomCubeSlots())
+			return (getEffectiveCubeMax() - getCubeFormulaBase()) / CUBE_ROW_LENGTH;
+		return UNIFIED_INVENTORY ? Math.max(0, Math.min(CUBE_EXPANSION_LIMIT, UNIFIED_INVENTORY_MAX_EXPANSIONS)) : Math.max(0, CUBE_EXPANSION_LIMIT);
+	}
+
+	/**
+	 * Effective NPC expansion cap. When custom slot settings demand more than NPC_LIMIT + 6 expansions
+	 * (4 ticket tiers + 2 wired Asmodian cube quests), allow capital/Tigraki continuation tiers so both
+	 * factions can always reach effectiveMax.
+	 */
+	public static int getEffectiveNpcExpandLimit() {
+		if (!hasCustomCubeSlots())
+			return NPC_CUBE_EXPANDS_SIZE_LIMIT;
+		int baseLimit = Math.max(0, NPC_CUBE_EXPANDS_SIZE_LIMIT);
+		int neededFromBase = getEffectiveCubeMaxExpansionsFromBase();
+		return neededFromBase > baseLimit + 6 ? neededFromBase - 6 : baseLimit;
+	}
+
+	public static int computeCubeLimit(int earnedExpansions) {
+		int base = getCubeFormulaBase();
+		int maxExpansions = getEffectiveCubeMaxExpansionsFromBase();
+		int clampedExpansions = Math.max(0, Math.min(Math.max(0, earnedExpansions), maxExpansions));
+		int limit = base + clampedExpansions * CUBE_ROW_LENGTH;
+		if (hasCustomCubeSlots())
+			return Math.max(getEffectiveCubeStart(), Math.min(limit, getEffectiveCubeMax()));
+		return limit;
+	}
+
+	/** Soft non-destructive floor: keeps occupied items usable when max_slots is lowered. */
+	public static int applyCubeOccupiedFloor(int configuredLimit, int cubeItemCount) {
+		if (cubeItemCount <= 0)
+			return configuredLimit;
+		int ceiling = Math.max(getCubeCeiling(), configuredLimit);
+		int occupiedFloor = Math.min(ceiling, ((cubeItemCount + CUBE_ROW_LENGTH - 1) / CUBE_ROW_LENGTH) * CUBE_ROW_LENGTH);
+		return Math.max(configuredLimit, occupiedFloor);
+	}
+
+	public static void validate() {
+		if (CUBE_STARTING_SLOTS < 0) {
+			log.warn("gameserver.cube.starting_slots={} is negative; using 0 (mode default).", CUBE_STARTING_SLOTS);
+			CUBE_STARTING_SLOTS = 0;
+		}
+		if (CUBE_MAX_SLOTS < 0) {
+			log.warn("gameserver.cube.max_slots={} is negative; using 0 (mode default).", CUBE_MAX_SLOTS);
+			CUBE_MAX_SLOTS = 0;
+		}
+		int ceiling = getCubeCeiling();
+		if (CUBE_STARTING_SLOTS > 0) {
+			int effectiveStart = getEffectiveCubeStart();
+			if (effectiveStart != CUBE_STARTING_SLOTS)
+				log.warn("gameserver.cube.starting_slots={} adjusted to {} (must be a multiple of 9 in {}..{} for {} mode).",
+					CUBE_STARTING_SLOTS, effectiveStart, CUBE_MIN_SLOTS, ceiling, UNIFIED_INVENTORY ? "unified" : "legacy");
+		}
+		if (CUBE_MAX_SLOTS > 0) {
+			int effectiveMax = getEffectiveCubeMax();
+			if (effectiveMax != CUBE_MAX_SLOTS)
+				log.warn("gameserver.cube.max_slots={} adjusted to {} (must be a multiple of 9 in {}..{} for {} mode).",
+					CUBE_MAX_SLOTS, effectiveMax, getEffectiveCubeStart(), ceiling, UNIFIED_INVENTORY ? "unified" : "legacy");
+		}
+	}
 
 	/**
 	 * Enable Kinah cap
@@ -332,4 +463,20 @@ public class CustomConfig {
 	 */
 	@Property(key = "gameserver.pvp.cumulative_resist.count_summon_effects", defaultValue = "false")
 	public static boolean COUNT_SUMMON_EFFECTS_FOR_CUMULATIVE_RESIST;
+
+	/**
+	 * Enable Aion 2 custom skills (IDs 5000..6655), skill books (169950000..169959999), and custom motions.
+	 * When false, custom skill static data is omitted, existing custom skills are pruned on login, stale custom
+	 * skill book rows in inventory are skipped safely without deleting DB rows, and the client hides unlearned
+	 * custom skills from the Skill List window. Requires a normal server restart.
+	 */
+	@Property(key = "gameserver.custom.aion2_skills.enable", defaultValue = "false")
+	public static boolean ENABLE_AION2_SKILLS;
+
+	/**
+	 * Enable additive Silkroad-grade +3..+20 weapon enhancement aura tier encoding in appearance packets
+	 * and tooltip quotes. Preserves stock enchantParam bits 0..4, real godstones, and non-weapon tempering.
+	 */
+	@Property(key = "gameserver.weapon.plus_fx.enable", defaultValue = "true")
+	public static boolean ENABLE_WEAPON_PLUS_FX = true;
 }

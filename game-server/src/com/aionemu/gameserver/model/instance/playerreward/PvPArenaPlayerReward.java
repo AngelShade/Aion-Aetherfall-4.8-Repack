@@ -15,6 +15,7 @@ public class PvPArenaPlayerReward extends InstancePlayerReward {
 	private final PlayerClass playerClass;
 	private final String playerName;
 	private int position;
+	private final int initialTimeBonus;
 	private int timeBonus;
 	private float timeBonusModifier;
 	// Default values for training arenas
@@ -41,6 +42,7 @@ public class PvPArenaPlayerReward extends InstancePlayerReward {
 		super.setPoints(13000);
 		this.playerClass = playerClass;
 		this.playerName = playerName;
+		this.initialTimeBonus = timeBonus;
 		this.timeBonus = timeBonus;
 		timeBonusModifier = ((float) this.timeBonus / (float) 660000);
 		boostMorale = new InstanceBuff(buffId);
@@ -74,13 +76,20 @@ public class PvPArenaPlayerReward extends InstancePlayerReward {
 		return Math.max(timeBonus, 0);
 	}
 
+	public boolean hasLogoutTime() {
+		return logoutTime > 0L;
+	}
+
 	public void updateLogoutTime() {
 		logoutTime = System.currentTimeMillis();
 	}
 
 	public void updateBonusTime() {
-		int offlineTime = (int) (System.currentTimeMillis() - logoutTime);
-		timeBonus -= (int) (offlineTime * timeBonusModifier);
+		if (logoutTime <= 0L)
+			return;
+		long offlineTime = Math.max(0L, System.currentTimeMillis() - logoutTime);
+		logoutTime = 0L;
+		timeBonus = Math.max(0, timeBonus - (int) Math.min(Integer.MAX_VALUE, offlineTime * timeBonusModifier));
 	}
 
 	public boolean isRewarded() {
@@ -92,7 +101,7 @@ public class PvPArenaPlayerReward extends InstancePlayerReward {
 	}
 
 	public float getParticipation() {
-		return (float) getTimeBonus() / timeBonus;
+		return initialTimeBonus <= 0 ? 0f : (float) getTimeBonus() / initialTimeBonus;
 	}
 
 	public ArenaRewardItem getAp() {
@@ -144,7 +153,7 @@ public class PvPArenaPlayerReward extends InstancePlayerReward {
 	}
 
 	public int getScorePoints() {
-		return timeBonus + getPoints();
+		return getTimeBonus() + getPoints();
 	}
 
 	public int getRemainingTime() {

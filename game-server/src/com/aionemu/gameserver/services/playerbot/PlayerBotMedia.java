@@ -21,7 +21,7 @@ public final class PlayerBotMedia {
   }
  }
  public static String read(String name)throws IOException {
-  if(!Set.of("bots.html","bots.css","bots.js").contains(name))throw new IOException("Invalid companion media");
+  if(!Set.of("bots.html","bots.css","bots.js","bots-aion2.css").contains(name))throw new IOException("Invalid companion media");
   var cached=TEXT_CACHE.get(name);if(cached!=null)return cached;
   try(var in=PlayerBotMedia.class.getResourceAsStream("/playerbots/media/"+name)){
    if(in==null)throw new IOException("Companion interface resource missing");

@@ -168,6 +168,8 @@ public class TribeRelationService {
 	}
 
 	public static boolean isHostile(Creature creature1, Creature creature2) {
+		if (com.aionemu.gameserver.services.dynamicevents.DynamicEventService.opposes(creature1, creature2))
+			return true;
 		if (creature1 instanceof Npc && checkSiegeRelation((Npc) creature1, creature2))
 			return true;
 		if (creature1.getTribe() == TribeClass.IDF5U2_SHULACK && creature2.getTribe() == TribeClass.FIELD_OBJECT_ALL_HOSTILEMONSTER)

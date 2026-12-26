@@ -1544,7 +1544,7 @@
 		</locations>
 	</teleporter_template>
 	<!-- Aetherfall: Protectors Hall statue, native bidirectional Sanctum routes -->
-	<teleporter_template npc_ids="990180" teleportId="9001">
+	<teleporter_template npc_ids="839180" teleportId="9001">
 		<locations>
 			<telelocation loc_id="24" price="200" pricePvp="200" type="REGULAR"/>
 			<telelocation loc_id="25" price="200" pricePvp="200" type="REGULAR"/>

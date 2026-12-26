@@ -45,6 +45,14 @@ public final class PlayerBotFindGroupLoopholesCheck {
   check(!PlayerBotFindGroup.holdsRelog(true,true,true,true,1000,1000),"A finished run does not hold");
   check(!PlayerBotFindGroup.holdsRelog(true,true,false,false,1000,1000),"A human who left the party is not held for");
   check(!PlayerBotFindGroup.holdsRelog(true,true,false,true,1000,1000+w+1),"The hold ends after five minutes");
+  check(PlayerBotFindGroup.instanceLevelTag(63,65).equals("Lv63+") && PlayerBotFindGroup.instanceLevelTag(65,65).equals("Lv65")
+   && PlayerBotFindGroup.instanceLevelTag(27,45).equals("Lv27-45") && PlayerBotFindGroup.instanceLevelTag(0,65).isEmpty(),"Instance level tags stay compact");
+  var danuar=PlayerBotFindGroup.instancePostText("1/6","tank","Danuar Sanctuary",63,65,"XP");
+  var seized=PlayerBotFindGroup.instancePostText("1/6","tank","Seized Danuar Sanctuary",65,65,"gear");
+  var vault=PlayerBotFindGroup.instancePostText("1/6","tank","The Shugo Emperor's Vault",40,65,"XP");
+  check(danuar.equals("1/6 need tank: Danuar Sanctuary (Lv63+) XP") && danuar.length()<=PlayerBotFindGroup.MAX_POST,"Danuar Sanctuary shows level requirement after instance name");
+  check(seized.equals("1/6 need tank: Seized Danuar Sanctuary (Lv65) gear") && seized.length()<=PlayerBotFindGroup.MAX_POST,"Max-level instance fits with level and purpose");
+  check(vault.equals("1/6 need tank: The Shugo Emperor's Vault (Lv40+)") && vault.length()<=PlayerBotFindGroup.MAX_POST,"Long instance title keeps its level requirement instead of clipping it");
  }
  static void wiring(Path root) throws Exception {
   var s=Files.readString(root.resolve("src/com/aionemu/gameserver/services/playerbot/PlayerBotFindGroup.java")).replace("\r\n","\n");
@@ -82,6 +90,13 @@ public final class PlayerBotFindGroupLoopholesCheck {
   check(s.contains("welcomeBack(post,human,false); // adopt gives the lead back\n  offerTeleport(post,human);"),"The returning human gets the bots back like a fresh application");
   check(s.contains("noneMatch(m->!m.isPlayerBot() && m.isOnline());"),"An offline member does not block reopening");
   check(s.contains("|| session!=null && session.world() && post.awaySince>0;"),"A waiting party survives its poster's death");
+  check(s.contains("JOIN_BACKOFF") && s.contains("static void joinFailed(Player bot)")
+   && s.contains("static boolean hasActiveFreeHelp(Post post,Player controller)")
+   && s.contains("static boolean canAdoptForPost(Player controller,Player leader)")
+   && s.contains("FREE_HELP.put(bot.getObjectId(),fresh)")
+   && service.contains("PlayerBotFindGroup.canAdoptForPost(controller,leader)")
+   && service.contains("PlayerBotFindGroup.joinFailed(member);"),
+   "Stale FREE_HELP entries are replaced, paid hires retire stale autonomous posts, and failed Find Group adoptions are pre-checked with backoff");
  }
  private PlayerBotFindGroupLoopholesCheck(){}
 }

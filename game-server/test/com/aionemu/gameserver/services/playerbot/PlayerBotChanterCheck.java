@@ -10,11 +10,14 @@ import com.aionemu.gameserver.controllers.attack.AggroList;
 import com.aionemu.gameserver.dataholders.*;
 import com.aionemu.gameserver.model.PlayerClass;
 import com.aionemu.gameserver.model.gameobjects.Creature;
+import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.skill.*;
 import com.aionemu.gameserver.model.gameobjects.Persistable.PersistentState;
 import com.aionemu.gameserver.model.stats.calc.*;
 import com.aionemu.gameserver.model.stats.container.*;
+import com.aionemu.gameserver.model.templates.npc.NpcRating;
+import com.aionemu.gameserver.model.templates.npc.NpcTemplate;
 import com.aionemu.gameserver.skillengine.effect.AuraEffect;
 import com.aionemu.gameserver.skillengine.model.*;
 import static com.aionemu.gameserver.services.playerbot.PlayerBotRules.*;
@@ -28,12 +31,32 @@ public final class PlayerBotChanterCheck {
   int rangeBoost=100;
   @Override protected Stat2 getStat(StatEnum stat,float base,Set<com.aionemu.gameserver.utils.stats.CalculationType> types){return stat==StatEnum.BOOST_MANTRA_RANGE?new AdditionStat(stat,rangeBoost,null):super.getStat(stat,base,types);}
  }
- static class Actor extends PlayerBotClericCheck.Actor {
+  static class Actor extends PlayerBotClericCheck.Actor {
   boolean flying;float x,z;int world=1,instance=1;
   Actor(){super();}
   @Override public boolean isFlying(){return flying;}
   @Override public float getX(){return x;}@Override public float getZ(){return z;}
   @Override public int getWorldId(){return world;}@Override public int getInstanceId(){return instance;}
+ }
+ static class FakeNpcLife extends NpcLifeStats {
+  int maxHp;
+  FakeNpcLife(){super(null);}
+  @Override public int getMaxHp(){return maxHp;}
+ }
+ static class FakeNpc extends Npc {
+  NpcTemplate tmpl;FakeNpcLife life;
+  FakeNpc(){super(null,null,null);}
+  @Override public NpcTemplate getObjectTemplate(){return tmpl;}
+  @Override public NpcLifeStats getLifeStats(){return life;}
+  @Override public boolean isDead(){return false;}
+  @Override public boolean isSpawned(){return true;}
+ }
+ static Npc fakeNpc(NpcRating rating,int maxHp)throws Exception {
+  var n=(FakeNpc)unsafe.allocateInstance(FakeNpc.class);
+  n.tmpl=(NpcTemplate)unsafe.allocateInstance(NpcTemplate.class);
+  PlayerBotClericCheck.field(n.tmpl,NpcTemplate.class,"rating",rating);
+  n.life=(FakeNpcLife)unsafe.allocateInstance(FakeNpcLife.class);n.life.maxHp=maxHp;
+  return n;
  }
  static Actor actor(int id)throws Exception {
   var a=(Actor)unsafe.allocateInstance(Actor.class);a.id=id;a.spawned=true;a.pc=PlayerClass.CHANTER;a.world=a.instance=1;
@@ -46,7 +69,8 @@ public final class PlayerBotChanterCheck {
  static PlayerBotSkills.Entry entry(int id){var s=data.getSkillTemplate(id);return new PlayerBotSkills.Entry(s,1,PlayerBotSkills.classify(s),25);}
  static Creature recipient(int id,boolean combat)throws Exception{return (Creature)recipient.invoke(session,entry(id),List.of(bot,ally),null,combat);}
  static double score(int id,boolean combat)throws Exception{return (double)priority.invoke(session,entry(id),id==991320?ally:bot,combat,List.of(bot,ally));}
- static Action action(int id)throws Exception{return (Action)cast.newInstance(session,entry(id),id==991320?ally:bot,List.of());}
+ static Action action(int id)throws Exception{return action(id,List.of());}
+ static Action action(int id,List<? extends Creature> enemies)throws Exception{return (Action)cast.newInstance(session,entry(id),id==991320?ally:bot,enemies);}
  static void observe(int...ids){bot.effects.observed.clear();for(int id:ids)bot.effects.observed.add(new Effect(bot,bot,entry(id).template(),1));}
  static String choose(int...ids)throws Exception {
   var engine=new PlayerBotEngine();var plan=new PlayerBotStrategyComposition.Plan(State.COMBAT);
@@ -144,7 +168,49 @@ public final class PlayerBotChanterCheck {
   check(nativeMap.size()==3,"Planning preserves every actual native effect without applying or ending an aura");
   nativeMap.remove(nativeData.getSkillTemplate(1714).getStack());
   check(PlayerBotBuffs.canAdd(PlayerClass.CHANTER,nativeData.getSkillTemplate(1663),PlayerBotBuffs.active(nativeController)),"Healerul's native Shield Mantra remains available when a real slot is free");
+  // Combat vs. out-of-combat travel mantra swapping & cooldown hysteresis.
+  DataManager.SKILL_DATA=data;
+  PlayerBotChanter.forget(bot.getObjectId());
+  check(score(991306,true)==0,"Walking-only speed mantra does not claim a combat slot");
+  observe(991301,991302,991306);
+  check(PlayerBotChanter.evictForSwap(bot,entry(991303).template(),List.of(bot,ally),true,100_000L)==entry(991306).template(),
+   "Combat swap evicts active walking speed mantra for a combat mantra");
+  var normalMob=fakeNpc(NpcRating.NORMAL,4_000);
+  check(recipient(991303,true)==bot && action(991303,List.of(normalMob)).isUseful(),"Session recipient and CastAction admit combat mantra swap when travel mantra occupies a slot");
+  check(PlayerBotChanter.evictForSwap(bot,entry(991306).template(),List.of(bot,ally),true,100_000L)==null,"Combat never swaps into a travel-only mantra");
+  observe(991301,991302,991304);
+  check(PlayerBotChanter.evictForSwap(bot,entry(991303).template(),List.of(bot,ally),true,100_000L)==null,"Pure combat mantras are not evicted in combat");
+  check(PlayerBotChanter.evictForSwap(bot,entry(991306).template(),List.of(bot,ally),false,100_000L)==null,"Stationary out-of-combat party does not swap to travel mantra");
+  ally.move.moving=true;ally.pc=PlayerClass.GLADIATOR;
+  var travelEvict=PlayerBotChanter.evictForSwap(bot,entry(991306).template(),List.of(bot,ally),false,100_000L);
+  check(travelEvict!=null && travelEvict.getSkillId()==991302,"Healthy moving party swaps weakest non-recovery combat mantra (991302) for walking speed mantra");
+  check(recipient(991306,false)==bot && action(991306).isUseful(),"Session recipient and CastAction admit out-of-combat travel mantra swap when moving");
+  ally.pc=PlayerClass.SORCERER;
+  PlayerBotChanter.recordSwap(bot,100_000L);
+  check(PlayerBotChanter.evictForSwap(bot,entry(991306).template(),List.of(bot,ally),false,105_000L)==null,"Travel swap hysteresis blocks thrashing inside 12s cooldown");
+  check(PlayerBotChanter.evictForSwap(bot,entry(991306).template(),List.of(bot,ally),false,112_000L)!=null,"Travel swap resumes after 12s cooldown");
+  PlayerBotChanter.forget(bot.getObjectId());
+  ally.life.hp=700;
+  check(PlayerBotChanter.evictForSwap(bot,entry(991306).template(),List.of(bot,ally),false,120_000L)==null,"Injured party below 85% HP keeps combat mantras");
+  ally.life.hp=1000;ally.life.mp=400;
+  check(PlayerBotChanter.evictForSwap(bot,entry(991306).template(),List.of(bot,ally),false,120_000L)==null,"Low-MP party below 50% MP keeps combat mantras");
+  ally.life.mp=1000;ally.move.moving=false;observe();
+  // Real native Word of Wind (1810) DP conservation: save for bosses, tough elites, 3+ mobs, or PvP.
+  DataManager.SKILL_DATA=nativeData;
+  var wordOfWind=nativeData.getSkillTemplate(1810);
+  check(wordOfWind!=null && PlayerBotChanter.requiresDp(wordOfWind),"Native Word of Wind (1810) is detected as a DP skill");
+  check(!PlayerBotCombatBuffs.nonCombatUseful(wordOfWind),"DP buff Word of Wind is never cast out of combat while idle");
+  var weakElite=fakeNpc(NpcRating.ELITE,8_000);
+  var toughElite=fakeNpc(NpcRating.ELITE,35_000);
+  var heroBoss=fakeNpc(NpcRating.HERO,150_000);
+  check(!PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,null,0,false),"Word of Wind blocked out of combat");
+  check(!PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,normalMob,1,true),"Word of Wind saved on single normal trash mob");
+  check(!PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,weakElite,1,true),"Word of Wind saved on single weak elite");
+  check(PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,normalMob,3,true),"Word of Wind allowed on 3+ mob pull");
+  check(PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,toughElite,1,true),"Word of Wind allowed on tough elite");
+  check(PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,heroBoss,1,true),"Word of Wind allowed on Hero boss");
+  check(PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,ally,1,true),"Word of Wind allowed in PvP / duels");
   check(bot.life.hp==1000 && bot.life.mp==1000 && ally.life.hp==1000 && ally.life.mp==1000 && bot.effects.observed.isEmpty(),"Planning left HP/MP/auras unchanged");
-  System.out.println("OK: "+checks+" Chanter native mantra admission, party needs, slots/range, Session/final gates and fallback checks; no casts/auras/world/DB/IDs");
+  System.out.println("OK: "+checks+" Chanter native mantra admission, combat/travel swapping, DP buff conservation, party needs, slots/range, Session/final gates and fallback checks; no casts/auras/world/DB/IDs");
  }
 }

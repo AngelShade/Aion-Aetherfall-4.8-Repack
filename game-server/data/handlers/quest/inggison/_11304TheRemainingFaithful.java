@@ -7,6 +7,7 @@ import com.aionemu.gameserver.questEngine.handlers.AbstractQuestHandler;
 import com.aionemu.gameserver.questEngine.model.QuestEnv;
 import com.aionemu.gameserver.questEngine.model.QuestState;
 import com.aionemu.gameserver.questEngine.model.QuestStatus;
+import com.aionemu.gameserver.services.QuestService;
 
 /**
  * @author bobobear Talk to Pilomenes. Kill Isbariya the Resolute at Beshmundir Temple and find the Balaur orders. Afterwards, take it to Outremus.
@@ -56,10 +57,26 @@ public class _11304TheRemainingFaithful extends AbstractQuestHandler {
 						}
 					}
 			}
-		} else if (qs.getStatus() == QuestStatus.REWARD) {
-			if (targetId == 798926)
+		}
+		if (targetId == 798926)
+			return onOutremusDialog(env, qs, dialogActionId);
+		return false;
+	}
+
+	private boolean onOutremusDialog(QuestEnv env, QuestState qs, int action) {
+		if (qs != null && qs.getStatus() == QuestStatus.REWARD) {
+			if (action == USE_OBJECT || action == QUEST_SELECT)
+				return sendQuestDialog(env, SELECT5);
+			return sendQuestEndDialog(env);
+		}
+		if (qs != null && qs.getStatus() == QuestStatus.START && qs.getQuestVarById(0) == 1) {
+			if (action == QUEST_SELECT)
+				return sendQuestDialog(env, SELECT5);
+			if (action == CHECK_USER_HAS_QUEST_ITEM_SIMPLE && QuestService.collectItemCheck(env, false) && changeQuestStep(env, 1, 2, true))
 				return sendQuestEndDialog(env);
 		}
+		if (action == QUEST_SELECT || action == CHECK_USER_HAS_QUEST_ITEM_SIMPLE)
+			return closeDialogWindow(env);
 		return false;
 	}
 

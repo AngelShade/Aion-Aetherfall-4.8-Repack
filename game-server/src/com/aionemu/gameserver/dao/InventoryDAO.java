@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 
 import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.commons.utils.GenericValidator;
+import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.account.PlayerAccountData;
 import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.Persistable;
@@ -22,6 +23,8 @@ import com.aionemu.gameserver.model.items.ItemSlot;
 import com.aionemu.gameserver.model.items.ItemStone;
 import com.aionemu.gameserver.model.items.storage.Storage;
 import com.aionemu.gameserver.model.items.storage.StorageType;
+import com.aionemu.gameserver.model.templates.item.ItemTemplate;
+import com.aionemu.gameserver.services.WeaponPlusAura;
 import com.aionemu.gameserver.utils.idfactory.IDFactory;
 
 /**
@@ -39,7 +42,7 @@ public class InventoryDAO {
 
 	public static final String SELECT_QUERY = "SELECT * FROM `inventory` WHERE `item_owner`=? AND `item_location`=?";
 	public static final String SELECT_ALL_QUERY = "SELECT * FROM `inventory` WHERE `item_location`=?";
-	public static final String SELECT_EQUIPPED_QUERY = "SELECT i.item_skin, i.slot, i.item_color, s.item_id godstone_item_id FROM inventory i LEFT JOIN item_stones s ON s.item_unique_id = i.item_unique_id AND s.slot = 0 AND s.category = ? WHERE i.item_owner = ? AND i.item_location = ? AND i.is_equipped = 1";
+	public static final String SELECT_EQUIPPED_QUERY = "SELECT i.item_skin, i.slot, i.item_color, s.item_id godstone_item_id, i.item_id, i.enchant, i.enchant_bonus, i.tempering FROM inventory i LEFT JOIN item_stones s ON s.item_unique_id = i.item_unique_id AND s.slot = 0 AND s.category = ? WHERE i.item_owner = ? AND i.item_location = ? AND i.is_equipped = 1";
 	public static final String INSERT_QUERY = "INSERT INTO `inventory` (`item_unique_id`, `item_id`, `item_count`, `item_color`, `color_expires`, `item_creator`, `expire_time`, `activation_count`, `item_owner`, `is_equipped`, is_soul_bound, `slot`, `item_location`, `enchant`, `enchant_bonus`, `item_skin`, `fusioned_item`, `optional_socket`, `optional_fusion_socket`, `charge`, `tune_count`, `rnd_bonus`, `fusion_rnd_bonus`, `tempering`, `pack_count`, `is_amplified`, `buff_skill`, `rnd_plume_bonus`, `rank_limit_expire_time`) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 	public static final String UPDATE_QUERY = "UPDATE inventory SET item_count=?, item_color=?, color_expires=?, item_creator=?, expire_time=?, activation_count=?, item_owner=?, is_equipped=?, is_soul_bound=?, slot=?, item_location=?, enchant=?, enchant_bonus=?, item_skin=?, fusioned_item=?, optional_socket=?, optional_fusion_socket=?, charge=?, tune_count=?, rnd_bonus=?, fusion_rnd_bonus=?, tempering=?, pack_count=?, is_amplified=?, buff_skill=?, rnd_plume_bonus=?, rank_limit_expire_time=? WHERE item_unique_id=?";
 	public static final String DELETE_QUERY = "DELETE FROM inventory WHERE item_unique_id=?";
@@ -65,6 +68,8 @@ public class InventoryDAO {
 			ResultSet rs = stmt.executeQuery();
 			while (rs.next()) {
 				Item item = constructItem(storageType.getId(), rs);
+				if (item == null)
+					continue;
 				item.setPersistentState(PersistentState.UPDATED);
 				itemConsumer.accept(item);
 			}
@@ -81,6 +86,8 @@ public class InventoryDAO {
 			ResultSet rs = stmt.executeQuery();
 			while (rs.next()) {
 				Item item = constructItem(StorageType.BROKER.getId(), rs);
+				if (item == null)
+					continue;
 				item.setPersistentState(PersistentState.UPDATED);
 				items.add(item);
 			}
@@ -91,30 +98,60 @@ public class InventoryDAO {
 	}
 
 	public static List<PlayerAccountData.VisibleItem> loadVisibleEquipment(int ownerId) {
+		return loadVisibleEquipment(ownerId, null);
+	}
+
+	public static List<PlayerAccountData.VisibleItem> loadVisibleEquipment(int ownerId, Consumer<PlayerAccountData.CharWeaponFx> fxOut) {
 		List<PlayerAccountData.VisibleItem> items = new ArrayList<>();
+		int mainSkin = 0, mainParam = 0, offSkin = 0, offParam = 0;
 		try (Connection con = DatabaseFactory.getConnection(); PreparedStatement stmt = con.prepareStatement(SELECT_EQUIPPED_QUERY)) {
 			stmt.setInt(1, ItemStone.ItemStoneType.GODSTONE.ordinal());
 			stmt.setInt(2, ownerId);
 			stmt.setInt(3, StorageType.CUBE.getId());
 			ResultSet rs = stmt.executeQuery();
 			while (rs.next()) {
-				byte slotType = ItemSlot.getEquipmentSlotType(rs.getLong("slot"));
+				long slot = rs.getLong("slot");
+				byte slotType = ItemSlot.getEquipmentSlotType(slot);
 				if (slotType == 0)
 					continue; // skip equipment like rings and secondary weapons, as they are not visible and AbstractPlayerInfoPacket supports only 16 items
 				int itemSkinId = rs.getInt("item_skin");
 				int godStoneItemId = rs.getInt("godstone_item_id");
 				Integer itemColor = (Integer) rs.getObject("item_color");
 				items.add(new PlayerAccountData.VisibleItem(slotType, itemSkinId, godStoneItemId, itemColor));
+				if (fxOut != null && DataManager.ITEM_DATA != null) {
+					boolean isMain = (slot & ItemSlot.MAIN_HAND.getSlotIdMask()) != 0;
+					boolean isSubOnly = !isMain && slot == ItemSlot.SUB_HAND.getSlotIdMask();
+					if (isMain || isSubOnly) {
+						ItemTemplate tpl = DataManager.ITEM_DATA.getItemTemplate(rs.getInt("item_id"));
+						if (WeaponPlusAura.isSupported(tpl)) {
+							int param = WeaponPlusAura.packEnchantParam(tpl, rs.getInt("enchant"), rs.getInt("enchant_bonus"), rs.getInt("tempering"));
+							if (isMain) {
+								mainSkin = itemSkinId;
+								mainParam = param;
+							} else {
+								offSkin = itemSkinId;
+								offParam = param;
+							}
+						}
+					}
+				}
 			}
 		} catch (Exception e) {
 			log.error("Could not load equipped items of owner {}", ownerId, e);
 		}
+		if (fxOut != null)
+			fxOut.accept(new PlayerAccountData.CharWeaponFx(mainSkin, mainParam, offSkin, offParam));
 		return items;
 	}
 
 	private static Item constructItem(int storage, ResultSet rset) throws SQLException {
 		int itemUniqueId = rset.getInt("item_unique_id");
 		int itemId = rset.getInt("item_id");
+		if (com.aionemu.gameserver.dataholders.DataManager.ITEM_DATA.getItemTemplate(itemId) == null
+			&& com.aionemu.gameserver.services.SkillLearnService.isCustomSkillItemId(itemId)) {
+			log.debug("Skipping disabled Aion 2 skill book item {} (objectId={})", itemId, itemUniqueId);
+			return null;
+		}
 		long itemCount = rset.getLong("item_count");
 		Integer itemColor = (Integer) rset.getObject("item_color"); // accepts null (which means not dyed)
 		int colorExpireTime = rset.getInt("color_expires");
@@ -205,11 +242,24 @@ public class InventoryDAO {
 					throw new SQLException("Companion attempted to save shared inventory");
 			// Check custody before any delete/update. A stale or reused object ID
 			// must never overwrite a different character's persisted item.
-			// Lock rows in one global order so two concurrent companion saves cannot deadlock each other.
+			// Lock existing rows in one global order so two concurrent companion saves cannot deadlock each other;
+			// NEW items use a non-locking lookup because SELECT ... FOR UPDATE on a missing PK acquires an InnoDB
+			// gap lock that deadlocks concurrent INSERT batches (PRIMARY KEY still guards duplicate inserts).
 			List<Item> lockOrder = new ArrayList<>(items);
 			lockOrder.sort(java.util.Comparator.comparingInt(Item::getObjectId));
-			try (PreparedStatement custody = connection.prepareStatement("SELECT item_owner,item_id,item_location FROM inventory WHERE item_unique_id=? FOR UPDATE")) {
+			PreparedStatement existingCustody = null, newCustody = null;
+			try {
 				for (Item item : lockOrder) {
+					PreparedStatement custody;
+					if (item.getPersistentState() == PersistentState.NEW) {
+						if (newCustody == null)
+							newCustody = connection.prepareStatement("SELECT item_owner,item_id,item_location FROM inventory WHERE item_unique_id=?");
+						custody = newCustody;
+					} else {
+						if (existingCustody == null)
+							existingCustody = connection.prepareStatement("SELECT item_owner,item_id,item_location FROM inventory WHERE item_unique_id=? FOR UPDATE");
+						custody = existingCustody;
+					}
 					custody.setInt(1, item.getObjectId());
 					try (ResultSet row = custody.executeQuery()) {
 						if (row.next() && (row.getInt(1) != player.getObjectId() || row.getInt(2) != item.getItemId()
@@ -218,6 +268,8 @@ public class InventoryDAO {
 							throw new SQLException("Companion item custody mismatch: " + item.getObjectId());
 					}
 				}
+			} finally {
+				try (PreparedStatement c1 = newCustody; PreparedStatement c2 = existingCustody) {}
 			}
 			if (!deleteItems(connection, items.stream().filter(Persistable.DELETED).toList())
 				|| !insertItems(connection, items.stream().filter(Persistable.NEW).toList(), player.getObjectId(), null, null)
@@ -292,7 +344,9 @@ public class InventoryDAO {
 			s.setInt(1,objectId);
 			try (ResultSet r = s.executeQuery()) {
 				if (!r.next()) throw new SQLException("Transferred item row is missing");
-				return constructItem(r.getInt("item_location"),r);
+				Item item = constructItem(r.getInt("item_location"), r);
+				if (item == null) throw new SQLException("Transferred item template is disabled: " + objectId);
+				return item;
 			}
 		}
 	}
@@ -370,6 +424,11 @@ public class InventoryDAO {
 		return insertItems(connection, List.of(item), player.getObjectId(), player.getAccount().getId(), null);
 	}
 
+	/** Insert a newly allocated transaction item, surfacing SQL errors so callers can retry transient lock races. */
+	public static void insertTransactionItemOrThrow(Connection connection, Item item, Player player) throws SQLException {
+		insertItemsOrThrow(connection, List.of(item), player.getObjectId(), player.getAccount().getId(), null);
+	}
+
 	public static boolean insertTransactionMarketItem(Connection connection, Item item, int account) {
 		return insertItems(connection,List.of(item),null,account,null);
 	}
@@ -409,9 +468,18 @@ public class InventoryDAO {
 	}
 
 	private static boolean insertItems(Connection con, Collection<Item> items, Integer playerId, Integer accountId, Integer legionId) {
-
-		if (GenericValidator.isBlankOrNull(items)) {
+		try {
+			insertItemsOrThrow(con, items, playerId, accountId, legionId);
 			return true;
+		} catch (Exception e) {
+			log.error("Failed to execute insert batch", e);
+			return false;
+		}
+	}
+
+	private static void insertItemsOrThrow(Connection con, Collection<Item> items, Integer playerId, Integer accountId, Integer legionId) throws SQLException {
+		if (GenericValidator.isBlankOrNull(items)) {
+			return;
 		}
 
 		try (PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
@@ -449,11 +517,7 @@ public class InventoryDAO {
 			}
 
 			stmt.executeBatch();
-		} catch (Exception e) {
-			log.error("Failed to execute insert batch", e);
-			return false;
 		}
-		return true;
 	}
 
 	private static boolean updateItems(Connection con, Collection<Item> items, Integer playerId, Integer accountId, Integer legionId) {

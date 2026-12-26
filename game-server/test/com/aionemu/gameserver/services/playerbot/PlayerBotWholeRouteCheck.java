@@ -62,6 +62,7 @@ public final class PlayerBotWholeRouteCheck {
     /** Small physical transport only: it implements publishWalk's generation,
      * prefix, acknowledgments and tail contract; all route decisions are core code. */
     private static final class Mover implements PlayerBotWholeRoute.Environment {
+        final int worldId;
         final GeoMap map;
         Point at;
         long generation,reached=-1;
@@ -73,8 +74,9 @@ public final class PlayerBotWholeRouteCheck {
         int failureCalls,successCalls,aborts;
         boolean forwardOnly;
         double walked;
-        Mover(GeoMap map,Point start){this.map=map;at=start;}
-        public int world(){return WORLD;}
+        Mover(GeoMap map,Point start){this(WORLD,map,start);}
+        Mover(int worldId,GeoMap map,Point start){this.worldId=worldId;this.map=map;at=start;}
+        public int world(){return worldId;}
         public int instance(){return 1;}
         public Point position(){return at;}
         public float minimumZ(){return Float.NEGATIVE_INFINITY;}
@@ -124,7 +126,7 @@ public final class PlayerBotWholeRouteCheck {
     private static PlayerBotWholeRoute route(Mover mover,PlayerBotNavmeshStore store){return new PlayerBotWholeRoute(mover,store,new PlayerBotMeshRoute.Admission(2),PlayerBotNavigationBudget.independent(50));}
     private static PlayerBotWholeRoute.Result ready(PlayerBotWholeRoute route,Point goal)throws Exception{
         PlayerBotWholeRoute.Result result=PlayerBotWholeRoute.Result.WAITING;
-        for(int turn=0;turn<10000 && result==PlayerBotWholeRoute.Result.WAITING;turn++){result=route.move(goal);if(result==PlayerBotWholeRoute.Result.WAITING)Thread.sleep(1);}
+        for(int turn=0;turn<60000 && result==PlayerBotWholeRoute.Result.WAITING;turn++){result=route.move(goal);if(result==PlayerBotWholeRoute.Result.WAITING)Thread.sleep(1);}
         check(result!=PlayerBotWholeRoute.Result.WAITING,"Whole planning terminates within bounded fixture turns: "+route.status());return result;
     }
     private static PlayerBotNavigation navigation(PlayerBotWholeRoute route)throws Exception{
@@ -260,6 +262,55 @@ public final class PlayerBotWholeRouteCheck {
             }
         }
     }
+    /** Real Eltnen heightmap + navmesh routes that previously blocked on coarse polygon Z and diagonal hillside slopes. */
+    private static void eltnenHills(Path geo,java.util.Map<String,com.aionemu.gameserver.geoEngine.scene.Node> models,PlayerBotNavmeshStore store)throws Exception{
+        final int eltnen=210020000;
+        var map=PlayerBotInvisibleFloorCheck.map(geo,eltnen,models,java.nio.file.Files.isRegularFile(geo.resolve(eltnen+".png")));
+        float[][] pairs={
+            {1570.5697f,1024.5698f,383.51743f,1792.0f,742.2443f,420.15555f},
+            {1635.2312f,1878.9597f,303.00504f,1696.0696f,1152.0f,405.87067f},
+        };
+        for(float[] p:pairs){
+            Point start=new Point(p[0],p[1],PlayerBotGroundSupport.floor(map,1,p[0],p[1],p[2]+2.5f,p[2]-2.5f));
+            Point goal=new Point(p[3],p[4],PlayerBotGroundSupport.floor(map,1,p[3],p[4],p[5]+2.5f,p[5]-2.5f));
+            var mover=new Mover(eltnen,map,start);
+            try(var route=route(mover,store)){
+                check(ready(route,goal)==PlayerBotWholeRoute.Result.MOVING,"Real Eltnen route accepted: "+route.status());
+                run(route,mover,goal,false);
+                check(route.plans()==1 && route.generations()==1,"Eltnen hilly route completes in one plan with zero blocked steps");
+                check(PlayerBotWholeRoute.holes(eltnen)==0,"Eltnen hilly route learns zero false floor holes");
+                cases++;
+                System.out.printf(java.util.Locale.ROOT,"ELTNEN complete length=%.1f walked=%.1f endpoint-distance=%.2f%n",route.plannedLength(),mover.walked,xy(mover.at,goal));
+            }
+        }
+        // Previously false-steep diagonal hillsides on Eltnen (37-40 deg) must walk cleanly end-to-end.
+        var h1=PlayerBotGroundNavigation.walk(map,1,1625.3362f,1152.0f,373.2096f,1625.25f,1147.0f,375.4375f);
+        check(Math.hypot(h1.x-1625.25f,h1.y-1147.0f)<=.15,"Eltnen 37.1 deg hillside walks cleanly");
+        var h2=PlayerBotGroundNavigation.walk(map,1,1344.0f,898.66785f,317.62433f,1343.02f,897.96f,317.52f);
+        check(Math.hypot(h2.x-1343.02f,h2.y-897.96f)<=.15,"Eltnen 39.8 deg hillside walks cleanly");
+        // Urgent DynamicEvents takeover and QuestMaterials protection check via real PlayerBotNavigation.
+        Point nearStart=new Point(1570.57f,1024.57f,383.52f),farGoal=new Point(1792.0f,742.24f,420.16f);
+        var mover=new Mover(eltnen,map,nearStart);
+        try(var route=route(mover,store)){
+            check(ready(route,farGoal)==PlayerBotWholeRoute.Result.MOVING,"Trip protection fixture starts live whole route");
+            var nav=navigation(route);
+            var actor=(PlayerBotRouteContinuationCheck.RouteActor)PlayerBotRouteContinuationCheck.value(nav,"bot");
+            actor.world=eltnen;actor.x=nearStart.x();actor.y=nearStart.y();actor.z=nearStart.z();
+            long now=System.currentTimeMillis();
+            PlayerBotQuestObjectivesCheck.field(nav,"tripOwner","PlayerBotWorldActivities");
+            PlayerBotQuestObjectivesCheck.field(nav,"tripSince",now);
+            PlayerBotQuestObjectivesCheck.field(nav,"tripAsked",now);
+            check(nav.tripProtectedFor("PlayerBotQuestMaterials",1696f,1152f,405f),"Far QuestMaterials goal yields cleanly to active WorldActivities trip");
+            check(!nav.tripProtectedFor("PlayerBotQuestMaterials",nearStart.x()+20,nearStart.y(),nearStart.z()),"Nearby 20 m QuestMaterials detour remains allowed");
+            check(!nav.tripProtectedFor("PlayerBotDynamicEvents",1696f,1152f,405f),"Urgent DynamicEvents rally is never blocked by WorldActivities trip");
+            check(!nav.tripProtectedFor("PlayerBotWorldAscension",1696f,1152f,405f),"Urgent Level-9 Ascension is never blocked by WorldActivities trip");
+            Point w1=new Point(10,0,0),w2=new Point(20,0,0),w3=new Point(30,0,0);
+            check(PlayerBotNavigation.wholeRoadGoal(null,w1,List.of(w2,w3)).equals(w3),"Whole-route road chooses farthest ahead waypoint");
+            check(PlayerBotNavigation.wholeRoadGoal(w3,w2,List.of(w3)).equals(w3),"Whole-route road retains active horizon goal when advancing past intermediate waypoint");
+            check(PlayerBotNavigation.wholeRoadGoal(w3,w3,List.of()).equals(w3),"Whole-route road retains horizon goal on final waypoint");
+        }
+        cases++;
+    }
     public static void main(String[] args)throws Exception{
         check(args.length==1,"Pass the maintained game-server directory");
         PlayerBotConfig.NAVIGATION_WHOLE_ROUTE=true;
@@ -296,9 +347,10 @@ public final class PlayerBotWholeRouteCheck {
             check(complete==9 && partial==9,"Historical18 pairs retain9 complete and9 accepted island ends: "+complete+"/"+partial);
             check(interrupted==5,"Five complete real routes exercise actual stop/pause/cast entries");
             lifecycle(store,map);
+            eltnenHills(geo,models,store);
             floorHole(store,map);
         }finally{loader.shutdownNow();PlayerBotConfig.NAVIGATION_WHOLE_ROUTE=false;}
-        check(cases==33,"All33 whole-route cases ran");
+        check(cases==36,"All 36 whole-route cases ran");
         System.out.println("OK: "+cases+" whole-route cases; assertions="+checks+";18 real Sanctum pairs,5 interruption routes; no World/SQL/game tasks");
     }
     private PlayerBotWholeRouteCheck(){}

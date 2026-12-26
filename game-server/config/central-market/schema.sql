@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS central_market_orders (
  INDEX queued (state,available_at)
 ) ENGINE=InnoDB;
 ALTER TABLE central_market_orders ADD INDEX IF NOT EXISTS queued (state,available_at);
+ALTER TABLE central_market_orders ADD INDEX IF NOT EXISTS real_open (variant,state,account_id);
 CREATE TABLE IF NOT EXISTS central_market_stock (
  item_unique_id INT NOT NULL PRIMARY KEY, account_id INT NOT NULL,
  variant VARCHAR(96) NOT NULL, order_id BIGINT NULL,
@@ -34,8 +35,11 @@ CREATE TABLE IF NOT EXISTS central_market_trades (
  buyer_account INT NOT NULL, seller_account INT NOT NULL, quantity BIGINT NOT NULL,
  unit_price BIGINT NOT NULL, buy_order BIGINT NOT NULL, sell_order BIGINT NOT NULL,
  traded_at BIGINT NOT NULL, INDEX chart (variant,traded_at),
- INDEX buyer_history (buyer_account,traded_at), INDEX seller_history (seller_account,traded_at)
+ INDEX buyer_history (buyer_account,traded_at), INDEX seller_history (seller_account,traded_at),
+ INDEX buy_ref (buy_order), INDEX sell_ref (sell_order)
 ) ENGINE=InnoDB;
+ALTER TABLE central_market_trades ADD INDEX IF NOT EXISTS buy_ref (buy_order);
+ALTER TABLE central_market_trades ADD INDEX IF NOT EXISTS sell_ref (sell_order);
 CREATE TABLE IF NOT EXISTS central_market_favorites (
  account_id INT NOT NULL, item_id INT NOT NULL, PRIMARY KEY (account_id,item_id)
 ) ENGINE=InnoDB;

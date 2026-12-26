@@ -66,10 +66,11 @@
 	<agent_fight id="8011">
 		<siegeTime>0 50 20 ? * TUE</siegeTime>
 	</agent_fight>
-	<!--
+	<!-- Belus (Panesterra) -->
 	<fortress id="10111">
 		<siegeTime>0 0 19 ? * SUN</siegeTime>
 	</fortress>
+	<!-- Disabled: Aspida (10211), Atanatos (10311) and Disillon (10411) lack complete siege spawn XMLs (no boss/guards) in this server.
 	<fortress id="10211">
 		<siegeTime>0 0 19 ? * SUN</siegeTime>
 	</fortress>

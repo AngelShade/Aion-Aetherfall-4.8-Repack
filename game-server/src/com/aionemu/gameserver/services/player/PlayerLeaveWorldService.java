@@ -29,6 +29,7 @@ import com.aionemu.gameserver.services.RecallService.CancelReason;
 import com.aionemu.gameserver.services.conquerorAndProtectorSystem.ConquerorAndProtectorService;
 import com.aionemu.gameserver.services.findgroup.FindGroupService;
 import com.aionemu.gameserver.services.instance.InstanceService;
+import com.aionemu.gameserver.services.reward.AdventService;
 import com.aionemu.gameserver.services.summons.SummonsService;
 import com.aionemu.gameserver.taskmanager.tasks.ExpireTimerTask;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
@@ -103,6 +104,7 @@ public class PlayerLeaveWorldService {
 		MultiClientingService.onLeaveWorld(player);
 		InstanceService.onLogout(player);
 		com.aionemu.gameserver.services.AetherfallBoonService.onLogout(player);
+		AdventService.getInstance().onLogout(player);
 		GMService.getInstance().onPlayerLogout(player);
 		KiskService.getInstance().onLogout(player);
 		PvpExpLimitService.getInstance().onLeaveWorld(player);

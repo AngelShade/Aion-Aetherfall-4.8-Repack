@@ -1,6 +1,7 @@
 package com.aionemu.gameserver.network.aion.clientpackets;
 
 import java.time.LocalTime;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Set;
@@ -51,9 +52,16 @@ public class CM_HOUSE_PAY_RENT extends AionClientPacket {
 		for (int counter = 0; counter < weekCount; counter++)
 			nextPay = MaintenanceTask.getInstance().getNextRunAfter(nextPay);
 
-		long totalWeeksPaid = ChronoUnit.WEEKS.between(ServerTime.now().with(LocalTime.MIDNIGHT), ServerTime.atDate(nextPay));
-		if (totalWeeksPaid > 4) // client cap
-			return;
+		ZonedDateTime todayMidnight = ServerTime.now().with(LocalTime.MIDNIGHT);
+		if (HousingConfig.isMonthlyPayPeriod()) {
+			long monthsPaid = ChronoUnit.MONTHS.between(todayMidnight, ServerTime.atDate(nextPay));
+			if (monthsPaid > 4)
+				return;
+		} else {
+			long totalWeeksPaid = ChronoUnit.WEEKS.between(todayMidnight, ServerTime.atDate(nextPay));
+			if (totalWeeksPaid > 4) // client cap
+				return;
+		}
 
 		player.getInventory().decreaseKinah(cost);
 		house.setNextPay(nextPay);

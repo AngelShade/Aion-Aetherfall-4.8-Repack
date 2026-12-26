@@ -36,9 +36,10 @@ public class SM_INVENTORY_INFO extends AionServerPacket {
 
 		writeC(isFirstPacket ? 1 : 0);
 		// Login must advertise the same capacity as SM_CUBE_UPDATE.
-		writeC(CustomConfig.UNIFIED_INVENTORY ? 0 : player.getNpcExpands());
-		writeC(CustomConfig.UNIFIED_INVENTORY ? 0 : player.getQuestExpands());
-		writeC(CustomConfig.UNIFIED_INVENTORY ? (player.getInventory().getLimit() - StorageType.CUBE.getLimit()) / StorageType.CUBE.getLength()
+		writeC(CustomConfig.usesEffectiveCubeWireEncoding() ? 0 : player.getNpcExpands());
+		writeC(CustomConfig.usesEffectiveCubeWireEncoding() ? 0 : player.getQuestExpands());
+		writeC(CustomConfig.usesEffectiveCubeWireEncoding()
+			? Math.max(0, Math.min(255, (player.getInventory().getLimit() - StorageType.CUBE.getLimit()) / StorageType.CUBE.getLength()))
 			: player.getItemExpands());
 		writeH(items.size()); // number of entries
 		for (Item item : items)

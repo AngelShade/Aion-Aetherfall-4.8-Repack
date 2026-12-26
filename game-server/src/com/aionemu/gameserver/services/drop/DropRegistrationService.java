@@ -109,6 +109,96 @@ public class DropRegistrationService {
 	}
 
 	/**
+	 * Registers individual (non-party/non-alliance) personal loot on a defeated Dynamic Event monster for every human player
+	 * who participated and dealt damage/contributed. Each eligible player sees and loots only their own rolled items directly
+	 * from the corpse without team rolls, round-robin or misc cycling.
+	 */
+	public void registerEventPersonalDrops(Npc npc, Collection<Player> looters) {
+		if (npc == null || looters == null || looters.isEmpty())
+			return;
+		int npcObjId = npc.getObjectId();
+		DropNpc dropNpc = new DropNpc(npcObjId);
+		Set<DropItem> droppedItems = Collections.synchronizedSet(new LinkedHashSet<>());
+		List<Player> withDrops = new ArrayList<>();
+		int index = 1;
+		for (Player p : looters) {
+			if (p == null || p.isPlayerBot() || !p.isOnline())
+				continue;
+			Set<DropItem> personal = personalDrop(npc, p);
+			index = QuestService.getQuestDrop(personal, index, npc, List.of(p), p);
+			boolean any = false;
+			for (DropItem item : personal) {
+				if (item.getCount() <= 0)
+					continue;
+				item.setIndex(index++);
+				item.getPlayerObjIds().clear();
+				item.setPlayerObjId(p.getObjectId());
+				item.setWinningPlayer(p);
+				item.setNpcObj(npcObjId);
+				item.isDistributeItem(false);
+				droppedItems.add(item);
+				any = true;
+			}
+			if (any) {
+				dropNpc.setAllowedLooter(p);
+				withDrops.add(p);
+			}
+		}
+		currentDropMap.put(npcObjId, droppedItems);
+		dropRegistrationMap.put(npcObjId, dropNpc);
+		npc.getPosition().getWorldMapInstance().getInstanceHandler().onDropRegistered(npc, 0);
+		npc.getAi().onGeneralEvent(AIEventType.DROP_REGISTERED);
+		for (Player p : withDrops)
+			PacketSendUtility.sendPacket(p, new SM_LOOT_STATUS(npcObjId, Status.LOOT_ENABLE));
+	}
+
+	public boolean hasChestPersonalDrops(Npc chest, Player player) {
+		if (chest == null || player == null)
+			return false;
+		Set<DropItem> current = currentDropMap.get(chest.getObjectId());
+		if (current == null)
+			return false;
+		synchronized (current) {
+			return current.stream().anyMatch(i -> i.getPlayerObjIds().contains(player.getObjectId()) && i.getCount() > 0);
+		}
+	}
+
+	public void unregisterChestDrops(int chestObjId) {
+		dropRegistrationMap.remove(chestObjId);
+		currentDropMap.remove(chestObjId);
+	}
+
+	/**
+	 * Attaches one defender's individual reward items to a spawned World Event Chest (839181) so opening the chest pops up
+	 * Aion's native loot window (SM_LOOT_ITEMLIST) containing only that player's personal chest goodies.
+	 */
+	public void registerChestPersonalDrops(Npc chest, Player player, Collection<DropItem> items) {
+		if (chest == null || player == null || items == null)
+			return;
+		int chestObjId = chest.getObjectId();
+		DropNpc dropNpc = dropRegistrationMap.computeIfAbsent(chestObjId, DropNpc::new);
+		dropNpc.setAllowedLooter(player);
+		Set<DropItem> current = currentDropMap.computeIfAbsent(chestObjId, k -> Collections.synchronizedSet(new LinkedHashSet<>()));
+		synchronized (current) {
+			boolean alreadyHas = current.stream().anyMatch(i -> i.getPlayerObjIds().contains(player.getObjectId()) && i.getCount() > 0);
+			if (alreadyHas)
+				return;
+			int nextIndex = current.stream().mapToInt(DropItem::getIndex).max().orElse(0) + 1;
+			for (DropItem item : items) {
+				if (item.getCount() <= 0)
+					continue;
+				item.setIndex(nextIndex++);
+				item.getPlayerObjIds().clear();
+				item.setPlayerObjId(player.getObjectId());
+				item.setWinningPlayer(player);
+				item.setNpcObj(chestObjId);
+				item.isDistributeItem(false);
+				current.add(item);
+			}
+		}
+	}
+
+	/**
 	 * What one player alone would get from this NPC, by the same calculation as registerDrop (custom drops, global rules and
 	 * active event rules), without registering a pile or loot rights. World events give it to each helper beside the native
 	 * winner (personal loot, services/dynamicevents).
@@ -182,6 +272,9 @@ public class DropRegistrationService {
 			}
 			dropNpc.setInRangePlayers(groupMembers);
 			dropNpc.setLootingTeam(lootingTeam);
+			if (looter != null) {
+				dropNpc.setPrimaryLooterId(looter.getObjectId());
+			}
 		} else {
 			allowedLooters.add(player);
 		}
@@ -222,6 +315,8 @@ public class DropRegistrationService {
 	}
 
 	private Float getReductionDropRate(Npc npc, int highestLevel) {
+		if (!com.aionemu.gameserver.configs.main.DropConfig.ENABLE_LEVEL_DIFF_REDUCTION)
+			return null;
 		int dropChance = DropRewardEnum.dropRewardFrom(npc.getLevel() - highestLevel); // reduced chance depending on level
 		return dropChance == 100 ? null : dropChance / 100f;
 	}

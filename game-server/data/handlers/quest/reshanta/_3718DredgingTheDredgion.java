@@ -19,7 +19,7 @@ public class _3718DredgingTheDredgion extends AbstractQuestHandler {
 
 	@Override
 	public void register() {
-		qe.registerOnDredgionReward(questId);
+		qe.registerOnDredgionReward(questId, 300110000);
 		qe.registerQuestNpc(279045).addOnQuestStart(questId);
 		qe.registerQuestNpc(279045).addOnTalkEvent(questId);
 		qe.registerQuestNpc(214814).addOnKillEvent(questId);

@@ -33,7 +33,7 @@ public final class Bot extends PlayerCommand {
 			formation circle|box|line|spread - Arrange following companions around you; regroup after combat.
 			attack [name|all] - Attack your selected hostile PvE NPC.
 			pull - Your tank companion tags your selected monster and brings it back to you; the others wait.
-			mark kill|cc|clear - Mark your selected monster: kill = focus it, cc = keep it asleep/feared and leave it alone.
+			mark kill|cc|fear|clear - Mark your selected monster: kill = focus it, cc = keep it asleep and leave it alone, fear = Spiritmaster keeps it feared (or use native Skull brand).
 			role <name> <tank|healer|support|melee|ranged> - Set combat role.
 			aoe <on|off> [name|all] - Enable or disable area attacks (default off).
 			supplies <on|off> [name|all] - Use the companion's recovery consumables (default on).
@@ -94,14 +94,14 @@ public final class Bot extends PlayerCommand {
 				}
 				case "follow", "stay", "guard", "passive" -> {
 					Order order = Order.valueOf(params[0].toUpperCase(Locale.ROOT));
-					for (var session : selected(service, owner, params.length > 1 ? params[1] : "all")) session.command(order);
-					sendInfo(owner, order == Order.FOLLOW
+					var result = PlayerBotSession.applyEach(selected(service, owner, params.length > 1 ? params[1] : "all"), s -> s.command(order));
+					sendInfo(owner, result.format(order == Order.FOLLOW
 						? "Companions will withdraw and follow you. Regroup out of combat or use Attack to resume combat."
-						: "Companion order: " + order + ".");
+						: "Companion order: " + order + "."));
 				}
 				case "attack" -> {
-					for (var session : selected(service, owner, params.length > 1 ? params[1] : "all")) session.attackSelectedTarget();
-					sendInfo(owner, "Companions will attack your selected PvE target.");
+					var result = PlayerBotSession.applyEach(selected(service, owner, params.length > 1 ? params[1] : "all"), PlayerBotSession::attackSelectedTarget);
+					sendInfo(owner, result.format("Companions will attack your selected PvE target."));
 				}
 				case "pull" -> sendInfo(owner, PlayerBotMarks.pull(owner, service.companions(owner)));
 				case "mark" -> { require(params, 2); sendInfo(owner, PlayerBotMarks.mark(owner, service.companions(owner), params[1].toLowerCase(Locale.ROOT))); }

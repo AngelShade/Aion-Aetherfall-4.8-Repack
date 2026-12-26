@@ -2,6 +2,7 @@ package com.aionemu.gameserver.model.gameobjects.player;
 
 import java.sql.Timestamp;
 
+import com.aionemu.gameserver.configs.main.InstanceConfig;
 import com.aionemu.gameserver.dao.PlayerQuestListDAO;
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.dataholders.PlayerExperienceTable;
@@ -60,7 +61,9 @@ public class PlayerCommonData extends CreatureTemplate {
 	private int mentorFlagTime;
 	private int worldOwnerId;
 	private boolean isDaeva;
-	private boolean isInEditMode;
+	private volatile boolean isInEditMode;
+	private volatile int editModeNpcObjectId;
+	private volatile int editModeDialogAction;
 
 	private long lastTransferTime;
 
@@ -174,8 +177,17 @@ public class PlayerCommonData extends CreatureTemplate {
 		if (player != null && player.getWorldId() == 301200000) // nightmare circus
 			return;
 
+		float instanceXp = InstanceConfig.effectiveXpMultiplier(player);
+		if (instanceXp <= 0f)
+			return;
+
 		if (player != null)
 			reward = rates.calcResult(player, value);
+		if (instanceXp != 1f && reward > 0) {
+			reward = Math.round(reward * (double) instanceXp);
+			if (reward <= 0)
+				return;
+		}
 
 		if (reward > 0) {
 			if (getCurrentReposeEnergy() > 0) {
@@ -225,8 +237,26 @@ public class PlayerCommonData extends CreatureTemplate {
 		return isInEditMode;
 	}
 
+	public int getEditModeNpcObjectId() {
+		return editModeNpcObjectId;
+	}
+
+	public int getEditModeDialogAction() {
+		return editModeDialogAction;
+	}
+
+	public void setEditMode(int npcObjectId, int dialogActionId) {
+		this.editModeNpcObjectId = npcObjectId;
+		this.editModeDialogAction = dialogActionId;
+		this.isInEditMode = true;
+	}
+
 	public void setInEditMode(boolean isInEditMode) {
 		this.isInEditMode = isInEditMode;
+		if (!isInEditMode) {
+			this.editModeNpcObjectId = 0;
+			this.editModeDialogAction = 0;
+		}
 	}
 
 	public boolean isReadyForSalvationPoints() {
@@ -467,6 +497,37 @@ public class PlayerCommonData extends CreatureTemplate {
 
 	public void addDp(int dp) {
 		setDp(this.dp + dp);
+	}
+
+	/**
+	 * Adds positive DP gained during combat without sending redundant updates at max DP
+	 * or forcing a full {@code SM_STATS_INFO} + speed recalculation on every hit.
+	 *
+	 * @return true if DP changed and packets were sent
+	 */
+	public boolean addCombatDp(int amount) {
+		if (amount <= 0 || playerClass.isStartingClass())
+			return false;
+
+		Player player = getPlayer();
+		if (player == null)
+			return false;
+
+		int maxDp = player.getGameStats().getMaxDp().getCurrent();
+		int updated;
+		synchronized (this) {
+			if (maxDp >= 0 && this.dp >= maxDp)
+				return false;
+			long next = (long) this.dp + amount;
+			updated = maxDp >= 0 ? (int) Math.min(next, maxDp) : (int) next;
+			if (updated == this.dp)
+				return false;
+			this.dp = updated;
+		}
+
+		PacketSendUtility.broadcastPacket(player, new SM_DP_INFO(playerObjId, updated), true);
+		PacketSendUtility.sendPacket(player, new SM_STATUPDATE_DP(updated));
+		return true;
 	}
 
 	/**

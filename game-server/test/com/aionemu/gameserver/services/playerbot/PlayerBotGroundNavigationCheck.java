@@ -158,6 +158,54 @@ public final class PlayerBotGroundNavigationCheck {
         check(walk(dense,1,-3,0,0,3,0).x>2.9,"dense scene retains supported local movement");
         int distantCalls=distant.stream().mapToInt(g->g.calls).sum();
         check(distantCalls==0,"short walking probes must not visit distant mesh collision routines: "+distantCalls);
+        GeoMap slopeTerrain=new GeoMap(97);
+        short[] slopeH=new short[16*16];
+        for(int ix=1;ix<15;ix++)for(int iy=1;iy<15;iy++)slopeH[iy+ix*16]=(short)Math.round((10f+(10-ix)*.9f+(iy-4)*.9f)*65536f/2048f);
+        var terrain=new com.aionemu.gameserver.geoEngine.models.Terrain();terrain.setHeightmap(slopeH,16,16);slopeTerrain.setTerrain(terrain);slopeTerrain.updateModelBound();
+        float startZ=slopeTerrain.getTerrainZ(12.18f,10.31f);
+        check(Float.isFinite(startZ) && Math.abs(startZ-(10f+(10-6.09f)*.9f+(5.155f-4)*.9f))<.05f,"heightmap direct lookup matches exact surface");
+        var forced=slopeTerrain.getClosestCollision(12.18f,10.31f,startZ,11.66f,12.24f,startZ,true,1,CollisionIntention.DEFAULT_COLLISIONS.getId(),com.aionemu.gameserver.geoEngine.collision.IgnoreProperties.ANY_RACE);
+        check(forced.z>=slopeTerrain.getTerrainZ(forced.x,forced.y)-.05f,"uphill forced-movement ray in -X direction stays on terrain surface");
+        // Diagonal 40.3 deg terrain slope (dz/dx=+0.6, dz/dy=-0.6 => maxDiff=2.4 > 2.0, true slope 0.85 <= 1.0) is walkable;
+        // diagonal 47.1 deg terrain slope (dz/dx=+0.76, dz/dy=-0.76 => true slope 1.075 > 1.0) remains rejected.
+        GeoMap diagWalk=new GeoMap(100);
+        short[] diagH=new short[16*16];
+        for(int ix=1;ix<15;ix++)for(int iy=1;iy<15;iy++)diagH[iy+ix*16]=(short)Math.round((50f+ix*1.2f-iy*1.2f)*65536f/2048f);
+        var diagTerrain=new com.aionemu.gameserver.geoEngine.models.Terrain();diagTerrain.setHeightmap(diagH,16,16);diagWalk.setTerrain(diagTerrain);diagWalk.updateModelBound();
+        float dStart=diagWalk.getTerrainZ(10.5f,10.5f);
+        check(Float.isFinite(PlayerBotGroundSupport.floor(diagWalk,1,10.5f,10.5f,dStart+1,dStart-1)),"diagonal 40.3 deg terrain triangle is walkable");
+        check(walk(diagWalk,1,10.5f,10.5f,dStart,16.5f,10.5f).x>16.2f,"bot walks across diagonal 40.3 deg hillside without false steep stop");
+        GeoMap diagSteep=new GeoMap(101);
+        short[] diagSteepH=new short[16*16];
+        for(int ix=1;ix<15;ix++)for(int iy=1;iy<15;iy++)diagSteepH[iy+ix*16]=(short)Math.round((50f+ix*1.52f-iy*1.52f)*65536f/2048f);
+        var diagSteepTerrain=new com.aionemu.gameserver.geoEngine.models.Terrain();diagSteepTerrain.setHeightmap(diagSteepH,16,16);diagSteep.setTerrain(diagSteepTerrain);diagSteep.updateModelBound();
+        float sStart=diagSteep.getTerrainZ(10.5f,10.5f);
+        check(!Float.isFinite(PlayerBotGroundSupport.floor(diagSteep,1,10.5f,10.5f,sStart+1,sStart-1)),"diagonal 47.1 deg terrain slope remains too steep");
+        GeoMap buried=new GeoMap(98);
+        short[] flatH=new short[16*16];
+        java.util.Arrays.fill(flatH,(short)Math.round(10f*65536f/2048f));
+        var flatTerrain=new com.aionemu.gameserver.geoEngine.models.Terrain();flatTerrain.setHeightmap(flatH,16,16);buried.setTerrain(flatTerrain);
+        add(buried,mesh(new float[]{4,4,7,18,4,7,18,18,7,4,18,7},new short[]{0,1,2,0,2,3}),"buried prop foundation");buried.updateModelBound();
+        check(!PlayerBotGroundNavigation.landing(buried,1,10,10,7),"unenclosed mesh below terrain cannot host a landing");
+        var recovered=walk(buried,1,8,10,7,14,10);
+        check(recovered.x>12.9f && Math.abs(recovered.z-10f)<.05f,"underground unenclosed origin recovers to terrain surface and walks");
+        GeoMap cave=new GeoMap(99);
+        var caveTerrain=new com.aionemu.gameserver.geoEngine.models.Terrain();caveTerrain.setHeightmap(flatH,16,16);cave.setTerrain(caveTerrain);
+        add(cave,mesh(new float[]{4,4,5,18,4,5,18,18,5,4,18,5},new short[]{0,1,2,0,2,3}),"cave floor");
+        add(cave,mesh(new float[]{4,4,9.5f,18,4,9.5f,18,18,9.5f,4,18,9.5f},new short[]{0,1,2,0,2,3}),"cave roof");cave.updateModelBound();
+        check(PlayerBotGroundNavigation.landing(cave,1,10,10,5),"roofed cave floor below terrain remains a valid landing");
+        var caveWalk=walk(cave,1,8,10,5,14,10);
+        check(caveWalk.x>12.9f && Math.abs(caveWalk.z-5f)<.05f,"cave walk remains on the enclosed cave floor");
+        // Cave edge where the lateral (0,-1.5) roof slopes down to z+1.4m (below 1.8m headroom) while center stays roofed.
+        GeoMap slopedCave=new GeoMap(102);
+        var slopedCaveTerrain=new com.aionemu.gameserver.geoEngine.models.Terrain();slopedCaveTerrain.setHeightmap(flatH,16,16);slopedCave.setTerrain(slopedCaveTerrain);
+        add(slopedCave,mesh(new float[]{4,4,5,18,4,5,18,18,5,4,18,5},new short[]{0,1,2,0,2,3}),"cave floor");
+        add(slopedCave,mesh(new float[]{4,9,9.5f,18,9,9.5f,18,18,9.5f,4,18,9.5f},new short[]{0,1,2,0,2,3}),"high center cave roof");
+        add(slopedCave,mesh(new float[]{4,4,6.4f,18,4,6.4f,18,9,6.4f,4,9,6.4f},new short[]{0,1,2,0,2,3}),"low lateral sloping cave roof");
+        slopedCave.updateModelBound();
+        check(PlayerBotGroundNavigation.landing(slopedCave,1,10,10,5),"cave floor stays valid when a lateral 1.5m roof slopes below 1.8m");
+        var slopedCaveWalk=walk(slopedCave,1,8,10,5,14,10);
+        check(slopedCaveWalk.x>12.9f && Math.abs(slopedCaveWalk.z-5f)<.05f,"cave walk crosses next to a low sloping lateral cave wall");
         System.out.println("OK: "+checks+" generic door/floor/route checks; no native actors or service startup");
     }
 }

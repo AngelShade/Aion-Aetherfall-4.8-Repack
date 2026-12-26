@@ -158,6 +158,37 @@ final class PlayerBotPopulationRepository implements PlayerBotPopulationStorage 
   if(next.equals(old.schedule().events().get(id)))return;
   commit(new Snapshot(old.residents(),old.server(),old.manual(),state),c->{validateEvent(c,old,id);writeEvent(c,id,next);});
  }
+ /** Commit a whole admission batch (residents + schedule events) in one SQL transaction and Snapshot. */
+ public synchronized void admitBatch(Map<Integer,PlayerBotWorldRoster.Resident> addedResidents,
+                                     Map<Integer,PlayerBotPopulationSchedule.Events> addedEvents) throws IOException {
+  if((addedResidents==null || addedResidents.isEmpty()) && (addedEvents==null || addedEvents.isEmpty()))return;
+  var old=load();
+  var nextResidents=new TreeMap<>(old.residents());
+  if(addedResidents!=null)nextResidents.putAll(addedResidents);
+  var nextEvents=new TreeMap<>(old.schedule().events());
+  if(addedEvents!=null)nextEvents.putAll(addedEvents);
+  var nextState=new PlayerBotPopulationSchedule.State(1,old.schedule().target(),old.schedule().targetUntil(),nextEvents);
+  if(old.residents().equals(nextResidents) && old.schedule().equals(nextState))return;
+  var snapshot=new Snapshot(nextResidents,old.server(),old.manual(),nextState);
+  var serverOwners=new HashMap<Integer,Integer>();
+  if(addedEvents!=null && !addedEvents.isEmpty()) {
+   for(var pool:old.server().values())for(int member:pool.characters())serverOwners.put(member,pool.account());
+  }
+  commit(snapshot,c->{
+   if(addedEvents!=null)for(var entry:addedEvents.entrySet()) {
+    if(entry.getValue().equals(old.schedule().events().get(entry.getKey())))continue;
+    Integer account=serverOwners.get(entry.getKey());
+    if(account==null)throw new SQLException("Population event lacks its server pool");
+    validateIdentity(c,account,entry.getKey(),false);
+    writeEvent(c,entry.getKey(),entry.getValue());
+   }
+   if(addedResidents!=null)for(var r:addedResidents.values()) {
+    if(r.equals(old.residents().get(r.character())))continue;
+    validateResident(c,r);
+    writeResident(c,r);
+   }
+  });
+ }
  static boolean samePool(PlayerBotWorldPopulation.Pool a,PlayerBotWorldPopulation.Pool b){return Json.write(a).equals(Json.write(b));}
  static void validateIdentity(Connection c,int account,int id,boolean ready) throws SQLException {
   // A member is persisted BEFORE reserve/new-player insertion. Preserve that pending intent.

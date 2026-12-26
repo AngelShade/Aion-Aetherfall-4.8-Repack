@@ -92,7 +92,7 @@ public class ArenaOfGloryInstance extends PvPArenaInstance {
 					case 2 -> reward.setRewardItem1(new RewardItem(186000242, 1)); // Ceramium Medal
 					default -> {
 						reward.setRewardItem1(new RewardItem(186000147, 1)); // Mithril Medal
-						reward.setRewardItem1(new RewardItem(186000096, 3)); // Platinum Medal
+						reward.setRewardItem2(new RewardItem(186000096, 3)); // Platinum Medal
 					}
 				}
 			}

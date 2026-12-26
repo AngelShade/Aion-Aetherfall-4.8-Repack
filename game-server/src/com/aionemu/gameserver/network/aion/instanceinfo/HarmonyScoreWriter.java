@@ -3,6 +3,7 @@ package com.aionemu.gameserver.network.aion.instanceinfo;
 import java.nio.ByteBuffer;
 import java.util.List;
 
+import com.aionemu.gameserver.model.autogroup.AGPlayer;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.instance.InstanceScoreType;
 import com.aionemu.gameserver.model.instance.instancescore.HarmonyArenaScore;
@@ -40,13 +41,14 @@ public class HarmonyScoreWriter extends InstanceScoreWriter<HarmonyArenaScore> {
 				writeD(buf, instanceScore.getRound());
 				break;
 			case INIT_PLAYER:
-				if (harmonyGroupReward == null) {
+				AGPlayer initPlayer = harmonyGroupReward == null ? null : harmonyGroupReward.getAGPlayer(playerObjId);
+				if (initPlayer == null) {
 					writeB(buf, new byte[64]);
 					return;
 				}
 
 				writeD(buf, harmonyGroupReward.getOwnerId());
-				writeS(buf, harmonyGroupReward.getAGPlayer(playerObjId).name(), 52); // playerName
+				writeS(buf, initPlayer.name(), 52); // playerName
 				writeD(buf, harmonyGroupReward.getGrpObjectId()); // groupObj
 				writeD(buf, playerObjId); // memberObj
 				break;
@@ -99,8 +101,8 @@ public class HarmonyScoreWriter extends InstanceScoreWriter<HarmonyArenaScore> {
 					for (Player p : members) {
 						PvPArenaPlayerReward apr = instanceScore.getPlayerReward(p.getObjectId());
 						writeD(buf, 0);
-						writeD(buf, apr.getRemainingTime());
-						writeD(buf, 0); // Probably Buff id?
+						writeD(buf, apr == null ? 0 : apr.getRemainingTime());
+						writeD(buf, apr != null && apr.hasBoostMorale() ? instanceScore.getBuffId() : 0);
 						writeC(buf, groupIndex); // groupIndex, necessary for group names
 						writeC(buf, i); // memberNr
 						writeH(buf, 0);

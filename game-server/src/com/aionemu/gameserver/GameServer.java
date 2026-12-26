@@ -28,6 +28,7 @@ import com.aionemu.gameserver.configs.main.GSConfig;
 import com.aionemu.gameserver.configs.network.NetworkConfig;
 import com.aionemu.gameserver.custom.instance.CustomInstanceService;
 import com.aionemu.gameserver.custom.pvpmap.PvpMapService;
+import com.aionemu.gameserver.dao.PlayerAppearanceDAO;
 import com.aionemu.gameserver.dao.PlayerDAO;
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.dataholders.StaticData;
@@ -52,6 +53,7 @@ import com.aionemu.gameserver.services.drop.DropRegistrationService;
 import com.aionemu.gameserver.services.event.EventService;
 import com.aionemu.gameserver.services.instance.PeriodicInstanceManager;
 import com.aionemu.gameserver.services.player.PlayerLimitService;
+import com.aionemu.gameserver.services.playerbot.PlayerBotWorldLooksMigration;
 import com.aionemu.gameserver.services.transfers.PlayerTransferService;
 import com.aionemu.gameserver.spawnengine.SpawnEngine;
 import com.aionemu.gameserver.taskmanager.tasks.housing.AuctionAutoFillTask;
@@ -233,6 +235,8 @@ public class GameServer {
 		Config.load();
 		// Second should be database factory
 		DatabaseFactory.init();
+		PlayerAppearanceDAO.ensureSchema();
+		PlayerBotWorldLooksMigration.applyOnce();
 		PlayerDAO.setAllPlayersOffline();
 		if (CleaningConfig.CLEANING_ENABLE)
 			DatabaseCleaningService.deletePlayersOnInactiveAccounts();

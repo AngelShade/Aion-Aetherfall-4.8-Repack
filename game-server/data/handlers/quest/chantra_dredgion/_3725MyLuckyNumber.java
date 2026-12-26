@@ -19,7 +19,7 @@ public class _3725MyLuckyNumber extends AbstractQuestHandler {
 
 	@Override
 	public void register() {
-		qe.registerOnDredgionReward(questId);
+		qe.registerOnDredgionReward(questId, 300210000);
 		qe.registerQuestNpc(799069).addOnQuestStart(questId);
 		qe.registerQuestNpc(799069).addOnTalkEvent(questId);
 		qe.registerQuestNpc(798928).addOnTalkEvent(questId);

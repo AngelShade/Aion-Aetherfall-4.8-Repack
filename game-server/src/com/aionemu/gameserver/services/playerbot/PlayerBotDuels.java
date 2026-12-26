@@ -41,6 +41,9 @@ public final class PlayerBotDuels {
  private static volatile long nextPlan;
 
  static boolean enabled(){return PlayerBotConfig.PVP_ENABLED && PlayerBotConfig.PVP_DUELS;}
+ /** Only bots close to the player's level and visible combat power issue random duel challenges; explicit player requests remain unrestricted. */
+ static boolean levelMatches(int botLevel,int humanLevel,int maxDiff){return Math.abs(botLevel-humanLevel)<=Math.max(0,maxDiff);}
+ static boolean powerMatches(double botPower,double humanPower,double limit){return botPower>0 && humanPower<=botPower*Math.max(1,limit);}
  /** Free, healthy and not mid-action: what a player would want before saying yes. */
  static boolean free(boolean dead,boolean combat,boolean busy,double hp,boolean dueling){return !dead && !combat && !busy && hp>=70 && !dueling;}
  static boolean accepts(boolean free,boolean pvpLeaning,int roll,int percent){return free && (pvpLeaning || roll<Math.max(0,Math.min(100,percent)));}
@@ -118,6 +121,8 @@ public final class PlayerBotDuels {
    for(var s:sessions) {
     var bot=s.bot();
     if(!s.autonomous() || s.closing() || bot.getWorldId()!=human.getWorldId() || bot.getInstanceId()!=human.getInstanceId()
+     || !levelMatches(bot.getLevel(),human.getLevel(),PlayerBotConfig.PVP_DUEL_LEVEL_DIFFERENCE)
+     || !powerMatches(PlayerBotPvp.power(bot),PlayerBotPvp.power(human),PlayerBotConfig.PVP_STRENGTH_LIMIT)
      || !PositionUtil.isInRange(bot,human,SCAN_RANGE) || bot.getRace()!=human.getRace() || CHALLENGES_PENDING.containsKey(bot.getObjectId())
      || !free(bot.isDead(),bot.getController().isInCombat(),busy(bot),PlayerBotPvp.hp(bot),duels.isDueling(bot)) || PlayerBotPvp.hp(bot)<90
      || PlayerBotRoadDuty.assigned(bot) || bot.getCurrentTeam()!=null)continue;
@@ -138,7 +143,9 @@ public final class PlayerBotDuels {
   var pending=CHALLENGES_PENDING.get(bot.getObjectId());if(pending==null)return false;
   var human=World.getInstance().getPlayer(pending.human());var duels=DuelService.getInstance();
   if(!enabled() || now>pending.until() || human==null || !human.isOnline() || human.isDead() || human.getWorldId()!=bot.getWorldId()
-   || human.getInstanceId()!=bot.getInstanceId() || duels.isDueling(human) || duels.isDueling(bot) || human.getController().isInCombat()){
+   || human.getInstanceId()!=bot.getInstanceId() || !levelMatches(bot.getLevel(),human.getLevel(),PlayerBotConfig.PVP_DUEL_LEVEL_DIFFERENCE)
+   || !powerMatches(PlayerBotPvp.power(bot),PlayerBotPvp.power(human),PlayerBotConfig.PVP_STRENGTH_LIMIT)
+   || duels.isDueling(human) || duels.isDueling(bot) || human.getController().isInCombat()){
    CHALLENGES_PENDING.remove(bot.getObjectId());navigation.stop();return false;
   }
   double distance=PositionUtil.getDistance(bot,human);

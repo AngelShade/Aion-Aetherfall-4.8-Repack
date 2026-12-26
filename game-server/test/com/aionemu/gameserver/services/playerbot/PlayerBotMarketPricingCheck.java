@@ -33,6 +33,9 @@ public final class PlayerBotMarketPricingCheck {
   expect(PlayerBotMarket.purchasePrice(quote(List.of(),List.of(price(10,1001)),List.of()),1000)==0,"Purchases refuse asks above actual willingness");
   expect(PlayerBotMarket.purchasePrice(quote(List.of(),List.of(new CompanionPrice(0,1000,1,true)),List.of()),950)==0,"Virtual supply cannot bypass the alternative-price cap");
   expect(PlayerBotMarket.purchasePrice(quote(List.of(),List.of(),List.of()),1000)==0,"An empty book does not create speculative buy orders");
+  expect(PlayerBotMarket.buyLimit(1000,1000,true,true,10,80)==1100,"Enhancement stones skip the drop-source discount and keep overpay headroom for ladder ticks");
+  expect(PlayerBotMarket.buyLimit(1000,1000,false,true,10,80)==800,"Ordinary drop-sourced items retain the configured drop-source cap");
+  expect(PlayerBotMarket.buyLimit(1000,1000,false,false,10,80)==1000,"Non-stone items remain capped at their native alternative");
   expect(PlayerBotMarket.salePrice(quote(List.of(),List.of(price(10,1000)),List.of()),1000,950)==997,"Surplus undercuts by one selectable price");
   expect(PlayerBotMarket.salePrice(quote(List.of(),List.of(),List.of(price(10,1030))),1000,950)==1030,"A funded fair bid can sell surplus immediately");
   expect(PlayerBotMarket.salePrice(quote(List.of(),List.of(price(10,900)),List.of(price(20,800))),1000,950)==0,"A bad book leaves goods to native vendor/care instead of a loss");

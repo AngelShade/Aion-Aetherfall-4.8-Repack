@@ -80,6 +80,27 @@ public class GSConfig {
 	@Property(key = "gameserver.marketplace.enable", defaultValue = "true")
 	public static boolean ENABLE_MARKETPLACE;
 
+	@Property(key = "gameserver.marketplace.shop.enable", defaultValue = "true")
+	public static boolean ENABLE_MARKETPLACE_SHOP = true;
+
+	@Property(key = "gameserver.marketplace.price_scale_percent", defaultValue = "100")
+	public static int MARKETPLACE_PRICE_SCALE_PERCENT = 100;
+
+	@Property(key = "gameserver.wardrobe.enable", defaultValue = "true")
+	public static boolean ENABLE_WARDROBE = true;
+
+	@Property(key = "gameserver.seasonpass.enable", defaultValue = "true")
+	public static boolean ENABLE_SEASON_PASS = true;
+
+	@Property(key = "gameserver.seasonpass.price_scale_percent", defaultValue = "100")
+	public static int SEASON_PASS_PRICE_SCALE_PERCENT = 100;
+
+	@Property(key = "gameserver.seasonpass.xp_rate", defaultValue = "1.0")
+	public static float SEASON_PASS_XP_RATE = 1.0f;
+
+	@Property(key = "gameserver.boons.enable", defaultValue = "true")
+	public static boolean ENABLE_BOONS = true;
+
 	@Property(key = "gameserver.marketplace.bind", defaultValue = "127.0.0.1")
 	public static String MARKETPLACE_BIND;
 

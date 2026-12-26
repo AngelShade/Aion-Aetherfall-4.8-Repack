@@ -32,7 +32,7 @@ public class MaintenanceTask extends AbstractCronTask {
 	}
 
 	private MaintenanceTask() {
-		super(HousingConfig.HOUSE_MAINTENANCE_TIME);
+		super(HousingConfig.getEffectiveMaintenanceCron());
 	}
 
 	@Override
@@ -69,7 +69,8 @@ public class MaintenanceTask extends AbstractCronTask {
 	}
 
 	private Date calculateImpoundDate(Timestamp housePaidUntil) {
-		Date paymentDueDate = Date.from(housePaidUntil.toInstant().plus(14, ChronoUnit.DAYS)); // player must pay within two weeks
+		int graceDays = Math.max(1, HousingConfig.HOUSE_PAY_GRACE_DAYS);
+		Date paymentDueDate = Date.from(housePaidUntil.toInstant().plus(graceDays, ChronoUnit.DAYS));
 		Date impoundDate = new Date();
 		while (impoundDate.before(paymentDueDate)) {
 			impoundDate = getNextRunAfter(impoundDate);

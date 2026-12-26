@@ -2,11 +2,13 @@ package instance.pvp;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.instance.handlers.InstanceID;
 import com.aionemu.gameserver.model.CreatureType;
 import com.aionemu.gameserver.model.Race;
+import com.aionemu.gameserver.model.drop.DropItem;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.VisibleObject;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -15,6 +17,7 @@ import com.aionemu.gameserver.model.instance.instancescore.PvpInstanceScore;
 import com.aionemu.gameserver.model.instance.playerreward.PvpInstancePlayerReward;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_CUSTOM_SETTINGS;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
+import com.aionemu.gameserver.services.drop.DropRegistrationService;
 import com.aionemu.gameserver.services.teleport.TeleportService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
@@ -36,6 +39,16 @@ public class IdgelDomeInstance extends BasicPvpInstance {
 
 	@Override
 	public void onInstanceCreate() {
+		synchronized (chestPositions) {
+			chestPositions.clear();
+			// Symmetric walkable spots beside 301310000_Idgel_Dome.xml lane/arena spawns, offset from 855008 Ide Energy nodes.
+			chestPositions.add(new WorldPosition(301310000, 205.33f, 257.36f, 85.17249f, (byte) 0)); // West lane (Path of War)
+			chestPositions.add(new WorldPosition(301310000, 321.89f, 260.34f, 85.17249f, (byte) 60)); // East lane (Soldier's Pass)
+			chestPositions.add(new WorldPosition(301310000, 260.5f, 245.5f, 85.81963f, (byte) 90)); // Lower south (Blood Grounds)
+			chestPositions.add(new WorldPosition(301310000, 269.0f, 272.5f, 85.81963f, (byte) 30)); // Lower north (Blood Grounds)
+			chestPositions.add(new WorldPosition(301310000, 246.5f, 240.0f, 92.94253f, (byte) 15)); // Upper SW (Blood Grounds)
+			chestPositions.add(new WorldPosition(301310000, 282.5f, 278.0f, 92.94253f, (byte) 75)); // Upper NE (Blood Grounds)
+		}
 		instanceScore = new PvpInstanceScore<>(5600, 1120, 3360); // No info found for draws, so let's guess
 		super.onInstanceCreate();
 	}
@@ -60,8 +73,11 @@ public class IdgelDomeInstance extends BasicPvpInstance {
 	protected void onStart() {
 		updateProgress(InstanceProgressionType.START_PROGRESS);
 		instance.forEachDoor(door -> door.setOpen(true));
-		tasks.add(ThreadPoolManager.getInstance().schedule(() -> spawn(287249, 264.4382f, 258.58527f, 88.452042f, (byte) 31), 600000));
-		tasks.add(ThreadPoolManager.getInstance().schedule(() -> onStop(false), 1200000));
+		tasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isStopped())
+				spawn(287249, 264.4382f, 258.58527f, 88.452042f, (byte) 31);
+		}, 600000));
+		tasks.add(ThreadPoolManager.getInstance().schedule(() -> onStop(false), getMatchDurationMillis()));
 		spawnChest();
 		spawnChest();
 	}
@@ -113,17 +129,38 @@ public class IdgelDomeInstance extends BasicPvpInstance {
 	}
 
 	@Override
+	public void onDropRegistered(Npc npc, int winnerObj) {
+		if (npc == null || isStopped())
+			return;
+		int itemId = switch (npc.getNpcId()) {
+			case 702581 -> 164000314; // Devastation Bomb
+			case 702582 -> 164000315; // Freeze Bomb
+			case 702583 -> 164000316; // PvP Defense Scroll
+			default -> 0;
+		};
+		if (itemId == 0)
+			return;
+		Set<DropItem> dropItems = DropRegistrationService.getInstance().getCurrentDropMap().get(npc.getObjectId());
+		if (dropItems == null)
+			return;
+		synchronized (dropItems) {
+			dropItems.clear();
+			dropItems.add(DropRegistrationService.getInstance().regDropItem(1, winnerObj, npc.getObjectId(), itemId, 1));
+		}
+	}
+
+	@Override
 	public void onDie(Npc npc) {
 		super.onDie(npc);
 		Player player = npc.getAggroList().getMostPlayerDamage(); // Checked with retail, maybe the player making the last hit gets the points
-		if (player == null || instanceScore.getInstanceProgressionType() != InstanceProgressionType.START_PROGRESS)
+		if (player == null || isStopped() || instanceScore.getInstanceProgressionType() != InstanceProgressionType.START_PROGRESS)
 			return;
 
 		int points = 0;
 		boolean isKunaxKilled = false;
 		switch (npc.getNpcId()) {
 			case 234186, 234187, 234189 -> points = 120;
-			case 234751, 234752, 234753 -> points = 200;
+			case 234751, 234752, 234753, 234754 -> points = 200;
 			case 287249 -> {
 				points = 6000;
 				isKunaxKilled = true;
@@ -136,26 +173,43 @@ public class IdgelDomeInstance extends BasicPvpInstance {
 	}
 
 	private void spawnChest() {
-		WorldPosition p = Rnd.get(chestPositions);
-		if (p != null) {
-			chestPositions.remove(p);
-			spawn(702581 + Rnd.get(0, 2), p.getX(), p.getY(), p.getZ(), p.getHeading());
+		if (isStopped())
+			return;
+		WorldPosition p;
+		synchronized (chestPositions) {
+			p = Rnd.get(chestPositions);
+			if (p != null)
+				chestPositions.remove(p);
 		}
+		if (p != null)
+			spawn(702581 + Rnd.get(0, 2), p.getX(), p.getY(), p.getZ(), p.getHeading());
 	}
 
 	private void scheduleChestRespawn() {
-		tasks.add(ThreadPoolManager.getInstance().schedule(this::spawnChest, 120000));
+		if (!isStopped())
+			tasks.add(ThreadPoolManager.getInstance().schedule(this::spawnChest, 120000));
 	}
 
 	@Override
 	public void handleUseItemFinish(Player player, Npc npc) {
+		if (npc == null)
+			return;
 		switch (npc.getNpcId()) {
 			case 702581, 702582, 702583 -> {
-				chestPositions.add(npc.getPosition());
+				synchronized (chestPositions) {
+					chestPositions.add(npc.getPosition());
+				}
 				scheduleChestRespawn();
 			}
-			case 802548 -> sendMsg(SM_SYSTEM_MESSAGE.STR_MSG_FORTRESS_RE_FIRESPAWN_A());
-			case 802549 -> sendMsg(SM_SYSTEM_MESSAGE.STR_MSG_FORTRESS_RE_FIRESPAWN_B());
+			case 802548, 802549 -> {
+				if (player == null)
+					return;
+				// FIRESPAWN_A announces Asmodians are trapped (Elyos activated); FIRESPAWN_B announces Elyos are trapped (Asmodians activated).
+				if (player.getRace() == Race.ELYOS)
+					sendMsg(SM_SYSTEM_MESSAGE.STR_MSG_FORTRESS_RE_FIRESPAWN_A());
+				else if (player.getRace() == Race.ASMODIANS)
+					sendMsg(SM_SYSTEM_MESSAGE.STR_MSG_FORTRESS_RE_FIRESPAWN_B());
+			}
 		}
 	}
 

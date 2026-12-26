@@ -186,12 +186,14 @@ public final class PlayerBotCampSafetyCheck {
 		var placement = Files.readString(src.resolve("PlayerBotWorldPlacement.java"));
 		var session = Files.readString(src.resolve("PlayerBotSession.java"));
 		var dao = Files.readString(root.resolve("src/com/aionemu/gameserver/dao/InventoryDAO.java"));
-		check(service.contains("if(PlayerBotPopulationConfig.MOVE_IN_PLACE)reviveInPlace(work.session());") && service.contains("else populationManager.revived(work.session().bot());"),
+		check(service.contains("if(PlayerBotPopulationConfig.MOVE_IN_PLACE && !PlayerBotRoadDuty.onDuty(work.session().bot()))reviveInPlace(work.session());") && service.contains("else populationManager.revived(work.session().bot());"),
 			"Scheduled revival revives and relocates the live bot; the reload path stays behind the switch");
 		int placed = manager.indexOf(" void placed(Player bot)");
 		check(placed > 0 && manager.indexOf("MOVE_IN_PLACE", placed) < manager.indexOf("\"teleport\"", placed), "A move refills supplies in place before any teleport rebuild intent could be queued");
 		check(manager.contains("PlayerBotCampSafety.recordDeath(bot.getWorldId(),bot.getX(),bot.getY(),bot.getLevel(),dormant,now);")
-			&& manager.contains("boolean dormant=!PlayerBotWorldActivity.occupied(bot);"), "Deaths are recorded where the body lies");
+			&& manager.contains("boolean dormant=!PlayerBotWorldActivity.occupied(bot) && !PlayerBotSieges.activeParticipant(bot)")
+			&& manager.contains("!PlayerBotAhserion.activeParticipant(bot)")
+			&& manager.contains("DynamicEventService.eventOf(bot)==null;"), "Deaths are recorded where the body lies, excluding active detached siege/event participants");
 		check(manager.contains("PlayerBotCampSafety.died(bot.getObjectId(),dormant);"), "Each death settles its parked-attack mark");
 		check(session.contains("if(autonomous()){PlayerBotCampSafety.attackedWhileParked(bot.getObjectId());PlayerBotCampSafety.sampleParkedAttack(bot);}")
 			&& session.indexOf("attackedWhileParked") < session.indexOf("worldDormant=false;status=\"settling native combat before map dormancy\""), "A parked bot that wakes to fight marks its spot");
@@ -206,6 +208,6 @@ public final class PlayerBotCampSafetyCheck {
 		check(session.indexOf("PlayerBotCampSafety.dangerNow(bot)") > 0 && session.indexOf("PlayerBotCampSafety.dangerNow(bot)") < session.indexOf("worldDormant=true;status=\"dormant: no human player on this map/instance\";"),
 			"A bot about to sleep leaves dangerous ground first");
 		check(dao.contains("lockOrder.sort(java.util.Comparator.comparingInt(Item::getObjectId));"), "Companion item rows are locked in one global order");
-		check(service.contains("tick {}ms; dismiss {}ms; blocked {}ms; waited {}ms; GC {}ms"), "The slow-decision warning names what the bot waited on");
+		check(service.contains("CPU {}ms; session-lock wait {}ms; tick {}ms; dismiss {}ms; activity: {}"), "The slow-decision warning reports lightweight timing without global JVM contention overhead");
 	}
 }

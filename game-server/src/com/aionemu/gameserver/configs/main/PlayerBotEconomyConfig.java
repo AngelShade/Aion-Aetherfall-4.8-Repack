@@ -8,8 +8,10 @@ public final class PlayerBotEconomyConfig {
  public static boolean ENHANCE_ENABLED = true;
  @Property(key = "gameserver.playerbots.enhance.world", defaultValue = "true")
  public static boolean ENHANCE_WORLD = true;
- @Property(key = "gameserver.playerbots.enhance.target_level", defaultValue = "10")
- public static int ENHANCE_TARGET_LEVEL = 10;
+ @Property(key = "gameserver.playerbots.enhance.target_level", defaultValue = "15")
+ public static int ENHANCE_TARGET_LEVEL = 15;
+ @Property(key = "gameserver.playerbots.enhance.manastones", defaultValue = "true")
+ public static boolean ENHANCE_MANASTONES = true;
  @Property(key = "gameserver.playerbots.enhance.budget_percent", defaultValue = "15")
  public static int ENHANCE_BUDGET_PERCENT = 15;
  @Property(key = "gameserver.playerbots.hiring.enable", defaultValue = "true")

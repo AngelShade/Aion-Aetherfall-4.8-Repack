@@ -933507,4 +933507,84 @@
 	<inventory id="2" />
 </item_template>
 	<!-- END AETHERFALL UNBROKEN FIELD ITEMS -->
+	<!-- BEGIN AETHERFALL DYNAMIC EVENTS LOOT -->
+	<item_template id="186099001" name="Warden's Mark" level="1" cName="aetherfall_warden_mark" mask="12376" max_stack_count="10000" item_group="COINS" quality="RARE" price="0" desc="9902001">
+		<inventory id="1" />
+	</item_template>
+	<item_template id="188099001" name="Raider's Satchel" level="1" cName="aetherfall_raider_satchel" casting_delay="1500" mask="12376" max_stack_count="1000" quality="RARE" price="5" desc="9902003" activate_target="STANDALONE" activate_count="1">
+		<actions>
+			<decompose />
+		</actions>
+		<acquisition type="REWARD" item="186099001" count="15" />
+		<uselimits usedelay="5000" usedelayid="85" />
+	</item_template>
+	<item_template id="188099002" name="Warden's Field Rations" level="1" cName="aetherfall_warden_rations" casting_delay="1000" mask="12376" max_stack_count="1000" quality="COMMON" price="5" desc="9902005" activate_target="STANDALONE" activate_count="1">
+		<actions>
+			<decompose />
+		</actions>
+		<acquisition type="REWARD" item="186099001" count="6" />
+		<uselimits usedelay="5000" usedelayid="85" />
+	</item_template>
+	<item_template id="188099003" name="Warden's Scroll Case" level="1" cName="aetherfall_warden_scrolls" casting_delay="1000" mask="12376" max_stack_count="1000" quality="RARE" price="5" desc="9902007" activate_target="STANDALONE" activate_count="1">
+		<actions>
+			<decompose />
+		</actions>
+		<acquisition type="REWARD" item="186099001" count="8" />
+		<uselimits usedelay="5000" usedelayid="85" />
+	</item_template>
+	<item_template id="188099004" name="Warden's Manastone Pouch" level="1" cName="aetherfall_warden_manastones" casting_delay="1000" mask="12376" max_stack_count="1000" quality="RARE" price="5" desc="9902009" activate_target="STANDALONE" activate_count="1">
+		<actions>
+			<decompose />
+		</actions>
+		<acquisition type="REWARD" item="186099001" count="12" />
+		<uselimits usedelay="5000" usedelayid="85" />
+	</item_template>
+	<item_template id="122099001" name="Waystone Warlord's Signet" level="28" cName="aetherfall_event_ring_ambush" mask="254" item_group="RING" quality="LEGEND" price="64000" restrict="28 28 28 28 28 28 28 28 28 28 28 28 28 28 28 28 28" desc="9902011">
+		<modifiers>
+			<add name="MAGICAL_RESIST" value="58" />
+			<add name="MAXHP" value="58" bonus="true" />
+			<add name="PHYSICAL_CRITICAL" value="11" bonus="true" />
+		</modifiers>
+		<actions>
+			<remodel type="1" />
+		</actions>
+	</item_template>
+	<item_template id="120099001" name="Ashbrand Captain's Earring" level="28" cName="aetherfall_event_earring_supply" mask="4350" item_group="EARRING" quality="LEGEND" price="96000" restrict="28 28 28 28 28 28 28 28 28 28 28 28 28 28 28 28 28" desc="9902013">
+		<modifiers>
+			<add name="MAGICAL_RESIST" value="86" />
+			<add name="MAXHP" value="87" bonus="true" />
+			<add name="PHYSICAL_ACCURACY" value="38" bonus="true" />
+		</modifiers>
+	</item_template>
+	<item_template id="121099001" name="Roadbreaker's Pendant" level="23" cName="aetherfall_event_necklace_reclaim" mask="4350" item_group="NECKLACE" quality="LEGEND" price="59450" restrict="23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23" desc="9902015">
+		<modifiers>
+			<add name="MAGICAL_RESIST" value="101" />
+			<add name="MAXHP" value="103" bonus="true" />
+			<add name="PHYSICAL_CRITICAL" value="20" bonus="true" />
+		</modifiers>
+	</item_template>
+	<item_template id="125099001" name="Road Warden's Hood" level="10" cName="aetherfall_warden_hood" mask="4316" item_group="HEAD" quality="RARE" price="5900" restrict="10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10" desc="9902017">
+		<modifiers>
+			<add name="MAXMP" value="54" bonus="true" />
+			<add name="MAGICAL_RESIST" value="38" bonus="true" />
+			<add name="EVASION" value="26" bonus="true" />
+		</modifiers>
+		<acquisition type="REWARD" item="186099001" count="40" />
+	</item_template>
+	<item_template id="110999001" name="Road Warden's Greatcoat" level="1" cName="aetherfall_warden_coat" mask="37464" item_group="TORSO" quality="RARE" price="5" desc="9902019">
+		<actions>
+			<remodel type="2" />
+		</actions>
+		<acquisition type="REWARD" item="186099001" count="60" />
+	</item_template>
+	<item_template id="187099001" name="Road Warden's Wing Feathers" level="30" cName="aetherfall_warden_wings" mask="4824" item_group="WING" quality="LEGEND" price="1500000" restrict="30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30" desc="9902021">
+		<modifiers>
+			<add name="FLY_TIME" value="45" bonus="true" />
+		</modifiers>
+		<actions>
+			<remodel type="2" />
+		</actions>
+		<acquisition type="REWARD" item="186099001" count="100" />
+	</item_template>
+	<!-- END AETHERFALL DYNAMIC EVENTS LOOT -->
 </item_templates>

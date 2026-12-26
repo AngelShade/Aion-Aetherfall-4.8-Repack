@@ -14,6 +14,7 @@ import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.CreatureType;
 import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.model.team.legion.Legion;
 import com.aionemu.gameserver.model.templates.spawns.SpawnTemplate;
 import com.aionemu.gameserver.model.templates.stats.KiskStatsTemplate;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_KISK_UPDATE;
@@ -145,8 +146,13 @@ public class Kisk extends SummonedObject<Player> {
 					return true;
 				break;
 			case 2: // Legion
-				if (player.getObjectId() == getCreatorId() || legionId != 0 && LegionService.getInstance().getLegion(legionId).isMember(player.getObjectId()))
+				if (player.getObjectId() == getCreatorId())
 					return true;
+				if (legionId != 0) {
+					Legion legion = LegionService.getInstance().getLegion(legionId);
+					if (legion != null && legion.isMember(player.getObjectId()))
+						return true;
+				}
 				break;
 			case 3: // Solo
 				return player.getObjectId() == getCreatorId();

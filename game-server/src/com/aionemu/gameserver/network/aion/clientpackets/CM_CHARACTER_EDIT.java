@@ -7,6 +7,8 @@ import com.aionemu.gameserver.model.account.PlayerAccountData;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.network.aion.AionConnection;
 import com.aionemu.gameserver.network.aion.AionConnection.State;
+import com.aionemu.gameserver.services.AetherfallBoonService;
+import com.aionemu.gameserver.services.AetherfallBoonService.Boon;
 import com.aionemu.gameserver.services.player.PlayerEnterWorldService;
 import com.aionemu.gameserver.utils.audit.AuditLogger;
 
@@ -40,7 +42,8 @@ public class CM_CHARACTER_EDIT extends AbstractCharacterEditPacket {
 		Player player = client.getActivePlayer();
 
 		boolean isGenderSwitch = player.getGender() != gender;
-		if (checkOrRemoveTicket(player, isGenderSwitch, true)) {
+		boolean freeByBoon = AetherfallBoonService.has(player, Boon.SHUGO_TRADE_CHARTER);
+		if (freeByBoon || checkOrRemoveTicket(player, isGenderSwitch, true)) {
 			boolean spawnedBeforeAttributesChanged = player.isSpawned(); // just in case CM_LEVEL_READY was sent early
 			if (isGenderSwitch)
 				player.getCommonData().setGender(gender); // no need to save gender here, will be saved periodically and on logout

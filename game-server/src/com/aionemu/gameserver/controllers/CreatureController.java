@@ -247,7 +247,7 @@ public abstract class CreatureController<T extends Creature> extends VisibleObje
 
 		// notify all NPC's around that creature is attacking me
 		getOwner().getKnownList().forEachNpc(npc -> npc.getAi().onCreatureEvent(AIEventType.CREATURE_NEEDS_SUPPORT, getOwner()));
-		getOwner().getLifeStats().reduceHp(type, damage, effect == null ? 0 : effect.getSkillId(), logId, attacker, criticalHit);
+		getOwner().getLifeStats().reduceHp(type, damage, effect == null ? 0 : effect.getSkillId(), logId, attacker, criticalHit, true);
 		getOwner().incrementAttackedCount();
 
 		if (!getOwner().isDead() && attacker instanceof Player player) {
@@ -398,6 +398,10 @@ public abstract class CreatureController<T extends Creature> extends VisibleObje
 			return true;
 		}
 		return false;
+	}
+
+	public boolean removeTaskIfPresent(TaskId taskId, Future<?> task) {
+		return task != null && tasks.remove(taskId.ordinal(), task);
 	}
 
 	/**

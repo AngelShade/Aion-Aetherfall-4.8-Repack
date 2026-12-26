@@ -29,4 +29,10 @@ public class DropConfig {
 	 */
 	@Property(key = "gameserver.drop.quest_item_count", defaultValue = "1")
 	public static int QUEST_ITEM_COUNT;
+
+	/**
+	 * Apply retail level-difference drop chance reduction when killing lower-level monsters.
+	 */
+	@Property(key = "gameserver.drop.level_diff_reduction.enable", defaultValue = "true")
+	public static boolean ENABLE_LEVEL_DIFF_REDUCTION = true;
 }

@@ -5,6 +5,7 @@
   "maxLevel": 65,
   "weight": 2,
   "occupyOnFailure": true,
+  "namedDrop": 120099001,
   "first": "raid",
   "stages": [
     {
@@ -75,7 +76,7 @@
       "rating": "BOSS",
       "count": 2,
       "wave": 2,
-      "seconds": 420,
+      "seconds": 600,
       "phases": [
         60,
         30

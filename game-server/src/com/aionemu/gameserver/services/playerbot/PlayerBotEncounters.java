@@ -4,6 +4,11 @@ import java.util.*;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.skillengine.effect.DispelBuffEffect;
+import com.aionemu.gameserver.skillengine.effect.DispelNpcBuffEffect;
+import com.aionemu.gameserver.skillengine.effect.HostileUpEffect;
+import com.aionemu.gameserver.skillengine.model.SkillTemplate;
+import com.aionemu.gameserver.skillengine.properties.TargetRangeAttribute;
 import com.aionemu.gameserver.utils.PositionUtil;
 
 /** Mechanics grounded in the installed source handlers and skill data; does not enable instance admission. */
@@ -13,17 +18,77 @@ final class PlayerBotEncounters {
 		return requiredProtection(enemy.getEffectController().hasAbnormalEffect(20530), enemy.getEffectController().hasAbnormalEffect(20531));
 	}
 	static int requiredProtection(boolean blue, boolean red) { return blue && red ? -1 : blue ? 20535 : red ? 20536 : 0; }
+	static boolean cancelsDisallowedCast(int worldId) {
+		return worldId == 310110000 || worldId == PlayerBotDarkPoeta.MAP
+			|| worldId == PlayerBotInfinityShard.MAP || worldId == PlayerBotSauroSupplyBase.MAP;
+	}
+	static boolean pureTauntOrDispel(SkillTemplate skill, boolean allowTaunt, boolean allowDispel) {
+		if (skill == null || skill.getProperties() == null || skill.getProperties().getTargetType() != TargetRangeAttribute.ONLYONE
+			|| PlayerBotEnemyUtility.damagePayload(skill) || skill.getEffects() == null || skill.getEffects().getEffects().isEmpty()) return false;
+		var effects = skill.getEffects().getEffects();
+		return allowTaunt && effects.stream().allMatch(e -> e.getClass() == HostileUpEffect.class)
+			|| allowDispel && effects.stream().allMatch(e -> e.getClass() == DispelBuffEffect.class || e.getClass() == DispelNpcBuffEffect.class);
+	}
+	static boolean attackable(Npc enemy) {
+		return PlayerBotSteelRake.attackable(enemy) && PlayerBotTheobomosLab.attackable(enemy)
+			&& PlayerBotAdmaStronghold.attackable(enemy) && PlayerBotDanuarReliquary.attackable(enemy)
+			&& PlayerBotInfinityShard.attackable(enemy) && PlayerBotIlluminaryObelisk.attackable(enemy)
+			&& PlayerBotSauroSupplyBase.attackable(enemy);
+	}
+	static boolean scenery(Npc npc) {
+		return PlayerBotDanuarReliquary.scenery(npc) || PlayerBotInfinityShard.scenery(npc)
+			|| PlayerBotIlluminaryObelisk.scenery(npc) || PlayerBotSauroSupplyBase.scenery(npc);
+	}
+	static boolean mechanicEnemy(Player bot, Npc npc, List<Player> party) {
+		return PlayerBotDanuarReliquary.mechanicEnemy(bot, npc, party)
+			|| PlayerBotInfinityShard.mechanicEnemy(bot, npc, party)
+			|| PlayerBotIlluminaryObelisk.mechanicEnemy(bot, npc, party)
+			|| PlayerBotSauroSupplyBase.mechanicEnemy(bot, npc, party);
+	}
+	static boolean channeling(Player bot) {
+		return PlayerBotIlluminaryObelisk.channeling(bot);
+	}
+	static void close(Player bot) {
+		PlayerBotSteelRake.close(bot);
+		PlayerBotIlluminaryObelisk.close(bot);
+	}
+	static Npc target(Player bot, PlayerBotRules.Role role, int focus, List<Npc> enemies) {
+		Npc target = PlayerBotDanuarReliquary.target(bot, role, focus, enemies);
+		if (target != null) return target;
+		target = PlayerBotInfinityShard.target(bot, role, focus, enemies);
+		if (target != null) return target;
+		target = PlayerBotIlluminaryObelisk.target(bot, role, focus, enemies);
+		if (target != null) return target;
+		return PlayerBotSauroSupplyBase.target(bot, role, focus, enemies);
+	}
+	static List<PlayerBotEngine.Trigger> triggers(PlayerBotSession session, PlayerBotNavigation navigation, List<Npc> enemies) {
+		List<PlayerBotEngine.Trigger> result = new ArrayList<>(2);
+		var danuar = PlayerBotDanuarReliquary.positioning(session, navigation, enemies);
+		if (danuar != null) result.add(danuar);
+		var infinity = PlayerBotInfinityShard.positioning(session, navigation, enemies);
+		if (infinity != null) result.add(infinity);
+		var obelisk = PlayerBotIlluminaryObelisk.charging(session, navigation, enemies);
+		if (obelisk != null) result.add(obelisk);
+		var sauro = PlayerBotSauroSupplyBase.positioning(session, navigation, enemies);
+		if (sauro != null) result.add(sauro);
+		return result;
+	}
 	static boolean allowsAttack(Creature actor, Npc enemy) {
 		return allowsAttack(actor, enemy, 750);
 	}
 	static boolean allowsAttack(Creature actor, Npc enemy, long commitmentMillis) {
-		if (!PlayerBotSteelRake.attackable(enemy) || !PlayerBotAdmaStronghold.attackable(enemy)) return false;
+		if (!PlayerBotSteelRake.attackable(enemy) || !PlayerBotAdmaStronghold.attackable(enemy)
+			|| !PlayerBotDanuarReliquary.attackable(enemy) || !PlayerBotIlluminaryObelisk.attackable(enemy)) return false;
 		return protectedAttack(actor,enemy,commitmentMillis) && PlayerBotTheobomosLab.allowsAttack(actor,enemy)
-			&& PlayerBotDarkPoeta.allowsAttack(actor,enemy);
+			&& PlayerBotDarkPoeta.allowsAttack(actor,enemy) && PlayerBotInfinityShard.allowsAttack(actor,enemy)
+			&& PlayerBotSauroSupplyBase.allowsAttack(actor,enemy);
 	}
-	static boolean allowsSkill(Creature actor,Npc enemy,com.aionemu.gameserver.skillengine.model.SkillTemplate skill,long commitmentMillis) {
-		return PlayerBotSteelRake.attackable(enemy) && PlayerBotAdmaStronghold.attackable(enemy) && protectedAttack(actor,enemy,commitmentMillis)
-			&& PlayerBotTheobomosLab.allowsSkill(actor,enemy,skill) && PlayerBotDarkPoeta.allowsSkill(actor,enemy,skill);
+	static boolean allowsSkill(Creature actor,Npc enemy,SkillTemplate skill,long commitmentMillis) {
+		return PlayerBotSteelRake.attackable(enemy) && PlayerBotAdmaStronghold.attackable(enemy)
+			&& PlayerBotDanuarReliquary.attackable(enemy) && PlayerBotIlluminaryObelisk.attackable(enemy)
+			&& protectedAttack(actor,enemy,commitmentMillis)
+			&& PlayerBotTheobomosLab.allowsSkill(actor,enemy,skill) && PlayerBotDarkPoeta.allowsSkill(actor,enemy,skill)
+			&& PlayerBotInfinityShard.allowsSkill(actor,enemy,skill) && PlayerBotSauroSupplyBase.allowsSkill(actor,enemy,skill);
 	}
 	private static boolean protectedAttack(Creature actor,Npc enemy,long commitmentMillis) {
 		int required = requiredProtection(enemy);

@@ -61,9 +61,83 @@ public class PanesterraService {
 	 *          - Fortress location
 	 */
 	public void prepareFortressSiege(FortressLocation loc) {
-		createTeams(loc.getLocationId());
+		ensureFortressTeams(loc.getLocationId());
 		spawnAdvanceCorridors();
 		prepareBases(loc.getTemplate().getSiegeRelatedBases());
+	}
+
+	public synchronized void ensureFortressTeams(int siegeId) {
+		if (siegeId == 10111 && !activeFactionTeams.containsKey(IVY_TEMPLE))
+			createTeams(siegeId);
+		else if (siegeId == 10211 && !activeFactionTeams.containsKey(NOERREN_TEMPLE))
+			createTeams(siegeId);
+		else if (siegeId == 10311 && !activeFactionTeams.containsKey(MEMORIA_TEMPLE))
+			createTeams(siegeId);
+		else if (siegeId == 10411 && !activeFactionTeams.containsKey(NECROLUCE_TEMPLE))
+			createTeams(siegeId);
+	}
+
+	public synchronized boolean registerBot(int siegeId, Player bot) {
+		if (siegeId == -1) {
+			return registerBotForAhserion(bot, null);
+		}
+		ensureFortressTeams(siegeId);
+		PanesterraFaction faction = switch (siegeId) {
+			case 10111 -> bot.getRace() == com.aionemu.gameserver.model.Race.ELYOS ? IVY_TEMPLE : ALPINE_TEMPLE;
+			case 10211 -> bot.getRace() == com.aionemu.gameserver.model.Race.ELYOS ? NOERREN_TEMPLE : MYRKREN_TEMPLE;
+			case 10311 -> bot.getRace() == com.aionemu.gameserver.model.Race.ELYOS ? MEMORIA_TEMPLE : AUSTERITY_TEMPLE;
+			case 10411 -> bot.getRace() == com.aionemu.gameserver.model.Race.ELYOS ? NECROLUCE_TEMPLE : VOLTAIC_TEMPLE;
+			default -> null;
+		};
+		if (faction == null)
+			return false;
+		PanesterraTeam team = activeFactionTeams.get(faction);
+		if (team == null || team.isEliminated())
+			return false;
+		team.addTeamMemberIfAbsent(bot.getObjectId());
+		bot.setPanesterraFaction(faction);
+		return true;
+	}
+
+	public synchronized boolean registerBotForAhserion(Player bot, PanesterraFaction preferred) {
+		if (bot == null || !AhserionRaid.getInstance().isStarted())
+			return false;
+		PanesterraTeam existing = getTeam(bot);
+		if (existing != null && !existing.isEliminated()) {
+			bot.setPanesterraFaction(existing.getFaction());
+			return true;
+		}
+		PanesterraTeam chosen = null;
+		if (preferred != null) {
+			PanesterraTeam team = activeFactionTeams.get(preferred);
+			if (team != null && !team.isEliminated()
+				&& team.getMemberCount() < com.aionemu.gameserver.configs.main.SiegeConfig.AHSERION_MAX_PLAYERS_PER_TEAM)
+				chosen = team;
+		}
+		if (chosen == null) {
+			int minCount = Integer.MAX_VALUE;
+			for (PanesterraFaction f : java.util.List.of(BELUS, ASPIDA, ATANATOS, DISILLON)) {
+				PanesterraTeam team = activeFactionTeams.get(f);
+				if (team != null && !team.isEliminated()
+					&& team.getMemberCount() < com.aionemu.gameserver.configs.main.SiegeConfig.AHSERION_MAX_PLAYERS_PER_TEAM
+					&& team.getMemberCount() < minCount) {
+					minCount = team.getMemberCount();
+					chosen = team;
+				}
+			}
+		}
+		if (chosen == null)
+			return false;
+		chosen.addTeamMemberIfAbsent(bot.getObjectId());
+		bot.setPanesterraFaction(chosen.getFaction());
+		return true;
+	}
+
+	public synchronized void unregisterBot(int siegeId, Player bot) {
+		for (PanesterraTeam team : activeFactionTeams.values())
+			team.removeTeamMember(bot.getObjectId());
+		if (bot.getPanesterraFaction() != null)
+			bot.setPanesterraFaction(null);
 	}
 
 	private void prepareBases(SiegeRelatedBases relatedBases) {
@@ -222,7 +296,13 @@ public class PanesterraService {
 	private void removeTeams(PanesterraFaction... factions) {
 		for (PanesterraFaction faction : factions) {
 			PanesterraTeam team = activeFactionTeams.remove(faction);
-			team.moveTeamMembersToOriginPosition();
+			if (team != null) {
+				team.forEachMember(p -> {
+					if (p.getPanesterraFaction() == faction)
+						p.setPanesterraFaction(null);
+				});
+				team.moveTeamMembersToOriginPosition();
+			}
 		}
 	}
 
@@ -242,6 +322,11 @@ public class PanesterraService {
 		// Player is in Transidium Annex or on a map with an active siege
 		if (siegeId == -1 || SiegeService.getInstance().isSiegeInProgress(siegeId)) {
 			PanesterraTeam team = getTeam(player);
+			if (team == null && player.isPlayerBot() && (siegeId > 10000 && com.aionemu.gameserver.services.playerbot.PlayerBotSieges.activeParticipant(player)
+				|| siegeId == -1 && com.aionemu.gameserver.services.playerbot.PlayerBotAhserion.activeParticipant(player))) {
+				if (registerBot(siegeId, player))
+					team = getTeam(player);
+			}
 			if (team == null)
 				TeleportService.moveToBindLocation(player);
 			else if (team.isEliminated())
@@ -275,6 +360,20 @@ public class PanesterraService {
 
 	public boolean isAhserionRaidStarted() {
 		return AhserionRaid.getInstance().isStarted();
+	}
+
+	public boolean areAhserionDoorsOpen() {
+		return AhserionRaid.getInstance().areDoorsOpen();
+	}
+
+	public java.util.List<PanesterraFaction> getActiveAhserionFactions() {
+		var list = new java.util.ArrayList<PanesterraFaction>(4);
+		for (PanesterraFaction f : java.util.List.of(BELUS, ASPIDA, ATANATOS, DISILLON)) {
+			PanesterraTeam t = activeFactionTeams.get(f);
+			if (t != null && !t.isEliminated())
+				list.add(f);
+		}
+		return list;
 	}
 
 	public int getTeamMemberCount(PanesterraFaction faction) {

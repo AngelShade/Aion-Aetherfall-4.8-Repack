@@ -11,6 +11,7 @@ import com.aionemu.gameserver.model.templates.cosmeticitems.CosmeticItemTemplate
 final class PlayerBotWorldLooks {
  static PlayerAppearance neutral(){
   var p=new PlayerAppearance();p.setFace(1);p.setHair(1);p.setHeightScale(1.0f);p.setEyeRGB(0x504030);p.setLipRGB(0xB87870);
+  // Face morphs (kind == 1) use sign-magnitude bytes where 128 (0x80) is neutral 0.
   p.setFaceContour(128);
   p.setExpression(128);
   p.setJawLine(128);
@@ -38,22 +39,24 @@ final class PlayerBotWorldLooks {
   p.setChinHeight(128);
   p.setCheekBones(128);
   p.setEarShape(128);
-  p.setHeadSize(128);
-  p.setNeck(128);
-  p.setNeckLength(128);
-  p.setShoulders(128);
-  p.setShoulderSize(128);
-  p.setTorso(128);
-  p.setChest(128);
-  p.setWaist(128);
-  p.setHips(128);
-  p.setArmThickness(128);
-  p.setArmLength(128);
-  p.setHandSize(128);
-  p.setLegThickness(128);
-  p.setLegLength(128);
-  p.setFootSize(128);
-  p.setFacialRate(128);
+  // Body bone scales (kind == 2, Game.dll 0xec9450 entries 25..41) use signed int8 where 0 is neutral 1.00f;
+  // 128 decodes as -128 -> -0.28f (clamped to minimum scale).
+  p.setHeadSize(0);
+  p.setNeck(0);
+  p.setNeckLength(0);
+  p.setShoulders(0);
+  p.setShoulderSize(0);
+  p.setTorso(0);
+  p.setChest(0);
+  p.setWaist(0);
+  p.setHips(0);
+  p.setArmThickness(0);
+  p.setArmLength(0);
+  p.setHandSize(0);
+  p.setLegThickness(0);
+  p.setLegLength(0);
+  p.setFootSize(0);
+  p.setFacialRate(0);
   return p;
  }
  static PlayerAppearance create(PlayerAppearance base,Race race,Gender gender,int character){

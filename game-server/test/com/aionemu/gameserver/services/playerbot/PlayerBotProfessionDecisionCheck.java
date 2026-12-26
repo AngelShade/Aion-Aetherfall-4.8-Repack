@@ -133,7 +133,12 @@ public final class PlayerBotProfessionDecisionCheck {
    PlayerBotProfessionDecisionCheck.<Integer,PlayerBotRoadDuty.State>map(PlayerBotRoadDuty.class,"STATES").put(bot.getObjectId(),road);
    check(!PlayerBotProfessions.awakeTick(session,null,now+2000) && bot.cube.charges==1,"a persistent road career blocks the pending optional work");
    var source=Files.readString(Path.of(args[0],"src/com/aionemu/gameserver/services/playerbot/PlayerBotSession.java"));
-   check(source.contains("mission==null && questJob==null && PlayerBotProfessions.pending(bot)"),"Session places local quest and mission actions above station work");
+   check(source.contains("boolean stationTrip=PlayerBotProfessions.travelling(bot);")
+    && source.contains("mission==null && (questJob==null || stationTrip && professionTurn) && PlayerBotProfessions.pending(bot)")
+    && source.contains("stationTrip?DEFAULT+5:DEFAULT+2"),"Session keeps missions and turn-ins above station work while letting same-map town station trips beat new-quest offers and gathering");
+   var profSource=Files.readString(Path.of(args[0],"src/com/aionemu/gameserver/services/playerbot/PlayerBotProfessions.java"));
+   check(profSource.contains("!(station && PlayerBotWorldActivities.rpgTravel(s.bot))")
+    && profSource.contains("!(s.trip!=null && PlayerBotWorldActivities.rpgTravel(s.bot))"),"Casual in-town RPG strolls yield to same-map workbench/trainer walks while committed quest/hunt travel keeps priority");
    check(source.contains("PlayerBotFindGroup.travel(this,navigation)") && source.indexOf("PlayerBotFindGroup.travel(this,navigation)")<source.indexOf("PlayerBotProfessions.offer(this,navigation,now)"),"Find Group travel owns its earlier actual Session boundary");
    System.out.println("OK: "+checks+" world profession decision and ledger checks");
   }finally {

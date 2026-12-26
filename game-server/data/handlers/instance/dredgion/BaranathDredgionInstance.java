@@ -37,9 +37,9 @@ public class BaranathDredgionInstance extends DredgionInstance {
 		Race race = mostPlayerDamage.getRace();
 		captureRoom(race, npc.getNpcId() + 14 - 700498);
 		sendMsg(SM_SYSTEM_MESSAGE.STR_MSG_INSTANCE_ROOM_DESTROYED(race.getL10n(), npc.getObjectTemplate().getL10n()));
-		if (killedSurkanas.incrementAndGet() == 5) {
+		if (shouldSpawnCaptain(npc.getNpcId() == 700498)) {
 			spawn(214823, 485.423f, 808.826f, 416.868f, (byte) 30);
-			sendMsgByRace(1401416, Race.PC_ALL, 0);
+			sendMsgByRace(1400405, Race.PC_ALL, 0);
 		}
 		getPlayerReward(mostPlayerDamage).incrementCapturedZones();
 		updateScore(mostPlayerDamage, npc, points, false);
@@ -48,8 +48,39 @@ public class BaranathDredgionInstance extends DredgionInstance {
 
 	@Override
 	public void onDie(Npc npc) {
+		if (instanceScore.getInstanceProgressionType() != InstanceProgressionType.START_PROGRESS) {
+			return;
+		}
 		Player mostPlayerDamage = npc.getAggroList().getMostPlayerDamage();
-		if (mostPlayerDamage == null || instanceScore.getInstanceProgressionType() != InstanceProgressionType.START_PROGRESS) {
+		switch (npc.getNpcId()) {
+			case 700504:
+				sendMsgByRace(npc.getX() < 485f ? 1400230 : 1400231, Race.PC_ALL, 0);
+				npc.getController().delete();
+				return;
+			case 700508: {
+				boolean portLane = npc.getX() < 485f;
+				Race ownerRace = mostPlayerDamage != null ? mostPlayerDamage.getRace() : (portLane ? getStarboardRace() : getPortRace());
+				if (portLane) {
+					spawnDefenseShield(700502, 448.39f, 493.64f, 395.04f, (byte) 108, 12, ownerRace);
+					sendMsgByRace(1400226, Race.PC_ALL, 0);
+				} else {
+					spawnDefenseShield(700502, 520.88f, 493.40f, 395.34f, (byte) 28, 16, ownerRace);
+					sendMsgByRace(1400227, Race.PC_ALL, 0);
+				}
+				npc.getController().delete();
+				return;
+			}
+			case 700502:
+				clearDefenseShield(npc);
+				npc.getController().delete();
+				return;
+			case 700506:
+				// 730214 is already statically spawned at static_id 64/65 in 300110000_Dredgion.xml; avoid duplicate spawn.
+				sendMsgByRace(npc.getX() < 485f ? 1400228 : 1400229, Race.PC_ALL, 0);
+				npc.getController().delete();
+				return;
+		}
+		if (mostPlayerDamage == null) {
 			return;
 		}
 		Race race = mostPlayerDamage.getRace();
@@ -69,6 +100,7 @@ public class BaranathDredgionInstance extends DredgionInstance {
 				onDieSurkana(npc, mostPlayerDamage, 800);
 				return;
 			case 700487:
+			case 700494:
 				onDieSurkana(npc, mostPlayerDamage, 900);
 				return;
 			case 700490:
@@ -80,36 +112,9 @@ public class BaranathDredgionInstance extends DredgionInstance {
 				onDieSurkana(npc, mostPlayerDamage, 1080);
 				return;
 			case 214823:
-				updateScore(mostPlayerDamage, npc, 1000, false);
-				stopInstance(race);
-				if (race == Race.ELYOS) {
-					sendMsgByRace(1400230, Race.ELYOS, 0);
-				} else {
-					sendMsgByRace(1400231, Race.ASMODIANS, 0);
-				}
-				return;
-			case 700508:
-				switch (race) {
-					case ELYOS:
-						spawn(700502, 520.88f, 493.40f, 395.34f, (byte) 28, 16);
-						sendMsgByRace(1400226, Race.ELYOS, 0);
-						break;
-					case ASMODIANS:
-						spawn(700502, 448.39f, 493.64f, 395.04f, (byte) 108, 12);
-						sendMsgByRace(1400227, Race.ASMODIANS, 0);
-						break;
-				}
-				return;
-			case 700506:
-				switch (race) {
-					case ELYOS:
-						spawn(730214, 567.59f, 175.20f, 432.28f, (byte) 33);
-						sendMsgByRace(1400228, Race.ELYOS, 0);
-						break;
-					case ASMODIANS:
-						spawn(730214, 402.33f, 175.12f, 432.28f, (byte) 41);
-						sendMsgByRace(1400229, Race.ASMODIANS, 0);
-						break;
+				if (!instanceScore.isRewarded()) {
+					updateScore(mostPlayerDamage, npc, 1000, false);
+					stopInstance(race);
 				}
 				return;
 		}

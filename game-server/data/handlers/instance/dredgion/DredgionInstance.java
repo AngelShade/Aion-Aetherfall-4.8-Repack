@@ -3,6 +3,7 @@ package instance.dredgion;
 import static com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE.STR_REBIRTH_MASSAGE_ME;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,8 +17,10 @@ import com.aionemu.gameserver.ai.manager.WalkManager;
 import com.aionemu.gameserver.configs.main.GroupConfig;
 import com.aionemu.gameserver.instance.handlers.GeneralInstanceHandler;
 import com.aionemu.gameserver.model.Race;
+import com.aionemu.gameserver.model.TribeClass;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
+import com.aionemu.gameserver.model.gameobjects.VisibleObject;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.gameobjects.player.Rates;
 import com.aionemu.gameserver.model.instance.DredgionRoom;
@@ -49,16 +52,23 @@ public class DredgionInstance extends GeneralInstanceHandler {
 
 	protected final List<DredgionRoom> dredgionRooms = new ArrayList<>();
 	protected final AtomicInteger killedSurkanas = new AtomicInteger();
+	protected final AtomicBoolean captainSpawned = new AtomicBoolean();
 	protected AtomicBoolean isInstanceStarted = new AtomicBoolean();
+	protected final AtomicBoolean instanceStopped = new AtomicBoolean();
 	protected PvpInstanceScore<PvpInstancePlayerReward> instanceScore;
 	private final static int MAX_PLAYERS_PER_FACTION = 6;
+	private static final int BASE_PVP_KILL_POINTS = 60;
+	private static final float COMEBACK_TIER1_MULTIPLIER = 1.5f;
+	private static final float COMEBACK_TIER2_MULTIPLIER = 2.5f;
 	private static final float[] BOT_START_COLUMNS = {0, -3, 3};
 	private static final float[] BOT_START_ROWS = {-2, 2};
 	private final Map<Integer, Vector3f> botStartReservations = new HashMap<>();
+	private final List<Future<?>> matchTasks = Collections.synchronizedList(new ArrayList<>());
+	private final List<Future<?>> lifecycleTasks = Collections.synchronizedList(new ArrayList<>());
 	private final Race starboardRace = Rnd.nextInt(2) == 0 ? Race.ELYOS : Race.ASMODIANS;
 	private Future<?> instanceTask;
-	private float losingGroupMultiplier = 1;
-	private boolean isInstanceDestroyed;
+	private volatile float losingGroupMultiplier = 1;
+	private volatile boolean isInstanceDestroyed;
 
 	public DredgionInstance(WorldMapInstance instance) {
 		super(instance);
@@ -85,11 +95,13 @@ public class DredgionInstance extends GeneralInstanceHandler {
 
 	protected void startInstanceTask() {
 		dredgionScore().startClock(System.currentTimeMillis());
-		ThreadPoolManager.getInstance().schedule(() -> {
+		matchTasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (isInstanceDestroyed || instanceStopped.get())
+				return;
 			openFirstDoors();
 			instanceScore.setInstanceProgressionType(InstanceProgressionType.START_PROGRESS);
 			sendPacket();
-		}, DredgionInstanceScore.PREPARATION_MS);
+		}, DredgionInstanceScore.PREPARATION_MS));
 		instanceTask = ThreadPoolManager.getInstance().schedule(() -> stopInstance(instanceScore.getRaceWithHighestPoints()),
 			DredgionInstanceScore.PREPARATION_MS + DredgionInstanceScore.MATCH_MS);
 	}
@@ -114,14 +126,52 @@ public class DredgionInstance extends GeneralInstanceHandler {
 		}
 	}
 
+	protected boolean isStarboard(Race race) {
+		return race == starboardRace;
+	}
+
+	protected Race getStarboardRace() {
+		return starboardRace;
+	}
+
+	protected Race getPortRace() {
+		return starboardRace == Race.ELYOS ? Race.ASMODIANS : Race.ELYOS;
+	}
+
+	protected VisibleObject spawnDefenseShield(int npcId, float x, float y, float z, byte h, int staticId, Race ownerRace) {
+		VisibleObject shield = spawn(npcId, x, y, z, h, staticId);
+		if (shield != null && ownerRace != null && ownerRace != Race.NONE)
+			dredgionScore().recordShieldOwner(shield.getObjectId(), ownerRace);
+		return shield;
+	}
+
+	protected void clearDefenseShield(Npc shield) {
+		if (shield != null)
+			dredgionScore().clearShieldOwner(shield.getObjectId());
+	}
+
+	protected boolean shouldSpawnCaptain(boolean cabinSurkana) {
+		int count = killedSurkanas.incrementAndGet();
+		return (count >= 5 || cabinSurkana) && captainSpawned.compareAndSet(false, true);
+	}
+
 	protected void stopInstance(Race winnerRace) {
-		stopInstanceTask();
+		if (!instanceStopped.compareAndSet(false, true))
+			return;
+		stopMatchTasks();
+		dredgionScore().setWinnerRace(winnerRace);
 		instanceScore.setInstanceProgressionType(InstanceProgressionType.END_PROGRESS);
 		instance.forEachPlayer(p -> doReward(p, getPlayerReward(p), winnerRace));
 		completeRun(p -> getPlayerReward(p) != null && getPlayerReward(p).getRace() == winnerRace);
 		instance.forEachNpc(npc -> npc.getController().delete());
-		ThreadPoolManager.getInstance().schedule(() -> instance.getPlayersInside().forEach(this::revivePlayerOnEnd), 10000);
-		ThreadPoolManager.getInstance().schedule(() -> instance.getPlayersInside().forEach(this::leaveInstance), 60000);
+		lifecycleTasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isInstanceDestroyed)
+				instance.getPlayersInside().forEach(this::revivePlayerOnEnd);
+		}, 10000));
+		lifecycleTasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isInstanceDestroyed)
+				instance.getPlayersInside().forEach(this::leaveInstance);
+		}, 60000));
 		sendPacket();
 	}
 
@@ -169,27 +219,38 @@ public class DredgionInstance extends GeneralInstanceHandler {
 			PlayerReviveService.duelRevive(player);
 	}
 
-	@SuppressWarnings("lossy-conversions")
 	@Override
 	public boolean onDie(Player player, Creature lastAttacker) {
-		int points = 60;
-		if (lastAttacker instanceof Player killer && killer.getRace() != player.getRace()) {
-			if (killer.getRace() != instanceScore.getRaceWithHighestPoints())
-				points *= losingGroupMultiplier;
-			else if (losingGroupMultiplier == 10 || getPlayerReward(player).getPoints() == 0)
-				points = 0;
+		if (instanceScore.getInstanceProgressionType() != InstanceProgressionType.START_PROGRESS)
+			return true;
+		Creature attacker = lastAttacker != null ? lastAttacker.getMaster() : null;
+		if (!(attacker instanceof Player killer) || killer.getRace() == player.getRace())
+			return true; // Pure PvE, self, or fall deaths do not deduct faction points.
 
-			if (player.getAbyssRank().getRank().getId() - killer.getAbyssRank().getRank().getId() >= 4)
-				points *= 1.6f;
-
-			updateScore((Player) lastAttacker, player, points, true);
+		int killPoints = BASE_PVP_KILL_POINTS;
+		int lossPoints = BASE_PVP_KILL_POINTS;
+		Race leadingRace = instanceScore.getRaceWithHighestPoints();
+		if (leadingRace != Race.NONE && killer.getRace() != leadingRace) {
+			// Killer-bonus-only comeback scaling (max 2.5x at 3000+ deficit) so one kill cannot swing 1,920 pts.
+			killPoints = Math.round(killPoints * losingGroupMultiplier);
+		} else if (killer.getRace() == leadingRace && getPlayerReward(player).getPoints() <= 0) {
+			return true; // Prevent farming zero-score players.
 		}
-		updateScore(player, player, -points, false);
+
+		if (player.getAbyssRank().getRank().getId() - killer.getAbyssRank().getRank().getId() >= 4)
+			killPoints = Math.round(killPoints * 1.6f);
+
+		updateScore(killer, player, killPoints, true);
+		updateScore(player, player, -lossPoints, false);
 		return true;
 	}
 
 	private void addPointToPlayer(Player player, int points) {
-		getPlayerReward(player).addPoints(points);
+		PvpInstancePlayerReward reward = getPlayerReward(player);
+		if (points < 0)
+			reward.setPoints(Math.max(0, reward.getPoints() + points));
+		else
+			reward.addPoints(points);
 	}
 
 	private void addPvPKillToPlayer(Player player) {
@@ -205,57 +266,75 @@ public class DredgionInstance extends GeneralInstanceHandler {
 			return;
 
 		// group score
+		int factionPointsBefore = instanceScore.getPointsByRace(player.getRace());
 		instanceScore.addPointsByRace(player.getRace(), points);
 
-		// player score
-		List<Player> playersToGainScore = new ArrayList<>();
+		if (points < 0) {
+			// Deduct death penalties directly from the defeated victim rather than living nearby teammates.
+			addPointToPlayer(player, points);
+			int actualFactionLoss = factionPointsBefore - instanceScore.getPointsByRace(player.getRace());
+			if (actualFactionLoss > 0)
+				PacketSendUtility.sendPacket(player,
+					SM_SYSTEM_MESSAGE.STR_MSG_LOSE_SCORE_ENEMY(player.getName(), player.getRace().getL10n(), actualFactionLoss));
+		} else {
+			List<Player> playersToGainScore = new ArrayList<>();
+			if (target != null && player.isInGroup()) {
+				for (Player member : player.getPlayerGroup().getOnlineMembers()) {
+					if (member.isDead())
+						continue;
+					if (PositionUtil.isInRange(member, target, GroupConfig.GROUP_MAX_DISTANCE))
+						playersToGainScore.add(member);
+				}
+			}
+			if (playersToGainScore.isEmpty())
+				playersToGainScore.add(player);
 
-		if (target != null && player.isInGroup()) {
-			for (Player member : player.getPlayerGroup().getOnlineMembers()) {
-				if (member.isDead()) {
+			int share = points / playersToGainScore.size();
+			int remainder = points % playersToGainScore.size();
+			for (Player playerToGainScore : playersToGainScore) {
+				int award = share + (remainder > 0 ? 1 : 0);
+				if (remainder > 0)
+					remainder--;
+				if (award <= 0)
 					continue;
+				addPointToPlayer(playerToGainScore, award);
+				if (target instanceof Npc npc) {
+					PacketSendUtility.sendPacket(playerToGainScore, SM_SYSTEM_MESSAGE.STR_MSG_GET_SCORE(npc.getObjectTemplate().getL10n(), award));
+				} else if (target instanceof Player) {
+					PacketSendUtility.sendPacket(playerToGainScore, SM_SYSTEM_MESSAGE.STR_MSG_GET_SCORE(target.getName(), award));
 				}
-				if (PositionUtil.isInRange(member, target, GroupConfig.GROUP_MAX_DISTANCE)) {
-					playersToGainScore.add(member);
-				}
-			}
-		} else {
-			playersToGainScore.add(player);
-		}
-
-		for (Player playerToGainScore : playersToGainScore) {
-			addPointToPlayer(playerToGainScore, points / playersToGainScore.size());
-			if (target instanceof Npc) {
-				PacketSendUtility.sendPacket(playerToGainScore, SM_SYSTEM_MESSAGE.STR_MSG_GET_SCORE(((Npc) target).getObjectTemplate().getL10n(), points));
-			} else if (target instanceof Player) {
-				PacketSendUtility.sendPacket(playerToGainScore, SM_SYSTEM_MESSAGE.STR_MSG_GET_SCORE(target.getName(), points));
 			}
 		}
 
-		// recalculate point multiplier
-		int pointDifference = instanceScore.getAsmodiansPoints() - instanceScore.getElyosPoints();
-		if (pointDifference < 0) {
-			pointDifference *= -1;
-		}
+		// recalculate comeback multiplier (capped at 2.5x instead of 10x)
+		int pointDifference = Math.abs(instanceScore.getAsmodiansPoints() - instanceScore.getElyosPoints());
 		if (pointDifference >= 3000) {
-			losingGroupMultiplier = 10;
+			losingGroupMultiplier = COMEBACK_TIER2_MULTIPLIER;
 		} else if (pointDifference >= 1000) {
-			losingGroupMultiplier = 1.5f;
+			losingGroupMultiplier = COMEBACK_TIER1_MULTIPLIER;
 		} else {
-			losingGroupMultiplier = 1;
+			losingGroupMultiplier = 1f;
 		}
 
 		// pvpKills for pvp and balaurKills for pve
 		if (pvpKill && points > 0) {
 			addPvPKillToPlayer(player);
-		} else if (target instanceof Npc && target.getRace() == Race.DRAKAN) {
+		} else if (target instanceof Npc npc && isBalaurDefender(npc)) {
 			addBalaurKillToPlayer(player);
 		}
 		sendPacket();
 	}
 
+	private static boolean isBalaurDefender(Npc npc) {
+		TribeClass tribe = npc.getTribe();
+		return npc.getRace() == Race.DRAKAN || tribe == TribeClass.XDRAKAN || tribe == TribeClass.XDRAKAN_PRIEST
+			|| tribe == TribeClass.TDOWN_DRAKAN;
+	}
+
 	@Override
 	public void onDie(Npc npc) {
+		if (instanceScore.getInstanceProgressionType() != InstanceProgressionType.START_PROGRESS)
+			return;
 		Player mostPlayerDamage = npc.getAggroList().getMostPlayerDamage();
 		if (mostPlayerDamage == null)
 			return;
@@ -271,8 +350,9 @@ public class DredgionInstance extends GeneralInstanceHandler {
 
 	@Override
 	public void onInstanceDestroy() {
-		stopInstanceTask();
 		isInstanceDestroyed = true;
+		stopMatchTasks();
+		cancelTasks(lifecycleTasks);
 		instanceScore.clear();
 	}
 
@@ -294,35 +374,49 @@ public class DredgionInstance extends GeneralInstanceHandler {
 	}
 
 	protected void sp(final int npcId, final float x, final float y, final float z, final byte h, final int staticId, final int time) {
-		ThreadPoolManager.getInstance().schedule(() -> {
-			if (!isInstanceDestroyed) {
+		matchTasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isInstanceDestroyed && !instanceStopped.get()) {
 				spawn(npcId, x, y, z, h, staticId);
 			}
-		}, time);
+		}, time));
 	}
 
 	protected void sp(final int npcId, final float x, final float y, final float z, final byte h, final int time, final String walkerId) {
-		ThreadPoolManager.getInstance().schedule(() -> {
-			if (!isInstanceDestroyed) {
-				Npc npc = (Npc) spawn(npcId, x, y, z, h);
+		matchTasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isInstanceDestroyed && !instanceStopped.get() && spawn(npcId, x, y, z, h) instanceof Npc npc) {
 				npc.getSpawn().setWalkerId(walkerId);
 				WalkManager.startWalking((NpcAI) npc.getAi());
 			}
-		}, time);
+		}, time));
 	}
 
 	protected void sendMsgByRace(final int msg, final Race race, int time) {
-		ThreadPoolManager.getInstance().schedule(() -> instance.forEachPlayer(player -> {
-			if (player.getRace() == race || race == Race.PC_ALL) {
-				PacketSendUtility.sendPacket(player, new SM_SYSTEM_MESSAGE(msg));
-			}
-		}), time);
-
+		matchTasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (isInstanceDestroyed || instanceStopped.get())
+				return;
+			instance.forEachPlayer(player -> {
+				if (player.getRace() == race || race == Race.PC_ALL) {
+					PacketSendUtility.sendPacket(player, new SM_SYSTEM_MESSAGE(msg));
+				}
+			});
+		}, time));
 	}
 
-	private void stopInstanceTask() {
+	private void stopMatchTasks() {
 		if (instanceTask != null) {
 			instanceTask.cancel(true);
+			instanceTask = null;
+		}
+		cancelTasks(matchTasks);
+	}
+
+	private static void cancelTasks(List<Future<?>> tasks) {
+		synchronized (tasks) {
+			for (Future<?> task : tasks) {
+				if (task != null)
+					task.cancel(false);
+			}
+			tasks.clear();
 		}
 	}
 

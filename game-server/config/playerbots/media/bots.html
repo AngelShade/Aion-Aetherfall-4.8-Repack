@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Player Companions</title>
-  <link rel="stylesheet" href="/market/companions/media/bots.css?v=quests-20261104a">
+  <link rel="stylesheet" href="/market/companions/media/bots.css?v=20261225-p2">
 </head>
 <body>
 <header id="top">
-  <img class="top-art" src="/market/companions/media/cards/castle-background.png?v=1" alt=""><div class="top-shade"></div>
+  <img class="top-art" src="/market/companions/media/cards/castle-background.png?v=2" alt=""><div class="top-shade"></div>
   <div class="brand"><span class="mark">&#10022;</span>AETHERFALL</div><span class="title">COMPANIONS</span>
   <div class="header-tools"><button id="refresh" type="button" class="quiet" title="Refresh companion data">&#8635; Refresh</button><button id="keyboard-help" type="button" class="quiet" aria-controls="keyboard-panel" aria-expanded="false" title="Keyboard controls">Keys <kbd>?</kbd></button></div>
   <div class="who"><span id="owner-label">Connecting&hellip;</span><b>COMMANDER</b></div>
@@ -43,7 +43,7 @@
   <div class="heading collection-heading"><span class="ornament">&#9671;</span><h2>Companion Collection</h2><p>Click a portrait to flip its card for details and actions.</p><button id="roster-create" type="button" class="primary">+ Create companion</button></div>
   <nav id="roster-subtabs" class="tabs subtabs" aria-label="Roster sections" role="tablist"><button id="roster-tab-characters" data-roster-view="characters" type="button" role="tab" aria-controls="roster-characters" aria-selected="true" class="selected">Companions</button><button id="roster-tab-presets" data-roster-view="presets" type="button" role="tab" aria-controls="roster-presets" aria-selected="false">Saved parties</button></nav>
   <section id="roster-characters" role="tabpanel" aria-labelledby="roster-tab-characters">
-    <div class="filters collection-filters"><div class="search-field"><label for="roster-search">Search companions <kbd>/</kbd></label><input id="roster-search" type="search" placeholder="Search companions&hellip;" autocomplete="off"></div><div><label for="roster-class">Class</label><select id="roster-class"><option value="all">All classes</option></select></div><div><label for="roster-rank">Combat rank</label><select id="roster-rank"><option value="all">All ranks</option><option value="POOR">Poor</option><option value="ORDINARY">Ordinary</option><option value="GOOD">Good</option><option value="GREAT">Great</option><option value="EXCELLENT">Excellent</option></select></div><div><label for="roster-rarity">Auto-equip</label><select id="roster-rarity"><option value="all">All rarities</option><option value="POOR">Poor</option><option value="ORDINARY">Ordinary</option><option value="GOOD">Good</option><option value="GREAT">Great</option><option value="EXCELLENT">Excellent</option></select></div></div>
+    <div class="filters collection-filters"><div class="search-field"><label for="roster-search">Search companions <kbd>/</kbd></label><input id="roster-search" type="search" placeholder="Search companions&hellip;" autocomplete="off"><button id="roster-search-clear" type="button" class="quiet search-clear" title="Clear search" aria-label="Clear search">&times;</button></div><div><label for="roster-class">Class</label><select id="roster-class"><option value="all">All classes</option></select></div><div><label for="roster-rank">Combat rank</label><select id="roster-rank"><option value="all">All ranks</option><option value="POOR">Poor</option><option value="ORDINARY">Ordinary</option><option value="GOOD">Good</option><option value="GREAT">Great</option><option value="EXCELLENT">Excellent</option></select></div><div><label for="roster-rarity">Auto-equip</label><select id="roster-rarity"><option value="all">All rarities</option><option value="POOR">Poor</option><option value="ORDINARY">Ordinary</option><option value="GOOD">Good</option><option value="GREAT">Great</option><option value="EXCELLENT">Excellent</option></select></div></div>
     <div class="collection-toolbar"><p id="roster-results" class="hint collection-results" aria-live="polite"></p><div class="collection-arrange"><label for="roster-filter">Show</label><select id="roster-filter"><option value="all">All companions</option><option value="available">Available to recruit</option><option value="active">Active party</option><option value="tickets">Ticket Recruits</option><option value="generated">Temporary Bots</option><option value="saved">Saved bots</option><option value="characters">Account characters</option></select><label for="roster-sort">Sort</label><select id="roster-sort"><option value="name">Name</option><option value="level">Highest level</option><option value="class">Class</option><option value="rarity">Gear rarity</option><option value="rank">Combat rank</option></select></div></div>
     <div id="mail-alt-panel"></div><div id="roster" class="roster-grid collection-grid" aria-label="Companion cards"></div><div class="pagination"><span class="collection-capacity">Unlimited saved collection</span><button id="roster-prev" type="button" class="quiet">&#8249;</button><span id="roster-page"></span><button id="roster-next" type="button" class="quiet">&#8250;</button></div>
   </section>
@@ -84,6 +84,6 @@
   </div>
 </section>
 <script src="/market/media/af-i18n.js?v=1"></script>
-<script src="/market/companions/media/bots.js?v=20261115-i18n"></script>
+<script src="/market/companions/media/bots.js?v=20261225-p2"></script>
 </body>
 </html>

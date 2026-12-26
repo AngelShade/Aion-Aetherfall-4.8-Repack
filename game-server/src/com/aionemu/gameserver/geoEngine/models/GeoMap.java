@@ -87,6 +87,10 @@ public class GeoMap extends Node {
 		return terrain != null;
 	}
 
+	public float getTerrainZ(float x, float y) {
+		return terrain == null ? Float.NaN : terrain.getZAt(x, y);
+	}
+
 	public boolean hasTerrainMaterials() {
 		return terrain != null && terrain.hasMaterials();
 	}
@@ -164,7 +168,7 @@ public class GeoMap extends Node {
 		if (closestCollision == null) {
 			Vector3f end = new Vector3f(targetX, targetY, targetZ);
 			if (atNearGroundZ) {
-				float geoZ = getZ(end.x, end.y, end.z + 1, end.z - 2, instanceId);
+				float geoZ = getZ(end.x, end.y, end.z + 2, end.z - 2, instanceId);
 				if (!Float.isNaN(geoZ))
 					end.z = geoZ;
 			}
@@ -185,7 +189,7 @@ public class GeoMap extends Node {
 		if (direction != null) {
 			Vector3f dir = pos.subtract(direction).normalizeLocal();
 			pos.subtractLocal(dir.multLocal(COLLISION_BOUND_OFFSET)); // set contact point back for proper ground calculation
-			float geoZ = getZ(pos.x, pos.y, pos.z, pos.z - COLLISION_CHECK_Z_OFFSET * 3, instanceId);
+			float geoZ = getZ(pos.x, pos.y, pos.z + COLLISION_CHECK_Z_OFFSET, pos.z - COLLISION_CHECK_Z_OFFSET * 3, instanceId);
 			if (allowNaN || !Float.isNaN(geoZ)) {
 				pos.z = geoZ;
 			} else {

@@ -94,7 +94,7 @@ public final class PlayerBotProfessions {
  static boolean enabled(){return PlayerBotEconomyConfig.ECONOMY_ENABLED && PlayerBotEconomyConfig.PROFESSIONS_ENABLE;}
  static boolean eligible(PlayerBotSession s){return enabled() && prepared && s!=null && s.autonomous() && !s.closing() && !PlayerBotRoadDuty.hasCareer(s.bot()) && s.bot().getLevel()>=10 && !s.bot().isInInstance();}
  static boolean safe(PlayerBotSession s){var b=s.bot();return eligible(s) && PlayerBotWarehouse.idle(b) && b.isSpawned() && !b.isGatherRestricted()
-  && !b.isInTeam()
+  && !b.isInTeam() && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(b)==null
   && !PlayerBotHelpObjectives.committed(b) && !PlayerBotFindGroup.committed(b) && (b.getInteractionTask()==null || !b.getInteractionTask().isInProgress())
   && !b.getController().isUnderStance() && !b.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC);}
  public static boolean backgroundAllowed(Player bot){return BACKGROUND.get()==bot && bot.isWorldBot();}
@@ -197,8 +197,8 @@ public final class PlayerBotProfessions {
  /** A pending station visit holds world planning only while its own step keeps running. The step can lose every
   * turn (a lined-up quest step, a party, a busy NPC), and then the bot stood still for the whole trip limit and lost
   * the work. Now the work runs where the bot stands, exactly as after a failed trip, and planning resumes. */
- /** Decisions run about once a second; a station step that has not run within this has lost to higher work. */
- static final long FIRST_STATION_TICK_MS=5000;
+ /** Decisions on near-tier bots run every few seconds; a station step that has not run within this has lost to higher work. */
+ static final long FIRST_STATION_TICK_MS=15000;
  static boolean holding(PlayerBotSession session,long now){var s=state(session.bot());if(s==null || !s.awakePending)return false;
   boolean started=s.stationTick>=s.pendingSince;
   long quiet=started?now-s.stationTick:now-s.pendingSince,limit=started?PlayerBotEconomyConfig.PROFESSIONS_TRIP_STALL_SECONDS*1000L:FIRST_STATION_TICK_MS;
@@ -210,20 +210,25 @@ public final class PlayerBotProfessions {
   }
   s.save();return false;}
  static boolean offer(PlayerBotSession session,PlayerBotNavigation navigation,long now){var s=state(session.bot());if(s==null || !safe(session) || session.dormant())return false;
-  if(s.awakePending || s.activeUntil>now)return true;if(now<s.nextAwake || s.plan==null && s.gather.isEmpty() || PlayerBotWorldActivities.committedTravel(s.bot))return false;
-  boolean station=s.plan!=null && (s.plan.stage()==Stage.TRAIN || s.plan.stage()==Stage.CRAFT);if(station && !planSlot(now))return false;
+  if(s.awakePending || s.activeUntil>now)return true;if(now<s.nextAwake || s.plan==null && s.gather.isEmpty())return false;
+  boolean station=s.plan!=null && (s.plan.stage()==Stage.TRAIN || s.plan.stage()==Stage.CRAFT);
+  if(PlayerBotWorldActivities.committedTravel(s.bot) && !(station && PlayerBotWorldActivities.rpgTravel(s.bot)))return false;
+  if(station && !planSlot(now))return false;
   // Phase 4: a TRADE-leaning bot gets its awake trade turn more often.
   s.activeUntil=now+PlayerBotEconomyConfig.PROFESSIONS_WORK_SLICE_SECONDS*1000L;s.nextAwake=now+(long)(PlayerBotEconomyConfig.PROFESSIONS_WORK_INTERVAL_SECONDS*1000L*PlayerBotLeanings.pace(s.bot,PlayerBotLeanings.Activity.TRADE));
   PlayerBotLeanings.did(s.bot,PlayerBotLeanings.Activity.TRADE);
-  s.awakePending=true;s.pendingSince=now;s.trip=station?PlayerBotProfessionTravel.begin(session,navigation,s.plan,now):null;s.save();return true;}
+  s.awakePending=true;s.pendingSince=now;s.trip=station?PlayerBotProfessionTravel.begin(session,navigation,s.plan,now):null;
+  if(s.trip!=null && navigation!=null)navigation.stop();
+  s.save();return true;}
  static boolean awakeTick(PlayerBotSession session,PlayerBotNavigation navigation,long now){var s=state(session.bot());
-  if(s==null || !s.awakePending || !safe(session) || session.dormant() || PlayerBotWorldActivities.committedTravel(s.bot))return false;
+  if(s==null || !s.awakePending || !safe(session) || session.dormant() || PlayerBotWorldActivities.committedTravel(s.bot) && !(s.trip!=null && PlayerBotWorldActivities.rpgTravel(s.bot)))return false;
   s.stationTick=now;
   if(s.plan!=null && (s.plan.stage()==Stage.TRAIN || s.plan.stage()==Stage.CRAFT)){
    var result=PlayerBotProfessionTravel.step(session,navigation,s.trip,true,now);
    if(result.result()==PlayerBotProfessionTravel.Result.CANCELLED){s.awakePending=false;s.trip=null;s.activeUntil=0;s.save();return false;}
    if(result.result()==PlayerBotProfessionTravel.Result.MOVING)return true;
-   if(result.result()==PlayerBotProfessionTravel.Result.FALLBACK)TRIP_FALLBACKS.increment();else if(result.walked())WALKED.increment();
+   if(result.result()==PlayerBotProfessionTravel.Result.FALLBACK)TRIP_FALLBACKS.increment();
+   else {if(result.walked())WALKED.increment();if(s.trip!=null && s.bot.getPosition()!=null)s.bot.getPosition().setH(com.aionemu.gameserver.utils.PositionUtil.getHeadingTowards(s.bot,s.trip.destination.x(),s.trip.destination.y()));}
   }
   s.awakePending=false;s.trip=null;
   try{backgroundContext(s.bot,()->work(session,s,now,false));}

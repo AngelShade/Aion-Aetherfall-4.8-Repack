@@ -39,8 +39,15 @@ public final class LootCodexService {
 
 	private static final int PAGE_SIZE = 12, MARKERS = 48;
 	private static final Path MEDIA = Path.of("config/codex/media");
+	private static final Set<String> EVENT_ART = Set.of("icon-boss.png", "icon-defend.png", "icon-escort.png",
+		"icon-kill.png", "icon-retake.png", "icon-group.png", "icon-chest.png", "map-event.png",
+		"medal-gold.png", "medal-silver.png", "medal-bronze.png");
 	private static volatile Index index;
-	private record Source(String kind, int id, String name, String detail, float chance, long min, long max) {}
+	private record Source(String kind, int id, String name, String detail, float chance, long min, long max, Set<Integer> maps) {
+		private Source(String kind, int id, String name, String detail, float chance, long min, long max) {
+			this(kind, id, name, detail, chance, min, max, Set.of());
+		}
+	}
 	private record QuestDropRow(int quest, String name, int item, float chance) {}
 	private record ScriptedSpawn(int map, Double x, Double y, Double z, String condition) {
 		boolean fixed() { return map != 0 && x != null && y != null && z != null; }
@@ -77,7 +84,8 @@ public final class LootCodexService {
 		data.sources.forEach((item,sources)->{
 			for(var source:sources)if(source.kind.equals("npc") && source.chance>0 && !source.detail.startsWith("Quest ")) {
 				var npc=DataManager.NPC_DATA.getNpcTemplate(source.id);if(npc==null || !creature(npc))continue;
-				for(int map:data.npcMaps.getOrDefault(source.id,Set.of()))if(maps.contains(map)) {
+				var sourceMaps=source.maps.isEmpty()?data.npcMaps.getOrDefault(source.id,Set.of()):source.maps;
+				for(int map:sourceMaps)if(maps.contains(map)) {
 					goods.putIfAbsent(item,new RegionalGoods(item,source.id,map,display(npc)));break;
 				}
 			}
@@ -172,6 +180,17 @@ public final class LootCodexService {
 			if (!HTMLConfig.CODEX_ENABLED) { send(x, 404, "application/json", Json.bytes(Map.of("error", "The Codex is turned off on this server."))); return; }
 			if (!x.getRequestMethod().equals("GET")) { send(x, 405, "application/json", Json.bytes(Map.of("error", "Use GET."))); return; }
 			String path = x.getRequestURI().getPath();
+			if (path.startsWith("/market/codex/media/events/")) {
+				String file = path.substring("/market/codex/media/events/".length());
+				if (EVENT_ART.contains(file)) {
+					byte[] bytes = Files.readAllBytes(MEDIA.resolve("events").resolve(file));
+					x.getResponseHeaders().set("Cache-Control", "public, max-age=31536000, immutable");
+					x.getResponseHeaders().set("Content-Type", "image/png");
+					x.sendResponseHeaders(200, bytes.length);
+					x.getResponseBody().write(bytes);
+					return;
+				}
+			}
 			if (path.equals("/market/codex") || path.matches("/market/codex/media/codex\\.(html|css|js)")) {
 				String file = path.equals("/market/codex") ? "codex.html" : path.substring(path.lastIndexOf('/') + 1);
 				byte[] bytes = Files.readAllBytes(MEDIA.resolve(file));
@@ -231,8 +250,14 @@ public final class LootCodexService {
 		}
 		int ruleId = 0;
 		for (GlobalRule rule : DataManager.GLOBAL_DROP_DATA.getAllRules()) {
-			if (rule.getGlobalRuleNpcs() != null && rule.getGlobalRuleMaps() != null) for (var npc : rule.getGlobalRuleNpcs().getGlobalDropNpcs())
-				for (var map : rule.getGlobalRuleMaps().getGlobalDropMaps()) npcMaps.computeIfAbsent(npc.getNpcId(), _ -> new HashSet<>()).add(map.getMapId());
+			Set<Integer> ruleMaps = Set.of();
+			if (rule.getGlobalRuleMaps() != null) {
+				var allowed = new LinkedHashSet<Integer>();
+				for (var map : rule.getGlobalRuleMaps().getGlobalDropMaps()) allowed.add(map.getMapId());
+				ruleMaps = Set.copyOf(allowed);
+			}
+			if (rule.getGlobalRuleNpcs() != null && !ruleMaps.isEmpty()) for (var npc : rule.getGlobalRuleNpcs().getGlobalDropNpcs())
+				for (int map : ruleMaps) npcMaps.computeIfAbsent(npc.getNpcId(), _ -> new HashSet<>()).add(map);
 			for (GlobalDropItem drop : rule.getDropItems()) {
 				if (rule.getGlobalRuleNpcs() == null) {
 					add(sources, drop.getId(), new Source("rule", ruleId, rule.getRuleName(), ruleDetail(rule), rule.getChance(), drop.getMinCount(), drop.getMaxCount()));
@@ -243,7 +268,7 @@ public final class LootCodexService {
 					var npc = DataManager.NPC_DATA.getNpcTemplate(named.getNpcId());
 					if (npc == null || item == null || npc.getLevel() - item.getLevel() < rule.getMinDiff() || npc.getLevel() - item.getLevel() > rule.getMaxDiff()) continue;
 					if (!matches(spots, rule, npc)) continue;
-					add(sources, drop.getId(), new Source("npc", named.getNpcId(), npc.getName(), "Named loot; " + ruleDetail(rule), rule.getChance(), drop.getMinCount(), drop.getMaxCount()));
+					add(sources, drop.getId(), new Source("npc", named.getNpcId(), npc.getName(), "Named loot; " + ruleDetail(rule), rule.getChance(), drop.getMinCount(), drop.getMaxCount(), ruleMaps));
 				}
 			}
 			ruleId++;
@@ -361,8 +386,10 @@ public final class LootCodexService {
 	private static String mapName(int id) { var map = DataManager.WORLD_MAPS_DATA.getTemplate(id); return map == null ? "Map " + id : map.getName(); }
 
 	public static Map<String, Object> snapshot(Map<String, String> args, Player player) {
-		Index data = current();
 		String view = args.getOrDefault("view", "items"), q = args.getOrDefault("q", "").strip().toLowerCase(Locale.ROOT);
+		if (view.equals("events"))
+			return com.aionemu.gameserver.services.dynamicevents.EventCodex.snapshot(args, player);
+		Index data = current();
 		if (q.length() > 100) throw new IllegalArgumentException("Search is too long.");
 		int id = integer(args, "id", 0), page = integer(args, "page", 0);
 		int pageSize = integer(args, "pageSize", PAGE_SIZE), minLevel = integer(args, "minLevel", 0), maxLevel = integer(args, "maxLevel", 255);
@@ -391,7 +418,7 @@ public final class LootCodexService {
 				List<ItemTemplate> found = new ArrayList<>();
 				var exact = q.matches("\\d{9}") ? DataManager.ITEM_DATA.getItemTemplate(Integer.parseInt(q)) : null;
 				for (ItemTemplate item : exact != null ? List.of(exact) : data.sortedItems) {
-					if ((!q.isEmpty() && !item.getName().toLowerCase(Locale.ROOT).contains(q) && !String.valueOf(item.getTemplateId()).equals(q))
+					if ((!q.isEmpty() && !LocalizedSearchNames.matches(item.getName(), item.getL10nId(), q) && !String.valueOf(item.getTemplateId()).equals(q))
 						|| (!category.isEmpty() && !category(item).equals(category)) || (!grade.isEmpty() && !item.getItemQuality().name().equalsIgnoreCase(grade))
 						|| item.getLevel() < minLevel || item.getLevel() > maxLevel || !equipmentGroup.isEmpty() && !item.getItemGroup().name().equals(equipmentGroup)
 						|| !race.isEmpty() && !item.getRace().name().equals(race) && !item.getRace().name().equals("PC_ALL")
@@ -411,7 +438,7 @@ public final class LootCodexService {
 			case "npcs" -> {
 				List<NpcTemplate> found = new ArrayList<>();
 				for (var npc : data.sortedNpcs) {
-					if ((!q.isEmpty() && !display(npc).toLowerCase(Locale.ROOT).contains(q) && !String.valueOf(npc.getTemplateId()).equals(q))
+					if ((!q.isEmpty() && !LocalizedSearchNames.matches(display(npc), npc.getL10nId(), q) && !String.valueOf(npc.getTemplateId()).equals(q))
 						|| npc.getLevel() < minLevel || npc.getLevel() > maxLevel || !rating.isEmpty() && !npc.getRating().name().equals(rating)
 						|| !rank.isEmpty() && !npc.getRank().name().equals(rank) || !race.isEmpty() && !npc.getRace().name().equals(race)
 						|| !area.isEmpty() && data.npcMaps.getOrDefault(npc.getTemplateId(), Set.of()).stream().noneMatch(map -> String.valueOf(map).equals(area) || mapName(map).toLowerCase(Locale.ROOT).contains(area))) continue;

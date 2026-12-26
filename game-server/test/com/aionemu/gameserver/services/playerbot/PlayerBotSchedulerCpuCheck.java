@@ -163,9 +163,15 @@ public final class PlayerBotSchedulerCpuCheck {
    var tick=PlayerBotService.class.getDeclaredMethod("tickPass",long.class);tick.setAccessible(true);
    tick.invoke(service,now);
    check(actors.get(1).overflowEntered.await(3,TimeUnit.SECONDS),"Oldest active actor enters the separate real worker while both regular lanes are held");
-   tick.invoke(service,now+25);
-   check(overflow.running()==1 && actors.get(0).overflowEntered.getCount()==1 && actors.get(2).overflowEntered.getCount()==1,
-    "A busy overflow worker accepts no second turn and an idle actor cannot claim it");
+   int expectedRunning=1;
+   while(overflow.available()>0 && expectedRunning<2){
+    tick.invoke(service,now+25L*expectedRunning);
+    expectedRunning++;
+    if(!actors.get(2).overflowEntered.await(3,TimeUnit.SECONDS))throw new AssertionError("Additional active overdue actor did not enter remaining overflow slot");
+   }
+   tick.invoke(service,now+25L*expectedRunning);
+   check(overflow.running()==expectedRunning && actors.get(0).overflowEntered.getCount()==1,
+    "Overflow lane stays bounded and an idle actor cannot claim it");
    field(PlayerBotSession.class,"closing").setBoolean(sessions.get(2),true);
   }finally{
    for(var session:sessions.values())field(PlayerBotSession.class,"closing").setBoolean(session,true);

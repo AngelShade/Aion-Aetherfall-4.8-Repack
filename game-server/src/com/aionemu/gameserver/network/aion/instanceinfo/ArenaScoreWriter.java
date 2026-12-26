@@ -41,7 +41,7 @@ public class ArenaScoreWriter extends InstanceScoreWriter<PvPArenaScore> {
 			writeD(buf, instanceScore.isRewarded() ? apr.getScorePoints() : apr.getPoints());
 			writeD(buf, 0); // unk
 			writeC(buf, 0); // unk
-			writeC(buf, apr.getPlayerClass().getClassId());
+			writeC(buf, apr.getPlayerClass() == null ? 0 : apr.getPlayerClass().getClassId());
 			writeC(buf, 1); // unk
 			writeC(buf, instanceScore.getRank(apr)); // top position
 			writeD(buf, apr.getRemainingTime()); // instance buff time, also controls shield effect
@@ -49,7 +49,7 @@ public class ArenaScoreWriter extends InstanceScoreWriter<PvPArenaScore> {
 			writeD(buf, apr.hasBoostMorale() ? instanceScore.getBuffId() : 0); // Instance Buff ID
 			writeD(buf, 0); // unk
 			writeH(buf, instanceScore.isRewarded() ? (short) (apr.getParticipation() * 100) : 0); // participation
-			writeS(buf, apr.getPlayerName(), 54);
+			writeS(buf, apr.getPlayerName() == null ? "" : apr.getPlayerName(), 54);
 			playerCount++;
 		}
 		if (playerCount < 12)
@@ -59,8 +59,8 @@ public class ArenaScoreWriter extends InstanceScoreWriter<PvPArenaScore> {
 	private void writeOwnerRewards(ByteBuffer buf) {
 		PvPArenaPlayerReward arenaReward = instanceScore.getPlayerReward(ownerObjectId);
 		if (instanceScore.isRewarded() && instanceScore.canReward() && arenaReward != null) {
-			writeReward(buf, arenaReward.getAp());
-			writeReward(buf, arenaReward.getGp());
+			writePoints(buf, arenaReward.getAp());
+			writePoints(buf, arenaReward.getGp());
 			writeReward(buf, arenaReward.getCrucibleInsignia());
 			writeReward(buf, arenaReward.getCourageInsignia());
 			writeSimpleReward(buf, arenaReward.getRewardItem1());
@@ -70,9 +70,14 @@ public class ArenaScoreWriter extends InstanceScoreWriter<PvPArenaScore> {
 		}
 	}
 
+	private void writePoints(ByteBuffer buf, ArenaRewardItem rewardItem) {
+		writeD(buf, rewardItem.baseCount());
+		writeD(buf, rewardItem.scoreCount());
+		writeD(buf, rewardItem.rankingCount());
+	}
+
 	private void writeReward(ByteBuffer buf, ArenaRewardItem rewardItem) {
-		if (rewardItem.itemId() != 0)
-			writeD(buf, rewardItem.itemId());
+		writeD(buf, rewardItem.itemId());
 		writeD(buf, rewardItem.baseCount());
 		writeD(buf, rewardItem.scoreCount());
 		writeD(buf, rewardItem.rankingCount());

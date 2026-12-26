@@ -19,6 +19,7 @@ final class PlayerBotRouteSearch {
  private Point goal;
  private final float mapSize;
  private final int capacity;
+ private int activeCapacity;
  private final float segmentDistance;
  private final PriorityQueue<Node> open=new PriorityQueue<>(Comparator
   .comparingDouble((Node n)->n.cost()+n.remaining()).thenComparingDouble(Node::remaining).thenComparingLong(Node::sequence));
@@ -73,7 +74,7 @@ final class PlayerBotRouteSearch {
    {mesh=new PlayerBotMeshRoute(world,start,goal,segmentDistance,journey,admission,worldMovement);mesh.minimumZ(minimumZ);}
  }
  private PlayerBotRouteSearch(Point start,Point goal,float mapSize,int capacity,float segmentDistance,boolean fullRoute) {
-  this.start=start;this.goal=goal;this.finalGoal=goal;this.mapSize=mapSize;this.capacity=Math.max(1,capacity);
+  this.start=start;this.goal=goal;this.finalGoal=goal;this.mapSize=mapSize;this.capacity=Math.max(1,capacity);this.activeCapacity=this.capacity;
   if(!fullRoute && (!Float.isFinite(segmentDistance) || segmentDistance<4 || segmentDistance>128))
    throw new IllegalArgumentException("Terrain segment requires4..128 metres");
   this.segmentDistance=segmentDistance;
@@ -127,8 +128,15 @@ final class PlayerBotRouteSearch {
  int probed(){return mesh!=null?mesh.work():probed;}
  boolean prepared(){return mesh!=null;}
  void close(){if(mesh!=null)mesh.close();}
+ void hazards(List<PlayerBotHazards.Area> areas){if(mesh!=null)mesh.hazards(areas);}
  boolean targets(Point point){return finite(point) && distance(finalGoal,point)<=.25;}
 
+ static boolean allowBoundedNativeFallback(int world,String meshWhy) {
+  if(meshWhy==null)return false;
+  if(meshWhy.startsWith("no prepared origin") || meshWhy.contains("no advancing corners"))return true;
+  return !PlayerBotMeshRoute.usesSharedNavigationMemory(world)
+   && meshWhy.startsWith("prepared corridor blocked");
+ }
  void advance(PlayerBotPathfinder.Ground ground,int probes,BooleanSupplier expired) {
   if(!recorded.isEmpty()){
    if(expired.getAsBoolean())return;
@@ -152,11 +160,20 @@ final class PlayerBotRouteSearch {
    }
    if(!mesh.fallback())return;
    if(com.aionemu.gameserver.configs.main.PlayerBotConfig.NAVIGATION_MEMORY_FIRST){
-    // A missing/obstructed prepared route is unavailable, not a request to
-    // rebuild thousands of terrain cells with live collision probes.
-    reason=mesh.reason();mesh.close();mesh=null;complete=true;route=List.of();
-    open.clear();best.clear();current=null;
-    if(journey!=null)journey.obstructed(start);
+    String meshWhy=mesh.reason();
+    if(!allowBoundedNativeFallback(world,meshWhy)){
+     // A missing/obstructed prepared route is unavailable, not a request to
+     // rebuild thousands of terrain cells with live collision probes.
+     reason=meshWhy;mesh.close();mesh=null;complete=true;route=List.of();
+     open.clear();best.clear();current=null;
+     if(journey!=null)journey.obstructed(start);
+     return;
+    }
+    // Bounded local native fallback so bots on a missing navmesh lip/origin or
+    // steered into an unbaked Dredgion/BG object (e.g. Armory Surkana) do not strand.
+    activeCapacity=Math.min(capacity,256);
+    Point next=mesh.nativeTarget();mesh.close();mesh=null;
+    if(!next.equals(goal)){goal=next;open.clear();best.clear();current=progress=null;stride=4;phaseExpanded=0;seed();}
     return;
    }
    meshBlocked(world,start,finalGoal);
@@ -191,7 +208,7 @@ final class PlayerBotRouteSearch {
     current=open.remove();
     if(current.cost()>best.getOrDefault(current.cell(),Double.POSITIVE_INFINITY)){current=null;continue;}
     expanded++;
-    if(++phaseExpanded>capacity){exhausted("supported route search capacity reached");continue;}
+    if(++phaseExpanded>activeCapacity){exhausted("supported route search capacity reached");continue;}
     if(current.parent()!=null && distance(start,goal)>segmentDistance+6
      && distance(start,current.point())>=segmentDistance && current.remaining()<distance(start,goal)-1) {
      partial=true;finish(current,current.point());reason="supported partial route";break;
@@ -219,7 +236,7 @@ final class PlayerBotRouteSearch {
    double cost=current.cost()+distance(current.point(),point);
    if(cost+1e-7>=best.getOrDefault(cell,Double.POSITIVE_INFINITY))continue;
    // Both stored cells and superseded queue entries are bounded per intent.
-   if(!best.containsKey(cell) && best.size()>=capacity || open.size()>=capacity*2) {
+   if(!best.containsKey(cell) && best.size()>=activeCapacity || open.size()>=activeCapacity*2) {
     exhausted("supported route search capacity reached");continue;
    }
    Node next=new Node(cell,point,current,cost,distance(point,goal),sequence++);

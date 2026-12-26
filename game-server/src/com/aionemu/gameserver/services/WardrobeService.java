@@ -11,10 +11,13 @@ import com.aionemu.commons.utils.Json;
 import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.gameserver.GameServer;
 import com.aionemu.gameserver.dao.InventoryDAO;
+import com.aionemu.gameserver.dao.PlayerAppearanceDAO;
 import com.aionemu.gameserver.dataholders.DataManager;
+import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.Persistable.PersistentState;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.model.gameobjects.player.PlayerAppearance;
 import com.aionemu.gameserver.model.items.storage.StorageType;
 import com.aionemu.gameserver.model.templates.item.ItemTemplate;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_UPDATE_PLAYER_APPEARANCE;
@@ -50,6 +53,11 @@ public final class WardrobeService {
 	private WardrobeService() {}
 
 	public static void start() throws Exception {
+		if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_WARDROBE) {
+			ready = false;
+			log.info("Wardrobe is disabled by configuration (gameserver.wardrobe.enable = false)");
+			return;
+		}
 		try (Connection c = DatabaseFactory.getConnection(); Statement s = c.createStatement()) {
 			for (String sql : Files.readString(Path.of("config/wardrobe/schema.sql")).split(";"))
 				if (!sql.isBlank()) s.execute(sql);
@@ -61,7 +69,7 @@ public final class WardrobeService {
 		catalog = DataManager.ITEM_DATA.getItemTemplates().stream()
 			.filter(t -> WardrobeRules.eligible(t) && CentralMarketHttpService.hasClientItem(t.getTemplateId()))
 			.sorted(Comparator.comparing(ItemTemplate::getName).thenComparingInt(ItemTemplate::getTemplateId))
-			.map(t -> new Entry(t,t.getName().toLowerCase(Locale.ROOT),WardrobeRules.category(t))).toList();
+			.map(t -> new Entry(t,LocalizedSearchNames.searchText(t.getName(),t.getL10nId()),WardrobeRules.category(t))).toList();
 		byId = catalog.stream().collect(Collectors.toUnmodifiableMap(e -> e.template().getTemplateId(),Entry::template));
 		entries = catalog.stream().collect(Collectors.toUnmodifiableMap(e -> e.template().getTemplateId(), e -> e));
 		Map<Integer,Integer> items = new HashMap<>(); Map<Integer,ItemTemplate> shown = new HashMap<>();
@@ -173,6 +181,8 @@ public final class WardrobeService {
 				Map<String,Object> state = new LinkedHashMap<>();
 				state.put("character",p.getName()); state.put("unlocked",unlocked.stream().map(byId::get).filter(Objects::nonNull)
 					.filter(t -> WardrobeRules.permitted(t,p.getRace(),p.getGender())).count());
+				state.put("asmodian",p.getRace() == Race.ASMODIANS);
+				state.put("hideMane",p.getRace() == Race.ASMODIANS && p.getPlayerAppearance().isHideMane());
 				state.put("total",allowed.size());
 				state.put("tickets",p.getInventory().getItemCountByItemId(WardrobeRules.UNLOCK_ITEM));
 				state.put("ready",sources.keySet().stream().filter(id -> !unlocked.contains(id)).map(byId::get)
@@ -236,6 +246,8 @@ public final class WardrobeService {
 		result.put("slots",i.getItemTemplate().getItemGroup().getValidEquipmentSlots());
 		result.put("color",i.getItemColor() == null ? -1 : i.getItemColor());
 		result.put("dyeable",i.getItemSkinTemplate().isItemDyePermitted());
+		String localizedName = LocalizedSearchNames.of(i.getItemTemplate().getL10nId());
+		if (!localizedName.isEmpty()) result.put("searchName",localizedName);
 		return result;
 	}
 
@@ -269,6 +281,7 @@ public final class WardrobeService {
 						case "saveOutfit" -> saveOutfit(c,p,args);
 						case "applyOutfit" -> applyOutfit(c,p,args,committed);
 						case "deleteOutfit" -> deleteOutfit(c,account,args);
+						case "toggleMane" -> toggleMane(c,p,args,committed);
 						default -> throw new IllegalArgumentException("Select a Wardrobe action.");
 					};
 					update(c,"DELETE FROM wardrobe_requests WHERE created_at<?",System.currentTimeMillis()-86400000);
@@ -290,6 +303,23 @@ public final class WardrobeService {
 				}
 			}
 		}
+	}
+
+	private static String toggleMane(Connection c, Player p, Map<String,String> args, List<Runnable> committed) throws SQLException {
+		if (p.getRace() != Race.ASMODIANS)
+			throw new IllegalArgumentException("Back mane customization is only available for Asmodians.");
+		String raw = args.get("hide");
+		boolean hide = raw != null && !raw.isBlank() ? "1".equals(raw) || "true".equalsIgnoreCase(raw) : !p.getPlayerAppearance().isHideMane();
+		if (p.getPlayerAppearance().isHideMane() == hide)
+			return hide ? "Back mane is already hidden." : "Back mane is already shown.";
+		PlayerAppearance next = p.getPlayerAppearance().copy();
+		next.setHideMane(hide);
+		PlayerAppearanceDAO.store(c, p.getObjectId(), next);
+		committed.add(() -> {
+			p.getPlayerAppearance().setHideMane(hide);
+			p.getController().onChangedPlayerAttributes();
+		});
+		return hide ? "Back mane hidden." : "Back mane shown.";
 	}
 
 	private static Item target(Player p, Map<String,String> args) {

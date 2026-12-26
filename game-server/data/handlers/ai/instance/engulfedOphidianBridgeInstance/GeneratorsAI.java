@@ -12,7 +12,7 @@ import ai.ActionItemNpcAI;
 @AIName("engulfedophidiangens")
 public class GeneratorsAI extends ActionItemNpcAI {
 
-	private Npc flag;
+	private volatile Npc flag;
 
 	public GeneratorsAI(Npc owner) {
 		super(owner);
@@ -74,18 +74,23 @@ public class GeneratorsAI extends ActionItemNpcAI {
 		}
 	}
 
+	private void deleteFlag() {
+		Npc current = flag;
+		flag = null;
+		if (current != null && current.isSpawned())
+			current.getController().delete();
+	}
+
 	@Override
 	protected void handleDespawned() {
 		super.handleDespawned();
-		if (flag != null)
-			flag.getController().delete();
+		deleteFlag();
 	}
 
 	@Override
 	protected void handleDied() {
 		super.handleDied();
-		if (flag != null)
-			flag.getController().delete();
+		deleteFlag();
 	}
 
 }

@@ -22,9 +22,10 @@ final class PlayerBotPopulationManager {
  record Work(PlayerBotSession session,int level,boolean full,String reason,Action action,int mask) {
   Work(PlayerBotSession session,int level,boolean full,String reason){this(session,level,full,reason,level==0?Action.REVIVE:Action.REBUILD,0);}
  }
+ private static final long ACTOR_POLL_MS=5000L,PLAYED_FLUSH_MS=60000L;
  private static final class State {
-  final Properties values;long observed;boolean login=true;
-  State(Properties values,long now,int level){this.values=values;observed=now;}
+  final Properties values;long observed,lastFlushedMillis,lastFlushedAt;boolean login=true,newlyCreated;
+  State(Properties values,long now,int level,boolean newlyCreated){this.values=values;observed=now;lastFlushedMillis=number("levelPlayedMillis");lastFlushedAt=now;this.newlyCreated=newlyCreated;}
   long number(String key){return Long.parseLong(values.getProperty(key,"0"));}
   void number(String key,long value){values.setProperty(key,Long.toString(value));}
  }
@@ -38,7 +39,7 @@ final class PlayerBotPopulationManager {
  private final Map<Integer,java.util.concurrent.ConcurrentLinkedQueue<LevelChange>> levelChanges=new java.util.concurrent.ConcurrentHashMap<>();
  private List<PlayerBotPopulationLevels.Band> elyos=List.of(),asmodians=List.of();
  private Set<Integer> friends=Set.of(),humanLegions=Set.of();
- private long nextCensus,nextPending,nextProtection,loginAllowedAt,lastHuman,emptySince;
+ private long nextCensus,nextPending,nextProtection,loginAllowedAt,lastHuman,emptySince,nextActorPoll;
  private int pendingBudget;private String configuration="";
  private long nextQueueCensus,nextQueueAdmission;private volatile List<AutoGroupService.PopulationQueue> queues=List.of();
  private record QueueAttempt(int character,int mask) {}
@@ -63,7 +64,7 @@ final class PlayerBotPopulationManager {
  private boolean realLegion(Player bot) {return bot.getLegion()!=null && humanLegions.contains(bot.getLegion().getLegionId());}
  private boolean queueSafe(PlayerBotSession session) {
   var bot=session.bot();return global(bot) && !PlayerBotRoadDuty.assigned(bot) && session.autonomous() && !session.closing() && bot.isSpawned() && !bot.isDead()
-   && !bot.isInInstance() && !bot.isInTeam() && !session.worldExcursion() && !bot.isCasting() && !bot.isTrading() && !bot.isLooting()
+   && !bot.isInInstance() && !bot.isInTeam() && !session.worldExcursion() && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)==null && !bot.isCasting() && !bot.isTrading() && !bot.isLooting()
    && !bot.getController().isInCombat() && !bot.isFlying() && bot.getFlightPath()==null && bot.canPerformMove()
    && !PlayerBotFindGroup.committed(bot) && !(bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController move
     && (move.ridingPlatform() || move.traversingHeight()));
@@ -77,7 +78,7 @@ final class PlayerBotPopulationManager {
  boolean safe(PlayerBotSession session) {
   Player bot=session.bot();
   return global(bot) && session.autonomous() && !session.closing() && bot.isSpawned() && !bot.isDead()
-   && !bot.isInInstance() && !session.worldExcursion() && !humanParty(bot) && !bot.isCasting() && !bot.isTrading() && !bot.isLooting()
+   && !bot.isInInstance() && !session.worldExcursion() && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)==null && !humanParty(bot) && !bot.isCasting() && !bot.isTrading() && !bot.isLooting()
    && !bot.isFlying() && bot.getFlightPath()==null && !bot.isUsingFlightTransporterOrWindstream() && bot.canPerformMove()
    && !bot.getController().isInCombat() && bot.getAggroList().stream().findAny().isEmpty()
    && !AutoGroupService.getInstance().isLookingForInstance(bot)
@@ -89,16 +90,25 @@ final class PlayerBotPopulationManager {
  private State state(Player bot,long now)throws IOException {
   var known=states.get(bot.getObjectId());if(known!=null)return known;
   var values=PlayerBotMetadata.load(bot.getAccount().getId(),bot.getObjectId(),"population",null);
-  if(values.isEmpty()) {
+  boolean created=values.isEmpty();
+  if(created) {
    values.setProperty("account",Integer.toString(bot.getAccount().getId()));values.setProperty("character",Integer.toString(bot.getObjectId()));
    values.setProperty("lastLevel",Integer.toString(bot.getLevel()));values.setProperty("levelPlayedMillis","0");
    // Donor login defers the initial refresh instead of doing a factory burst in the login callback.
    values.setProperty("randomizeAt",Long.toString(now+1000L*PlayerBotPopulationPolicy.between(random,3,Math.max(4,PlayerBotConfig.POPULATION_UPDATE_INTERVAL_SECONDS*2/5))));
   }
-  known=new State(values,now,bot.getLevel());states.put(bot.getObjectId(),known);return known;
+  known=new State(values,now,bot.getLevel(),created);states.put(bot.getObjectId(),known);return known;
  }
  private static void queueMetadata(Player bot,State state)throws IOException {
   PlayerBotMetadata.save(bot.getAccount().getId(),bot.getObjectId(),"population",state.values);
+  state.lastFlushedMillis=state.number("levelPlayedMillis");
+  state.lastFlushedAt=System.currentTimeMillis();
+ }
+ /** Flush in-memory levelPlayedMillis before logout/final save so no played time is lost. */
+ void flushBeforeSave(Player bot)throws IOException {
+  if(!global(bot))return;
+  var state=states.get(bot.getObjectId());
+  if(state!=null && state.number("levelPlayedMillis")!=state.lastFlushedMillis)queueMetadata(bot,state);
  }
  private void configure() {
   PlayerBotPopulationConfig.validate();var settings=PlayerBotPopulationPolicy.settings();
@@ -177,6 +187,8 @@ final class PlayerBotPopulationManager {
   var queueWork=queueWork(actors,now);if(queueWork!=null)return queueWork;
   if(PlayerBotPopulationConfig.BRACKETS && now>=nextCensus){nextCensus=now+1000L*PlayerBotPopulationConfig.BRACKET_CHECK;census(actors);}
   if(now>=nextPending){nextPending=now+1000L*PlayerBotPopulationConfig.PENDING_CHECK;pendingBudget=PlayerBotPopulationConfig.PROCESS_LIMIT==0?120:PlayerBotPopulationConfig.PROCESS_LIMIT;}
+  if(now<nextActorPoll && levelChanges.isEmpty())return null;
+  nextActorPoll=now+ACTOR_POLL_MS;
   int cold=0;Work selected=null;
   for(var session:actors) {
    if(!states.containsKey(session.bot().getObjectId()) && ++cold>Math.min(120,PlayerBotConfig.POPULATION_PER_INTERVAL))continue;
@@ -187,7 +199,8 @@ final class PlayerBotPopulationManager {
     if(queueReservations.containsKey(bot.getObjectId()) && state.number("pendingLevel")==0)continue;
     bot.getCommonData().setNoExp(PlayerBotPopulationConfig.FIXED_LEVELS);
     int last=(int)state.number("lastLevel"),current=bot.getLevel();boolean natural=current==last+1;
-    if(last!=current){state.number("lastLevel",current);state.number("levelPlayedMillis",0);}
+    boolean metadataDirty=state.newlyCreated;state.newlyCreated=false;
+    if(last!=current){state.number("lastLevel",current);state.number("levelPlayedMillis",0);metadataDirty=true;}
     else state.number("levelPlayedMillis",Math.addExact(state.number("levelPlayedMillis"),Math.max(0,now-state.observed)));
     state.observed=now;boolean login=state.login;state.login=false;
     int target=excluded(session,false)?0:resetTarget(state,current,login,false);
@@ -196,14 +209,15 @@ final class PlayerBotPopulationManager {
      hookObserved=true;
      if(target==0 && !excluded(session,false))target=resetTarget(state,change.newLevel(),false,change.newLevel()==change.oldLevel()+1);
     }
+    if(changes!=null && changes.isEmpty())levelChanges.remove(bot.getObjectId(),changes);
     // The first poll can observe a level change that predates hook publication.
     if(target==0 && natural && !hookObserved && !excluded(session,false))target=resetTarget(state,current,false,true);
     boolean playedDue=now>=state.number("playedCheckAt");
-    if(playedDue)state.number("playedCheckAt",now+1000L*PlayerBotPopulationConfig.PLAYED_CHECK);
+    if(playedDue){state.number("playedCheckAt",now+1000L*PlayerBotPopulationConfig.PLAYED_CHECK);metadataDirty=true;}
     if(target==0 && PlayerBotPopulationConfig.RESET && PlayerBotPopulationConfig.RESTRICT_PLAYED && playedDue
      && PlayerBotPopulationConfig.RESET_MAX>0 && current>=PlayerBotPopulationConfig.RESET_MAX && !excluded(session,false))target=resetTarget(state,current,true,false);
-    if(target>0 && state.number("pendingLevel")==0){state.number("pendingLevel",target);state.values.setProperty("pendingFull","true");state.values.setProperty("pendingReason","reset");}
-    queueMetadata(bot,state);
+    if(target>0 && state.number("pendingLevel")==0){state.number("pendingLevel",target);state.values.setProperty("pendingFull","true");state.values.setProperty("pendingReason","reset");metadataDirty=true;}
+    if(metadataDirty || now-state.lastFlushedAt>=PLAYED_FLUSH_MS && state.number("levelPlayedMillis")!=state.lastFlushedMillis)queueMetadata(bot,state);
     if(reviveAllowed(session) && reviveDue(bot,now) && selected==null)selected=new Work(session,0,false,"scheduled revival");
     if(!bot.isDead() && state.number("deadUntil")!=0)revived(bot);
     if(state.number("pendingLevel")>0) {
@@ -237,6 +251,27 @@ final class PlayerBotPopulationManager {
   return legionActor==null?null:new Work(legionActor,0,false,"native generated legion membership",Action.LEGION,0);
  }
  private static int queueNeed(AutoGroupService.PopulationQueue queue,Race race) {
+  var type=com.aionemu.gameserver.model.autogroup.AutoGroupType.getAGTByMaskId(queue.maskId());
+  if(type!=null && type.isPvpArena()) {
+   int maxTotal=Math.max(
+    com.aionemu.gameserver.dataholders.DataManager.INSTANCE_COOLTIME_DATA.getMaxMemberCount(queue.mapId(),Race.ELYOS),
+    com.aionemu.gameserver.dataholders.DataManager.INSTANCE_COOLTIME_DATA.getMaxMemberCount(queue.mapId(),Race.ASMODIANS));
+   int elyosBots=queue.elyosBots(),asmoBots=queue.asmodianBots();
+   int elyosQueued=queue.elyosPlayers()+elyosBots,asmoQueued=queue.asmodianPlayers()+asmoBots;
+   int sideQueuedNeed=0;
+   if(queue.elyosPlayers()+queue.asmodianPlayers()>0) {
+    int queuedOpen=Math.max(0,maxTotal-(elyosQueued+asmoQueued));
+    int e=elyosQueued,a=asmoQueued;
+    for(int i=0;i<queuedOpen;i++) {
+     if(e<=a){e++;if(race==Race.ELYOS)sideQueuedNeed++;}
+     else{a++;if(race==Race.ASMODIANS)sideQueuedNeed++;}
+    }
+    return sideQueuedNeed+(race==Race.ELYOS?queue.elyosOpenSeats():queue.asmodianOpenSeats());
+   }
+   int sideInstOpen=race==Race.ELYOS?queue.elyosOpenSeats():queue.asmodianOpenSeats();
+   int sideBots=race==Race.ELYOS?elyosBots:asmoBots;
+   return Math.max(0,sideInstOpen-sideBots);
+  }
   int occupants=race==Race.ELYOS?queue.elyosPlayers()+queue.elyosBots():queue.asmodianPlayers()+queue.asmodianBots();
   int capacity=queue.elyosPlayers()+queue.asmodianPlayers()>0
    ?com.aionemu.gameserver.dataholders.DataManager.INSTANCE_COOLTIME_DATA.getMaxMemberCount(queue.mapId(),race):0;
@@ -292,7 +327,14 @@ final class PlayerBotPopulationManager {
    if(admission!=null)selected=new Work(present.get(admission.character()),admission.level(),admission.level()>0,
     admission.level()==0?"native queue population demand":"native queue level range",admission.level()==0?Action.QUEUE_JOIN:Action.REBUILD,queue.maskId());
   }
-  queuePool=diagnostics.toString();return selected;
+  queuePool=diagnostics.toString();
+  if(selected!=null && selected.action()==Action.QUEUE_JOIN) {
+   int totalNeed=0;
+   for(var queue:queues)if(queue.maskId()==selected.mask() && queue.humanDemand() && queueOpen(queue.maskId()))
+    totalNeed+=queueNeed(queue,Race.ELYOS)+queueNeed(queue,Race.ASMODIANS);
+   if(totalNeed>=4)nextQueueAdmission=now+200;
+  }
+  return selected;
  }
  private final java.util.Map<Integer,Long> landingRetries=new java.util.concurrent.ConcurrentHashMap<>();
  void loaded(Player bot)throws SQLException,IOException {legions.assign(bot);}
@@ -334,7 +376,7 @@ final class PlayerBotPopulationManager {
  private void protectionNow()throws IOException {try{nextProtection=0;protection(System.currentTimeMillis());}catch(SQLException e){throw new IOException("Cannot verify native population protections",e);}}
  void started(Work work){if(pending.remove(work.session().bot().getObjectId())!=null)pendingBudget=Math.max(0,pendingBudget-1);}
  void closed(Player bot){closedId(bot.getObjectId());}
- void closedId(int id){PlayerBotCampSafety.closed(id);PlayerBotDetailTier.closed(id);PlayerBotUpgradeHunts.forget(id);PlayerBotMarketUpgrades.forget(id);PlayerBotLeanings.closed(id);PlayerBotPvpPresence.closed(id);PlayerBotSieges.forget(id);PlayerBotBases.forget(id);PlayerBotDredgion.forget(id);PlayerBotBattlegroundPlay.forget(id);PlayerBotDuels.forget(id);states.remove(id);pending.remove(id);levelChanges.remove(id);legions.closed(id);}
+ void closedId(int id){PlayerBotCampSafety.closed(id);PlayerBotDetailTier.closed(id);PlayerBotUpgradeHunts.forget(id);PlayerBotMarketUpgrades.forget(id);PlayerBotLeanings.closed(id);PlayerBotPvpPresence.closed(id);PlayerBotSieges.forget(id);PlayerBotAhserion.forget(id);PlayerBotBases.forget(id);PlayerBotDredgion.forget(id);PlayerBotBattlegroundPlay.forget(id);PlayerBotDuels.forget(id);states.remove(id);pending.remove(id);levelChanges.remove(id);legions.closed(id);}
  void levelChanged(Player bot,int oldLevel,int newLevel) {
   if(global(bot) && bot.isSpawned() && newLevel==oldLevel+1)
    levelChanges.computeIfAbsent(bot.getObjectId(),id->new java.util.concurrent.ConcurrentLinkedQueue<>()).add(new LevelChange(oldLevel,newLevel));
@@ -363,7 +405,9 @@ final class PlayerBotPopulationManager {
     state.number("deathStreak",PlayerBotPopulationPolicy.deathStreak(state.number("deathStreak"),state.number("lastLanding"),now));
     // First sight of this death: the body still lies where the bot died.
     if(bot.getPosition()!=null) {
-     boolean dormant=!PlayerBotWorldActivity.occupied(bot);
+     boolean dormant=!PlayerBotWorldActivity.occupied(bot) && !PlayerBotSieges.activeParticipant(bot)
+      && !PlayerBotAhserion.activeParticipant(bot) && !PlayerBotBattlegroundPlay.activeMatch(bot)
+      && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)==null;
      PlayerBotCampSafety.recordDeath(bot.getWorldId(),bot.getX(),bot.getY(),bot.getLevel(),dormant,now);
      PlayerBotCampSafety.died(bot.getObjectId(),dormant);
     }

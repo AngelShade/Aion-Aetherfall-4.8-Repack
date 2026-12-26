@@ -1,12 +1,16 @@
 package com.aionemu.gameserver.services.dynamicevents;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+
+import com.aionemu.gameserver.model.Race;
 
 /** One event chain as written in config/dynamic-events/chains/*.json (field names are the file's keys). */
 public final class EventChain {
 
-	public enum Type { KILL, ESCORT, BOSS }
+	public enum Type { KILL, ESCORT, BOSS, DESTROY, DEFEND, RESCUE, CAPTURE, COLLECT }
 
 	/** Which native monsters a stage spawns. BOSS is the chain's leader. */
 	public enum Rating { NORMAL, ELITE, BOSS }
@@ -21,9 +25,22 @@ public final class EventChain {
 	public String trigger = WARDEN;
 	/** A failed chain leaves the raiders holding the road (EventWorld) until players retake it or the hold expires. */
 	public boolean occupyOnFailure;
+	/** Optional rare named item template ID dropped by this chain's leader chest or completion. */
+	public int namedDrop;
+	/** Optional preferred native enemy races (falling back to any hostile native monsters on the map). */
+	public List<String> races = new ArrayList<>();
 	/** Optional fixed times, like a world boss timer: every everyMinutes, at atMinute past the period (server time). */
 	public Schedule schedule;
 	public List<Stage> stages = new ArrayList<>();
+
+	public Set<Race> preferredRaces() {
+		if (races == null || races.isEmpty())
+			return Set.of();
+		var set = EnumSet.noneOf(Race.class);
+		for (String name : races)
+			set.add(Race.valueOf(name));
+		return Set.copyOf(set);
+	}
 
 	public static final class Schedule {
 		public int everyMinutes, atMinute;
@@ -31,6 +48,8 @@ public final class EventChain {
 
 	public static final class Stage {
 		public String id = "", type = "KILL", title = "", objective = "", success = END, failure = FAIL, rating = "NORMAL";
+		/** Optional native object template key for DESTROY, DEFEND, RESCUE or COLLECT stages. */
+		public String object = "";
 		/** Base count of monsters to defeat (KILL), ambushes on the way (ESCORT) or reinforcements per phase (BOSS). */
 		public int count = 1;
 		/** Extra count per participant beyond the first, in percent (100 = one more per participant). */

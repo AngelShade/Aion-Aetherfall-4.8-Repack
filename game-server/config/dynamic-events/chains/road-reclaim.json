@@ -5,6 +5,7 @@
   "maxLevel": 65,
   "weight": 1,
   "trigger": "occupied",
+  "namedDrop": 121099001,
   "first": "drive-out",
   "stages": [
     {

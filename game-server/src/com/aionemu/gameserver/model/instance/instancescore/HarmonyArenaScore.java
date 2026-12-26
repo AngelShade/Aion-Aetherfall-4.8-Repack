@@ -1,8 +1,8 @@
 package com.aionemu.gameserver.model.instance.instancescore;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.aionemu.gameserver.model.autogroup.AGPlayer;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -15,7 +15,7 @@ import com.aionemu.gameserver.world.WorldMapInstance;
  */
 public class HarmonyArenaScore extends PvPArenaScore {
 
-	private final List<HarmonyGroupReward> groups = new ArrayList<>();
+	private final List<HarmonyGroupReward> groups = new CopyOnWriteArrayList<>();
 
 	public HarmonyArenaScore(WorldMapInstance instance) {
 		super(instance);
@@ -50,7 +50,13 @@ public class HarmonyArenaScore extends PvPArenaScore {
 	}
 
 	public void addHarmonyGroup(HarmonyGroupReward reward) {
-		groups.add(reward);
+		if (reward != null && !groups.contains(reward))
+			groups.add(reward);
+	}
+
+	public void removeHarmonyGroup(HarmonyGroupReward reward) {
+		if (reward != null)
+			groups.remove(reward);
 	}
 
 	public List<HarmonyGroupReward> getGroups() {
@@ -59,11 +65,12 @@ public class HarmonyArenaScore extends PvPArenaScore {
 
 	@Override
 	public int getRank(PvPArenaPlayerReward reward) {
-		List<HarmonyGroupReward> sortedByPoints = groups.stream().sorted(Comparator.comparing(HarmonyGroupReward::getScorePoints)).toList();
-
-		int rank = -1;
-		for (PvPArenaPlayerReward r : sortedByPoints) {
-			if (r.getScorePoints() >= reward.getScorePoints())
+		if (reward == null)
+			return 0;
+		int rank = 0;
+		int scorePoints = reward.getScorePoints();
+		for (PvPArenaPlayerReward r : groups) {
+			if (r.getScorePoints() > scorePoints)
 				rank++;
 		}
 		return rank;

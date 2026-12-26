@@ -61,9 +61,13 @@ public class KiskAI extends NpcAI {
 				@Override
 				public void acceptRequest(Creature requester, Player responder, int requestId) {
 					if (!decisionTaken) {
-						// Check again if it's full (If they waited to press OK)
+						decisionTaken = true;
+						// Check again if it's full or no longer allowed (If they waited to press OK)
 						if (!getOwner().canBind(responder)) {
-							PacketSendUtility.sendPacket(responder, STR_CANNOT_REGISTER_BINDSTONE_HAVE_NO_AUTHORITY());
+							if (getOwner().getCurrentMemberCount() >= getOwner().getMaxMembers())
+								PacketSendUtility.sendPacket(responder, STR_CANNOT_REGISTER_BINDSTONE_FULL());
+							else
+								PacketSendUtility.sendPacket(responder, STR_CANNOT_REGISTER_BINDSTONE_HAVE_NO_AUTHORITY());
 							return;
 						}
 						KiskService.getInstance().onBind(getOwner(), responder);

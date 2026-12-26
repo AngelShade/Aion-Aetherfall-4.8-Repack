@@ -60,7 +60,7 @@ public class CM_AUTO_GROUP extends AionClientPacket {
 				PeriodicInstanceManager.getInstance().handleRequest(player, instanceMaskId);
 				break;
 			case 105:
-				// DredgionRegService.getInstance().failedEnterDredgion(player);
+				AutoGroupService.getInstance().failedEnter(player, instanceMaskId);
 				break;
 		}
 	}

@@ -82,6 +82,9 @@ public final class PlayerBotLedgeLeapCheck {
   check(run(box,0,0,20,10,0,PlayerBotLedgeLeap.Tier.LEAP,false,Float.NEGATIVE_INFINITY)==null,"walls stop the arc tier");
   var ghost=run(box,0,0,20,10,0,PlayerBotLedgeLeap.Tier.GHOST,false,Float.NEGATIVE_INFINITY);
   check(ghost!=null && Math.abs(ghost.landing().z())<.01,"the ghost tier gets out through the walls");
+  // Stacked ground with a buried sub-mesh beneath it: GHOST must never drop under the standable surface.
+  var stacked=map(quad(-20,20,-20,20,20,20),quad(-20,20,-20,20,18,18));
+  check(run(stacked,0,0,20,10,0,PlayerBotLedgeLeap.Tier.GHOST,false,Float.NEGATIVE_INFINITY)==null,"ghost tier never sinks beneath a standable floor");
   // Nothing to do on open flat ground, so a blocked route can never make a bot hop about.
   var flat=map(quad(-40,40,-40,40,0,0));
   for(var tier:new PlayerBotLedgeLeap.Tier[]{PlayerBotLedgeLeap.Tier.LEAP,PlayerBotLedgeLeap.Tier.GHOST})

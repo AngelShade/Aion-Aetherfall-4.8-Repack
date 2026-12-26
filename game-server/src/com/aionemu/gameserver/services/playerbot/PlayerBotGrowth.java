@@ -182,10 +182,11 @@ public final class PlayerBotGrowth {
  }
  public static void learnKill(Player bot,com.aionemu.gameserver.model.gameobjects.Npc npc) {
   PlayerBotWorldOutcomes.killed(bot);
+  boolean participated=bot.isPlayerBot() && PlayerBotRunRewards.participated(npc,bot);
+  PlayerBotHelpObjectives.kill(bot,npc,participated);
   if(!bot.isPlayerBot() || !PlayerBotRunRewards.learningEligible(npc,bot))return;
   learn(bot,switch(npc.getRating()){case HERO,LEGENDARY->50;case ELITE->20;default->5;});
   practice(bot,npc);
-  PlayerBotHelpObjectives.kill(bot,npc);
  }
  private static boolean open(Player bot,int quest) {
   var state=bot.getQuestStateList().getQuestState(quest);
@@ -265,9 +266,11 @@ public final class PlayerBotGrowth {
   }
  }
  static int mistakePercent(Player bot) {
+  float multiplier=com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_MISTAKE_MULTIPLIER;
+  if(!Float.isFinite(multiplier) || multiplier<=0f)return 0;
   try {
    var rank=profile(bot).combatRank();
-   return rank==null?0:rank.mistakePercent();
+   return rank==null?0:Math.clamp(Math.round(rank.mistakePercent()*multiplier),0,100);
   } catch(IOException | RuntimeException e) { return 0; }
  }
  private static String title(Enum<?> value){String name=value.name();return name.charAt(0)+name.substring(1).toLowerCase(java.util.Locale.ROOT);}
@@ -282,9 +285,16 @@ public final class PlayerBotGrowth {
   for(String name:names.split(",")) {
    if(name.isBlank() || name.length()>64 || ++asked>24)continue;
    var player=com.aionemu.gameserver.world.World.getInstance().getPlayer(name);
-   if(player==null || !player.isPlayerBot())continue;
-   try{var profile=profile(player);if(profile.traitsAssigned())out.append(identityLine(player.getName(),profile.autoEquipRarity(),profile.combatRank())).append(look?portraitFields(player):"").append('\n');}
-   catch(IOException | RuntimeException noIdentity){/* A bot with no growth record simply shows no label. */}
+   if(player==null)continue;
+   boolean written=false;
+   if(player.isPlayerBot()) {
+    try{var profile=profile(player);if(profile.traitsAssigned()){out.append(identityLine(player.getName(),profile.autoEquipRarity(),profile.combatRank())).append(look?portraitFields(player):"").append('\n');written=true;}}
+    catch(IOException | RuntimeException noIdentity){/* A bot with no growth record simply shows no label. */}
+   }
+   if(!written && look) {
+    String fields=portraitFields(player);
+    if(!fields.isEmpty())out.append(player.getName()).append("||").append(fields).append('\n');
+   }
   }
   return out.toString();
  }

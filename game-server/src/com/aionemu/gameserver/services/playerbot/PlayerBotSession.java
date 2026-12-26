@@ -56,15 +56,65 @@ public final class PlayerBotSession {
 	/** PvP flank circling: next step and side (PlayerBotPvpTactics). */
 	private long nextStrafe;
 	private boolean strafeLeft;
-	private long nextSkillRefresh, nextAttack, nextDecision;
+	private long nextSkillRefresh, nextAttack, nextDecision, lastSummonAt;
  private final Map<String,Long> deployments=new HashMap<>();
  private long nextDeployment, nextStealth;
  private static final long CAST_RETRY_MS=1500;
  private final Map<Integer,Long> castRetry=new HashMap<>();
  /** Null-tolerant: offline checks build sessions without running field initialisers. */
  private boolean castHeld(int skill){var held=castRetry;return held!=null && held.getOrDefault(skill,0L)>System.currentTimeMillis();}
+ private record UnreachableEnemy(float x,float y,float z,float failedRange,long until) {}
+ private static final long UNREACHABLE_ENEMY_MS=20_000L;
+ private Map<Integer,UnreachableEnemy> unreachableEnemies;
+ private UnreachableEnemy activeUnreachable(Creature target,long now) {
+  var map=unreachableEnemies;
+  if(target==null || map==null || map.isEmpty())return null;
+  var entry=map.get(target.getObjectId());
+  if(entry==null)return null;
+  if(now>=entry.until() || Math.hypot(bot.getX()-entry.x(),bot.getY()-entry.y())>=8.0 || Math.abs(bot.getZ()-entry.z())>=4.0) {
+   map.remove(target.getObjectId());
+   return null;
+  }
+  return entry;
+ }
+ private boolean unreachableEnemy(Creature target,long now) {
+  return activeUnreachable(target,now)!=null;
+ }
+ private void markUnreachableEnemy(Creature target,long now) {
+  markUnreachableEnemy(target,now,0f);
+ }
+ private void markUnreachableEnemy(Creature target,long now,float failedRange) {
+  if(target==null || target.getObjectId()==commandedTarget)return;
+  if(unreachableEnemies==null)unreachableEnemies=new HashMap<>();
+  if(unreachableEnemies.size()>32)unreachableEnemies.entrySet().removeIf(e->now>=e.getValue().until());
+  unreachableEnemies.put(target.getObjectId(),new UnreachableEnemy(bot.getX(),bot.getY(),bot.getZ(),failedRange,now+UNREACHABLE_ENEMY_MS));
+  if(autonomous() && PlayerBotSieges.activeParticipant(bot))PlayerBotSieges.markUnreachable(bot,target,now);
+ }
+ private float effectiveCombatReach() {
+  float weaponRange=bot.getGameStats()==null?1.5f:Math.max(1.5f,bot.getGameStats().getAttackRange().getCurrent()/1000f);
+  if(!PlayerBotCombatPosition.ranged(bot.getPlayerClass(),role) || skills==null)return weaponRange;
+  float best=weaponRange;
+  for(var e:skills)if(e.kind()==SkillKind.DAMAGE && e.range()>=8 && e.range()>best)best=e.range();
+  return best;
+ }
+ /** Only allies within heal reach and sight pause healer DPS (avoids 24-man siege alliance deadlocks). */
+ private boolean injuredAllyInReach(List<Player> members,double threshold) {
+  if(members==null || members.isEmpty())return false;
+  for(var p:members) {
+   if(p.isDead() || !p.isSpawned() || hp(p)>=threshold)continue;
+   if(p==bot || p.getWorldId()==bot.getWorldId() && p.getInstanceId()==bot.getInstanceId()
+    && PositionUtil.isInRange(bot,p,45) && GeoService.getInstance().canSee(bot,p))return true;
+  }
+  return false;
+ }
 	private volatile Role role;
 	private Order order = Order.FOLLOW;
+	private volatile int focusHealTargetId;
+	private volatile Boolean healerDpsOverride;
+	private volatile boolean saveMana;
+	private volatile long fleeUntil;
+	private long lastPullCallout, lastOomCallout, lastRezCallout;
+	private static final long CALLOUT_PULL_MS = 30_000L, CALLOUT_OOM_MS = 60_000L, CALLOUT_REZ_MS = 45_000L;
 	private final PlayerBotForcedFollow forcedFollow = new PlayerBotForcedFollow();
 	private final PlayerBotRecall.FollowProgress followProgress = new PlayerBotRecall.FollowProgress();
 	private final PlayerBotFollowMotion followMotion;
@@ -73,7 +123,7 @@ public final class PlayerBotSession {
 	private long nextDirectFollowCheck, engagedAt;
 	private boolean engagedValue;
 	boolean forcedFollow() { return forcedFollow != null && forcedFollow.active(); }
-	private boolean areaSkills;
+	private boolean areaSkills = true;
 	private boolean consumables = true;
 	private boolean autoGear;
 	private final boolean recruit;
@@ -94,6 +144,8 @@ public final class PlayerBotSession {
  private volatile boolean worldDormant;
  private boolean worldSleepRequested;
  private boolean wasInDredgion;
+ private boolean wasInBg;
+ private boolean wasInDynamicEvent;
  private boolean endingWorldControl;
  void endWorldControl() { endingWorldControl=true; }
  /** Dungeon run, owner relogging (PlayerBotFindGroup.holdsForRelog): stay active where it is, no follow, recall or transfer. */
@@ -103,11 +155,29 @@ public final class PlayerBotSession {
  private boolean detached() { return endingWorldControl || relogHold; }
  boolean dormant(){return worldDormant;}
  boolean activityTransition(){return worldDormant && PlayerBotWorldActivity.allowed(this) || !worldDormant && !PlayerBotWorldActivity.allowed(this);}
- boolean needsDecision(){return !worldDormant || PlayerBotWorldActivity.allowed(this) || settlingCombat() || PlayerBotWater.endangered(bot) || PlayerBotProfessions.dormantDue(this,System.currentTimeMillis()) || PlayerBotCare.dormantDue(this,System.currentTimeMillis()) || PlayerBotOffscreenTurnIns.due(this,System.currentTimeMillis()) || PlayerBotPvpPresence.due(this);}
+ boolean needsDecision(){return needsDecision(System.currentTimeMillis());}
+ boolean needsDecision(long now){return !worldDormant || PlayerBotWorldActivity.allowed(this) || settlingCombat() || PlayerBotWater.endangered(bot) || PlayerBotProfessions.dormantDue(this,now) || PlayerBotCare.dormantDue(this,now) || PlayerBotOffscreenTurnIns.due(this,now) || PlayerBotPvpPresence.due(this);}
  /** Phase 1.2: the native reward dialog for a sleeping bot standing beside its reward NPC. */
  boolean turnInOffscreen(Npc npc,int quest){return quests.turnInOffscreen(bot,npc,quest,role);}
  private final int idleReaction=java.util.concurrent.ThreadLocalRandom.current().nextInt(10,31);
  private final PlayerBotMovementCadence movementCadence=new PlayerBotMovementCadence();
+ private static final java.lang.reflect.Field AGGRO_MAP;
+ static {
+  java.lang.reflect.Field field = null;
+  try {
+   field = com.aionemu.gameserver.controllers.attack.AggroList.class.getDeclaredField("aggroList");
+   field.setAccessible(true);
+  } catch (ReflectiveOperationException ignored) {}
+  AGGRO_MAP = field;
+ }
+ private static boolean aggroEmpty(com.aionemu.gameserver.controllers.attack.AggroList list) {
+  if (list == null) return true;
+  if (AGGRO_MAP != null) {
+   try { return ((Map<?, ?>) AGGRO_MAP.get(list)).isEmpty(); }
+   catch (IllegalAccessException | RuntimeException ignored) {}
+  }
+  return false;
+ }
  long reactionDelay(){
   if(PlayerBotWater.endangered(bot))return 100;
   if(activityTransition())return worldSleepRequested && !worldDormant?500:100;
@@ -115,15 +185,27 @@ public final class PlayerBotSession {
   if(order!=Order.STAY && pets!=null && pets.needsFollow(bot))return 200;
   if(navigation!=null && navigation.waitingForSearchTurn() || pets!=null && pets.waitingForSearchTurn())return 100;
   boolean resting=bot.isInState(CreatureState.RESTING);
-  boolean threatened=resting && bot.getAggroList().stream().anyMatch(a->a.getHate()>0 && !a.getAttacker().isDead()
+  boolean threatened=resting && !aggroEmpty(bot.getAggroList()) && bot.getAggroList().stream().anyMatch(a->a.getHate()>0 && !a.getAttacker().isDead()
    && a.getAttacker().isSpawned() && bot.getKnownList().sees(a.getAttacker()));
   boolean active=loot.pending() || supporting || threatened || !resting && (bot.getController().isInCombat() || engine.getState()==State.COMBAT || autonomous() && questTarget!=0);
   long ordinary=PlayerBotDecisionSchedule.reaction(!autonomous(),active,resting,resting?idleReaction*5:idleReaction);
   boolean moving=movementCadence!=null && bot.getMoveController()!=null
    && movementCadence.active(System.currentTimeMillis(),resting,bot.getMoveController().isInMove());
-  // Phase 2: out of every human's sight, idle thinking and path checks slow down; fights keep their pace.
-  if(autonomous() && !active && detail()==PlayerBotDetailTier.Tier.NEAR)return PlayerBotDetailTier.nearReaction(ordinary,moving);
-  return PlayerBotMovementCadence.reaction(ordinary,moving);}
+  // Match mod-playerbots GetReactDelay: fast 250 ms combat reaction in a player's view (and FORCED combat),
+  // while out-of-sight idle thinking and path checks slow down.
+  if(autonomous() && !resting) {
+   var tier=detail();
+   if(active && tier==PlayerBotDetailTier.Tier.SEEN)ordinary=Math.min(ordinary,250L);
+   else if(!active && tier==PlayerBotDetailTier.Tier.NEAR)return PlayerBotDetailTier.nearReaction(ordinary,moving);
+   else if(active && tier==PlayerBotDetailTier.Tier.FORCED && PlayerBotDetailTier.enabled())ordinary=Math.min(ordinary,250L);
+  }
+  long result=PlayerBotMovementCadence.reaction(ordinary,moving);
+  long lockWait=nextDecision-System.currentTimeMillis();
+  if(!threatened && !resting && lockWait>0 && !bot.isCasting() && !companionFollowWanted()) {
+   if(active)result=Math.clamp(lockWait,50L,500L);
+   else if(lockWait>result)result=Math.min(lockWait,1000L);
+  }
+  return result;}
  private volatile PlayerBotDetailTier.Tier detail;
  private volatile long detailUntil;
  /** Cached for {@link PlayerBotDetailTier#RECHECK_MS} plus a per-bot stagger; map dormancy is always read live. */
@@ -143,6 +225,7 @@ public final class PlayerBotSession {
  private boolean forcedDetail(){
   if(bot.isDead() || !PlayerBotRevival.ready(bot) || bot.getController().isInCombat() || bot.isCasting() || bot.isTrading() || bot.isLooting()
    || bot.getFlightPath()!=null || bot.isUsingFlightTransporterOrWindstream() || bot.isInInstance() || loot.pending() || supporting
+   || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)!=null
    || bot.getInteractionTask()!=null && bot.getInteractionTask().isInProgress())return true;
   if(PlayerBotTeams.members(bot).stream().anyMatch(member->!member.isPlayerBot()))return true;
   return PlayerBotDetailTier.humanLegionHere(bot);
@@ -166,12 +249,16 @@ public final class PlayerBotSession {
 		navigation = new PlayerBotNavigation(bot,!autonomous());
 		followMotion = new PlayerBotFollowMotion(owner, bot);
 		if (world()) {
-			consumables = true; autoLoot = true; autoGear = true; questing = true;
+			areaSkills = true; consumables = true; autoLoot = true; autoGear = true; questing = true;
 			PlayerBotHelpObjectives.loaded(bot);
 			pvp.rifts.observe(this,System.currentTimeMillis());
 			return;
 		}
-		try { applyPreferences(PREFERENCES.load(owner.getAccount().getId(), bot.getObjectId(), role)); }
+		try {
+			applyPreferences(PREFERENCES.load(owner.getAccount().getId(), bot.getObjectId(), role));
+			var savedPrefs = PlayerBotMetadata.cached(owner.getAccount().getId(), bot.getObjectId(), "preferences");
+			if (savedPrefs != null && savedPrefs.isEmpty()) areaSkills = true;
+		}
 		catch (java.io.IOException e) { throw new IllegalArgumentException("Cannot load companion settings: " + e.getMessage(), e); }
 	}
 
@@ -184,6 +271,18 @@ public final class PlayerBotSession {
 			var members = PlayerBotTeams.members(bot);
 			return members.isEmpty() ? List.of(bot) : members;
 		}
+		if (autonomous() && PlayerBotBattlegroundPlay.aboardBasicBg(bot) && PlayerBotBattlegroundPlay.enabledForMap(bot.getWorldId())) {
+			var members = PlayerBotTeams.members(bot);
+			return members.isEmpty() ? List.of(bot) : members;
+		}
+		if (autonomous() && PlayerBotDynamicEvents.inEventGroup(bot)) {
+			var members = PlayerBotTeams.members(bot);
+			return members.isEmpty() ? List.of(bot) : members;
+		}
+		if (autonomous() && PlayerBotSieges.inSiegeTeam(bot)) {
+			var members = PlayerBotTeams.members(bot);
+			return members.isEmpty() ? List.of(bot) : members;
+		}
 		return autonomous() && PlayerBotRoadDuty.publicWarden(bot) && com.aionemu.gameserver.configs.main.PlayerBotWardenConfig.ENABLED
 			? PlayerBotWardens.party(bot) : autonomous() && !PlayerBotFindGroup.cooperative(bot) ? List.of(bot) : PlayerBotTeams.members(owner);
 	}
@@ -192,6 +291,9 @@ public final class PlayerBotSession {
 	public Player owner() { return owner; }
 	public Role combatRole() { return role; }
 	public synchronized Map<String, Object> snapshot() {
+		return snapshot(true);
+	}
+	public synchronized Map<String, Object> snapshot(boolean includeItems) {
 		Map<String, Object> state = new LinkedHashMap<>();
 		state.put("appearanceEnabled", PlayerBotAppearance.enabled());
 		state.put("name", bot.getName()); state.put("id", bot.getObjectId()); state.put("level", bot.getLevel());
@@ -212,26 +314,75 @@ public final class PlayerBotSession {
 		state.put("trade", PlayerBotProfessions.reason(bot));
 		if (world()) state.put("hire", PlayerBotHiring.state(owner, bot));
 		state.putAll(PlayerBotGearPolicy.snapshot(this));
-		state.put("inventoryLimit",bot.getInventory().getLimit());
-		state.put("inventory", PlayerBotAppearance.inventory(this,java.util.stream.Stream.concat(bot.getEquipment().getEquippedItems().stream(), bot.getInventory().getItems().stream())
-			.map(item -> {
+		var bagCtx = PlayerBotBagCleanup.context(this);
+		var bagSummary = PlayerBotBagCleanup.summarize(this, bagCtx);
+		state.put("inventoryLimit", bot.getInventory().getLimit());
+		state.put("wornCount", bagSummary.wornCount());
+		state.put("carriedCount", bagSummary.carriedCount());
+		state.put("freeSlots", bagSummary.freeSlots());
+		state.put("junkCount", bagSummary.junkCount());
+		state.put("junkValue", bagSummary.junkValue());
+		state.put("boxCount", bagSummary.boxCount());
+		state.put("inventoryLoaded", includeItems);
+		if (includeItems) {
+			boolean privateCompanion = PlayerBotWarehouse.privateOwner(this);
+			var cubeItems = bot.getInventory().getItems();
+			Map<Integer, Long> marketPrices = privateCompanion ? com.aionemu.gameserver.services.CentralMarketService.liveUnitPrices(cubeItems) : Map.of();
+			var items = new ArrayList<Map<String, Object>>(bagSummary.wornCount() + bagSummary.carriedCount());
+			for (var item : bot.getEquipment().getEquippedItems()) {
 				long mask = item.getItemTemplate().getItemSlot();
-				// Ordinary cube items have no equipment slots; retain them in the panel.
-				return PlayerBotItemView.decorate(Map.of("id", item.getObjectId(), "itemId", item.getItemId(), "name", item.getItemTemplate().getName(), "count", item.getItemCount(),
-					"equipped", item.isEquipped(), "bankable", PlayerBotWarehouse.bankable(item), "mailable", PlayerBotMail.sendable(item), "legionStorable", PlayerBotLegionStorage.eligible(item), "slots", mask == 0 ? List.of() : java.util.Arrays.stream(com.aionemu.gameserver.model.items.ItemSlot.getSlotsFor(mask)).map(Enum::name).toList()),item);
-			}).toList()));
-		PlayerBotWarehouse.snapshot(this,state);
+				var base = new LinkedHashMap<String, Object>();
+				base.put("id", item.getObjectId()); base.put("itemId", item.getItemId());
+				base.put("name", item.getItemTemplate().getName()); base.put("count", item.getItemCount());
+				base.put("equipped", true); base.put("bankable", false); base.put("mailable", false);
+				base.put("legionStorable", false); base.put("usable", false);
+				base.put("sellable", false); base.put("sellPrice", 0L); base.put("junk", false);
+				base.put("openable", false); base.put("discardable", false);
+				base.put("marketBuyable", false); base.put("marketBuyPrice", 0L);
+				base.put("slots", mask == 0 ? List.of() : java.util.Arrays.stream(com.aionemu.gameserver.model.items.ItemSlot.getSlotsFor(mask)).map(Enum::name).toList());
+				items.add(PlayerBotItemView.decorate(base, item));
+			}
+			for (var item : cubeItems) {
+				long mask = item.getItemTemplate().getItemSlot();
+				boolean sellable = privateCompanion && PlayerBotBagCleanup.sellable(bot, item, bagCtx.sellModifier()) && !bagCtx.savedRefIds().contains(item.getObjectId());
+				long sellPrice = sellable ? PlayerBotBagCleanup.stackSellPrice(item, bagCtx.sellModifier()) : 0L;
+				boolean junk = sellable && PlayerBotBagCleanup.isJunk(this, item, bagCtx);
+				boolean openable = privateCompanion && PlayerBotBagCleanup.openable(bot, item);
+				boolean discardable = privateCompanion && PlayerBotBagCleanup.discardable(this, item, bagCtx);
+				boolean marketBuyable = privateCompanion && PlayerBotItemTransfer.marketBuyable(this, item);
+				long marketUnit = marketPrices.getOrDefault(item.getObjectId(), 0L);
+				long marketBuyPrice = marketBuyable && marketUnit > 0 ? PlayerBotItemTransfer.marketBuyTotal(item, marketUnit) : 0L;
+				var base = new LinkedHashMap<String, Object>();
+				base.put("id", item.getObjectId()); base.put("itemId", item.getItemId());
+				base.put("name", item.getItemTemplate().getName()); base.put("count", item.getItemCount());
+				base.put("equipped", false); base.put("bankable", PlayerBotWarehouse.bankable(item));
+				base.put("mailable", PlayerBotMail.sendable(item)); base.put("legionStorable", PlayerBotLegionStorage.eligible(item));
+				base.put("usable", PlayerBotItemUse.usable(bot, item));
+				base.put("sellable", sellable); base.put("sellPrice", sellPrice); base.put("junk", junk);
+				base.put("openable", openable); base.put("discardable", discardable);
+				base.put("marketBuyable", marketBuyable && marketBuyPrice > 0); base.put("marketBuyPrice", marketBuyPrice);
+				base.put("slots", mask == 0 ? List.of() : java.util.Arrays.stream(com.aionemu.gameserver.model.items.ItemSlot.getSlotsFor(mask)).map(Enum::name).toList());
+				items.add(PlayerBotItemView.decorate(base, item));
+			}
+			state.put("inventory", PlayerBotAppearance.inventory(this, items));
+			PlayerBotWarehouse.snapshot(this, state);
+			PlayerBotLegionStorage.snapshot(this, state);
+		} else {
+			state.put("inventory", List.of());
+			state.put("warehouse", List.of());
+			state.put("legionStorage", List.of());
+		}
 		PlayerBotMail.snapshot(this,state);
-        PlayerBotLegionStorage.snapshot(this,state);
 		state.put("quests", bot.getQuestStateList().getUncompletedQuests().stream().filter(q -> q.getStatus() == com.aionemu.gameserver.questEngine.model.QuestStatus.START || q.getStatus() == com.aionemu.gameserver.questEngine.model.QuestStatus.REWARD)
 			.map(q -> PlayerBotQuestJournal.describe(owner, bot, q)).toList());
   state.put("questCoverage",bot.getQuestStateList().getUncompletedQuests().stream().map(q->PlayerBotQuestMetadata.diagnostic(bot,q.getQuestId())).toList());
 		return state;
 	}
+	public boolean isGenerated() { return generated; }
 	boolean generated() { return generated; }
 	PlayerBotLease lease() { return lease; }
 	boolean closing() { return closing; }
-	void markClosing() { PlayerBotRecoveryIntent.clear(bot); PlayerBotHeadlessFlight.close(bot); PlayerBotWorldAscension.close(bot); PlayerBotWorldActivities.close(bot); PlayerBotSteelRake.close(bot); PlayerBotTrade.close(this); PlayerBotAppearance.close(this); PlayerBotRoadDuty.close(bot); closing = true; PlayerBotArbitration.clear(engine); PlayerBotQuestRoutes.close(bot); PlayerBotRevival.close(bot); cancelCharge(); navigation.stop(); pets.release(bot); bot.getObserveController().notifyMoveObservers(); bot.getController().cancelCurrentSkill(null); PlayerBotQuestSync.close(this); }
+	void markClosing() { PlayerBotRecoveryIntent.clear(bot); PlayerBotHeadlessFlight.close(bot); PlayerBotWorldAscension.close(bot); PlayerBotWorldActivities.close(bot); PlayerBotEncounters.close(bot); PlayerBotTrade.close(this); PlayerBotAppearance.close(this); PlayerBotRoadDuty.close(bot); PlayerBotChanter.forget(bot.getObjectId()); closing = true; PlayerBotArbitration.clear(engine); PlayerBotQuestRoutes.close(bot); PlayerBotRevival.close(bot); cancelCharge(); navigation.stop(); pets.release(bot); bot.getObserveController().notifyMoveObservers(); bot.getController().cancelCurrentSkill(null); PlayerBotQuestSync.close(this); }
 	private void cancelCharge() { if (chargeRelease != null) { chargeRelease.cancel(false); chargeRelease = null; } }
 	void releasePet() { pets.release(bot); }
 	int failed() { return ++failures; }
@@ -311,7 +462,7 @@ public final class PlayerBotSession {
 	private void applyOrder(Order value, boolean interrupt) {
 		if (closing) throw new IllegalArgumentException("Companion is waiting for dismissal/save.");
 		Objects.requireNonNull(value, "Companion order");
-		if (value != Order.FOLLOW) forcedFollow.cancel();
+		if (value != Order.FOLLOW) { forcedFollow.cancel(); fleeUntil = 0; }
 		// An unchanged command must not abort the committed native cast. A
 		// repeated FOLLOW still clears an explicit mission/attack when present.
 		if (!interrupt && order == value && mission == null && commandedTarget == 0 && !PlayerBotRecall.recalling(this)) return;
@@ -352,12 +503,34 @@ public final class PlayerBotSession {
 						: "it is not an eligible hostile target under the current combat settings."));
 		PlayerBotArbitration.clear(engine);
 		forcedFollow.cancel();
+		fleeUntil = 0;
 		if (order == Order.PASSIVE) {
 			order = Order.FOLLOW;
 			PlayerBotPartyBehavior.update(this, role, order);
 		}
 		stand();
 		commandedTarget = npc.getObjectId(); nextDecision = 0;
+	}
+	/** Applies a companion command across every selected session so one ineligible/closing companion cannot abort the rest. */
+	public static BatchResult applyEach(List<PlayerBotSession> sessions, java.util.function.Consumer<PlayerBotSession> action) {
+		int applied = 0, skipped = 0;
+		String firstError = null;
+		for (var session : sessions) {
+			try {
+				action.accept(session);
+				applied++;
+			} catch (IllegalArgumentException e) {
+				skipped++;
+				if (firstError == null) firstError = e.getMessage();
+			}
+		}
+		if (applied == 0 && firstError != null) throw new IllegalArgumentException(firstError);
+		return new BatchResult(applied, skipped, firstError);
+	}
+	public record BatchResult(int applied, int skipped, String firstError) {
+		public String format(String successMessage) {
+			return skipped == 0 ? successMessage : successMessage + " (" + skipped + " skipped: " + firstError + ")";
+		}
 	}
 	/** Tank half of PlayerBotMarks.pull: an explicit attack that the tag-and-return logic then shapes. */
 	synchronized void pullSelectedTarget(Npc npc) {
@@ -366,9 +539,64 @@ public final class PlayerBotSession {
 			throw new IllegalArgumentException(bot.getName() + " cannot pull that monster.");
 		PlayerBotArbitration.clear(engine);
 		forcedFollow.cancel();
+		fleeUntil = 0;
 		if (order != Order.FOLLOW) { order = Order.FOLLOW; PlayerBotPartyBehavior.update(this, role, order); }
 		stand();
 		commandedTarget = npc.getObjectId(); nextDecision = 0;
+		long now = System.currentTimeMillis();
+		if (!autonomous() && now - lastPullCallout >= CALLOUT_PULL_MS) {
+			lastPullCallout = now;
+			companionCallout("Pulling " + npc.getName() + " back to you.");
+		}
+	}
+	synchronized String setFocusHeal(String targetName) {
+		if (closing) throw new IllegalArgumentException("Companion is waiting for dismissal/save.");
+		if (targetName == null || targetName.isBlank() || targetName.equalsIgnoreCase("clear")
+			|| targetName.equalsIgnoreCase("none") || targetName.equalsIgnoreCase("off")) {
+			focusHealTargetId = 0;
+			PlayerBotArbitration.clear(engine);
+			return "Focus heal cleared.";
+		}
+		Player chosen = targetName.equalsIgnoreCase("me") ? owner
+			: party().stream().filter(p -> p.getName().equalsIgnoreCase(targetName)).findFirst().orElse(null);
+		if (chosen == null) throw new IllegalArgumentException("No party member named " + targetName + ".");
+		focusHealTargetId = chosen.getObjectId();
+		PlayerBotArbitration.clear(engine);
+		return "Focus healing " + chosen.getName() + ".";
+	}
+	synchronized void setHealerDps(boolean enabled) {
+		if (closing) throw new IllegalArgumentException("Companion is waiting for dismissal/save.");
+		healerDpsOverride = enabled;
+		PlayerBotArbitration.clear(engine);
+	}
+	synchronized void setSaveMana(boolean enabled) {
+		if (closing) throw new IllegalArgumentException("Companion is waiting for dismissal/save.");
+		saveMana = enabled;
+		PlayerBotArbitration.clear(engine);
+	}
+	synchronized void flee() {
+		if (closing) throw new IllegalArgumentException("Companion is waiting for dismissal/save.");
+		long now = System.currentTimeMillis();
+		fleeUntil = now + 8_000L;
+		forcedFollow.request(now);
+		PlayerBotRecoveryIntent.clear(bot);
+		if (order != Order.FOLLOW) { order = Order.FOLLOW; PlayerBotPartyBehavior.update(this, role, order); }
+		PlayerBotArbitration.clear(engine);
+		stand();
+		mission = null; commandedTarget = 0; questTarget = 0; nextDecision = 0;
+		cancelCharge(); navigation.stop(); pets.stop(bot); bot.setTarget(null);
+		bot.getController().cancelCurrentSkill(null);
+		status = "falling back to owner";
+	}
+	/** Concise, rate-limited party chat callout for companions only (never autonomous world bots or global chat). */
+	private void companionCallout(String text) {
+		if (autonomous() || closing || text == null || text.isBlank() || !bot.isSpawned()
+			|| owner == null || !owner.isOnline() || !PlayerBotTeams.same(bot, owner)) return;
+		var channel = owner.isInAlliance() ? com.aionemu.gameserver.model.ChatType.ALLIANCE : com.aionemu.gameserver.model.ChatType.GROUP;
+		for (var member : PlayerBotTeams.members(bot)) {
+			if (!member.isPlayerBot() && member.isOnline() && member.isSpawned())
+				PacketSendUtility.sendPacket(member, new com.aionemu.gameserver.network.aion.serverpackets.SM_MESSAGE(bot, text, channel));
+		}
 	}
 
 	synchronized boolean allowsEnemy(Creature npc) {
@@ -388,7 +616,7 @@ public final class PlayerBotSession {
 	}
 
 	void preparePopulationPlacement() { worldPlanningReason="population placement in progress"; navigation.stop(); pets.stop(bot); PlayerBotArbitration.clear(engine); PlayerBotQuestRoutes.close(bot); PlayerBotWorldActivities.close(bot); bot.setTarget(null); }
-	boolean worldExcursion() { return pvp.rifts.inProgress() || PlayerBotWorldActivity.occupied(bot) && PlayerBotProfessions.travelling(bot); }
+	boolean worldExcursion() { return pvp.rifts.inProgress() || PlayerBotSieges.activeParticipant(bot) || PlayerBotAhserion.activeParticipant(bot) || (!com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_ONLY_OCCUPIED_MAPS || PlayerBotWorldActivity.occupied(bot)) && PlayerBotProfessions.travelling(bot); }
 	Npc riftRally() { return pvp.rifts.rally(); }
 	/** PvP-1: hand a staged invader its rift; the normal rift walk and native entry follow. */
 	boolean inviteRift(Npc rift,long now) { return pvp.rifts.invite(bot,rift,now); }
@@ -397,18 +625,24 @@ public final class PlayerBotSession {
 	void standUp() { stand(); }
 	long riftRallyUntil() { return pvp.rifts.rallyUntil(); }
 	private volatile long settleQuietSince;
-	private boolean settlingCombat(){
+	boolean settlingCombat(){
 		if(bot.isDead())return false;
 		var pet=bot.getSummon();
 		if(bot.getController().isInCombat()){settleQuietSince=0;return true;}
+		// Zero-allocation fast path when neither bot nor pet has aggro entries.
+		boolean botHasAggro=!aggroEmpty(bot.getAggroList());
+		boolean petActive=pet!=null && pet.isSpawned() && !pet.isDead();
+		boolean petHasAggro=petActive && !aggroEmpty(pet.getAggroList());
+		boolean petAttacking=petActive && pet.getTarget() instanceof Npc enemy && enemy.isSpawned() && !enemy.isDead()
+			&& pet.getMode()==com.aionemu.gameserver.model.summons.SummonMode.ATTACK;
+		if(!botHasAggro && !petHasAggro && !petAttacking){settleQuietSince=0;return false;}
 		// The bot's own aggro list keeps entries after a mob resets; only an
 		// attacker that still hates the bot keeps it awake on an empty map.
-		boolean hated=bot.getAggroList().stream().anyMatch(a->a.getHate()>0 && !a.getAttacker().isDead() && a.getAttacker().isSpawned()
+		boolean hated=botHasAggro && bot.getAggroList().stream().anyMatch(a->a.getHate()>0 && !a.getAttacker().isDead() && a.getAttacker().isSpawned()
 			 && a.getAttacker().getWorldId()==bot.getWorldId() && a.getAttacker().getInstanceId()==bot.getInstanceId()
 			 && a.getAttacker().getAggroList().isHating(bot))
-			|| pet!=null && pet.isSpawned() && !pet.isDead() && (pet.getTarget() instanceof Npc enemy && enemy.isSpawned() && !enemy.isDead()
-			 && pet.getMode()==com.aionemu.gameserver.model.summons.SummonMode.ATTACK
-			 || pet.getAggroList().stream().anyMatch(a->a.getHate()>0 && !a.getAttacker().isDead() && a.getAttacker().isSpawned()));
+			|| petAttacking
+			|| petHasAggro && pet.getAggroList().stream().anyMatch(a->a.getHate()>0 && !a.getAttacker().isDead() && a.getAttacker().isSpawned());
 		if(!hated){settleQuietSince=0;return false;}
 		long now=System.currentTimeMillis();if(settleQuietSince==0)settleQuietSince=now;
 		return PlayerBotWorldActivity.lingering(now,settleQuietSince);
@@ -425,6 +659,22 @@ public final class PlayerBotSession {
 		}
 		var pet=bot.getSummon();
 		if(settlingCombat()){if(worldDormant){PlayerBotQuestCraftingDriver.resume(bot);if(autonomous()){PlayerBotCampSafety.attackedWhileParked(bot.getObjectId());PlayerBotCampSafety.sampleParkedAttack(bot);}}worldDormant=false;status="settling native combat before map dormancy";return true;}
+		if(worldDormant) {
+			boolean attacked=autonomous() && !bot.isDead() && PlayerBotCampSafety.takeParkedAttack(bot.getObjectId());
+			boolean hubs=autonomous() && com.aionemu.gameserver.configs.main.PlayerBotPopulationConfig.CAMP_SAFETY_PARK_IN_HUBS && PlayerBotCampSafety.enabled()
+				&& !PlayerBotRoadDuty.wardenCareer(bot) && !PlayerBotRoadDuty.assigned(bot)
+				&& !PlayerBotOffscreenTurnIns.talking(bot.getObjectId(),System.currentTimeMillis());
+			if(autonomous() && !bot.isDead() && !bot.isInInstance() && (attacked || PlayerBotCampSafety.dormantCheckDue(bot,System.currentTimeMillis())
+				&& (hubs?!PlayerBotWorldPlacement.atHub(bot):PlayerBotCampSafety.dangerNow(bot)))) {
+				var safe=hubs?PlayerBotWorldPlacement.nearestHub(bot):null;boolean hub=safe!=null;
+				if(safe==null)safe=PlayerBotWorldPlacement.nearestSafe(bot,bot.getLevel());
+				if(safe!=null && !PlayerBotWorldPlacement.nearHuman(bot.getWorldId(),bot.getX(),bot.getY(),bot.getZ()) && !PlayerBotWorldPlacement.nearHuman(safe.map(),safe.x(),safe.y(),safe.z())) {
+					com.aionemu.gameserver.services.teleport.TeleportService.teleportTo(bot,safe.map(),1,safe.x(),safe.y(),safe.z(),bot.getHeading());
+					PlayerBotCampSafety.DORMANT_MOVES.incrementAndGet();if(hub)PlayerBotCampSafety.HUB_PARKS.incrementAndGet();
+				}else PlayerBotCampSafety.DORMANT_NO_SPOT.incrementAndGet();
+			}
+			return false;
+		}
 		status="settling native action before map dormancy";
 		if(pet!=null && pet.isSpawned() && !pet.isDead() && pet.isCasting())return false;
 		if(PlayerBotHeadlessFlight.tick(bot) || bot.isUsingFlightTransporterOrWindstream())return false;
@@ -440,7 +690,7 @@ public final class PlayerBotSession {
 		navigation.stop();pets.stop(bot);cancelCharge();PlayerBotArbitration.clear(engine);
 		PlayerBotRecoveryIntent.clear(bot);loot.clear();PlayerBotWorldActivities.close(bot);PlayerBotQuestRoutes.close(bot);
 		PlayerBotQuestObjects.close(bot);PlayerBotQuestCraftingDriver.suspend(bot);PlayerBotQuestMaterials.close(bot);
-		PlayerBotSteelRake.close(bot);bot.setTarget(null);questTarget=0;supporting=false;
+		PlayerBotEncounters.close(bot);bot.setTarget(null);questTarget=0;supporting=false;
 		// Global residents have a persisted manager revival event even while dormant.
 		// Manual world pools retain their original native release before sleep.
 		if(bot.isDead() && autonomous() && !PlayerBotPopulationManager.global(bot)){try{com.aionemu.gameserver.services.player.PlayerReviveService.bindRevive(bot);}
@@ -472,6 +722,16 @@ public final class PlayerBotSession {
 	synchronized TickResult tick() {
 		worldPlanningObserved=false;
 		PlayerBotRoadDuty.beginTick(bot);
+		PlayerBotRoadDuty.syncEventDuty(this,navigation);
+		boolean nowInDynamicEvent=autonomous() && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)!=null;
+		if(nowInDynamicEvent && !wasInDynamicEvent) {
+			navigation.stop();navigation.clearRouteFailure();
+			PlayerBotBystanders.forget(bot);loot.clear();PlayerBotQuestObjects.close(bot);
+			if(bot.getInteractionTask()!=null && bot.getInteractionTask().isInProgress())bot.getObserveController().notifyMoveObservers();
+		} else if(!nowInDynamicEvent && wasInDynamicEvent) {
+			navigation.stop();navigation.clearRouteFailure();
+		}
+		wasInDynamicEvent=nowInDynamicEvent;
 		if(autonomous())PlayerBotDetailTier.decided(detail());
 		TickResult result=null;
 		try {
@@ -503,22 +763,25 @@ public final class PlayerBotSession {
 			navigation.stop();pets.stop(bot);status="following accepted battleground entry";return TickResult.CONTINUE;
 		}
 		boolean dredgion = PlayerBotDredgion.aboard(bot);
+		if (dredgion && bot.isFlying()) bot.getFlyController().endFly(true);
 		if (!dredgion && wasInDredgion) PlayerBotDredgion.forget(bot.getObjectId());
 		wasInDredgion = dredgion;
 		if (dredgion && !bot.isDead() && !PlayerBotDredgion.started(bot)) {
 			if (autonomous()) PlayerBotDredgion.forget(bot.getObjectId());
-			PlayerBotArbitration.clear(engine);
 			navigation.stop();
-			pets.stop(bot);
-			status = "waiting for Dredgion combat";
-			return TickResult.CONTINUE;
+			if (!bot.isCasting()) pets.stop(bot);
 		}
-		if (dredgion && bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)) {
-			status = "using a Dredgion portal";
-			return TickResult.CONTINUE;
+		boolean bg = PlayerBotBattlegroundPlay.aboard(bot);
+		if (!bg && wasInBg) PlayerBotBattlegroundPlay.forget(bot.getObjectId());
+		wasInBg = bg;
+		if (bg && !bot.isDead() && !PlayerBotBattlegroundPlay.started(bot)) {
+			if (autonomous()) PlayerBotBattlegroundPlay.forget(bot.getObjectId());
+			navigation.stop();
+			if (!bot.isCasting()) pets.stop(bot);
 		}
 		if(followProgress!=null && !canRecoverFollow())followProgress.clear();
 		if(!worldActivity()){if(worldDormant)PlayerBotProfessions.dormantTurn(this,System.currentTimeMillis());if(worldDormant)PlayerBotCare.background(this,System.currentTimeMillis());if(worldDormant)PlayerBotOffscreenTurnIns.turn(this,System.currentTimeMillis());if(worldDormant)PlayerBotPvpPresence.turn(this,System.currentTimeMillis());return TickResult.CONTINUE;}
+		if(autonomous() && PlayerBotPvpPresence.due(this) && !bot.isDead() && !bot.getController().isInCombat() && !bot.isCasting() && !bot.isTrading() && !bot.isLooting()){PlayerBotPvpPresence.turn(this,System.currentTimeMillis());return TickResult.CONTINUE;}
 		if(bot.isSpawned() && !bot.isDead())pets.follow(bot,order!=Order.STAY);
 		PlayerBotArbitration.context(engine, List.of(owner.getWorldId(), owner.getInstanceId(),
 			bot.getWorldId(), bot.getInstanceId(), owner.isSpawned(), bot.isSpawned(), owner.isDead(), bot.isDead(),
@@ -569,13 +832,22 @@ public final class PlayerBotSession {
 		}
 		waterEscape.safe(bot,navigation);
 		PlayerBotWeaponStance.idle(bot,nextDecision);
-		if (autonomous() && !worldSleepRequested && !awaitingEntrance && !dredgion) PlayerBotWorldActivities.maintenance(this);
+		if (autonomous() && !worldSleepRequested && !awaitingEntrance && !dredgion && !bg && !wasInDynamicEvent) PlayerBotWorldActivities.maintenance(this);
 		if (!autonomous() && PlayerBotRecovery.needsRegroup(this)) return TickResult.REGROUP;
 		return tickAfterRecovery(dredgion, awaitingEntrance) ? TickResult.CONTINUE : TickResult.DISMISS;
 	}
 
 	private boolean tickAfterRecovery(boolean dredgion, boolean awaitingEntrance) {
 		boolean dredgionStrategy = dredgion && PlayerBotDredgion.enabled();
+		boolean dredgionPrep = dredgion && !PlayerBotDredgion.started(bot);
+		boolean portalChanneling = dredgion && bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC);
+		boolean bg = PlayerBotBattlegroundPlay.aboard(bot);
+		boolean bgStrategy = bg && PlayerBotBattlegroundPlay.enabledForMap(bot.getWorldId());
+		boolean bgPrep = bg && !PlayerBotBattlegroundPlay.started(bot);
+		boolean bgChanneling = bg && bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC);
+		boolean matchPrep = dredgionPrep || bgPrep;
+		boolean anyChanneling = portalChanneling || bgChanneling;
+		boolean anyMatch = dredgion || bg;
 		if (!PlayerBotRevival.ready(bot)) {
 			if (bot.isDead()) {PlayerBotRecoveryIntent.clear(bot);loot.clear();}
 			cancelCharge(); restorePassives = true;
@@ -585,13 +857,14 @@ public final class PlayerBotSession {
 			return true;
 		}
 		PlayerBotPartyBehavior.update(this, role, order);
-		if (dredgion && !autonomous() && !detached() && !awaitingEntrance && (order==Order.FOLLOW || order==Order.PASSIVE)
+		if (!dredgionPrep && dredgion && !autonomous() && !detached() && !awaitingEntrance && (order==Order.FOLLOW || order==Order.PASSIVE)
 			&& PlayerBotTravel.followDredgionPortal(this,navigation)) {
 			PlayerBotArbitration.clear(engine);status="following owner through the Dredgion portal";return true;
 		}
 		if (!autonomous() && !detached() && !awaitingEntrance && PlayerBotTravel.followTeleport(this)) { PlayerBotArbitration.clear(engine); navigation.stop(); status = "following owner teleport or catching up"; return true; }
+		boolean inDynamicEvent = autonomous() && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot) != null;
 		PlayerBotWardens.observe(bot);
-		PlayerBotBystanders.observe(this);
+		if (!inDynamicEvent) PlayerBotBystanders.observe(this); else PlayerBotBystanders.forget(bot);
 		List<Player> party = party().stream()
 			.filter(p -> p.isPlaying() && p.getWorldId() == bot.getWorldId() && p.getInstanceId() == bot.getInstanceId()).toList();
 		List<Player> support = PlayerBotSupport.members(bot,party);
@@ -623,7 +896,7 @@ public final class PlayerBotSession {
 		// left companions standing after every fight while the owner walked away.
 		List<Npc> enemies = new ArrayList<>();
 		long now = System.currentTimeMillis();
-		if (dredgionStrategy && autonomous()) PlayerBotDredgion.prepare(bot, now);
+		if (dredgionStrategy && autonomous() && !dredgionPrep) PlayerBotDredgion.prepare(bot, now);
 		if ((!autonomous() || dredgionStrategy) && bot.getCastingSkill() != null) {
 			var cast = bot.getCastingSkill();
 			if (cast != null && cast.getFirstTarget() instanceof Npc held && !PlayerBotMarks.nativeSkillAllowed(owner, held, cast.getSkillTemplate())) {
@@ -633,13 +906,13 @@ public final class PlayerBotSession {
 		var pull = autonomous() ? null : PlayerBotMarks.pull(owner, System.currentTimeMillis());
 		boolean puller = pull != null && pull.tank == bot.getObjectId();
 		activePull = puller ? pull : null;
-		bot.getKnownList().forEachNpc(npc -> {
+		if (!matchPrep) bot.getKnownList().forEachNpc(npc -> {
 			// While the tank brings a pull back, the others wait at the pull position
 			// unless the monster turns on them (WoW PullStrategy).
 			if (pull != null && !puller && pull.npc == npc && npc.getTarget() != bot && (bot.getSummon() == null || npc.getTarget() != bot.getSummon())) return;
 			if ((!worldSleepRequested || settlingEnemy(npc)) && validEnemy(npc, party, explicitTarget(npc))) enemies.add(npc);
 		});
-		boolean companionFollow = companionFollowWanted();
+		boolean companionFollow = !matchPrep && !anyChanneling && companionFollowWanted();
 		boolean partyFight = !autonomous() && partyEngaged();
 		interruptPublicSupport(!enemies.isEmpty());
 		// canAttack() is false during a cast too. Shed an optional travel buff
@@ -652,12 +925,12 @@ public final class PlayerBotSession {
 			}
 		}
 		boolean incapacitated = !bot.canAttack() && !bot.isInState(CreatureState.RESTING);
-  if(autoLoot && order!=Order.PASSIVE)loot.refresh(owner,bot,now);else loot.clear();
+  if(autoLoot && !inDynamicEvent && order!=Order.PASSIVE)loot.refresh(owner,bot,now);else loot.clear();
 		PlayerBotCompanionLooks.tick(this);
 		if (forcedFollow() && withdrawToOwner(now)) return true;
 		PlayerBotGearPolicy.state(this);
 		if(!worldSleepRequested)PlayerBotTemporary.tick(this,autoGear);
-		if(!worldSleepRequested && autonomous() && !bot.getController().isInCombat())PlayerBotLoadouts.refreshWorld(this);
+		if(!worldSleepRequested && !inDynamicEvent && autonomous() && !bot.getController().isInCombat())PlayerBotLoadouts.refreshWorld(this);
 		if(!worldSleepRequested)PlayerBotOwnedProgression.tick(this);
 		if(!worldSleepRequested && PlayerBotRoadDuty.maintenance(this)){status="recovered assigned road duty";return true;}
 		// PB-CUSTOM-APPEARANCE-001 is staged only. Add its tick hook with the
@@ -675,7 +948,7 @@ public final class PlayerBotSession {
 			return true;
 		}
 		if (!world()) PlayerBotPartyCompletion.tick(this);
-		boolean questEnabled=!worldSleepRequested && !awaitingEntrance && !dredgion && !PlayerBotRoadDuty.onDuty(bot) && questing && com.aionemu.gameserver.configs.main.PlayerBotConfig.QUESTS_ENABLED
+		boolean questEnabled=!worldSleepRequested && !awaitingEntrance && !anyMatch && !inDynamicEvent && !PlayerBotSieges.activeParticipant(bot) && !PlayerBotAhserion.activeParticipant(bot) && !PlayerBotRoadDuty.onDuty(bot) && questing && com.aionemu.gameserver.configs.main.PlayerBotConfig.QUESTS_ENABLED
 			&& (!borrowed() || PlayerBotFindGroup.questRequest(bot));
 		PlayerBotQuestSync.tick(this, questEnabled);
 		if(!borrowed())PlayerBotCare.observe(this);
@@ -686,30 +959,86 @@ public final class PlayerBotSession {
 		if (now >= nextSkillRefresh) {
 			skills = PlayerBotRotation.rankedSkills(PlayerBotSkills.read(bot)); nextSkillRefresh = now + 10000;
 		}
-		pvp.rifts.observe(this,now);
+		// Compute visible hazards once per tick and reuse for cast checks, loot, travel, and combat.
+		var hazards = PlayerBotHazards.visible(bot);
+		navigation.hazards(hazards);
+		boolean escapeHazardNow = PlayerBotHazards.risk(new PlayerBotNavigation.Point(bot.getX(), bot.getY(), bot.getZ()), hazards) > 0
+			&& order == Order.FOLLOW && bot.canPerformMove();
+		var spreadNow = order == Order.FOLLOW && !incapacitated ? PlayerBotCoordination.spread(bot, party, enemies) : null;
+		// Early casting / animation-lock handling: check Dark Poeta / Steel Rake, hazard/spread, urgentCleanse,
+		// and WoW-style stopcasting before skipping heavy planning scans while cast or lock is active.
+		if (bot.isCasting()) {
+			if (PlayerBotEncounters.cancelsDisallowedCast(bot.getWorldId())) {
+				var cast = bot.getCastingSkill();
+				if (cast != null && cast.getFirstTarget() instanceof Npc enemy && bot.isEnemy(enemy)
+					&& (!PlayerBotEncounters.allowsSkill(bot, enemy, cast.getSkillTemplate(), 0)
+						|| !safeAreaTemplate(cast.getSkillTemplate(), enemy, enemies, bot))) {
+					cancelCharge(); bot.getController().cancelCurrentSkill(null); nextDecision = 0;
+				}
+			}
+			if ((escapeHazardNow || spreadNow != null) && bot.isCasting()) {
+				var casting = bot.getCastingSkill();
+				var kind = casting == null ? null : PlayerBotSkills.classify(casting.getSkillTemplate());
+				if (casting != null && (kind == SkillKind.DAMAGE || kind == SkillKind.CONTROL || kind == SkillKind.TAUNT || kind == SkillKind.DEPLOY || kind == SkillKind.MOBILITY || casting.getSkillTemplate().isCharge())) {
+					cancelCharge(); bot.getController().cancelCurrentSkill(null); nextDecision = 0;
+				}
+			}
+			if (bot.isCasting() && order != Order.PASSIVE && !incapacitated) {
+				var cast = bot.getCastingSkill();
+				var kind = cast == null ? null : PlayerBotSkills.classify(cast.getSkillTemplate());
+				if (kind == SkillKind.DAMAGE || kind == SkillKind.CONTROL || kind == SkillKind.TAUNT || kind == SkillKind.DEPLOY) {
+					var rescue = PlayerBotHealing.urgentCleanse(bot, skills, support);
+					if (rescue != null && bot.getCastingSkill() == cast) { cancelCharge(); bot.getController().cancelCurrentSkill(null); nextDecision = 0; }
+				}
+			}
+			if (bot.isCasting() && order != Order.PASSIVE && !incapacitated) {
+				checkStopCast(now, enemies, support);
+			}
+			if (bot.isCasting()) return true;
+		}
+		if (now < nextDecision) {
+			if (escapeHazardNow || spreadNow != null) nextDecision = 0;
+			else if (!(companionFollow && !incapacitated && enemies.isEmpty() && !bot.isTrading() && !bot.isLooting())) return true;
+		}
+		if (!inDynamicEvent) pvp.rifts.observe(this,now);
 		boolean wasPvp=pvp.active();
-		Creature opponent=pvp.choose(party,order,commandedTarget,!worldSleepRequested && enemies.isEmpty()
+		boolean siegePvp=autonomous() && (PlayerBotSieges.inActiveSiegeCombat(bot) || PlayerBotAhserion.inCombat(bot));
+		boolean dredgionPvp=dredgionStrategy && !dredgionPrep && !portalChanneling && (autonomous() || order!=Order.PASSIVE && order!=Order.STAY);
+		boolean bgPvp=bgStrategy && !bgPrep && !bgChanneling && (autonomous() || order!=Order.PASSIVE && order!=Order.STAY);
+		Creature opponent=matchPrep || anyChanneling ? null : pvp.choose(party,order,commandedTarget,!worldSleepRequested && !inDynamicEvent && (enemies.isEmpty() || siegePvp || dredgionPvp || bgPvp)
 			&& (!dredgionStrategy || !autonomous() || !PlayerBotDredgion.bypassingContest(bot,now))
 			&& (autonomous() || !PlayerBotFocus.pvp(this) || order==Order.FOLLOW && !owner.getMoveController().isInMove()
-			 && mission==null && !bot.isInInstance() && !PlayerBotHelpObjectives.committed(bot))
-			&& !bot.getController().isInCombat() && !bot.isTrading() && !bot.isLooting()
+			 && mission==null && (!bot.isInInstance() || dredgionStrategy || bgStrategy) && !PlayerBotHelpObjectives.committed(bot))
+			&& (siegePvp || dredgionPvp || bgPvp || !bot.getController().isInCombat()) && !bot.isTrading() && !bot.isLooting()
 			&& (bot.getInteractionTask()==null || !bot.getInteractionTask().isInProgress())
-			&& !loot.pending() && party.stream().noneMatch(p->!p.isDead() && hp(p)<55),now);
+			&& !loot.pending() && (siegePvp ? hp(bot)>=55 : dredgionPvp || bgPvp ? hp(bot)>=40 : party.stream().noneMatch(p->!p.isDead() && hp(p)<55)),now);
 		if(opponent!=null) return pvpCombat(opponent,party,support,enemies,now);
 		if(wasPvp){pets.stop(bot);navigation.stop();PlayerBotArbitration.clear(engine);if(bot.getTarget() instanceof Creature c && PlayerBotPvp.playerOwned(c) && bot.isEnemy(c))bot.setTarget(null);}
   // Companion support is party-only; independent actors retain bounded public aid.
   PlayerBotRecoveryIntent.update(bot,!enemies.isEmpty(),!autonomous() && owner.getMoveController().isInMove());
-  boolean supportNeeded=false,urgentSupport=false;
+  boolean supportNeeded=false,urgentSupport=false,dredgionUrgentSupport=false;
   if(!bot.isCasting() && order!=Order.PASSIVE)for(var entry:skills) {
    if(entry.kind()!=SkillKind.HEAL && entry.kind()!=SkillKind.CLEANSE && entry.kind()!=SkillKind.MANA && entry.kind()!=SkillKind.RESURRECT && entry.kind()!=SkillKind.DEFENSE)continue;
    if(bot.isSkillDisabled(entry.template()) || !PlayerBotSkills.chainAvailable(bot,entry))continue;
    var recipient=recipient(entry,support,null,!enemies.isEmpty());
-   if(recipient!=null){double urgency=priority(entry,recipient,!enemies.isEmpty(),support);if(urgency>0)supportNeeded=true;if(urgency>=MOVE){urgentSupport=true;break;}}
+   if(recipient!=null){
+    double urgency=priority(entry,recipient,!enemies.isEmpty(),support);
+    if(urgency>0) {
+     supportNeeded=true;
+     if((entry.kind()==SkillKind.HEAL || entry.kind()==SkillKind.CLEANSE) && urgency>=MOVE
+      || entry.kind()==SkillKind.RESURRECT)dredgionUrgentSupport=true;
+    }
+    if(urgency>=MOVE){urgentSupport=true;if(!dredgionStrategy || dredgionUrgentSupport)break;}
+   }
+  }
+  if(!supportNeeded && consumables && !incapacitated && !bot.isCasting() && order!=Order.PASSIVE
+   && PlayerBotSupplies.resurrectionStoneTarget(bot,support,!enemies.isEmpty())!=null) {
+   supportNeeded=true;urgentSupport=true;dredgionUrgentSupport=true;
   }
   if(!bot.isCasting())supporting=supportNeeded;
   // Donor DropTarget/LootNonCombat flow runs before optional autonomous travel,
   // food/grind/quest selection. Real attackers and urgent native aid retain custody.
-  var lootHazards=PlayerBotHazards.visible(bot);navigation.hazards(lootHazards);
+  var lootHazards=hazards;
   // Discover companion loot before either formation early return. A stationary
   // owner's nearby earned corpse owns approach/collection until it is invalid.
   Npc companionCorpse = !autonomous() && companionLootAllowed() && enemies.isEmpty() && !incapacitated
@@ -738,7 +1067,9 @@ public final class PlayerBotSession {
     bot.getMoveController().abortMove();navigation.stop();
    }
   }
-  if(autonomous() && autoLoot && order!=Order.PASSIVE && !worldSleepRequested && enemies.isEmpty() && !incapacitated
+  boolean onWardenDuty = autonomous() && PlayerBotRoadDuty.publicWarden(bot);
+  boolean wardenHelping = onWardenDuty && PlayerBotWardens.responding(bot);
+  if(autonomous() && autoLoot && !inDynamicEvent && !wardenHelping && order!=Order.PASSIVE && !worldSleepRequested && enemies.isEmpty() && !incapacitated
    && !supportNeeded && hp(bot)>=25 && !bot.isFlying() && !bot.isCasting() && now>=nextDecision
    && !bot.isTrading() && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
    && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
@@ -756,39 +1087,40 @@ public final class PlayerBotSession {
 			&& !owner.isFlying() && !bot.isFlying() && !PlayerBotQuestSync.returning(this) && !bot.isCasting()
 			&& !owner.getController().isInCombat() && !bot.getController().isInCombat() && party.stream().allMatch(p -> p.getAggroList().stream().findAny().isEmpty())
 			&& !shouldRest(hp(bot), mp(bot), PlayerBotRecoveryIntent.active(bot), !enemies.isEmpty(), false, PositionUtil.getDistance(bot, owner));
-		if ((generated || world()) && now >= nextRewardCheck && enemies.isEmpty() && !partyFight && !supportNeeded && !incapacitated && !worldSleepRequested
+		if ((generated || world()) && !dredgion && !inDynamicEvent && !onWardenDuty && !PlayerBotSieges.activeParticipant(bot) && !PlayerBotAhserion.activeParticipant(bot) && now >= nextRewardCheck && !bg && enemies.isEmpty() && !partyFight && !supportNeeded && !incapacitated && !worldSleepRequested
 			&& !owner.isDead() && !owner.getController().isInCombat() && !owner.getMoveController().isInMove()
 			&& party.stream().allMatch(p -> !p.getController().isInCombat() && p.getAggroList().stream().findAny().isEmpty())
 			&& !bot.getMoveController().isInMove() && !bot.isCasting() && !bot.isLooting() && !loot.pending()) {
 			nextRewardCheck = now + 60000;
 			if(PlayerBotPass.idle(this)){nextRewardCheck=now+2000;status="collecting own rewards while idle";return true;}
-			if(PlayerBotMarket.idle(this)){nextRewardCheck=now+2000;status="trading on Central Market with its own funds";return true;}
+			if(autonomous()){
+				PlayerBotService.getInstance().queueBackgroundMarket(this);
+			} else if(PlayerBotMarket.idle(this)){nextRewardCheck=now+5100;status="trading on Central Market with its own funds";return true;}
 		}
-		boolean questActionsAllowed = questEnabled && questCommitmentSafe && !(autonomous() && loot.pending());
+		boolean questActionsAllowed = questEnabled && questCommitmentSafe && !inDynamicEvent && !onWardenDuty && !(autonomous() && loot.pending());
 		// Observe admitted native object work before travel or another action can
 		// replace its task. Feature switches stop admission, not earned completion.
-		if (PlayerBotQuestObjects.pending(bot) && PlayerBotQuestObjects.tick(this,navigation,questActionsAllowed,questCommitmentSafe)) { PlayerBotWorldActivities.interacting(bot);status="finishing native quest object";return true; }
-		var travelHazards = PlayerBotHazards.visible(bot);
-		navigation.hazards(travelHazards);
-		if(autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
+		if (!inDynamicEvent && PlayerBotQuestObjects.pending(bot) && PlayerBotQuestObjects.tick(this,navigation,questActionsAllowed,questCommitmentSafe)) { PlayerBotWorldActivities.interacting(bot);status="finishing native quest object";return true; }
+		var travelHazards = hazards;
+		if(autonomous() && !inDynamicEvent && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
 			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
 			&& pvp.rifts.tick(this,navigation,now)) {
 			PlayerBotArbitration.clear(engine);status="travelling through an open faction rift";return true;
 		}
 		// PvP-6: a bot that chose to challenge someone walks up to them before asking (no requests through walls).
-		if(autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
+		if(autonomous() && !inDynamicEvent && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
 			&& PlayerBotDuels.approach(this,navigation,now)) {
 			PlayerBotArbitration.clear(engine);status=PlayerBotDuels.asking(bot)?"waiting for a duel answer":"walking over to ask for a duel";return true;
 		}
 		// Live opponents have already had priority. Idle Dredgion bots advance the ship's objectives.
-		if(dredgionStrategy && autonomous() && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
-			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))) {
+		if(dredgionStrategy && !dredgionPrep && !portalChanneling && autonomous() && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !dredgionUrgentSupport && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
+			&& PlayerBotDredgion.ready(bot)) {
 			Player guide = PlayerBotDredgion.hasHumanObjective(bot) ? null : PlayerBotDredgionParty.guide(bot);
 			if (guide != null && PlayerBotTravel.followDredgionPortal(guide,bot,navigation)) {
 				PlayerBotArbitration.clear(engine);status="following the Dredgion party through a portal";return true;
@@ -800,60 +1132,78 @@ public final class PlayerBotSession {
 			if (PlayerBotDredgion.travel(this,navigation,now)) {
 				PlayerBotArbitration.clear(engine);status="heading for a Dredgion objective";return true;
 			}
+			if (PlayerBotDredgion.fallbackStep(this,navigation,now)) {
+				PlayerBotArbitration.clear(engine);status="advancing in Dredgion";return true;
+			}
 		}
 		// PvP-3: the other battlegrounds, one travel step each (an action-item use in progress keeps its own task).
-		if(autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
+		if(autonomous() && !matchPrep && !inDynamicEvent && !PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& PlayerBotBattlegroundPlay.ready(bot)
 			&& PlayerBotKamar.travel(this,navigation,now)) {
 			PlayerBotArbitration.clear(engine);status="heading for a Kamar objective";return true;
 		}
-		if(autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
+		if(autonomous() && !matchPrep && !inDynamicEvent && !PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& PlayerBotBattlegroundPlay.ready(bot)
 			&& PlayerBotOphidanBridge.travel(this,navigation,now)) {
 			PlayerBotArbitration.clear(engine);status="heading for an Ophidan Bridge objective";return true;
 		}
-		if(autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
+		if(autonomous() && !matchPrep && !inDynamicEvent && !PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& PlayerBotBattlegroundPlay.ready(bot)
 			&& PlayerBotIronWall.travel(this,navigation,now)) {
 			PlayerBotArbitration.clear(engine);status="heading for an Iron Wall objective";return true;
 		}
-		if(autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
+		if(autonomous() && !matchPrep && !inDynamicEvent && !PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& PlayerBotBattlegroundPlay.ready(bot)
 			&& PlayerBotIdgelDome.travel(this,navigation,now)) {
 			PlayerBotArbitration.clear(engine);status="heading for an Idgel Dome objective";return true;
 		}
 		// PvP-4: arenas, their own travel step.
-		if(autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
+		if(autonomous() && !matchPrep && !inDynamicEvent && !PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& PlayerBotBattlegroundPlay.ready(bot)
 			&& PlayerBotArenas.travel(this,navigation,now)) {
 			PlayerBotArbitration.clear(engine);status="heading for an arena objective";return true;
 		}
-		// PvP-1: PVP-leaning bots on shared maps and rift visitors walk toward enemies; the guards match the rift trip.
-		if(!dredgionStrategy && autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
-			&& (!PlayerBotFindGroup.committed(bot) || bot.isInInstance())
-			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
-			&& pvp.seek.tick(this,navigation,now)) {
-			PlayerBotArbitration.clear(engine);status="seeking enemy players";return true;
-		}
-		// PvP-5: separate travel steps per mode, behind the same guards as the rift trip.
-		if(autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
+		// PvP-5: separate travel steps per mode, ahead of open-world seeking so running sieges keep priority.
+		if(autonomous() && !inDynamicEvent && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
 			&& !PlayerBotFindGroup.committed(bot)
 			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
 			&& PlayerBotSieges.travel(this,navigation,now)) {
 			PlayerBotArbitration.clear(engine);status="joining a running siege";return true;
 		}
-		if(autonomous() && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
-			&& !materialFlight && !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
-			&& !bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
+		if(autonomous() && !inDynamicEvent && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
+			&& !PlayerBotFindGroup.committed(bot)
+			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
+			&& PlayerBotAhserion.travel(this,navigation,now)) {
+			PlayerBotArbitration.clear(engine);status="fighting in Ahserion's Flight";return true;
+		}
+		// PvP-1: PVP-leaning bots on shared maps and rift visitors walk toward enemies; the guards match the rift trip.
+		if(!dredgionStrategy && !matchPrep && autonomous() && !inDynamicEvent && (!PlayerBotRoadDuty.assigned(bot) || bgStrategy) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
+			&& (!PlayerBotFindGroup.committed(bot) || bot.isInInstance())
+			&& (bgStrategy ? PlayerBotBattlegroundPlay.ready(bot) : PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot)))
+			&& pvp.seek.tick(this,navigation,now)) {
+			PlayerBotArbitration.clear(engine);status="seeking enemy players";return true;
+		}
+		if(bgStrategy && !matchPrep && !anyChanneling && autonomous() && PlayerBotBattlegroundPlay.isArenaMap(bot.getWorldId())
+			&& !inDynamicEvent && !PlayerBotRoadDuty.onDuty(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& PlayerBotBattlegroundPlay.ready(bot)
+			&& PlayerBotBattlegroundPlay.arenaFallbackTravel(this,navigation,now)) {
+			PlayerBotArbitration.clear(engine);status="heading for an arena objective";return true;
+		}
+		if(autonomous() && !inDynamicEvent && !PlayerBotRoadDuty.assigned(bot) && !loot.pending() && !worldSleepRequested && order==Order.FOLLOW && enemies.isEmpty() && !supportNeeded && !incapacitated
+			&& !materialFlight && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
+			&& !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
 			&& !PlayerBotFindGroup.committed(bot)
 			&& PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))
 			&& PlayerBotBases.travel(this,navigation,now)) {
@@ -861,7 +1211,7 @@ public final class PlayerBotSession {
 		}
 		// Social grouping owns only safe, optional travel. Native combat, support,
 		// hazards and in-progress item/quest work retain their existing custody.
-		if(autonomous() && !loot.pending() && !worldSleepRequested && enemies.isEmpty() && !supportNeeded && !materialFlight && !incapacitated
+		if(autonomous() && !dredgion && !inDynamicEvent && !loot.pending() && !worldSleepRequested && enemies.isEmpty() && !supportNeeded && !materialFlight && !incapacitated
 		 && !bot.isCasting() && !bot.isTrading() && !bot.isLooting() && bot.canPerformMove()
 		 && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ITEM_USE)
 		 && !bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)
@@ -888,9 +1238,14 @@ public final class PlayerBotSession {
 		// Intent must not depend on the low-priority travel action winning arbitration.
 		// Keep native completion/combat custody, but run the existing paced planner even
 		// when local quests, buffs or an available grind target win the next action.
-		if(autonomous() && !dredgion) {
+		if(autonomous() && !anyMatch) {
+			if(!inDynamicEvent && !PlayerBotSieges.activeParticipant(bot) && !materialFlight && bot.isFlying() && !bot.isCasting())
+				PlayerBotSieges.landAfterSiege(bot);
 			worldPlanningObserved=true;
 			worldPlanningReason=worldSleepRequested?"planning paused: settling before map dormancy"
+			 :inDynamicEvent?"planning paused: participating in dynamic event"
+			 :PlayerBotSieges.activeParticipant(bot)?"planning paused: siege duty"
+			 :PlayerBotAhserion.activeParticipant(bot)?"planning paused: Ahserion raid"
 			 :PlayerBotRoadDuty.onDuty(bot)?PlayerBotRoadDuty.planningReason(bot)
 			 :order!=Order.FOLLOW?"planning paused: explicit order"
 			 :!enemies.isEmpty()?"planning paused: combat"
@@ -906,13 +1261,13 @@ public final class PlayerBotSession {
 			 :!PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))?"planning paused: recovering health or mana":null;
 			if(worldPlanningReason==null){if(!PlayerBotProfessions.holding(this,now))PlayerBotWorldActivities.prepare(bot,navigation);PlayerBotProfessions.plan(this,now);PlayerBotProfessions.offer(this,navigation,now);}
 		}
-		if (autonomous() && !dredgion && worldPlanningReason==null && PlayerBotService.getInstance().placePopulation(this)) { status="entering a level-appropriate population destination"; return true; }
-		if (autonomous() && !dredgion && !loot.pending() && !worldSleepRequested && !materialFlight && enemies.isEmpty() && !supportNeeded && !bot.isCasting() && !incapacitated && PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot)) && PlayerBotWorldAscension.tick(this,navigation)) { status="advancing native Ascension quest"; return true; }
+		if (autonomous() && !anyMatch && worldPlanningReason==null && PlayerBotService.getInstance().placePopulation(this)) { status="entering a level-appropriate population destination"; return true; }
+		if (autonomous() && !anyMatch && !inDynamicEvent && !onWardenDuty && !loot.pending() && !worldSleepRequested && !materialFlight && enemies.isEmpty() && !supportNeeded && !bot.isCasting() && !incapacitated && PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot)) && PlayerBotWorldAscension.tick(this,navigation)) { status="advancing native Ascension quest"; return true; }
 		// NPC interaction keeps native combat restrictions. Choosing the next
 		// field fight does not wait for that ten-second post-attack timer.
-		boolean fieldPullAllowed = !dredgion && !supportNeeded && fieldPullAllowed();
+		boolean fieldPullAllowed = !anyMatch && !supportNeeded && fieldPullAllowed();
 		PlayerBotQuestObjectives.prepare(this,questActionsAllowed && enemies.isEmpty() && !(!autonomous() && owner.getMoveController().isInMove()),mission!=null);
-		if (PlayerBotQuestItems.finish(owner,bot,questEnabled && !(autonomous() && loot.pending()) && order==Order.FOLLOW && !incapacitated && !bot.isCasting())) { status="advancing an owned item quest"; return true; }
+		if (PlayerBotQuestItems.finish(owner,bot,questEnabled && !inDynamicEvent && !onWardenDuty && !(autonomous() && loot.pending()) && order==Order.FOLLOW && !incapacitated && !bot.isCasting())) { status="advancing an owned item quest"; return true; }
 		if (enemies.isEmpty() && PlayerBotQuestActions.tickObjects(this,navigation,questActionsAllowed)) { status="using a native quest trigger"; return true; }
 		if (enemies.isEmpty() && PlayerBotQuestConversations.tick(this,navigation,questActionsAllowed)) { status="advancing an intermediate quest conversation"; return true; }
 		var questJob = enemies.isEmpty() && questActionsAllowed ? quests.choose(owner, bot) : null;
@@ -922,7 +1277,7 @@ public final class PlayerBotSession {
 		Npc fieldPull = null;
 		if (enemies.isEmpty()) {
 			questTarget = 0;
-			if ((questActionsAllowed || fieldPullAllowed) && questJob == null && PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))) {
+			if (!inDynamicEvent && !onWardenDuty && (questActionsAllowed || fieldPullAllowed) && questJob == null && PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot))) {
 				Npc objective = questActionsAllowed ? borrowed() ? quests.hunt(owner,bot,PlayerBotFindGroup.requestedQuest(bot)) : mission == null ? quests.hunt(owner, bot) : quests.hunt(owner, bot, mission.quest) : null;
 				if (objective == null && autonomous() && com.aionemu.gameserver.configs.main.PlayerBotConfig.QUESTS_ENABLED
 				 && com.aionemu.gameserver.configs.main.PlayerBotConfig.QUEST_MATERIALS) objective = PlayerBotWorldActivities.materialHunt(this);
@@ -938,6 +1293,10 @@ public final class PlayerBotSession {
 			}
 		}
 		Npc target = chooseTarget(enemies, party);
+  if(autonomous() && PlayerBotSieges.activeParticipant(bot)){
+   PlayerBotSieges.tickSiegeWeapon(bot,target,now);
+   if(PlayerBotSieges.landForCombat(bot,target)){status="repositioning in flight for siege combat";return true;}
+  }
   if(autoLoot && target!=null)loot.track(target,now);
 		enemyCount = enemies.size();
 		// Loose enemies: in the fight, not on this tank, not held by crowd control.
@@ -947,9 +1306,7 @@ public final class PlayerBotSession {
 			&& e.range() >= com.aionemu.gameserver.configs.main.PlayerBotConfig.TANK_PULL_RANGE && PlayerBotSorcerer.singleTarget(e.template()) && !bot.isSkillDisabled(e.template()));
 		PlayerBotSpacing.observe(bot,target,now);
 		withholdDamage = threat.hold(bot, role, target, party, now);
-		var hazards = travelHazards;
-		navigation.hazards(hazards);
-		if((bot.getWorldId()==310110000 || bot.getWorldId()==PlayerBotDarkPoeta.MAP) && bot.getSummon()!=null) {
+		if(PlayerBotEncounters.cancelsDisallowedCast(bot.getWorldId()) && bot.getSummon()!=null) {
 			var pet=bot.getSummon();var cast=pet.getCastingSkill();
 			if(cast!=null && cast.getFirstTarget() instanceof Npc enemy && pet.isEnemy(enemy)
 				&& (!PlayerBotEncounters.allowsSkill(pet,enemy,cast.getSkillTemplate(),0)
@@ -958,10 +1315,9 @@ public final class PlayerBotSession {
 			}
 		}
 		pets.tick(bot, target, order != Order.STAY, order != Order.PASSIVE, withholdDamage);
-		boolean escapeHazard = PlayerBotHazards.risk(new PlayerBotNavigation.Point(bot.getX(), bot.getY(), bot.getZ()), hazards) > 0
-			&& order == Order.FOLLOW && bot.canPerformMove();
-		var spread = order == Order.FOLLOW && !incapacitated ? PlayerBotCoordination.spread(bot, party, enemies) : null;
-		if((bot.getWorldId()==310110000 || bot.getWorldId()==PlayerBotDarkPoeta.MAP) && bot.isCasting()) {
+		boolean escapeHazard = escapeHazardNow;
+		var spread = spreadNow;
+		if(PlayerBotEncounters.cancelsDisallowedCast(bot.getWorldId()) && bot.isCasting()) {
 			var cast=bot.getCastingSkill();
 			if(cast!=null && cast.getFirstTarget() instanceof Npc enemy && bot.isEnemy(enemy)
 				&& (!PlayerBotEncounters.allowsSkill(bot,enemy,cast.getSkillTemplate(),0)
@@ -979,14 +1335,18 @@ public final class PlayerBotSession {
 			}
 		}
   if(bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC)) {
-   if(escapeHazard || !(PlayerBotSteelRake.channeling(bot) || PlayerBotAdmaStronghold.channeling(this)) && (!enemies.isEmpty() || owner.getController().isInCombat() || (!autonomous() && owner.getMoveController().isInMove())))bot.getObserveController().notifyMoveObservers();
+   if(portalChanneling || bgChanneling) {
+    boolean urgentPortalCancel=escapeHazard || hp(bot)<30 || PlayerBotHealing.urgentCleanse(bot,skills,support)!=null;
+    if(urgentPortalCancel){bot.getObserveController().notifyMoveObservers();portalChanneling=false;bgChanneling=false;anyChanneling=false;}
+    else if(!supportNeeded){status=portalChanneling?"using a Dredgion portal":"using a battleground objective";return true;}
+   } else if(escapeHazard || !(PlayerBotSteelRake.channeling(bot) || PlayerBotAdmaStronghold.channeling(this) || PlayerBotEncounters.channeling(bot)) && (!enemies.isEmpty() || owner.getController().isInCombat() || (!autonomous() && owner.getMoveController().isInMove())))bot.getObserveController().notifyMoveObservers();
    else {status="operating encounter device";return true;}
   }
 		if (PlayerBotItemUse.pause(bot, !enemies.isEmpty() || owner.getController().isInCombat()
 			|| (!autonomous() && owner.getMoveController().isInMove()))) return true;
 		if((bot.getInteractionTask() instanceof com.aionemu.gameserver.skillengine.task.CraftingTask
 		 || bot.getInteractionTask() instanceof com.aionemu.gameserver.skillengine.task.GatheringTask) && bot.getInteractionTask().isInProgress()) {
-			if(escapeHazard || supportNeeded || !enemies.isEmpty() || owner.getController().isInCombat()
+			if(inDynamicEvent || escapeHazard || supportNeeded || !enemies.isEmpty() || owner.getController().isInCombat()
 			 || order!=Order.FOLLOW || (!autonomous() && owner.getMoveController().isInMove()))bot.getObserveController().notifyMoveObservers();
 			else {status="working through the native profession task";return true;}
 		}
@@ -1018,14 +1378,21 @@ public final class PlayerBotSession {
 		}
 		if (bot.isCasting() || now < nextDecision) return true;
 		boolean combat = !enemies.isEmpty();
+		if (!autonomous() && combat && !bot.isDead() && bot.getLifeStats().getMaxMp() > 0 && mp(bot) < 15
+			&& now - lastOomCallout >= CALLOUT_OOM_MS) {
+			lastOomCallout = now;
+			companionCallout("Low on mana (" + Math.round(mp(bot)) + "% MP).");
+		}
   decisionEnemy=target;
   PlayerBotRecoveryIntent.update(bot,combat,!autonomous() && owner.getMoveController().isInMove());
 		boolean traveling=PlayerBotFollowIntent.traveling(order,combat,(!autonomous() && owner.getMoveController().isInMove()),!owner.isDead(),incapacitated);
-		boolean rest = autonomous() ? PlayerBotFieldCombat.recover(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot),combat)
+		boolean rest = dredgionStrategy && !dredgionPrep ? PlayerBotDredgion.recover(bot, combat)
+			: bgStrategy && !bgPrep ? PlayerBotBattlegroundPlay.recover(bot, combat)
+			: autonomous() ? PlayerBotFieldCombat.recover(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot),combat)
 			: shouldRest(hp(bot), mp(bot), PlayerBotRecoveryIntent.active(bot), combat,
 				owner.getMoveController().isInMove(), PositionUtil.getDistance(bot, owner));
 		rest |= mission != null && !combat && !(!autonomous() && owner.getMoveController().isInMove()) && PositionUtil.isInRange(bot, owner, 8) && PlayerBotFieldCombat.recover(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot),false);
-		rest &= !partyFight;
+		rest &= !partyFight && !inDynamicEvent && !(onWardenDuty && PlayerBotWardens.escortMoving(bot));
 		if (!rest) { PlayerBotRecoveryIntent.clear(bot);stand(); } else PlayerBotRecoveryIntent.start(bot);
 		if (commandedTarget != 0 && enemies.stream().noneMatch(n -> n.getObjectId() == commandedTarget)) commandedTarget = 0;
 		var strategyPlan = new PlayerBotStrategyComposition.Plan(combat ? State.COMBAT : State.NON_COMBAT);
@@ -1039,7 +1406,7 @@ public final class PlayerBotSession {
 		List<Trigger> triggers = strategyPlan.triggers("encounter", State.COMBAT, State.NON_COMBAT);
 		if (order == Order.FOLLOW && !incapacitated) {
 			if (spread != null) triggers.add(trigger(new SimpleAction("spread targeted area cast", () -> true,
-				() -> navigation.move(spread.x(), spread.y(), spread.z())), ENCOUNTER + 15));
+				() -> navigation.evade(spread.x(), spread.y(), spread.z())), ENCOUNTER + 15));
 			var pulled = activePull;
 			if (pulled != null && pulled.tagged(bot, now)) {
 				var spot = pulled.spot;
@@ -1048,12 +1415,12 @@ public final class PlayerBotSession {
 					PlayerBotMarks.endPull(owner, pulled);
 				else if (bot.canPerformMove()) triggers.add(trigger(new SimpleAction("bring the pull back to the group", () -> true, () -> {
 					stand(); status = "bringing the pull back to the group";
-					return navigation.move(spot.x(), spot.y(), spot.z());
+					return navigation.track(spot.x(), spot.y(), spot.z());
 				}), ENCOUNTER + 25));
 			}
 			var facing = role == Role.TANK ? PlayerBotCoordination.tankFacing(bot, target, party) : null;
 			if (facing != null) triggers.add(trigger(new SimpleAction("face enemy away from party", () -> PositionUtil.getDistance(bot, facing.x(), facing.y(), facing.z()) > 1.5,
-				() -> navigation.move(facing.x(), facing.y(), facing.z())), MOVE + 3));
+				() -> navigation.track(facing.x(), facing.y(), facing.z())), MOVE + 3));
 		}
 		if (escapeHazard) triggers.add(trigger(new SimpleAction("avoid encounter hazard", () -> true, () -> {
 			stand();
@@ -1063,6 +1430,7 @@ public final class PlayerBotSession {
   if(order==Order.FOLLOW && !incapacitated){var feeding=PlayerBotSteelRake.feeding(this,navigation,enemies);if(feeding!=null)triggers.add(feeding);}
 		if(order==Order.FOLLOW && !incapacitated){var lab=PlayerBotTheobomosLab.positioning(this,navigation,enemies);if(lab!=null)triggers.add(lab);}
         if(order==Order.FOLLOW && !incapacitated){var adma=PlayerBotAdmaStronghold.recovery(this,navigation,enemies);if(adma!=null)triggers.add(adma);}
+		if(order==Order.FOLLOW && !incapacitated)triggers.addAll(PlayerBotEncounters.triggers(this,navigation,enemies));
 		if (order == Order.FOLLOW && !incapacitated && PlayerBotDarkPoeta.approachMirror(bot, target))
 			triggers.add(trigger(new SimpleAction("approach Marabata booster inside mirror range",
 				() -> PlayerBotDarkPoeta.approachMirror(bot, target), () -> {
@@ -1109,7 +1477,7 @@ public final class PlayerBotSession {
 			}, PlayerBotFocus.priority(this,"quest",DEFAULT + 3,job.turnIn() || mission!=null)));
 		}
 		triggers = strategyPlan.triggers("loot", State.NON_COMBAT);
-		if (autoLoot && !combat && !partyFight && !incapacitated && order != Order.PASSIVE) {
+		if (autoLoot && !combat && !partyFight && !incapacitated && !inDynamicEvent && !wardenHelping && order != Order.PASSIVE) {
    if(autonomous())addLootTriggers(triggers,now);
    else {
 			Npc corpse = companionCorpse;
@@ -1148,7 +1516,7 @@ public final class PlayerBotSession {
 		triggers = strategyPlan.triggers("equipment", State.NON_COMBAT);
 		boolean committedTravel=autonomous() && PlayerBotWorldActivities.committedTravel(bot);
 		boolean optionalPreparation=PlayerBotTownPolicy.serviceUseful(autonomous(),committedTravel,false,false);
-		if ((generated || world()) && !borrowed() && autoGear && optionalPreparation && !combat && !partyFight && !incapacitated && now >= nextGearCheck) {
+		if ((generated || world()) && !borrowed() && !inDynamicEvent && !wardenHelping && autoGear && optionalPreparation && !combat && !partyFight && !incapacitated && now >= nextGearCheck) {
 			nextGearCheck = now + 5000;
 			for (var upgrade : PlayerBotEquipment.upgrades(bot, role))
 				triggers.add(trigger(new SimpleAction("equip upgrade " + upgrade.item().getItemId(), () -> !bot.isCasting(), () -> {
@@ -1167,10 +1535,11 @@ public final class PlayerBotSession {
 		}
 		// A trade turn may put off taking a new quest, but never a turn-in. Bots almost always have a next quest, so waiting for none would starve the trade.
 		boolean professionTurn=autonomous() && PlayerBotProfessions.active(bot) && (questJob==null || !questJob.turnIn());
-		if(autonomous() && worldPlanningReason==null && !combat && !partyFight && !rest && !incapacitated && order==Order.FOLLOW && mission==null && questJob==null && PlayerBotProfessions.pending(bot))
+		boolean stationTrip=PlayerBotProfessions.travelling(bot);
+		if(autonomous() && !anyMatch && !anyChanneling && worldPlanningReason==null && !combat && !partyFight && !rest && !incapacitated && order==Order.FOLLOW && mission==null && (questJob==null || stationTrip && professionTurn) && PlayerBotProfessions.pending(bot))
 		 triggers.add(trigger(new SimpleAction("world profession station and work",()->!bot.isCasting() && !bot.isLooting(),
-		 ()->{stand();return PlayerBotProfessions.awakeTick(this,navigation,System.currentTimeMillis());}),DEFAULT));
-		if(questActionsAllowed && !combat && !rest && mission==null && (questJob==null || professionTurn)) {
+		 ()->{stand();return PlayerBotProfessions.awakeTick(this,navigation,System.currentTimeMillis());}),stationTrip?DEFAULT+5:DEFAULT+2));
+		if(questActionsAllowed && !matchPrep && !anyChanneling && !combat && !rest && mission==null && (questJob==null || professionTurn)) {
 			var craft=com.aionemu.gameserver.configs.main.PlayerBotConfig.QUEST_CRAFTING ? PlayerBotQuestCraftingDriver.request(this) : null;
 			if(craft!=null && craft.stage()!=PlayerBotQuestCrafting.Stage.WAIT && craft.stage()!=PlayerBotQuestCrafting.Stage.BLOCKED)
 			 triggers.add(trigger(new SimpleAction("native quest crafting: "+craft.reason(),()->!bot.isCasting() && !bot.isLooting(),
@@ -1178,55 +1547,94 @@ public final class PlayerBotSession {
 			if(com.aionemu.gameserver.configs.main.PlayerBotConfig.QUEST_MATERIALS && !PlayerBotQuestMaterials.needed(this).isEmpty())triggers.add(trigger(new SimpleAction("earn native quest materials",
 			 ()->!bot.isCasting() && !bot.isLooting(),()->{stand();return PlayerBotQuestMaterials.tick(this,navigation,true);}),PlayerBotFocus.priority(this,"gather",professionTurn?DEFAULT+4:DEFAULT+1,PlayerBotHelpObjectives.committed(bot))));
 		}
-		if ((generated || autonomous()) && !borrowed() && !combat && !partyFight && !incapacitated && !rest && (autonomous() || order == Order.FOLLOW)) triggers.add(PlayerBotCare.trigger(this, navigation));
-		if ((generated || world()) && !borrowed() && autoGear && optionalPreparation && !combat && !partyFight && !incapacitated && !rest && order == Order.FOLLOW) triggers.add(PlayerBotGearPolicy.trigger(this, navigation));
+		if ((generated || autonomous()) && !anyMatch && !anyChanneling && !borrowed() && !inDynamicEvent && !wardenHelping && !combat && !partyFight && !incapacitated && !rest && (autonomous() || order != Order.PASSIVE)) triggers.add(PlayerBotCare.trigger(this, navigation, autonomous() || order == Order.FOLLOW));
+		if ((generated || world()) && !anyMatch && !anyChanneling && !borrowed() && !inDynamicEvent && !wardenHelping && autoGear && optionalPreparation && !combat && !partyFight && !incapacitated && !rest && order == Order.FOLLOW) triggers.add(PlayerBotGearPolicy.trigger(this, navigation));
 		triggers = strategyPlan.triggers("supplies", State.NON_COMBAT, State.COMBAT);
-		if (consumables && !incapacitated)
+		if (consumables && !incapacitated) {
 			for (var item : PlayerBotSupplies.candidates(bot,combat))
 				triggers.add(trigger(new SimpleAction("use recovery item " + item.getItemId(), () -> true, () -> {
 					if (!PlayerBotSupplies.use(bot, item,combat)) return false;
 					nextDecision = System.currentTimeMillis() + 600;
 					return true;
-				}), hp(bot) < 30 ? EMERGENCY + 4 : HIGH + 4));
+				}), PlayerBotSupplies.triggerPriority(combat, hp(bot), mp(bot), PlayerBotSupplies.restoresHp(item), PlayerBotSupplies.restoresMp(item))));
+			if (order != Order.PASSIVE && !matchPrep && !anyChanneling) {
+				var rezAlly = PlayerBotSupplies.resurrectionStoneTarget(bot, support, combat);
+				if (rezAlly != null)
+					triggers.add(trigger(new Action() {
+						@Override public String name() { return "use resurrection stone on " + rezAlly.getName(); }
+						@Override public boolean isUseful() { return rezAlly.isDead() && rezAlly.isSpawned() && !rezAlly.getResStatus(); }
+						@Override public boolean isPossible() { return !bot.isCasting() && !bot.isLooting(); }
+						@Override public List<Action> prerequisites() {
+							return !PositionUtil.isInRange(bot, rezAlly, 8) || !GeoService.getInstance().canSee(bot, rezAlly)
+								? List.of(new ReachAction(rezAlly, 8)) : List.of();
+						}
+						@Override public boolean execute() {
+							navigation.stop(); stand();
+							if (!PlayerBotSupplies.useResurrectionStone(bot, rezAlly)) return false;
+							nextDecision = System.currentTimeMillis() + 1000;
+							return true;
+						}
+					}, HIGH - 0.5));
+			}
+		}
 		triggers = strategyPlan.triggers(PlayerBotAssassin.strategy(bot.getPlayerClass()), State.NON_COMBAT, State.COMBAT);
 		strategyPlan.enable(PlayerBotAssassin.strategy(bot.getPlayerClass()), order != Order.PASSIVE);
 		var requiredQuestSkills=questing && order==Order.FOLLOW ? PlayerBotQuestActions.skills(owner,bot) : Set.<Integer>of();
 		if (order != Order.PASSIVE) {
+			boolean oneDmgTarget = target != null && PlayerBotDredgion.oneDmgObject(target);
 			for (PlayerBotSkills.Entry entry : skills) {
+				if (anyChanneling && entry.kind() != SkillKind.HEAL && entry.kind() != SkillKind.CLEANSE && entry.kind() != SkillKind.DEFENSE && entry.kind() != SkillKind.RECOVERY) continue;
+				if (oneDmgTarget && (entry.kind() == SkillKind.TAUNT || entry.kind() == SkillKind.CONTROL
+					|| entry.kind() == SkillKind.BUFF && PlayerBotChanter.requiresDp(entry.template()))) continue;
+				if (oneDmgTarget && entry.kind() == SkillKind.PET_ORDER) {
+					var actualPet = PlayerBotSkills.actualTemplate(bot, entry);
+					if (!PlayerBotOffense.oneDmgSkillAllowed(entry.template(), actualPet)) continue;
+				}
+				if (matchPrep && entry.kind() != SkillKind.BUFF && entry.kind() != SkillKind.SUMMON && entry.kind() != SkillKind.MODE
+					&& entry.kind() != SkillKind.HEAL && entry.kind() != SkillKind.CLEANSE && entry.kind() != SkillKind.MANA
+					&& entry.kind() != SkillKind.DEFENSE && entry.kind() != SkillKind.RECOVERY) continue;
 				if(PlayerBotSkills.questTransformation(entry) && !requiredQuestSkills.contains(entry.template().getSkillId()))continue;
 				if (incapacitated && entry.kind() != SkillKind.RECOVERY || bot.isSkillDisabled(entry.template()) || !PlayerBotSkills.chainAvailable(bot, entry)) continue;
 				if (!adapterAllowed(entry,target)) continue;
     Creature recipient = recipient(entry, support, target, combat,requiredQuestSkills.contains(entry.template().getSkillId()));
 				if (recipient == null) continue;
+				if ((matchPrep || anyChanneling) && recipient != bot
+					&& (!PositionUtil.isInRange(bot, recipient, entry.range(), false) || !GeoService.getInstance().canSee(bot, recipient))) continue;
 				var beneficiaries = entry.kind()==SkillKind.DAMAGE || entry.kind()==SkillKind.CONTROL || entry.kind()==SkillKind.TAUNT
      || PlayerBotChanter.mantra(entry.template()) ? party : support;
 				double score = priority(entry, recipient, combat, beneficiaries);
 				if(score>0 && requiredQuestSkills.contains(entry.template().getSkillId()))score=Math.max(score,DEFAULT+4);
 				if (score > 0) triggers.add(trigger(PlayerBotStrategyComposition.skill(
-					new CastAction(entry, recipient, enemies).withSupport(support), bot, entry, recipient, skills), score));
+					new CastAction(entry, recipient, enemies).withSupport(support)
+						.keepStride(entry.template().getDuration() == 0 && !entry.template().isCharge()), bot, entry, recipient, skills), score));
 			}
 			triggers = strategyPlan.triggers("combat positioning and attack", State.COMBAT);
-			if (target != null && !incapacitated) {
+			if (target != null && !incapacitated && !matchPrep && !anyChanneling) {
 				float range = Math.max(1.5f, bot.getGameStats().getAttackRange().getCurrent() / 1000f);
 				float desired = PlayerBotCombatPosition.desired(bot,role,skills.stream()
 					.filter(e -> e.kind()==SkillKind.DAMAGE || e.kind()==SkillKind.HEAL).toList());
-				if (PlayerBotCombatPosition.ranged(bot.getPlayerClass(),role) && PlayerBotCombatPosition.tooClose(bot,target,desired))
+				boolean rangedClass = PlayerBotCombatPosition.ranged(bot.getPlayerClass(),role);
+				if (rangedClass && PlayerBotCombatPosition.tooClose(bot,target,desired))
 					triggers.add(trigger(new SimpleAction("keep spell distance", () -> order == Order.FOLLOW && bot.canPerformMove(), () -> {
 						return PlayerBotSpacing.retreat(owner,bot,target,navigation);
 					}), MOVE + 2));
-				triggers.add(trigger(new ReachAction(target, desired), MOVE));
+				// Ranged bots only run ReachAction at MOVE priority when outside actual castable spell range,
+				// so DPS spells inside 10-25 m fire immediately instead of being overridden by approach movement.
+				float reachRange = rangedClass ? rangedCastReach(desired, range, target) : desired;
+				triggers.add(trigger(new ReachAction(target, reachRange), MOVE));
+				if (reachRange > desired) triggers.add(trigger(new ReachAction(target, desired, false), DEFAULT - 1));
 				triggers.add(trigger(new SimpleAction("auto attack", () -> validEnemy(target, party, explicitTarget(target))
 					&& (autonomous() || !PlayerBotMarks.nativeCcMarked(owner,target))
 					&& !withholdDamage
 					&& PlayerBotEncounters.allowsAttack(bot, target)
 					&& System.currentTimeMillis() >= nextAttack && PositionUtil.isInAttackRange(bot, target, range)
 					&& GeoService.getInstance().canSee(bot, target), () -> {
-					navigation.stop(); bot.setTarget(target);
+					if (!target.getMoveController().isInMove()) navigation.stop();
+					bot.setTarget(target);
 					int speed = Math.max(300, bot.getGameStats().getAttackSpeed().getCurrent());
 					PlayerBotWeaponStance.draw(bot);
 					bot.getController().attackTarget(target, Math.min(500, speed / 3), false);
 					nextAttack = System.currentTimeMillis() + speed;
-					nextDecision = System.currentTimeMillis() + Math.min(500, speed / 3);
 					return true;
 				}), DEFAULT));
 			}
@@ -1246,37 +1654,144 @@ public final class PlayerBotSession {
 			var route=PlayerBotQuestRoutes.trigger(this,navigation);if(route!=null)triggers.add(route);
 		}
 		triggers = strategyPlan.triggers("follow across height", State.NON_COMBAT);
-		if(!combat && !lootingNearOwner && !questErrand && PlayerBotHeightTraversal.followRequired(autonomous(),order,!owner.isDead(),!incapacitated && bot.canPerformMove(),mission!=null,
+		if(!matchPrep && !anyChanneling && !combat && !lootingNearOwner && !questErrand && PlayerBotHeightTraversal.followRequired(autonomous(),order,!owner.isDead(),!incapacitated && bot.canPerformMove(),mission!=null,
 			owner.getX()-bot.getX(),owner.getY()-bot.getY(),owner.getZ()-bot.getZ()))
 			triggers.add(trigger(new SimpleAction("follow owner across height", () -> !bot.isCasting() && !bot.isLooting() && !bot.isTrading(),
 				() -> {stand();return followOwner();}), PlayerBotHeightTraversal.FOLLOW_PRIORITY));
 		triggers = strategyPlan.triggers("follow and guard", State.NON_COMBAT);
-		if (!autonomous() && !incapacitated && !combat && !lootingNearOwner && !questErrand && !owner.isDead() && (order == Order.FOLLOW || order == Order.PASSIVE) && (mission == null || !PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot)) || (!autonomous() && owner.getMoveController().isInMove())))
+		if (!matchPrep && !anyChanneling && !autonomous() && !incapacitated && !combat && !lootingNearOwner && !questErrand && !owner.isDead() && (order == Order.FOLLOW || order == Order.PASSIVE) && (mission == null || !PlayerBotFieldCombat.ready(hp(bot),mp(bot),PlayerBotRecoveryIntent.active(bot)) || (!autonomous() && owner.getMoveController().isInMove())))
 			strategyPlan.defaults("follow and guard", new SimpleAction("follow owner", this::followNeeded,
 				this::followOwner), PlayerBotFollowIntent.priority(traveling), State.NON_COMBAT);
-		if (!incapacitated && !combat && order == Order.GUARD && guardPosition != null)
+		if (!matchPrep && !anyChanneling && !incapacitated && !combat && order == Order.GUARD && guardPosition != null)
 			strategyPlan.defaults("follow and guard", new SimpleAction("return to guard", () -> PositionUtil.getDistance(bot, guardPosition.x(), guardPosition.y(), guardPosition.z()) > 2,
 				() -> navigation.move(guardPosition.x(), guardPosition.y(), guardPosition.z())), DEFAULT, State.NON_COMBAT);
-		if (autonomous() && PlayerBotRoadDuty.onDuty(bot) && !combat && !rest && !incapacitated && order == Order.FOLLOW) {
+		if (autonomous() && !anyMatch && !anyChanneling && PlayerBotRoadDuty.onDuty(bot) && !inDynamicEvent && !combat && !rest && !incapacitated && order == Order.FOLLOW) {
 			strategyPlan.defaults("road duty",new SimpleAction("patrol assigned road",()->true,()->PlayerBotRoadDuty.travel(this,navigation)),DEFAULT+2,State.NON_COMBAT);
 		}
-		if (autonomous() && !combat && !rest && !incapacitated && PlayerBotDynamicEvents.answering(bot)) {
-			strategyPlan.defaults("dynamic event",new SimpleAction("answer a call for help",()->true,()->PlayerBotDynamicEvents.travel(this,navigation)),DEFAULT+3,State.NON_COMBAT);
+		if (autonomous() && !anyMatch && !anyChanneling && !combat && !rest && !incapacitated && inDynamicEvent) {
+			var roadState=PlayerBotRoadDuty.state(bot);
+			if (roadState!=null && roadState.career==PlayerBotRoadDuty.Career.WARDEN) {
+				strategyPlan.defaults("dynamic event",new SimpleAction("lead dynamic event",()->true,()->PlayerBotDynamicEvents.wardenTravel(roadState,navigation)),DEFAULT+3,State.NON_COMBAT);
+			} else if (PlayerBotDynamicEvents.answering(bot)) {
+				strategyPlan.defaults("dynamic event",new SimpleAction("answer a call for help",()->true,()->PlayerBotDynamicEvents.travel(this,navigation)),DEFAULT+3,State.NON_COMBAT);
+			}
 		}
-		if (autonomous() && worldPlanningReason==null && !combat && !rest) {
+		if (autonomous() && !anyMatch && !anyChanneling && worldPlanningReason==null && !combat && !rest) {
 			strategyPlan.defaults("world economy", new SimpleAction("sell surplus gear", () -> true, () -> PlayerBotWorldActivities.sell(this,navigation)), DEFAULT, State.NON_COMBAT);
 			strategyPlan.defaults("world travel", new SimpleAction(PlayerBotWorldActivities.rpgTravel(bot)?"visit nearby service NPC":"travel to quest destination", () -> true, () -> PlayerBotWorldActivities.travel(this,navigation)), DEFAULT - 2, State.NON_COMBAT);
 		}
-		status = incapacitated ? "crowd controlled" : withholdDamage ? "waiting for tank threat" : combat ? "engaged" : rest ? "recovering" : "ready";
-		runDecision(strategyPlan,!incapacitated && !rest && !worldSleepRequested && !withholdDamage && order!=Order.STAY,
+		status = dredgionPrep ? "preparing for Dredgion combat" : bgPrep ? "preparing for battleground combat" : portalChanneling ? "using a Dredgion portal" : bgChanneling ? "using a battleground objective" : incapacitated ? "crowd controlled" : withholdDamage ? "waiting for tank threat" : combat ? "engaged" : rest ? "recovering" : "ready";
+		boolean executed=runDecision(strategyPlan,!incapacitated && !rest && !worldSleepRequested && !withholdDamage && order!=Order.STAY,
 			combat,target==null?0:target.getObjectId());
+		// Remove 1-tick hesitation after FieldPullAction commits a field target: engage immediately in the same tick.
+		if(!combat && executed && fieldPull!=null && questTarget==fieldPull.getObjectId() && bot.getTarget()==fieldPull
+			&& !bot.isCasting() && !incapacitated && order!=Order.PASSIVE) {
+			engageFieldPull(fieldPull,party,support,now);
+		}
+		if(autonomous() && combat && !executed && !incapacitated && !withholdDamage && !bot.getMoveController().isInMove()
+			&& PlayerBotSieges.activeParticipant(bot) && !waitingForAttack(target,now)
+			&& (bot.canPerformMove() || target==null || PositionUtil.isInAttackRange(bot,target,Math.max(1.5f,bot.getGameStats().getAttackRange().getCurrent()/1000f))))
+			PlayerBotSieges.recordIdleCombat(bot,target,true);
 		return true;
+	}
+	/** WoW-style mid-cast stopcasting: dead non-rez target, overheal >= 98%, emergency heal, or instant interrupt. */
+	private void checkStopCast(long now,List<Npc> enemies,List<Player> support) {
+		var cast=bot.getCastingSkill();
+		if(cast==null)return;
+		var tmpl=cast.getSkillTemplate();
+		if(tmpl==null)return;
+		var firstTarget=cast.getFirstTarget();
+		if(firstTarget instanceof Creature ct && ct!=bot && (!ct.isSpawned() || ct.isDead()) && !tmpl.hasResurrectEffect()) {
+			cancelCharge();bot.getController().cancelCurrentSkill(null);nextDecision=0;return;
+		}
+		var kind=PlayerBotSkills.classify(tmpl);
+		if(kind==SkillKind.HEAL && tmpl.getDuration()>0 && tmpl.getProperties()!=null
+			&& tmpl.getProperties().getTargetType()==TargetRangeAttribute.ONLYONE
+			&& firstTarget instanceof Creature ct && !ct.isDead() && hp(ct)>=98) {
+			cancelCharge();bot.getController().cancelCurrentSkill(null);nextDecision=0;return;
+		}
+		if(kind==SkillKind.DAMAGE && (role==Role.HEALER || role==Role.SUPPORT) && skills!=null
+			&& injuredAllyInReach(support,35)) {
+			boolean healReady=skills.stream().anyMatch(e->e.kind()==SkillKind.HEAL && !bot.isSkillDisabled(e.template())
+				&& PlayerBotSkills.chainAvailable(bot,e) && PlayerBotHealing.combatSafe(e.template(),true));
+			if(healReady){cancelCharge();bot.getController().cancelCurrentSkill(null);nextDecision=0;return;}
+		}
+		if(kind==SkillKind.DAMAGE && cast.getCastDuration()>0 && !enemies.isEmpty() && skills!=null
+			&& cast.getCastDuration()-(now-cast.getCastStartTime())>=1000) {
+			boolean enemyCasting=enemies.stream().anyMatch(e->!e.isDead() && e.isSpawned() && e.isCasting()
+				&& !PlayerBotService.getInstance().isReserved(bot,e,SkillKind.CONTROL));
+			if(enemyCasting) {
+				boolean instantInterrupt=skills.stream().anyMatch(e->(e.kind()==SkillKind.CONTROL || e.kind()==SkillKind.DAMAGE)
+					&& e.template().getDuration()==0 && !e.template().isCharge()
+					&& PlayerBotSkills.canInterrupt(e.template()) && !PlayerBotMarks.isFear(e.template())
+					&& !bot.isSkillDisabled(e.template()) && PlayerBotSkills.chainAvailable(bot,e)
+					&& enemies.stream().anyMatch(n->n.isCasting() && !n.isDead()
+						&& PositionUtil.isInRange(bot,n,e.range(),false) && GeoService.getInstance().canSee(bot,n)));
+				if(instantInterrupt){cancelCharge();bot.getController().cancelCurrentSkill(null);nextDecision=0;}
+			}
+		}
+	}
+	private float rangedCastReach(float desired,float weaponRange,Creature target) {
+		float maxSpell=0f;
+		boolean affordable=false;
+		if(skills!=null) {
+			for(var e:skills) {
+				if(e.kind()!=SkillKind.DAMAGE || e.range()<8)continue;
+				boolean canPay=target==null || PlayerBotSkills.canPlan(bot,e,target,false);
+				if(canPay)affordable=true;
+				if(!bot.isSkillDisabled(e.template()) && PlayerBotSkills.chainAvailable(bot,e) && canPay)
+					maxSpell=Math.max(maxSpell,e.range());
+			}
+			if(maxSpell<=0f && affordable)for(var e:skills)if(e.kind()==SkillKind.DAMAGE && e.range()>=8)maxSpell=Math.max(maxSpell,e.range());
+		}
+		if(!affordable && weaponRange>=8f)return weaponRange;
+		return Math.max(desired,Math.max(weaponRange,maxSpell));
+	}
+	private void engageFieldPull(Npc pulled,List<Player> party,List<Player> support,long now) {
+		if(!validEnemy(pulled,party,true))return;
+		var engaged=List.of(pulled);
+		decisionEnemy=pulled;enemyCount=1;withholdDamage=false;
+		var plan=new PlayerBotStrategyComposition.Plan(State.COMBAT);
+		var triggers=plan.triggers(PlayerBotAssassin.strategy(bot.getPlayerClass()),State.COMBAT);
+		for(var entry:skills) {
+			if(entry.kind()!=SkillKind.DAMAGE && entry.kind()!=SkillKind.CONTROL && entry.kind()!=SkillKind.TAUNT && entry.kind()!=SkillKind.PET_ORDER)continue;
+			if(bot.isSkillDisabled(entry.template()) || !PlayerBotSkills.chainAvailable(bot,entry) || !adapterAllowed(entry,pulled))continue;
+			Creature recipient=recipient(entry,support,pulled,true,false);
+			if(recipient==null)continue;
+			double score=priority(entry,recipient,true,party);
+			if(score>0)triggers.add(trigger(PlayerBotStrategyComposition.skill(
+				new CastAction(entry,recipient,engaged).withSupport(support)
+					.keepStride(entry.template().getDuration()==0 && !entry.template().isCharge()),bot,entry,recipient,skills),score));
+		}
+		var moveTriggers=plan.triggers("combat positioning and attack",State.COMBAT);
+		float range=Math.max(1.5f,bot.getGameStats().getAttackRange().getCurrent()/1000f);
+		float desired=PlayerBotCombatPosition.desired(bot,role,skills.stream().filter(e->e.kind()==SkillKind.DAMAGE || e.kind()==SkillKind.HEAL).toList());
+		float reachRange=PlayerBotCombatPosition.ranged(bot.getPlayerClass(),role)?rangedCastReach(desired,range,pulled):desired;
+		moveTriggers.add(trigger(new ReachAction(pulled,reachRange),MOVE));
+		if(reachRange>desired)moveTriggers.add(trigger(new ReachAction(pulled,desired,false),DEFAULT-1));
+		moveTriggers.add(trigger(new SimpleAction("auto attack",()->validEnemy(pulled,party,true)
+			&& PlayerBotEncounters.allowsAttack(bot,pulled)
+			&& now>=nextAttack && PositionUtil.isInAttackRange(bot,pulled,range) && GeoService.getInstance().canSee(bot,pulled),()->{
+			if(!pulled.getMoveController().isInMove())navigation.stop();
+			bot.setTarget(pulled);
+			int speed=Math.max(300,bot.getGameStats().getAttackSpeed().getCurrent());
+			PlayerBotWeaponStance.draw(bot);
+			bot.getController().attackTarget(pulled,Math.min(500,speed/3),false);
+			nextAttack=System.currentTimeMillis()+speed;
+			return true;
+		}),DEFAULT));
+		if(runDecision(plan,true,true,pulled.getObjectId()))status="engaged";
+	}
+	private boolean waitingForAttack(Creature target,long now) {
+		if(target==null || now>=nextAttack)return false;
+		float range=Math.max(1.5f,bot.getGameStats().getAttackRange().getCurrent()/1000f);
+		return PositionUtil.isInAttackRange(bot,target,range);
 	}
 	/** A current corridor can finish its short lease across an idle arbitration;
 	 * no action renews it here. A changed combat target/state revokes the old
 	 * journey before new decisions, and abandoned planning still releases quota. */
 	private boolean runDecision(PlayerBotStrategyComposition.Plan plan,boolean retain,boolean combat,int target) {
-		if(combat!=decisionCombat || target!=decisionTarget)navigation.stop();
+		if(combat!=decisionCombat || target!=decisionTarget && navigation.tracking())navigation.stop();
 		decisionCombat=combat;decisionTarget=target;
 		boolean executed=plan.tick(engine,64);
 		if(!executed && !(retain && navigation.retainCurrent()))navigation.stop();
@@ -1399,9 +1914,14 @@ public final class PlayerBotSession {
 		navigation.hazards(hazards);
 		boolean hazard = PlayerBotHazards.risk(new PlayerBotNavigation.Point(bot.getX(), bot.getY(), bot.getZ()), hazards) > 0;
 		boolean movable = bot.canPerformMove() && !owner.isDead();
+		if (fleeUntil > 0 && now >= fleeUntil) {
+			fleeUntil = 0; forcedFollow.cancel();
+			PlayerBotArbitration.clear(engine); status = "regrouped with owner"; return false;
+		}
 		if (forcedFollow.regrouped(now, owner.getMoveController().isInMove(),
 			followNeeded(),
 			owner.getController().isInCombat() || bot.getController().isInCombat(), movable && !hazard)) {
+			fleeUntil = 0;
 			PlayerBotArbitration.clear(engine); status = "regrouped with owner"; return false;
 		}
 		// Preserve native aggro; withdraw through normal supported movement rather
@@ -1472,7 +1992,8 @@ public final class PlayerBotSession {
 	private Npc chooseTarget(List<Npc> enemies, List<Player> party) {
 		// Native Zzz is protected even as the last enemy, before encounter-specific selection.
 		boolean dredgionStrategy=PlayerBotDredgion.enabled() && PlayerBotDredgion.aboard(bot);
-		if (!autonomous() || dredgionStrategy) enemies=enemies.stream().filter(n->!PlayerBotMarks.nativeCcMarked(owner,n)).toList();
+		boolean bgStrategy=PlayerBotBattlegroundPlay.aboard(bot) && PlayerBotBattlegroundPlay.enabledForMap(bot.getWorldId());
+		if (!autonomous() || dredgionStrategy || bgStrategy) enemies=enemies.stream().filter(n->!PlayerBotMarks.nativeCcMarked(owner,n)).toList();
   if(commandedTarget==0){Npc add=PlayerBotSteelRake.adds(enemies);if(add!=null)return add;}
 		Npc lab=PlayerBotTheobomosLab.target(bot,role,commandedTarget,enemies);if(lab!=null)return lab;
         Npc adma=PlayerBotAdmaStronghold.target(bot,role,commandedTarget,enemies);if(adma!=null)return adma;
@@ -1481,6 +2002,10 @@ public final class PlayerBotSession {
 		long now=System.currentTimeMillis();int count=enemies.size();
 		var unmarked=autonomous() ? enemies : enemies.stream().filter(n->n.getObjectId()==commandedTarget || !PlayerBotMarks.leaveAlone(owner,n,count,now)).toList();
 		if(!unmarked.isEmpty())enemies=unmarked;
+		if(unreachableEnemies!=null && !unreachableEnemies.isEmpty()) {
+			var reachable=enemies.stream().filter(n->n.getObjectId()==commandedTarget || !unreachableEnemy(n,now)).toList();
+			if(!reachable.isEmpty())enemies=reachable;
+		}
 		int focus=commandedTarget!=0 || autonomous() ? commandedTarget : PlayerBotMarks.kill(owner);
 		if (!autonomous() && commandedTarget==0) {
 			int commandMark=focus;
@@ -1489,10 +2014,31 @@ public final class PlayerBotSession {
 		if (dredgionStrategy && commandedTarget==0 && autonomous()) {
 			Npc objective=PlayerBotDredgion.objectiveFocus(bot,enemies);
 			if (objective!=null) focus=objective.getObjectId();
+		} else if (dredgionStrategy && !autonomous() && focus==0) {
+			Npc objective=PlayerBotDredgion.companionObjectiveFocus(owner,bot,enemies);
+			if (objective!=null) focus=objective.getObjectId();
+		}
+		if (autonomous()) {
+			var event=com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot);
+			if (event!=null) {
+				var eventEnemies=enemies.stream().filter(n->com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(n)==event).toList();
+				if (!eventEnemies.isEmpty()) {
+					var phaseAdds=eventEnemies.stream().filter(n->event.phaseAdd(n.getObjectId())).toList();
+					if (!phaseAdds.isEmpty()) enemies=phaseAdds;
+					else {
+						var destroyTargets=eventEnemies.stream().filter(n->event.destroyTarget(n.getObjectId())).toList();
+						enemies=!destroyTargets.isEmpty()?destroyTargets:eventEnemies;
+					}
+				}
+			}
+			if (PlayerBotSieges.activeParticipant(bot)) enemies=PlayerBotSieges.focusEnemies(bot,enemies,party,now);
+			if (PlayerBotAhserion.activeParticipant(bot)) enemies=PlayerBotAhserion.focusEnemies(bot,enemies,party);
 		}
 		Npc darkPoeta = PlayerBotDarkPoeta.target(bot, role, focus, enemies);
 		if (darkPoeta != null) return darkPoeta;
-  return PlayerBotTargetValues.choose(bot,owner,role,focus,enemies.stream().filter(PlayerBotSteelRake::attackable).filter(PlayerBotTheobomosLab::attackable).filter(PlayerBotAdmaStronghold::attackable).toList(),party,skills);
+		Npc endgame = PlayerBotEncounters.target(bot, role, focus, enemies);
+		if (endgame != null) return endgame;
+  return PlayerBotTargetValues.choose(bot,owner,role,focus,enemies.stream().filter(PlayerBotEncounters::attackable).toList(),party,skills);
 	}
 
 	/** PvP shares native cast admission, class rotations, support, pets and movement with PvE. */
@@ -1501,12 +2047,12 @@ public final class PlayerBotSession {
 		decisionCombat=true;decisionTarget=target.getObjectId();decisionEnemy=target;withholdDamage=false;activePull=null;looseEnemies=0;
 		PlayerBotRecoveryIntent.clear(bot);stand();
 		if(bot.getInteractionTask()!=null && bot.getInteractionTask().isInProgress()
-			|| bot.getController().hasTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC))bot.getObserveController().notifyMoveObservers();
+			|| bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC))bot.getObserveController().notifyMoveObservers();
 		List<Creature> enemies=new ArrayList<>(monsters);enemies.add(target);
 		var hazards=PlayerBotHazards.visible(bot);navigation.hazards(hazards);
 		boolean escape=order==Order.FOLLOW && bot.canPerformMove()
 			&& PlayerBotHazards.risk(new PlayerBotNavigation.Point(bot.getX(),bot.getY(),bot.getZ()),hazards)>0;
-		pets.tick(bot,target,order==Order.FOLLOW,order!=Order.PASSIVE,controlled(target));
+		pets.tick(bot,target,order==Order.FOLLOW,order!=Order.PASSIVE,sleepHeld(target));
 		if(bot.isCasting() || now<nextDecision)return true;
 		List<Trigger> actions=new ArrayList<>();
 		// Fight craft by combat rank (owner 8 Nov): moving, reading casts, timing defense, control and burst.
@@ -1515,35 +2061,42 @@ public final class PlayerBotSession {
 		float reach=Math.max(1.5f,bot.getGameStats().getAttackRange().getCurrent()/1000f);
 		var read=PlayerBotPvpTactics.read(bot,target,wits,reach,rangedRole,now);
 		if(escape)actions.add(trigger(new SimpleAction("leave dangerous ground during faction fight",()->true,navigation::escapeHazards),ENCOUNTER+15));
-		boolean retreat=pvp.retreat(target);
+		boolean retreat=!com.aionemu.gameserver.services.DuelService.getInstance().isDueling(bot) && pvp.retreat(target);
 		if(retreat && order==Order.FOLLOW && bot.canPerformMove())actions.add(trigger(new SimpleAction("retreat from faction pressure",()->pvp.retreat(target),()->{
 			double dx=bot.getX()-target.getX(),dy=bot.getY()-target.getY(),length=Math.hypot(dx,dy);
 			if(length<.01){dx=Math.cos(bot.getHeading()*Math.PI/60);dy=Math.sin(bot.getHeading()*Math.PI/60);length=1;}
-			return navigation.move(bot.getX()+(float)(dx/length*6),bot.getY()+(float)(dy/length*6),bot.getZ());
+			return navigation.evade(bot.getX()+(float)(dx/length*6),bot.getY()+(float)(dy/length*6),bot.getZ());
 		}),MOVE+8));
 		for(var entry:skills) {
 			if(entry.kind()==SkillKind.TAUNT || entry.kind()==SkillKind.RESURRECT || entry.kind()==SkillKind.UNSUPPORTED)continue;
 			var actual=PlayerBotSkills.actualTemplate(bot,entry);if(actual==null)continue;
 			SkillKind kind=entry.kind()==SkillKind.PET_ORDER?PlayerBotSkills.classify(actual):entry.kind();
 			boolean offense=kind==SkillKind.DAMAGE || kind==SkillKind.CONTROL || kind==SkillKind.TAUNT;
-			if(kind==SkillKind.TAUNT || offense && controlled(target))continue;
+			if(kind==SkillKind.TAUNT || offense && sleepHeld(target))continue;
 			if(!adapterAllowed(entry,target))continue;
 			Creature recipient=offense?target:recipient(entry,support,target,true);
 			if(recipient==null)continue;
 			double value=priority(entry,recipient,true,support);
-			if(kind==SkillKind.CONTROL && PlayerBotPvp.controlUseful(entry,target))value=Math.max(value,INTERRUPT-2);
+			if(saveMana && kind==SkillKind.DAMAGE && mp(bot)<50 && !PlayerBotSkills.canInterrupt(actual))value=0;
+			if(kind==SkillKind.CONTROL && PlayerBotPvp.controlUseful(entry,target))
+				value=Math.max(value,PlayerBotSpiritmaster.applies(bot.getPlayerClass()) && PlayerBotMarks.isFear(actual) ? INTERRUPT+2 : INTERRUPT-2);
 			double planned=value;
 			value=pvpTactic(entry,actual,kind,recipient,read,value);
 			if(retreat && offense)value=Math.min(value,HIGH);
 			String tactic=pvpTacticName(kind,actual,read,planned,value);
-			if(value>0)actions.add(trigger(new CastAction(entry,recipient,enemies).withSupport(support)
-				.onTheMove(PlayerBotPvpTactics.keepsMoving(entry.template().getDuration(),entry.template().isCharge())).tactic(tactic),value));
+			if(value>0)actions.add(trigger(PlayerBotStrategyComposition.skill(
+				new CastAction(entry,recipient,enemies).withSupport(support)
+					.onTheMove(PlayerBotPvpTactics.keepsMoving(entry.template().getDuration(),entry.template().isCharge())).tactic(tactic),
+				bot,entry,recipient,skills),value));
 		}
-		if(consumables)for(var item:PlayerBotConsumables.candidates(bot))actions.add(trigger(new SimpleAction("use recovery supplies in faction fight",()->!bot.isCasting(),()->{
-			navigation.stop();return PlayerBotConsumables.use(bot,item);
-		}),EMERGENCY+2));
-		if(!retreat && !controlled(target) && bot.canAttack()) {
+		if(consumables)for(var item:PlayerBotSupplies.candidates(bot,true))actions.add(trigger(new SimpleAction("use recovery supplies in faction fight",()->!bot.isCasting(),()->{
+			if(!PlayerBotSupplies.use(bot,item,true))return false;
+			nextDecision=System.currentTimeMillis()+600;
+			return true;
+		}),PlayerBotSupplies.triggerPriority(true,hp(bot),mp(bot),PlayerBotSupplies.restoresHp(item),PlayerBotSupplies.restoresMp(item))));
+		if(!retreat && !sleepHeld(target) && bot.canAttack()) {
 			float desired=PlayerBotCombatPosition.desired(bot,role,skills);
+			float range=Math.max(1.5f,bot.getGameStats().getAttackRange().getCurrent()/1000f);
 			PlayerBotSpacing.observe(bot,target,now);
 			if(rangedRole && read.meleeClose())
 				actions.add(trigger(new SimpleAction("kite enemy fighter",()->order==Order.FOLLOW && bot.canPerformMove() && !bot.getMoveController().isInMove(),
@@ -1553,18 +2106,19 @@ public final class PlayerBotSession {
 			if(!rangedRole && read.facing() && PlayerBotPvpTactics.strafeEvery(wits)>0 && PositionUtil.isInAttackRange(bot,target,reach))
 				actions.add(trigger(new SimpleAction("circle to the enemy's flank",()->order==Order.FOLLOW && now>=nextStrafe && bot.canPerformMove()
 					&& !bot.getMoveController().isInMove(),()->strafe(target,wits,now)),PlayerBotPvpTactics.STRAFE_PRIORITY));
-			actions.add(trigger(new ReachAction(target,desired),MOVE));
-			float range=Math.max(1.5f,bot.getGameStats().getAttackRange().getCurrent()/1000f);
+			float reachRange=rangedRole?rangedCastReach(desired,range,target):desired;
+			actions.add(trigger(new ReachAction(target,reachRange),MOVE));
+			if(reachRange>desired)actions.add(trigger(new ReachAction(target,desired,false),DEFAULT-1));
 			actions.add(trigger(new SimpleAction("attack enemy faction",()->validEnemy(target,party,explicitTarget(target))
 				&& now>=nextAttack && PositionUtil.isInAttackRange(bot,target,range) && GeoService.getInstance().canSee(bot,target),()->{
-				navigation.stop();bot.setTarget(target);PlayerBotWeaponStance.draw(bot);
+				if(!target.getMoveController().isInMove())navigation.stop();bot.setTarget(target);PlayerBotWeaponStance.draw(bot);
 				int speed=Math.max(300,bot.getGameStats().getAttackSpeed().getCurrent());
 				bot.getController().attackTarget(target,Math.min(500,speed/3),false);nextAttack=System.currentTimeMillis()+speed;
 				return true;
 			}),DEFAULT));
 		}
 		status="faction fight: "+target.getName();
-		engine.tick(State.COMBAT,List.of(new Strategy("Aion faction combat",actions)),List.of(),24);
+		engine.tick(State.COMBAT,List.of(new Strategy("Aion faction combat",actions)),List.of(),48);
 		return true;
 	}
 	/** PvP adjustment of a skill's planned value by the bot's wits (PlayerBotPvpTactics). */
@@ -1573,8 +2127,11 @@ public final class PlayerBotSession {
 		boolean interrupts=PlayerBotSkills.canInterrupt(actual);
 		return switch(kind) {
 			case DEFENSE -> recipient==bot && value>0 ? PlayerBotPvpTactics.defense(read.wits(),read.health(),read.pressured(),read.burst()) : value;
-			case CONTROL -> PlayerBotPvpTactics.control(read.wits(),value,interrupts,read.casting(),read.answer(),read.held(),
-				PlayerBotPvpTactics.rootOnly(actual),read.rooted(),read.window(),read.rescue(),read.fleeing());
+			case CONTROL -> PlayerBotSpiritmaster.applies(bot.getPlayerClass()) && PlayerBotMarks.isFear(actual)
+				? PlayerBotPvpTactics.control(read.wits(),value,interrupts,read.casting(),read.answer(),read.held(),
+					false,read.rooted(),true,read.rescue(),read.fleeing())
+				: PlayerBotPvpTactics.control(read.wits(),value,interrupts,read.casting(),read.answer(),read.held(),
+					PlayerBotPvpTactics.rootOnly(actual),read.rooted(),read.window(),read.rescue(),read.fleeing());
 			case DAMAGE -> PlayerBotPvpTactics.damage(read.wits(),value,interrupts,read.casting(),read.answer(),read.window(),
 				PlayerBotPvpTactics.bigCooldown(entry.template().getCooldown()),read.health()<35,read.warded(actual),
 				entry.template().getDuration()>0 || entry.template().isCharge(),read.meleeClose());
@@ -1595,7 +2152,7 @@ public final class PlayerBotSession {
 		float step=PlayerBotPvpTactics.kiteStep(PositionUtil.getDistance(bot,target),PlayerBotPvpTactics.kiteDistance(wits)+1);
 		var point=PlayerBotPvpTactics.away(bot.getX(),bot.getY(),target.getX(),target.getY(),bot.getHeading(),step);
 		if(!autonomous() && PositionUtil.getDistance(owner,point[0],point[1],bot.getZ())>25)return false;
-		if(!navigation.move(point[0],point[1],bot.getZ()))return false;
+		if(!navigation.evade(point[0],point[1],bot.getZ()))return false;
 		status="faction fight: "+target.getName()+" (kiting)";PlayerBotPvpStats.tactic("kite");
 		return true;
 	}
@@ -1605,7 +2162,7 @@ public final class PlayerBotSession {
 		float radius=(float)Math.max(1,PositionUtil.getDistance(bot,target));
 		var point=PlayerBotPvpTactics.flank(bot.getX(),bot.getY(),target.getX(),target.getY(),radius,strafeLeft);
 		if(!autonomous() && PositionUtil.getDistance(owner,point[0],point[1],bot.getZ())>25)return false;
-		if(!navigation.move(point[0],point[1],bot.getZ()))return false;
+		if(!navigation.track(point[0],point[1],bot.getZ()))return false;
 		status="faction fight: "+target.getName()+" (circling)";PlayerBotPvpStats.tactic("strafe");
 		return true;
 	}
@@ -1619,7 +2176,9 @@ public final class PlayerBotSession {
 			&& (order!=Order.GUARD || guardPosition==null || PositionUtil.getDistance(enemy,guardPosition.x(),guardPosition.y(),guardPosition.z())<=20);
 	}
 	private boolean explicitTarget(Creature enemy) {
-		return enemy instanceof Npc npc && npc.getMaster()==npc?explicitTarget(npc):enemy.getObjectId()==commandedTarget;
+		return enemy instanceof Npc npc && npc.getMaster()==npc?explicitTarget(npc)
+			: enemy.getObjectId()==commandedTarget
+				|| enemy instanceof Player duelist && com.aionemu.gameserver.services.DuelService.getInstance().isDueling(bot,duelist);
 	}
 	private boolean validEnemy(Npc npc, List<Player> party, boolean explicit) {
 		return validEnemy(npc, party, explicit, npc.getObjectId() == commandedTarget);
@@ -1628,28 +2187,46 @@ public final class PlayerBotSession {
 		// Territory flags are client control objects and their native AI rejects all damage.
 		// Their opposing race/quest metadata must never turn them into a combat target.
 		if (!PlayerBotTargetEligibility.visible(bot,npc) || npc.isFlag() || npc.isInvulnerable() || PlayerBotSteelRakeCaptainTactics.scenery(npc.getNpcId())
-			|| npc.getWorldId()==310110000 && npc.getNpcId()==280973 || PlayerBotAdmaStronghold.scenery(npc)) return false;
+			|| npc.getWorldId()==310110000 && npc.getNpcId()==280973 || PlayerBotAdmaStronghold.scenery(npc)
+			|| PlayerBotEncounters.scenery(npc)
+			|| PlayerBotBattlegroundPlay.isNonCombatObject(bot.getWorldId(),npc)) return false;
 		if(!PlayerBotRoadDuty.enemyAllowed(bot,npc))return false;
 		boolean dredgionStrategy=autonomous() && PlayerBotDredgion.enabled() && PlayerBotDredgion.aboard(bot);
 		if(dredgionStrategy && (!PlayerBotDredgion.captainAttackAllowed(bot,npc) || PlayerBotMarks.nativeCcMarked(bot,npc)))return false;
+		if(!autonomous() && PlayerBotDredgion.enabled() && PlayerBotDredgion.aboard(bot)
+			&& (PlayerBotDredgion.isFriendlyShield(bot,npc) || !PlayerBotDredgion.captainAttackAllowed(bot,npc)))return false;
+		boolean siegeActor = autonomous() && (PlayerBotSieges.activeParticipant(bot) || PlayerBotAhserion.activeParticipant(bot));
 		boolean engaged = party.stream().anyMatch(p -> npc.getAggroList().isHating(p)
-			|| p.getSummon() != null && npc.getAggroList().isHating(p.getSummon()));
+			|| p.getSummon() != null && npc.getAggroList().isHating(p.getSummon()))
+			&& (!siegeActor || npc.getAggroList().isHating(bot) || GeoService.getInstance().canSee(bot, npc));
 		engaged |= PlayerBotBystanders.helping(bot,npc) || PlayerBotDynamicEvents.engaged(bot,npc) || PlayerBotRoadDuty.assisting(bot,npc) || PlayerBotTheobomosLab.mechanicEnemy(bot,npc,party) || PlayerBotAdmaStronghold.mechanicEnemy(bot,npc,party)
-			|| PlayerBotDarkPoeta.mechanicEnemy(bot,npc,party);
+			|| PlayerBotDarkPoeta.mechanicEnemy(bot,npc,party) || PlayerBotEncounters.mechanicEnemy(bot,npc,party);
 		// PvP objectives: one hook per mode, each with its own switch, so changing one never moves another.
 		// World bots only; companions keep fighting what their owner fights.
 		engaged |= autonomous() && PlayerBotSieges.mechanicEnemy(bot,npc,party);
+		engaged |= autonomous() && PlayerBotAhserion.mechanicEnemy(bot,npc,party);
 		engaged |= autonomous() && PlayerBotBases.mechanicEnemy(bot,npc,party);
 		engaged |= autonomous() && !dredgionStrategy && PlayerBotBattlegroundObjectives.mechanicEnemy(bot,npc,party);
 		engaged |= autonomous() && PlayerBotDredgion.mechanicEnemy(bot,npc,party);
+		engaged |= !autonomous() && PlayerBotDredgion.enabled() && PlayerBotDredgion.aboard(bot) && order!=Order.PASSIVE && order!=Order.STAY && PlayerBotDredgion.companionEnemy(owner,bot,npc,party);
+		engaged |= !autonomous() && PlayerBotBattlegroundPlay.aboard(bot) && PlayerBotBattlegroundPlay.enabledForMap(bot.getWorldId()) && order!=Order.PASSIVE && order!=Order.STAY && PlayerBotBattlegroundPlay.companionEnemy(owner,bot,npc,party);
 		engaged |= autonomous() && PlayerBotKamar.mechanicEnemy(bot,npc,party);
 		engaged |= autonomous() && PlayerBotOphidanBridge.mechanicEnemy(bot,npc,party);
 		engaged |= autonomous() && PlayerBotIronWall.mechanicEnemy(bot,npc,party);
 		engaged |= autonomous() && PlayerBotIdgelDome.mechanicEnemy(bot,npc,party);
 		engaged |= autonomous() && PlayerBotArenas.mechanicEnemy(bot,npc,party);
+		if (siegeActor && !explicit && !commanded) {
+			var blocked = activeUnreachable(npc, System.currentTimeMillis());
+			if (blocked != null) {
+				float reach = blocked.failedRange() > 0 ? Math.min(blocked.failedRange(), effectiveCombatReach()) : effectiveCombatReach();
+				if (!PositionUtil.isInRange(bot, npc, reach, false) || !GeoService.getInstance().canSee(bot, npc))
+					return false;
+			}
+		}
 		return bot.getKnownList().sees(npc) && PlayerBotRules.canAttack(true, bot.isEnemy(npc), !npc.isDead(), engaged,
 			explicit, !commanded && controlled(npc), !commanded && order == Order.PASSIVE, PositionUtil.getDistance(owner, npc),
-			com.aionemu.gameserver.configs.main.PlayerBotWardenConfig.ENABLED && PlayerBotRoadDuty.publicWarden(bot) && engaged ? com.aionemu.gameserver.configs.main.PlayerBotWardenConfig.DISTRESS_RANGE : mission == null ? 45 : PlayerBotMission.range())
+			PlayerBotDynamicEvents.engaged(bot, npc) ? PlayerBotDynamicEvents.engagedRange(bot)
+				: com.aionemu.gameserver.configs.main.PlayerBotWardenConfig.ENABLED && PlayerBotRoadDuty.publicWarden(bot) && engaged ? com.aionemu.gameserver.configs.main.PlayerBotWardenConfig.DISTRESS_RANGE : mission == null ? 45 : PlayerBotMission.range())
 			&& npc.getWorldId() == bot.getWorldId() && npc.getInstanceId() == bot.getInstanceId()
 			&& npc.getMaster() == npc && (order != Order.GUARD || guardPosition == null
 				|| PositionUtil.getDistance(npc, guardPosition.x(), guardPosition.y(), guardPosition.z()) <= 20);
@@ -1659,8 +2236,10 @@ public final class PlayerBotSession {
 		if (mission != null && questing && Boolean.TRUE.equals(PlayerBotPartyBehavior.snapshot(this).get("questCombat")) && npc.getObjectId() == questTarget && order == Order.FOLLOW && !owner.isDead()
 			&& !owner.getMoveController().isInMove() && PositionUtil.isInRange(owner, npc, PlayerBotMission.range()))
 			return com.aionemu.gameserver.questEngine.QuestEngine.getInstance().getRequiredKillNpcIds(bot, mission.quest).contains(npc.getNpcId());
-		// A crowd-control mark joins the fight as soon as the party is engaged, so it can be controlled first.
-		if (!autonomous() && PlayerBotMarks.ccMarked(owner, npc) && PositionUtil.isInRange(owner, npc, 25) && partyEngaged()) return true;
+		// A crowd-control or fear mark joins the fight as soon as the party is engaged, so it can be controlled first.
+		if (!autonomous() && (PlayerBotMarks.ccMarked(owner, npc)
+			|| PlayerBotMarks.fearMarked(owner, npc) && !npc.getEffectController().isUnderFear())
+			&& PositionUtil.isInRange(owner, npc, 25) && partyEngaged()) return true;
 		return npc.getObjectId() == commandedTarget || questing && npc.getObjectId() == questTarget && order == Order.FOLLOW
 			&& Boolean.TRUE.equals(PlayerBotPartyBehavior.snapshot(this).get("questCombat")) && !owner.isDead() && (autonomous() || !owner.getMoveController().isInMove()) && PositionUtil.isInRange(owner, npc, autonomous() ? 45 : 25);
 	}
@@ -1682,7 +2261,17 @@ public final class PlayerBotSession {
 			if (actual == null) return null;
 			SkillKind kind = PlayerBotSkills.classify(actual);
 			if(kind==SkillKind.BUFF && !PlayerBotTownPolicy.buffUseful(actual,combat,requiredByQuest))return null;
-			if (kind == SkillKind.DAMAGE || kind == SkillKind.TAUNT || kind == SkillKind.CONTROL) return enemy;
+			if (kind == SkillKind.DAMAGE || kind == SkillKind.TAUNT || kind == SkillKind.CONTROL) {
+				if (enemy == null) return null;
+				var actualProps = actual.getProperties();
+				if (actualProps != null && actualProps.getFirstTarget() == FirstTargetAttribute.ME
+					&& actualProps.getTargetRelation() == com.aionemu.gameserver.skillengine.properties.TargetRelationAttribute.ENEMY
+					&& !PositionUtil.isInRange(pet, enemy, 25, false)) return null;
+				return enemy;
+			}
+			if ((kind == SkillKind.HEAL || kind == SkillKind.CLEANSE)
+				&& actual.getProperties().getTargetType() == TargetRangeAttribute.AREA)
+				return PlayerBotSpiritmaster.petSupportScore(bot, pet, e, actual, party, combat) > 0 ? pet : null;
 			Creature friendly = actual.getProperties().getFirstTarget() == FirstTargetAttribute.MYMASTER ? bot : pet;
 			return switch (kind) {
 				case HEAL -> hp(friendly) < (friendly==bot ? PlayerBotRecoveryPolicy.healthLimit(PlayerBotRecoveryIntent.active(bot),combat) : 85) ? friendly : null;
@@ -1698,13 +2287,21 @@ public final class PlayerBotSession {
 			if (pet == null || pet.isDead() || pet.isBeingReleased()) return null;
 			return switch (e.kind()) {
 				case HEAL -> hp(pet) < 85 ? pet : null;
-				case CLEANSE -> PlayerBotSkills.canCleanse(e, pet) ? pet : null;
+				case CLEANSE -> PlayerBotSkills.canCleanse(e, pet) || PlayerBotHealing.heals(e) && hp(pet) < 65 ? pet : null;
 				case DEFENSE -> hp(pet) < 35 && !hasBuff(pet, e) ? pet : null;
 				case BUFF -> !hasBuff(pet, e) && canAddBuff(pet, e) ? pet : null;
 				default -> null;
 			};
 		}
 		if (e.kind() == SkillKind.DEFENSE) return PlayerBotDefense.recipient(bot, e, party, combat);
+		if (e.kind() == SkillKind.CONTROL && PlayerBotMarks.isFear(e.template())) {
+			if (PlayerBotPvp.playerOwned(enemy)) return enemy;
+			if (combat && !autonomous()) {
+				Npc feared = PlayerBotMarks.fearTarget(owner);
+				if (feared != null && PositionUtil.isInRange(owner, feared, 25)) return feared;
+			}
+			return null;
+		}
 		if (e.kind() == SkillKind.CONTROL && combat && !autonomous() && PlayerBotMarks.longControl(e.template())) {
 			Npc held = PlayerBotMarks.controlTarget(owner);
 			if (held != null && PositionUtil.isInRange(owner, held, 25)) return held;
@@ -1716,24 +2313,37 @@ public final class PlayerBotSession {
 			return pursuer != null ? pursuer : PlayerBotEnemyUtility.recipient(bot, e, mob);
 		}
 		if (e.kind() == SkillKind.TAUNT) return enemy;
-		if (PlayerBotHealing.managed(e)) return PlayerBotHealing.recipient(bot, e, party,combat);
+		if (PlayerBotHealing.managed(e)) {
+			if (e.kind() == SkillKind.HEAL && focusHealTargetId != 0
+				&& party.stream().noneMatch(p -> !p.isDead() && p.isSpawned() && hp(p) < 35)) {
+				Player focused = party.stream().filter(p -> p.getObjectId() == focusHealTargetId && !p.isDead() && p.isSpawned()).findFirst().orElse(null);
+				if (focused != null && PlayerBotHealing.needs(bot, e, focused, party, combat)
+					&& PlayerBotHealing.reachable(bot, e, focused)) return focused;
+			}
+			return PlayerBotHealing.recipient(bot, e, party, combat);
+		}
 		if (e.kind() == SkillKind.RESURRECT) return PlayerBotHealing.resurrection(bot, e, party,
 			combat || !autonomous() && partyEngaged());
 		// WoW action usefulness precedes expensive admission. Re-read benefit here
 		// and again in CastAction; never retain health, auras or visibility across decisions.
 		List<Player> allowed = switch(e.kind()) {
 			case HEAL -> PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && hp(p)<85 && !PlayerBotService.getInstance().isReserved(bot,p,SkillKind.HEAL));
-			case MANA -> PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && mp(p)<PlayerBotHealing.manaLimit(bot,p,combat) && !hasBuff(p,e));
+			case MANA -> !PlayerBotHealing.combatSafe(e.template(),combat) ? List.of()
+				: PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && mp(p)<PlayerBotHealing.manaLimit(bot,p,combat) && !hasBuff(p,e));
 			case CLEANSE -> PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && !PlayerBotService.getInstance().isReserved(bot,p,SkillKind.CLEANSE) && PlayerBotDispel.score(e,p)>0);
 			case DEFENSE -> PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && hp(p)<35 && !hasBuff(p,e));
-			case BUFF -> combat && !PlayerBotCombatBuffs.useful(bot.getPlayerClass(),role,e.template(),hp(bot),mp(bot)) ? List.of()
-				: PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && !hasBuff(p,e) && canAddBuff(p,e));
+			case BUFF -> !PlayerBotChanter.dpBuffAllowed(bot, e.template(), enemy, enemyCount, combat)
+				|| combat && !PlayerBotCombatBuffs.useful(bot.getPlayerClass(),role,e.template(),hp(bot),mp(bot)) ? List.of()
+				: PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && !hasBuff(p,e)
+					&& (canAddBuff(p,e) || p==bot && PlayerBotChanter.evictForSwap(bot,e.template(),party,combat)!=null));
 			case RESURRECT -> combat ? List.of() : PlayerBotSupport.allowed(bot,e,party,p->p.isDead() && !p.getResStatus());
 			default -> List.of();
 		};
 		return switch (e.kind()) {
-			// A Spirit Master whose spirit was lost mid-fight calls it again (WoW hunter Call Pet).
-			case SUMMON -> (!combat || PlayerBotSpiritmaster.applies(bot.getPlayerClass())) && bot.getSummon() == null ? bot : null;
+			// Spiritmaster summoning respects MP floor, target durability and backoff so bots never spam-resummon OOM.
+			case SUMMON -> PlayerBotSpiritmaster.applies(bot.getPlayerClass())
+				? (PlayerBotSpiritmaster.canSummon(bot, enemy, combat, !autonomous() && owner.getMoveController().isInMove(), lastSummonAt, System.currentTimeMillis()) ? bot : null)
+				: (!combat && bot.getSummon() == null ? bot : null);
 			case MODE -> !PlayerBotRecoveryIntent.active(bot) && !bot.isInRobotMode() && bot.getEquipment().getMainHandWeapon() != null
 				&& bot.getEquipment().getMainHandWeapon().getItemSkinTemplate().getRobotId() > 0 ? bot : null;
 			case RECOVERY -> bot.getEffectController().isInAnyAbnormalState(AbnormalState.CANT_ATTACK_STATE)
@@ -1746,7 +2356,10 @@ public final class PlayerBotSession {
 				&& PlayerBotDispel.score(e, p) > 0).max(Comparator.comparingDouble(p -> PlayerBotDispel.score(e, p))).orElse(null);
 			case RESURRECT -> combat ? null : allowed.stream().filter(p -> p.isDead() && !p.getResStatus()).findFirst().orElse(null);
 			case DEFENSE -> allowed.stream().filter(p -> !p.isDead() && hp(p) < 35 && !hasBuff(p, e)).min(Comparator.comparingDouble(PlayerBotSession::hp)).orElse(null);
-			case BUFF -> combat && !PlayerBotCombatBuffs.useful(bot.getPlayerClass(), role, e.template(), hp(bot), mp(bot)) ? null : allowed.stream().filter(p -> !p.isDead() && !hasBuff(p, e) && canAddBuff(p, e))
+			case BUFF -> !PlayerBotChanter.dpBuffAllowed(bot, e.template(), enemy, enemyCount, combat)
+				|| combat && !PlayerBotCombatBuffs.useful(bot.getPlayerClass(), role, e.template(), hp(bot), mp(bot)) ? null
+				: allowed.stream().filter(p -> !p.isDead() && !hasBuff(p, e)
+					&& (canAddBuff(p, e) || p == bot && PlayerBotChanter.evictForSwap(bot, e.template(), party, combat) != null))
 				.findFirst().orElse(null);
 			default -> null;
 		};
@@ -1758,9 +2371,12 @@ public final class PlayerBotSession {
 			if (!PlayerBotMarks.nativeSkillAllowed(owner,npc,PlayerBotSkills.actualTemplate(bot,e))) return 0;
 			// Crowd-control mark (WoW moon): only control it, never break it with damage.
 			if (hostile && npc.getObjectId() != commandedTarget && PlayerBotMarks.leaveAlone(owner, npc, enemyCount, System.currentTimeMillis())) return 0;
-			if (e.kind() == SkillKind.CONTROL && PlayerBotMarks.keepControlled(owner, npc, e.template())) return INTERRUPT + 5;
+			if (e.kind() == SkillKind.CONTROL && (PlayerBotMarks.keepControlled(owner, npc, e.template())
+				|| PlayerBotMarks.keepFeared(owner, npc, e.template()))) return INTERRUPT + 5;
 		}
 		double value = basePriority(e, recipient, combat, party);
+		if (e.kind() == SkillKind.HEAL && focusHealTargetId != 0 && recipient.getObjectId() == focusHealTargetId && value > 0)
+			value += 4.0;
 		var pulled = activePull;
 		// Pull: tag from range when a ranged single-target skill is ready, then walk it back.
 		if (pulled != null && hostile && recipient == pulled.npc && pulled.taggedAt == 0 && rangedPullReady && e.range() < com.aionemu.gameserver.configs.main.PlayerBotConfig.TANK_PULL_RANGE)
@@ -1788,13 +2404,17 @@ public final class PlayerBotSession {
 		if (!Double.isNaN(rotationSupport)) return rotationSupport;
 		if (e.kind() == SkillKind.DEFENSE) return PlayerBotDefense.priority(bot, e, recipient, combat, party);
 		if (e.kind() == SkillKind.DAMAGE && PlayerBotEnemyUtility.purge(e.template())) {
-			if (withholdDamage || role == Role.HEALER && PlayerBotEnemyUtility.injured(party)) return 0;
-			double purge = PlayerBotEnemyUtility.purgePriority(bot.getPlayerClass(), PlayerBotEnemyUtility.purgeScore(bot, e, recipient));
+			if (role == Role.HEALER && injuredAllyInReach(party, 85)) return 0;
+			double rawPurge = PlayerBotEnemyUtility.purgeScore(bot, e, recipient);
+			if (withholdDamage && rawPurge < 8) return 0;
+			double purge = PlayerBotEnemyUtility.purgePriority(bot.getPlayerClass(), rawPurge);
 			if (purge > 0 || !PlayerBotEnemyUtility.damagePayload(e.template())) return purge;
 		}
 		return switch (e.kind()) {
-			case SUMMON -> HIGH + 4 + Math.min(3, Math.max(0, e.template().getLvl()) / 5.0);
-			case PET_ORDER -> petOrderPriority(e, recipient);
+			case SUMMON -> PlayerBotSpiritmaster.applies(bot.getPlayerClass())
+				? PlayerBotSpiritmaster.summonPriority(e.template(), combat)
+				: HIGH + 4 + Math.min(3, Math.max(0, e.template().getLvl()) / 5.0);
+			case PET_ORDER -> petOrderPriority(e, recipient, party);
 			case MODE -> MOVE + 4;
 			case RECOVERY -> EMERGENCY + 10;
 			case HEAL -> PlayerBotHealing.priority(bot, e, recipient, party,combat);
@@ -1804,10 +2424,13 @@ public final class PlayerBotSession {
 			case RESURRECT -> HIGH;
 			case BUFF -> (combat && role==Role.TANK && PlayerBotTank.hateBuff(e.template()) ? DISPEL+2 : combat ? HIGH + 5 : NORMAL) + Math.min(2, Math.max(0, e.template().getLvl()) / 10.0);
 			case TAUNT -> role == Role.TANK ? PlayerBotTank.priority(bot,e,recipient,party) : 0;
-			case CONTROL -> Math.max(PlayerBotSkills.canInterrupt(e.template()) ? PlayerBotEnemyUtility.interruptPriority(bot.getPlayerClass(), recipient) : 0,
-				PlayerBotDefense.peelPriority(bot, role, e, recipient));
+			case CONTROL -> PlayerBotMarks.isFear(e.template()) && !PlayerBotPvp.playerOwned(recipient) ? 0
+				: Math.max(PlayerBotSkills.canInterrupt(e.template()) ? PlayerBotEnemyUtility.interruptPriority(bot.getPlayerClass(), recipient) : 0,
+					PlayerBotDefense.peelPriority(bot, role, e, recipient));
 			case DAMAGE -> withholdDamage && !(recipient.isCasting() && PlayerBotSkills.canInterrupt(e.template())) ? 0
-				: role == Role.HEALER && party.stream().anyMatch(p -> !p.isDead() && hp(p) < 85) ? 0
+				: saveMana && mp(bot) < 50 && !(recipient.isCasting() && PlayerBotSkills.canInterrupt(e.template())) ? 0
+				: role == Role.HEALER && (Boolean.FALSE.equals(healerDpsOverride)
+					|| injuredAllyInReach(party, Boolean.TRUE.equals(healerDpsOverride) ? 50 : 70)) ? 0
 				: Math.max((recipient.isCasting() && PlayerBotSkills.canInterrupt(e.template()) ? PlayerBotEnemyUtility.interruptPriority(bot.getPlayerClass(), recipient)
 					+ damageFitness(e, recipient) : PlayerBotOffense.routine(bot,e,recipient,skills,damageFitness(e,recipient)))
 					+ (role==Role.TANK ? PlayerBotTank.priority(bot,e,recipient,party) : 0), PlayerBotDefense.peelPriority(bot, role, e, recipient));
@@ -1824,7 +2447,7 @@ public final class PlayerBotSession {
 		var actual = PlayerBotSkills.actualTemplate(bot, e);
 		return PlayerBotRotation.score(actual, e.level(), context);
 	}
-	private double petOrderPriority(PlayerBotSkills.Entry entry, Creature target) {
+	private double petOrderPriority(PlayerBotSkills.Entry entry, Creature target, List<Player> party) {
 		var actual = PlayerBotSkills.actualTemplate(bot, entry);
 		if (actual == null) return 0;
 		if (PlayerBotEnemyUtility.purge(actual)) {
@@ -1833,12 +2456,16 @@ public final class PlayerBotSession {
 				new PlayerBotSkills.Entry(actual, actual.getLvl(), PlayerBotSkills.classify(actual), entry.range()), target));
 			if (purge > 0 || !PlayerBotEnemyUtility.damagePayload(actual)) return purge;
 		}
-		return switch (PlayerBotSkills.classify(actual)) {
+		SkillKind actualKind = PlayerBotSkills.classify(actual);
+		if ((actualKind == SkillKind.HEAL || actualKind == SkillKind.CLEANSE)
+			&& actual.getProperties().getTargetType() == TargetRangeAttribute.AREA)
+			return PlayerBotSpiritmaster.petSupportScore(bot, bot.getSummon(), entry, actual, party, true);
+		return switch (actualKind) {
 			case HEAL -> healPriority(hp(target), false);
 			case MANA -> HIGH + 1;
 			case DEFENSE -> EMERGENCY + 1;
 			case CLEANSE -> DISPEL + PlayerBotDispel.score(new PlayerBotSkills.Entry(actual, actual.getLvl(), SkillKind.CLEANSE, entry.range()), target);
-			case TAUNT -> target.getTarget() == bot || target.getTarget() == bot.getSummon() ? 0 : DISPEL;
+			case TAUNT -> PlayerBotSpiritmaster.allowPetTaunt(bot, role, target, party) ? DISPEL : 0;
 			case CONTROL -> target.isCasting() ? INTERRUPT : 0;
 			case DAMAGE -> withholdDamage && !(target.isCasting() && PlayerBotSkills.canInterrupt(actual)) ? 0
 				: (target.isCasting() && PlayerBotSkills.canInterrupt(actual) ? INTERRUPT : HIGH) + damageFitness(entry, target);
@@ -1851,6 +2478,7 @@ public final class PlayerBotSession {
   if(PlayerBotAethertech.chargingActivation(e.template()) && e.kind()==SkillKind.BUFF)return true;
   if(PlayerBotSkillAdapters.family(e.template())==PlayerBotSkillAdapters.Family.NONE && !e.template().hasAnyEffect(com.aionemu.gameserver.skillengine.effect.EffectType.MAGICCOUNTERATK,com.aionemu.gameserver.skillengine.effect.EffectType.HEALCASTORONATTACKED))return true;
   boolean duty=PlayerBotSkillAdapters.family(e.template())==PlayerBotSkillAdapters.Family.HIDE && (forcedFollow() || mission!=null || questTarget!=0 || PlayerBotFindGroup.committed(bot)
+   || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)!=null
    || !autonomous() && order==Order.FOLLOW && (owner.getMoveController().isInMove() || followNeeded()));
   if(!PlayerBotSkillAdapters.allowed(bot,e,enemy,duty,skills))return false;
   if(PlayerBotSkillAdapters.managed(e) && withholdDamage)return false;
@@ -1944,11 +2572,20 @@ public final class PlayerBotSession {
 		private String tactic;
 		private CastAction withSupport(List<Player> support) { supportSnapshot=List.copyOf(support);return this; }
 		private CastAction onTheMove(boolean instant) { onTheMove=instant;return this; }
+		private CastAction keepStride(boolean instant) { onTheMove=instant;return this; }
 		private CastAction tactic(String name) { tactic=name;return this; }
 		@Override public String name() { return "cast " + entry.template().getName() + " (" + entry.template().getSkillId() + ") -> " + recipient.getName(); }
+		private com.aionemu.gameserver.skillengine.model.SkillTemplate chanterSwap() {
+			if (entry.kind() != SkillKind.BUFF || recipient != bot || !PlayerBotChanter.applies(bot.getPlayerClass()) || !PlayerBotChanter.mantra(entry.template())) return null;
+			boolean inCombat = !enemies.isEmpty() || bot.getController() != null && bot.getController().isInCombat();
+			List<Player> members = supportSnapshot != null ? supportSnapshot : PlayerBotTeams.members(bot);
+			return PlayerBotChanter.evictForSwap(bot, entry.template(), members, inCombat);
+		}
 		@Override public boolean isUseful() {
 			var actual = PlayerBotSkills.actualTemplate(bot, entry);
 			if (actual == null || !adapterAllowed(entry,fightTarget())) return false;
+			if (entry.kind() == SkillKind.BUFF && !PlayerBotChanter.dpBuffAllowed(bot, actual, fightTarget(), enemies.size(),
+				!enemies.isEmpty() || bot.getController() != null && bot.getController().isInCombat())) return false;
 			if (!bot.isEnemy(recipient) && recipient.getMaster() instanceof Player && !PlayerBotSupport.recipientAllowed(bot,recipient)) return false;
 			if (entry.kind()==SkillKind.RESURRECT && !resurrectionAllowed(recipient,!enemies.isEmpty())) return false;
 			if (!autonomous() && recipient instanceof Npc held && !PlayerBotMarks.nativeSkillAllowed(owner,held,actual)) return false;
@@ -1964,15 +2601,17 @@ public final class PlayerBotSession {
 				&& !PlayerBotSpiritmaster.idleUseful(bot,entry,recipient,!enemies.isEmpty() || bot.getController().isInCombat())) return false;
 			if (!PlayerBotEnemyUtility.useful(bot, entry, recipient)) return false;
 			if (!PlayerBotDefense.useful(bot, role, entry, recipient, enemies)
-				&& !(recipient instanceof Npc held && !autonomous() && PlayerBotMarks.keepControlled(owner, held, entry.template()))) return false;
-			if (!PlayerBotOffense.useful(bot, entry, recipient)) return false;
+				&& !(recipient instanceof Npc held && !autonomous()
+					&& (PlayerBotMarks.keepControlled(owner, held, entry.template())
+						|| PlayerBotMarks.keepFeared(owner, held, entry.template())))) return false;
+			if (!PlayerBotOffense.useful(bot, entry, recipient, skills)) return false;
 			if (recipient instanceof Npc npc && bot.isEnemy(npc) && (!PlayerBotEncounters.allowsSkill(bot, npc, actual, Math.max(0, entry.template().getDuration()) + 750L)
 				|| entry.kind() == SkillKind.PET_ORDER && (bot.getSummon() == null || !PlayerBotEncounters.allowsAttack(bot.getSummon(), npc)))) return false;
 			if (entry.kind() == SkillKind.PET_ORDER && !actual.isPassive() && hasActualBuff(recipient, actual)) return false;
 			return recipient.isSpawned() && (recipient.isDead() == (entry.kind() == SkillKind.RESURRECT)) && !bot.isCasting()
 				// Resource-aware offense usefulness above owns rune decisions; the old
 				// ClassCombat gate contradicted four-rune, expiry and no-builder choices.
-				&& (entry.kind() != SkillKind.BUFF || canAddBuff(recipient, entry))
+				&& (entry.kind() != SkillKind.BUFF || canAddBuff(recipient, entry) || chanterSwap() != null)
 				// Periodic/hybrid effects have expiry/rank checks in Offense.useful;
 				// nonperiodic attacks retain the existing duplicate-debuff veto.
 				&& (entry.kind() != SkillKind.DAMAGE || PlayerBotOffense.periodic(actual) || !hasActualBuff(recipient, actual))
@@ -1980,6 +2619,7 @@ public final class PlayerBotSession {
 					|| !PlayerBotService.getInstance().isReserved(bot, recipient, SkillKind.CONTROL))
 				&& (!PlayerBotHealing.managed(entry) || (supportSnapshot==null
 					? PlayerBotHealing.useful(bot, entry, recipient,!enemies.isEmpty() || pvp.active()) : PlayerBotHealing.useful(bot, entry, recipient, supportSnapshot,!enemies.isEmpty() || pvp.active())))
+				&& (entry.kind() != SkillKind.MANA || PlayerBotHealing.combatSafe(entry.template(), !enemies.isEmpty() || pvp.active()))
 				&& (entry.kind() != SkillKind.BUFF && entry.kind() != SkillKind.PET_ORDER || !hasBuff(recipient, entry))
 				&& (PlayerBotHealing.managed(entry) || !PlayerBotService.getInstance().isReserved(bot, recipient, entry.kind()));
 		}
@@ -2004,23 +2644,27 @@ public final class PlayerBotSession {
 		}
 		/** A mistake skips the judgement checks, so it can waste a cast. Engine, mark and encounter rules still apply. */
 		private boolean mistakeAllowed(com.aionemu.gameserver.skillengine.model.SkillTemplate actual) {
+			if (PlayerBotMarks.isFear(actual) && !PlayerBotPvp.playerOwned(recipient)
+				&& (autonomous() || !(recipient instanceof Npc npc && PlayerBotMarks.fearMarked(owner, npc)))) return false;
 			if (recipient instanceof Npc npc && bot.isEnemy(npc) && !PlayerBotEncounters.allowsSkill(bot, npc, actual, Math.max(0, entry.template().getDuration()) + 750L)) return false;
 			return recipient.isSpawned() && !recipient.isDead() && !bot.isCasting();
 		}
-		/** Attacks swap with any attack or control on that enemy; heals and buffs swap within their kind. Revival, recovery and defense stay correct. */
+		/** Attacks swap with any attack or control on that enemy; buffs swap within their kind. Heals, chains, revival, recovery and defense stay correct. */
 		private boolean mistakeKind(SkillKind kind, boolean hostile) {
 			return switch (entry.kind()) {
 				case DAMAGE, CONTROL, PET_ORDER -> hostile && (kind == SkillKind.DAMAGE || kind == SkillKind.CONTROL);
-				case HEAL, BUFF -> !hostile && kind == entry.kind();
+				case BUFF -> !hostile && kind == entry.kind();
 				default -> false;
 			};
 		}
 		/** A rank mistake, drawn once per actual decision, casts another legal skill that the selector did not choose. With no legal alternative the right skill is cast. */
 		private CastAction wrongChoice() {
 			int percent = mistakePercent();
-			if (percent <= 0 || com.aionemu.commons.utils.Rnd.chance() >= percent) return null;
+			if (percent <= 0 || entry == null || entry.kind() == SkillKind.HEAL || PlayerBotSkills.followUp(entry)
+				|| com.aionemu.commons.utils.Rnd.chance() >= percent) return null;
 			boolean hostile = bot.isEnemy(recipient);
-			var legal = new ArrayList<>(skills.stream().filter(s -> s != entry && mistakeKind(s.kind(), hostile) && PositionUtil.isInRange(bot, recipient, s.range(), false) && PlayerBotSkills.canPlan(bot, s, recipient)).toList());
+			boolean inCombat = !enemies.isEmpty() || pvp.active();
+			var legal = new ArrayList<>(skills.stream().filter(s -> s != entry && mistakeKind(s.kind(), hostile) && PlayerBotHealing.combatSafe(s.template(), inCombat) && PositionUtil.isInRange(bot, recipient, s.range(), false) && PlayerBotSkills.canPlan(bot, s, recipient)).toList());
 			Collections.shuffle(legal);
 			for (var skill : legal) {
 				var wrong = new CastAction(skill, recipient, enemies);
@@ -2039,43 +2683,58 @@ public final class PlayerBotSession {
 			return done;
 		}
 		private boolean castNow() {
-			// Cast admission and movement shutdown share the mover's monitor. A
-			// scheduled step cannot slip between stopping and publishing the cast.
+			// Hold the mover's monitor only through stopping movement and preparing the cast.
+			// Never hold it across EffectController.removeEffect() or Skill.useSkill(), because
+			// incoming CC effects (e.g. RootEffect) acquire Effect -> MoveController.abortMove()
+			// and caused a live AB-BA deadlock (jstack 2026-12-21, PID 25892).
+			Skill skill;
+			boolean peeling;
+			var enemy = fightTarget();
 			synchronized (bot.getMoveController()) {
-    var enemy=fightTarget();
-    if(enemy!=null && PlayerBotSkillAdapters.managed(entry))bot.getPosition().setH(PositionUtil.getHeadingTowards(bot,enemy));
+				if(enemy!=null && PlayerBotSkillAdapters.managed(entry))bot.getPosition().setH(PositionUtil.getHeadingTowards(bot,enemy));
 				if (!isUseful() || !isPossible() || recipient.getWorldId() != bot.getWorldId() || recipient.getInstanceId() != bot.getInstanceId()) return false;
 				if (!PlayerBotSkills.canPlan(bot, entry, recipient)) return false;
 				if (recipient != bot && (!PositionUtil.isInRange(bot, recipient, entry.range(),false) || !GeoService.getInstance().canSee(bot, recipient))) return false;
-				boolean peeling = PlayerBotDefense.peelPriority(bot, role, entry, recipient) > 0;
+				peeling = PlayerBotDefense.peelPriority(bot, role, entry, recipient) > 0;
 				// Natively only cast times and charges stop a moving player; an instant fires on the move.
 				if(onTheMove && bot.getMoveController().isInMove()){/* keep the stride */}
 				else if(recipient==bot && !bot.getController().isInCombat())navigation.pause();else navigation.stop();
 				stand(); bot.setTarget(recipient);
-				Skill skill = SkillEngine.getInstance().getSkillFor(bot, entry.template(), recipient);
+				skill = SkillEngine.getInstance().getSkillFor(bot, entry.template(), recipient);
 				if (skill == null || !PlayerRestrictions.canUseSkill(bot, skill)) return false;
 				boolean pointCast=entry.template().getProperties().getFirstTarget()==FirstTargetAttribute.POINT;
-    var point=pointCast?PlayerBotSkillPosition.point(bot,entry.template(),enemy==null?recipient:enemy):null;
-    if(pointCast && point==null)return false;
-    skill.setTargetType(pointCast?1:0,pointCast?point.x():recipient.getX(),pointCast?point.y():recipient.getY(),pointCast?point.z():recipient.getZ());
+				var point=pointCast?PlayerBotSkillPosition.point(bot,entry.template(),enemy==null?recipient:enemy):null;
+				if(pointCast && point==null)return false;
+				skill.setTargetType(pointCast?1:0,pointCast?point.x():recipient.getX(),pointCast?point.y():recipient.getY(),pointCast?point.z():recipient.getZ());
 				// Server motion data determines hit time and cast lock; keep animation checks enabled.
 				PlayerBotWeaponStance.draw(bot);
 				PlayerBotSkillTiming.prepare(bot, skill);
-				if (!skill.useSkill()) return false;
-    long admitted=System.currentTimeMillis();
-    if(PlayerBotSkillAdapters.deploy(entry.template())) {
-     nextDeployment=admitted+Math.max(1000,com.aionemu.gameserver.configs.main.PlayerBotConfig.SKILL_DEPLOY_INTERVAL_MS);
-     deployments.put(PlayerBotSkillAdapters.key(entry.template()),admitted+Math.max(PlayerBotSkillAdapters.lifetime(entry.template()),Math.max(1000,com.aionemu.gameserver.configs.main.PlayerBotConfig.SKILL_DEPLOY_INTERVAL_MS)));
-    }
-    if(entry.kind()==SkillKind.STEALTH)nextStealth=admitted+30000;
-				if (entry.template().isCharge()) return scheduleCharge(skill, entry, recipient);
-				nextDecision = System.currentTimeMillis() + PlayerBotSkillTiming.remainingLock(bot, skill);
-				if (PlayerBotHealing.managed(entry)) PlayerBotHealing.reserve(bot, entry, skill, nextDecision);
-				else PlayerBotService.getInstance().reserve(bot, recipient, entry.kind(), nextDecision);
-				if (peeling || recipient.isCasting() && PlayerBotSkills.canInterrupt(entry.template()))
-					PlayerBotService.getInstance().reserve(bot, recipient, SkillKind.CONTROL, nextDecision);
-				return true;
 			}
+			var evict = entry.kind() == SkillKind.BUFF && !canAddBuff(recipient, entry) ? chanterSwap() : null;
+			if (evict != null) {
+				bot.getEffectController().removeEffect(evict.getSkillId());
+				PlayerBotChanter.recordSwap(bot);
+			}
+			if (!skill.useSkill()) return false;
+			long admitted=System.currentTimeMillis();
+			if (!autonomous() && entry.kind() == SkillKind.RESURRECT && recipient instanceof Player ally
+				&& admitted - lastRezCallout >= CALLOUT_REZ_MS) {
+				lastRezCallout = admitted;
+				companionCallout("Resurrecting " + ally.getName() + ".");
+			}
+			if(entry.kind()==SkillKind.SUMMON)lastSummonAt=admitted;
+			if(PlayerBotSkillAdapters.deploy(entry.template())) {
+				nextDeployment=admitted+Math.max(1000,com.aionemu.gameserver.configs.main.PlayerBotConfig.SKILL_DEPLOY_INTERVAL_MS);
+				deployments.put(PlayerBotSkillAdapters.key(entry.template()),admitted+Math.max(PlayerBotSkillAdapters.lifetime(entry.template()),Math.max(1000,com.aionemu.gameserver.configs.main.PlayerBotConfig.SKILL_DEPLOY_INTERVAL_MS)));
+			}
+			if(entry.kind()==SkillKind.STEALTH)nextStealth=admitted+30000;
+			if (entry.template().isCharge()) return scheduleCharge(skill, entry, recipient);
+			nextDecision = System.currentTimeMillis() + PlayerBotSkillTiming.remainingLock(bot, skill);
+			if (PlayerBotHealing.managed(entry)) PlayerBotHealing.reserve(bot, entry, skill, nextDecision);
+			else PlayerBotService.getInstance().reserve(bot, recipient, entry.kind(), nextDecision);
+			if (peeling || recipient.isCasting() && PlayerBotSkills.canInterrupt(entry.template()))
+				PlayerBotService.getInstance().reserve(bot, recipient, SkillKind.CONTROL, nextDecision);
+			return true;
 		}
 	}
 
@@ -2132,8 +2791,12 @@ public final class PlayerBotSession {
 		private final boolean hostile;
 		private final Creature target;
 		private final float range;
+		private final boolean trackUnreachable;
 		ReachAction(Creature target, float range) {
-			this.target = target; this.range = range;
+			this(target, range, true);
+		}
+		ReachAction(Creature target, float range, boolean trackUnreachable) {
+			this.target = target; this.range = range; this.trackUnreachable = trackUnreachable;
 			hostile=!target.isDead() && bot.isEnemy(target);
 		}
 		private boolean admitted() {
@@ -2148,7 +2811,15 @@ public final class PlayerBotSession {
 		@Override public boolean isUseful() { return admitted() && (!(target instanceof Npc npc) || PlayerBotTheobomosLab.mayApproach(bot,npc))
 			&& (!PositionUtil.isInRange(bot, target, range,false) || !GeoService.getInstance().canSee(bot, target)); }
 		@Override public boolean isPossible() { return order != Order.STAY && order != Order.PASSIVE && admitted() && bot.canPerformMove(); }
-		@Override public boolean execute() { return isPossible() && navigation.approach(target, Math.max(1, range - 0.5f)); }
+		@Override public boolean execute() {
+			if (!isPossible()) return false;
+			boolean moved = navigation.approach(target, Math.max(1, range - 0.5f));
+			if (!moved && hostile && trackUnreachable && navigation.routeFailed()
+				&& (!PositionUtil.isInRange(bot, target, range, false) || !GeoService.getInstance().canSee(bot, target))) {
+				markUnreachableEnemy(target, System.currentTimeMillis(), range);
+			}
+			return moved;
+		}
 	}
 
 	private record SimpleAction(String name, BooleanSupplier useful, BooleanSupplier execution) implements Action {
@@ -2157,6 +2828,10 @@ public final class PlayerBotSession {
 		@Override public boolean execute() { return execution.getAsBoolean(); }
 	}
 	private static Trigger trigger(Action action, double score) { return new Trigger(() -> true, action, () -> score); }
+	/** Only Sleep breaks on damage in Aion; Fear and Paralyze remain active PvP attack windows. */
+	private static boolean sleepHeld(Creature c) {
+		return c.getEffectController().isAbnormalSet(AbnormalState.SLEEP);
+	}
 	private static boolean controlled(Creature c) {
 		return c.getEffectController().isAbnormalSet(AbnormalState.SLEEP) || c.getEffectController().isUnderFear()
 			|| c.getEffectController().isAbnormalSet(AbnormalState.PARALYZE);

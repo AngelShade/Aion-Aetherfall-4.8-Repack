@@ -195,6 +195,7 @@ public final class PlayerEnterWorldService {
 		PlayerCommonData pcd = player.getCommonData();
 
 		client.resetPingFailCount();
+		SkillLearnService.pruneOrphanedCustomSkills(player);
 		activatePassiveSkillEffects(player); // before setClientConnection to avoid packet spam
 		player.setClientConnection(client);
 		if (!client.setActivePlayer(player))
@@ -240,6 +241,7 @@ public final class PlayerEnterWorldService {
 		if (player.hasAccess(AdminConfig.GM_SKILLS))
 			GMService.getInstance().addGmSkills(player);
 		AbyssSkillService.updateSkills(player);
+		SkillLearnService.learnMissingCustomAutoLearnSkills(player);
 		SplitList<PlayerSkillEntry> skillEntrySplitList = new DynamicServerPacketBodySplitList<>(player.getSkillList().getAllSkills(), false,
 			SM_SKILL_LIST.STATIC_BODY_SIZE, SkillEntryWriter.DYNAMIC_BODY_PART_SIZE_CALCULATOR);
 		skillEntrySplitList.forEach(part -> PacketSendUtility.sendPacket(player, new SM_SKILL_LIST(part)));
@@ -429,6 +431,10 @@ public final class PlayerEnterWorldService {
 	private static void activatePassiveSkillEffects(Player player) {
 		for (PlayerSkillEntry skillEntry : player.getSkillList().getAllSkills()) {
 			SkillTemplate skillTemplate = DataManager.SKILL_DATA.getSkillTemplate(skillEntry.getSkillId());
+			if (skillTemplate == null) {
+				log.warn("Skipping unknown skillId {} during passive activation for {}", skillEntry.getSkillId(), player);
+				continue;
+			}
 			if (skillTemplate.isPassive())
 				SkillEngine.getInstance().applyEffectDirectly(skillTemplate, skillEntry.getSkillLevel(), player, player);
 		}
@@ -472,12 +478,13 @@ public final class PlayerEnterWorldService {
 	}
 
 	private static void sendItemInfos(AionConnection client, Player player) {
-		if (!CustomConfig.UNIFIED_INVENTORY && player.getNpcExpands() < 5) {
-			player.getCommonData().setNpcExpands(5);
+		if (!CustomConfig.UNIFIED_INVENTORY && CustomConfig.CUBE_STARTING_SLOTS <= 0
+			&& player.getNpcExpands() < CustomConfig.LEGACY_INVENTORY_DEFAULT_NPC_EXPANDS) {
+			player.getCommonData().setNpcExpands(CustomConfig.LEGACY_INVENTORY_DEFAULT_NPC_EXPANDS);
 		}
 		QuestState ancientCubeQuest = player.getQuestStateList().getQuestState(1127);
 		if (ancientCubeQuest != null && ancientCubeQuest.getStatus() == QuestStatus.COMPLETE && ancientCubeQuest.getQuestVarById(5) == 0
-			&& player.getNpcExpands() + player.getQuestExpands() + player.getItemExpands() < CustomConfig.CUBE_EXPANSION_LIMIT) {
+			&& player.getNpcExpands() + player.getQuestExpands() + player.getItemExpands() < CustomConfig.getEffectiveCubeMaxExpansionsFromBase()) {
 			player.getCommonData().setQuestExpands(player.getQuestExpands() + 1);
 			ancientCubeQuest.setQuestVarById(5, 1); // grant the missing reward once to players who already completed the quest
 		}

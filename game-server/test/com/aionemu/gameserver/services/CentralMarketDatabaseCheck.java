@@ -114,9 +114,10 @@ public final class CentralMarketDatabaseCheck {
 		try {
 			nativeIds.add(160000001);var t=new com.aionemu.gameserver.model.templates.item.ItemTemplate();set(t,"itemId",160000001);set(t,"name","Permanent market check");set(t,"mask",2);set(t,"price",100);
 			var item=batchItem(10030101,t,81);check(CentralMarketPreferences.marketTransferable(item),"native tradeable permanent stack is eligible for market preview");
-			item.setSoulBound(true);check(!CentralMarketPreferences.marketTransferable(item),"soul-bound selection hides market transfer");item.setSoulBound(false);
+			item.setSoulBound(true);check(CentralMarketPreferences.marketTransferable(item),"soul-bound items are tradable in Central Market");item.setSoulBound(false);
 			item.setEquipped(true);check(!CentralMarketPreferences.marketTransferable(item),"equipped selection hides market transfer");item.setEquipped(false);
-			set(item,"expireTime",1);check(!CentralMarketPreferences.marketTransferable(item),"instance expiry hides market transfer even with permanent template");set(item,"expireTime",0);
+			set(item,"expireTime",1);check(CentralMarketPreferences.marketTransferable(item),"timed items are tradable in Central Market");set(item,"expireTime",0);
+			set(t,"mask",0);check(CentralMarketPreferences.marketTransferable(item),"untradeable template items are tradable in Central Market");set(t,"mask",2);
 			item.setPendingTuneResult(new com.aionemu.gameserver.model.items.PendingTuneResult(0,0,0,true));check(!CentralMarketPreferences.marketTransferable(item),"unaccepted retuning hides market transfer");item.setPendingTuneResult(null);
 			var view=new HashMap<String,Object>();CentralMarketPreferences.decorateItem(view,item,0);check(Boolean.TRUE.equals(view.get("marketTransferable")),"inventory preview carries explicit market eligibility");CentralMarketPreferences.decorateItem(view,item,125);check(Boolean.FALSE.equals(view.get("marketTransferable")),"Market storage cannot transfer to itself");
 		} finally {nativeIds.clear();nativeIds.addAll(oldIds);exec(c,"DELETE FROM central_market_preferences WHERE account_id=1111");}

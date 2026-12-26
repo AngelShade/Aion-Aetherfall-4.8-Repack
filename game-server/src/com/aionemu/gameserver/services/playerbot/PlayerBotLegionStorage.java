@@ -52,8 +52,7 @@ public final class PlayerBotLegionStorage {
    || !PlayerBotTeams.same(owner,bot))return "Your companion must share your party or alliance and map.";
   int user=legion.getLegionWarehouse().getCurrentUser();
   if(user!=0 && user!=bot.getObjectId())return "The legion warehouse is in use. Close its native window before depositing.";
-  boolean[] found={false};bot.getKnownList().forEachNpc(n->{if(!found[0] && keeper(owner,bot,n))found[0]=true;});
-  return found[0]?"":"Bring both characters within talking distance of the same accessible legion warehouse keeper.";
+  return "";
  }
  static boolean eligible(Item item) {
   return item!=null && item.getObjectId()>0 && item.getItemCount()>0 && !item.isEquipped()

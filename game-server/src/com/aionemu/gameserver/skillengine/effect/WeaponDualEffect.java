@@ -7,6 +7,7 @@ import jakarta.xml.bind.annotation.XmlType;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.skill.PlayerSkillEntry;
 import com.aionemu.gameserver.skillengine.model.Effect;
+import com.aionemu.gameserver.skillengine.model.SkillTemplate;
 
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "WeaponDualEffect")
@@ -36,7 +37,10 @@ public class WeaponDualEffect extends BufEffect {
 	public static boolean hasDualWieldEffect(Player player) {
 		if (!player.isSpawned()) { // fallback for enterWorld
 			for (PlayerSkillEntry skillEntry : player.getSkillList().getAllSkills()) {
-				Effects effects = skillEntry.getSkillTemplate().getEffects();
+				SkillTemplate template = skillEntry.getSkillTemplate();
+				if (template == null)
+					continue;
+				Effects effects = template.getEffects();
 				if (effects != null && effects.hasAnyEffectType(EffectType.WEAPONDUAL))
 					return true;
 			}

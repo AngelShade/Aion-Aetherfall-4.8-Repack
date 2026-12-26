@@ -1,5 +1,6 @@
 package com.aionemu.gameserver.configs.main;
 
+import java.text.ParseException;
 import java.util.Map;
 
 import org.quartz.CronExpression;
@@ -13,6 +14,9 @@ import com.aionemu.gameserver.model.templates.housing.HouseType;
  */
 public class HousingConfig {
 
+	public static final String WEEKLY_MAINTAIN_CRON = "0 0 0 ? * MON";
+	public static final String MONTHLY_MAINTAIN_CRON = "0 0 0 1 * ?";
+
 	/**
 	 * Distance Visibility
 	 */
@@ -25,14 +29,40 @@ public class HousingConfig {
 	@Property(key = "gameserver.housing.pay.enable", defaultValue = "true")
 	public static boolean ENABLE_HOUSE_PAY;
 
+	@Property(key = "gameserver.housing.pay.period", defaultValue = "WEEKLY")
+	public static String HOUSE_PAY_PERIOD = "WEEKLY";
+
+	@Property(key = "gameserver.housing.pay.grace_days", defaultValue = "14")
+	public static int HOUSE_PAY_GRACE_DAYS = 14;
+
 	@Property(key = "gameserver.housing.auction.end_time", defaultValue = "0 0 12 ? * SUN")
 	public static CronExpression HOUSE_AUCTION_END_TIME;
 
 	@Property(key = "gameserver.housing.auction.register_days", defaultValue = "1, 5")
 	public static int[] HOUSE_AUCTION_REGISTER_DAYS;
 
-	@Property(key = "gameserver.housing.maintain.time", defaultValue = "0 0 0 ? * MON")
+	@Property(key = "gameserver.housing.maintain.time", defaultValue = WEEKLY_MAINTAIN_CRON)
 	public static CronExpression HOUSE_MAINTENANCE_TIME;
+
+	public static boolean isMonthlyPayPeriod() {
+		if ("MONTHLY".equalsIgnoreCase(HOUSE_PAY_PERIOD == null ? "" : HOUSE_PAY_PERIOD.trim()))
+			return true;
+		return HOUSE_MAINTENANCE_TIME != null && MONTHLY_MAINTAIN_CRON.equals(HOUSE_MAINTENANCE_TIME.getCronExpression().trim());
+	}
+
+	public static CronExpression getEffectiveMaintenanceCron() {
+		boolean monthly = "MONTHLY".equalsIgnoreCase(HOUSE_PAY_PERIOD == null ? "" : HOUSE_PAY_PERIOD.trim());
+		boolean defaultWeeklyCron = HOUSE_MAINTENANCE_TIME == null
+			|| WEEKLY_MAINTAIN_CRON.equals(HOUSE_MAINTENANCE_TIME.getCronExpression().trim());
+		if (monthly && defaultWeeklyCron) {
+			try {
+				return new CronExpression(MONTHLY_MAINTAIN_CRON);
+			} catch (ParseException e) {
+				throw new IllegalStateException("Invalid monthly maintenance cron: " + MONTHLY_MAINTAIN_CRON, e);
+			}
+		}
+		return HOUSE_MAINTENANCE_TIME;
+	}
 
 	/** Auction default bid prices **/
 	@Property(key = "gameserver.housing.auction.default_bid.house", defaultValue = "0")

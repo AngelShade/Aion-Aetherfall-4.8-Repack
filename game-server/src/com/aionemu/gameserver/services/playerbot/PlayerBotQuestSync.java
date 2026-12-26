@@ -31,7 +31,10 @@ public final class PlayerBotQuestSync {
   final Deque<String> messages = new ArrayDeque<>();
   long nextScan, returnUntil, nextLevelMatch;
   boolean enchant, salvage, partySync = true, levelTogether = true;
-  long reserve = 10000, dailyBudget = 50000, spent;
+  static final long DEFAULT_DAILY_BUDGET = 50_000_000L, LEGACY_DEFAULT_DAILY_BUDGET = 50_000L, PRIOR_DEFAULT_DAILY_BUDGET = 2_000_000L;
+  static final int BUDGET_VERSION = 2;
+  long reserve = 10000, dailyBudget = DEFAULT_DAILY_BUDGET, spent;
+  int budgetVersion = BUDGET_VERSION;
   String spentDay = "";
   String enhanceDay = "";
   long enhanceBudget, enhanceSpent;
@@ -42,9 +45,10 @@ public final class PlayerBotQuestSync {
     partySync=false;
     try {
      var p=PlayerBotMetadata.load(account,character,"care",null);
-     reserve=Math.max(10000,Long.parseLong(p.getProperty("reserve","10000")));dailyBudget=Math.max(0,Long.parseLong(p.getProperty("dailyBudget","50000")));
+     reserve=Math.max(10000,Long.parseLong(p.getProperty("reserve","10000")));boolean migrated=loadBudget(p);
      spent=Math.max(0,Long.parseLong(p.getProperty("spent","0")));spentDay=p.getProperty("spentDay","");
      loadEnhance(p);
+     if(migrated)save();
     }catch(IOException error){throw new IllegalStateException("Cannot load world bot spending custody",error);}
     return;
    }
@@ -62,23 +66,34 @@ public final class PlayerBotQuestSync {
     enchant=Boolean.parseBoolean(p.getProperty("enchant","false"));salvage=Boolean.parseBoolean(p.getProperty("salvage","false"));
     partySync=Boolean.parseBoolean(p.getProperty("partySync","true"));
     levelTogether=Boolean.parseBoolean(p.getProperty("levelTogether","true"));
-    reserve=Math.max(10000,Long.parseLong(p.getProperty("reserve","10000")));dailyBudget=Math.max(0,Long.parseLong(p.getProperty("dailyBudget","50000")));
+    reserve=Math.max(10000,Long.parseLong(p.getProperty("reserve","10000")));boolean migrated=loadBudget(p);
     spent=Math.max(0,Long.parseLong(p.getProperty("spent","0")));spentDay=p.getProperty("spentDay","");
     loadEnhance(p);
     for(String id:p.getProperty("skipped","").split(","))if(!id.isBlank())skipped.add(Integer.parseInt(id));
     for(String id:p.getProperty("approved","").split(","))if(!id.isBlank())approved.add(Integer.parseInt(id));
     for(String key:p.stringPropertyNames())if(key.startsWith("together.")){int id=Integer.parseInt(key.substring(9));managed.add(id);ownerCompletions.put(id,Integer.parseInt(p.getProperty(key)));}
+    if(migrated)save();
     }
    }catch(Exception error){throw new IllegalStateException("Cannot load companion care settings",error);}
   }
   Path path(){return Path.of("config","playerbots","care-character-"+character+".properties");}
+  boolean loadBudget(Properties p) {
+   if(p.isEmpty()){dailyBudget=DEFAULT_DAILY_BUDGET;budgetVersion=BUDGET_VERSION;return false;}
+   int savedVersion=Math.max(0,Integer.parseInt(p.getProperty("budgetVersion","0")));
+   long loaded=Math.max(0,Long.parseLong(p.getProperty("dailyBudget",Long.toString(DEFAULT_DAILY_BUDGET))));
+   boolean migrated=savedVersion<1 && loaded==LEGACY_DEFAULT_DAILY_BUDGET
+    || savedVersion==1 && loaded==PRIOR_DEFAULT_DAILY_BUDGET;
+   dailyBudget=migrated?DEFAULT_DAILY_BUDGET:loaded;
+   budgetVersion=Math.max(savedVersion,BUDGET_VERSION);
+   return migrated;
+  }
   void loadEnhance(Properties p){enhanceDay=p.getProperty("enhanceDay","");enhanceBudget=Math.max(0,Long.parseLong(p.getProperty("enhanceBudget","0")));enhanceSpent=Math.max(0,Long.parseLong(p.getProperty("enhanceSpent","0")));}
   void save() {
    Properties p=new Properties();p.setProperty("account",Integer.toString(account));p.setProperty("character",Integer.toString(character));
    p.setProperty("enchant",Boolean.toString(enchant));p.setProperty("salvage",Boolean.toString(salvage));p.setProperty("reserve",Long.toString(reserve));
    p.setProperty("partySync",Boolean.toString(partySync));
    p.setProperty("levelTogether",Boolean.toString(levelTogether));
-   p.setProperty("dailyBudget",Long.toString(dailyBudget));p.setProperty("spent",Long.toString(spent));p.setProperty("spentDay",spentDay);
+   p.setProperty("dailyBudget",Long.toString(dailyBudget));p.setProperty("budgetVersion",Integer.toString(budgetVersion));p.setProperty("spent",Long.toString(spent));p.setProperty("spentDay",spentDay);
    p.setProperty("enhanceDay",enhanceDay==null?"":enhanceDay);p.setProperty("enhanceBudget",Long.toString(enhanceBudget));p.setProperty("enhanceSpent",Long.toString(enhanceSpent));
    p.setProperty("skipped",skipped.stream().sorted().map(String::valueOf).collect(java.util.stream.Collectors.joining(",")));
    p.setProperty("approved",approved.stream().sorted().map(String::valueOf).collect(java.util.stream.Collectors.joining(",")));

@@ -175,7 +175,7 @@ public class Skill {
 		if (castState == CastState.CAST_START && !canPayCastCosts())
 			return false;
 
-		return validateEffectedList();
+		return validateEffectedList(castState);
 	}
 
 	/**
@@ -197,7 +197,7 @@ public class Skill {
 		return true;
 	}
 
-	private boolean validateEffectedList() {
+	private boolean validateEffectedList(CastState castState) {
 		if (effector.getMaster() instanceof Player bot && bot.isPlayerBot()) {
 			effectedList.removeIf(target -> !com.aionemu.gameserver.services.playerbot.PlayerBotService.allowsSkillTarget(bot, target, skillTemplate));
 			if (effectedList.isEmpty()) return false;
@@ -205,7 +205,7 @@ public class Skill {
 		if (effector instanceof Player player) {
 			if (canUseSkill(player)) {
 				if (!canTargetFirstTarget()) {
-					if (getTargetRangeAttribute() != TargetRangeAttribute.AREA) {
+					if (castState == CastState.CAST_START || getTargetRangeAttribute() != TargetRangeAttribute.AREA) {
 						PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_SKILL_TARGET_IS_NOT_VALID());
 						return false;
 					}
@@ -223,7 +223,7 @@ public class Skill {
 		}
 
 		if (targetType == 0 && effectedList.isEmpty()) { // target selected but no target will be hit
-			if (getTargetRangeAttribute() != TargetRangeAttribute.AREA) { // don't restrict AoE activation
+			if (getTargetRangeAttribute() != TargetRangeAttribute.AREA || (castState == CastState.CAST_START && isTargetAOE())) { // don't restrict self/point AoE activation, or targeted AoEs whose first target was lost mid-cast
 				if (effector instanceof Player player)
 					PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_SKILL_TARGET_IS_NOT_VALID());
 				return false;
@@ -627,7 +627,8 @@ public class Skill {
 	private boolean canTargetFirstTarget() {
 		if (firstTarget == null || firstTarget.equals(effector))
 			return true;
-		if (!firstTarget.isSpawned() || firstTarget.isDead() != skillTemplate.hasResurrectEffect())
+		if (!firstTarget.isSpawned() || firstTarget.isDead() != skillTemplate.hasResurrectEffect()
+			|| (!skillTemplate.hasResurrectEffect() && firstTarget.getLifeStats().isAboutToDie()))
 			return false;
 		return effector.canSee(firstTarget) && !firstTarget.isSpawnProtectedFrom(effector);
 	}
@@ -643,7 +644,7 @@ public class Skill {
 			return;
 		// check if target is out of skill range or other requirements are not met (anymore)
 		Properties properties = skillTemplate.getProperties();
-		if (properties != null && !properties.endCastValidate(this) || !validateEffectedList() || !preUsageCheck()) {
+		if (properties != null && !properties.endCastValidate(this) || !validateEffectedList(CastState.CAST_END) || !preUsageCheck()) {
 			effector.getController().cancelCurrentSkill(null); // calls effector.setCasting(null) and sends skill cancel packet
 			return;
 		}
@@ -738,10 +739,12 @@ public class Skill {
 			sentCastSpellResultPacket = sendCastSpellEnd(dashStatus, effects);
 
 		// item skills apply their effects immediately, hitTime only tells the client when to display the hit
-		if (isInstantSkill() || isItemSkill)
+		if (isInstantSkill() || isItemSkill) {
 			applyEffect(effects);
-		else
+		} else {
+			effects.forEach(effect -> effect.armKillingBlow(hitTime + 500L));
 			ThreadPoolManager.getInstance().schedule(() -> applyEffect(effects), hitTime);
+		}
 
 		if (skillMethod == SkillMethod.PENALTY || skillMethod == SkillMethod.CAST || isItemSkill) {
 			if (!isItemSkill)
@@ -800,21 +803,35 @@ public class Skill {
 
 	private void applyEffect(List<Effect> effects) {
 		// Projectile travel can outlast an order change, disengagement, or a map transfer.
-		if (effector.getMaster() instanceof Player caster && caster.isPlayerBot())
-			effects = effects.stream().filter(effect -> com.aionemu.gameserver.services.playerbot.PlayerBotService.allowsSkillTarget(caster, effect.getEffected(), skillTemplate)).toList();
-		// Apply effects to effected objects
-		effects.forEach(Effect::applyEffect);
+		List<Effect> applied = effects;
+		if (effector.getMaster() instanceof Player caster && caster.isPlayerBot()) {
+			applied = new ArrayList<>(effects.size());
+			for (Effect effect : effects) {
+				if (com.aionemu.gameserver.services.playerbot.PlayerBotService.allowsSkillTarget(caster, effect.getEffected(), skillTemplate))
+					applied.add(effect);
+				else
+					effect.releaseKillingBlow();
+			}
+		}
+		// Apply effects to effected objects, always clearing this cast's killingBlow token if the target survived.
+		for (Effect effect : applied) {
+			try {
+				effect.applyEffect();
+			} finally {
+				effect.releaseKillingBlow();
+			}
+		}
 		if (isHostile() && effector instanceof Player player)
 			player.blockQuitting();
 
 		if (isHostile()) {
-			for (Effect effect : effects) {
+			for (Effect effect : applied) {
 				if (effect.getEffected() instanceof Player effectedPlayer)
 					effectedPlayer.getController().enterCombat(false);
 			}
 		}
 
-		addResistedEffectHateAndNotifyFriends(effects);
+		addResistedEffectHateAndNotifyFriends(applied);
 	}
 
 	/**

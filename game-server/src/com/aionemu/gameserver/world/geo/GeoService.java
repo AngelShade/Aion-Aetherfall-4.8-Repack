@@ -84,6 +84,9 @@ public class GeoService implements GameEngine {
 	public Vector3f findNpcPatrolSpawn(int worldId,int instanceId,float x,float y,float z,float targetX,float targetY,float height) {
 		return com.aionemu.gameserver.controllers.movement.NpcGroundNavigation.spawnPoint(geoMaps.get(worldId),instanceId,new Vector3f(x,y,z),targetX,targetY,height);
 	}
+	public float resolveNpcGroundZ(Npc npc, int worldId, int instanceId, float x, float y, float z) {
+		return com.aionemu.gameserver.controllers.movement.NpcGroundNavigation.resolveGroundZ(geoMaps.get(worldId), npc, worldId, instanceId, x, y, z);
+	}
 
 	public CollisionResults getCollisions(VisibleObject object, float x, float y, float z, byte intentions, IgnoreProperties ignoreProperties) {
 		return geoMaps.get(object.getWorldId()).getCollisions(object.getX(), object.getY(), object.getZ() + getSeeCheckOffset(object), x, y, z,
@@ -227,6 +230,11 @@ public class GeoService implements GameEngine {
 	}
 	public boolean validatePlayerBotHeightSegment(int worldId,int instance,Vector3f from,Vector3f to) {
 		return com.aionemu.gameserver.services.playerbot.PlayerBotHeightTraversal.segment(geoMaps.get(worldId),instance,from,to);
+	}
+	public boolean validatePlayerBotHeightSegment(int worldId,int instance,Vector3f from,Vector3f to,boolean takeoff) {
+		return takeoff
+			? com.aionemu.gameserver.services.playerbot.PlayerBotHeightTraversal.takeoffSegment(geoMaps.get(worldId),instance,from,to)
+			: com.aionemu.gameserver.services.playerbot.PlayerBotHeightTraversal.segment(geoMaps.get(worldId),instance,from,to);
 	}
 	/** Narrow physical support probe used when a native moving floor meets static ground. */
 	public float playerBotStaticFloor(int worldId,int instance,float x,float y,float z) {

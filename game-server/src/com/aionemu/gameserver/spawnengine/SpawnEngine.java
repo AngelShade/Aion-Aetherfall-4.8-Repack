@@ -23,6 +23,7 @@ import com.aionemu.gameserver.services.rift.RiftManager;
 import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.WorldMap;
 import com.aionemu.gameserver.world.WorldMapInstance;
+import com.aionemu.gameserver.world.geo.GeoService;
 
 /**
  * This class is responsible for NPCs spawn management. Current implementation is temporal and will be replaced in the future.
@@ -99,6 +100,13 @@ public class SpawnEngine {
 	}
 
 	public static void bringIntoWorld(VisibleObject visibleObject, int worldId, int instanceIndex, float x, float y, float z, byte h) {
+		if (visibleObject instanceof Npc npc) {
+			float groundedZ = GeoService.getInstance().resolveNpcGroundZ(npc, worldId, instanceIndex, x, y, z);
+			if (groundedZ != z) {
+				npc.setHomeZ(groundedZ);
+				z = groundedZ;
+			}
+		}
 		World world = World.getInstance();
 		world.storeObject(visibleObject);
 		world.setPosition(visibleObject, worldId, instanceIndex, x, y, z, h);

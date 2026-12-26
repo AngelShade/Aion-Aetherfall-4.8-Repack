@@ -36,7 +36,7 @@ import com.aionemu.gameserver.services.playerbot.PlayerBotRules.Role;
 public final class PlayerBotGearPolicy {
  public enum Mode { EARNED, STARTER, GENERATED }
  public enum Profile { AUTO, TANK, HEALER, DAMAGE, SUPPORT }
- public enum Rolls { PASS, UPGRADES, ALL }
+ public enum Rolls { PASS, AFTER_PASS, UPGRADES, ALL }
  record Settings(Mode mode,Profile profile,ItemQuality quality,int level,double threshold,String weapon,boolean vendors,Rolls rolls) {
   Settings {
    Objects.requireNonNull(mode);Objects.requireNonNull(profile);Objects.requireNonNull(quality);Objects.requireNonNull(rolls);
@@ -45,6 +45,7 @@ public final class PlayerBotGearPolicy {
    if(!weapon.equals("AUTO") && !WEAPONS.contains(weapon))throw new IllegalArgumentException("Unknown weapon preference.");
   }
   Settings withWeapon(String choice){return new Settings(mode,profile,quality,level,threshold,choice,vendors,rolls);}
+  Settings withRolls(Rolls choice){return new Settings(mode,profile,quality,level,threshold,weapon,vendors,choice);}
  }
  static final Set<String> WEAPONS=Set.of("SWORD","DAGGER","MACE","ORB","SPELLBOOK","POLEARM","STAFF","BOW","HARP","GUN","CANNON","KEYBLADE","2H_SWORD");
  static final Settings DEFAULT=new Settings(Mode.EARNED,Profile.AUTO,ItemQuality.LEGEND,0,1.1,"AUTO",false,Rolls.UPGRADES);
@@ -68,6 +69,8 @@ public final class PlayerBotGearPolicy {
    if(session.world()) {
     settings=new Settings(Mode.EARNED,Profile.AUTO,ItemQuality.LEGEND,0,1.1,"AUTO",true,Rolls.UPGRADES);
     try {var p=PlayerBotMetadata.load(session.bot().getAccount().getId(),session.bot().getObjectId(),"gear",path());
+     String savedRolls=p.getProperty("rolls");
+     if(savedRolls!=null && !savedRolls.isBlank())settings=settings.withRolls(Rolls.valueOf(savedRolls));
      for(String id:p.getProperty("generated","").split(","))if(!id.isBlank())generated.add(Integer.parseInt(id));
      loadLoadouts(PlayerBotMetadata.load(session.bot().getAccount().getId(),session.bot().getObjectId(),"loadouts",null));
     }catch(Exception e){throw new IllegalStateException("Cannot load world gear provenance",e);}
@@ -83,7 +86,7 @@ public final class PlayerBotGearPolicy {
     for(String slot:p.getProperty("starterSlots","").split(","))if(!slot.isBlank())starterSlots.add(Long.parseLong(slot));
     build=p.getProperty("build",PlayerBotStigmaBuilds.AUTO);
     }
-    if(session.recruit())settings=RECRUIT;
+    if(session.recruit())settings=p.isEmpty() ? RECRUIT : RECRUIT.withRolls(settings.rolls());
     if(session.generated())loadLoadouts(PlayerBotMetadata.load(session.owner().getAccount().getId(),session.bot().getObjectId(),"loadouts",null));
    }catch(Exception error){throw new IllegalStateException("Cannot load companion equipment settings",error);}
   }
@@ -140,6 +143,15 @@ public final class PlayerBotGearPolicy {
    PlayerBotQuestSync.notice(session.bot(),"Equipment policy: "+selected.mode+", "+selected.profile+", "+selected.weapon+". Generated gear is limited to "+selected.quality+" and level "+targetLevel(session,selected)+"; gameplay loot is retained.","gear-policy",0);
   }
  }
+ public static String configureRolls(PlayerBotSession session,String rolls) {
+  Rolls selected=Rolls.valueOf(rolls);
+  synchronized(session) {
+   if(session.closing())throw new IllegalArgumentException("Companion is saving/dismissing.");
+   State s=state(session);Settings before=s.settings;s.settings=before.withRolls(selected);
+   try{s.save();}catch(RuntimeException error){s.settings=before;throw error;}
+  }
+  return session.bot().getName()+" party dice rolls: "+selected.name().replace('_',' ').toLowerCase(Locale.ROOT)+".";
+ }
  /** The Stigma build of this bot: a world bot's own, or the one chosen for a Temporary Bot. Null for automatic Stigmas (also when its class has no such build). */
  static PlayerBotStigmaBuilds.Build stigmaBuild(Player bot){if(bot.isWorldBot())return PlayerBotStigmaBuilds.world(bot.getPlayerClass(),bot.getObjectId());State s=STATES.get(bot.getObjectId());return s==null || s.build.equals(PlayerBotStigmaBuilds.AUTO) ? null : PlayerBotStigmaBuilds.find(bot.getPlayerClass(),s.build);}
  public static String configureBuild(PlayerBotSession session,String key) {
@@ -187,6 +199,11 @@ public final class PlayerBotGearPolicy {
  }
  /** Any preset of this bot saves this item, so automatic retirement and extraction leave it alone. */
  static boolean referenced(Player bot,Item item){State s=STATES.get(bot.getObjectId());return s!=null && s.references.values().stream().anyMatch(r->r.object()==item.getObjectId());}
+ /** Precomputed saved-loadout object IDs for O(1) per-item checks during snapshot and bag cleanup. */
+ static Set<Integer> referencedObjectIds(Player bot){
+  State s=STATES.get(bot.getObjectId());if(s==null || s.references.isEmpty())return Set.of();
+  Set<Integer> ids=new HashSet<>();for(var r:s.references.values())ids.add(r.object());return ids;
+ }
  /** The bot is working toward this item for its chosen preset. */
  static int goalCount(Player bot){State s=STATES.get(bot.getObjectId());return s==null?0:s.goals.size();}
  /** Every monster source of the open goal items, including goals saved with a recipe/quest first. */
@@ -388,6 +405,19 @@ public final class PlayerBotGearPolicy {
    if(value>best){best=value;selected=index;}
   }
   return selected;
+ }
+ static boolean classLoot(Player bot,ItemTemplate t) {
+  if(t==null || bot.getInventory().isFull(t.getExtraInventoryId()))return false;
+  Settings s=settings(bot);
+  if(eligible(bot,t) && allowedWeapon(t,s,role(bot)))return true;
+  if(!ItemSlot.isStigma(t.getItemSlot()) || !t.isClassSpecific(bot.getPlayerClass()))return false;
+  int required=t.getRequiredLevel(bot.getPlayerClass()),max=t.getMaxLevelRestrict(bot.getPlayerClass());
+  if(required<0 || required>bot.getLevel() || max>0 && bot.getLevel()>max || t.getRace()!=Race.PC_ALL && t.getRace()!=bot.getRace())return false;
+  var limits=t.getUseLimits();
+  return (limits.getGenderPermitted()==null || limits.getGenderPermitted()==bot.getGender())
+   && limits.verifyRank(bot.getAbyssRank().getRank().getId())
+   && limits.getGuildLevelPermitted()<=(bot.getLegion()==null ? 0 : bot.getLegion().getLegionLevel())
+   && (!t.hasWorldRestrictions() || t.isItemRestrictedToWorld(bot.getWorldId()));
  }
  static boolean roll(Player bot,ItemTemplate t) {
   Settings s=settings(bot);if(t==null || s.rolls==Rolls.PASS || bot.getInventory().isFull(t.getExtraInventoryId()))return false;

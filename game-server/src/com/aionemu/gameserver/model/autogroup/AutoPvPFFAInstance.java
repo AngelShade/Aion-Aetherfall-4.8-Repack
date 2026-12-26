@@ -2,7 +2,7 @@ package com.aionemu.gameserver.model.autogroup;
 
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.instance.instancescore.PvPArenaScore;
-import com.aionemu.gameserver.network.aion.serverpackets.SM_AUTO_GROUP;
+import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.services.AutoGroupService;
 import com.aionemu.gameserver.services.autogroup.AutoGroupUtility;
 import com.aionemu.gameserver.utils.PacketSendUtility;
@@ -45,10 +45,8 @@ public class AutoPvPFFAInstance extends AutoInstance {
 				itemId = 186000185;
 			}
 			if (!removeItem(player, itemId, size)) {
-				registeredAGPlayers.remove(player.getObjectId());
-				PacketSendUtility.sendPacket(player, new SM_AUTO_GROUP(agt.getTemplate().getMaskId(), 5));
-				if (registeredAGPlayers.isEmpty())
-					AutoGroupService.getInstance().destroyIfPossible(this);
+				PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_MSG_INSTANCE_CANT_ENTER_WITHOUT_ITEM());
+				AutoGroupService.getInstance().cancelEnter(player, agt.getTemplate().getMaskId());
 				return;
 			}
 		}

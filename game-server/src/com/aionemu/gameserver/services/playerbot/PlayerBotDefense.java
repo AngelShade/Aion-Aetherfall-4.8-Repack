@@ -109,6 +109,7 @@ final class PlayerBotDefense {
    return priority(bot,entry,target,combat,party)>0;
   }
   if(entry.kind()==SkillKind.CONTROL) {
+   if(PlayerBotMarks.isFear(entry.template()) && !PlayerBotPvp.playerOwned(target))return false;
    boolean interrupt=PlayerBotSkills.canInterrupt(entry.template()) && target.isCasting()
     && !PlayerBotService.getInstance().isReserved(bot,target,SkillKind.CONTROL);
    return interrupt || peelPriority(bot,role,entry,target)>0 || PlayerBotPvp.controlUseful(entry,target);

@@ -22,6 +22,35 @@ public final class PlayerBotFollowSpeed {
   // apart (moving at the new ratio here made companions run ahead of, or behind, where clients drew them).
   else VALUES.put(player.getObjectId(),new Value(natural>0?old.advertised()/natural:ratio,old.advertised(),System.currentTimeMillis()+600));
  }
+ public static float speed(com.aionemu.gameserver.model.gameobjects.Summon pet,float nativeSpeed){
+  var value=VALUES.get(pet.getObjectId());
+  if(pet.getMaster()==null || !pet.getMaster().isPlayerBot() || value==null || value.expires()<System.currentTimeMillis() || !pet.getMoveController().isInMove())return nativeSpeed;
+  return (float)(nativeSpeed*value.ratio());
+ }
+ public static void update(com.aionemu.gameserver.model.gameobjects.Summon pet){
+  Player master=pet.getMaster();
+  if(master==null || !master.isPlayerBot())return;
+  double ratio=1;
+  if(pet.getMode()==com.aionemu.gameserver.model.summons.SummonMode.GUARD && !master.getController().isInCombat()
+   && !pet.getEffectController().isUnderFear() && !pet.getEffectController().isConfused()
+   && !pet.getEffectController().isAbnormalSet(com.aionemu.gameserver.skillengine.effect.AbnormalState.SLOW)
+   && pet.getWorldId()==master.getWorldId() && pet.getInstanceId()==master.getInstanceId()
+   && com.aionemu.gameserver.utils.PositionUtil.getDistance(pet,master)>8) {
+   float natural=pet.getGameStats().getMovementSpeed().getCurrent()/1000f;
+   float masterSpeed=master.getGameStats().getMovementSpeedFloat();
+   if(Float.isFinite(natural) && natural>0 && Float.isFinite(masterSpeed) && masterSpeed>0)
+    ratio=Math.min(1.6,Math.max(1.0,masterSpeed*1.15/natural));
+  }
+  float natural=pet.getGameStats().getMovementSpeed().getCurrent()/1000f,desired=(float)(natural*ratio);
+  var old=VALUES.get(pet.getObjectId());
+  if(ratio<=1.01 && old==null)return;
+  if(old==null || Math.abs(desired-old.advertised())>.15f){
+   if(ratio<=1.01)VALUES.remove(pet.getObjectId());
+   else VALUES.put(pet.getObjectId(),new Value(ratio,desired,System.currentTimeMillis()+800));
+   PacketSendUtility.broadcastToSightedPlayers(pet,new SM_EMOTION(pet,EmotionType.CHANGE_SPEED),true);
+  } else VALUES.put(pet.getObjectId(),new Value(natural>0?old.advertised()/natural:ratio,old.advertised(),System.currentTimeMillis()+800));
+ }
+ public static void close(com.aionemu.gameserver.model.gameobjects.Summon pet){if(pet!=null && VALUES.remove(pet.getObjectId())!=null)PacketSendUtility.broadcastToSightedPlayers(pet,new SM_EMOTION(pet,EmotionType.CHANGE_SPEED),true);}
  public static void close(Player player){if(VALUES.remove(player.getObjectId())!=null)PacketSendUtility.broadcastToSightedPlayers(player,new SM_EMOTION(player,EmotionType.CHANGE_SPEED),true);}
  private PlayerBotFollowSpeed(){}
 }

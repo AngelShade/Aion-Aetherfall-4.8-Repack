@@ -50,9 +50,11 @@
       var total = document.getElementById('review-price'), after = document.getElementById('review-balance-after');
       if (total) total.textContent = value ? fmt('{amount} Kinah', {amount: money(value * price)}) : '—';
       if (after) after.textContent = value ? fmt('{amount} Kinah', {amount: money(+box.getAttribute('data-balance') - value * price)}) : '—';
-      var confirm = box.parentNode.querySelector('button[type="submit"]');
-      confirm.textContent = value ? fmt('Confirm & pay {amount} Kinah →', {amount: money(value * price)}) : tr('Enter a valid quantity');
-      confirm.disabled = !value;
+      var confirm = box.parentNode && box.parentNode.querySelector('button[type="submit"]');
+      if (confirm) {
+        confirm.textContent = value ? fmt('Confirm & pay {amount} Kinah →', {amount: money(value * price)}) : tr('Enter a valid quantity');
+        confirm.disabled = !value;
+      }
     };
     input.oninput();
   }
@@ -71,6 +73,14 @@
     }
     return parts.join('&');
   }
+  function releaseSubmitting() {
+    var forms = document.querySelectorAll('form.submitting'), i, j, buttons;
+    for (i = 0; i < forms.length; i++) {
+      forms[i].className = forms[i].className.replace(/\s*\bsubmitting\b/g, '');
+      buttons = forms[i].querySelectorAll('button:disabled');
+      for (j = 0; j < buttons.length; j++) buttons[j].disabled = false;
+    }
+  }
   function load(url, method, data, keepScroll, updateHistory) {
     if (writing) return false;
     ++serial;
@@ -79,12 +89,12 @@
     var current = serial, xhr = new XMLHttpRequest(), main = document.querySelector('.main-content');
     var scroll = keepScroll && main ? main.scrollTop : 0;
     request = xhr; writing = method === 'POST'; busy(true);
-    function finish() { clearTimeout(timer); request = null; writing = false; busy(false); }
-    function failure() {
+    function finish() { clearTimeout(timer); request = null; writing = false; busy(false); releaseSubmitting(); }
+    function failure(text) {
       if (current !== serial) return;
       var wasWriting = writing;
       finish();
-      message(wasWriting ? 'Confirmation unavailable. Check Kinah and Purchase history before another purchase.' : 'Cash Shop could not load. Select a category to try again.', true);
+      message(text || (wasWriting ? 'Confirmation unavailable. Check Kinah and Purchase history before another purchase.' : 'Cash Shop could not load. Select a category to try again.'), true);
     }
     var targetUrl = url.split('#')[0];
     targetUrl += (targetUrl.indexOf('?') >= 0 ? '&' : '?') + 'af_fetch=1';
@@ -93,19 +103,37 @@
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4 || current !== serial) return;
       if (!xhr.status || xhr.status >= 500) { failure(); return; }
-      var markup = document.createElement('div'), html = xhr.responseText;
+      var raw = String(xhr.responseText || ''), trimmed = raw.replace(/^\s+/, '');
+      if (trimmed.charAt(0) === '{') {
+        try {
+          var payload = JSON.parse(trimmed);
+          failure(payload && payload.error ? payload.error : null);
+        } catch (ignore) { failure(); }
+        return;
+      }
+      var markup = document.createElement('div'), html = raw;
       var start = html.indexOf('<body>'), end = html.lastIndexOf('</body>');
       markup.innerHTML = start >= 0 && end > start ? html.substring(start + 6, end) : html;
       window.AetherfallWeb.shell(markup);
       var nextMain = markup.querySelector('.main-content');
-      if (!nextMain) { failure(); return; }
+      if (!nextMain) {
+        var statusNode = markup.querySelector('.shop-status');
+        failure(statusNode && statusNode.textContent ? statusNode.textContent : null);
+        return;
+      }
+      if (xhr.status >= 400) {
+        var errNode = nextMain.querySelector('.shop-status');
+        failure(errNode && errNode.textContent ? errNode.textContent : null);
+        return;
+      }
       var selectors = ['.main-content', '.side-nav', '.sidebar-top', '.shop-tabs'], i, from, to;
       for (i = 0; i < selectors.length; i++) {
         from = markup.querySelector(selectors[i]); to = document.querySelector(selectors[i]);
-        // Move the already parsed response subtree. Parsing it again through
-        // innerHTML duplicates layout and icon work in Aion's older WebKit.
-        // Identical sidebar/header regions keep their nodes and focus.
-        if (from && to && from.innerHTML !== to.innerHTML) to.parentNode.replaceChild(from, to);
+        // Move the already parsed response subtree. Comparing server-computed
+        // hashes skips innerHTML serialization of untouched panes in old WebKit.
+        if (!from || !to) continue;
+        var fromHash = from.getAttribute('data-af-hash'), toHash = to.getAttribute('data-af-hash');
+        if (fromHash && toHash ? fromHash !== toHash : from.innerHTML !== to.innerHTML) to.parentNode.replaceChild(from, to);
       }
       main = document.querySelector('.main-content'); main.scrollTop = scroll;
       initQuantity();
@@ -141,8 +169,23 @@
   // Changing a filter applies it directly; Enter still submits the search.
   document.addEventListener('change', function (event) {
     var field = event.target;
-    if (field.tagName === 'SELECT' && field.form && field.form.className === 'finder')
+    if (field.tagName === 'SELECT' && field.form && (' ' + field.form.className + ' ').indexOf(' finder ') >= 0)
       load('/shop?' + encode(field.form) + '#shop-content', 'GET', null, false, true);
+  }, false);
+  document.addEventListener('keydown', function (event) {
+    var target = event.target || document.activeElement, code = event.which || event.keyCode;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')) return;
+    if (code === 191 && !event.shiftKey) {
+      var search = document.querySelector('form.finder input[name="q"]');
+      if (search) { event.preventDefault(); search.focus(); search.select(); }
+    } else if (code === 27 && !writing) {
+      var back = document.querySelector('.review-page a.quiet-link') || document.querySelector('.breadcrumb a');
+      if (back && back.pathname === '/shop' && back.host === location.host) {
+        event.preventDefault();
+        load(back.href, 'GET', null, false, true);
+      }
+    }
   }, false);
   window.addEventListener('popstate', function () { load(location.href, 'GET', null, false, false); }, false);
   initQuantity();

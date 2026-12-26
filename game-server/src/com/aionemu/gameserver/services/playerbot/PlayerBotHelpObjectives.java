@@ -147,10 +147,12 @@ public final class PlayerBotHelpObjectives {
   var human=b.helper;if(human==null || !human.isOnline() || b.committed!=null && human.getObjectId()!=b.committed.helper)return;
   int quest=questOf(b);
   if(DataManager.QUEST_DATA==null || DataManager.QUEST_DATA.getQuestById(quest)==null)return;
-  b.shown=helping(human,quest) || QuestService.startQuest(new QuestEnv(null,human,quest),QuestStatus.START,false);
   // Keep native stage variable zero for the single-step wrapper; higher bits
   // identify a changed committed projection, never substitute gameplay progress.
-  if(b.shown && b.row!=null){var q=human.getQuestStateList().getQuestState(quest);int revision=((int)(b.row.revision()%0x7fffffe)+1)<<4;if(q.getQuestVars().getQuestVars()!=revision){q.setQuestVar(revision);PacketSendUtility.sendPacket(human,new SM_QUEST_ACTION(ActionType.UPDATE,q));}}
+  int revision=b.row==null?0:(((int)(b.row.revision()%0x7fffffe)+1)<<4);
+  boolean already=helping(human,quest);
+  b.shown=already || QuestService.startQuest(new QuestEnv(null,human,quest),QuestStatus.START,false,revision);
+  if(b.shown && b.row!=null && already){var q=human.getQuestStateList().getQuestState(quest);if(q.getQuestVars().getQuestVars()!=revision){q.setQuestVar(revision);PacketSendUtility.sendPacket(human,new SM_QUEST_ACTION(ActionType.UPDATE,q));}}
  }
  private static void hide(Binding b){hide(b,false);}
  /** A finished request closes its journal entry as completed, with the UPDATE that QuestService.finishQuest sends; the native
@@ -379,13 +381,35 @@ public final class PlayerBotHelpObjectives {
  }
  static boolean committed(Player member){return bound(member)!=null;}
  private static boolean objective(int quest,Npc npc){return QuestEngine.getInstance().getQuestNpc(npc.getNpcId()).getOnKillEvent().contains(quest) || QuestService.getQuestDrop(npc.getNpcId()).stream().anyMatch(d->d.getQuestId()==quest);}
- static void kill(Player bot,Npc npc) {
-  var b=bound(bot);if(b==null)return;
-  if((npc.getNpcId()==b.npc || b.quest>0 && objective(b.quest,npc)) && b.helper.isOnline() && b.helper.getWorldMapInstance()==npc.getWorldMapInstance() && PositionUtil.isInRange(b.helper,npc,100) && PlayerBotRunRewards.participated(npc,b.helper))b.helperParticipated=true;
-  if(b.quest>0){if(npc.getNpcId()==b.npc || objective(b.quest,npc))b.participants.add(bot.getObjectId());return;}
+ static void kill(Player bot,Npc npc) { kill(bot,npc,bot!=null && bot.isPlayerBot()); }
+ static void kill(Player actor,Npc npc,boolean botParticipated) {
+  if(actor==null || npc==null)return;
+  var b=bound(actor);if(b==null)return;
+  boolean match=npc.getNpcId()==b.npc || b.quest>0 && objective(b.quest,npc);
+  if(!match)return;
+  if(b.helper.isOnline() && b.helper.getWorldMapInstance()==npc.getWorldMapInstance() && PositionUtil.isInRange(b.helper,npc,100) && PlayerBotRunRewards.participated(npc,b.helper))b.helperParticipated=true;
+  if(b.quest>0){
+   if(actor.isPlayerBot() && botParticipated)b.participants.add(actor.getObjectId());
+   PlayerBotService.getInstance().checkpointHelpProgress(b.requester);
+   return;
+  }
   if(npc.getNpcId()!=b.npc)return;
-  synchronized(b){if(b.defeated==0){b.defeated=npc.getObjectId();b.finished=true;}else if(b.defeated!=npc.getObjectId())return;}
-  PlayerBotGrowth.learnHelp(bot,"n"+b.requester.getObjectId()+":"+npc.getNpcId()+":"+npc.getObjectId());
+  boolean newlyDefeated=false;
+  synchronized(b){if(b.defeated==0){b.defeated=npc.getObjectId();b.finished=true;newlyDefeated=true;}else if(b.defeated!=npc.getObjectId())return;}
+  if(actor.isPlayerBot() && botParticipated)PlayerBotGrowth.learnHelp(actor,"n"+b.requester.getObjectId()+":"+npc.getNpcId()+":"+npc.getObjectId());
+  if(newlyDefeated)PlayerBotService.getInstance().checkpointHelpProgress(b.requester);
+ }
+ /** Trigger an immediate committed checkpoint when the requester's held quest-item counts advance. */
+ static void progressCheck(Player bot) {
+  if(bot==null || !bot.isPlayerBot())return;
+  var b=BY_REQUESTER.get(bot.getObjectId());
+  if(b==null || b.finished || b.quest<=0 || !b.active() || b.committed==null)return;
+  for(var n:b.committed.objectives) {
+   if(n.kind().equals("ITEM") && Math.min(n.required(),PlayerBotQuestMirror.held(bot,n.variable()))!=n.current()) {
+    PlayerBotService.getInstance().checkpointHelpProgress(bot);
+    return;
+   }
+  }
  }
  static boolean completed(Player bot,int quest) {
   var b=BY_REQUESTER.get(bot.getObjectId());if(b==null || b.quest!=quest || b.finished || !b.active())return false;
@@ -397,6 +421,7 @@ public final class PlayerBotHelpObjectives {
   if(b.handedInTogether)PlayerBotFindGroup.handedIn(bot);
   b.finished=true;String claim="q"+bot.getObjectId()+":"+quest+":"+b.round;boolean paid=false;
   for(var member:PlayerBotTeams.members(bot))if(member.isPlayerBot() && b.participants.contains(member.getObjectId()))paid|=PlayerBotGrowth.learnHelp(member,claim) && member==bot;
+  PlayerBotService.getInstance().checkpointHelpProgress(bot);
   return paid;
  }
  /** The kick's last check: this helper, a quest request still open, every counter full, not yet finished. */
@@ -544,7 +569,6 @@ public final class PlayerBotHelpObjectives {
   String reward=progress==null || needed<=0?"":" Reward: "+rewardPreview(progress[0],needed,PlayerBotEconomyConfig.TICKET_HELP_AMOUNT)+".";
   String finish=c.quest>0?" It completes a few seconds after the last objective, so stay in the party until then.":" It finishes when the target is defeated with you nearby.";
   tell(human,"You are helping "+c.botName+": "+shownNeed(c)+". To do: "+(goals.isEmpty()?shownNeed(c):String.join(", ",goals))+". Where: "+where(c)+"."+finish+reward,false);
-  tell(human,"Helping "+c.botName+": "+shownNeed(c),true);
   say(bot,"Thanks for coming! "+(goals.isEmpty()?shownNeed(c):goals.getFirst())+", then I'll hand it in.");
  }
  private static void announce(Binding b,List<Counter> previous) {

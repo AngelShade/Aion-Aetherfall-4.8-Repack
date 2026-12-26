@@ -6,6 +6,8 @@ import com.aionemu.gameserver.network.aion.AionClientPacket;
 import com.aionemu.gameserver.network.aion.AionConnection.State;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_ACCOUNT_PROPERTIES;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_CHARACTER_LIST;
+import com.aionemu.gameserver.network.aion.serverpackets.SM_WEB_CHAR_WEAPON_FX;
+import com.aionemu.gameserver.services.WeaponPlusAura;
 
 /**
  * In this packets aion client is requesting character list.
@@ -36,6 +38,8 @@ public class CM_CHARACTER_LIST extends AionClientPacket {
 	@Override
 	protected void runImpl() {
 		sendPacket(new SM_ACCOUNT_PROPERTIES());
+		if (WeaponPlusAura.isEnabled())
+			sendPacket(new SM_WEB_CHAR_WEAPON_FX(getConnection().getAccount()));
 		sendPacket(new SM_CHARACTER_LIST(playOk2));
 	}
 }

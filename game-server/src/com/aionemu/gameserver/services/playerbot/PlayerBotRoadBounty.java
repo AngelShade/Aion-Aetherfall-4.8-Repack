@@ -19,11 +19,8 @@ public final class PlayerBotRoadBounty {
  }
  static void accept(Player player) {
   if(!available(player) || player.getWorldId()%10000!=0)return;
-  if(QuestService.startQuest(new QuestEnv(null,player,QUEST),QuestStatus.START,false)) {
-   var q=player.getQuestStateList().getQuestState(QUEST);
-   // The native packed quest variables retain the accepted map, step and counter.
-   q.setQuestVar((player.getWorldId()/10000)<<12);PacketSendUtility.sendPacket(player,new SM_QUEST_ACTION(ActionType.UPDATE,q));
-  }
+  // Carry the accepted map bits inside the initial ADD packet so the client only announces Quest acquired.
+  QuestService.startQuest(new QuestEnv(null,player,QUEST),QuestStatus.START,false,(player.getWorldId()/10000)<<12);
  }
  static boolean counts(int acceptedMap,int map,boolean xpEligible,double corridor) {
   return acceptedMap==map && xpEligible && corridor<=PlayerBotWardenConfig.BOUNTY_CORRIDOR;

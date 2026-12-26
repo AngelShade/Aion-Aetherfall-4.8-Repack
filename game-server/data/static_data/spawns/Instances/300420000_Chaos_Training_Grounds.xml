@@ -24,6 +24,7 @@
 		<spawn npc_id="701211" respawn_time="30" difficult_id="3">
 			<spot x="659.311" y="1768.979" z="201.500" h="90" aerial_spawn="true"/>
 			<spot x="688.061" y="1798.229" z="198.500" h="110" aerial_spawn="true"/>
+			<spot x="693.061" y="1752.479" z="186.750" h="50" aerial_spawn="true"/>
 		</spawn>
 		<!-- Black Claw Scratcher -->
 		<spawn npc_id="218683" respawn_time="30" difficult_id="1">

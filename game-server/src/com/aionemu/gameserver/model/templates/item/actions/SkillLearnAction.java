@@ -5,6 +5,7 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlType;
 
+import com.aionemu.gameserver.configs.main.CustomConfig;
 import com.aionemu.gameserver.model.PlayerClass;
 import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.Item;
@@ -30,6 +31,8 @@ public class SkillLearnAction extends AbstractItemAction {
 
 	@Override
 	public boolean canAct(Player player, Item parentItem, Item targetItem, Object... params) {
+		if (!CustomConfig.ENABLE_AION2_SKILLS && SkillLearnService.isCustomSkillId(skillid))
+			return false;
 		// 1. check player level
 		if (player.getCommonData().getLevel() < level)
 			return false;

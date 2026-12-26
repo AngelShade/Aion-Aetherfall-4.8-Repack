@@ -67,23 +67,9 @@ public class SiegeWeaponController extends SummonController {
 
 	public boolean isValidTarget(Creature target) {
 		Player master = getOwner().getMaster();
-		if (master == null) {
+		if (master == null || target == null) {
 			return false;
 		}
-		Race masterRace = master.getRace();
-		if (!isBalaurBoss(target)) {
-			if (masterRace == Race.ASMODIANS && target.getRace() != Race.PC_LIGHT_CASTLE_DOOR && target.getRace() != Race.DRAGON_CASTLE_DOOR
-					&& target.getRace() != Race.GCHIEF_LIGHT && target.getRace() != Race.GCHIEF_DRAGON) {
-				return false;
-			} else if (masterRace == Race.ELYOS && target.getRace() != Race.PC_DARK_CASTLE_DOOR && target.getRace() != Race.DRAGON_CASTLE_DOOR
-					&& target.getRace() != Race.GCHIEF_DARK && target.getRace() != Race.GCHIEF_DRAGON) {
-				return false;
-			}
-		}
-		return true;
-	}
-
-	private boolean isBalaurBoss(Creature creature) {
-		return creature.getRace() == Race.DRAKAN && creature instanceof SiegeNpc && ((SiegeNpc) creature).getObjectTemplate().getRating() == NpcRating.LEGENDARY;
+		return com.aionemu.gameserver.services.playerbot.PlayerBotSiegeTargets.isValidSiegeWeaponTarget(master, target);
 	}
 }

@@ -18,19 +18,41 @@ public final class PlayerBotSkills {
 	public record Entry(SkillTemplate template, int level, SkillKind kind, float range) {}
 
 	public static List<Entry> read(Player bot) {
-		return bot.getSkillList().getAllSkills().stream().map(entry -> {
+		var unstacked = new java.util.ArrayList<Entry>();
+		var bestByStack = new java.util.LinkedHashMap<String, Entry>();
+		for (var entry : bot.getSkillList().getAllSkills()) {
 			SkillTemplate t = DataManager.SKILL_DATA.getSkillTemplate(entry.getSkillId());
-			if (t == null || t.isPassive() || t.isProvoked() || t.getProperties() == null)
-				return null;
+			if (t == null || t.isPassive() || t.isProvoked() || t.getProperties() == null
+				|| PlayerBotSpiritmaster.obsoleteStarter(bot, t))
+				continue;
+			SkillKind kind = classify(bot, t);
+			if (kind == UNSUPPORTED) continue;
 			Properties p = t.getProperties();
 			float range = p.getFirstTargetRange();
 			if (p.getFirstTarget() == FirstTargetAttribute.ME && p.getTargetRelation() == TargetRelationAttribute.ENEMY)
 				range = Math.max(range, Math.max(p.getEffectiveRange(), p.getEffectiveDist()));
 			if (p.isAddWeaponRange())
 				range += bot.getGameStats().getAttackRange().getCurrent() / 1000f;
-			return new Entry(t, entry.getSkillLevel(), classify(bot, t), Math.max(1, range));
-		}).filter(e -> e != null && e.kind() != UNSUPPORTED)
-			.sorted(java.util.Comparator.comparingInt(e -> e.template().getSkillId())).toList();
+			Entry next = new Entry(t, entry.getSkillLevel(), kind, Math.max(1, range));
+			String stack = t.getStack();
+			if (stack == null || stack.isBlank() || "NONE".equalsIgnoreCase(stack)) {
+				unstacked.add(next);
+			} else {
+				// Keep only the highest learned rank per (stack, cooldownId) family so bots never pick obsolete lower ranks.
+				bestByStack.merge(stack + ":" + t.getCooldownId(), next, PlayerBotSkills::higherRank);
+			}
+		}
+		unstacked.addAll(bestByStack.values());
+		unstacked.sort(java.util.Comparator.comparingInt(e -> e.template().getSkillId()));
+		return List.copyOf(unstacked);
+	}
+
+	private static Entry higherRank(Entry a, Entry b) {
+		if (b.template().getLvl() != a.template().getLvl())
+			return b.template().getLvl() > a.template().getLvl() ? b : a;
+		if (b.level() != a.level())
+			return b.level() > a.level() ? b : a;
+		return b.template().getSkillId() > a.template().getSkillId() ? b : a;
 	}
 
 	public static SkillKind classify(SkillTemplate t) {
@@ -53,11 +75,18 @@ public final class PlayerBotSkills {
 		if (t.hasAnyEffect(DELAYEDSKILL)) return PlayerBotSkillAdapters.delayed(t);
 		if (t.hasAnyEffect(com.aionemu.gameserver.skillengine.effect.EffectType.SUMMON))
 			return p.getFirstTarget() == FirstTargetAttribute.ME ? SkillKind.SUMMON : UNSUPPORTED;
-		if (t.hasAnyEffect(PETORDERUSEULTRASKILL)) return PET_ORDER;
+		if (t.hasAnyEffect(PETORDERUSEULTRASKILL)) {
+			// Exclude self-sacrificing ultra orders (e.g. Command: Kamikaze) that dismiss the spirit mid-fight.
+			boolean releasesPet = t.getEffects().getEffects().stream()
+				.anyMatch(e -> e instanceof com.aionemu.gameserver.skillengine.effect.PetOrderUseUltraSkillEffect u && u.isRelease());
+			return releasesPet ? UNSUPPORTED : PET_ORDER;
+		}
 		if (t.hasAnyEffect(RIDEROBOT)) return MODE;
 		if (t.hasEvadeEffect() || t.hasAnyEffect(DISPEL, INVULNERABLEWING)) return RECOVERY;
 		boolean hostile = p.getTargetRelation() == TargetRelationAttribute.ENEMY;
 		if (hostile) {
+			// Spiritmaster Fear skills carry a movement/resist statdown alongside Fear; keep pure Fear skills in CONTROL.
+			if (t.hasAnyEffect(FEAR) && !PlayerBotEnemyUtility.damagePayload(t)) return CONTROL;
 			if (t.hasAnyEffect(SPELLATTACK, SPELLATTACKINSTANT, SKILLATTACKINSTANT, SKILLATKDRAININSTANT,
 				SPELLATKDRAIN, SPELLATKDRAININSTANT, DELAYEDSPELLATTACKINSTANT, HEALCASTORONATTACKED, BLEED, POISON, SIGNET, SIGNETBURST, CARVESIGNET,
 				STATDOWN, DISPELBUFF, DISPELNPCBUFF, DISPELBUFFCOUNTERATK)) return DAMAGE;

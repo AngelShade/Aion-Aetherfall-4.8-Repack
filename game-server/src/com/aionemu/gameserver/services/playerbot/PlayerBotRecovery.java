@@ -28,7 +28,7 @@ public final class PlayerBotRecovery {
  /** Actor-local observation at the normal recovery point in the decision. */
  static boolean needsRegroup(PlayerBotSession session) {
   Player owner=session.owner();
-  if(PlayerBotDredgion.aboard(session.bot())){
+  if(PlayerBotBattlegroundPlay.aboardAny(session.bot())){
    WAITING.remove(owner.getObjectId());
    return false;
   }
@@ -45,7 +45,7 @@ public final class PlayerBotRecovery {
    if(!service.current(trigger) || trigger.autonomous() || !trigger.bot().isDead() || owner.isDead())return;
    var party=service.companions(owner);
    if(party.isEmpty() || !WAITING.contains(owner.getObjectId()) && party.stream().anyMatch(member->!member.bot().isDead()))return;
-   if(party.stream().anyMatch(member->!service.current(member) || PlayerBotDredgion.aboard(member.bot()) || !ready(member)))return;
+   if(party.stream().anyMatch(member->!service.current(member) || PlayerBotBattlegroundPlay.aboardAny(member.bot()) || !ready(member)))return;
    // A refused summon (no safe spot beside the owner yet) is a normal answer, not an AI error: three of those in a
    // row used to dismiss the companion. The wipe stays pending and the next decision asks again.
    try{PlayerBotSummonPolicy.regroup(party);}

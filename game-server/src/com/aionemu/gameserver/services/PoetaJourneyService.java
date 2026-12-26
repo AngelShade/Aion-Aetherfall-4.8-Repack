@@ -212,8 +212,10 @@ public final class PoetaJourneyService {
 			if (gold > 0) rewards.merge(PoetaJourneyRules.KINAH,gold,Long::sum);
 			for (var r : q.getRewards()) if (r.getTitle() != 0) titles.add(r.getTitle());
 		}
-		// Each completed quest expands at most once, even if it has alternative groups.
+		// Each completed quest expands at most once, even if it has alternative groups, and never exceeds the cube cap.
 		expansion = (int) pending.stream().filter(q -> q.getRewards().stream().anyMatch(r -> r.getExtendInventory() == 1)).count();
+		int remainingExpansions = Math.max(0, CustomConfig.getEffectiveCubeMaxExpansionsFromBase() - (p.getNpcExpands() + p.getQuestExpands() + p.getItemExpands()));
+		expansion = Math.min(expansion, remainingExpansions);
 		List<Item> attachments = new ArrayList<>();
 		List<Integer> allocated = new ArrayList<>();
 		long kinah = rewards.getOrDefault(PoetaJourneyRules.KINAH,0L);

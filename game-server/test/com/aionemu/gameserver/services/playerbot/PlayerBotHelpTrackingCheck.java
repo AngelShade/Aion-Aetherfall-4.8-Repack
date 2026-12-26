@@ -43,7 +43,12 @@ public final class PlayerBotHelpTrackingCheck {
   check(findGroup.contains("try{PlayerBotHelpObjectives.accept(inviter,invited,post.need);}") && findGroup.contains("\"[Help] Not tracked: \"+refused.getMessage()"),
    "Joining a field help post accepts its tracked contract, and a refusal says why");
   check(help.contains("introduce(b,bot,human);") && help.contains("\"You are helping \"+c.botName") && help.contains("ChatType.BRIGHT_YELLOW_CENTER"),
-   "Accepting announces what to do, where, when it ends and the reward, with a centre-screen notice");
+   "Accepting announces what to do, where, when it ends and the reward, with centre-screen notices kept for completion milestones");
+  check(!help.contains("tell(human,\"Helping \"+c.botName+\": \"+shownNeed(c),true);"),
+   "Accepting does not stack a duplicate yellow centre banner over Quest acquired");
+  check(help.contains("QuestService.startQuest(new QuestEnv(null,human,quest),QuestStatus.START,false,revision)")
+   && help.contains("if(b.shown && b.row!=null && already)"),
+   "Help wrapper quest carries its initial revision inside ADD so accepting never fires an immediate false Quest updated toast");
   check(help.contains("if(saved.status().equals(\"ACTIVE\"))announce(b,previous);") && help.contains("\"All objectives done! Stay in \""),"Every committed step is announced, and the hand-in phase too");
   check(help.contains("settle(b);}") && help.contains("case \"COMPLETE\"->") && help.contains("close(b,true)") && help.contains("EmotionId.THANK.id()"),
    "A completed request pays its reward at once; the bot thanks the helper with a native emote");
@@ -55,6 +60,16 @@ public final class PlayerBotHelpTrackingCheck {
   check(findGroup.contains("if (controller==bot && reopens(post)) { post.controller=null; return; }") && findGroup.contains("!post.need.instance()"),
    "The field help listing stays open for rejoining; instance runs keep their own ending");
   check(dao.contains("public static long helps(Connection c,int account)"),"Ticket progress is read from the real help ledger");
+  var growth=Files.readString(src.resolve("PlayerBotGrowth.java"));
+  var loot=Files.readString(src.resolve("PlayerBotLoot.java"));
+  int helpKillIdx=growth.indexOf("PlayerBotHelpObjectives.kill(bot,npc,participated);");
+  int eligibleIdx=growth.indexOf("PlayerBotRunRewards.learningEligible(");
+  check(helpKillIdx>0 && eligibleIdx>helpKillIdx,"Help-quest kill tracking runs before learningEligible gating");
+  check(help.contains("PlayerBotService.getInstance().checkpointHelpProgress(") && service.contains("void checkpointHelpProgress(Player requester)")
+   && loot.contains("PlayerBotHelpObjectives.progressCheck(bot);"),
+   "Help objective kills, loot and completions trigger an immediate debounced checkpoint instead of waiting for periodic saves");
+  check(findGroup.contains("autoJoinHelp(post,human)") && findGroup.contains("new com.aionemu.gameserver.model.team.group.events.PlayerGroupInvite(inviter).acceptRequest(inviter,human)"),
+   "Accepting a bot Help Request from Companions automatically joins the bot's party when possible");
  }
  private PlayerBotHelpTrackingCheck(){}
 }

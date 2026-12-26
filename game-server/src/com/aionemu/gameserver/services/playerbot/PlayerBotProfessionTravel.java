@@ -65,7 +65,7 @@ final class PlayerBotProfessionTravel {
  private static Boundary boundary(PlayerBotSession session,PlayerBotNavigation navigation){return new Boundary(){
   final com.aionemu.gameserver.model.gameobjects.player.Player bot=session.bot();
   public int map(){return bot.getWorldId();}public int instance(){return bot.getInstanceId();}
-  public boolean allowed(){return session.autonomous() && !session.dormant() && PlayerBotWorldActivity.occupied(bot) && bot.isSpawned() && !bot.isDead() && !bot.isFlying() && !bot.isCasting() && !bot.isTrading() && !bot.isLooting()
+  public boolean allowed(){return session.autonomous() && !session.dormant() && (!com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_ONLY_OCCUPIED_MAPS || PlayerBotWorldActivity.occupied(bot)) && bot.isSpawned() && !bot.isDead() && !bot.isFlying() && !bot.isCasting() && !bot.isTrading() && !bot.isLooting()
    && !bot.getController().isInCombat() && !bot.isUsingFlightTransporterOrWindstream() && bot.canPerformMove();}
   public double distance(PlayerBotWorldTravel.Place place){return PositionUtil.getDistance(bot,place.x(),place.y(),place.z());}
   public boolean reachable(PlayerBotWorldTravel.Place place){return place.map()==map() && !PlayerBotRouteSearch.recentlyUnreachable(map(),new PlayerBotNavigation.Point(bot.getX(),bot.getY(),bot.getZ()),new PlayerBotNavigation.Point(place.x(),place.y(),place.z()));}

@@ -129,9 +129,20 @@ el('play').onclick=function(){choose('play');};
 el('skip').onclick=function(){if(!state)return;hidden('paths',true);hidden('classes',false);notice('');var list=el('class-list');list.innerHTML='';
  for(var i=0;i<state.classes.length;i++)(function(c){var b=document.createElement('button');classTile(b,c);b.onclick=function(){selected=c.id;var buttons=list.getElementsByTagName('button');for(var j=0;j<buttons.length;j++)buttons[j].className='';b.className='selected';el('selected-name').textContent=tr(c.name);hidden('review',false);};list.appendChild(b);})(state.classes[i]);
 };
-el('back').onclick=function(){if(busy)return;hidden('classes',true);hidden('review',true);hidden('paths',false);selected='';};
+el('back').onclick=function(){if(busy)return;hidden('classes',true);hidden('review',true);hidden('paths',false);selected='';notice('');};
 el('confirm').onclick=function(){if(selected)choose('skip');};el('close').onclick=function(){if(state&&state.welcome)choose('ack');else nativeControl(false);};
 el('proceed').onclick=function(){choose('proceed');};el('next-close').onclick=function(){nativeControl(false);};
 el('open-companions').onclick=function(){if(companionsReady())window.AionObject.JourneyCompanions();};
+document.addEventListener('keydown',function(event){
+ if(busy)return;
+ var code=event.which||event.keyCode,target=event.target||document.activeElement;
+ if(event.ctrlKey||event.metaKey||event.altKey)return;
+ if(target&&(target.tagName==='INPUT'||target.tagName==='SELECT'||target.tagName==='TEXTAREA'))return;
+ if(code===27){
+  if(!el('classes').hasAttribute('hidden')){event.preventDefault();el('back').onclick();}
+  else if(!el('complete').hasAttribute('hidden')){event.preventDefault();el('close').onclick();}
+  else if(!el('continuation').hasAttribute('hidden')){event.preventDefault();el('next-close').onclick();}
+ }
+},false);
 load();
 })();

@@ -68,6 +68,12 @@ public final class PlayerBotWorldCheck {
    }
    check(PlayerBotWorldAscension.step(true,1)==null,"Poeta water objective requires native item use");
    check(PlayerBotWorldAscension.step(false,4).npc()==203550,"Asmodian stones return to Munin");
+   var qs99=new com.aionemu.gameserver.questEngine.model.QuestState(1006,com.aionemu.gameserver.questEngine.model.QuestStatus.START);
+   qs99.setQuestVar(99);
+   check(PlayerBotWorldAscension.stage(qs99)==99 && PlayerBotWorldAscension.step(true,PlayerBotWorldAscension.stage(qs99)).npc()==205000
+    && PlayerBotWorldAscension.step(false,PlayerBotWorldAscension.stage(qs99)).npc()==205020,"Ascension stage reads full QuestVars so stage 99 maps to Belpartan/Hagen instead of wrapping at 6 bits");
+   qs99.setQuestVar(50);
+   check(PlayerBotWorldAscension.stage(qs99)==50,"Ascension stage preserves flight stage 50");
    var f=Unsafe.class.getDeclaredField("theUnsafe");f.setAccessible(true);Unsafe unsafe=(Unsafe)f.get(null);
    Player human=(Player)unsafe.allocateInstance(Player.class);refused(()->human.setWorldBotController(0),"Ordinary player cannot become world bot through control transfer");
    PlayerBotWorldOutcomes.report();

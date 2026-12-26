@@ -33,6 +33,10 @@ final class PlayerBotWorldActivities {
   Goal rpg;long rpgUntil;boolean rpgArea,failedTravel,unsuitableMap;
   /** Where the visited service NPC stands; the rpg goal's own place is the visitor's spot beside it. */
   volatile PlayerBotWorldTravel.Place rpgNpc;
+  /** Optional merchant shop player being browsed, town social peer being greeted, or true for a free-roaming plaza stroll. */
+  volatile int rpgShopPlayer;
+  volatile int rpgSocialPlayer;
+  volatile boolean rpgStroll;
   volatile String why="awaiting first admitted planning decision";
   long nextGoalHunt,lostSince,huntUntil;Goal goalHunt;
  }
@@ -97,7 +101,7 @@ final class PlayerBotWorldActivities {
    && (!pointExclusive(g) || points.getOrDefault(location(g),0)==0)).toList());}
  }
  private static final Visitors VISITORS=new Visitors();
- private static void goal(State s,Goal next){synchronized(s){if(s.closed)return;VISITORS.replace(s.goal,next);if(!Objects.equals(s.goal,next)){s.travelClock.reset();s.why=next==null?"destination released: awaiting selection":"selected "+next.kind()+(next.quest()==0?"":" quest")+(next==s.rpg?" service visit":"");}if(s.goalHunt!=null && !Objects.equals(next,s.goalHunt)){GOAL_CLAIMS.remove(s.goalHunt.place().npc(),s);s.goalHunt=null;s.huntUntil=0;}if(next!=s.rpg){s.rpg=null;s.rpgUntil=0;s.rpgNpc=null;}s.goal=next;}}
+ private static void goal(State s,Goal next){synchronized(s){if(s.closed)return;VISITORS.replace(s.goal,next);if(!Objects.equals(s.goal,next)){s.travelClock.reset();s.why=next==null?"destination released: awaiting selection":"selected "+next.kind()+(next.quest()==0?"":" quest")+(next==s.rpg?(s.rpgStroll?" town stroll":s.rpgShopPlayer!=0?" market browse":s.rpgSocialPlayer!=0?" town greeting":" service visit"):"");}if(s.goalHunt!=null && !Objects.equals(next,s.goalHunt)){GOAL_CLAIMS.remove(s.goalHunt.place().npc(),s);s.goalHunt=null;s.huntUntil=0;}if(next!=s.rpg){s.rpg=null;s.rpgUntil=0;s.rpgNpc=null;s.rpgShopPlayer=0;s.rpgSocialPlayer=0;s.rpgStroll=false;}s.goal=next;}}
  private static Map<Integer,Set<Integer>> starters;
  private static final Map<Integer,List<Map.Entry<Integer,Set<Integer>>>> STARTERS_BY_LEVEL=new HashMap<>();
  private static final Map<String,List<Integer>> GRIND=new HashMap<>();
@@ -414,27 +418,120 @@ final class PlayerBotWorldActivities {
    || template.supportsAction(DialogAction.RETRIEVE_CHAR_WAREHOUSE)
    || DataManager.TELEPORTER_DATA.getTeleporterTemplateByNpcId(npc.getNpcId())!=null;
  }
+ static final float RPG_TOWN_RANGE=250f;
+ static final float RPG_TOWN_Z_BAND=30f;
+ /** Natural per-visit dwell variation (50%..160% of configured pause), clamped to 1..60 s. */
+ static int rpgPauseDelay(int baseMs,long seed) {
+  int safeBase=Math.clamp(baseMs,1000,60000);
+  int pct=50+Math.floorMod((int)(seed^(seed>>>32)),111);
+  return Math.clamp((int)(safeBase*pct/100L),1000,60000);
+ }
+ private static boolean townNpc(Player bot,Npc npc) {
+  if(serviceNpc(bot,npc))return true;
+  if(npc==null || npc.isDead() || !PlayerBotTargetEligibility.visible(bot,npc) || bot.isEnemy(npc)
+   || npc.getWorldId()!=bot.getWorldId() || npc.getInstanceId()!=bot.getInstanceId())return false;
+  var spawn=npc.getSpawn();
+  if(spawn!=null && spawn.getWalkerId()!=null)return false;
+  var template=npc.getObjectTemplate();
+  return template.canInteract() && (npc.getRace()==bot.getRace() || npc.getRace()==com.aionemu.gameserver.model.Race.PC_ALL);
+ }
  private static Goal rpg(Player bot,State s,long now) {
-  var choices=new ArrayList<Goal>();var hosts=new HashMap<Goal,Npc>();s.rpgArea=false;
+  var choices=new ArrayList<Goal>();var hosts=new HashMap<Goal,Npc>();var shops=new ArrayList<Player>();var peers=new ArrayList<Player>();s.rpgArea=false;
   var claims=rpgClaims(bot,s);int visitors=Math.max(1,com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_VISITORS_PER_NPC);
+  boolean enabled=com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_ENABLED;
   bot.getKnownList().forEachNpc(n->{
-   if(!serviceNpc(bot,n))return;
-   double distance=PositionUtil.getDistance(bot,n);if(distance>100)return;
-   s.rpgArea=true;
-   if(!com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_ENABLED)return;
+   double distance=PositionUtil.getDistance(bot,n);
+   boolean service=serviceNpc(bot,n);
+   if(service && distance<=100)s.rpgArea=true;
+   if(!enabled || distance>RPG_TOWN_RANGE || Math.abs(n.getZ()-bot.getZ())>RPG_TOWN_Z_BAND)return;
+   if(!service && !(s.rpgArea && townNpc(bot,n)))return;
    var p=new PlayerBotWorldTravel.Place(n.getWorldId(),n.getNpcId(),n.getX(),n.getY(),n.getZ());
    var candidate=new Goal(0,PlayerBotQuestRoutes.Kind.CONVERSATION,p,distance);
    if(s.excluded.getOrDefault(key(candidate),0L)<=now && s.excluded.getOrDefault(rpgKey(p),0L)<=now
     && rpgVisitors(claims,p)<visitors){choices.add(candidate);hosts.put(candidate,n);}
   });
-  s.rpg=null;s.rpgNpc=null;s.rpgUntil=0;
+  if(enabled && s.rpgArea) {
+   bot.getKnownList().forEachPlayer(p->{
+    if(p==bot || p.isDead() || !p.isSpawned()
+     || p.getRace()!=bot.getRace() || p.getWorldId()!=bot.getWorldId() || p.getInstanceId()!=bot.getInstanceId())return;
+    if(Math.abs(p.getZ()-bot.getZ())>RPG_TOWN_Z_BAND || PositionUtil.getDistance(bot,p)>RPG_TOWN_RANGE)return;
+    if(p.isPlayerBot() && p.hasStore()) {
+     if(s.excluded.getOrDefault("shop:"+p.getObjectId(),0L)<=now
+      && rpgVisitors(claims,new PlayerBotWorldTravel.Place(p.getWorldId(),p.getObjectId(),p.getX(),p.getY(),p.getZ()))<visitors)shops.add(p);
+    } else if(!p.hasStore() && !p.getController().isInCombat() && !p.getMoveController().isInMove()
+     && (!p.isPlayerBot() && p.isOnline() || p.isPlayerBot())
+     && PositionUtil.getDistance(bot,p)>=3.5 && PositionUtil.getDistance(bot,p)<=45
+     && s.excluded.getOrDefault("social:"+p.getObjectId(),0L)<=now
+     && rpgVisitors(claims,new PlayerBotWorldTravel.Place(p.getWorldId(),p.getObjectId(),p.getX(),p.getY(),p.getZ()))<Math.min(2,visitors)) {
+     peers.add(p);
+    }
+   });
+  }
+  s.rpg=null;s.rpgNpc=null;s.rpgUntil=0;s.rpgShopPlayer=0;s.rpgSocialPlayer=0;s.rpgStroll=false;
+  if(!enabled)return null;
+  var rng=java.util.concurrent.ThreadLocalRandom.current();
+  // Occasionally walk near another town bot or human, turn to face them, and wave/greet.
+  if(!peers.isEmpty() && rng.nextInt(5)==0) {
+   var peer=peers.get(rng.nextInt(peers.size()));
+   var spot=rpgShopSpot(bot,peer,claims,s,now);
+   if(spot!=null) {
+    Goal next=new Goal(0,PlayerBotQuestRoutes.Kind.CONVERSATION,spot,PositionUtil.getDistance(bot,spot.x(),spot.y(),spot.z()));
+    s.rpg=next;s.rpgNpc=new PlayerBotWorldTravel.Place(peer.getWorldId(),peer.getObjectId(),peer.getX(),peer.getY(),peer.getZ());
+    s.rpgSocialPlayer=peer.getObjectId();return next;
+   }
+  }
+  // ~25% of town decisions stroll naturally across the plaza square instead of always heading to an NPC.
+  if(s.rpgArea && (rng.nextInt(4)==0 || choices.isEmpty() && shops.isEmpty())) {
+   var stroll=plazaStroll(bot,s,now,rng);
+   if(stroll!=null)return stroll;
+  }
+  // Occasionally browse an open merchant private shop in the square.
+  if(!shops.isEmpty() && (rng.nextInt(3)==0 || choices.isEmpty())) {
+   var merchant=shops.get(rng.nextInt(shops.size()));
+   var spot=rpgShopSpot(bot,merchant,claims,s,now);
+   if(spot!=null) {
+    Goal next=new Goal(0,PlayerBotQuestRoutes.Kind.CONVERSATION,spot,PositionUtil.getDistance(bot,spot.x(),spot.y(),spot.z()));
+    s.rpg=next;s.rpgNpc=new PlayerBotWorldTravel.Place(merchant.getWorldId(),merchant.getObjectId(),merchant.getX(),merchant.getY(),merchant.getZ());
+    s.rpgShopPlayer=merchant.getObjectId();return next;
+   }
+  }
   // An NPC with no free spot beside it is full; try the next choice, a few at most per scan.
+  // Shuffle among uncooled town NPCs so bots roam across the entire town instead of repeating the nearest 2-3 NPCs.
+  Collections.shuffle(choices,new Random(rng.nextLong()));
   for(int tries=0;tries<4 && !choices.isEmpty();tries++) {
-   Goal pick=chooseAvailable(choices);if(pick==null)break;
+   Goal pick=choices.removeFirst();
    var spot=rpgSpot(bot,hosts.get(pick),claims,s,now);
-   if(spot==null){choices.remove(pick);continue;}
+   if(spot==null || !PlayerBotRoadDuty.permitsGoal(bot,spot.x(),spot.y(),spot.z()))continue;
    Goal next=new Goal(0,PlayerBotQuestRoutes.Kind.CONVERSATION,spot,PositionUtil.getDistance(bot,spot.x(),spot.y(),spot.z()));
    s.rpg=next;s.rpgNpc=pick.place();return next;
+  }
+  return s.rpgArea?plazaStroll(bot,s,now,rng):null;
+ }
+ private static Goal plazaStroll(Player bot,State s,long now,java.util.random.RandomGenerator rng) {
+  var point=PlayerBotTownSquares.pickStrollSpot(bot,RPG_TOWN_RANGE,rng);
+  if(point==null || PositionUtil.getDistance(bot,point.x(),point.y(),point.z())<6
+   || !PlayerBotRoadDuty.permitsGoal(bot,point.x(),point.y(),point.z()))return null;
+  var spot=new PlayerBotWorldTravel.Place(bot.getWorldId(),Math.max(1,bot.getWorldId()%100000),point.x(),point.y(),point.z());
+  var next=new Goal(0,PlayerBotQuestRoutes.Kind.CONVERSATION,spot,PositionUtil.getDistance(bot,spot.x(),spot.y(),spot.z()));
+  if(s.excluded.getOrDefault(key(next),0L)>now)return null;
+  s.rpg=next;s.rpgStroll=true;return next;
+ }
+ private static PlayerBotWorldTravel.Place rpgShopSpot(Player bot,Player merchant,List<RpgClaim> claims,State s,long now) {
+  var geo=GeoService.getInstance();
+  float ring=3.0f;
+  var taken=new ArrayList<float[]>();
+  for(var c:claims)taken.add(new float[]{c.spot().x(),c.spot().y(),c.spot().z()});
+  bot.getKnownList().forEachPlayer(p->{if(p!=bot && p!=merchant && p.isSpawned() && PositionUtil.getDistance(p,merchant)<ring+RPG_SPACING+1)taken.add(new float[]{p.getX(),p.getY(),p.getZ()});});
+  double facing=Math.toRadians(PositionUtil.convertHeadingToAngle(merchant.getHeading()));
+  for(int slot=0;slot<RPG_SLOTS;slot++) {
+   double angle=facing+rpgAngle(slot);
+   float x=merchant.getX()+(float)(Math.cos(angle)*ring),y=merchant.getY()+(float)(Math.sin(angle)*ring);
+   float z=geo.getZ(merchant.getWorldId(),x,y,merchant.getZ()+2,merchant.getZ()-3,merchant.getInstanceId());
+   if(!Float.isFinite(z) || Math.abs(z-merchant.getZ())>1 || !rpgClear(x,y,z,taken))continue;
+   if(!PlayerBotRoadDuty.permitsGoal(bot,x,y,z))continue;
+   var spot=new PlayerBotWorldTravel.Place(merchant.getWorldId(),Math.max(1,merchant.getWorldId()%100000),x,y,z);
+   if(s.excluded.getOrDefault(key(new Goal(0,PlayerBotQuestRoutes.Kind.CONVERSATION,spot,0)),0L)>now)continue;
+   if(geo.isPlayerBotLanding(merchant.getWorldId(),merchant.getInstanceId(),x,y,z) && geo.canSeeFrom(bot,x,y,z,merchant))return spot;
   }
   return null;
  }
@@ -500,11 +597,68 @@ final class PlayerBotWorldActivities {
    if(PlayerBotWorldTravel.distance(bot,spot)>RPG_ARRIVAL && navigation.progressing(now)
     && !navigation.atWholeRouteEnd(new PlayerBotNavigation.Point(spot.x(),spot.y(),spot.z())))return null;
   Npc[] host={null};bot.getKnownList().forEachNpc(n->{
-   if(host[0]==null && n.getNpcId()==target.npc() && serviceNpc(bot,n)
+   if(host[0]==null && n.getNpcId()==target.npc() && townNpc(bot,n)
     && PositionUtil.getDistance(n,target.x(),target.y(),target.z())<6
     && PositionUtil.isInTalkRange(bot,n) && DialogService.isInteractionAllowed(bot,n)
     && GeoService.getInstance().canSee(bot,n))host[0]=n;
   });return host[0];
+ }
+ private static Player rpgShopHost(Player bot,State s,PlayerBotNavigation navigation,long now) {
+  int shopId=s.rpgShopPlayer;if(shopId==0)return null;
+  var spot=s.goal.place();
+  if(PlayerBotWorldTravel.distance(bot,spot)>RPG_ARRIVAL && navigation.progressing(now)
+   && !navigation.atWholeRouteEnd(new PlayerBotNavigation.Point(spot.x(),spot.y(),spot.z())))return null;
+  int closeRange=Math.max(4,com.aionemu.gameserver.configs.main.PlayerBotMerchantConfig.SHOP_CLOSE_RANGE);
+  Player[] found={null};
+  bot.getKnownList().forEachPlayer(p->{
+   if(found[0]==null && p.getObjectId()==shopId && p.hasStore() && p.isSpawned() && !p.isDead()
+    && PositionUtil.isInRange(bot,p,closeRange))found[0]=p;
+  });
+  return found[0];
+ }
+ private static Player rpgSocialHost(Player bot,State s,PlayerBotNavigation navigation,long now) {
+  int peerId=s.rpgSocialPlayer;if(peerId==0)return null;
+  var spot=s.goal.place();
+  if(PlayerBotWorldTravel.distance(bot,spot)>RPG_ARRIVAL && navigation.progressing(now)
+   && !navigation.atWholeRouteEnd(new PlayerBotNavigation.Point(spot.x(),spot.y(),spot.z())))return null;
+  Player[] found={null};
+  bot.getKnownList().forEachPlayer(p->{
+   if(found[0]==null && p.getObjectId()==peerId && p.isSpawned() && !p.isDead() && !p.getController().isInCombat()
+    && PositionUtil.isInRange(bot,p,6))found[0]=p;
+  });
+  return found[0];
+ }
+ private static final int[] RPG_EMOTES={
+  com.aionemu.gameserver.model.EmotionId.YES.id(),
+  com.aionemu.gameserver.model.EmotionId.SALUTE.id(),
+  com.aionemu.gameserver.model.EmotionId.THANK.id(),
+  com.aionemu.gameserver.model.EmotionId.VICTORY.id(),
+  com.aionemu.gameserver.model.EmotionId.LAUGH.id(),
+  com.aionemu.gameserver.model.EmotionId.CLAP.id(),
+  com.aionemu.gameserver.model.EmotionId.THINK.id(),
+  com.aionemu.gameserver.model.EmotionId.SMILE.id()
+ };
+ private static final int[] SOCIAL_GREET_EMOTES={
+  com.aionemu.gameserver.model.EmotionId.SALUTE.id(),
+  com.aionemu.gameserver.model.EmotionId.SMILE.id(),
+  com.aionemu.gameserver.model.EmotionId.YES.id(),
+  com.aionemu.gameserver.model.EmotionId.CLAP.id(),
+  com.aionemu.gameserver.model.EmotionId.LAUGH.id()
+ };
+ /** Play an occasional native emote during town RPG arrivals when a human is nearby to see it. */
+ private static void rpgEmote(Player bot,VisibleObject toward,long now,boolean greeting) {
+  if(bot==null || !bot.isSpawned() || bot.isDead() || bot.isCasting())return;
+  var rng=java.util.concurrent.ThreadLocalRandom.current();
+  if(rng.nextInt(100)>=(greeting?85:55))return;
+  boolean[] seen={false};
+  bot.getKnownList().forEachPlayer(p->{if(!seen[0] && !p.isPlayerBot() && p.isOnline() && p.isSpawned())seen[0]=true;});
+  if(!seen[0])return;
+  int[] pool=greeting?SOCIAL_GREET_EMOTES:RPG_EMOTES;
+  int emote=pool[Math.floorMod((int)(now^bot.getObjectId())+rng.nextInt(pool.length),pool.length)];
+  com.aionemu.gameserver.utils.PacketSendUtility.broadcastToSightedPlayers(bot,
+   new com.aionemu.gameserver.network.aion.serverpackets.SM_EMOTION(
+    bot,com.aionemu.gameserver.model.EmotionType.EMOTE,emote,bot.getX(),bot.getY(),bot.getZ(),bot.getHeading(),
+    toward==null?0:toward.getObjectId()),true);
  }
  static void prepare(Player bot,PlayerBotNavigation navigation) {
   State s=state(bot);long now=System.currentTimeMillis();s.excluded.entrySet().removeIf(e->e.getValue()<=now);
@@ -520,19 +674,31 @@ final class PlayerBotWorldActivities {
        || navigation.atWholeRouteEnd(new PlayerBotNavigation.Point(s.goal.place().x(),s.goal.place().y(),s.goal.place().z())))){s.why="service visit: finite arrival pause";return;}
    // The visited NPC rests for the revisit time, so the visitor moves on to another NPC instead of standing here
    // and returning to the same one 30 s later.
-   var visited=s.rpgNpc;if(visited!=null)s.excluded.put(rpgKey(visited),now+Math.max(30000L,com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_REVISIT_MS));
+   var visited=s.rpgNpc;
+   if(s.rpgShopPlayer!=0)s.excluded.put("shop:"+s.rpgShopPlayer,now+Math.max(30000L,com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_REVISIT_MS));
+   else if(s.rpgSocialPlayer!=0)s.excluded.put("social:"+s.rpgSocialPlayer,now+Math.max(30000L,com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_REVISIT_MS));
+   else if(visited!=null)s.excluded.put(rpgKey(visited),now+Math.max(30000L,com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_REVISIT_MS));
    s.excluded.put(key(s.goal),now+30000);goal(s,null);s.nextScan=0;navigation.stop();return;
   }
   if(s.goal!=null && s.goal.quest()!=0 && !PlayerBotQuestRoutes.ids(bot,bot,s.goal.quest(),s.goal.kind()).contains(s.goal.place().npc())){goal(s,null);s.nextScan=0;}
    var point=s.goal==null?null:new PlayerBotNavigation.Point(s.goal.place().x(),s.goal.place().y(),s.goal.place().z());
    boolean routeEnd=point!=null && bot.getWorldId()==s.goal.place().map() && navigation.atWholeRouteEnd(point);
-   Npc host=null;
-   if(s.goal!=null && (PlayerBotWorldTravel.distance(bot,s.goal.place())<=6 || routeEnd) && (s.goal!=s.rpg || (host=rpgHost(bot,s,navigation,now))!=null)){
+   Npc host=null;Player shopHost=null,socialHost=null;
+   boolean rpgReady=s.goal==null || s.goal!=s.rpg || s.rpgStroll
+    || (s.rpgShopPlayer!=0 ? (shopHost=rpgShopHost(bot,s,navigation,now))!=null
+     : s.rpgSocialPlayer!=0 ? (socialHost=rpgSocialHost(bot,s,navigation,now))!=null
+     : (host=rpgHost(bot,s,navigation,now))!=null);
+   if(s.goal!=null && (PlayerBotWorldTravel.distance(bot,s.goal.place())<=6 || routeEnd) && rpgReady){
    if(s.goal==s.rpg) {
-    int delay=com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_PAUSE_MS;
-    if(delay<1000 || delay>60000)throw new IllegalArgumentException("World RPG pause must be 1000..60000 milliseconds");
-    bot.getPosition().setH(PositionUtil.getHeadingTowards(bot,host));
-    s.rpgUntil=now+delay;s.noActivitySince=0;s.failedTravel=false;s.why="service visit: finite arrival pause";navigation.stop();return;
+    int base=com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_PAUSE_MS;
+    if(base<1000 || base>60000)throw new IllegalArgumentException("World RPG pause must be 1000..60000 milliseconds");
+    int delay=rpgPauseDelay(base,now^((long)bot.getObjectId()*0x9e3779b9L));
+    if(s.rpgStroll || s.rpgSocialPlayer!=0)delay=Math.max(2000,delay/2);
+    if(host!=null)bot.getPosition().setH(PositionUtil.getHeadingTowards(bot,host));
+    else if(shopHost!=null)bot.getPosition().setH(PositionUtil.getHeadingTowards(bot,shopHost));
+    else if(socialHost!=null)bot.getPosition().setH(PositionUtil.getHeadingTowards(bot,socialHost));
+    rpgEmote(bot,host!=null?host:shopHost!=null?shopHost:socialHost,now,socialHost!=null);
+    s.rpgUntil=now+delay;s.noActivitySince=0;s.failedTravel=false;s.why=s.rpgStroll?"town stroll: finite pause":s.rpgShopPlayer!=0?"market browse: finite pause":s.rpgSocialPlayer!=0?"town greeting: finite pause":"service visit: finite arrival pause";navigation.stop();return;
    }
    // Hand movement back to the native quest/combat/loot actions before entering
    // the NPC's exact spawn. A dead/unavailable NPC must not trap the planner.
@@ -587,9 +753,12 @@ final class PlayerBotWorldActivities {
   boolean moved=PlayerBotWorldTravel.move(bot,selected.place(),navigation);
    // The mover can acknowledge the last corner after prepare's arrival check.
    // A service visit still needs native talk range and sight at that endpoint.
-   if(!moved && selected==s.rpg){
+   if(!moved && selected==s.rpg && !s.rpgStroll){
     var place=selected.place();var point=new PlayerBotNavigation.Point(place.x(),place.y(),place.z());
-    if(navigation.atWholeRouteEnd(point) && rpgHost(bot,s,navigation,System.currentTimeMillis())==null)navigation.failWholeRouteInteraction(point);
+    boolean arrived=s.rpgShopPlayer!=0?rpgShopHost(bot,s,navigation,System.currentTimeMillis())!=null
+     :s.rpgSocialPlayer!=0?rpgSocialHost(bot,s,navigation,System.currentTimeMillis())!=null
+     :rpgHost(bot,s,navigation,System.currentTimeMillis())!=null;
+    if(navigation.atWholeRouteEnd(point) && !arrived)navigation.failWholeRouteInteraction(point);
    }
   s.why=(moved?"travelling to ":"travel refused to ")+selected.kind()+(selected.quest()==0?"":" quest")+(bot.getWorldId()==selected.place().map()?"":" other map");
   // TravelTarget cooldown purpose: a completed bounded search with no earned

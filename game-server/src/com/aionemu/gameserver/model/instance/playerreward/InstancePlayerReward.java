@@ -31,7 +31,7 @@ public class InstancePlayerReward {
 	}
 
 	public void addPoints(int points) {
-		this.points += points;
+		this.points = Math.max(0, this.points + points);
 	}
 
 	public void setPoints(int points) {

@@ -58,7 +58,7 @@ public class AuraEffect extends EffectTemplate {
 			if (!p.isPlaying()) { // task check
 				return;
 			}
-			var protectedTravellers=com.aionemu.gameserver.services.playerbot.PlayerBotWardens.supportMembers(p);
+			var protectedTravellers=com.aionemu.gameserver.services.playerbot.PlayerBotSupport.publicSupportMembers(p);
 			if(!protectedTravellers.isEmpty()) {
 				int boost=effector.getGameStats().getStat(StatEnum.BOOST_MANTRA_RANGE,100).getCurrent();
 				applyAuraTo(effector);
@@ -67,7 +67,13 @@ public class AuraEffect extends EffectTemplate {
 				int rangeBoost = effector.getGameStats().getStat(StatEnum.BOOST_MANTRA_RANGE, 100).getCurrent();
 				float rangeZ = distanceZ * rangeBoost / 100f;
 				float range = distance * rangeBoost / 100f;
+				boolean bot = p.isPlayerBot();
+				boolean botDueling = bot && com.aionemu.gameserver.services.DuelService.getInstance().isDueling(p);
 				for (Player player : p.getCurrentGroup().getOnlineMembers()) {
+					if (bot && com.aionemu.gameserver.services.playerbot.PlayerBotSupport.duelBlocked(p.equals(player), botDueling,
+						com.aionemu.gameserver.services.DuelService.getInstance().isDueling(player))) {
+						continue;
+					}
 					if (p.equals(player) || Math.abs(p.getZ() - player.getZ()) <= rangeZ && PositionUtil.isInRange(p, player, range, false)) {
 						applyAuraTo(player);
 					}

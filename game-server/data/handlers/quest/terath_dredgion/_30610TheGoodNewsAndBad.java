@@ -23,9 +23,9 @@ public class _30610TheGoodNewsAndBad extends AbstractQuestHandler {
 		qe.registerQuestNpc(205864).addOnQuestStart(questId); // Skafir
 		qe.registerQuestNpc(205864).addOnTalkEvent(questId);
 		qe.registerQuestNpc(800327).addOnTalkEvent(questId);// Astella
-		qe.registerQuestNpc(219256).addOnKillEvent(questId);
-		qe.registerQuestNpc(219257).addOnKillEvent(questId);
-		qe.registerQuestNpc(219264).addOnKillEvent(questId);
+		qe.registerQuestNpc(233363).addOnKillEvent(questId); // Chief Navigator Adhari
+		qe.registerQuestNpc(233364).addOnKillEvent(questId); // Assistant Navigator Kurta
+		qe.registerQuestNpc(233371).addOnKillEvent(questId); // Captain Anusa
 	}
 
 	@Override
@@ -91,15 +91,15 @@ public class _30610TheGoodNewsAndBad extends AbstractQuestHandler {
 			if (env.getVisibleObject() instanceof Npc)
 				targetId = ((Npc) env.getVisibleObject()).getNpcId();
 			switch (targetId) {
-				case 219256:
-				case 219257:
+				case 233363:
+				case 233364:
 					if (qs.getQuestVarById(0) == 0) {
 						qs.setQuestVar(1);
 						updateQuestStatus(env);
 						return true;
 					}
 					return false;
-				case 219264:
+				case 233371:
 					if (qs.getQuestVarById(0) == 1) {
 						qs.setStatus(QuestStatus.REWARD);
 						updateQuestStatus(env);

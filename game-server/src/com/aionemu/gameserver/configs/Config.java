@@ -54,8 +54,14 @@ public class Config {
 		}
 		boolean processAllConfigs = allowedConfigs.length == 0;
 		Set<String> unusedProperties = ConfigurableProcessor.process(properties, processAllConfigs ? configs.toArray() : allowedConfigs);
+		if (processAllConfigs || Arrays.asList(allowedConfigs).contains(CustomConfig.class))
+			CustomConfig.validate();
 		if (processAllConfigs || Arrays.asList(allowedConfigs).contains(MobScalingConfig.class))
 			MobScalingConfig.validate();
+		if (processAllConfigs || Arrays.asList(allowedConfigs).contains(DynamicEventConfig.class))
+			DynamicEventConfig.validate();
+		if (processAllConfigs || Arrays.asList(allowedConfigs).contains(InstanceConfig.class))
+			InstanceConfig.validate();
 		if (processAllConfigs && !unusedProperties.isEmpty()) {
 			removePropertiesUsedInLogbackXml(unusedProperties);
 			unusedProperties.forEach(p -> LoggerFactory.getLogger(Config.class).warn("Config property {} is unknown and therefore ignored.", p));
@@ -161,6 +167,11 @@ public class Config {
 			}
 			log.info("Loading: ./config/mygs.properties");
 			Properties properties = PropertiesUtils.load(root.resolve("./config/mygs.properties").toFile(), defaults);
+			Path modsConfig = root.resolve("./config/aetherfall-mods.properties");
+			if (Files.isRegularFile(modsConfig)) {
+				log.info("Loading: ./config/aetherfall-mods.properties");
+				properties = PropertiesUtils.load(modsConfig.toFile(), properties);
+			}
 			if (properties.isEmpty())
 				log.info("No override properties found");
 			return properties;

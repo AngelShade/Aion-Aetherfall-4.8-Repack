@@ -3,10 +3,12 @@ package ai.instance.engulfedOphidianBridgeInstance;
 import static com.aionemu.gameserver.model.DialogAction.*;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.aionemu.gameserver.ai.AIActions;
 import com.aionemu.gameserver.ai.AIName;
 import com.aionemu.gameserver.ai.NpcAI;
+import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_DIALOG_WINDOW;
@@ -19,17 +21,46 @@ import com.aionemu.gameserver.world.WorldMapInstance;
 @AIName("engulfedophidiangenerals")
 public class RaceGeneralsAI extends NpcAI {
 
+	private final AtomicBoolean used = new AtomicBoolean();
+
 	public RaceGeneralsAI(Npc owner) {
 		super(owner);
 	}
 
+	private boolean isAllowedPlayer(Player player) {
+		if (player == null || player.isDead() || getOwner().isDead() || !getOwner().isSpawned() || used.get())
+			return false;
+		if (player.getWorldMapInstance() != getPosition().getWorldMapInstance())
+			return false;
+		return switch (getOwner().getNpcId()) {
+			case 701988 -> player.getRace() == Race.ELYOS;
+			case 701989 -> player.getRace() == Race.ASMODIANS;
+			default -> false;
+		};
+	}
+
 	@Override
 	protected void handleDialogStart(Player player) {
+		if (!isAllowedPlayer(player))
+			return;
 		PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(getObjectId(), 1011));
 	}
 
 	@Override
 	public boolean onDialogSelect(Player player, int dialogActionId, int questId, int extendedRewardIndex) {
+		if (!isAllowedPlayer(player)) {
+			if (player != null)
+				PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(getObjectId(), 0));
+			return true;
+		}
+		if (dialogActionId != SETPRO1 && dialogActionId != SETPRO2 && dialogActionId != SETPRO3 && dialogActionId != SETPRO4) {
+			PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(getObjectId(), 0));
+			return true;
+		}
+		if (!used.compareAndSet(false, true)) {
+			PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(getObjectId(), 0));
+			return true;
+		}
 		WorldMapInstance instance = getPosition().getWorldMapInstance();
 		switch (getOwner().getNpcId()) {
 			case 701989: // asmo
@@ -72,7 +103,7 @@ public class RaceGeneralsAI extends NpcAI {
 						break;
 				}
 				break;
-			default: // elyos
+			case 701988: // elyos
 				switch (dialogActionId) {
 					case SETPRO1:
 						deleteNpcs(instance.getNpcs(701986));
@@ -112,7 +143,6 @@ public class RaceGeneralsAI extends NpcAI {
 						break;
 				}
 				break;
-
 		}
 		PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(getObjectId(), 0));
 		return true;
@@ -120,7 +150,7 @@ public class RaceGeneralsAI extends NpcAI {
 
 	private void deleteNpcs(List<Npc> npcs) {
 		for (Npc npc : npcs) {
-			if (npc != null) {
+			if (npc != null && npc.isSpawned()) {
 				npc.getController().delete();
 			}
 		}

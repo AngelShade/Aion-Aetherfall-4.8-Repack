@@ -52,10 +52,11 @@ public class PvpInstanceScoreWriter extends InstanceScoreWriter<PvpInstanceScore
 		switch (instanceScoreType) {
 			case UPDATE_INSTANCE_PROGRESS -> writeD(buf, instanceScore.getInstanceProgressionType() == InstanceProgressionType.START_PROGRESS ? 0 : 2);
 			case INIT_PLAYER -> {
+				PvpInstancePlayerReward reward = instanceScore.getPlayerReward(objectId);
 				writeD(buf, 0); // unk
 				writeD(buf, status); // player is dead: 60 else 0
 				writeD(buf, objectId);
-				writeD(buf, instanceScore.getPlayerReward(objectId).getRace().getRaceId());
+				writeD(buf, reward != null ? reward.getRace().getRaceId() : Race.NONE.getRaceId());
 			}
 			case UPDATE_PLAYER_BUFF_STATUS -> {
 				writeD(buf, 0);
@@ -71,13 +72,23 @@ public class PvpInstanceScoreWriter extends InstanceScoreWriter<PvpInstanceScore
 				writeD(buf, race == Race.ELYOS ? instanceScore.getElyosKills() : instanceScore.getAsmodiansKills());
 				writeD(buf, race == Race.ELYOS ? instanceScore.getElyosPoints() : instanceScore.getAsmodiansPoints());
 				writeD(buf, race.getRaceId());
-				writeD(buf, instanceScore.getRaceWithHighestPoints().getRaceId());
+				writeD(buf, winnerRaceCode());
 			}
 		}
 	}
 
+	private int winnerRaceCode() {
+		Race winner = instanceScore.getRaceWithHighestPoints();
+		return winner == Race.NONE ? 255 : winner.getRaceId();
+	}
+
 	private void writeShowReward(ByteBuffer buf) {
 		PvpInstancePlayerReward reward = instanceScore.getPlayerReward(objectId);
+		if (reward == null) {
+			writeB(buf, new byte[17 * 4]);
+			writeC(buf, 0);
+			return;
+		}
 		writeD(buf, 100); // Participation
 		writeD(buf, reward.getBaseAp());
 		writeD(buf, reward.getBonusAp());
@@ -111,7 +122,7 @@ public class PvpInstanceScoreWriter extends InstanceScoreWriter<PvpInstanceScore
 		writeD(buf, instanceScore.getAsmodiansKills());
 		writeD(buf, instanceScore.getAsmodiansPoints());
 		writeD(buf, Race.ASMODIANS.getRaceId());
-		writeD(buf, instanceScore.getRaceWithHighestPoints().getRaceId());
+		writeD(buf, winnerRaceCode());
 	}
 
 	private void writePlayerFullData(ByteBuffer buf) {
@@ -120,7 +131,10 @@ public class PvpInstanceScoreWriter extends InstanceScoreWriter<PvpInstanceScore
 	}
 
 	private void writePlayerFullData(ByteBuffer buf, List<Player> players) {
+		int count = 0;
 		for (Player player : players) { // 69 bytes per player
+			if (count >= MAXIMUM_PLAYER_COUNT_PER_FACTION)
+				break;
 			PvpInstancePlayerReward reward = instanceScore.getPlayerReward(player.getObjectId());
 			if (reward == null)
 				continue;
@@ -132,20 +146,27 @@ public class PvpInstanceScoreWriter extends InstanceScoreWriter<PvpInstanceScore
 			writeD(buf, reward.getPvPKills());
 			writeD(buf, reward.getPoints());
 			writeS(buf, player.getName(), 52);
+			count++;
 		}
-		writeEmptyDataToBuffer(buf, 69, MAXIMUM_PLAYER_COUNT_PER_FACTION - players.size());
+		writeEmptyDataToBuffer(buf, 69, MAXIMUM_PLAYER_COUNT_PER_FACTION - count);
 	}
 
 	private void writePlayerBuffInfo(ByteBuffer buf, List<Player> players) {
+		int count = 0;
 		for (Player player : players) {
+			if (count >= MAXIMUM_PLAYER_COUNT_PER_FACTION)
+				break;
 			writeD(buf, 0); // should be instance buff ID
 			writeD(buf, player.isDead() ? 60 : 0); // was previously used for remaining instance buff time
 			writeD(buf, player.getObjectId());
+			count++;
 		}
-		writeEmptyDataToBuffer(buf, 12, MAXIMUM_PLAYER_COUNT_PER_FACTION - players.size());
+		writeEmptyDataToBuffer(buf, 12, MAXIMUM_PLAYER_COUNT_PER_FACTION - count);
 	}
 
 	private void writeEmptyDataToBuffer(ByteBuffer buf, int dataSize, int missingPlayerCount) {
+		if (missingPlayerCount <= 0)
+			return;
 		writeB(buf, new byte[dataSize * missingPlayerCount]);
 	}
 }

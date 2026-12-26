@@ -18,6 +18,7 @@ import com.aionemu.gameserver.model.team.TemporaryPlayerTeam;
 import com.aionemu.gameserver.model.team.alliance.PlayerAlliance;
 import com.aionemu.gameserver.questEngine.QuestEngine;
 import com.aionemu.gameserver.questEngine.model.QuestEnv;
+import com.aionemu.gameserver.services.CombatDpService;
 import com.aionemu.gameserver.services.abyss.AbyssPointsService;
 import com.aionemu.gameserver.services.drop.DropRegistrationService;
 import com.aionemu.gameserver.utils.PositionUtil;
@@ -78,7 +79,9 @@ public class PlayerTeamDistributionService {
 			if (teamDamageList.isExperienceEligible(member))
 				member.getCommonData().addExp(rewardXp, Rates.XP_GROUP_HUNTING, owner.getObjectTemplate().getL10n());
 			com.aionemu.gameserver.services.playerbot.PlayerBotRoadBounty.killed(member, owner, rewardXp > 0 && teamDamageList.isExperienceEligible(member));
-			member.getCommonData().addDp(rewardDp);
+			int unpaidDp = CombatDpService.takeUnpaidDp(owner, member, rewardDp);
+			if (unpaidDp > 0)
+				member.getCommonData().addDp(unpaidDp);
 			if (owner.getAi().ask(AIQuestion.REWARD_AP) && !(filteredStats.mentorCount > 0 && CustomConfig.MENTOR_GROUP_AP)) {
 				rewardAp *= StatFunctions.calculatePvEApGained(member, owner);
 				int ap = (int) rewardAp / filteredStats.players.size();
@@ -100,7 +103,7 @@ public class PlayerTeamDistributionService {
 						mostDamagePlayer = member;
 				}
 			}
-			if (winner.equals(team) && (filteredStats.mentorCount == 0 || !owner.getAi().getName().equals("chest"))) {
+			if (winner != null && winner.equals(team) && (filteredStats.mentorCount == 0 || !owner.getAi().getName().equals("chest"))) {
 				DropRegistrationService.getInstance().registerDrop(owner, mostDamagePlayer, filteredStats.highestLevel, filteredStats.players);
 			}
 		}

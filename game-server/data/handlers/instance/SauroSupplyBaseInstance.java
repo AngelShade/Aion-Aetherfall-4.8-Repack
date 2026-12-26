@@ -116,11 +116,11 @@ public class SauroSupplyBaseInstance extends GeneralInstanceHandler {
 				instance.setDoorState(376, true);
 				break;
 			case 230853:
-				completeRun(npc);
 				sendMsg(SM_SYSTEM_MESSAGE.STR_MSG_IDVritra_Base_DoorOpen_08());
 				spawn(730872, 129.16417f, 432.32669f, 153.33147f, (byte) 2, 3);// Boss Teleporter
 				break;
 			case 230854:
+				completeRun(npc);
 				spawn(801967, 91.69f, 889.8f, 411.45f, (byte) 120);// Sauro Exit
 				break;
 			case 230855:

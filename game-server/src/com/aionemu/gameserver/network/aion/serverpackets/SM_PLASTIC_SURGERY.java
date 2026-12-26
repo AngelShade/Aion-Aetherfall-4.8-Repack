@@ -4,6 +4,8 @@ import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.network.aion.AionConnection;
 import com.aionemu.gameserver.network.aion.AionServerPacket;
 import com.aionemu.gameserver.network.aion.clientpackets.CM_CHARACTER_EDIT;
+import com.aionemu.gameserver.services.AetherfallBoonService;
+import com.aionemu.gameserver.services.AetherfallBoonService.Boon;
 
 /**
  * @author IlBuono
@@ -16,7 +18,8 @@ public class SM_PLASTIC_SURGERY extends AionServerPacket {
 
 	public SM_PLASTIC_SURGERY(Player player, boolean isGenderSwitch) {
 		this.playerObjId = player.getObjectId();
-		this.hasTicket = CM_CHARACTER_EDIT.checkOrRemoveTicket(player, isGenderSwitch, false);
+		this.hasTicket = AetherfallBoonService.has(player, Boon.SHUGO_TRADE_CHARTER)
+			|| CM_CHARACTER_EDIT.checkOrRemoveTicket(player, isGenderSwitch, false);
 		this.isGenderSwitch = isGenderSwitch;
 	}
 

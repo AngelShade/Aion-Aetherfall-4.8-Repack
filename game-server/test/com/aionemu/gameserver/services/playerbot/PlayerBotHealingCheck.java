@@ -27,6 +27,11 @@ public final class PlayerBotHealingCheck {
    var skill=data.getSkillTemplate(id);var entry=new PlayerBotSkills.Entry(skill,skill.getLvl(),PlayerBotSkills.classify(skill),1);
    check(entry.kind()==PlayerBotRules.SkillKind.CLEANSE && PlayerBotHealing.managed(entry) && PlayerBotHealing.heals(entry),"Hybrid Bard cleansing/healing retains its classification and evaluates both native effects: "+id);
   }
+  for(int id:new int[]{245,246,310}) {
+   var skill=data.getSkillTemplate(id);
+   check(skill!=null && !PlayerBotHealing.combatSafe(skill,true) && PlayerBotHealing.combatSafe(skill,false),"Out-of-combat rest recovery is rejected in combat and allowed out of combat: "+id);
+  }
+  check(PlayerBotHealing.combatSafe(data.getSkillTemplate(3978),true),"Real combat heal remains allowed in combat");
   System.out.println("OK: "+checks+" upstream health/distance/pet/group comparisons and production self-centred heal templates; actual casts are native runtime acceptance");
  }
 }

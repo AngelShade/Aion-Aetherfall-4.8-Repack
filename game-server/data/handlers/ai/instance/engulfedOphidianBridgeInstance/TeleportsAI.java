@@ -7,8 +7,10 @@ import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_DIALOG_WINDOW;
+import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.services.teleport.TeleportService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
+import com.aionemu.gameserver.world.WorldMapInstance;
 
 import ai.ActionItemNpcAI;
 
@@ -18,39 +20,49 @@ import ai.ActionItemNpcAI;
 @AIName("engulfedophidianteleport")
 public class TeleportsAI extends ActionItemNpcAI {
 
+	private static final int ITEM_TELEPORT_SCROLL = 164000279;
+
 	public TeleportsAI(Npc owner) {
 		super(owner);
 	}
 
 	@Override
 	protected void handleUseItemFinish(Player player) {
+		if (player == null || player.isDead() || player.getWorldMapInstance() != getPosition().getWorldMapInstance())
+			return;
 		PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(getObjectId(), 1011));
 	}
 
 	@Override
 	public boolean onDialogSelect(Player player, int dialogActionId, int questId, int extendedRewardIndex) {
-		if (checkScroll(player)) {
+		if (player == null)
+			return true;
+		WorldMapInstance instance = getPosition().getWorldMapInstance();
+		if (player.isDead() || getOwner().isDead() || !getOwner().isSpawned() || player.getWorldMapInstance() != instance) {
+			PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(getObjectId(), 0));
+			return true;
+		}
+		if (dialogActionId != SETPRO1 && dialogActionId != SETPRO2) {
+			PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(getObjectId(), 0));
+			return true;
+		}
+		if (checkScroll(player) && player.getInventory().decreaseByItemId(ITEM_TELEPORT_SCROLL, 1)) {
 			if (dialogActionId == SETPRO1) {
 				// TP North
-				TeleportService.teleportTo(player, 301210000, 576.3873f, 462.34897f, 618.9187f, (byte) 26);
-				player.getInventory().decreaseByItemId(164000279, 1);
-			} else if (dialogActionId == SETPRO2) {
+				TeleportService.teleportTo(player, instance, 576.3873f, 462.34897f, 618.9187f, (byte) 26);
+			} else {
 				// TP South
-				TeleportService.teleportTo(player, 301210000, 608.5137f, 518.11066f, 591.4151f, (byte) 0);
-				player.getInventory().decreaseByItemId(164000279, 1);
+				TeleportService.teleportTo(player, instance, 608.5137f, 518.11066f, 591.4151f, (byte) 0);
 			}
 		} else {
-			PacketSendUtility.broadcastToMap(getOwner(), 1402004);
+			PacketSendUtility.sendPacket(player, new SM_SYSTEM_MESSAGE(1402004));
 		}
 		PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(getObjectId(), 0));
 		return true;
 	}
 
 	private boolean checkScroll(Player player) {
-		Item key = player.getInventory().getFirstItemByItemId(164000279);
-		if (key != null && key.getItemCount() >= 1) {
-			return true;
-		}
-		return false;
+		Item key = player.getInventory().getFirstItemByItemId(ITEM_TELEPORT_SCROLL);
+		return key != null && key.getItemCount() >= 1;
 	}
 }

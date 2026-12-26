@@ -45,6 +45,7 @@ final class PlayerBotWholeRoute implements AutoCloseable {
     private static final double DRIFT=15;
     private long planWindowAt;
     private int planWindowCount;
+    private boolean progressPlan;
     /** Destinations the ground map cannot bring a walker close to, shared by every bot: each is searched once in a quarter hour,
      * not once per bot every two minutes. A goal with no ground under it is remembered for any start; a route that ended short is
      * remembered only for starts in the same 64 m cell, because another part of the map may still reach it. */
@@ -97,16 +98,20 @@ final class PlayerBotWholeRoute implements AutoCloseable {
     /** After a blocked step: the first place within four metres toward the next corner where the game has no floor is remembered. */
     private void learnHole(Point at,Point corner){
         double length=horizontal(at,corner);if(length<.05)return;
+        float z=at.z();
         for(double walked=HOLE_STEP;walked<=Math.min(length,HOLE_REACH)+HOLE_STEP;walked+=HOLE_STEP){
             float t=(float)Math.min(1,walked/length);
-            Point probe=new Point(at.x()+(corner.x()-at.x())*t,at.y()+(corner.y()-at.y())*t,at.z()+(corner.z()-at.z())*t);
-            if(env.ground(probe)==null){
+            float px=at.x()+(corner.x()-at.x())*t,py=at.y()+(corner.y()-at.y())*t;
+            Point grounded=env.ground(new Point(px,py,z));
+            if(grounded==null){
+                Point probe=new Point(px,py,z);
                 if(HOLES.computeIfAbsent(world,k->new Holes()).add(probe)){
                     count("learned a hole in the game floor (map "+world+")");
                     org.slf4j.LoggerFactory.getLogger(PlayerBotWholeRoute.class).info("Playerbot floor hole learned: map {} at {} {} {} (bot stood at {} {} {}); routes now go around it",world,probe.x(),probe.y(),probe.z(),at.x(),at.y(),at.z());
                 }
                 return;
             }
+            z=grounded.z();
             if(t>=1)return;
         }
     }
@@ -174,11 +179,13 @@ final class PlayerBotWholeRoute implements AutoCloseable {
             count("refused known dead end, kept the live route; asked by "+caller());return Result.REFUSED;
         }
         if(!matches(requested)){
+            boolean completedPrior=initialized && world==env.world() && instance==env.instance()
+                && (arrived || goal!=null && horizontal(at,goal)<=6);
             if(initialized && world==env.world() && instance==env.instance()){
                 double shift=distance(goal,requested);String state=failed?"failed":arrived?"arrived":fallback?"legacy":corners.isEmpty()?"planning":"walking";
                 count("new goal while "+state+(shift<3?", moved under 3 m":shift<15?", moved 3-15 m":", elsewhere")+"; asked by "+caller());
             }
-            discard();initialized=true;world=env.world();instance=env.instance();goal=requested;start=requestStart=at;firstBlock=null;displacements=0;
+            discard();progressPlan=completedPrior;initialized=true;world=env.world();instance=env.instance();goal=requested;start=requestStart=at;firstBlock=null;displacements=0;
             if(env.recentlyUnreachable(start,goal)){fail("whole route recently unreachable");return Result.FAILED;}
             if(offMap(world,start,goal)){fail("whole route destination already found off the walkable map",false);return Result.FAILED;}
         }
@@ -251,8 +258,11 @@ final class PlayerBotWholeRoute implements AutoCloseable {
             if(query==null){
                 long now=System.currentTimeMillis();
                 if(now-planWindowAt>=PLAN_WINDOW_MS){planWindowAt=now;planWindowCount=0;}
-                if(planWindowCount>=PLAN_BURST){count("plan held: too many fresh plans for one bot");status="whole route waiting: orders changed too often";budget.request(token,priority);return Result.WAITING;}
-                planWindowCount++;
+                if(!progressPlan){
+                    if(planWindowCount>=PLAN_BURST){count("plan held: too many fresh plans for one bot");status="whole route waiting: orders changed too often";budget.request(token,priority);return Result.WAITING;}
+                    planWindowCount++;
+                }
+                progressPlan=false;
                 query=new NavMeshQuery(map.lease().mesh());admission.releaseDemand(token);
                 final NavMeshQuery bounded=query;float minimum=env.minimumZ();
                 var known=HOLES.get(world);final java.util.Set<Long> holes=known==null?java.util.Set.of():known.blocked(map.lease().mesh(),query);
@@ -292,17 +302,34 @@ final class PlayerBotWholeRoute implements AutoCloseable {
                     if(corridor.failed() || corridor.result.isEmpty()){fail("whole route has no reachable corridor");return Result.FAILED;}
                     float[] end=projectedGoal;complete=corridor.result.getLast()==goalRef;
                     if(!complete){var closest=query.closestPointOnPoly(corridor.result.getLast(),end);if(closest.failed()){fail("whole route partial endpoint unavailable");return Result.FAILED;}end=closest.result.getClosest();}
-                    endpoint=point(end);near=!complete || horizontal(endpoint,goal)>.15 || Math.abs(endpoint.z()-goal.z())>2;
+                    Point rawEnd=point(end);
+                    endpoint=detailPoint(query,corridor.result.getLast(),0,rawEnd.x(),rawEnd.y(),rawEnd.z());
+                    near=!complete || horizontal(endpoint,goal)>.15 || Math.abs(endpoint.z()-goal.z())>2;
                     if(!nearGoal(endpoint,goal)){rememberOffMap(start);fail("whole route ends too far from destination");return Result.FAILED;}
                     var straight=query.findStraightPath(projectedStart,end,corridor.result,MAX_CORNERS,NavMeshQuery.DT_STRAIGHTPATH_ALL_CROSSINGS);
                     if(straight.failed() || straight.result.isEmpty() || straight.result.size()>=MAX_CORNERS
                         || (straight.result.getLast().getFlags() & NavMeshQuery.DT_STRAIGHTPATH_END)==0){fail("whole route corner capacity or extraction failed");return Result.FAILED;}
-                    candidates=new ArrayList<>();Point previous=start;
+                    // Recast findStraightPath places corners on coarse flat polygon edges, which can float several
+                    // metres off hilly terrain. Query each corridor polygon's detail mesh height so env.ground() lands on the real floor.
+                    candidates=new ArrayList<>();Point previous=start;long segmentRef=corridor.result.getFirst(),lastRef=corridor.result.getLast();
                     for(var corner:straight.result){
-                        Point next=point(corner.getPos());int pieces=Math.max(1,(int)Math.ceil(horizontal(previous,next)/16));
+                        long ref=corner.getRef(),poly=ref!=0?ref:lastRef;
+                        Point raw=point(corner.getPos());
+                        Point next=detailPoint(query,poly,segmentRef,raw.x(),raw.y(),raw.z());
+                        int pieces=Math.max(1,(int)Math.ceil(horizontal(previous,next)/16));
                         if(candidates.size()+pieces>MAX_CORNERS){fail("whole route delivery point capacity reached");return Result.FAILED;}
-                        for(int piece=1;piece<=pieces;piece++){float t=(float)piece/pieces;candidates.add(new Point(previous.x()+(next.x()-previous.x())*t,previous.y()+(next.y()-previous.y())*t,previous.z()+(next.z()-previous.z())*t));}
+                        for(int piece=1;piece<=pieces;piece++){
+                            if(piece==pieces)candidates.add(next);
+                            else {
+                                float t=(float)piece/pieces;
+                                candidates.add(detailPoint(query,segmentRef,poly,
+                                    previous.x()+(next.x()-previous.x())*t,
+                                    previous.y()+(next.y()-previous.y())*t,
+                                    previous.z()+(next.z()-previous.z())*t));
+                            }
+                        }
                         previous=next;
+                        if(ref!=0)segmentRef=ref;
                     }
                     queryStarted=false;break;
                 }
@@ -387,11 +414,17 @@ final class PlayerBotWholeRoute implements AutoCloseable {
         admission.releaseDemand(token);if(retained){admission.releaseMemory(token);retained=false;}admission.cancel(token);
     }
     private void discard(){
-        if(ownsWalk)env.abort(generation);releaseQuery();budget.cancel(token);initialized=ownsWalk=failed=arrived=fallback=near=paused=false;
+        if(ownsWalk)env.abort(generation);releaseQuery();budget.cancel(token);initialized=ownsWalk=failed=arrived=fallback=near=paused=progressPlan=false;
         corners=List.of();candidates=List.of();cursor=expanded=proofCursor=0;generation=-1;goal=start=endpoint=null;
     }
     @Override public void close(){discard();}
     private void acknowledge(WalkStatus walk){if(walk.generation()==generation)while(cursor<corners.size() && cursor<=walk.reachedIndex())cursor++;}
+    static Point detailPoint(NavMeshQuery query,long polyRef,long fallbackRef,float x,float y,float z){
+        float[] pos=new float[]{x,z,y};
+        if(polyRef!=0){var h=query.getPolyHeight(polyRef,pos);if(h.succeeded() && Float.isFinite(h.result))return new Point(x,y,h.result);}
+        if(fallbackRef!=0 && fallbackRef!=polyRef){var h=query.getPolyHeight(fallbackRef,pos);if(h.succeeded() && Float.isFinite(h.result))return new Point(x,y,h.result);}
+        return new Point(x,y,z);
+    }
     private static float[] position(Point p){return new float[]{p.x(),p.z(),p.y()};}
     private static Point point(float[] p){return new Point(p[0],p[2],p[1]);}
     private static double horizontal(Point a,Point b){return Math.hypot(a.x()-b.x(),a.y()-b.y());}

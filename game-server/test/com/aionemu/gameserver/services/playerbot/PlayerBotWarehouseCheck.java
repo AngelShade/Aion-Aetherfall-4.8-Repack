@@ -139,8 +139,15 @@ public final class PlayerBotWarehouseCheck {
   bot.world=true;check(!PlayerBotWarehouse.privateOwner(s) && PlayerBotWarehouse.blocker(s).contains("world bots"),"Invitation does not grant private warehouse custody");
   var snapshot=new HashMap<String,Object>();PlayerBotWarehouse.snapshot(s,snapshot);check(((List<?>)snapshot.get("warehouse")).isEmpty() && !(Boolean)snapshot.get("warehouseAvailable"),"World bot private inventory is not leaked to invited master");bot.world=false;
   snapshot.clear();bot.warehouse.onLoadHandler(item(1001,112000001,1,true));PlayerBotWarehouse.snapshot(s,snapshot);
-  check(((List<?>)snapshot.get("warehouse")).size()==1 && !(Boolean)snapshot.get("warehouseAvailable"),"Read-only owned roster view works outside banker range; action remains blocked");
+  check(((List<?>)snapshot.get("warehouse")).size()==1 && !(Boolean)snapshot.get("warehouseAvailable"),"Read-only owned roster view works outside banker range; action remains blocked while offline");
   check(PlayerBotWarehouse.blocker(s).contains("Recruit"),"Disconnected master cannot request a write");
+  // Companion purchase at Central Market price: allows untradeable/soulbound cube items on private companions (incl. Ticket Recruits), refuses equipped/Kinah/world bots
+  var untradeable=item(1002,120001525,1,false);untradeable.setSoulBound(true);bot.cube.onLoadHandler(untradeable);
+  check(PlayerBotItemTransfer.marketBuyable(s,untradeable),"Untradeable/soulbound companion item is buyable at Central Market price");
+  untradeable.setEquipped(true);check(!PlayerBotItemTransfer.marketBuyable(s,untradeable),"Equipped item is not buyable directly");untradeable.setEquipped(false);
+  check(!PlayerBotItemTransfer.marketBuyable(s,item(1003,182400001,100,true)),"Kinah is not buyable as an item");
+  bot.world=true;check(!PlayerBotItemTransfer.marketBuyable(s,untradeable),"World bot items are not buyable from the companion menu");bot.world=false;
+  check(PlayerBotItemTransfer.marketBuyTotal(item(1004,160000001,5,true),1200)==6000,"Stack market buy total multiplies unit price by stack count");
   for(int failure=0;failure<5;failure++) {
    var jdbc=new Jdbc();jdbc.commitFails=failure==2;jdbc.rollbackFails=failure==3;final int step=failure;
    try {PlayerBotWarehouseStore.transaction(jdbc.connection(),()->{jdbc.events.add("write");if(step==0 || step==3)throw new SQLException("synthetic write");if(step==1)throw new IllegalArgumentException("synthetic runtime");},()->{jdbc.events.add("publish");if(step==4)throw new IllegalStateException("synthetic projection");});throw new AssertionError("Failure accepted");}

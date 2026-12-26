@@ -32,9 +32,18 @@ public final class PoetaJourneyHttpService {
 			x.getResponseHeaders().set("X-Content-Type-Options","nosniff");
 			x.getResponseHeaders().set("Referrer-Policy","no-referrer");
 			String path = x.getRequestURI().getPath(), method = x.getRequestMethod();
-			if (method.equals("GET") && (path.equals("/journey") || path.matches("/journey/media/(journey\\.(html|css|js)|(poeta|sanctum|ishalgen|pandaemonium|journey-party|journey-backdrop)\\.jpg|(journey-emblems|path-veil)\\.png)"))) {
+			if (method.equals("GET") && (path.equals("/journey") || path.matches("/journey/media/(journey\\.(html|css|js)|journey-aion2\\.css|(poeta|sanctum|ishalgen|pandaemonium|journey-party|journey-backdrop)\\.jpg|(journey-emblems|path-veil)\\.png)"))) {
 				String file = path.equals("/journey") ? "journey.html" : path.substring(path.lastIndexOf('/')+1);
-				send(x,200,file.endsWith(".jpg") ? "image/jpeg" : file.endsWith(".png") ? "image/png" : file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "application/javascript" : "text/html",file.endsWith(".css") ? WindowTextScale.css(Files.readAllBytes(MEDIA.resolve(file))) : Files.readAllBytes(MEDIA.resolve(file))); return;
+				byte[] data = Files.readAllBytes(MEDIA.resolve(file));
+				if (path.equals("/journey") && Aion2WebAppearance.enabled(x.getRequestURI().getRawQuery())) {
+					String html = Aion2WebAppearance.decorate(new String(data,StandardCharsets.UTF_8),
+						"/journey/media/journey-aion2.css?v=1", "<html>", "<html class=\"aion2-journey\">");
+					data = html.getBytes(StandardCharsets.UTF_8);
+				}
+				String type = file.endsWith(".jpg") ? "image/jpeg" : file.endsWith(".png") ? "image/png"
+					: file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "application/javascript" : "text/html";
+				send(x,200,type,file.endsWith(".css") ? WindowTextScale.css(data) : data);
+				return;
 			}
 			boolean action = path.equals("/journey/action");
 			if (!action && !path.equals("/journey/state")) { json(x,404,Map.of("error","Not found.")); return; }

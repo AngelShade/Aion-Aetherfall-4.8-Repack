@@ -15,7 +15,22 @@ final class CentralMarketSimulation {
 	private static final Map<Integer,ItemTemplate> REQUESTS=new java.util.concurrent.ConcurrentHashMap<>();
 	private static final Set<Integer> CREATED=java.util.concurrent.ConcurrentHashMap.newKeySet();
 	private CentralMarketSimulation() {}
-	static boolean supplyEligible(ItemTemplate t){return eligible(t) && com.aionemu.gameserver.services.trade.MarketPolicy.generated(t) && (t.getAcquisition()==null || t.getAcquisition().getRequiredAp()==0);}
+	static final int SLOW_REFRESH_MULTIPLIER = 12;
+	static final int SLOW_ASK_CHANCE_PERCENT = 30;
+	static final int SLOW_BID_CHANCE_PERCENT = 35;
+
+	static boolean isSlowSimulated(ItemTemplate t){return t!=null && !com.aionemu.gameserver.services.trade.MarketPolicy.generated(t);}
+	static boolean supplyEligible(ItemTemplate t){return eligible(t) && t.getExpireTime()==0 && !com.aionemu.gameserver.services.trade.MarketPolicy.excluded(t) && (t.getAcquisition()==null || t.getAcquisition().getRequiredAp()==0);}
+	/** Reports whether simulated supply covers this variant, whether it runs at slow Black Cloud cadence, or why it relies on player/companion trades only. */
+	static String supplyStatus(ItemTemplate t,String key) {
+		if(!CentralMarketSimulationConfig.ENABLED || CentralMarketSimulationConfig.POPULATION<=0)return "disabled";
+		if(t==null || !eligible(t) || com.aionemu.gameserver.services.trade.MarketPolicy.excluded(t))return "excluded";
+		if(t.getExpireTime()!=0)return "timed";
+		if(t.getAcquisition()!=null && t.getAcquisition().getRequiredAp()>0)return "ap_gear";
+		if(key!=null && !key.isBlank() && virtualGrade(t,key)==null)return "custom_variant";
+		if(isSlowSimulated(t))return "slow_black_cloud";
+		return "active";
+	}
 	/** The enchant and tempering a generated sale of this variant carries, or null when generated supply cannot cover it. */
 	static int[] virtualGrade(ItemTemplate t,String key) {
 		if(key.equals(t.getTemplateId()+":0:0"))return new int[]{0,0};
@@ -42,11 +57,24 @@ final class CentralMarketSimulation {
 	}
 	/** Cheapest repeatable plain acquisition plus the cost to enhance it; a funded bid above this would pay for buying generated stock and enhancing it. */
 	static long bidCeiling(ItemTemplate t,int enchant,int tempering) {
-		if(enchant==0 && tempering==0)return EconomyPrices.demandCeiling(t);
-		long plain=Math.min(EconomyPrices.replacement(t),EconomyPrices.generatedFloor(t));
+		if(enchant==0 && tempering==0) {
+			long supply=Math.min(EconomyPrices.replacement(t),supplyFloor(t,0,0));
+			return EconomyPrices.demandCeiling(supply);
+		}
+		long plain=Math.min(EconomyPrices.replacement(t),supplyFloor(t,0,0));
 		return EconomyPrices.demandCeiling(Math.min(CentralMarketRules.MAX_KINAH,plain+EconomyPrices.enhancementCost(t,enchant,tempering)));
 	}
-	static long supplyFloor(ItemTemplate t,int enchant,int tempering){return enchant==0 && tempering==0?EconomyPrices.generatedFloor(t):EconomyPrices.enhanced(t,enchant,tempering);}
+	static long supplyFloor(ItemTemplate t,int enchant,int tempering) {
+		long raw = enchant==0 && tempering==0
+			? (isSlowSimulated(t) ? Math.max(EconomyPrices.generatedFloor(t),EconomyPrices.anchor(t)) : EconomyPrices.generatedFloor(t))
+			: EconomyPrices.enhanced(t,enchant,tempering);
+		return CentralMarketService.scalePrice(t,raw);
+	}
+	static List<Long> refreshAsks(ItemTemplate t,String key,int enchant,int tempering,List<Long> levels,java.util.function.IntSupplier roll) {
+		var asks=supplyPrices(t,key,enchant,tempering,levels,roll);
+		if(isSlowSimulated(t) && asks.size() > 2) return asks.subList(0, 2);
+		return asks;
+	}
 	static List<Long> supplyPrices(ItemTemplate t,String key,int enchant,int tempering,List<Long> levels,java.util.function.IntSupplier roll) {
 		boolean plain=key.equals(t.getTemplateId()+":0:0");
 		if(!supplyEligible(t) || !plain && (enchant>0 && tempering>0 || variants(t).stream().noneMatch(v->v[0]==enchant && v[1]==tempering) || !key.equals(t.getTemplateId()+":"+enchant+":"+tempering)))return List.of();
@@ -71,18 +99,35 @@ final class CentralMarketSimulation {
 		return ThreadLocalRandom.current().nextLong(Math.max(1, max / 3), max + 1);
 	}
 
+	/** Scarce dribble quantity for Black Cloud Marketplace items so players & companions remain the primary fast market. */
+	static long slowQuantity(ItemTemplate t, String category) {
+		if (!t.isStackable()) return 1;
+		long cap = Math.max(1, Math.min(25, Math.min(t.getMaxStackCount(), Math.max(1, CentralMarketSimulationConfig.MAX_STACK / 8))));
+		long activity = Math.max(1, CentralMarketSimulationConfig.POPULATION / 240);
+		if (!Set.of("Materials", "Consumables", "Enhancement").contains(category)) activity = Math.max(1, activity / 4);
+		long max = Math.max(1, Math.min(cap, activity));
+		return ThreadLocalRandom.current().nextLong(1, max + 1);
+	}
+
+	static long refreshDelayMillis(boolean slow, long baseDelayMillis) {
+		long safe = Math.max(5000L, baseDelayMillis);
+		return slow ? safe * SLOW_REFRESH_MULTIPLIER : safe;
+	}
+
 	static void refresh(Connection c, Map<String,Object> entry, long now) throws SQLException {
 		if (!CentralMarketSimulationConfig.ENABLED || CentralMarketSimulationConfig.POPULATION <= 0) return;
 		String key = str(entry,"variant");
 		Map<String,Object> due = row(c,"SELECT next_refresh FROM central_market_simulation WHERE variant=?",key);
 		if (due != null && lng(due,"next_refresh") > now) return;
 		ItemTemplate t = DataManager.ITEM_DATA.getItemTemplate((int)lng(entry,"item_id"));
-		// Owner 9 Nov: generated quotes (asks and bids) never cover Black Cloud Marketplace goods; players still trade them.
-		if (t == null || !eligible(t) || !com.aionemu.gameserver.services.trade.MarketPolicy.generated(t)) {
+		// Untradeable player items unrestricted in 0.98.18 and Black Cloud goods (at slow scarce cadence) receive simulated quotes;
+		// timed/policy-excluded templates stay player-traded only.
+		if (t == null || !eligible(t) || t.getExpireTime()!=0 || com.aionemu.gameserver.services.trade.MarketPolicy.excluded(t)) {
 			update(c,"UPDATE central_market_orders SET state='CANCELLED' WHERE account_id=0 AND variant=? AND state IN ('OPEN','QUEUED')",key);
 			update(c,"INSERT INTO central_market_simulation VALUES(?,?) ON DUPLICATE KEY UPDATE next_refresh=VALUES(next_refresh)",key,now+86400000);
 			return;
 		}
+		boolean slow = isSlowSimulated(t);
 		List<Long> levels = CentralMarketRules.ladder(lng(entry,"base_price"),lng(entry,"floor_price"),lng(entry,"ceiling_price"));
 		var random = ThreadLocalRandom.current();
 		var existing=rows(c,"SELECT id FROM central_market_orders WHERE account_id=0 AND variant=? AND state IN ('OPEN','QUEUED') ORDER BY id",key);
@@ -91,14 +136,14 @@ final class CentralMarketSimulation {
 		int enchant=(int)lng(entry,"enchant"),tempering=(int)lng(entry,"tempering");
 		long cap=bidCeiling(t,enchant,tempering);
 		int bidIndex=CentralMarketRules.demandIndex(levels.size(),random.nextInt(10_000),CentralMarketSimulationConfig.LOW_PRICE_DEMAND,CentralMarketSimulationConfig.HIGH_PRICE_DEMAND);
-		if(bidIndex>=0) {
+		if(bidIndex>=0 && (!slow || random.nextInt(100) < SLOW_BID_CHANCE_PERCENT)) {
 			long bid=levels.get(bidIndex);
-			if(bid<=cap) quotes.add(new Quote("B",bid,quantity(t,category(t))));
+			if(bid<=cap) quotes.add(new Quote("B",bid,slow ? slowQuantity(t,category(t)) : quantity(t,category(t))));
 		}
-		{
-			var asks=supplyPrices(t,key,enchant,tempering,levels,()->random.nextInt(100));
+		if(!slow || random.nextInt(100) < SLOW_ASK_CHANCE_PERCENT) {
+			var asks=refreshAsks(t,key,enchant,tempering,levels,()->random.nextInt(100));
 			int depth=asks.size();
-			long stock=quantity(t,category(t));
+			long stock=slow ? slowQuantity(t,category(t)) : quantity(t,category(t));
 			if(t.isStackable())depth=(int)Math.min(depth,stock);
 			// The endpoints and spaced interior prices all remain visible. Quantities vary at each refresh.
 			for(int i=0;i<depth;i++) {
@@ -121,7 +166,7 @@ final class CentralMarketSimulation {
 		long max = Math.max(min,Math.min(86400,CentralMarketSimulationConfig.REFRESH_MAX_SECONDS));
 		min = Math.min(min,max);
 		long delay = random.nextLong(min,max+1) * 1000L * 3000 / Math.max(300,Math.min(30000,CentralMarketSimulationConfig.POPULATION));
-		update(c,"INSERT INTO central_market_simulation VALUES(?,?) ON DUPLICATE KEY UPDATE next_refresh=VALUES(next_refresh)",key,now+Math.max(5000,delay));
+		update(c,"INSERT INTO central_market_simulation VALUES(?,?) ON DUPLICATE KEY UPDATE next_refresh=VALUES(next_refresh)",key,now+refreshDelayMillis(slow,delay));
 	}
 
 	private record Quote(String side,long price,long count) {}

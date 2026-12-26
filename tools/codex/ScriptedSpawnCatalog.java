@@ -429,7 +429,8 @@ public final class ScriptedSpawnCatalog {
         if (script.map != 0) return Set.of(script.map);
         Set<Integer> found = new TreeSet<>();
         for (int npc : aiNpcs.getOrDefault(script.ai, Set.of())) found.addAll(maps.getOrDefault(npc, Set.of()));
-        if (found.isEmpty() && !script.parent.isEmpty()) {
+        // Never inherit maps from a generic parent AI (e.g. AggressiveNpcAI) when this script defines its own @AIName.
+        if (found.isEmpty() && script.ai.isEmpty() && !script.parent.isEmpty()) {
             var parents = scripts.stream().filter(s -> s.name.equals(script.parent)).toList();
             if (parents.size() == 1) found.addAll(scriptMaps(parents.getFirst(), visiting));
         }

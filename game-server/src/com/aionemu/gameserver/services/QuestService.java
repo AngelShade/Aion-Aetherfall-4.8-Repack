@@ -456,6 +456,10 @@ public final class QuestService {
 	}
 
 	public static boolean startQuest(QuestEnv env, QuestStatus status, boolean warn) {
+		return startQuest(env, status, warn, 0);
+	}
+
+	public static boolean startQuest(QuestEnv env, QuestStatus status, boolean warn, int initialQuestVars) {
 		Player player = env.getPlayer();
 		int id = env.getQuestId();
 		QuestStateList qsl = player.getQuestStateList();
@@ -480,9 +484,13 @@ public final class QuestService {
 		if (qs != null) {
 			actionType = qs.getStatus() == QuestStatus.COMPLETE ? ActionType.ADD : ActionType.UPDATE;
 			qs.setStatus(status);
+			if (initialQuestVars != 0)
+				qs.setQuestVar(initialQuestVars);
 		} else {
 			actionType = ActionType.ADD;
 			qs = new QuestState(id, status);
+			if (initialQuestVars != 0)
+				qs.setQuestVar(initialQuestVars);
 			player.getQuestStateList().addQuest(id, qs);
 		}
 

@@ -6,8 +6,8 @@
 			<gd_map map_id="300440000" /><!-- Terath_Dredgion -->
 		</gd_maps>
 		<gd_npcs>
-			<gd_npc npc_id="219265" /><!-- Bosun Kuchuran -->
-			<gd_npc npc_id="219266" /><!-- Archivist Davorkar -->
+			<gd_npc npc_id="233372" /><!-- Bosun Kuchuran -->
+			<gd_npc npc_id="233373" /><!-- Archivist Davorkar -->
 		</gd_npcs>
 		<gd_items>
 			<gd_item id="188051594" /><!-- Greater Contribution Bundle -->
@@ -19,7 +19,7 @@
 			<gd_map map_id="300440000" /><!-- Terath_Dredgion -->
 		</gd_maps>
 		<gd_npcs>
-			<gd_npc npc_id="219265" /><!-- Bosun Kuchuran -->
+			<gd_npc npc_id="233372" /><!-- Bosun Kuchuran -->
 		</gd_npcs>
 		<gd_items>
 			<gd_item id="125003152" /><!-- Kucharan's Hairpin -->
@@ -30,7 +30,7 @@
 			<gd_map map_id="300440000" /><!-- Terath_Dredgion -->
 		</gd_maps>
 		<gd_npcs>
-			<gd_npc npc_id="219265" /><!-- Bosun Kuchuran -->
+			<gd_npc npc_id="233372" /><!-- Bosun Kuchuran -->
 		</gd_npcs>
 		<gd_items>
 			<gd_item id="123001269" /><!-- Kucharan's Belt -->
@@ -41,7 +41,7 @@
 			<gd_map map_id="300440000" /><!-- Terath_Dredgion -->
 		</gd_maps>
 		<gd_npcs>
-			<gd_npc npc_id="219266" /><!-- Archivist Davorkar -->
+			<gd_npc npc_id="233373" /><!-- Archivist Davorkar -->
 		</gd_npcs>
 		<gd_items>
 			<gd_item id="125003153" /><!-- Ksanat's Hairpin -->
@@ -52,7 +52,7 @@
 			<gd_map map_id="300440000" /><!-- Terath_Dredgion -->
 		</gd_maps>
 		<gd_npcs>
-			<gd_npc npc_id="219266" /><!-- Archivist Davorkar -->
+			<gd_npc npc_id="233373" /><!-- Archivist Davorkar -->
 		</gd_npcs>
 		<gd_items>
 			<gd_item id="123001270" /><!-- Ksanat's Belt -->
@@ -63,7 +63,7 @@
 			<gd_map map_id="300440000" /><!-- Terath_Dredgion -->
 		</gd_maps>
 		<gd_npcs>
-			<gd_npc npc_id="219269" /><!-- Gatekeeper Payad -->
+			<gd_npc npc_id="233376" /><!-- Gatekeeper Payad -->
 		</gd_npcs>
 		<gd_items>
 			<gd_item id="185000117" /><!-- Captain's Cabin Passage Key -->

@@ -1,0 +1,188 @@
+{
+  "id": "outpost-siege",
+  "title": "Hold the Waystation",
+  "minLevel": 30,
+  "maxLevel": 65,
+  "weight": 2,
+  "occupyOnFailure": true,
+  "namedDrop": 120099001,
+  "races": ["DRAKAN", "UNDEAD", "KRALL", "LYCAN", "SHULACK"],
+  "first": "claim-post",
+  "stages": [
+    {
+      "id": "claim-post",
+      "type": "CAPTURE",
+      "title": "Secure the Waystation",
+      "objective": "Clear enemies around {warden} to reclaim the post",
+      "rating": "NORMAL",
+      "count": 35,
+      "perParticipant": 0,
+      "wave": 3,
+      "seconds": 240,
+      "success": "hold-post",
+      "failure": "clear-perimeter",
+      "say": {
+        "start": [
+          "notice|Secure the waystation checkpoint on {road}!",
+          "warden|Push {enemy} outside the marker and hold the post!"
+        ],
+        "progress": [
+          "warden|Halfway secured — keep the checkpoint clear!"
+        ],
+        "success": [
+          "warden|The checkpoint is ours! Brace for their siege counterattack!"
+        ],
+        "failure": [
+          "notice|Enemies clogged the checkpoint — eliminate the perimeter force!"
+        ]
+      }
+    },
+    {
+      "id": "clear-perimeter",
+      "type": "KILL",
+      "title": "Break the Encirclement",
+      "objective": "Defeat {count} encircling raiders",
+      "rating": "NORMAL",
+      "count": 7,
+      "perParticipant": 50,
+      "wave": 4,
+      "seconds": 240,
+      "setback": true,
+      "success": "hold-post",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Break through the besiegers around {road}!"
+        ],
+        "progress": [
+          "bots|Keep punching holes in their siege line!"
+        ],
+        "success": [
+          "warden|We forced an opening! Defend the waystation core!"
+        ],
+        "failure": [
+          "notice|The encircling raiders seize the checkpoint."
+        ]
+      }
+    },
+    {
+      "id": "hold-post",
+      "type": "DEFEND",
+      "object": "ward",
+      "title": "Repel the Counterattack",
+      "objective": "Defend the waystation ward until the assault breaks",
+      "rating": "ELITE",
+      "wave": 3,
+      "perParticipant": 34,
+      "seconds": 160,
+      "group": true,
+      "success": "topple-totems",
+      "failure": "evacuate-scouts",
+      "say": {
+        "start": [
+          "notice|Waves of {enemy} charge the waystation ward!",
+          "warden|Protect the ward core! They threw everything into this wave!"
+        ],
+        "progress": [
+          "warden|Their siege wave is thinning — hold the core!"
+        ],
+        "success": [
+          "warden|They shattered against our defense! Now push {place} and tear down their totems!"
+        ],
+        "failure": [
+          "notice|The waystation ward cracked! Rescue the wounded scouts trapped nearby!"
+        ]
+      }
+    },
+    {
+      "id": "evacuate-scouts",
+      "type": "RESCUE",
+      "object": "captive",
+      "title": "Pull Out the Trapped Scouts",
+      "objective": "Free {count} trapped scouts and fall back to {road}",
+      "rating": "NORMAL",
+      "count": 3,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 330,
+      "setback": true,
+      "success": "topple-totems",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Rescue the trapped scouts before pressing the counterattack!"
+        ],
+        "progress": [
+          "bots|Got the scouts moving — watch the rear!"
+        ],
+        "success": [
+          "warden|The scouts are clear! Hit the enemy totems {place}!"
+        ],
+        "failure": [
+          "notice|The siege overwhelmed the checkpoint."
+        ]
+      }
+    },
+    {
+      "id": "topple-totems",
+      "type": "DESTROY",
+      "object": "totem",
+      "title": "Topple the Siege Totems",
+      "objective": "Destroy {count} Denku war totems {place}",
+      "rating": "ELITE",
+      "count": 4,
+      "perParticipant": 34,
+      "wave": 3,
+      "seconds": 300,
+      "group": true,
+      "success": "siege-captain",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Shatter the war totems empowering the siege {place}!"
+        ],
+        "progress": [
+          "warden|Only a few totems left standing — keep striking!"
+        ],
+        "success": [
+          "warden|With the totems fallen, the siege commander rides out himself!",
+          "boss|Enough! I'll flatten this waystation personally!"
+        ],
+        "failure": [
+          "notice|The enemy totems hold the ridge intact."
+        ]
+      }
+    },
+    {
+      "id": "siege-captain",
+      "type": "BOSS",
+      "title": "Overthrow {boss}",
+      "objective": "Defeat {boss}",
+      "rating": "BOSS",
+      "count": 2,
+      "wave": 2,
+      "seconds": 600,
+      "phases": [75, 50, 25],
+      "success": "end",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|{boss} leads the final siege push!",
+          "warden|Strike {boss} down!"
+        ],
+        "phase": [
+          "boss|Siegebreakers, to my banner!",
+          "boss|Shield the line! No Daeva leaves alive!",
+          "boss|To the death! Bring this waystation down!"
+        ],
+        "success": [
+          "notice|{boss} falls! The waystation along {road} stands tall.",
+          "warden|They won't try taking {road} again anytime soon. Victory!"
+        ],
+        "failure": [
+          "notice|{boss} captures the waystation ruins."
+        ]
+      }
+    }
+  ]
+}

@@ -10,10 +10,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.configs.main.PlayerBotEconomyConfig;
 import com.aionemu.gameserver.configs.main.RatesConfig;
+import com.aionemu.gameserver.model.PlayerClass;
 import com.aionemu.gameserver.model.TaskId;
 import com.aionemu.gameserver.model.enchants.EnchantmentStone;
 import com.aionemu.gameserver.model.gameobjects.*;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.model.items.ManaStone;
+import com.aionemu.gameserver.model.stats.container.StatEnum;
 import com.aionemu.gameserver.model.templates.item.*;
 import com.aionemu.gameserver.model.templates.item.actions.*;
 import com.aionemu.gameserver.model.templates.item.enums.ItemGroup;
@@ -22,6 +25,7 @@ import com.aionemu.gameserver.model.trade.TradeList;
 import com.aionemu.gameserver.restrictions.PlayerRestrictions;
 import com.aionemu.gameserver.services.DialogService;
 import com.aionemu.gameserver.services.EnchantService;
+import com.aionemu.gameserver.services.playerbot.PlayerBotRules.Role;
 import com.aionemu.gameserver.services.trade.EconomyPrices;
 import com.aionemu.gameserver.model.gameobjects.player.Rates;
 import com.aionemu.gameserver.services.TradeService;
@@ -31,20 +35,40 @@ import com.aionemu.gameserver.world.geo.GeoService;
 import static com.aionemu.gameserver.services.playerbot.PlayerBotEngine.*;
 
 final class PlayerBotCare {
+ enum PendingKind { ENCHANT, SOCKET, EXTRACT }
  record Purchase(Npc npc,int item,long price) {}
- record Pending(Item target,int level,boolean extraction,Item stone,long count) {}
+ record Pending(Item target,int level,PendingKind kind,Item stone,long count,boolean fusion) {}
+ record SocketTarget(Item item,boolean fusion,boolean special) {}
  private static final Map<Integer,Pending> PENDING=new ConcurrentHashMap<>();
  private static final Map<Integer,Long> NEXT=new ConcurrentHashMap<>();
  private static final Set<Integer> BACKGROUND_ADMITTED=ConcurrentHashMap.newKeySet();
- private static final java.util.concurrent.atomic.AtomicLong ENHANCE_ATTEMPTS=new java.util.concurrent.atomic.AtomicLong(),SUCCESSES=new java.util.concurrent.atomic.AtomicLong(),BOUGHT=new java.util.concurrent.atomic.AtomicLong();
+ private static final java.util.concurrent.atomic.AtomicLong ENHANCE_ATTEMPTS=new java.util.concurrent.atomic.AtomicLong(),SUCCESSES=new java.util.concurrent.atomic.AtomicLong(),BOUGHT=new java.util.concurrent.atomic.AtomicLong(),SOCKET_ATTEMPTS=new java.util.concurrent.atomic.AtomicLong(),SOCKET_SUCCESSES=new java.util.concurrent.atomic.AtomicLong();
  private static long backgroundSecond;private static int backgroundTurns;
- static String stats(){return "enhance attempts="+ENHANCE_ATTEMPTS.get()+", successes="+SUCCESSES.get()+", stones bought="+BOUGHT.get();}
+ static String stats(){return "enhance attempts="+ENHANCE_ATTEMPTS.get()+", successes="+SUCCESSES.get()+", stones bought="+BOUGHT.get()+", sockets="+SOCKET_ATTEMPTS.get()+"/"+SOCKET_SUCCESSES.get();}
  static void bought(long count){BOUGHT.addAndGet(count);}
  static boolean enabled(PlayerBotSession session){return PlayerBotEconomyConfig.ENHANCE_ENABLED && (session.autonomous()?PlayerBotEconomyConfig.ECONOMY_ENABLED && PlayerBotEconomyConfig.ENHANCE_WORLD:PlayerBotQuestSync.state(session).enchant);}
+ static boolean manastonesEnabled(PlayerBotSession session){return enabled(session) && PlayerBotEconomyConfig.ENHANCE_MANASTONES;}
+ static long computeEnhanceBudget(long currentBudget,long kinah,long spent,long reserved,int percent,boolean newDay) {
+  long safeKinah=Math.max(0,kinah),safeSpent=Math.max(0,spent);
+  long base=safeSpent>Long.MAX_VALUE-safeKinah?Long.MAX_VALUE:safeKinah+safeSpent;
+  long computed=PlayerBotMarket.budget(base,reserved,percent,Long.MAX_VALUE);
+  return newDay?computed:Math.max(Math.max(0,currentBudget),computed);
+ }
  static long stoneAllowance(PlayerBotSession session) {
   var s=PlayerBotQuestSync.state(session);String day=LocalDate.now().toString();
-  if(!s.enhanceDay.equals(day)) {s.enhanceDay=day;s.enhanceSpent=0;s.enhanceBudget=PlayerBotMarket.budget(session.bot().getInventory().getKinah(),Math.max(s.reserve,PlayerBotMarket.reserve(session.bot().getLevel(),PlayerBotEconomyConfig.MARKET_RESERVE_KINAH)),PlayerBotEconomyConfig.ENHANCE_BUDGET_PERCENT,Long.MAX_VALUE);s.save();}
+  boolean newDay=!s.enhanceDay.equals(day);long spent=newDay?0:s.enhanceSpent;
+  long reserved=Math.max(s.reserve,PlayerBotMarket.reserve(session.bot().getLevel(),PlayerBotEconomyConfig.MARKET_RESERVE_KINAH));
+  long updated=computeEnhanceBudget(s.enhanceBudget,session.bot().getInventory().getKinah(),spent,reserved,PlayerBotEconomyConfig.ENHANCE_BUDGET_PERCENT,newDay);
+  if(newDay || updated!=s.enhanceBudget) {s.enhanceDay=day;s.enhanceSpent=spent;s.enhanceBudget=updated;s.save();}
   return Math.max(0,s.enhanceBudget-s.enhanceSpent);
+ }
+ static boolean needsMarket(PlayerBotSession session) {
+  if(session==null || session.autonomous() || !enabled(session) || stoneAllowance(session)<=0)return false;
+  var bot=session.bot();Item target=enhancementTarget(session);
+  if(target!=null && bestStone(bot,target)==null)return true;
+  if(!manastonesEnabled(session))return false;
+  var role=session.combatRole();
+  return manastoneTargets(session).stream().anyMatch(st->bestManastone(bot,role,st)==null);
  }
  static void stoneSpent(PlayerBotSession session,long cost){var s=PlayerBotQuestSync.state(session);s.enhanceSpent=Math.max(0,s.enhanceSpent+cost);s.save();}
  static boolean dormantDue(PlayerBotSession session,long now){
@@ -58,11 +82,21 @@ final class PlayerBotCare {
   if(!dormantDue(session,now) || !BACKGROUND_ADMITTED.remove(session.bot().getObjectId()))return false;
   NEXT.put(session.bot().getObjectId(),now+Math.max(60,PlayerBotEconomyConfig.PROFESSIONS_BACKGROUND_INTERVAL_SECONDS)*1000L);
   var bot=session.bot();if(!enabled(session) || session.closing() || bot.isDead() || bot.isCasting() || bot.isLooting() || bot.getController().isInCombat() || bot.getController().hasScheduledTask(TaskId.ITEM_USE))return false;
-  Item target=enhancementTarget(session);if(target==null)return false;
-  Item held=bestStone(bot,target);if(held!=null)return backgroundAttempt(bot,held,target);
+  Item target=enhancementTarget(session);
+  if(target!=null) {
+   Item held=bestStone(bot,target);if(held!=null)return backgroundAttempt(bot,held,target);
+  }
+  Role role=session.combatRole();
+  for(var socketTarget:manastoneTargets(session)) {
+   Item heldMs=bestManastone(bot,role,socketTarget);
+   if(heldMs!=null)return backgroundSocketAttempt(bot,role,heldMs,socketTarget);
+  }
   // Use the same bounded native extraction path offscreen, without scheduling an animation.
-  Item unused=unused(session);
-  if(unused!=null)for(var tool:bot.getInventory().getItems()) {var action=extract(tool.getItemTemplate());if(action!=null && PlayerRestrictions.canUseItem(bot,tool) && action.canAct(bot,tool,unused))return EnchantService.breakItem(bot,unused,tool);}
+  if(target!=null) {
+   Item unused=unused(session);
+   if(unused!=null)for(var tool:bot.getInventory().getItems()) {var action=extract(tool.getItemTemplate());if(action!=null && PlayerRestrictions.canUseItem(bot,tool) && action.canAct(bot,tool,unused))return EnchantService.breakItem(bot,unused,tool);}
+  }
+  if(target==null && manastoneTargets(session).isEmpty())return false;
   return PlayerBotMarket.idle(session,true);
  }
  /** Native final gate, roll, consumption and outcome; only the offscreen animation is omitted. */
@@ -73,6 +107,17 @@ final class PlayerBotCare {
   int level=target.getEnchantLevel();long count=stone.getItemCount();boolean success=EnchantService.enchantItem(bot,stone,target,null);
   bot.startCooldown(stone);EnchantService.enchantItemAct(bot,stone,target,null,level,success);
   if(stone.getItemCount()<count || bot.getInventory().getItemByObjId(stone.getObjectId())==null){ENHANCE_ATTEMPTS.incrementAndGet();if(success)SUCCESSES.incrementAndGet();return true;}return false;
+ }
+ /** Native final gate, roll, consumption and stat update for offscreen manastone socketing. */
+ static boolean backgroundSocketAttempt(Player bot,Role role,Item stone,SocketTarget target) {
+  if(stone==null || target==null || manastoneSlotsFree(target.item(),target.fusion(),target.special())<=0)return false;
+  var action=stone.getItemTemplate().getActions()==null?null:stone.getItemTemplate().getActions().getEnchantAction();
+  if(!manastoneFits(bot,role,stone.getItemTemplate(),target) || action==null || !PlayerRestrictions.canUseItem(bot,stone) || !action.canAct(bot,stone,target.item())
+   || bot.getInventory().getItemByObjId(stone.getObjectId())!=stone || !target.item().isEquipped() && bot.getInventory().getItemByObjId(target.item().getObjectId())!=target.item())return false;
+  int targetWeapon=target.fusion()?2:1;long count=stone.getItemCount();
+  boolean success=EnchantService.socketManastone(bot,stone,target.item(),null,targetWeapon);
+  bot.startCooldown(stone);EnchantService.socketManastoneAct(bot,stone,target.item(),null,targetWeapon,success);
+  if(stone.getItemCount()<count || bot.getInventory().getItemByObjId(stone.getObjectId())==null){SOCKET_ATTEMPTS.incrementAndGet();if(success)SOCKET_SUCCESSES.incrementAndGet();return true;}return false;
  }
  static void close(PlayerBotSession session){PENDING.remove(session.bot().getObjectId());NEXT.remove(session.bot().getObjectId());BACKGROUND_ADMITTED.remove(session.bot().getObjectId());}
  static long allowance(long money,long reserve,long budget,long spent) {
@@ -115,7 +160,123 @@ final class PlayerBotCare {
   return choices.stream().filter(t->!normal || EnchantmentStone.getByItemId(t.getTemplateId())!=EnchantmentStone.OMEGA)
    .max(Comparator.<ItemTemplate>comparingDouble(t->stoneEfficiency(bot,t,target)).thenComparingInt(t->-t.getTemplateId())).orElse(null);
  }
- static Item enhancementTarget(PlayerBotSession session){return enabled(session)?session.bot().getEquipment().getEquippedItems().stream().filter(PlayerBotCare::target).min(Comparator.comparingInt(Item::getEnchantLevel).thenComparingInt(Item::getObjectId)).orElse(null):null;}
+ static Item enhancementTarget(PlayerBotSession session){return enabled(session)?session.bot().getEquipment().getEquippedItems().stream().filter(PlayerBotCare::target).min(Comparator.comparingInt((Item i)->i.getItemTemplate().isWeapon()?i.getEnchantLevel()-5:i.getEnchantLevel()).thenComparingInt(Item::getEnchantLevel).thenComparingInt(Item::getObjectId)).orElse(null):null;}
+ static int manastoneSlotsFree(Item item,boolean fusion,boolean special) {
+  if(item==null || !item.isIdentified())return 0;
+  var t=fusion?item.getFusionedItemTemplate():item.getItemTemplate();
+  if(t==null || t.getTemplateId()/1000000>=120 || (!t.isWeapon() && !t.isArmor()))return 0;
+  int max=item.getSockets(fusion);if(max<=0)return 0;
+  int specialCap=Math.min(max,Math.max(0,t.getSpecialSlots()));
+  int specialUsed=0,normalUsed=0;
+  for(ManaStone ms:fusion?item.getFusionStones():item.getItemStones()) {
+   var st=DataManager.ITEM_DATA.getItemTemplate(ms.getItemId());
+   if(st!=null && st.getItemGroup()==ItemGroup.SPECIAL_MANASTONE)specialUsed++;else normalUsed++;
+  }
+  return special?Math.max(0,specialCap-specialUsed):Math.max(0,(max-specialCap)-normalUsed);
+ }
+ static List<SocketTarget> manastoneTargets(PlayerBotSession session) {
+  if(!manastonesEnabled(session))return List.of();
+  var items=session.bot().getEquipment().getEquippedItems().stream()
+   .filter(i->i.isIdentified() && i.getItemTemplate().getTemplateId()/1000000<120 && (i.getItemTemplate().isWeapon() || i.getItemTemplate().isArmor()))
+   .sorted(Comparator.comparingInt((Item i)->i.getItemTemplate().isWeapon()?0:1).thenComparingInt(i->i.getItemStonesSize()+i.getFusionStonesSize()).thenComparingInt(Item::getObjectId)).toList();
+  var result=new ArrayList<SocketTarget>();
+  for(Item item:items) {
+   if(manastoneSlotsFree(item,false,false)>0)result.add(new SocketTarget(item,false,false));
+   if(manastoneSlotsFree(item,false,true)>0)result.add(new SocketTarget(item,false,true));
+   if(item.hasFusionedItem()) {
+    if(manastoneSlotsFree(item,true,false)>0)result.add(new SocketTarget(item,true,false));
+    if(manastoneSlotsFree(item,true,true)>0)result.add(new SocketTarget(item,true,true));
+   }
+  }
+  return result;
+ }
+ private static double manastoneWeight(StatEnum stat,Role role,boolean magical,PlayerBotStigmaBuilds.GearStrategy gear) {
+  if(stat==null)return 0;
+  double base=switch(role) {
+   case TANK -> switch(stat.name()) {
+    case "PHYSICAL_ATTACK" -> 3.6;
+    case "PHYSICAL_CRITICAL" -> 1.15;
+    case "BLOCK","PARRY" -> 0.85;
+    case "MAGICAL_RESIST" -> 1.2;
+    case "PHYSICAL_ACCURACY" -> 0.55;
+    case "MAXHP" -> 0.25;
+    default -> 0;
+   };
+   case HEALER -> switch(stat.name()) {
+    case "HEAL_BOOST" -> 3.0;
+    case "MAGICAL_RESIST" -> 1.1;
+    case "MAGICAL_ACCURACY" -> 0.9;
+    case "BOOST_MAGICAL_SKILL","MAGICAL_ATTACK" -> 0.85;
+    case "MAXHP" -> 0.24;
+    case "MAXMP" -> 0.08;
+    default -> 0;
+   };
+   default -> magical ? switch(stat.name()) {
+    case "BOOST_MAGICAL_SKILL","MAGICAL_ATTACK" -> 1.1;
+    case "MAGICAL_ACCURACY","MAGICAL_CRITICAL" -> 1.5;
+    case "MAXHP" -> 0.08;
+    default -> 0;
+   } : switch(stat.name()) {
+    case "PHYSICAL_ATTACK" -> 4.5;
+    case "PHYSICAL_CRITICAL" -> 1.4;
+    case "PHYSICAL_ACCURACY" -> 0.65;
+    case "MAXHP" -> 0.08;
+    default -> 0;
+   };
+  };
+  if(base>0 && gear!=null && gear.weight(stat,-1)>0)base*=1.25;
+  return base;
+ }
+ static double manastoneScore(Player bot,Role role,ItemTemplate template) {
+  if(template==null || template.getModifiers()==null || template.getModifiers().isEmpty())return 0;
+  PlayerClass pc=bot.getPlayerClass();Role effective=role==null?PlayerBotRules.roleFor(pc):role;
+  boolean magical=effective==Role.HEALER || Set.of(PlayerClass.PRIEST,PlayerClass.CLERIC,PlayerClass.MAGE,PlayerClass.SORCERER,
+   PlayerClass.SPIRIT_MASTER,PlayerClass.ENGINEER,PlayerClass.GUNNER,PlayerClass.RIDER,PlayerClass.ARTIST,PlayerClass.BARD).contains(pc);
+  var build=PlayerBotGearPolicy.stigmaBuild(bot);var gear=build==null?null:build.gear();
+  double score=0;
+  for(var mod:template.getModifiers()) {
+   if(mod.hasConditions() || mod.getValue()<=0)continue;
+   double w=manastoneWeight(mod.getName(),effective,magical,gear);
+   if(w>0)score+=mod.getValue()*w;
+  }
+  return score;
+ }
+ private static boolean supplement(EnchantItemAction action){return action.getMinLevel()>0 || action.getMaxLevel()>0 || action.getChance()>0 || action.isManastoneOnly();}
+ static boolean manastoneFits(Player bot,Role role,ItemTemplate stone,SocketTarget target) {
+  if(stone==null || target==null || stone.getTemplateId()/1000000!=167)return false;
+  if(stone.getItemGroup()!=(target.special()?ItemGroup.SPECIAL_MANASTONE:ItemGroup.MANASTONE))return false;
+  var action=stone.getActions()==null?null:stone.getActions().getEnchantAction();
+  if(action==null || supplement(action))return false;
+  var itemT=target.fusion()?target.item().getFusionedItemTemplate():target.item().getItemTemplate();
+  if(itemT==null)return false;
+  int slotLevel=(int)(10*Math.ceil((itemT.getLevel()+10)/10d));
+  return stone.getLevel()<=slotLevel && manastoneScore(bot,role,stone)>0;
+ }
+ static Item bestManastone(Player bot,Role role,SocketTarget target) {
+  if(bot==null || target==null || manastoneSlotsFree(target.item(),target.fusion(),target.special())<=0)return null;
+  return bot.getInventory().getItems().stream()
+   .filter(i->manastoneFits(bot,role,i.getItemTemplate(),target) && PlayerRestrictions.canUseItem(bot,i) && i.getItemTemplate().getActions().getEnchantAction().canAct(bot,i,target.item()))
+   .max(Comparator.<Item>comparingDouble(i->manastoneScore(bot,role,i.getItemTemplate())).thenComparingInt(i->i.getItemTemplate().getLevel()).thenComparingInt(i->-i.getItemId())).orElse(null);
+ }
+ private static volatile List<ItemTemplate> MARKET_MANASTONES;
+ static ItemTemplate marketManastone(Player bot,Role role,SocketTarget target) {
+  if(bot==null || target==null || manastoneSlotsFree(target.item(),target.fusion(),target.special())<=0)return null;
+  var all=MARKET_MANASTONES;
+  if(all==null) {
+   all=DataManager.ITEM_DATA.getItemTemplates().stream()
+    .filter(t->(t.getItemGroup()==ItemGroup.MANASTONE || t.getItemGroup()==ItemGroup.SPECIAL_MANASTONE)
+     && t.getTemplateId()/1000000==167 && com.aionemu.gameserver.services.CentralMarketService.eligible(t)
+     && t.getActions()!=null && t.getActions().getEnchantAction()!=null && !supplement(t.getActions().getEnchantAction()))
+    .toList();
+   MARKET_MANASTONES=all;
+  }
+  var candidates=all.stream().filter(t->manastoneFits(bot,role,t,target)).toList();
+  if(candidates.isEmpty())return null;
+  double maxScore=candidates.stream().mapToDouble(t->manastoneScore(bot,role,t)).max().orElse(0);
+  double floor=maxScore>=12?maxScore*0.6:0;
+  return candidates.stream().filter(t->manastoneScore(bot,role,t)>=floor)
+   .max(Comparator.<ItemTemplate>comparingDouble(t->manastoneScore(bot,role,t)/Math.max(1,EconomyPrices.anchor(t))).thenComparingDouble(t->manastoneScore(bot,role,t)).thenComparingInt(t->-t.getTemplateId())).orElse(null);
+ }
  private static Item unused(PlayerBotSession session) {var bot=session.bot();var s=PlayerBotQuestSync.state(session);
   Set<Integer> upgrades=new HashSet<>();for(var upgrade:PlayerBotEquipment.upgrades(bot,session.combatRole()))upgrades.add(upgrade.item().getObjectId());
   return bot.getInventory().getItems().stream().filter(i->i.getEnchantLevel()==0 && i.getTempering()==0 && !PlayerBotGearPolicy.goal(bot,i.getItemTemplate()) && !PlayerBotQuestMaterials.protectedItem(session,i.getItemId())
@@ -126,11 +287,14 @@ final class PlayerBotCare {
   return template.getActions().getItemActions().stream().filter(a->a instanceof ExtractAction).findFirst().orElse(null);
  }
  static Trigger trigger(PlayerBotSession session,PlayerBotNavigation navigation) {
+  return trigger(session,navigation,true);
+ }
+ static Trigger trigger(PlayerBotSession session,PlayerBotNavigation navigation,boolean canWalk) {
   Action action=new Action(){
    public String name(){return "equipment care";}
    public boolean isUseful(){return available(session);}
    public boolean isPossible(){return available(session);}
-   public boolean execute(){return perform(session,navigation);}
+   public boolean execute(){return perform(session,navigation,canWalk);}
   };
   return new Trigger(()->available(session),action,()->DEFAULT+2);
  }
@@ -146,14 +310,23 @@ final class PlayerBotCare {
   Player bot=session.bot();var pending=PENDING.get(bot.getObjectId());
   if(pending==null || bot.getController().hasScheduledTask(TaskId.ITEM_USE))return;
   PENDING.remove(bot.getObjectId());
-  if(!pending.extraction() && session.autonomous() && (pending.stone().getItemCount()<pending.count() || bot.getInventory().getItemByObjId(pending.stone().getObjectId())==null)){ENHANCE_ATTEMPTS.incrementAndGet();if(pending.target().getEnchantLevel()>pending.level())SUCCESSES.incrementAndGet();}
-  if(pending.extraction()) {
+  if(pending.kind()==PendingKind.ENCHANT && session.autonomous() && (pending.stone().getItemCount()<pending.count() || bot.getInventory().getItemByObjId(pending.stone().getObjectId())==null)){ENHANCE_ATTEMPTS.incrementAndGet();if(pending.target().getEnchantLevel()>pending.level())SUCCESSES.incrementAndGet();}
+  if(pending.kind()==PendingKind.SOCKET && session.autonomous() && (pending.stone().getItemCount()<pending.count() || bot.getInventory().getItemByObjId(pending.stone().getObjectId())==null)){
+   SOCKET_ATTEMPTS.incrementAndGet();
+   int nowSockets=pending.fusion()?pending.target().getFusionStonesSize():pending.target().getItemStonesSize();
+   if(nowSockets>pending.level())SOCKET_SUCCESSES.incrementAndGet();
+  }
+  if(pending.kind()==PendingKind.EXTRACT) {
    boolean removed=bot.getInventory().getItemByObjId(pending.target().getObjectId())==null;
    PlayerBotQuestSync.notice(bot,removed ? "I extracted unused "+ChatUtil.item(pending.target().getItemId())+" into enchantment stones." : "Extraction was interrupted; I kept the item.","care-result",0);
+  }else if(pending.kind()==PendingKind.SOCKET) {
+   int nowSockets=pending.fusion()?pending.target().getFusionStonesSize():pending.target().getItemStonesSize();
+   PlayerBotQuestSync.notice(bot,"Manastone socketing finished for "+ChatUtil.item(pending.target().getItemId())
+    +(nowSockets>pending.level() ? "." : " (the native attempt failed or was interrupted)."),"care-result",0);
   }else PlayerBotQuestSync.notice(bot,"Enchantment finished for "+ChatUtil.item(pending.target().getItemId())+": +"+pending.target().getEnchantLevel()
    +(pending.target().getEnchantLevel()>pending.level() ? "." : " (the native attempt failed or was interrupted)."),"care-result",0);
  }
- private static boolean perform(PlayerBotSession session,PlayerBotNavigation navigation) {
+ private static boolean perform(PlayerBotSession session,PlayerBotNavigation navigation,boolean canWalk) {
   if(!available(session))return false;
   Player bot=session.bot();var s=PlayerBotQuestSync.state(session);
   String day=LocalDate.now().toString();if(!s.spentDay.equals(day)){s.spentDay=day;s.spent=0;s.save();}
@@ -164,9 +337,23 @@ final class PlayerBotCare {
     var action=stone.getItemTemplate().getActions()==null ? null : stone.getItemTemplate().getActions().getEnchantAction();
     if(action!=null && PlayerRestrictions.canUseItem(bot,stone) && action.canAct(bot,stone,armor)) {
      navigation.stop();bot.getObserveController().notifyItemuseObservers(stone);
-     PENDING.put(bot.getObjectId(),new Pending(armor,armor.getEnchantLevel(),false,stone,stone.getItemCount()));
-     NEXT.put(bot.getObjectId(),System.currentTimeMillis()+10000);action.act(bot,stone,armor);
+     PENDING.put(bot.getObjectId(),new Pending(armor,armor.getEnchantLevel(),PendingKind.ENCHANT,stone,stone.getItemCount(),false));
+     NEXT.put(bot.getObjectId(),System.currentTimeMillis()+5000);action.act(bot,stone,armor);
      PlayerBotQuestSync.notice(bot,"I am enchanting "+ChatUtil.item(armor.getItemId())+" with my own stone. Native success/failure rules apply.","care-start",0);return true;
+    }
+   }
+  }
+  Role role=session.combatRole();
+  for(var socketTarget:manastoneTargets(session)) {
+   Item ms=bestManastone(bot,role,socketTarget);
+   if(ms!=null) {
+    var action=ms.getItemTemplate().getActions()==null ? null : ms.getItemTemplate().getActions().getEnchantAction();
+    if(action!=null && PlayerRestrictions.canUseItem(bot,ms) && action.canAct(bot,ms,socketTarget.item())) {
+     navigation.stop();bot.getObserveController().notifyItemuseObservers(ms);
+     int before=socketTarget.fusion()?socketTarget.item().getFusionStonesSize():socketTarget.item().getItemStonesSize();
+     PENDING.put(bot.getObjectId(),new Pending(socketTarget.item(),before,PendingKind.SOCKET,ms,ms.getItemCount(),socketTarget.fusion()));
+     NEXT.put(bot.getObjectId(),System.currentTimeMillis()+3000);action.act(bot,ms,socketTarget.item(),null,socketTarget.fusion()?2:1);
+     PlayerBotQuestSync.notice(bot,"I am socketing "+ChatUtil.item(ms.getItemId())+" into "+ChatUtil.item(socketTarget.item().getItemId())+". Native success/failure rules apply.","care-start",0);return true;
     }
    }
   }
@@ -176,7 +363,7 @@ final class PlayerBotCare {
    if(tool!=null) {
     var action=extract(tool.getItemTemplate());
     if(PlayerRestrictions.canUseItem(bot,tool) && action.canAct(bot,tool,unused)) {
-     navigation.stop();bot.getObserveController().notifyItemuseObservers(tool);PENDING.put(bot.getObjectId(),new Pending(unused,0,true,null,0));
+     navigation.stop();bot.getObserveController().notifyItemuseObservers(tool);PENDING.put(bot.getObjectId(),new Pending(unused,0,PendingKind.EXTRACT,null,0,false));
      NEXT.put(bot.getObjectId(),System.currentTimeMillis()+10000);action.act(bot,tool,unused);return true;
     }
    }
@@ -184,7 +371,7 @@ final class PlayerBotCare {
   Item neededArmor=armor;
   Purchase purchase=findPurchase(session,neededArmor,unused!=null);
   if(purchase!=null) {
-   if(!PositionUtil.isInTalkRange(bot,purchase.npc()) || !GeoService.getInstance().canSee(bot,purchase.npc()))return navigation.approach(purchase.npc(),2);
+   if(!PositionUtil.isInTalkRange(bot,purchase.npc()) || !GeoService.getInstance().canSee(bot,purchase.npc())){if(!canWalk){NEXT.put(bot.getObjectId(),System.currentTimeMillis()+10000);return false;}return navigation.approach(purchase.npc(),2);}
    if(!available(session) || !DialogService.isInteractionAllowed(bot,purchase.npc()))return false;
    long balance=bot.getInventory().getKinah(),allowed=allowance(balance,s.reserve,s.dailyBudget,s.spent);
    boolean buyingStone=armor!=null && stone(DataManager.ITEM_DATA.getItemTemplate(purchase.item()),armor);
@@ -198,12 +385,12 @@ final class PlayerBotCare {
    boolean success=false;
    try{success=TradeService.performBuyFromShop(purchase.npc(),bot,list);return success;}
    finally {
-    s.spent-=purchase.price();s.spent+=Math.max(0,balance-bot.getInventory().getKinah());s.save();NEXT.put(bot.getObjectId(),System.currentTimeMillis()+10000);
+    s.spent-=purchase.price();s.spent+=Math.max(0,balance-bot.getInventory().getKinah());s.save();NEXT.put(bot.getObjectId(),System.currentTimeMillis()+5000);
     if(buyingStone){if(success)bought(1);else stoneSpent(session,-purchase.price());}
     if(success){PlayerBotQuestSync.notice(bot,"I bought "+ChatUtil.item(purchase.item())+" for "+purchase.price()+" of my own Kinah.","care-buy",0);PlayerBotQuestSync.returnToOwner(bot);}
    }
   }
-  NEXT.put(bot.getObjectId(),System.currentTimeMillis()+15000);return false;
+  NEXT.put(bot.getObjectId(),System.currentTimeMillis()+10000);return false;
  }
  private static Purchase findPurchase(PlayerBotSession session,Item armor,boolean needTool) {
   Player owner=session.owner(),bot=session.bot();var s=PlayerBotQuestSync.state(session);List<Purchase> choices=new ArrayList<>();

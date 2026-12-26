@@ -4,9 +4,11 @@ import java.util.Objects;
 import java.util.concurrent.Future;
 
 import com.aionemu.gameserver.model.gameobjects.Creature;
+import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_ATTACK_STATUS;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_ATTACK_STATUS.LOG;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_ATTACK_STATUS.TYPE;
+import com.aionemu.gameserver.services.CombatDpService;
 import com.aionemu.gameserver.services.LifeStatsRestoreService;
 import com.aionemu.gameserver.skillengine.effect.AbnormalState;
 import com.aionemu.gameserver.skillengine.model.Effect;
@@ -22,6 +24,9 @@ public abstract class CreatureLifeStats<T extends Creature> {
 	private int currentMp;
 	private int cachedMaxMp;
 	private int killingBlow; // for long animation skills that will kill - last damage
+	private long killingBlowUntil;
+	private long killingBlowToken;
+	private long killingBlowSeq;
 	protected final T owner;
 	protected final Object restoreLock = new Object();
 	protected Future<?> lifeRestoreTask;
@@ -56,16 +61,38 @@ public abstract class CreatureLifeStats<T extends Creature> {
 		return currentHp == 0;
 	}
 
-	public boolean isAboutToDie() {
-		return killingBlow != 0;
+	public synchronized boolean isAboutToDie() {
+		if (killingBlow == 0)
+			return false;
+		if (killingBlowUntil != 0 && System.currentTimeMillis() >= killingBlowUntil) {
+			unsetIsAboutToDie();
+			return false;
+		}
+		return true;
 	}
 
 	public void setKillingBlow(int killingBlow) {
+		armKillingBlow(killingBlow, 2_500L);
+	}
+
+	public synchronized long armKillingBlow(int killingBlow, long timeoutMs) {
+		if (killingBlow <= 0 || isDead())
+			return 0;
 		this.killingBlow = killingBlow;
+		this.killingBlowUntil = System.currentTimeMillis() + Math.max(500L, Math.min(timeoutMs, 10_000L));
+		this.killingBlowToken = ++killingBlowSeq;
+		return this.killingBlowToken;
+	}
+
+	public synchronized void clearKillingBlow(long token) {
+		if (token != 0 && this.killingBlowToken == token)
+			unsetIsAboutToDie();
 	}
 
 	private void unsetIsAboutToDie() {
 		this.killingBlow = 0;
+		this.killingBlowUntil = 0;
+		this.killingBlowToken = 0;
 	}
 
 	/**
@@ -88,6 +115,10 @@ public abstract class CreatureLifeStats<T extends Creature> {
 	}
 
 	public int reduceHp(TYPE type, int value, int skillId, LOG log, Creature attacker, boolean criticalHit) {
+		return reduceHp(type, value, skillId, log, attacker, criticalHit, false);
+	}
+
+	public int reduceHp(TYPE type, int value, int skillId, LOG log, Creature attacker, boolean criticalHit, boolean grantCombatDp) {
 		Objects.requireNonNull(attacker, "attacker");
 		if (getOwner().isInvulnerable()) {
 			unsetIsAboutToDie();
@@ -110,8 +141,11 @@ public abstract class CreatureLifeStats<T extends Creature> {
 
 		if (newHp != previousHp || skillId != 0)
 			sendAttackStatusPacketUpdate(type, previousHp - newHp, skillId, log, criticalHit);
-		if (newHp != previousHp)
+		if (newHp != previousHp) {
+			if (grantCombatDp && getOwner() instanceof Npc npc)
+				CombatDpService.onDamage(npc, attacker, previousHp - newHp);
 			onHpChanged(type, previousHp, newHp, attacker);
+		}
 		return newHp;
 	}
 
@@ -366,7 +400,7 @@ public abstract class CreatureLifeStats<T extends Creature> {
 				cachedMaxHp = maxHp;
 				cachedMaxMp = getMaxMp();
 			}
-			if (killingBlow != 0 && (newHp == 0 || newHp > killingBlow))
+			if (killingBlow != 0 && (previousHp == 0 || newHp == 0 || newHp > killingBlow))
 				unsetIsAboutToDie();
 		}
 		if (newHp != previousHp) {

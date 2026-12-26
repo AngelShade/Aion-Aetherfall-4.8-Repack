@@ -1,5 +1,6 @@
 package com.aionemu.gameserver.skillengine.properties;
 
+import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.Summon;
@@ -27,7 +28,8 @@ public class FirstTargetProperty {
 				if (effector.equals(skill.getFirstTarget()))
 					break;
 				boolean changeTargetToMe = false;
-				if (skill.getFirstTarget() == null) {
+				if (skill.getFirstTarget() == null || (properties.getTargetType() == TargetRangeAttribute.AREA
+					&& skill.getFirstTarget().isDead() != skill.getSkillTemplate().hasResurrectEffect())) {
 					changeTargetToMe = true;
 				} else {
 					switch (properties.getTargetRelation()) {
@@ -71,10 +73,10 @@ public class FirstTargetProperty {
 				TargetRelationAttribute relation = skill.getSkillTemplate().getProperties().getTargetRelation();
 				if (skill.getFirstTarget() == null || skill.getFirstTarget().equals(effector)) {
 					if (effector instanceof Player playerEffector) {
-						if (skill.getSkillTemplate().getProperties().getTargetType() == TargetRangeAttribute.AREA)
+						TargetRangeAttribute type = skill.getSkillTemplate().getProperties().getTargetType();
+						if (type == TargetRangeAttribute.AREA && relation != TargetRelationAttribute.ENEMY)
 							return skill.getFirstTarget() != null;
 
-						TargetRangeAttribute type = skill.getSkillTemplate().getProperties().getTargetType();
 						if ((relation != TargetRelationAttribute.ALL && relation != TargetRelationAttribute.MYPARTY && relation != TargetRelationAttribute.FRIEND)
 							|| type == TargetRangeAttribute.PARTY) {
 							PacketSendUtility.sendPacket(playerEffector, SM_SYSTEM_MESSAGE.STR_SKILL_TARGET_IS_NOT_VALID());
@@ -95,7 +97,14 @@ public class FirstTargetProperty {
 							PacketSendUtility.sendPacket(playerEffector, SM_SYSTEM_MESSAGE.STR_SKILL_INVALID_TARGET_PARTY_ONLY());
 						return false;
 					}
-				} else if (relation != TargetRelationAttribute.ENEMY && !isTargetAllowed(skill, skill.getFirstTarget())) {
+				} else if (relation == TargetRelationAttribute.ENEMY) {
+					if (effector instanceof Player playerEffector && (skill.getFirstTarget() == null
+						|| (!effector.isEnemy(skill.getFirstTarget())
+							&& (DataManager.MATERIAL_DATA == null || !DataManager.MATERIAL_DATA.isMaterialSkill(skill.getSkillId()))))) {
+						PacketSendUtility.sendPacket(playerEffector, SM_SYSTEM_MESSAGE.STR_SKILL_TARGET_IS_NOT_VALID());
+						return false;
+					}
+				} else if (!isTargetAllowed(skill, skill.getFirstTarget())) {
 					if (effector instanceof Player playerEffector)
 						PacketSendUtility.sendPacket(playerEffector, SM_SYSTEM_MESSAGE.STR_SKILL_TARGET_IS_NOT_VALID());
 					return false;
@@ -149,7 +158,7 @@ public class FirstTargetProperty {
 	}
 
 	private static boolean isTargetTeamMember(Skill skill, boolean onlyGroup) {
-		if(skill.getEffector() instanceof Player p && com.aionemu.gameserver.services.playerbot.PlayerBotWardens.supportMember(p,skill.getFirstTarget()))return true;
+		if(skill.getEffector() instanceof Player p && com.aionemu.gameserver.services.playerbot.PlayerBotSupport.publicSupportMember(p,skill.getFirstTarget()))return true;
 		if (skill.getFirstTarget() instanceof Player && skill.getEffector() instanceof Player) {
 			Player effector = (Player) skill.getEffector();
 			TemporaryPlayerTeam<?> team = onlyGroup ? effector.getCurrentGroup() : effector.getCurrentTeam();

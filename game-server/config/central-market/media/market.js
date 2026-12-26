@@ -30,10 +30,15 @@
   var loadedIcons = {};
   // Troubleshooting readout (click the status bar): page stalls, icon loading and request times as
   // seen inside the game, where the client's own browser pump can behave differently from tests.
-  var diag = { on: false, last: Date.now(), gap: 0, req: 0, ok: 0, err: 0, tab: '', tabStart: 0, tabLast: 0, tabIcons: 0, xhr: [] };
+  var diag = { on: false, last: Date.now(), gap: 0, req: 0, ok: 0, err: 0, tab: '', tabStart: 0, tabLast: 0, tabIcons: 0, xhr: [], timer: null };
   function diagIcon(failed) { if (failed) { diag.err++; this.style.visibility = 'hidden'; } else diag.ok++; if (diag.tabStart) { diag.tabIcons++; diag.tabLast = Date.now() - diag.tabStart; } }
   function diagShow() { var hint = document.querySelector('.keyboard-hint'); if (hint) hint.innerHTML = diag.on ? html('Diag · longest stall ' + diag.gap + ' ms · ' + (diag.tab ? diag.tab + ': ' + diag.tabIcons + ' icons, last at ' + diag.tabLast + ' ms · ' : '') + 'icons ' + diag.ok + '/' + diag.req + ' loaded, ' + diag.err + ' failed · ' + diag.xhr.join(' · ')) : label('Enter to search · Esc to close item details'); }
-  setInterval(function () { var now = Date.now(); diag.gap = Math.max(diag.gap, now - diag.last - 50); diag.last = now; if (diag.on) diagShow(); }, 50);
+  function diagToggle() {
+    diag.on = !diag.on; diag.gap = 0; diag.last = Date.now();
+    if (diag.on && !diag.timer) diag.timer = setInterval(function () { var now = Date.now(); diag.gap = Math.max(diag.gap, now - diag.last - 50); diag.last = now; if (diag.on) diagShow(); }, 50);
+    else if (!diag.on && diag.timer) { clearInterval(diag.timer); diag.timer = null; }
+    diagShow();
+  }
   var query = { q: '', category: 'All Items', sub: 'All', filter: 'changed', page: 1, variant: '', sort: 'change', minLevel: '', maxLevel: '', minPrice: '', maxPrice: '', quality: 'all', slot: 'All', orderPage: 1, historyPage: 1, orderFilter: 'all', historyFilter: 'all' };
   var session = (location.search.match(/[?&](?:session_id|token)=([^&]*)/) || [null, ''])[1];
   function byId(id) { return document.getElementById(id); }
@@ -166,7 +171,7 @@
       busy = false; byId('dialog-confirm').disabled = false;
       if (byId('always-max')) byId('always-max').disabled = false;
       if (!ok) { if(keepDialog){byId('dialog-confirm').disabled=true;if(byId('always-max')){byId('always-max').checked=!!state.alwaysMax;byId('always-max').disabled=true;}} byId('dialog-error').textContent = marketNotice(r.error); status(r.error, true); fetchState(false,function(){if(keepDialog){byId('dialog-confirm').disabled=false;if(byId('always-max')){byId('always-max').checked=!!state.alwaysMax;byId('always-max').disabled=false;}}status(r.error,true);}); return; }
-      state = r; if (a.action === 'transferBatch') selectedObjects = {}; if(!keepDialog)closeDialog();else if(byId('always-max'))byId('always-max').checked=!!state.alwaysMax; render(); status(r.notice || 'Warehouse updated.');
+      state = r; if (a.action === 'transferBatch') selectedObjects = {}; if(!keepDialog)closeDialog();else{byId('dialog-error').innerHTML='';if(byId('always-max'))byId('always-max').checked=!!state.alwaysMax;} render(); status(r.notice || 'Warehouse updated.');
       if (refreshPending) { refreshPending = false; refresh(); }
     });
   }
@@ -196,8 +201,9 @@
     cached.source = s; cached.query = warehouseQuery;
     for (key in storagePanes) if (storagePanes.hasOwnProperty(key)) storagePanes[key].pane.style.display = storagePanes[key] === cached ? '' : 'none';
     if (markup === cached.markup) { grid.scrollTop = cached.scroll; renderStorageSelection(); loadStorageIcons(cached); return; } cached.markup = markup;
+    var wq = warehouseQuery.toLowerCase();
     for (i = 0; i < s.items.length; i++) {
-      item = s.items[i]; if (item.reserved || name(item).toLowerCase().indexOf(warehouseQuery.toLowerCase()) < 0) continue; visible++;
+      item = s.items[i]; if (item.reserved || (wq && name(item).toLowerCase().indexOf(wq) < 0 && String(item.searchName || '').toLowerCase().indexOf(wq) < 0)) continue; visible++;
       text += '<div tabindex="0" role="button" aria-label="' + html(fmt('{item}, quantity {count}', {item:name(item, true), count:item.quantity})) + '" draggable="true" class="slot' + (item.object === selectedObject ? ' selected' : '') + '" data-object="' + item.object + '">' + image(item, true) + '<span class="selection-check"></span>' + (item.enchant ? '<span class="enchant">+' + item.enchant + '</span>' : '') + '<span class="quantity">' + (item.quantity > 1 ? money(item.quantity) : '') + '</span></div>';
     }
     // Expanded warehouses have up to 540 slots; capacity shows the limit, so only pad a few
@@ -301,6 +307,7 @@
       var lowest = 0;
       for(i=0;i<d.book.length;i++) if(d.book[i].side === 'S' && bookQuantity(d.book[i]) > 0 && d.levels.indexOf(d.book[i].price)>=0 && (!lowest || d.book[i].price < lowest)) lowest = d.book[i].price;
       if(lowest) selectedPrice = lowest;
+      else if(d.simulatedSupply !== false && d.simulationFloor > selectedPrice && d.levels.indexOf(d.simulationFloor) >= 0) selectedPrice = d.simulationFloor;
     }
     var detailKey = JSON.stringify(d) + '|' + selectedPrice + '|' + isFavorite(d.item_id) + '|' + query.variant + '|' + document.documentElement.clientWidth + 'x' + document.documentElement.clientHeight;
     if (rendered.detail === detailKey) return;
@@ -334,15 +341,50 @@
     if(d) for(i=0;i<d.book.length;i++) if(d.book[i].side === 'S' && d.book[i].price <= price) count+=bookQuantity(d.book[i]);
     return count;
   }
+  function simulationNotice(d, price) {
+    if (!d) return '';
+    var p = price != null ? price : selectedPrice;
+    var belowFloor = d.simulatedSupply !== false && d.simulationFloor > 0 && p > 0 && p < d.simulationFloor && !stockAt(p);
+    if (d.simulationStatus === 'slow_black_cloud') {
+      if (belowFloor) {
+        return fmt('Black Cloud item · Below simulated floor ({floor}) · Preorder waits for a player or companion listing', {floor: amount(d.simulationFloor)});
+      }
+      return tr('Black Cloud Marketplace item · Very slow simulated supply (faster in /shop or from players & companions)');
+    }
+    if (d.simulatedSupply !== false) {
+      if (belowFloor) {
+        return fmt('Below simulated seller floor ({floor}) · Preorder waits for a player or companion listing', {floor: amount(d.simulationFloor)});
+      }
+      return '';
+    }
+    var messages = {
+      black_cloud: 'Black Cloud Marketplace item · No simulated supply (player & companion trades only)',
+      ap_gear: 'Abyss Point item · No simulated supply (player & companion trades only)',
+      timed: 'Timed item · No simulated supply (player & companion trades only)',
+      custom_variant: 'Custom or high-grade variant · No simulated supply (player & companion trades only)',
+      disabled: 'Market simulation is disabled · Orders fill only from players & companions'
+    };
+    return tr(messages[d.simulationStatus] || 'No simulated supply for this item · Orders fill only from players & companions');
+  }
   function updateAvailability() {
-    var available=stockAt(selectedPrice), el=byId('purchase-availability');
-    if(el) el.textContent=available ? fmt('{count} available at this price or lower · Buy now', {count:money(available)}) : tr('No sale stock at this price · Place a preorder');
+    var d=state.selected, available=stockAt(selectedPrice), el=byId('purchase-availability'), notice=simulationNotice(d);
+    if(el) {
+      el.className = 'availability' + (notice ? ' no-sim' : '');
+      var mainText = available
+        ? fmt('{count} available at this price or lower · Buy now', {count:money(available)})
+        : tr(d && d.simulatedSupply === false ? 'No sale stock · Preorder fills only from players or companions'
+          : d && d.simulationStatus === 'slow_black_cloud' ? 'No sale stock · Preorder fills from players/companions or slow simulation'
+          : 'No sale stock at this price · Place a preorder');
+      el.innerHTML = html(mainText) + (notice ? '<span class="sim-note" title="' + html(notice) + '">' + html(notice) + '</span>' : '');
+    }
     if(byId('buy-item')) byId('buy-item').textContent=tr(available ? 'Buy Now' : 'Place Buy Order');
   }
   function drawChart(points) {
     var canvas = byId('price-chart');
+    if (!canvas || !canvas.getContext) return;
     canvas.width = canvas.clientWidth || 320; canvas.height = canvas.clientHeight || 65;
-    var c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, i, min, max;
+    var c = canvas.getContext('2d'); if (!c) return;
+    var w = canvas.width, h = canvas.height, i, min, max;
     c.clearRect(0, 0, w, h); c.font = '10px Tahoma';
     if (!points.length) { c.fillStyle = '#93abbc'; c.textAlign = 'center'; c.fillText(tr('No completed trades yet'), w / 2, h / 2); return; }
     min = max = points[0].price; for (i = 1; i < points.length; i++) { min = Math.min(min, points[i].price); max = Math.max(max, points[i].price); }
@@ -400,8 +442,14 @@
   function demandAt(price) { var d=state.selected,count=0,i; if(d) for(i=0;i<d.book.length;i++) if(d.book[i].side==='B' && d.book[i].price>=price) count+=bookQuantity(d.book[i]); return count; }
   function priceOptions(d,sale) { var out = '', i, count; for (i = 0; i < d.levels.length; i++) { count=sale ? demandAt(d.levels[i]) : stockAt(d.levels[i]); out += '<option value="' + d.levels[i] + '">' + html(amount(d.levels[i])) + ' · ' + html(count ? fmt(sale ? '{count} waiting buyers' : '{count} available to buy', {count:money(count)}) : tr(sale ? 'List for sale' : 'Preorder')) + '</option>'; } return out; }
   function buy() {
-    var d = state.selected; if (!d || d.variant !== query.variant) return; var max = d.maxQuantity;
-    openDialog('Buy / Place Order', itemHeader(d) + '<label for="unit-price">'+label('Unit price')+'</label><select id="unit-price">' + priceOptions(d) + '</select>' + quantity(max) + '<div class="cost">'+label('Reserved Kinah')+'<strong id="total-cost"></strong></div><p style="font-size:14px;color:#b9cbd5;margin-top:9px">'+label('Stock fills immediately at this price or lower. Collect purchased items beside the order in My Orders. Any remainder waits as a preorder.')+'</p>', function () { var q = quantityValue(max), price = +byId('unit-price').value; if (!q) return; if (q * price > state.balance) { byId('dialog-error').textContent = tr('Not enough Kinah in Market Warehouse.'); return; } act({ action: 'buy', variant: query.variant, quantity: q, price: price }); }, 'Buy / Place Order');
+    var d = state.selected; if (!d || d.variant !== query.variant) return; var max = d.maxQuantity, notice = simulationNotice(d, selectedPrice);
+    var noticeHtml = '<div id="dialog-sim-notice" class="dialog-notice"' + (notice ? '' : ' style="display:none"') + '>' + html(notice) + '</div>';
+    var buyHint = d.simulatedSupply === false
+      ? 'Stock fills immediately at this price or lower. Any remainder waits for a player or companion sale listing because this item has no simulated supply.'
+      : d.simulationStatus === 'slow_black_cloud'
+        ? 'Stock fills immediately at this price or lower. Any remainder fills from player or companion listings, or slowly from simulated traders.'
+        : 'Stock fills immediately at this price or lower. Collect purchased items beside the order in My Orders. Any remainder waits as a preorder.';
+    openDialog('Buy / Place Order', itemHeader(d) + '<label for="unit-price">'+label('Unit price')+'</label><select id="unit-price">' + priceOptions(d) + '</select>' + quantity(max) + '<div class="cost">'+label('Reserved Kinah')+'<strong id="total-cost"></strong></div>' + noticeHtml + '<p style="font-size:14px;color:#b9cbd5;margin-top:9px">'+label(buyHint)+'</p>', function () { var q = quantityValue(max), price = +byId('unit-price').value; if (!q) return; if (q * price > state.balance) { byId('dialog-error').textContent = tr('Not enough Kinah in Market Warehouse.'); return; } act({ action: 'buy', variant: query.variant, quantity: q, price: price }); }, 'Buy / Place Order');
     byId('unit-price').value = selectedPrice; bindMax(max); bindCost(false);
   }
   function sell(i) {
@@ -410,7 +458,7 @@
     openDialog('Register Sale', itemHeader(i) + '<label for="unit-price">'+label('Unit price')+'</label><select id="unit-price">' + priceOptions(d,true) + '</select>' + quantity(max,true) + '<div class="cost">'+label('Proceeds after tax')+'<strong id="total-cost"></strong></div><p style="font-size:14px;color:#b9cbd5;margin-top:9px">'+label('Waiting buyers fill immediately at this price or higher. Unsold items stay listed. Collect Kinah beside the order in My Orders. High-value listings enter a 15-minute registration queue.')+'</p>', function () { var q = quantityValue(max); if (q) act({ action: 'sell', object: i.object, variant: i.variant, quantity: q, price: byId('unit-price').value }); }, 'Register Sale');
     byId('unit-price').value = selectedPrice; bindMax(max); bindCost(true);
   }
-  function bindCost(sale) { function calculate() { var price = +byId('unit-price').value, qty = +byId('quantity').value, total = price * qty, rate = state.returnPercent === 84.5 ? 845 : 650; if(sale) total = Math.floor(total / 1000) * rate + Math.floor((total % 1000) * rate / 1000); byId('total-cost').textContent = amount(total); var available=sale ? demandAt(price) : stockAt(price), immediate=Math.min(available, Math.max(0,qty)); byId('dialog-confirm').textContent = tr(sale ? price>=20000000000 ? 'Queue Sale' : immediate>=qty ? 'Sell Now' : immediate ? 'Sell + List Rest' : 'List for Sale' : immediate>=qty ? 'Buy Now' : immediate ? 'Buy + Preorder Rest' : 'Place Buy Order'); } byId('quantity').oninput = calculate; byId('unit-price').onchange = calculate; calculate(); }
+  function bindCost(sale) { function calculate() { var price = +byId('unit-price').value, qty = +byId('quantity').value, total = price * qty, rate = state.returnPercent === 84.5 ? 845 : 650; if(sale) total = Math.floor(total / 1000) * rate + Math.floor((total % 1000) * rate / 1000); byId('total-cost').textContent = amount(total); var available=sale ? demandAt(price) : stockAt(price), immediate=Math.min(available, Math.max(0,qty)); byId('dialog-confirm').textContent = tr(sale ? price>=20000000000 ? 'Queue Sale' : immediate>=qty ? 'Sell Now' : immediate ? 'Sell + List Rest' : 'List for Sale' : immediate>=qty ? 'Buy Now' : immediate ? 'Buy + Preorder Rest' : 'Place Buy Order'); if(!sale && byId('dialog-sim-notice')) { var n=simulationNotice(state.selected, price); byId('dialog-sim-notice').textContent=n; byId('dialog-sim-notice').style.display=n ? '' : 'none'; } } byId('quantity').oninput = calculate; byId('unit-price').onchange = calculate; calculate(); }
   function details(i) {
     var text = itemHeader(i) + '<p style="margin-top:12px">' + html(fmt('Lv. {level}', {level:i.level})) + ' · ' + label(gameTerm(i.race)) + ' · ' + i.volume / 10 + ' VT</p>', j, k;
     if (i.damage) text += '<p>' + html(fmt('Weapon damage {damage}', {damage:i.damage})) + '</p>'; if (i.sockets) text += '<p>' + html(fmt('Manastone sockets {count}', {count:i.sockets})) + '</p>';
@@ -473,7 +521,7 @@
   byId('codex-link').onclick = function () { if (!busy) location.href = '/market/codex?session_id=' + session; };
   byId('warehouse-search').oninput = function () { warehouseQuery = this.value; if (state) renderStorage(); };
   byId('select-items').onclick = function () { if (!state) return; selectMode = !selectMode; selectedObjects = {}; renderStorageSelection(); };
-  byId('select-all').onclick = function () { if (!state) return; var s = currentStorage(), i, count = selectedItems().length; for (i = 0; i < s.items.length && count < 300; i++) if (!s.items[i].reserved && !selectedObjects[s.items[i].object] && name(s.items[i]).toLowerCase().indexOf(warehouseQuery.toLowerCase()) >= 0) { selectedObjects[s.items[i].object] = true; count++; } renderStorageSelection(); if (count === 300) status('Selected 300 item stacks. Transfer these before selecting more.'); };
+  byId('select-all').onclick = function () { if (!state) return; var s = currentStorage(), wq = warehouseQuery.toLowerCase(), i, count = selectedItems().length; for (i = 0; i < s.items.length && count < 300; i++) if (!s.items[i].reserved && !selectedObjects[s.items[i].object] && (!wq || name(s.items[i]).toLowerCase().indexOf(wq) >= 0 || String(s.items[i].searchName || '').toLowerCase().indexOf(wq) >= 0)) { selectedObjects[s.items[i].object] = true; count++; } renderStorageSelection(); if (count === 300) status('Selected 300 item stacks. Transfer these before selecting more.'); };
   byId('clear-selection').onclick = function () { selectedObjects = {}; renderStorageSelection(); };
   byId('clear-warehouse').onclick = function () { warehouseQuery = ''; byId('warehouse-search').value = ''; renderStorage(); byId('warehouse-search').focus(); };
   byId('search').oninput = function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { query.q = byId('search').value; browseAll(); query.page = 1; refreshCatalog(); }, 300); };
@@ -483,13 +531,13 @@
   byId('saved-searches').onclick=function(){var text='',i;for(i=0;i<state.savedSearches.length;i++)text+='<div class="saved-row"><button data-search="'+i+'">'+html(state.savedSearches[i].term)+'</button><button data-remove="'+i+'" title="'+label('Remove search')+'">×</button></div>';openDialog('Saved Searches',text||'<p>'+label('No saved searches. Enter an item name, then select ★.')+'</p>',null);var buttons=byId('dialog-body').querySelectorAll('[data-search]');for(i=0;i<buttons.length;i++)buttons[i].onclick=function(){query.q=state.savedSearches[+this.getAttribute('data-search')].term;query.category='All Items';query.sub='All';query.page=1;browseAll();byId('search').value=query.q;closeDialog();refreshCatalog();};buttons=byId('dialog-body').querySelectorAll('[data-remove]');for(i=0;i<buttons.length;i++)buttons[i].onclick=function(){act({action:'saveSearch',mode:'remove',term:state.savedSearches[+this.getAttribute('data-remove')].term});};};
   byId('filter').onchange = function () { query.filter = this.value; if(query.filter === 'changed') query.sort='change';query.page = 1; refreshCatalog(); };
   byId('item-filters').onsubmit = function (e) {
-    e.preventDefault(); var ids=['min-level','max-level','min-price','max-price'], keys=['minLevel','maxLevel','minPrice','maxPrice'], j, value;
-    for(j=0;j<ids.length;j++){ value=byId(ids[j]).value.replace(/^\s+|\s+$/g,''); if(value && !/^\d+$/.test(value)){status('Enter whole numbers for level and Kinah filters.',true);return;} }
-    if((byId('max-level').value && +byId('min-level').value > +byId('max-level').value) || (byId('max-price').value && +byId('min-price').value > +byId('max-price').value)){status('Minimum must be less than or equal to maximum.',true);return;}
-    for(j=0;j<ids.length;j++) query[keys[j]]=byId(ids[j]).value;
+    e.preventDefault(); var ids=['min-level','max-level','min-price','max-price'], keys=['minLevel','maxLevel','minPrice','maxPrice'], cleaned=[], j, value;
+    for(j=0;j<ids.length;j++){ value=byId(ids[j]).value.replace(/^\s+|\s+$/g,''); if(value && !/^\d+$/.test(value)){status('Enter whole numbers for level and Kinah filters.',true);return;} cleaned[j]=value; }
+    if((cleaned[1] && +cleaned[0] > +cleaned[1]) || (cleaned[3] && +cleaned[2] > +cleaned[3])){status('Minimum must be less than or equal to maximum.',true);return;}
+    for(j=0;j<ids.length;j++){ byId(ids[j]).value=cleaned[j]; query[keys[j]]=cleaned[j]; }
     query.quality=byId('quality').value;query.slot=byId('slot').value;query.page=1;browseAll();refreshCatalog();
   };
-  byId('reset-filters').onclick=function(){var ids=['min-level','max-level','min-price','max-price'],keys=['minLevel','maxLevel','minPrice','maxPrice'],j;for(j=0;j<ids.length;j++){byId(ids[j]).value='';query[keys[j]]='';}query.quality='all';query.slot='All';byId('quality').value='all';byId('slot').value='All';query.filter='all';query.sort='name';query.q='';byId('search').value='';query.page=1;refreshCatalog();};
+  byId('reset-filters').onclick=function(){var ids=['min-level','max-level','min-price','max-price'],keys=['minLevel','maxLevel','minPrice','maxPrice'],j;for(j=0;j<ids.length;j++){byId(ids[j]).value='';query[keys[j]]='';}expandedCategory='';query.category='All Items';query.sub='All';query.quality='all';query.slot='All';byId('quality').value='all';byId('slot').value='All';query.filter='all';query.sort='name';query.q='';byId('search').value='';query.page=1;refreshCatalog();};
   byId('previous').onclick = function () { query.page = Math.max(1, query.page - 1); refreshCatalog(); };
   byId('next').onclick = function () { query.page++; refreshCatalog(); };
   byId('order-filter').onchange = function () { query.orderFilter = this.value; query.orderPage = 1; fetchState(false,null,'activity'); }; byId('history-filter').onchange = function () { query.historyFilter = this.value; query.historyPage = 1; fetchState(false,null,'activity'); }; byId('sort').onchange = function () { query.sort = this.value; query.page = 1; refreshCatalog(); };
@@ -497,10 +545,22 @@
   byId('dialog-confirm').onclick = function () { if (modalAction && !busy) modalAction(); };
   // Kinah moves between a character storage and the Market Warehouse wallet; on the Market tab that is the Inventory.
   function kinahStorage() { var s = currentStorage(), i; if (s.id !== 125) return s; for (i = 0; i < state.storages.length; i++) if (state.storages[i].id === 0) return state.storages[i]; return s; }
-  function transferKinah(direction) { var s = kinahStorage(), value = byId('kinah-amount').value; if (!/^\d+$/.test(value) || +value < 1) { status('Enter a Kinah amount.', true); return; } openDialog(direction === 'deposit' ? 'Deposit Kinah' : 'Withdraw Kinah', '<div class="cost">'+label('Kinah')+'<strong>' + money(+value) + '</strong></div><p style="margin-top:12px">' + label(s.name) + ' ' + label(direction === 'deposit' ? '→ Market Warehouse' : '← Market Warehouse') + '</p>', function () { act({ action: 'kinah', direction: direction, source: s.id, quantity: value }); }, direction === 'deposit' ? 'Deposit' : 'Withdraw'); }
-  document.getElementsByTagName('footer')[0].onclick = function () { diag.on = !diag.on; diag.gap = 0; diagShow(); };
+  function transferKinah(direction) { var s = kinahStorage(), value = String(byId('kinah-amount').value || '').replace(/[,\s]+/g, ''); if (!/^\d+$/.test(value) || +value < 1) { status('Enter a Kinah amount.', true); return; } byId('kinah-amount').value = value; openDialog(direction === 'deposit' ? 'Deposit Kinah' : 'Withdraw Kinah', '<div class="cost">'+label('Kinah')+'<strong>' + money(+value) + '</strong></div><p style="margin-top:12px">' + label(s.name) + ' ' + label(direction === 'deposit' ? '→ Market Warehouse' : '← Market Warehouse') + '</p>', function () { act({ action: 'kinah', direction: direction, source: s.id, quantity: value }); }, direction === 'deposit' ? 'Deposit' : 'Withdraw'); }
+  document.getElementsByTagName('footer')[0].onclick = diagToggle;
+  byId('kinah-amount').onkeydown = function (e) { if ((e.which || e.keyCode) === 13) { e.preventDefault(); transferKinah('deposit'); } };
   byId('deposit-kinah').onclick = function () { transferKinah('deposit'); }; byId('withdraw-kinah').onclick = function () { transferKinah('withdraw'); };
-  document.onkeydown = function (e) { if (e.keyCode === 27) { if (byId('dialog-shade').style.display === 'block') closeDialog(); else if (query.variant) { cancelRead(); query.variant = ''; state.selected = null; renderDetail(); markCatalogSelection(); } } };
+  document.onkeydown = function (e) {
+    var code = e.which || e.keyCode, target = e.target || document.activeElement, dialogOpen = byId('dialog-shade').style.display === 'block';
+    if (code === 27) { if (dialogOpen) closeDialog(); else if (query.variant) { cancelRead(); query.variant = ''; state.selected = null; renderDetail(); markCatalogSelection(); } return; }
+    if (dialogOpen && code === 13 && modalAction && !busy && !byId('dialog-confirm').disabled && target && target.tagName !== 'BUTTON' && target.tagName !== 'SELECT' && target.tagName !== 'TEXTAREA' && byId('dialog-body').contains(target)) {
+      e.preventDefault(); modalAction(); return;
+    }
+    if (!dialogOpen && code === 191 && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (!target || (target.tagName !== 'INPUT' && target.tagName !== 'SELECT' && target.tagName !== 'TEXTAREA'))) {
+      e.preventDefault();
+      if (view !== 'market') document.querySelector('[data-view="market"]').onclick();
+      byId('search').focus(); byId('search').select();
+    }
+  };
   window.onresize = function () { if (state) { renderDetail(); if (storagePanes[storage]) loadStorageIcons(storagePanes[storage]); } positionDialog(); };
   for (i = 0; i < tabs.length; i++) tabs[i].className = +tabs[i].getAttribute('data-storage') === storage ? 'active' : '';
   refresh();

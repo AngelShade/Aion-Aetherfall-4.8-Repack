@@ -66,13 +66,13 @@ public class DarkPoetaInstance extends GeneralInstanceHandler {
 				instanceReward.setInstanceProgressionType(InstanceProgressionType.END_PROGRESS);
 				instanceReward.setRank(checkRank(instanceReward.getPoints()));
 				sendPacket(null, 0);
-				completeRun(npc);
 				break;
 			case 215280: // Tahabata Pyrelord
 			case 215281: // Calindi Flamelord
 			case 215282: // Vanuka Infernus
 			case 215283: // Asaratu Bloodshade
 			case 215284: // Chramati Firetail
+				completeRun(npc);
 				spawn(730211, 1171.9467f, 1223.2805f, 145.43983f, (byte) 16); // Exit
 				break;
 		}

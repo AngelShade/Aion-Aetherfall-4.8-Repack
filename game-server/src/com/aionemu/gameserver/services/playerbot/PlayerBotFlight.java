@@ -76,17 +76,69 @@ public final class PlayerBotFlight {
   return new PlayerBotNavigation.Point(from.x() + (to.x() - from.x()) * ratio, from.y() + (to.y() - from.y()) * ratio, from.z() + (to.z() - from.z()) * ratio);
  }
  static boolean move(Creature bot, float x, float y, float z, java.util.List<PlayerBotHazards.Area> hazards) {
+  return move(bot, x, y, z, hazards, IgnoreProperties.ANY_RACE);
+ }
+ static boolean move(Creature bot, float x, float y, float z, java.util.List<PlayerBotHazards.Area> hazards, IgnoreProperties ignore) {
   var from = new PlayerBotNavigation.Point(bot.getX(), bot.getY(), bot.getZ());
-	var next = step(from, new PlayerBotNavigation.Point(x,y,z), Math.max(6,bot.getGameStats().getMovementSpeedFloat()*2f));
-  if (next == null || !GeoService.getInstance().canSee(bot, next.x(), next.y(), next.z(), IgnoreProperties.ANY_RACE)
-   || !GeoService.getInstance().validatePlayerBotHeightSegment(bot.getWorldId(),bot.getInstanceId(),
-    new com.aionemu.gameserver.geoEngine.math.Vector3f(from.x(),from.y(),from.z()),
-    new com.aionemu.gameserver.geoEngine.math.Vector3f(next.x(),next.y(),next.z()))
-   || !PlayerBotHazards.safePath(from, next, hazards)) { bot.getMoveController().abortMove(); return false; }
-  byte heading = (byte) Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(next.y()-bot.getY(),next.x()-bot.getX()))/3),120);
-  bot.getMoveController().setNewDirection(next.x(),next.y(),next.z(),heading);
+  IgnoreProperties effIgnore = ignore == null ? IgnoreProperties.ANY_RACE : ignore;
+  float horizon = Math.max(6, bot.getGameStats().getMovementSpeedFloat() * 2f);
+  var next = step(from, new PlayerBotNavigation.Point(x, y, z), horizon);
+  if (next == null) { bot.getMoveController().abortMove(); return false; }
+  if (!clearAir(bot, from, next, hazards, effIgnore)) {
+   next = steerAirFallback(bot, from, x, y, z, horizon, hazards, effIgnore);
+   if (next == null) { bot.getMoveController().abortMove(); return false; }
+  }
+  byte heading = Math.hypot(next.x() - bot.getX(), next.y() - bot.getY()) < 0.05 ? bot.getHeading()
+   : (byte) Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(next.y() - bot.getY(), next.x() - bot.getX())) / 3), 120);
+  bot.getMoveController().setNewDirection(next.x(), next.y(), next.z(), heading);
   bot.getMoveController().startMovingToDestination();
   return true;
+ }
+ private static boolean clearAir(Creature bot, PlayerBotNavigation.Point from, PlayerBotNavigation.Point next,
+  java.util.List<PlayerBotHazards.Area> hazards, IgnoreProperties ignore) {
+  return next != null && Float.isFinite(next.x()) && Float.isFinite(next.y()) && Float.isFinite(next.z())
+   && GeoService.getInstance().canSee(bot, next.x(), next.y(), next.z(), ignore)
+   && GeoService.getInstance().validatePlayerBotHeightSegment(bot.getWorldId(), bot.getInstanceId(),
+    new com.aionemu.gameserver.geoEngine.math.Vector3f(from.x(), from.y(), from.z()),
+    new com.aionemu.gameserver.geoEngine.math.Vector3f(next.x(), next.y(), next.z()))
+   && hasRegion(bot.getWorldId(), bot.getInstanceId(), next.x(), next.y(), next.z())
+   && PlayerBotHazards.safePath(from, next, hazards);
+ }
+ /** 3D climb and lateral steering fallback when the straight air ray hits a fortress tower, wall or cliff. */
+ private static PlayerBotNavigation.Point steerAirFallback(Creature bot, PlayerBotNavigation.Point from,
+  float gx, float gy, float gz, float horizon, java.util.List<PlayerBotHazards.Area> hazards, IgnoreProperties ignore) {
+  double dx = gx - from.x(), dy = gy - from.y();
+  double baseAngle = Math.hypot(dx, dy) > 0.1 ? Math.atan2(dy, dx) : Math.toRadians(bot.getHeading() * 3);
+  float stepLen = Math.min(horizon, 8f);
+  // 1) Climb over obstacles ahead (+4 m / +8 m forward-up, then straight up +6 m).
+  float[][] climbs = {
+   { from.x() + (float) (Math.cos(baseAngle) * stepLen), from.y() + (float) (Math.sin(baseAngle) * stepLen), from.z() + 4f },
+   { from.x() + (float) (Math.cos(baseAngle) * (stepLen * 0.5f)), from.y() + (float) (Math.sin(baseAngle) * (stepLen * 0.5f)), from.z() + 8f },
+   { from.x(), from.y(), from.z() + 6f }
+  };
+  for (float[] c : climbs) {
+   var cand = new PlayerBotNavigation.Point(c[0], c[1], c[2]);
+   if (clearAir(bot, from, cand, hazards, ignore)) return cand;
+  }
+  // 2) Lateral detours (+/-45 deg, +/-90 deg), level first then +4 m climb.
+  double[] yawOffsets = { Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2 };
+  for (float dz : new float[] { 0f, 4f }) {
+   for (double yaw : yawOffsets) {
+    double a = baseAngle + yaw;
+    var cand = new PlayerBotNavigation.Point(
+     from.x() + (float) (Math.cos(a) * stepLen),
+     from.y() + (float) (Math.sin(a) * stepLen),
+     from.z() + dz);
+    if (clearAir(bot, from, cand, hazards, ignore)) return cand;
+   }
+  }
+  return null;
+ }
+ private static boolean hasRegion(int worldId, int instanceId, float x, float y, float z) {
+  var map = com.aionemu.gameserver.world.World.getInstance().getWorldMap(worldId);
+  if (map == null) return false;
+  var instance = map.getWorldMapInstance(instanceId);
+  return instance != null && instance.getRegion(x, y, z) != null;
  }
  private PlayerBotFlight() {}
 }

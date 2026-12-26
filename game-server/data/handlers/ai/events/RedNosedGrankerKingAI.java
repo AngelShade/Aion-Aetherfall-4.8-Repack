@@ -1,10 +1,14 @@
 package ai.events;
 
+import java.util.concurrent.TimeUnit;
+
 import com.aionemu.gameserver.ai.AIName;
 import com.aionemu.gameserver.ai.HpPhases;
+import com.aionemu.gameserver.model.TaskId;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.utils.ThreadPoolManager;
 
 import ai.OneDmgAI;
 
@@ -47,8 +51,12 @@ public class RedNosedGrankerKingAI extends OneDmgAI implements HpPhases.PhaseHan
 	@Override
 	protected void handleDied() {
 		long chestSpawnCount = getAggroList().stream().filter(a -> a.getAttacker() instanceof Player p && isInRange(p, 50)).count();
-		for (int i = 0; i < chestSpawnCount; i++)
-			rndSpawnInRange(701457, 1, 6); // stolen solorius box
+		for (int i = 0; i < chestSpawnCount; i++) {
+			if (rndSpawnInRange(701457, 1, 6) instanceof Npc chest) { // stolen solorius box
+				chest.getController().addTask(TaskId.DESPAWN,
+					ThreadPoolManager.getInstance().schedule(() -> chest.getController().deleteIfAliveOrCancelRespawn(), 10, TimeUnit.MINUTES));
+			}
+		}
 
 		getOwner().getKnownList().forEachNpc(n -> {
 			if (n.getNpcId() == 219293 || n.getNpcId() == 219295)

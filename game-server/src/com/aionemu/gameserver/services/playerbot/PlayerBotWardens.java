@@ -26,8 +26,24 @@ public final class PlayerBotWardens {
  private static final Map<Integer,RequestResponseHandler<Creature>> ASKING=new ConcurrentHashMap<>();
  private static final Set<Integer> DISTRESS_PENDING=ConcurrentHashMap.newKeySet();
  private static final Effect.ForceType WARD=Effect.ForceType.getInstance("ROAD_WARDEN");
- static final class Aid {int human,corpse;long next,arrived;boolean warning,fairWarning;}
+ static final long VILLAGE_GRACE_MS=30_000L;
+ static final class Aid {int human,corpse;long next,arrived,villageSince;boolean warning,fairWarning;}
+ static boolean villageExpired(boolean inField,long villageSince,long now){return !inField && villageSince>0 && now-villageSince>=VILLAGE_GRACE_MS;}
+ private static boolean villageGraceExpired(Aid aid,Player h,long now) {
+  synchronized(aid) {
+   if(!PlayerBotWardenBeats.field(h.getWorldId(),h.getX(),h.getY(),h.getZ())) {
+    if(aid.villageSince==0) {
+     aid.villageSince=now;
+     PacketSendUtility.sendMessage(h,"Your Warden waits at the edge of the settlement. Return to the road within 30 seconds to keep your escort.");
+    }
+    return villageExpired(false,aid.villageSince,now);
+   }
+   aid.villageSince=0;
+   return false;
+  }
+ }
  static void responseEnded(Aid aid){aid.human=0;}
+ static void clearAid(Player bot){if(bot==null)return;var aid=AID.get(bot.getObjectId());if(aid!=null){aid.human=0;aid.corpse=0;aid.arrived=0;aid.villageSince=0;}}
  static void restored(PlayerBotRoadDuty.State s) {
   if(s.career!=PlayerBotRoadDuty.Career.WARDEN)return;var aid=AID.computeIfAbsent(s.session.bot().getObjectId(),k->new Aid());
   aid.warning=Boolean.parseBoolean(s.values.getProperty("escortWarned","false"));aid.fairWarning=Boolean.parseBoolean(s.values.getProperty("fairWarned","false"));
@@ -58,13 +74,22 @@ public final class PlayerBotWardens {
  }
  static int responseTarget(Player bot){var s=PlayerBotRoadDuty.state(bot);if(s!=null && s.visitor!=0)return s.visitor;var aid=AID.get(bot.getObjectId());return aid==null?0:aid.human!=0?aid.human:aid.corpse;}
  static boolean responding(Player bot){return responseTarget(bot)!=0;}
+ static boolean escortMoving(Player bot) {
+  var aid=AID.get(bot.getObjectId());if(aid!=null && aid.villageSince!=0)return false;
+  var human=visitor(bot);return human!=null && (human.getMoveController().isInMove() || !PositionUtil.isInRange(bot,human,8));
+ }
  static boolean assisting(Player bot,Npc npc) {
-  if(!PlayerBotRoadDuty.publicWarden(bot) || npc.isDead())return false;var human=visitor(bot);var aid=AID.get(bot.getObjectId());
+  if(!PlayerBotRoadDuty.publicWarden(bot) || npc.isDead() || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.warden(bot) || PlayerBotRoadDuty.inEventDuty(bot))return false;var human=visitor(bot);var aid=AID.get(bot.getObjectId());
   if(!PlayerBotWardenBeats.field(npc.getWorldId(),npc.getX(),npc.getY(),npc.getZ()))return false;
   if(human==null && aid!=null && aid.human!=0)human=World.getInstance().getPlayer(aid.human);
   if(human==null || human.isDead() || human.getWorldId()!=bot.getWorldId() || human.getInstanceId()!=bot.getInstanceId()
    || !PositionUtil.isInRange(bot,npc,PlayerBotWardenConfig.DISTRESS_RANGE))return false;
-  return npc.getAggroList().isHating(human) || human.getSummon()!=null && npc.getAggroList().isHating(human.getSummon()) || human.getTarget()==npc;
+  if(npc.getAggroList().isHating(human) || human.getSummon()!=null && npc.getAggroList().isHating(human.getSummon()) || human.getTarget()==npc)return true;
+  for(var member:PlayerBotTeams.members(human)) {
+   if(member==human || member.isDead() || member.getWorldId()!=bot.getWorldId() || member.getInstanceId()!=bot.getInstanceId())continue;
+   if(npc.getAggroList().isHating(member) || member.getSummon()!=null && npc.getAggroList().isHating(member.getSummon()))return true;
+  }
+  return false;
  }
  static boolean distress(boolean friendly,boolean human,boolean combat,double hp,boolean elite,double range,double corridor,long now,long due) {
   return friendly && human && combat && (hp<PlayerBotWardenConfig.DISTRESS_HP || elite) && range<=PlayerBotWardenConfig.DISTRESS_RANGE
@@ -78,10 +103,16 @@ public final class PlayerBotWardens {
   if(!PlayerBotWardenConfig.ENABLED || !PlayerBotRoadDuty.publicWarden(bot))return;
   long now=System.currentTimeMillis();var aid=AID.computeIfAbsent(bot.getObjectId(),k->new Aid());if(now<aid.next)return;aid.next=now+1000;
   var state=PlayerBotRoadDuty.state(bot);
+  if(com.aionemu.gameserver.services.dynamicevents.DynamicEventService.warden(bot) || PlayerBotRoadDuty.inEventDuty(bot)) {
+   if(aid.human!=0)responseEnded(aid);
+   aid.corpse=0;aid.arrived=0;
+   if(state!=null && state.visitor!=0)releaseEscort(state,"The road escort paused because a world event broke out nearby.");
+   return;
+  }
   if(state.visitor!=0) {
    ESCORTS.putIfAbsent(state.visitor,bot.getObjectId());var h=World.getInstance().getPlayer(state.visitor);
    if(h==null || !h.isOnline() || h.isDead() || h.getWorldId()!=bot.getWorldId() || h.getInstanceId()!=bot.getInstanceId()
-    || state.route.distance(h)>PlayerBotWardenConfig.LEASH || !PlayerBotWardenBeats.field(h.getWorldId(),h.getX(),h.getY(),h.getZ()) || now>=state.escortUntil || escortEnd(state,h))end(state,"The road escort has ended.");
+    || state.route.distance(h)>PlayerBotWardenConfig.LEASH || villageGraceExpired(aid,h,now) || now>=state.escortUntil || escortEnd(state,h))end(state,"The road escort has ended.");
   }
   if(bot.isDead())return;
   boolean fighting=bot.getController().isInCombat();
@@ -95,10 +126,23 @@ public final class PlayerBotWardens {
    if(human.getTarget()==bot && PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.INVITE_RANGE))report(state,human,now);
    if(fighting)continue;
    if(human.isDead() && !human.getResStatus() && now>=RESCUE_WAIT.getOrDefault(human.getObjectId(),0L) && PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.RESCUE_RANGE) && DEATHS.getOrDefault(human.getObjectId(),0L)>0 && state.visitor==0 && aid.corpse==0)aid.corpse=human.getObjectId();
-   boolean[] elite={false},monsterFight={false};human.getKnownList().forEachNpc(n->{if(!n.isDead() && (n.getAggroList().isHating(human) || human.getSummon()!=null && n.getAggroList().isHating(human.getSummon()))) {monsterFight[0]=true;if(n.getObjectTemplate().getRating()!=NpcRating.NORMAL && n.getObjectTemplate().getRating()!=NpcRating.JUNK)elite[0]=true;}});
+   var team=PlayerBotTeams.members(human);
+   boolean[] elite={false},monsterFight={false};int[] attackers={0};
+   human.getKnownList().forEachNpc(n->{
+    if(n.isDead())return;
+    boolean hating=n.getAggroList().isHating(human) || human.getSummon()!=null && n.getAggroList().isHating(human.getSummon());
+    if(!hating)for(var member:team) {
+     if(member==human || member.isDead() || member.getWorldId()!=bot.getWorldId() || member.getInstanceId()!=bot.getInstanceId())continue;
+     if(n.getAggroList().isHating(member) || member.getSummon()!=null && n.getAggroList().isHating(member.getSummon())){hating=true;break;}
+    }
+    if(hating) {
+     monsterFight[0]=true;attackers[0]++;
+     if(n.getObjectTemplate().getRating()!=NpcRating.NORMAL && n.getObjectTemplate().getRating()!=NpcRating.JUNK)elite[0]=true;
+    }
+   });
    long due=Long.parseLong(state.values.getProperty("distressAt","0"));
-   if(aid.human==0 && state.visitor==0 && distress(true,true,human.getController().isInCombat() && monsterFight[0],human.getLifeStats().getHpPercentage(),elite[0],PositionUtil.getDistance(bot,human),state.route.distance(human),now,due)) {
-    var candidates=new ArrayList<Player>();human.getKnownList().forEachPlayer(p->{var s=PlayerBotRoadDuty.state(p);var a=AID.get(p.getObjectId());if(PlayerBotRoadDuty.publicWarden(p) && !p.isDead() && p.getRace()==human.getRace() && s.visitor==0 && (a==null || a.human==0)
+   if(aid.human==0 && state.visitor==0 && distress(true,true,human.getController().isInCombat() && monsterFight[0],human.getLifeStats().getHpPercentage(),elite[0] || attackers[0]>=2,PositionUtil.getDistance(bot,human),state.route.distance(human),now,due)) {
+    var candidates=new ArrayList<Player>();human.getKnownList().forEachPlayer(p->{var s=PlayerBotRoadDuty.state(p);var a=AID.get(p.getObjectId());if(PlayerBotRoadDuty.publicWarden(p) && !com.aionemu.gameserver.services.dynamicevents.DynamicEventService.warden(p) && !p.isDead() && p.getRace()==human.getRace() && s.visitor==0 && (a==null || a.human==0)
      && now>=Long.parseLong(s.values.getProperty("distressAt","0")) && s.route.distance(human)<=PlayerBotWardenConfig.BOUNTY_CORRIDOR
      && PositionUtil.isInRange(p,human,PlayerBotWardenConfig.DISTRESS_RANGE))candidates.add(p);});
     candidates.sort(Comparator.comparingDouble((Player p)->PositionUtil.getDistance(p,human)).thenComparingInt(Player::getObjectId));
@@ -113,17 +157,18 @@ public final class PlayerBotWardens {
     if(!human(human) || !transact(c->PlayerBotWardenDAO.distress(c,human.getObjectId(),now,PlayerBotWardenConfig.DISTRESS_COOLDOWN*1000L)))return;
     for(var bot:candidates) {var s=PlayerBotRoadDuty.state(bot);if(s==null)continue;synchronized(s.session) {
      var aid=AID.computeIfAbsent(bot.getObjectId(),k->new Aid());
-     if(!PlayerBotRoadDuty.publicWarden(bot) || bot.isDead() || s.visitor!=0 || aid.human!=0 || aid.corpse!=0 || human.isDead()
+     if(!PlayerBotRoadDuty.publicWarden(bot) || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.warden(bot) || bot.isDead() || s.visitor!=0 || aid.human!=0 || aid.corpse!=0 || human.isDead()
       || now<Long.parseLong(s.values.getProperty("distressAt","0")) || !human.getController().isInCombat()
       || s.route.distance(human)>PlayerBotWardenConfig.BOUNTY_CORRIDOR || !PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.DISTRESS_RANGE))continue;
      aid.human=human.getObjectId();s.values.setProperty("distressAt",""+(now+PlayerBotWardenConfig.DISTRESS_COOLDOWN*1000L));s.save();
+     PacketSendUtility.sendMessage(human,"[Warden] "+bot.getName()+" rushes in to assist you!");
     }}
    }catch(SQLException error){log.warn("Warden distress admission awaits storage for player {}: {}",human.getObjectId(),error.toString());}
    finally{DISTRESS_PENDING.remove(human.getObjectId());}
   });
  }
  private static void ward(Player bot,Player human) {
-  int skill=PlayerBotWardenConfig.WARD_SKILL;if(skill<=0 || PlayerBotWardenConfig.WARD_SECONDS<=0 || human.isDead() || human.isInInstance() || !PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.WARD_RANGE))return;
+  int skill=PlayerBotWardenConfig.WARD_SKILL;if(skill<=0 || PlayerBotWardenConfig.WARD_SECONDS<=0 || human.isDead() || human.isInInstance() || com.aionemu.gameserver.services.DuelService.getInstance().isDueling(human) || com.aionemu.gameserver.services.DuelService.getInstance().isDueling(bot) || !PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.WARD_RANGE))return;
   var template=com.aionemu.gameserver.dataholders.DataManager.SKILL_DATA.getSkillTemplate(skill);if(template==null)return;
   for(var effect:human.getEffectController().getAbnormalEffects())if(effect.getStack().equals(template.getStack())) {
    // Another native blessing on this stack wins. Only our own short ward is refreshed.
@@ -147,10 +192,12 @@ public final class PlayerBotWardens {
   var bot=s.session.bot();var aid=AID.computeIfAbsent(bot.getObjectId(),k->new Aid());
   if(s.visitor!=0) {
    var human=World.getInstance().getPlayer(s.visitor);
-   boolean valid=human!=null && human.isOnline() && !human.isDead() && human.getWorldId()==bot.getWorldId() && human.getInstanceId()==bot.getInstanceId()
-    && PlayerBotWardenBeats.field(human.getWorldId(),human.getX(),human.getY(),human.getZ());
-   double range=valid?s.route.distance(human):Double.POSITIVE_INFINITY;
-   if(!valid || now>=s.escortUntil || range>PlayerBotWardenConfig.LEASH || escortEnd(s,human))end(s,"The road escort has ended.");
+   boolean online=human!=null && human.isOnline() && !human.isDead() && human.getWorldId()==bot.getWorldId() && human.getInstanceId()==bot.getInstanceId();
+   double range=online?s.route.distance(human):Double.POSITIVE_INFINITY;
+   if(!online || now>=s.escortUntil || range>PlayerBotWardenConfig.LEASH || villageGraceExpired(aid,human,now) || escortEnd(s,human))end(s,"The road escort has ended.");
+   else if(aid.villageSince!=0) {
+    navigation.stop();s.progress.reset();return true;
+   }
    else {
     if(range>=PlayerBotWardenConfig.LEASH_WARNING && !aid.warning){aid.warning=true;s.values.setProperty("escortWarned","true");s.save();PacketSendUtility.sendMessage(human,"You are near the edge of the Warden's beat. Return to the road to keep your escort.");}
     if(!PositionUtil.isInRange(bot,human,6))navigation.approach(human,4);else navigation.stop();s.progress.reset();return true;
@@ -226,8 +273,9 @@ public final class PlayerBotWardens {
  }
  /** Public aid recipients, consumed by the native party-skill owners without creating a party or reward share. */
  public static List<Player> supportMembers(Player bot) {
-  if(!PlayerBotWardenConfig.ENABLED || !PlayerBotRoadDuty.publicWarden(bot))return List.of();
+  if(!PlayerBotWardenConfig.ENABLED || !PlayerBotRoadDuty.publicWarden(bot) || com.aionemu.gameserver.services.DuelService.getInstance().isDueling(bot))return List.of();
   return party(bot).stream().filter(p->p!=bot && p.isSpawned() && !p.isDead() && p.getRace()==bot.getRace()
+   && !com.aionemu.gameserver.services.DuelService.getInstance().isDueling(p)
    && p.getWorldId()==bot.getWorldId() && p.getInstanceId()==bot.getInstanceId() && PositionUtil.isInRange(bot,p,PlayerBotWardenConfig.DISTRESS_RANGE)
    && PlayerBotRoadDuty.recipient(bot,p)).toList();
  }
@@ -236,6 +284,7 @@ public final class PlayerBotWardens {
   var s=PlayerBotRoadDuty.state(bot);if(s==null)return;
   synchronized(s.session) {
    if(s.visitor==human.getObjectId()){end(s,"Warden released. You can request another escort after the cooldown.");return;}
+   if(PlayerBotRoadDuty.inEventDuty(bot) || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)!=null){PacketSendUtility.sendMessage(human,bot.getName()+" is busy leading a world event right now.");return;}
    if(!PlayerBotRoadDuty.publicWarden(bot) || !s.session.autonomous() || !PlayerBotService.getInstance().current(s.session)
      || bot.isDead() || !human(human) || human.isDead() || human.getRace()!=bot.getRace()) {PacketSendUtility.sendMessage(human,bot.getName()+" cannot help right now.");return;}
    if(human.getWorldId()!=bot.getWorldId() || human.getInstanceId()!=bot.getInstanceId() || !PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.INVITE_RANGE)) {PacketSendUtility.sendMessage(human,"Move closer to "+bot.getName()+" and invite them again.");return;}
@@ -264,13 +313,14 @@ public final class PlayerBotWardens {
   ThreadPoolManager.getInstance().execute(()->{
    var s=PlayerBotRoadDuty.state(bot);try {
     if(s==null)return;synchronized(s.session) {
-     long now=System.currentTimeMillis();if(!PlayerBotRoadDuty.publicWarden(bot) || bot.isDead() || human.isDead() || !human(human) || s.visitor!=0
+     long now=System.currentTimeMillis();if(PlayerBotRoadDuty.inEventDuty(bot) || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)!=null
+      || !PlayerBotRoadDuty.publicWarden(bot) || bot.isDead() || human.isDead() || !human(human) || s.visitor!=0
       || human.getRace()!=bot.getRace() || human.getWorldId()!=bot.getWorldId() || human.getInstanceId()!=bot.getInstanceId() || !PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.INVITE_RANGE)
       || bot.getController().isInCombat() || !PlayerBotWardenBeats.field(human.getWorldId(),human.getX(),human.getY(),human.getZ())) {PacketSendUtility.sendMessage(human,bot.getName()+" cannot help right now. Return to the road nearby and invite again when the road is clear.");return;}
      long due=transact(c->PlayerBotWardenDAO.escort(c,human.getObjectId(),bot.getObjectId(),now,PlayerBotWardenConfig.ESCORT_MINUTES*60000L,PlayerBotWardenConfig.ESCORT_COOLDOWN*60000L));
      if(due>now){PacketSendUtility.sendMessage(human,"An escort is active or cooling down. Try again in "+((due-now+999)/1000)+" seconds.");return;}
      s.visitor=human.getObjectId();s.stopUntil=s.escortUntil=now+PlayerBotWardenConfig.ESCORT_MINUTES*60000L;ESCORTS.put(human.getObjectId(),bot.getObjectId());
-     var aid=AID.computeIfAbsent(bot.getObjectId(),k->new Aid());aid.warning=false;aid.fairWarning=false;origin(s,human);s.values.setProperty("fairWarned","false");s.values.setProperty("escortWarned","false");s.save();
+     var aid=AID.computeIfAbsent(bot.getObjectId(),k->new Aid());aid.warning=false;aid.fairWarning=false;aid.villageSince=0;origin(s,human);s.values.setProperty("fairWarned","false");s.values.setProperty("escortWarned","false");s.save();
      if(bounty)PlayerBotRoadBounty.accept(human);PacketSendUtility.sendMessage(human,bot.getName()+" will escort you toward either end of this road, for up to "+PlayerBotWardenConfig.ESCORT_MINUTES+" minutes. Invite again to release.");
     }
    }catch(SQLException|RuntimeException error){log.warn("Warden escort refused for player {}: {}",human.getObjectId(),error.toString());PacketSendUtility.sendMessage(human,"The escort could not be saved. Invite again shortly.");}
@@ -278,8 +328,12 @@ public final class PlayerBotWardens {
  }
  private static void end(PlayerBotRoadDuty.State s,String message) {
   int human=s.visitor,bot=s.session.bot().getObjectId();if(human==0)return;ESCORTS.remove(human,bot);s.visitor=0;s.stopUntil=s.escortUntil=0;for(String key:List.of("escortStartX","escortStartY","escortStartZ"))s.values.remove(key);s.save();
+  var a=AID.get(bot);if(a!=null)a.villageSince=0;
   var h=World.getInstance().getPlayer(human);if(h!=null)PacketSendUtility.sendMessage(h,message);
   ThreadPoolManager.getInstance().execute(()->{try{transact(c->{PlayerBotWardenDAO.ended(c,human,bot,System.currentTimeMillis(),PlayerBotWardenConfig.ESCORT_COOLDOWN*60000L);return null;});}catch(SQLException e){log.error("Warden cooldown retains its SQL reservation",e);}});
+ }
+ static void releaseEscort(PlayerBotRoadDuty.State s,String reason) {
+  if(s!=null && s.visitor!=0)end(s,reason);
  }
  public static void died(Player human,Creature killer) {
   if(!PlayerBotWardenConfig.ENABLED || !com.aionemu.gameserver.configs.main.PlayerBotConfig.ROAD_DUTY || !human(human))return;

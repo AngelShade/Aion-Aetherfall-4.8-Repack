@@ -2,6 +2,7 @@ package ai.instance.kamarBf;
 
 import com.aionemu.gameserver.ai.AIName;
 import com.aionemu.gameserver.model.gameobjects.Npc;
+import com.aionemu.gameserver.model.gameobjects.player.Player;
 
 import ai.ChestAI;
 
@@ -18,6 +19,11 @@ public class ReianSupplyItemsAI extends ChestAI {
 	}
 
 	@Override
+	protected synchronized void handleUseItemFinish(Player player) {
+		super.handleUseItemFinish(player);
+	}
+
+	@Override
 	protected void handleSpawned() {
 		super.handleSpawned();
 		flag = (Npc) spawn(801959, getOwner().getX(), getOwner().getY(), getOwner().getZ(), (byte) 0);
@@ -26,14 +32,19 @@ public class ReianSupplyItemsAI extends ChestAI {
 	@Override
 	protected void handleDespawned() {
 		super.handleDespawned();
-		if (flag != null)
-			flag.getController().delete();
+		deleteFlag();
 	}
 
 	@Override
 	protected void handleDied() {
 		super.handleDied();
-		if (flag != null)
-			flag.getController().delete();
+		deleteFlag();
+	}
+
+	private void deleteFlag() {
+		Npc old = flag;
+		flag = null;
+		if (old != null)
+			old.getController().delete();
 	}
 }

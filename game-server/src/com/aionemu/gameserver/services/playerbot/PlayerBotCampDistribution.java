@@ -17,17 +17,24 @@ final class PlayerBotCampDistribution {
  PlayerBotCampDistribution(Collection<Position> positions) {
   for(var p:positions)cells.computeIfAbsent(cell(p.map(),p.x(),p.y(),p.z()),key->new ArrayList<>()).add(p);
  }
+ int nearby(int map,float x,float y,float z) {
+  return scanNearby(map,x,y,z,null);
+ }
+ private int scanNearby(int map,float x,float y,float z,double[] nearestOut) {
+  int nearby=0;double nearest=Double.POSITIVE_INFINITY;var c=cell(map,x,y,z);
+  for(int cx=c.x()-1;cx<=c.x()+1;cx++)for(int cy=c.y()-1;cy<=c.y()+1;cy++)for(int cz=c.z()-1;cz<=c.z()+1;cz++)
+   for(var actor:cells.getOrDefault(new Cell(map,cx,cy,cz),List.of())) {
+    double distance=squared(actor.x()-x,actor.y()-y,actor.z()-z);
+    if(distance<=2500){nearby++;if(distance<nearest)nearest=distance;}
+   }
+  if(nearestOut!=null)nearestOut[0]=nearest;
+  return nearby;
+ }
  List<PlayerBotWorldPlacement.Location> prefer(List<PlayerBotWorldPlacement.Location> choices,Map<Integer,Integer> mapCounts) {
-  var candidates=new ArrayList<Candidate>();
+  var candidates=new ArrayList<Candidate>();double[] nearest=new double[1];
   for(var p:choices) {
-   int nearby=0;double nearest=Double.POSITIVE_INFINITY;
-   var c=cell(p.map(),p.x(),p.y(),p.z());
-   for(int x=c.x()-1;x<=c.x()+1;x++)for(int y=c.y()-1;y<=c.y()+1;y++)for(int z=c.z()-1;z<=c.z()+1;z++)
-    for(var actor:cells.getOrDefault(new Cell(p.map(),x,y,z),List.of())) {
-     double distance=squared(actor.x()-p.x(),actor.y()-p.y(),actor.z()-p.z());
-     if(distance<=2500){nearby++;nearest=Math.min(nearest,distance);}
-    }
-   candidates.add(new Candidate(p,nearby,nearest));
+   int count=scanNearby(p.map(),p.x(),p.y(),p.z(),nearest);
+   candidates.add(new Candidate(p,count,nearest[0]));
   }
   // Stable ties retain native player-area/radius preference and shuffled camp spreading.
   candidates.sort(Comparator.comparingInt((Candidate p)->mapCounts.getOrDefault(p.place().map(),0))

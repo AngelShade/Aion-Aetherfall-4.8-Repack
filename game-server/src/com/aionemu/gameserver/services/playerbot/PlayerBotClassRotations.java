@@ -74,6 +74,9 @@ final class PlayerBotClassRotations {
   if(!applies(pc))return Double.NaN;
   var skill=PlayerBotSkills.actualTemplate(bot,entry);if(skill==null)return 0;
   if(!PlayerBotSorcerer.singleTarget(skill))return Double.NaN;
+  // Rangers stay at bow range: short-range melee/kick skills only fire defensively when an enemy rushes them.
+  if(pc==PlayerClass.RANGER && entry.range()<=6
+   && (!PositionUtil.isInRange(bot,target,entry.range(),false) || target.getTarget()!=bot))return 0;
   double tie=Math.clamp(Double.isFinite(fitness)?fitness:0,0,7);
   double health=PlayerBotDefense.health(target);
   boolean moving=bot.getMoveController().isInMove();

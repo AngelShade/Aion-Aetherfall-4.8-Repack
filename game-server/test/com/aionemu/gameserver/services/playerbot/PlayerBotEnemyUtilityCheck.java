@@ -17,7 +17,7 @@ public final class PlayerBotEnemyUtilityCheck {
    check(PlayerBotEnemyUtility.purge(skill),"Native purge metadata recognized: "+id);
   }
   check(!PlayerBotEnemyUtility.damagePayload(production.getSkillTemplate(3532)),"Counterattack damage depends on an actual dispel; no arbitrary empty-target damage");
-  check(PlayerBotEnemyUtility.damagePayload(production.getSkillTemplate(3550)),"Magic Implosion retains its native launched effect when the enemy has no removable buff");
+  check(!PlayerBotEnemyUtility.damagePayload(production.getSkillTemplate(3550)),"Magic Implosion preeffect-gated launcher is not wasted as filler on 0-buff targets");
   check(PlayerBotEnemyUtility.purgePriority(PlayerClass.SPIRIT_MASTER,0)==0,"Empty target does not trigger a purge");
   check(PlayerBotEnemyUtility.purgePriority(PlayerClass.SPIRIT_MASTER,4)==54,"Warlock Devour Magic purpose uses dispel band");
   check(PlayerBotEnemyUtility.purgePriority(PlayerClass.SORCERER,4)==44,"Mage Spellsteal purpose uses interrupt band with native removal");
@@ -28,6 +28,7 @@ public final class PlayerBotEnemyUtilityCheck {
     <skill_template skill_id="990202" name="npc buff" activation="PROVOKED" skilltype="MAGICAL" tslot="BUFF" dispel_category="NPC_BUFF" req_dispel_level="3"><effects><shield value="200" e="1"/></effects></skill_template>
     <skill_template skill_id="990203" name="debuff" activation="PROVOKED" skilltype="MAGICAL" tslot="DEBUFF" dispel_category="ALL" req_dispel_level="1"><effects><root e="1"/></effects></skill_template>
     <skill_template skill_id="990204" name="physical debuff" activation="PROVOKED" skilltype="MAGICAL" tslot="DEBUFF" dispel_category="DEBUFF_PHYSICAL" req_dispel_level="1"><effects><root e="1"/></effects></skill_template>
+    <skill_template skill_id="990205" name="resist ward" activation="PROVOKED" skilltype="MAGICAL" tslot="BUFF" dispel_category="BUFF" req_dispel_level="1"><effects><alwaysresist value="1" e="1"/></effects></skill_template>
    </skill_data>
    """));
   var buff=new Effect(null,null,fixture.getSkillTemplate(990201),1);
@@ -42,6 +43,7 @@ public final class PlayerBotEnemyUtilityCheck {
   check(PlayerBotEnemyUtility.eligible(ownDebuff,false,true,null,1),"Counter dispel count accounts for native own-debuff consumption");
   check(!PlayerBotEnemyUtility.eligible(physical,false,true,null,1),"Counter purge retains native category limits");
   check(PlayerBotEnemyUtility.severity(fixture.getSkillTemplate(990201))>PlayerBotEnemyUtility.severity(fixture.getSkillTemplate(990203)),"Shield protection outranks ordinary utility metadata");
+  check(PlayerBotEnemyUtility.severity(fixture.getSkillTemplate(990205))==8,"Resist ward shares top shield dispel severity");
   System.out.println("OK: "+checks+" production purge classifications, native category/level contracts and pinned class priority comparisons");
  }
 }

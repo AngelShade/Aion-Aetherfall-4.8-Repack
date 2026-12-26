@@ -6,6 +6,8 @@ package com.aionemu.gameserver.services.playerbot;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.LongAdder;
 import com.aionemu.gameserver.configs.main.PlayerBotConfig;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 
@@ -33,13 +35,19 @@ final class PlayerBotDetailTier {
  private static final Map<Tier,AtomicLong> DECISIONS=new EnumMap<>(Tier.class);
  static{for(var t:Tier.values())DECISIONS.put(t,new AtomicLong());}
  private static final AtomicLong DEFERRED_UPGRADES=new AtomicLong();
- private static long lagWindowStart,lagSum,lagCount;
+ private static final class LagWindow {
+  final long start;
+  final LongAdder sum=new LongAdder();
+  final LongAdder count=new LongAdder();
+  LagWindow(long start){this.start=start;}
+ }
+ private static final AtomicReference<LagWindow> LAG_WINDOW=new AtomicReference<>(new LagWindow(0));
  private static volatile long lag;
 
  static boolean enabled(){return PlayerBotConfig.WORLD_DETAIL_TIERS;}
  static int enterRadius(){return Math.max(120,Math.min(400,PlayerBotConfig.WORLD_DETAIL_VISIBLE_RADIUS));}
  static int leaveRadius(){return Math.max(enterRadius(),Math.min(500,PlayerBotConfig.WORLD_DETAIL_VISIBLE_LEAVE_RADIUS));}
- static int cap(){return Math.max(0,Math.min(120,PlayerBotConfig.WORLD_DETAIL_VISIBLE_PER_HUMAN));}
+ static int cap(){return Math.max(0,Math.min(200,PlayerBotConfig.WORLD_DETAIL_VISIBLE_PER_HUMAN));}
 
  /** Humans' known bots are always visible; the out-of-view buffer keeps the nearest {@code cap}, favouring bots already in it. */
  static Selection select(List<Human> humans,List<Bot> bots,Set<Integer> previous,int enter,int leave,int cap) {
@@ -117,13 +125,25 @@ final class PlayerBotDetailTier {
  static void decided(Tier tier){DECISIONS.get(tier).incrementAndGet();}
  static void deferredUpgrade(){DEFERRED_UPGRADES.incrementAndGet();}
  /** Average decision admission lateness over 5 s windows; the last full window drives SmartScale. */
- static synchronized void late(long ms,long now) {
+ static void late(long ms,long now) {
   if(ms<0 || ms>60000)return;
-  if(now-lagWindowStart>=5000){if(lagCount>0)lag=lagSum/lagCount;else if(now-lagWindowStart>=10000)lag=0;lagWindowStart=now;lagSum=lagCount=0;}
-  lagSum+=ms;lagCount++;
+  LagWindow current=LAG_WINDOW.get();
+  if(now-current.start>=5000) {
+   LagWindow next=new LagWindow(now);
+   if(LAG_WINDOW.compareAndSet(current,next)) {
+    long count=current.count.sum();
+    if(count>0)lag=current.sum.sum()/count;
+    else if(now-current.start>=10000)lag=0;
+    current=next;
+   } else {
+    current=LAG_WINDOW.get();
+   }
+  }
+  current.sum.add(ms);
+  current.count.increment();
  }
  static long lag(){return lag;}
- static synchronized void resetLag(){lag=lagSum=lagCount=lagWindowStart=0;}
+ static void resetLag(){lag=0;LAG_WINDOW.set(new LagWindow(0));}
 
  static String stats(Collection<PlayerBotSession> sessions) {
   var now=new EnumMap<Tier,Integer>(Tier.class);for(var t:Tier.values())now.put(t,0);

@@ -9,6 +9,7 @@ import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.player.PlayerAppearance;
 import com.aionemu.gameserver.model.gameobjects.player.PlayerCommonData;
 import com.aionemu.gameserver.model.items.ItemSlot;
+import com.aionemu.gameserver.services.WeaponPlusAura;
 
 /**
  * This class is holding information about player, that is displayed on char selection screen, such as: player commondata, player's appearance and
@@ -24,6 +25,7 @@ public class PlayerAccountData {
 	private PlayerAppearance appearance;
 	private CharacterBanInfo cbi;
 	private List<VisibleItem> visibleItems;
+	private CharWeaponFx charWeaponFx = CharWeaponFx.NONE;
 	private Timestamp creationDate;
 	private Timestamp deletionDate;
 
@@ -102,13 +104,37 @@ public class PlayerAccountData {
 
 	public void setVisibleItems(List<Item> equipment) {
 		List<VisibleItem> items = new ArrayList<>();
+		int mainSkin = 0, mainParam = 0, offSkin = 0, offParam = 0;
 		for (Item item : equipment) {
-			byte slotType = ItemSlot.getEquipmentSlotType(item.getEquipmentSlot());
+			long slot = item.getEquipmentSlot();
+			byte slotType = ItemSlot.getEquipmentSlotType(slot);
 			if (slotType != 0)
 				items.add(new VisibleItem(slotType, item.getItemSkinTemplate().getTemplateId(), item.getGodStoneId(), item.getItemColor()));
+			if (WeaponPlusAura.isSupported(item.getItemTemplate())) {
+				if ((slot & ItemSlot.MAIN_HAND.getSlotIdMask()) != 0) {
+					mainSkin = item.getItemSkinTemplate().getTemplateId();
+					mainParam = WeaponPlusAura.packEnchantParam(item);
+				} else if (slot == ItemSlot.SUB_HAND.getSlotIdMask()) {
+					offSkin = item.getItemSkinTemplate().getTemplateId();
+					offParam = WeaponPlusAura.packEnchantParam(item);
+				}
+			}
 		}
 		this.visibleItems = items;
+		this.charWeaponFx = new CharWeaponFx(mainSkin, mainParam, offSkin, offParam);
+	}
+
+	public CharWeaponFx getCharWeaponFx() {
+		return charWeaponFx;
+	}
+
+	public void setCharWeaponFx(CharWeaponFx charWeaponFx) {
+		this.charWeaponFx = charWeaponFx == null ? CharWeaponFx.NONE : charWeaponFx;
 	}
 
 	public record VisibleItem(byte slotType, int itemId, int godStoneId, Integer color) {}
+
+	public record CharWeaponFx(int mainSkinId, int mainEnchantParam, int offSkinId, int offEnchantParam) {
+		public static final CharWeaponFx NONE = new CharWeaponFx(0, 0, 0, 0);
+	}
 }

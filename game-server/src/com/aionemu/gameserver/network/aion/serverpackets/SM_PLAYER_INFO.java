@@ -3,6 +3,7 @@ package com.aionemu.gameserver.network.aion.serverpackets;
 import com.aionemu.gameserver.controllers.movement.MovementMask;
 import com.aionemu.gameserver.controllers.movement.PlayerMoveController;
 import com.aionemu.gameserver.geoEngine.math.Vector3f;
+import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.player.CustomPlayerState;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.gameobjects.player.PlayerAppearance;
@@ -158,7 +159,7 @@ public class SM_PLAYER_INFO extends AbstractPlayerInfoPacket {
 		writeC(playerAppearance.getLegLength());
 		writeC(playerAppearance.getShoulders());
 		writeC(playerAppearance.getFaceShape());
-		writeC(0x00); // always 0
+		writeC(player.getRace() == Race.ASMODIANS && playerAppearance.isHideMane() ? 1 : 0); // look[0x41]: Asmodian back mane/tail hide flag
 
 		writeC(playerAppearance.getVoice());
 

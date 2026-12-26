@@ -146,6 +146,13 @@ final class PlayerBotMeshJourney implements AutoCloseable {
         while(at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && distance(plannedOrigin,waypoints.get(at))<.75)at++;
         return at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && waypoints.get(at).equals(target);
     }
+    /** True when the planned origin has already reached a ride or jump waypoint that owns the next transition. */
+    boolean awaitsTransition(Point plannedOrigin){
+        if(waypoints==null || plannedOrigin==null)return false;
+        int at=frontier!=null && distance(plannedOrigin,frontier)<.25?Math.max(cursor,frontierCursor):cursor;
+        while(at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && distance(plannedOrigin,waypoints.get(at))<.75)at++;
+        return (rides.containsKey(at) || jumps.containsKey(at)) && distance(plannedOrigin,waypoints.get(at))<=.75;
+    }
     void provedSegment(Point origin,Point endpoint,Point target){
         if(waypoints==null)return;
         int at=frontier!=null && distance(origin,frontier)<.25?Math.max(cursor,frontierCursor):cursor;
@@ -181,6 +188,8 @@ final class PlayerBotMeshJourney implements AutoCloseable {
     void obstructed(Point origin){
         if(waypoints==null)return;
         int at=frontier!=null && distance(origin,frontier)<.25?Math.max(cursor,frontierCursor):cursor;
+        // A ground search already at a jump/ride takeoff cannot advance past it; only rejectJump owns jump-arc rejection.
+        if(rides.containsKey(at) || jumps.containsKey(at) && distance(origin,waypoints.get(at))<=.75)return;
         Integer arc=roadArcs.get(at);if(arc==null || at==0 || !onSegment(origin,waypoints.get(at-1),waypoints.get(at)))return;
         // Only an exhausted native local alternative blocks a static proposal.
         // A compute wait or an incomplete query never changes connectivity.

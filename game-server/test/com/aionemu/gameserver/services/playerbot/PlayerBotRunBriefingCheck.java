@@ -31,6 +31,16 @@ public final class PlayerBotRunBriefingCheck {
   check(rewards.contains("PlayerBotRunBriefing.unrewarded(p,\"You were not in its fights") && briefing.contains("if(tickets<=0 && !briefed)return;"),
    "Unpaid endings are explained only after a briefed Find Group run, never nagging solo dungeons");
   check(service.contains("lines.add(\"Find Group runs: \"+PlayerBotRunBriefing.stats());") && config.contains("gameserver.playerbots.social.findgroup.run_briefing = "),"Reported and switchable");
+  var handlers=root.resolve("data/handlers/instance");
+  var beshmundir=Files.readString(handlers.resolve("BeshmundirInstance.java"));
+  check(beshmundir.contains("npc.getNpcId() == 216183 || npc.getNpcId() == 216264") && beshmundir.contains("completeRun(npc);")
+   && !beshmundir.contains("216263 || npc.getNpcId()==216182) completeRun"),"Beshmundir Temple completes on Stormwing, not Isbariya before the Rift Orb");
+  var darkPoeta=Files.readString(handlers.resolve("DarkPoetaInstance.java")).replace("\r\n","\n");
+  int anuhart=darkPoeta.indexOf("case 214904:"),tahabata=darkPoeta.indexOf("case 215280:"),dpComplete=darkPoeta.indexOf("completeRun(npc);");
+  check(anuhart>0 && tahabata>anuhart && dpComplete>tahabata,"Dark Poeta completes on the ranked portal boss, not Anuhart");
+  var sauro=Files.readString(handlers.resolve("SauroSupplyBaseInstance.java")).replace("\r\n","\n");
+  int moriata=sauro.indexOf("case 230853:"),uterunerk=sauro.indexOf("case 230854:"),sauroFirstComplete=sauro.indexOf("completeRun(npc);");
+  check(moriata>0 && uterunerk>moriata && sauroFirstComplete>uterunerk,"Sauro Supply Base completes on the key-room final bosses, not Moriata before the teleporter");
   System.out.println("OK: "+checks+" run briefing checks; no World/SQL/tasks");
  }
  private PlayerBotRunBriefingCheck(){}

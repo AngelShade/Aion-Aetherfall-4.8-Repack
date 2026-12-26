@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spawns xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../spawns.xsd">
+	<!-- Sanctum main plaza: Elyos Warden Quartermaster -->
+	<spawn_map map_id="110010000">
+		<spawn npc_id="839182" respawn_time="295">
+			<spot x="1887.09" y="1523.50" z="590.1345" h="60" />
+		</spawn>
+	</spawn_map>
+	<!-- Pandaemonium main plaza: Asmodian Warden Quartermaster -->
+	<spawn_map map_id="120010000">
+		<spawn npc_id="839183" respawn_time="295">
+			<spot x="1187.20" y="1549.80" z="213.96336" h="6" />
+		</spawn>
+	</spawn_map>
+</spawns>

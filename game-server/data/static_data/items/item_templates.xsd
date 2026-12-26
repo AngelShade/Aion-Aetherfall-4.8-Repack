@@ -6,7 +6,7 @@
 	<xs:element name="item_templates">
 		<xs:complexType>
 			<xs:sequence>
-				<xs:element name="item_template" type="ItemTemplate" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element name="item_template" type="ItemTemplate" minOccurs="0" maxOccurs="unbounded"/>
 			</xs:sequence>
 		</xs:complexType>
 	</xs:element>

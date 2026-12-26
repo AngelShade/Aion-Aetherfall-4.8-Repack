@@ -139,6 +139,14 @@ public class BalaurAssaultService {
 		return fortressAssaults.get(siegeId);
 	}
 
+	public boolean isArtifactAssaultActive(int siegeId) {
+		return artifactAssaults.containsKey(siegeId);
+	}
+
+	public java.util.Set<Integer> getActiveArtifactAssaultIds() {
+		return artifactAssaults.isEmpty() ? java.util.Set.of() : java.util.Set.copyOf(artifactAssaults.keySet());
+	}
+
 	private static class SingletonHolder {
 
 		private static final BalaurAssaultService INSTANCE = new BalaurAssaultService();

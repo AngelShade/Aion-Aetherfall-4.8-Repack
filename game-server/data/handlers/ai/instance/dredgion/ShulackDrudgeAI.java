@@ -1,7 +1,6 @@
 package ai.instance.dredgion;
 
 import com.aionemu.gameserver.ai.AIName;
-import com.aionemu.gameserver.model.CreatureType;
 import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.Npc;
@@ -38,7 +37,6 @@ public class ShulackDrudgeAI extends GeneralNpcAI {
 		Item dredgionSupplies = player.getInventory().getFirstItemByItemId(itemId);
 		if (dredgionSupplies == null) {
 			ItemService.addItem(player, itemId, 1);
-			getOwner().overrideNpcType(CreatureType.PEACE);
 		}
 	}
 }

@@ -65,6 +65,17 @@ public final class EventCatalogue {
 		require(chain.weight >= 1 && chain.weight <= 100, "weight must be 1-100");
 		require(EventChain.WARDEN.equals(chain.trigger) || EventChain.OCCUPIED.equals(chain.trigger), "trigger must be warden or occupied");
 		require(!chain.occupyOnFailure || EventChain.WARDEN.equals(chain.trigger), "occupyOnFailure is for chains a Warden starts");
+		require(chain.namedDrop >= 0, "namedDrop must be non-negative");
+		if (chain.races != null) {
+			require(chain.races.size() <= 8, "at most 8 preferred races");
+			for (String r : chain.races) {
+				try {
+					com.aionemu.gameserver.model.Race.valueOf(r);
+				} catch (RuntimeException e) {
+					throw new IllegalArgumentException("unknown race " + r);
+				}
+			}
+		}
 		if (chain.schedule != null)
 			require(EventChain.WARDEN.equals(chain.trigger) && chain.schedule.everyMinutes >= 30 && chain.schedule.everyMinutes <= 1440 && 1440 % chain.schedule.everyMinutes == 0
 				&& chain.schedule.atMinute >= 0 && chain.schedule.atMinute < chain.schedule.everyMinutes, "schedule: everyMinutes 30-1440 dividing a day, atMinute below it, Warden chains only");
@@ -98,6 +109,8 @@ public final class EventCatalogue {
 				}
 			} else
 				require(s.phases.isEmpty() && s.say.phase.isEmpty(), "stage " + s.id + ": phases are for BOSS stages");
+			s.object = s.object == null ? "" : s.object;
+			require(EventSpawns.validObject(type, s.object), "stage " + s.id + ": invalid object " + s.object + " for " + type);
 			for (var line : lines(s))
 				narration(line, s.id);
 		}

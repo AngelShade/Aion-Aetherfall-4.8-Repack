@@ -310,7 +310,11 @@ public abstract class CreatureGameStats<T extends Creature> {
 
 	public float getMovementSpeedFloat() {
 		float natural=getMovementSpeed().getCurrent()/1000f;
-		return owner instanceof com.aionemu.gameserver.model.gameobjects.player.Player player && player.isPlayerBot() ? com.aionemu.gameserver.services.playerbot.PlayerBotFollowSpeed.speed(player,natural) : natural;
+		if (owner instanceof com.aionemu.gameserver.model.gameobjects.player.Player player && player.isPlayerBot())
+			return com.aionemu.gameserver.services.playerbot.PlayerBotFollowSpeed.speed(player,natural);
+		if (owner instanceof com.aionemu.gameserver.model.gameobjects.Summon summon)
+			return com.aionemu.gameserver.services.playerbot.PlayerBotFollowSpeed.speed(summon,natural);
+		return natural;
 	}
 
 	public void updateArmorMasteryStats(List<Item> equipment) {

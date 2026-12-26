@@ -60,7 +60,7 @@ public class TerathDredgionInstance extends DredgionInstance {
 		for (Player player : instance.getPlayersInside()) {
 			PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_MSG_INSTANCE_ROOM_DESTROYED(race.getL10n(), npc.getObjectTemplate().getL10n()));
 		}
-		if (killedSurkanas.incrementAndGet() == 5) {
+		if (shouldSpawnCaptain(npc.getNpcId() == 701454)) {
 			spawn(233371, 485.423f, 808.826f, 416.868f, (byte) 30);
 			sendMsgByRace(1401416, Race.PC_ALL, 0);
 		}
@@ -71,8 +71,37 @@ public class TerathDredgionInstance extends DredgionInstance {
 
 	@Override
 	public void onDie(Npc npc) {
+		if (instanceScore.getInstanceProgressionType() != InstanceProgressionType.START_PROGRESS) {
+			return;
+		}
 		Player mostPlayerDamage = npc.getAggroList().getMostPlayerDamage();
-		if (mostPlayerDamage == null || instanceScore.getInstanceProgressionType() != InstanceProgressionType.START_PROGRESS) {
+		switch (npc.getNpcId()) {
+			case 730572:
+				spawnDefenseShield(730566, 446.729f, 493.224f, 395.938f, (byte) 0, 12,
+					mostPlayerDamage != null ? mostPlayerDamage.getRace() : getStarboardRace());
+				npc.getController().delete();
+				return;
+			case 730573:
+				spawnDefenseShield(730567, 520.404f, 493.261f, 395.938f, (byte) 0, 133,
+					mostPlayerDamage != null ? mostPlayerDamage.getRace() : getPortRace());
+				npc.getController().delete();
+				return;
+			case 730566:
+			case 730567:
+				clearDefenseShield(npc);
+				break;
+			case 730570:
+				sendMsgByRace(1401418, mostPlayerDamage != null ? mostPlayerDamage.getRace() : Race.PC_ALL, 0);
+				spawn(730560, 396.979f, 184.392f, 433.940f, (byte) 0, 42);
+				npc.getController().delete();
+				return;
+			case 730571:
+				sendMsgByRace(1401418, mostPlayerDamage != null ? mostPlayerDamage.getRace() : Race.PC_ALL, 0);
+				spawn(730561, 554.64f, 173.535f, 433.940f, (byte) 0, 9);
+				npc.getController().delete();
+				return;
+		}
+		if (mostPlayerDamage == null) {
 			return;
 		}
 		Race race = mostPlayerDamage.getRace();
@@ -103,22 +132,6 @@ public class TerathDredgionInstance extends DredgionInstance {
 			case 701447:
 				onDieSurkana(npc, mostPlayerDamage, 1100);
 				return;
-			case 730572:
-				spawn(730566, 446.729f, 493.224f, 395.938f, (byte) 0, 12);
-				npc.getController().delete();
-				return;
-			case 730573:
-				spawn(730567, 520.404f, 493.261f, 395.938f, (byte) 0, 133);
-				npc.getController().delete();
-				return;
-			case 730570:
-				sendMsgByRace(1401418, race, 0);
-				spawn(730560, 396.979f, 184.392f, 433.940f, (byte) 0, 42);
-				break;
-			case 730571:
-				sendMsgByRace(1401418, race, 0);
-				spawn(730561, 554.64f, 173.535f, 433.940f, (byte) 0, 9);
-				break;
 			case 233378: // Master at Arms Vandukar
 				sendMsgByRace(1401419, Race.PC_ALL, 0);
 				if (race == Race.ASMODIANS) {
@@ -126,7 +139,7 @@ public class TerathDredgionInstance extends DredgionInstance {
 				} else {
 					spawn(730562, 473.759f, 761.864f, 390.805f, (byte) 0, 33);
 				}
-				return;
+				break;
 			case 233377: // Enforcer Udara
 				updateScore(mostPlayerDamage, npc, 1000, false);
 				if (Rnd.nextBoolean()) {
@@ -158,6 +171,7 @@ public class TerathDredgionInstance extends DredgionInstance {
 			if (Rnd.chance() < 20)
 				reward.setReward2(188950017, 1, 0); // CUSTOM: Special Courier Pass (Abyss Eternal/Lv. 61-65)
 		} else {
+			// Losers and draws (Race.NONE) both receive a Mithril Medal rather than the winner's Ceramium reward.
 			reward.setReward1(186000147, 1, 0); // CUSTOM: Mithril Medal
 		}
 		super.doReward(player, reward, winningRace);

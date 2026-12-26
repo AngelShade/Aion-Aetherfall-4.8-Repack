@@ -12,12 +12,11 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Embedded-browser Account window (Profile > Account > View Boons, /account). Read-only: the page shows the account's
- * Aetherfall Boons and characters for the online session. Its frame art is shared with the Season Pass.
+ * Aetherfall Boons and characters for the online session.
  */
 public final class AccountHttpService {
 	private static final Logger log = LoggerFactory.getLogger(AccountHttpService.class);
-	private static final Path MEDIA = Path.of("config/account/media"), PASS_MEDIA = Path.of("config/season-pass/media");
-	private static final Set<String> PASS_ART = Set.of("aether-frame.png", "aether-crest.png", "ascendant-crest.png", "pass-panel.png");
+	private static final Path MEDIA = Path.of("config/account/media");
 
 	private AccountHttpService() {}
 
@@ -41,10 +40,7 @@ public final class AccountHttpService {
 			}
 			if (path.matches("/market/account/media/[a-z-]+\\.png")) {
 				String file = path.substring(path.lastIndexOf('/') + 1);
-				// Season Pass frames are shared; their optimized render copies paint faster in the client browser.
-				Path image = PASS_ART.contains(file) && Files.isRegularFile(PASS_MEDIA.resolve("optimized").resolve(file)) ? PASS_MEDIA.resolve("optimized").resolve(file)
-					: PASS_ART.contains(file) ? PASS_MEDIA.resolve(file)
-					: file.equals("ascendant-dawn.png") ? PASS_MEDIA.resolve(file) : MEDIA.resolve(file);
+				Path image = MEDIA.resolve(file);
 				if (!Files.isRegularFile(image)) {
 					send(x, 404, "text/plain", "Not found");
 					return;
@@ -59,6 +55,10 @@ public final class AccountHttpService {
 			}
 			if (!path.equals("/market/account/state")) {
 				send(x, 404, "text/plain", "Not found");
+				return;
+			}
+			if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_BOONS) {
+				send(x, 403, "application/json", "{\"error\":\"Aetherfall Boons are disabled on this server.\"}");
 				return;
 			}
 			Map<String,String> args = SeasonPassHttpService.parse(x.getRequestURI().getRawQuery());

@@ -7,6 +7,7 @@ import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.team.TeamType;
 import com.aionemu.gameserver.model.team.TemporaryPlayerTeam;
+import com.aionemu.gameserver.model.team.alliance.PlayerAlliance;
 import com.aionemu.gameserver.model.team.alliance.PlayerAllianceService;
 import com.aionemu.gameserver.model.team.group.PlayerGroup;
 import com.aionemu.gameserver.model.team.group.PlayerGroupService;
@@ -36,30 +37,43 @@ public class AutoPvpInstance extends AutoInstance {
 	}
 
 	@Override
-	public void onEnterInstance(Player player) {
+	public synchronized void onEnterInstance(Player player) {
 		super.onEnterInstance(player);
 		List<Player> playersByRace = getPlayersByRace(player.getRace());
 		playersByRace.remove(player);
 		if (playersByRace.isEmpty()) {
-			TemporaryPlayerTeam<?> team;
-			if (getMaxPlayers(player.getRace()) <= 6)
-				team = PlayerGroupService.createGroup(player, player, TeamType.AUTO_GROUP, 0);
-			else
-				team = PlayerAllianceService.createAlliance(player, player, TeamType.AUTO_ALLIANCE);
+			TemporaryPlayerTeam<?> team = createAutoTeam(player);
 			int teamId = team.getObjectId();
 			if (!instance.isRegistered(teamId))
 				instance.register(teamId);
 		} else {
-			if (playersByRace.getFirst().isInGroup())
-				PlayerGroupService.addPlayer(playersByRace.getFirst().getPlayerGroup(), player);
-			else
-				PlayerAllianceService.addPlayer(playersByRace.getFirst().getPlayerAlliance(), player);
+			Player first = playersByRace.getFirst();
+			if (first.isInGroup() && first.getPlayerGroup() != null) {
+				PlayerGroupService.addPlayer(first.getPlayerGroup(), player);
+			} else if (first.isInAlliance() && first.getPlayerAlliance() != null) {
+				PlayerAllianceService.addPlayer(first.getPlayerAlliance(), player);
+			} else {
+				TemporaryPlayerTeam<?> team = createAutoTeam(player);
+				int teamId = team.getObjectId();
+				if (!instance.isRegistered(teamId))
+					instance.register(teamId);
+			}
 		}
 		int objectId = player.getObjectId();
 		if (!instance.isRegistered(objectId))
 			instance.register(objectId);
-		if (!player.isPlayerBot())
-			preferHumanLeader(player.getPlayerGroup());
+		if (!player.isPlayerBot()) {
+			if (player.isInGroup())
+				preferHumanLeader(player.getPlayerGroup());
+			else if (player.isInAlliance())
+				preferHumanLeader(player.getPlayerAlliance());
+		}
+	}
+
+	private TemporaryPlayerTeam<?> createAutoTeam(Player player) {
+		return getMaxPlayers(player.getRace()) <= 6
+			? PlayerGroupService.createGroup(player, player, TeamType.AUTO_GROUP, 0)
+			: PlayerAllianceService.createAlliance(player, player, TeamType.AUTO_ALLIANCE);
 	}
 
 	@Override
@@ -76,12 +90,16 @@ public class AutoPvpInstance extends AutoInstance {
 			PlayerGroupService.removePlayer(player);
 			if (!player.isPlayerBot())
 				preferHumanLeader(group);
-		} else if (player.isInAlliance())
+		} else if (player.isInAlliance()) {
+			PlayerAlliance alliance = player.getPlayerAlliance();
 			PlayerAllianceService.removePlayer(player);
+			if (!player.isPlayerBot())
+				preferHumanLeader(alliance);
+		}
 	}
 
 	private void preferHumanLeader(PlayerGroup group) {
-		if (group == null || agt != AutoGroupType.BARANATH_DREDGION && agt != AutoGroupType.CHANTRA_DREDGION && agt != AutoGroupType.TERATH_DREDGION)
+		if (group == null || !agt.isPeriodicInstance())
 			return;
 		group.executeLocked(() -> {
 			if (group.getLeader() == null || !group.getLeaderObject().isPlayerBot())
@@ -89,6 +107,18 @@ public class AutoPvpInstance extends AutoInstance {
 			group.getOnlineMembers().stream()
 				.filter(member -> !member.isPlayerBot() && member.getWorldMapInstance() == instance)
 				.findFirst().ifPresent(PlayerGroupService::changeLeader);
+		});
+	}
+
+	private void preferHumanLeader(PlayerAlliance alliance) {
+		if (alliance == null || !agt.isPeriodicInstance())
+			return;
+		alliance.executeLocked(() -> {
+			if (alliance.getLeader() == null || !alliance.getLeaderObject().isPlayerBot())
+				return;
+			alliance.getOnlineMembers().stream()
+				.filter(member -> !member.isPlayerBot() && member.getWorldMapInstance() == instance)
+				.findFirst().ifPresent(PlayerAllianceService::changeLeader);
 		});
 	}
 

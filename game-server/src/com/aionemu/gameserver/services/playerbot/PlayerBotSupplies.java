@@ -19,6 +19,7 @@ import com.aionemu.gameserver.skillengine.properties.FirstTargetAttribute;
 
 /** Native consumable effects and finite supplies for dedicated generated actors only. */
 public final class PlayerBotSupplies {
+ static final int RESURRECT_OTHER_STONE = 164000010, SELF_REZ_STONE = 161000003;
  private static final Map<Integer,Long> NEXT=new ConcurrentHashMap<>();
  static SkillTemplate skill(ItemTemplate item) {
   var actions=item.getActions();if(actions==null || actions.getItemActions().size()!=1 || actions.getSkillUseAction()==null)return null;
@@ -73,6 +74,31 @@ public final class PlayerBotSupplies {
   if(recovery)return buffFree(bot,skill);
   return !combat && hp>=55 && mp>=35 && buffScore(bot,skill)>0 && buffFree(bot,skill);
  }
+ static boolean restoresHp(Item item) {
+  var s=item==null?null:skill(item.getItemTemplate());
+  return s!=null && s.hasAnyEffect(EffectType.HEAL,EffectType.HEALINSTANT,EffectType.PROCHEALINSTANT);
+ }
+ static boolean restoresMp(Item item) {
+  var s=item==null?null:skill(item.getItemTemplate());
+  return s!=null && s.hasAnyEffect(EffectType.MPHEAL,EffectType.MPHEALINSTANT,EffectType.PROCMPHEALINSTANT);
+ }
+ static double triggerPriority(boolean combat,double hp,double mp,boolean restoresHp,boolean restoresMp) {
+  if(restoresHp && hp<30)return PlayerBotEngine.EMERGENCY+4;
+  if(restoresMp && mp<15)return PlayerBotEngine.EMERGENCY+2;
+  if(restoresMp && combat && mp<40)return PlayerBotEngine.MOVE+9;
+  return PlayerBotEngine.HIGH+4;
+ }
+ static int categoryTier(String category) {
+  return switch(category) {
+   case "mp","hp" -> 0;
+   case "mp-regen","hp-regen" -> 1;
+   case "cleanse" -> 2;
+   default -> 3;
+  };
+ }
+ static boolean adequatePotency(double heldPotency,double bestPotency) {
+  return bestPotency<=0 || heldPotency>=bestPotency*0.75;
+ }
  static double priority(Player bot,Item item) {
   var s=skill(item.getItemTemplate());return (s.hasAnyEffect(EffectType.HEAL,EffectType.HEALINSTANT,EffectType.PROCHEALINSTANT,EffectType.MPHEAL,EffectType.MPHEALINSTANT,EffectType.PROCMPHEALINSTANT,EffectType.DISPELDEBUFF,EffectType.DISPELDEBUFFMENTAL,EffectType.DISPELDEBUFFPHYSICAL) ? 1000 : 0)
    +buffScore(bot,s)+item.getItemTemplate().getLevel();
@@ -117,7 +143,7 @@ public final class PlayerBotSupplies {
  private static final class Catalog {
   static final List<ItemTemplate> ITEMS=DataManager.ITEM_DATA.getItemTemplates().stream().filter(t->
    PlayerBotSupplyCatalog.ordinary(t) && t.getItemType()==ItemType.NORMAL && t.getItemSlot()==0 && t.getAcquisition()==null
-   && !t.hasAreaRestriction() && !t.hasWorldRestrictions() && t.getExpireTime()==0 && t.getExtraInventoryId()==0
+   && !t.hasAreaRestriction() && !t.hasWorldRestrictions() && t.getExpireTime()==0 && t.getExtraInventoryId()<=0
    && t.getUseLimits().getMinRank()<=1 && t.getUseLimits().getGuildLevelPermitted()==0 && t.getActions()!=null
    && t.getActions().getSkillUseAction()!=null && t.getActions().getSkillUseAction().getMapId()==0 && safe(skill(t))).toList();
  }
@@ -125,6 +151,7 @@ public final class PlayerBotSupplies {
   if(!(PlayerBotTemporary.managed(bot) || PlayerBotPopulationManager.global(bot)) || bot.isDead() || bot.isCasting() || bot.getController().isInCombat())return;
   long now=System.currentTimeMillis();if(now<NEXT.getOrDefault(bot.getObjectId(),0L))return;NEXT.put(bot.getObjectId(),now+60000);
   provisionReagents(bot);
+  provisionResurrectionStones(bot);
   var best=new TreeMap<String,ItemTemplate>();
   for(var t:Catalog.ITEMS) {
    if(t.getLevel()>bot.getLevel())continue;
@@ -134,15 +161,61 @@ public final class PlayerBotSupplies {
   }
   int buffs=0;
   var plan=new ArrayList<>(best.entrySet());
-  // Rank native categories by build value before bounding the number of buff stacks.
-  for(int i=0;i<plan.size();i++){int strongest=i;for(int j=i+1;j<plan.size();j++)if(potency(bot,plan.get(j).getValue())>potency(bot,plan.get(strongest).getValue()))strongest=j;Collections.swap(plan,i,strongest);}
+  // Provision core HP/MP recovery before buffs so buffs or raw HP values cannot starve MP potions.
+  plan.sort(Comparator.<Map.Entry<String,ItemTemplate>>comparingInt(e->categoryTier(e.getKey()))
+   .thenComparing(e->e.getKey().equals("mp")||e.getKey().equals("mp-regen")?0:1)
+   .thenComparing(Comparator.<Map.Entry<String,ItemTemplate>>comparingDouble(e->potency(bot,e.getValue())).reversed())
+   .thenComparing(Map.Entry::getKey));
+  // Pass 1: secure a small essential recovery floor across MP/HP before filling full stacks or buffs.
+  var refilled=new HashSet<String>();
+  for(var entry:plan) {
+   if(categoryTier(entry.getKey())>1)break;
+   var t=entry.getValue();
+   long adequate=adequateCount(bot,entry.getKey(),t);
+   if(adequate>=5)continue;
+   refilled.add(entry.getKey());
+   long existing=bot.getInventory().getItemCountByItemId(t.getTemplateId());
+   long count=Math.min(t.getMaxStackCount(),5-existing);
+   if(count>0 && !bot.getInventory().isFull())replenish(bot,t,count);
+   if((entry.getKey().equals("mp") || entry.getKey().equals("hp")) && adequateCount(bot,entry.getKey(),t)==0
+    && !hasOtherRecovery(bot,entry.getKey(),t) && !bot.getInventory().isFull()) {
+    provisionEmergencyRation(bot,t,5);
+   }
+  }
+  // Pass 2: top up full Kinah-paid stacks (for categories that needed refilling) and up to 5 buff categories.
   for(var entry:plan) {
    if(entry.getKey().startsWith("buff:") && ++buffs>5)continue;
    var t=entry.getValue();long desired=entry.getKey().startsWith("buff:") ? 10 : 20;
-   if(bot.getInventory().getItems().stream().anyMatch(i->category(bot,i.getItemTemplate()).equals(entry.getKey()) && i.getItemCount()>=5))continue;
+   if(!refilled.contains(entry.getKey()) && adequateCount(bot,entry.getKey(),t)>=5)continue;
    long existing=bot.getInventory().getItemCountByItemId(t.getTemplateId());long count=Math.min(t.getMaxStackCount(),desired-existing);if(count<=0 || bot.getInventory().isFull())continue;
    replenish(bot,t,count);
   }
+ }
+ private static long adequateCount(Player bot,String category,ItemTemplate best) {
+  double bestPotency=potency(bot,best);
+  return bot.getInventory().getItems().stream()
+   .filter(i->category(bot,i.getItemTemplate()).equals(category) && adequatePotency(potency(bot,i.getItemTemplate()),bestPotency))
+   .mapToLong(Item::getItemCount).sum();
+ }
+ private static boolean hasOtherRecovery(Player bot,String category,ItemTemplate best) {
+  if(!category.equals("mp"))return false;
+  double bestPotency=potency(bot,best);
+  return bot.getInventory().getItems().stream()
+   .anyMatch(i->i.getItemCount()>0 && restoresMp(i) && adequatePotency(potency(bot,i.getItemTemplate()),bestPotency));
+ }
+ private static void provisionEmergencyRation(Player bot,ItemTemplate template,int amount) {
+  var service=PlayerBotService.getInstance();var session=service.currentActor(bot);
+  if(session==null || !service.current(session) || session.closing() || !(session.generated() || session.world()))return;
+  var care=PlayerBotQuestSync.state(session);
+  if(care.dailyBudget<=0)return;
+  String today=java.time.LocalDate.now().toString();
+  long spent=today.equals(care.spentDay)?care.spent:0;
+  long unit=Math.max(1,EconomyPrices.replacement(template));
+  if(affordableCount(unit,1,PlayerBotCare.allowance(bot.getInventory().getKinah(),care.reserve,care.dailyBudget,spent))>0)return;
+  var item=ItemFactory.newItem(template.getTemplateId(),Math.min(template.getMaxStackCount(),amount));
+  if(item==null)return;
+  item.setSoulBound(true);PlayerBotSupplyCatalog.record(bot,item);
+  bot.getInventory().onLoadHandler(item);bot.getInventory().setPersistentState(PersistentState.UPDATE_REQUIRED);
  }
  private static void provisionReagents(Player bot) {
   var costs=new TreeMap<Integer,Integer>();
@@ -163,6 +236,70 @@ public final class PlayerBotSupplies {
    long existing=bot.getInventory().getItemCountByItemId(t.getTemplateId());if(existing>=5L*cost.getValue())continue;
    long count=Math.min(t.getMaxStackCount(),20L*cost.getValue())-existing;if(count<=0 || bot.getInventory().isFull())continue;
    replenish(bot,t,count);
+  }
+ }
+ private static void provisionResurrectionStones(Player bot) {
+  if(DataManager.ITEM_DATA==null || bot.getInventory()==null || bot.getLevel()<10)return;
+  boolean autonomousWorld=PlayerBotPopulationManager.global(bot) && bot.getPlayerBotOwnerId()==0;
+  for(int[] spec:new int[][]{{RESURRECT_OTHER_STONE,10,3},{SELF_REZ_STONE,3,1}}) {
+   int itemId=spec[0],desired=spec[1],minField=spec[2];
+   var t=DataManager.ITEM_DATA.getItemTemplate(itemId);if(t==null)continue;
+   long existing=bot.getInventory().getItemCountByItemId(itemId);
+   if(existing<minField && !bot.getInventory().isFull())replenish(bot,t,desired-existing);
+   if(autonomousWorld && bot.getInventory().getItemCountByItemId(itemId)==0 && !bot.getInventory().isFull()) {
+    var session=PlayerBotService.getInstance().currentActor(bot);
+    if(session!=null && PlayerBotService.getInstance().current(session) && !session.closing() && session.world()) {
+     var item=ItemFactory.newItem(itemId,minField);
+     if(item!=null) {
+      item.setSoulBound(true);PlayerBotSupplyCatalog.record(bot,item);
+      bot.getInventory().onLoadHandler(item);bot.getInventory().setPersistentState(PersistentState.UPDATE_REQUIRED);
+     }
+    }
+   }
+  }
+ }
+ static Player resurrectionStoneTarget(Player bot,List<Player> support,boolean combat) {
+  if(bot==null || DataManager.ITEM_DATA==null || bot.getInventory()==null || bot.isDead() || bot.isCasting() || bot.getController().hasScheduledTask(TaskId.ITEM_USE) || support==null || support.isEmpty())return null;
+  if(combat && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)==null)return null;
+  provision(bot);
+  var stone=bot.getInventory().getFirstItemByItemId(RESURRECT_OTHER_STONE);
+  if(stone==null || stone.getItemCount()<=0 || bot.hasCooldown(stone))return null;
+  boolean publicWarden=PlayerBotRoadDuty.publicWarden(bot);
+  Player best=null;double bestScore=Double.NEGATIVE_INFINITY;
+  for(Player p:support) {
+   if(p==null || p==bot || !p.isDead() || p.getResStatus() || !PlayerBotSupport.eligible(bot,p))continue;
+   if(publicWarden && !p.isPlayerBot())continue;
+   if(PlayerBotService.getInstance().isReserved(bot,p,PlayerBotRules.SkillKind.RESURRECT))continue;
+   if(!com.aionemu.gameserver.utils.PositionUtil.isInRange(bot,p,35) || !com.aionemu.gameserver.world.geo.GeoService.getInstance().canSee(bot,p))continue;
+   double score=(PlayerBotRoadDuty.publicWarden(p) ? 200 : 100)-com.aionemu.gameserver.utils.PositionUtil.getDistance(bot,p);
+   if(score>bestScore){bestScore=score;best=p;}
+  }
+  return best;
+ }
+ static boolean useResurrectionStone(Player bot,Player target) {
+  if(bot==null || target==null || bot==target || bot.isDead() || !target.isDead() || target.getResStatus())return false;
+  synchronized(bot.getMoveController()) {
+   var stone=bot.getInventory().getFirstItemByItemId(RESURRECT_OTHER_STONE);
+   if(stone==null || stone.getItemCount()<=0 || bot.isCasting() || bot.getController().hasScheduledTask(TaskId.ITEM_USE)
+    || bot.hasCooldown(stone) || !PlayerBotSupport.eligible(bot,target)
+    || PlayerBotService.getInstance().isReserved(bot,target,PlayerBotRules.SkillKind.RESURRECT)
+    || !PlayerRestrictions.canUseItem(bot,stone,target))return false;
+   var old=bot.getTarget();bot.setTarget(target);
+   try {
+    bot.getMoveController().abortMove();
+    if(bot.isInState(com.aionemu.gameserver.model.gameobjects.state.CreatureState.RESTING)) {
+     bot.unsetState(com.aionemu.gameserver.model.gameobjects.state.CreatureState.RESTING);
+     com.aionemu.gameserver.utils.PacketSendUtility.broadcastPacketAndReceive(bot,new com.aionemu.gameserver.network.aion.serverpackets.SM_EMOTION(bot,com.aionemu.gameserver.model.EmotionType.STAND));
+    }
+    var action=stone.getItemTemplate().getActions()!=null ? stone.getItemTemplate().getActions().getSkillUseAction() : null;
+    if(action==null || !action.canActOn(bot,stone,null,target))return false;
+    var nativeSkill=SkillEngine.getInstance().getSkill(bot,action.getSkillId(),action.getLevel(),target,stone.getItemTemplate());
+    if(nativeSkill==null)return false;
+    PlayerBotService.getInstance().reserve(bot,target,PlayerBotRules.SkillKind.RESURRECT,System.currentTimeMillis()+7000);
+    bot.getMoveController().abortMove();bot.getObserveController().notifyItemuseObservers(stone);nativeSkill.setItemObjectId(stone.getObjectId());
+    nativeSkill.setClientHitTime(Math.max(0,Math.round(DataManager.MOTION_DATA.calculateAnimationTimeUntilFirstHit(bot,nativeSkill))));
+    return nativeSkill.useSkill();
+   }finally{bot.setTarget(old);}
   }
  }
  static long affordableCount(long unit,long requested,long allowance) {

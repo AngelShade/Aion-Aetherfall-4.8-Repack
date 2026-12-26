@@ -3,6 +3,8 @@ package ai;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.aionemu.gameserver.ai.AIActions;
 import com.aionemu.gameserver.ai.AIName;
@@ -60,15 +62,19 @@ public class ActionItemNpcAI extends NpcAI {
 			}
 			PacketSendUtility.sendPacket(player, new SM_USE_OBJECT(player.getObjectId(), getObjectId(), talkDelayInMs, startBarAnimation));
 			PacketSendUtility.broadcastPacket(player, new SM_EMOTION(player, EmotionType.START_QUESTLOOT, 0, getObjectId()), true);
-			player.getController().addTask(TaskId.ACTION_ITEM_NPC, ThreadPoolManager.getInstance().schedule(() -> {
+			AtomicReference<Future<?>> taskRef = new AtomicReference<>();
+			Future<?> scheduled = ThreadPoolManager.getInstance().schedule(() -> {
 				PacketSendUtility.broadcastPacket(player, new SM_EMOTION(player, EmotionType.END_QUESTLOOT, 0, getObjectId()), true);
 				PacketSendUtility.sendPacket(player, new SM_USE_OBJECT(player.getObjectId(), getObjectId(), talkDelayInMs, cancelBarAnimation));
 				player.getObserveController().removeObserver(observer);
 				synchronized (observers) {
 					observers.remove(observer);
 				}
+				player.getController().removeTaskIfPresent(TaskId.ACTION_ITEM_NPC, taskRef.get());
 				handleUseItemFinish(player);
-			}, talkDelayInMs));
+			}, talkDelayInMs);
+			taskRef.set(scheduled);
+			player.getController().addTask(TaskId.ACTION_ITEM_NPC, scheduled);
 		} else {
 			handleUseItemFinish(player);
 		}

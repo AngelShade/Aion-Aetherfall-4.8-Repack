@@ -24,6 +24,10 @@ public class PetOrderUseUltraSkillEffect extends EffectTemplate {
 	@XmlAttribute
 	protected boolean release;
 
+	public boolean isRelease() {
+		return release;
+	}
+
 	@Override
 	public void applyEffect(Effect effect) {
 		Player effector = (Player) effect.getEffector();

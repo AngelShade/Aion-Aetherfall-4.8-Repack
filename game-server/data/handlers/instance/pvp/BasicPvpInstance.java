@@ -5,6 +5,7 @@ import static com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAG
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.instance.handlers.GeneralInstanceHandler;
@@ -42,9 +43,11 @@ import com.aionemu.gameserver.world.WorldMapInstance;
 public class BasicPvpInstance extends GeneralInstanceHandler {
 
 	protected final List<Future<?>> tasks = new ArrayList<>();
+	protected final AtomicBoolean instanceStopped = new AtomicBoolean(false);
 	protected final int raceStartPosition = Rnd.nextInt(2);
 	protected PvpInstanceScore<PvpInstancePlayerReward> instanceScore;
 	protected long startTime;
+	protected volatile boolean isInstanceDestroyed;
 
 	public BasicPvpInstance(WorldMapInstance instance) {
 		super(instance);
@@ -66,6 +69,8 @@ public class BasicPvpInstance extends GeneralInstanceHandler {
 	}
 
 	private void startPreparation() {
+		if (isStopped() || isInstanceDestroyed)
+			return;
 		updateProgress(InstanceProgressionType.PREPARING);
 		tasks.add(ThreadPoolManager.getInstance().schedule(this::onStart, 60000));
 	}
@@ -73,19 +78,42 @@ public class BasicPvpInstance extends GeneralInstanceHandler {
 	protected void onStart() {
 	}
 
+	protected boolean isStopped() {
+		return instanceStopped.get();
+	}
+
+	protected int getMatchDurationMillis() {
+		return 1200000;
+	}
+
+	protected void onScoreUpdated(Race race, int points) {
+	}
+
 	protected void onStop(boolean isBossKilled) {
+		if (!instanceStopped.compareAndSet(false, true))
+			return;
 		cancelTasks();
 		updateProgress(InstanceProgressionType.END_PROGRESS);
 
 		Race winningRace = instanceScore.getRaceWithHighestPoints();
-		instance.forEachPlayer(p -> setAndDistributeRewards(p, instanceScore.getPlayerReward(p.getObjectId()), winningRace, isBossKilled));
+		instance.forEachPlayer(p -> {
+			PvpInstancePlayerReward reward = instanceScore.getPlayerReward(p.getObjectId());
+			if (reward != null)
+				setAndDistributeRewards(p, reward, winningRace, isBossKilled);
+		});
 		completeRun(p -> {
 			PvpInstancePlayerReward reward = instanceScore.getPlayerReward(p.getObjectId());
 			return reward != null && reward.getRace() == winningRace;
 		});
 		instance.forEachNpc(npc -> npc.getController().delete());
-		tasks.add(ThreadPoolManager.getInstance().schedule(() -> instance.getPlayersInside().forEach(this::revivePlayerOnEnd), 10000));
-		tasks.add(ThreadPoolManager.getInstance().schedule(() -> instance.getPlayersInside().forEach(this::leaveInstance), 60000));
+		tasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isInstanceDestroyed)
+				instance.getPlayersInside().forEach(this::revivePlayerOnEnd);
+		}, 10000));
+		tasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isInstanceDestroyed)
+				instance.getPlayersInside().forEach(this::leaveInstance);
+		}, 60000));
 	}
 
 	protected void setAndDistributeRewards(Player player, PvpInstancePlayerReward reward, Race winningRace, boolean isBossKilled) {
@@ -93,6 +121,8 @@ public class BasicPvpInstance extends GeneralInstanceHandler {
 	}
 
 	protected void distributeRewards(Player player, PvpInstancePlayerReward reward) {
+		if (reward == null)
+			return;
 		PacketSendUtility.sendPacket(player, new SM_INSTANCE_SCORE(instance.getMapId(),
 			new PvpInstanceScoreWriter(instanceScore, InstanceScoreType.SHOW_REWARD, player.getObjectId(), 0), getTime()));
 		AbyssPointsService.addAp(player, Rates.AP_DREDGION.calcResult(player, reward.getBaseAp() + reward.getBonusAp()));
@@ -127,22 +157,31 @@ public class BasicPvpInstance extends GeneralInstanceHandler {
 			new PvpInstanceScoreWriter(instanceScore, InstanceScoreType.PLAYER_QUIT, player.getObjectId(), 0), getTime()));
 	}
 
-	@SuppressWarnings("lossy-conversions")
 	@Override
 	public boolean onDie(Player victim, Creature lastAttacker) {
 		sendPacket(new SM_INSTANCE_SCORE(instance.getMapId(),
 			new PvpInstanceScoreWriter(instanceScore, InstanceScoreType.UPDATE_PLAYER_BUFF_STATUS, victim.getObjectId(), 60), getTime()));
-		if (lastAttacker instanceof Player killer && killer.getRace() != victim.getRace()) {
-			int killPoints = 200;
-			if (instanceScore.isStartProgress() && getTime() <= 600000 && victim.getRace() != instanceScore.getRaceWithHighestPoints())
-				killPoints += 100; // After 10 minutes the outplayed faction gets bonus points
+		if (!instanceScore.isStartProgress() || isStopped())
+			return true;
 
-			if (victim.getAbyssRank().getRank().getId() - killer.getAbyssRank().getRank().getId() >= 4)
-				killPoints *= 1.6f;
+		Creature attacker = lastAttacker != null ? lastAttacker.getMaster() : null;
+		if (!(attacker instanceof Player killer) || killer.getRace() == victim.getRace())
+			return true; // Pure PvE, self, or fall deaths do not deduct faction points.
 
-			updatePoints(killer, killer.getRace(), null, killPoints, false, true);
+		int killPoints = 200;
+		Race leadingRace = instanceScore.getRaceWithHighestPoints();
+		PvpInstancePlayerReward victimReward = instanceScore.getPlayerReward(victim.getObjectId());
+		if (leadingRace != Race.NONE && killer.getRace() != leadingRace) {
+			if (getTime() <= 600000)
+				killPoints += 100; // Final 10 minutes: outplayed faction gets bonus points
+		} else if (killer.getRace() == leadingRace && (victimReward == null || victimReward.getPoints() <= 0)) {
+			return true; // Prevent farming zero-score players.
 		}
 
+		if (victim.getAbyssRank().getRank().getId() - killer.getAbyssRank().getRank().getId() >= 4)
+			killPoints = Math.round(killPoints * 1.6f);
+
+		updatePoints(killer, killer.getRace(), null, killPoints, false, true);
 		updatePoints(victim, victim.getRace(), null, -100, true, false);
 		return true;
 	}
@@ -173,6 +212,7 @@ public class BasicPvpInstance extends GeneralInstanceHandler {
 
 	@Override
 	public void onInstanceDestroy() {
+		isInstanceDestroyed = true;
 		cancelTasks();
 	}
 
@@ -181,11 +221,11 @@ public class BasicPvpInstance extends GeneralInstanceHandler {
 	}
 
 	protected int getTime() {
-		int current = (int) (System.currentTimeMillis() - startTime);
+		int current = (int) Math.max(0L, System.currentTimeMillis() - startTime);
 		return switch (instanceScore.getInstanceProgressionType()) {
-			case REINFORCE_MEMBER -> 120000 - current;
-			case PREPARING -> 60000 - current;
-			case START_PROGRESS, END_PROGRESS -> 1200000 - current;
+			case REINFORCE_MEMBER -> Math.max(0, getReinforceMemberPhaseDelay() - current);
+			case PREPARING -> Math.max(0, 60000 - current);
+			case START_PROGRESS, END_PROGRESS -> Math.max(0, getMatchDurationMillis() - current);
 		};
 	}
 
@@ -205,19 +245,28 @@ public class BasicPvpInstance extends GeneralInstanceHandler {
 	}
 
 	protected void updatePoints(Player player, Race race, String npcL10n, int points, boolean isVictim, boolean shouldRewardPvpKill) {
-		if (!instanceScore.isStartProgress())
+		if (!instanceScore.isStartProgress() || isStopped())
 			return;
 
+		int factionBefore = instanceScore.getPointsByRace(race);
 		instanceScore.addPointsByRace(race, points);
 		if (player != null) {
 			PvpInstancePlayerReward pReward = instanceScore.getPlayerReward(player.getObjectId());
-			pReward.addPoints(points);
+			if (pReward != null) {
+				if (points < 0)
+					pReward.setPoints(Math.max(0, pReward.getPoints() + points));
+				else
+					pReward.addPoints(points);
+			}
 			if (isVictim) {
-				sendPacket(SM_SYSTEM_MESSAGE.STR_MSG_LOSE_SCORE_ENEMY(player.getName(), race.getL10n(), points));
+				int actualLoss = factionBefore - instanceScore.getPointsByRace(race);
+				sendPacket(SM_SYSTEM_MESSAGE.STR_MSG_LOSE_SCORE_ENEMY(player.getName(), race.getL10n(),
+					actualLoss > 0 ? actualLoss : Math.abs(points)));
 			} else {
 				if (shouldRewardPvpKill) {
 					instanceScore.incrementKillsByRace(race);
-					pReward.addPvPKill();
+					if (pReward != null)
+						pReward.addPvPKill();
 					PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_MSG_GET_SCORE_FOR_ENEMY(points));
 				} else if (npcL10n != null) {
 					PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_MSG_GET_SCORE(npcL10n, points));
@@ -228,6 +277,7 @@ public class BasicPvpInstance extends GeneralInstanceHandler {
 			new SM_INSTANCE_SCORE(instance.getMapId(), new PvpInstanceScoreWriter(instanceScore, InstanceScoreType.UPDATE_FACTION_SCORE, race), getTime()));
 		sendPacket(new SM_INSTANCE_SCORE(instance.getMapId(),
 			new PvpInstanceScoreWriter(instanceScore, InstanceScoreType.UPDATE_ALL_PLAYER_INFO, instance.getPlayersInside()), getTime()));
+		onScoreUpdated(race, points);
 	}
 
 	protected void revivePlayerOnEnd(Player player) {

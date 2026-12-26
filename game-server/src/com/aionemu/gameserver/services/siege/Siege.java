@@ -178,6 +178,18 @@ public abstract class Siege<SL extends SiegeLocation> {
 		try {
 			Map<Integer, Long> playerAbyssPoints = raceCounter.getPlayerAbyssPoints();
 			List<Integer> topPlayersIds = new ArrayList<>(playerAbyssPoints.keySet());
+			if (com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_SIEGES && com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_SIEGE_HUMANS_FIRST_REWARDS) {
+				List<Integer> humans = new ArrayList<>(), bots = new ArrayList<>();
+				for (int playerId : topPlayersIds) {
+					if (com.aionemu.gameserver.services.playerbot.PlayerBotSieges.isBotParticipant(playerId))
+						bots.add(playerId);
+					else
+						humans.add(playerId);
+				}
+				topPlayersIds = new ArrayList<>(humans.size() + bots.size());
+				topPlayersIds.addAll(humans);
+				topPlayersIds.addAll(bots);
+			}
 			boolean isWinner = raceResult == SiegeResult.OCCUPY || raceResult == SiegeResult.DEFENDER;
 
 			int playerIndex = 0;

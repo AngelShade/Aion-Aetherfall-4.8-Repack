@@ -56,9 +56,12 @@ public final class PlayerBotRecall {
   var previous=CURRENT.get();CURRENT.set(s);
   try{return transition.getAsBoolean();}finally{if(previous==null)CURRENT.remove();else CURRENT.set(previous);}
  }
+ static boolean dredgionRecallBlocked(boolean aboard,boolean differentMap,boolean started) {
+  return aboard && !differentMap && !started;
+ }
  static boolean recall(PlayerBotSession s) {
-  if(PlayerBotDredgion.aboard(s.bot()) && !PlayerBotTransfers.different(s.owner(),s.bot()))
-   throw new IllegalArgumentException("Companions follow on foot or through ship portals during Dredgion.");
+  if(dredgionRecallBlocked(PlayerBotBattlegroundPlay.aboardAny(s.bot()),PlayerBotTransfers.different(s.owner(),s.bot()),PlayerBotBattlegroundPlay.startedAny(s.bot())))
+   throw new IllegalArgumentException("Companions cannot be summoned before the battleground doors open.");
   return scoped(s,()->{
    Player bot=s.bot();
    if(bot.isDead())PlayerBotRecovery.revive(s);
@@ -78,7 +81,7 @@ public final class PlayerBotRecall {
  static boolean automatic(PlayerBotSession s) {
   if(!eligible(s) || s.bot().isDead())return false;
   Player owner=s.owner(),bot=s.bot();
-  if(PlayerBotDredgion.aboard(bot) && !PlayerBotTransfers.different(owner,bot))return false;
+  if(dredgionRecallBlocked(PlayerBotBattlegroundPlay.aboardAny(bot),PlayerBotTransfers.different(owner,bot),PlayerBotBattlegroundPlay.startedAny(bot)))return false;
   if(!needed(PositionUtil.getDistance(owner,bot),PlayerBotTransfers.different(owner,bot)) && !RETRY.containsKey(bot.getObjectId()))return false;
   long now=System.currentTimeMillis();if(now<RETRY.getOrDefault(bot.getObjectId(),0L))return true;
   try {
@@ -88,6 +91,9 @@ public final class PlayerBotRecall {
    org.slf4j.LoggerFactory.getLogger(PlayerBotRecall.class).error("Companion {} recall retained for retry",bot.getName(),error);
    return true;
   }
+ }
+ static void schedulePostReleaseTeleport(Player bot) {
+  if(bot!=null)RETRY.put(bot.getObjectId(),0L);
  }
  static void close(Player bot){RETRY.remove(bot.getObjectId());}
  private PlayerBotRecall(){}

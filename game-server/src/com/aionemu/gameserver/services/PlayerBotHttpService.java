@@ -22,6 +22,11 @@ public final class PlayerBotHttpService {
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private record Ticket(Player player, Object connection, long expires) {}
 	private PlayerBotHttpService() {}
+	static String companionPage(String page, String query) {
+		if (!Aion2WebAppearance.enabled(query)) return page;
+		return Aion2WebAppearance.decorate(page, "/market/companions/media/bots-aion2.css?v=1",
+			"<body>", "<body class=\"aion2-companions\">");
+	}
 	public static void handle(HttpExchange exchange) throws IOException {
 		try {
 			exchange.getResponseHeaders().set("Cache-Control", "no-store");
@@ -35,9 +40,10 @@ public final class PlayerBotHttpService {
 				exchange.getResponseHeaders().set("Cache-Control", "public, max-age=31536000, immutable");
 				exchange.sendResponseHeaders(200, image.length); exchange.getResponseBody().write(image); return;
 			}
-			if (method.equals("GET") && (path.equals("/market/companions") || path.equals("/market/companions/media/bots.js") || path.equals("/market/companions/media/bots.css"))) {
-				String file = path.endsWith("bots.js") ? "bots.js" : path.endsWith("bots.css") ? "bots.css" : "bots.html";
-				send(exchange, 200, file.endsWith("js") ? "application/javascript" : file.endsWith("css") ? "text/css" : "text/html", file.endsWith("css") ? WindowTextScale.css(PlayerBotMedia.read(file)) : PlayerBotMedia.read(file)); return;
+			if (method.equals("GET") && (path.equals("/market/companions") || path.equals("/market/companions/media/bots.js") || path.equals("/market/companions/media/bots.css") || path.equals("/market/companions/media/bots-aion2.css"))) {
+				String file = path.endsWith("bots.js") ? "bots.js" : path.endsWith("bots-aion2.css") ? "bots-aion2.css" : path.endsWith("bots.css") ? "bots.css" : "bots.html";
+				String body = file.endsWith("css") ? WindowTextScale.css(PlayerBotMedia.read(file)) : file.equals("bots.html") ? companionPage(PlayerBotMedia.read(file), exchange.getRequestURI().getRawQuery()) : PlayerBotMedia.read(file);
+				send(exchange, 200, file.endsWith("js") ? "application/javascript" : file.endsWith("css") ? "text/css" : "text/html", body); return;
 			}
 			// The world event HUD (AetherfallCore event_assistant.h): the player's current event as key=value lines.
 			if (method.equals("GET") && path.equals("/market/companions/events/assistant")) {
@@ -67,6 +73,19 @@ public final class PlayerBotHttpService {
 				if (String.valueOf(com.aionemu.gameserver.services.dynamicevents.EventJournal.SLOT).equals(helpValues.get("slot"))) { send(exchange, 200, "text/plain", com.aionemu.gameserver.services.dynamicevents.EventJournal.action(helper, helpValues.getOrDefault("op", ""))); return; }
 				String outcome;
 				synchronized (helper) { outcome = PlayerBotHelpObjectives.journal(helper, helpValues.getOrDefault("op", ""), slot(helpValues.get("slot"))); }
+				send(exchange, 200, "text/plain", outcome); return;
+			}
+			// Nearby [F] NPC interact failsafe (AetherfallCore): selects the NPC and triggers native SM_DIALOG_WINDOW.
+			if (path.equals("/market/companions/interact")) {
+				if (!method.equals("POST") || !"1".equals(exchange.getRequestHeaders().getFirst("X-Aetherfall-Native"))) { send(exchange, 405, "text/plain", ""); return; }
+				var interactValues = parse(new String(exchange.getRequestBody().readNBytes(513), StandardCharsets.UTF_8));
+				Player actor = MarketplaceService.findPlayer(interactValues.getOrDefault("session_id", ""));
+				if (actor == null || !actor.isOnline() || actor.isPlayerBot() || !actor.isSpawned()) { send(exchange, 403, "text/plain", ""); return; }
+				int targetId;
+				try { targetId = Integer.parseInt(interactValues.getOrDefault("target", "0").trim()); }
+				catch (NumberFormatException e) { send(exchange, 400, "text/plain", "invalid"); return; }
+				String outcome;
+				synchronized (actor) { outcome = interactNpc(actor, targetId); }
 				send(exchange, 200, "text/plain", outcome); return;
 			}
 			if (method.equals("GET") && path.equals("/market/companions/identity")) {
@@ -140,9 +159,25 @@ public final class PlayerBotHttpService {
 		state.put("owner", owner.getName()); state.put("ownerLevel", owner.getLevel()); state.put("levelDifference", PlayerBotConfig.LEVEL_DIFFERENCE); state.put("enabled", PlayerBotConfig.ENABLED); state.put("limit", PlayerBotRaidPolicy.limit());
 		state.put("generatedEnabled", PlayerBotConfig.GENERATED_ENABLED);
 		state.put("tickets", com.aionemu.gameserver.services.playerbot.PlayerBotRecruitment.snapshot(owner));
-		var active=PlayerBotService.getInstance().companions(owner).stream().map(s->{var bot=s.snapshot();bot.put("giveOnly",PlayerBotGrowth.giveOnly(s.bot()));var growth=PlayerBotGrowth.identity(s.bot());if(growth!=null)bot.put("growth",growth);return bot;}).toList();
-		state.put("active",active);
-		state.put("recycleReceivers",PlayerBotRoster.recycleReceivers(owner.getAccount().getId(),owner.getObjectId(),PlayerBotService.getInstance().companions(owner)));
+		var service = PlayerBotService.getInstance();
+		var companions = service.companions(owner);
+		boolean scopedDetail = values.containsKey("detailBot");
+		int detailBotId = 0;
+		if (scopedDetail) {
+			try { detailBotId = Integer.parseInt(values.getOrDefault("detailBot", "0").trim()); }
+			catch (NumberFormatException ignored) { detailBotId = 0; }
+		}
+		final int targetDetailId = detailBotId;
+		var active = companions.stream().map(s -> {
+			boolean includeItems = !scopedDetail || s.bot().getObjectId() == targetDetailId;
+			var bot = s.snapshot(includeItems);
+			bot.put("giveOnly", PlayerBotGrowth.giveOnly(s.bot()));
+			var growth = PlayerBotGrowth.identity(s.bot());
+			if (growth != null) bot.put("growth", growth);
+			return bot;
+		}).toList();
+		state.put("active", active);
+		state.put("recycleReceivers", PlayerBotRoster.recycleReceivers(owner.getAccount().getId(), owner.getObjectId(), companions));
 		state.put("collectionRenown", PlayerBotCollectionRenown.view(owner));
 		state.put("recyclingEnabled", PlayerBotRecycling.enabled());
 		state.put("helpRequest", PlayerBotHelpObjectives.snapshot(owner));
@@ -150,9 +185,9 @@ public final class PlayerBotHttpService {
 		state.put("helpMax", PlayerBotHelpObjectives.maxActive());
 		state.put("helpPosts", PlayerBotFindGroup.helpRequests(owner));
 		String benefitId = values.getOrDefault("benefitBot", "");
-		for (var session : PlayerBotService.getInstance().companions(owner))
+		for (var session : companions)
 			if (Integer.toString(session.bot().getObjectId()).equals(benefitId)
-			 && (session.bot().isWorldBot() || Boolean.TRUE.equals(session.snapshot().get("generated")))) {
+			 && (session.bot().isWorldBot() || session.isGenerated())) {
 				try { state.put("benefits", Map.of("id", session.bot().getObjectId(), "pass", PlayerBotPass.snapshot(owner, session.bot().getName()))); }
 				catch (Exception error) {
 					org.slf4j.LoggerFactory.getLogger(PlayerBotHttpService.class).warn("Companion pass view unavailable for {}", session.bot().getObjectId(), error);
@@ -160,7 +195,7 @@ public final class PlayerBotHttpService {
 				}
 				break;
 			}
-		state.put("recruitRemaining", PlayerBotRaidPolicy.remaining(owner, PlayerBotService.getInstance().companions(owner).size(), PlayerBotService.getInstance().companionCount()));
+		state.put("recruitRemaining", PlayerBotRaidPolicy.remaining(owner, companions.size(), service.companionCount()));
 		state.put("teamKind", owner.isInAlliance() ? "Alliance" : "Party");
 		state.put("team", PlayerBotAllianceControl.snapshot(owner));
 		List<Map<String, Object>> roster = new ArrayList<>();
@@ -171,7 +206,7 @@ public final class PlayerBotHttpService {
 		}
 
         state.put("accountCharacters",List.copyOf(roster));
-        var activeIds=PlayerBotService.getInstance().companions(owner).stream().map(session->session.bot().getObjectId()).collect(java.util.stream.Collectors.toSet());
+        var activeIds=companions.stream().map(session->session.bot().getObjectId()).collect(java.util.stream.Collectors.toSet());
         var presets=PlayerBotPresets.snapshot(owner);
         var savedIds=new HashSet<Integer>();for(var id:(Collection<?>)presets.get("savedBots"))savedIds.add(Integer.parseInt(id.toString()));
         var page=PlayerBotRoster.page(owner.getAccount().getId(),owner.getObjectId(),values.getOrDefault("search",""),values.getOrDefault("filter","all"),values.getOrDefault("sort","name"),Integer.parseInt(values.getOrDefault("page","0")),activeIds,savedIds);
@@ -189,16 +224,24 @@ public final class PlayerBotHttpService {
         state.put("rosterTotal",page.total());state.put("rosterPage",page.page());
 
 		state.put("roster", roster);
-		// Companions window item transfer: the owner's tradeable bag and each companion's movable stacks.
-		state.put("ownerBag", PlayerBotItemTransfer.ownerBag(owner));
+		// Companions window item transfer: only materialize the owner's full tradeable bag when needed.
+		boolean includeOwnerBag = !scopedDetail || "1".equals(values.get("needOwnerBag"));
+		state.put("ownerBagLoaded", includeOwnerBag);
+		state.put("ownerBag", includeOwnerBag ? PlayerBotItemTransfer.ownerBag(owner) : List.of());
 		state.put("ownerKinah", owner.getInventory().getKinah());
 		var movable = new HashMap<String, Object>();
 		var companionMovable = new HashMap<String, Object>();
-		for (var session : PlayerBotService.getInstance().companions(owner))
+		for (var session : companions)
 		{
-			movable.put(session.bot().getName(), session.bot().getInventory().getItems().stream().filter(PlayerBotItemTransfer::transferable).map(i -> i.getObjectId()).toList());
-			if (PlayerBotItemTransfer.collectionCompanion(owner, session))
-				companionMovable.put(session.bot().getName(), session.bot().getInventory().getItems().stream().filter(i -> PlayerBotItemTransfer.companionTransferable(session, i)).map(i -> i.getObjectId()).toList());
+			boolean includeItems = !scopedDetail || session.bot().getObjectId() == targetDetailId;
+			if (includeItems) {
+				movable.put(session.bot().getName(), session.bot().getInventory().getItems().stream().filter(PlayerBotItemTransfer::transferable).map(i -> i.getObjectId()).toList());
+			}
+			if (PlayerBotItemTransfer.collectionCompanion(owner, session)) {
+				companionMovable.put(session.bot().getName(), includeItems
+					? session.bot().getInventory().getItems().stream().filter(i -> PlayerBotItemTransfer.companionTransferable(session, i)).map(i -> i.getObjectId()).toList()
+					: List.of());
+			}
 		}
 		state.put("movable", movable);
 		state.put("companionMovable", companionMovable);
@@ -222,6 +265,7 @@ public final class PlayerBotHttpService {
 			case "saveparty" -> { return PlayerBotPresets.saveParty(owner,values.getOrDefault("presetName","")); }
 			case "loadparty" -> { return PlayerBotPresets.activate(owner,values.getOrDefault("preset","")); }
 			case "transfer" -> { return PlayerBotItemTransfer.move(owner, name, "give".equals(values.get("direction")), Integer.parseInt(values.getOrDefault("item", "0")), Long.parseLong(values.getOrDefault("kinah", "0"))); }
+			case "buyfrombot" -> { return PlayerBotItemTransfer.buyFromCompanion(owner, name, Integer.parseInt(values.getOrDefault("item", "0"))); }
 			case "companiontransfer" -> { return PlayerBotItemTransfer.moveBetween(owner, name, values.getOrDefault("target", ""), Integer.parseInt(values.getOrDefault("item", "0"))); }
 			case "collectionstipend" -> { return PlayerBotCollectionRenown.claimStipend(owner, name); }
 			case "focus" -> { return PlayerBotFocus.select(owner, name, values.getOrDefault("focus", ""), Integer.parseInt(values.getOrDefault("profession", "0"))); }
@@ -250,12 +294,21 @@ public final class PlayerBotHttpService {
 			case "spacing" -> PlayerBotSpacing.configure(service.find(owner,name),Float.parseFloat(values.getOrDefault("ownerSpacing","")),Float.parseFloat(values.getOrDefault("attackSpacing","")));
 			case "gearpolicy" -> PlayerBotGearPolicy.configure(service.find(owner, name), values.getOrDefault("mode", ""), values.getOrDefault("profile", ""),
 				values.getOrDefault("quality", ""), values.getOrDefault("level", ""), values.getOrDefault("threshold", ""), values.getOrDefault("weapon", ""), values.getOrDefault("vendors", ""), values.getOrDefault("rolls", ""));
+			case "gearrolls" -> { return PlayerBotGearPolicy.configureRolls(service.find(owner, name), values.getOrDefault("rolls", "")); }
 			case "order", "attack", "setting", "share" -> {
 				List<PlayerBotSession> sessions = PlayerBotAllianceControl.scoped(owner, name, values);
 				if (sessions.isEmpty()) throw new IllegalArgumentException("Recruit a companion first.");
+				if (op.equals("order")) {
+					Order nextOrder = Order.valueOf(values.getOrDefault("order", "").toUpperCase(Locale.ROOT));
+					var result = PlayerBotSession.applyEach(sessions, s -> s.command(nextOrder));
+					return result.format(nextOrder == Order.FOLLOW
+						? "Companions will withdraw and follow you. Normal activity resumes after regrouping out of combat; Attack resumes combat."
+						: "Companion request completed.");
+				}
+				if (op.equals("attack")) {
+					return PlayerBotSession.applyEach(sessions, PlayerBotSession::attackSelectedTarget).format("Companion request completed.");
+				}
 				for (var session : sessions) switch (op) {
-					case "order" -> session.command(Order.valueOf(values.getOrDefault("order", "").toUpperCase(Locale.ROOT)));
-					case "attack" -> session.attackSelectedTarget();
 					case "share" -> { if (!service.acceptSharedQuest(owner, session.bot(), Integer.parseInt(values.getOrDefault("quest", "0")))) throw new IllegalArgumentException(session.bot().getName() + " cannot accept that shared quest."); }
 					case "setting" -> {
 						String raw = values.getOrDefault("enabled", ""); if (!raw.equals("true") && !raw.equals("false")) throw new IllegalArgumentException("Invalid setting value.");
@@ -278,6 +331,12 @@ public final class PlayerBotHttpService {
 			case "role" -> service.find(owner, name).setRole(Role.valueOf(values.getOrDefault("role", "").toUpperCase(Locale.ROOT)));
 			case "mission" -> service.find(owner, name).mission(Integer.parseInt(values.getOrDefault("quest", "0")));
 			case "equip" -> service.find(owner, name).equip(Integer.parseInt(values.getOrDefault("item", "0")), com.aionemu.gameserver.model.items.ItemSlot.valueOf(values.getOrDefault("slot", "")));
+			case "useitem" -> { return PlayerBotItemUse.manualUse(owner, name, Integer.parseInt(values.getOrDefault("item", "0"))); }
+			case "sellitem" -> { return PlayerBotBagCleanup.sellItem(owner, name, Integer.parseInt(values.getOrDefault("item", "0"))); }
+			case "selljunk" -> { return PlayerBotBagCleanup.sellJunk(owner, name); }
+			case "sellpartyjunk" -> { return PlayerBotBagCleanup.sellPartyJunk(owner); }
+			case "openboxes" -> { return PlayerBotBagCleanup.openBoxes(owner, name, Integer.parseInt(values.getOrDefault("item", "0"))); }
+			case "discarditem" -> { return PlayerBotBagCleanup.discardItem(owner, name, Integer.parseInt(values.getOrDefault("item", "0")), "yes".equals(values.get("confirm"))); }
 			case "legiondeposit" -> {return com.aionemu.gameserver.services.playerbot.PlayerBotLegionStorage.deposit(owner,name,Integer.parseInt(values.getOrDefault("item","0")));}
             case "bankdeposit", "bankwithdraw" -> { return PlayerBotWarehouse.move(owner,name,op.equals("bankdeposit"),Integer.parseInt(values.getOrDefault("item","0"))); }
 			case "maillist", "mailread", "mailtake", "maildelete", "mailsenditem", "mailsendkinah" -> {return PlayerBotMail.request(owner,name,op.substring(4),Integer.parseInt(values.getOrDefault("object","0")),Long.parseLong(values.getOrDefault("kinah","0")));}
@@ -287,6 +346,25 @@ public final class PlayerBotHttpService {
 		return op.equals("order") && "FOLLOW".equalsIgnoreCase(values.get("order"))
 			? "Companions will withdraw and follow you. Normal activity resumes after regrouping out of combat; Attack resumes combat."
 			: "Companion request completed.";
+	}
+	/** Server-authoritative nearby [F] talk bridge: enforces native visibility, talk range, and hide rules, then opens SM_DIALOG_WINDOW without changing the player's target (matching CM_SHOW_DIALOG). */
+	static String interactNpc(Player actor, int targetObjectId) {
+		if (actor == null || !actor.isOnline() || !actor.isSpawned() || actor.isDead() || actor.isTrading() || targetObjectId <= 0)
+			return "unavailable";
+		var known = actor.getKnownList();
+		if (known == null || !(known.getObject(targetObjectId) instanceof com.aionemu.gameserver.model.gameobjects.Npc npc))
+			return "unavailable";
+		if (!known.sees(npc) || !npc.getObjectTemplate().canInteract())
+			return "unavailable";
+		if (!com.aionemu.gameserver.utils.PositionUtil.isInTalkRange(actor, npc))
+			return "out_of_range";
+		if (actor.isProtectionActive())
+			actor.getController().stopProtectionActiveTask();
+		var talkInfo = npc.getObjectTemplate().getTalkInfo();
+		if (talkInfo != null && !talkInfo.isCanTalkInvisible() && actor.isInAnyHide())
+			actor.getEffectController().removeHideEffects();
+		npc.getController().onDialogRequest(actor);
+		return "ok";
 	}
 	private static void send(HttpExchange exchange, int status, String type, String body) throws IOException {
 		byte[] bytes = body.getBytes(StandardCharsets.UTF_8); exchange.getResponseHeaders().set("Content-Type", type + "; charset=utf-8");

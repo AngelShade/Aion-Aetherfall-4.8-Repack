@@ -42,7 +42,7 @@ final class PlayerBotEnemyUtility {
   catch(ReflectiveOperationException failure){throw new IllegalStateException("Native dispel eligibility unavailable",failure);}
  }
  static double severity(SkillTemplate buff) {
-  return buff.hasAnyEffect(SHIELD,MPSHIELD,LIMITEDREDUCEDAMAGE,ALWAYSDODGE,ALWAYSPARRY,ALWAYSBLOCK) ? 8
+  return buff.hasAnyEffect(SHIELD,MPSHIELD,LIMITEDREDUCEDAMAGE,ALWAYSDODGE,ALWAYSPARRY,ALWAYSBLOCK,ALWAYSRESIST) ? 8
    : buff.hasAnyEffect(HEAL,HEALINSTANT,CASEHEAL,REFLECTOR,BOOSTSPELLATTACK,ONETIMEBOOSTSKILLATTACK) ? 6
    : buff.hasAnyEffect(STATUP,STATBOOST,WEAPONSTATUP,WEAPONSTATBOOST) ? 4 : 1;
  }
@@ -67,16 +67,25 @@ final class PlayerBotEnemyUtility {
    var fields=FIELDS.get(counter ? DispelBuffCounterAtkEffect.class : AbstractDispelEffect.class);
    try {
     int power=fields.power.getInt(template)+fields.delta.getInt(template)*entry.level();
-    int count=template.getValue()+template.getDelta()*entry.level(),level=fields.level.getInt(template);
+    int maxCount=template.getValue()+template.getDelta()*entry.level(),count=maxCount,level=fields.level.getInt(template);
     if(power<=0 || count<=0)continue;
-    double score=0;
+    double score=0;int buffHits=0;
     for(var effect:target.getEffectController().getAbnormalEffects()) {
      if(count==0)break;
      if(!nativeDispellable(target,effect) || !eligible(effect,npc,counter,caster,level))continue;
      boolean removes=effect.getPower()<=power;
-     if(effect.getTargetSlot()==SkillTargetSlot.BUFF && effect.getRemainingTimeMillis()>500)
+     if(effect.getTargetSlot()==SkillTargetSlot.BUFF && effect.getRemainingTimeMillis()>500) {
       score=Math.max(score,severity(effect.getSkillTemplate())*(removes ? 1 : .5));
+      buffHits++;
+     }
      if(removes)count--;
+    }
+    if(score>0) {
+     // DispelBuffCounterAtk scales damage +50% per extra dispelled buff; prefer multi-buff strips on multi-buff targets,
+     // and save long-CD multi-buff or DP AoE strips when a single-buff Dispel Magic covers a lone buff.
+     if(counter && buffHits>1)score+=Math.min(6,(buffHits-1)*2.5);
+     else if(counter && buffHits==1 && maxCount==1 && entry.template().getCooldown()<=150)score+=0.5;
+     if(entry.template().getCooldown()>=6000 && buffHits<2)score*=0.5;
     }
     best=Math.max(best,score);
    }catch(IllegalAccessException failure){throw new IllegalStateException("Native dispel metadata unavailable",failure);}
@@ -95,8 +104,11 @@ final class PlayerBotEnemyUtility {
   return PlayerBotEngine.INTERRUPT+(pc==PlayerClass.ASSASSIN ? heal ? 1 : 2 : 0);
  }
  static boolean damagePayload(SkillTemplate skill) {
-  return skill.hasAnyEffect(SPELLATTACK,SPELLATTACKINSTANT,SKILLATTACKINSTANT,SKILLATKDRAININSTANT,
-   SPELLATKDRAIN,SPELLATKDRAININSTANT,BLEED,POISON,SIGNET,SIGNETBURST,CARVESIGNET,SKILLLAUNCHER);
+  if(skill.hasAnyEffect(SPELLATTACK,SPELLATTACKINSTANT,SKILLATTACKINSTANT,SKILLATKDRAININSTANT,
+   SPELLATKDRAIN,SPELLATKDRAININSTANT,BLEED,POISON,SIGNET,SIGNETBURST,CARVESIGNET))return true;
+  // Magic Implosion's skilllauncher (8776) is gated by preeffect="1" on its counter-dispel;
+  // never treat a dispel-only skilllauncher as unconditional damage filler on 0-buff targets.
+  return !skill.hasAnyEffect(DISPELBUFFCOUNTERATK) && skill.hasAnyEffect(SKILLLAUNCHER);
  }
  static boolean injured(List<Player> party) {
   return party.stream().anyMatch(p->!p.isDead() && 100.0*p.getLifeStats().getCurrentHp()/Math.max(1,p.getLifeStats().getMaxHp())<85);
@@ -112,7 +124,7 @@ final class PlayerBotEnemyUtility {
  static double utility(Player bot,PlayerBotSkills.Entry entry,Npc target) {
   if(target==null || target.isDead() || !target.isSpawned())return 0;
   double score=purge(entry.template()) ? purgePriority(bot.getPlayerClass(),purgeScore(bot,entry,target)) : 0;
-  if(PlayerBotSkills.canInterrupt(entry.template()) && target.isCasting()
+  if(PlayerBotSkills.canInterrupt(entry.template()) && !PlayerBotMarks.isFear(entry.template()) && target.isCasting()
    && !PlayerBotService.getInstance().isReserved(bot,target,PlayerBotRules.SkillKind.CONTROL))
    score=Math.max(score,interruptPriority(bot.getPlayerClass(),target));
   return score>0 && ready(bot,entry,target) ? score : 0;

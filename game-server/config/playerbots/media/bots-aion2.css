@@ -1,0 +1,350 @@
+/* Aion 2 Companions appearance on the existing Player Companions controls. */
+body.aion2-companions {
+    background: #11131a;
+    background-image: none;
+    color: #e6edf5;
+}
+
+body.aion2-companions:after {
+    -webkit-border-image: none;
+    border-image: none;
+    border: 0;
+}
+
+.aion2-companions #top,
+.aion2-companions footer {
+    background: #15181f;
+    background-image: none;
+    border-color: #7689a8;
+    color: #c2cfe2;
+}
+
+.aion2-companions .top-art {
+    opacity: .12;
+}
+
+.aion2-companions .brand {
+    color: #e6edf5;
+    text-shadow: none;
+}
+
+.aion2-companions .brand .mark {
+    color: #edd4a5;
+}
+
+.aion2-companions .title {
+    border-left-color: #3d485b;
+    color: #c2cfe2;
+}
+
+.aion2-companions .footer-note {
+    color: #9bb0ca;
+}
+
+.aion2-companions nav.sections {
+    background: #1a1e27;
+    background-image: none;
+    -webkit-border-image: none;
+    border-image: none;
+    border: 0;
+    border-right: 1px solid #3d485b;
+}
+
+.aion2-companions nav.sections button {
+    border: 1px solid #323b4c !important;
+    border-left: 3px solid transparent !important;
+    -webkit-border-image: none !important;
+    border-image: none !important;
+    background: #1e2430 !important;
+    background-image: none !important;
+    color: #d6ddeb !important;
+}
+
+.aion2-companions nav.sections button:hover {
+    background: #283040 !important;
+    border-color: #6f84a6 !important;
+    color: #f1f6ff !important;
+    outline: none;
+}
+
+.aion2-companions nav.sections button.selected {
+    background: #2f3d54 !important;
+    border-color: #a0bbef !important;
+    border-left: 3px solid #edd4a5 !important;
+    color: #fff2d4 !important;
+}
+
+.aion2-companions nav.sections .glyph {
+    border-color: #505d73;
+    background: #15181f;
+    color: #a0bbef;
+}
+
+.aion2-companions nav.sections button.selected .glyph {
+    border-color: #edd4a5;
+    color: #edd4a5;
+}
+
+.aion2-companions .nav-count {
+    color: #edd4a5;
+}
+
+.aion2-companions .glance {
+    border-top-color: #505d73;
+}
+
+.aion2-companions .glance-title {
+    color: #edd4a5;
+}
+
+.aion2-companions .stat-card strong,
+.aion2-companions .heading h2,
+.aion2-companions .heading h3,
+.aion2-companions .overview-head h4,
+.aion2-companions .build-auto strong,
+.aion2-companions .collection-toolbar .collection-results,
+.aion2-companions #quest-overview .quest-board-head h3,
+.aion2-companions #help-requests .quest-board-head h3 {
+    color: #e6edf5;
+}
+
+.aion2-companions .main-view,
+.aion2-companions .detail-panel,
+.aion2-companions .collection-back {
+    background: #15181f;
+    background-image: none;
+}
+
+.aion2-companions .party-list {
+    background: #181c24;
+    background-image: none;
+    border-right-color: #3d485b;
+}
+
+.aion2-companions .tabs,
+.aion2-companions .subtabs,
+.aion2-companions #roster-subtabs {
+    background: #1c1f28;
+    border-bottom-color: #3d485b;
+}
+
+.aion2-companions .bot-header,
+.aion2-companions .creation-form {
+    -webkit-border-image: none !important;
+    border-image: none !important;
+    border: 1px solid #505d73 !important;
+    border-radius: 3px;
+    background: #1c212c !important;
+    background-image: none !important;
+}
+
+.aion2-companions .bot-shade {
+    background: -webkit-gradient(linear, left top, right top, from(#1c212c), color-stop(.6, rgba(28, 33, 44, .88)), to(rgba(28, 33, 44, 0)));
+}
+
+.aion2-companions .control-panel,
+.aion2-companions .cube-panel,
+.aion2-companions .preset-card,
+.aion2-companions .creation-note,
+.aion2-companions .share-strip,
+.aion2-companions .keyboard-panel,
+.aion2-companions .mail-alt,
+.aion2-companions .transfer .bag,
+.aion2-companions .team-controls,
+.aion2-companions .preset-form,
+.aion2-companions .glance,
+.aion2-companions .stat-card,
+.aion2-companions .preset-member,
+.aion2-companions .origin-card,
+.aion2-companions .mission,
+.aion2-companions .catch-up,
+.aion2-companions .filters,
+.aion2-companions #view-roster .filters,
+.aion2-companions .heading,
+.aion2-companions .pagination,
+.aion2-companions .item,
+.aion2-companions .quest,
+.aion2-companions .activity-row,
+.aion2-companions .collection-toolbar,
+.aion2-companions .quest-journals,
+.aion2-companions .quest-table,
+.aion2-companions .help-mine,
+.aion2-companions .overview-tile,
+.aion2-companions .build-auto,
+.aion2-companions .benefit-mission,
+.aion2-companions .benefit-reward {
+    -webkit-border-image: none !important;
+    border-image: none !important;
+    border: 1px solid #3d485b !important;
+    border-radius: 3px;
+    background: #1a1e27 !important;
+    background-image: none !important;
+}
+
+.aion2-companions .detail-panel .control-panel {
+    background: #1a1e27 !important;
+    border-color: #3d485b !important;
+}
+
+.aion2-companions .control-panel .control-panel,
+.aion2-companions .team-controls .control-panel,
+.aion2-companions .detail-panel .item,
+.aion2-companions .detail-panel .quest,
+.aion2-companions .help-detail,
+.aion2-companions .quest-titles {
+    background: #15181f !important;
+    border-color: #323b4c !important;
+}
+
+.aion2-companions .control-panel:before,
+.aion2-companions .detail-panel .control-panel:before {
+    display: none;
+}
+
+.aion2-companions .bot-summary,
+.aion2-companions .human-member {
+    -webkit-border-image: none !important;
+    border-image: none !important;
+    border: 1px solid #323b4c !important;
+    border-radius: 3px;
+    background: #1c212c !important;
+    background-image: none !important;
+}
+
+.aion2-companions .bot-summary:hover {
+    border-color: #8298bc !important;
+    background: #242c3b !important;
+}
+
+.aion2-companions .bot-summary.selected {
+    border-color: #a0bbef !important;
+    background: #2d3a50 !important;
+}
+
+.aion2-companions .bot-summary.selected:after {
+    border-right-color: #a0bbef;
+}
+
+.aion2-companions button:not(.collection-front):not(.doll-pick):not(.cube-slot):not(.order):not(.quest-link) {
+    -webkit-border-image: none !important;
+    border-image: none !important;
+    border: 1px solid #435066 !important;
+    border-radius: 3px;
+    background: #262e3b !important;
+    background-image: none !important;
+    color: #d6ddeb !important;
+    text-shadow: none !important;
+}
+
+.aion2-companions button:not(.collection-front):not(.doll-pick):not(.cube-slot):not(.order):not(.quest-link):hover {
+    background: #333e50 !important;
+    border-color: #8298bc !important;
+    color: #f1f6ff !important;
+    outline: none;
+}
+
+.aion2-companions button.primary:not(.collection-front) {
+    background: #655735 !important;
+    border-color: #b99e65 !important;
+    color: #fff0d3 !important;
+}
+
+.aion2-companions button.primary:not(.collection-front):hover {
+    background: #77663f !important;
+    border-color: #e5ce96 !important;
+    color: #fff !important;
+}
+
+.aion2-companions button.on,
+.aion2-companions .tabs button.selected,
+.aion2-companions .subtabs button.selected,
+.aion2-companions .benefit-tabs button[aria-selected="true"] {
+    background: #33445f !important;
+    border-color: #a0bbef !important;
+    color: #eef5ff !important;
+}
+
+.aion2-companions button:disabled:not(.collection-front):not(.doll-pick):not(.cube-slot):not(.order) {
+    background: #1a2029 !important;
+    border-color: #2a3342 !important;
+    color: #8390a3 !important;
+}
+
+.aion2-companions button.order {
+    border: 1px solid #4e596b !important;
+    background: #15181f !important;
+}
+
+.aion2-companions button.order:hover {
+    border-color: #a0bbef !important;
+}
+
+.aion2-companions input,
+.aion2-companions select,
+.aion2-companions #view-roster .filters input,
+.aion2-companions #view-roster .filters select,
+.aion2-companions .collection-rename input,
+.aion2-companions .collection-arrange select {
+    -webkit-border-image: none !important;
+    border-image: none !important;
+    border: 1px solid #4e596b !important;
+    border-radius: 3px;
+    background: #15181f !important;
+    background-image: none !important;
+    color: #e6edf5 !important;
+}
+
+.aion2-companions input:focus,
+.aion2-companions select:focus,
+.aion2-companions button:focus {
+    outline: 1px solid #a0bbef;
+}
+
+.aion2-companions option {
+    background: #15181f;
+    color: #e6edf5;
+}
+
+.aion2-companions .bot-state,
+.aion2-companions .status-pill,
+.aion2-companions kbd {
+    -webkit-border-image: none !important;
+    border-image: none !important;
+    border: 1px solid #505d73 !important;
+    background: #1c222d !important;
+    background-image: none !important;
+    color: #d6e4f5;
+}
+
+.aion2-companions .step-number {
+    background: #655735 !important;
+    border-color: #b99e65 !important;
+    color: #fff0d3 !important;
+}
+
+.aion2-companions .collection-heading {
+    background: #1a1e27 !important;
+    border-bottom-color: #505d73 !important;
+}
+
+.aion2-companions .quest-line {
+    border-top-color: #272f3d;
+}
+
+.aion2-companions .quest-titles > *:nth-child(n),
+.aion2-companions .heading .ornament,
+.aion2-companions label,
+.aion2-companions .ticket-balance,
+.aion2-companions .collection-status {
+    color: #edd4a5;
+}
+
+.aion2-companions .bag-toolbar {
+    background: #15181f;
+    border-color: #323b4c;
+}
+
+.aion2-companions .discard-confirm {
+    background: #21161b;
+    border-color: #8a4a42;
+}

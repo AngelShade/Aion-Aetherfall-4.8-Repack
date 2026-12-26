@@ -45,7 +45,7 @@ final class CentralMarketPreferences {
         try(Connection c=DatabaseFactory.getConnection()){result.put("alwaysMax",load(c,player.getAccount().getId()));}
     }
     static boolean marketTransferable(Item item) {
-        return !item.isEquipped()&&item.isTradeable()&&item.getExpireTime()==0&&item.getPendingTuneResult()==null&&eligible(item.getItemTemplate());
+        return !item.isEquipped()&&!item.getItemTemplate().isKinah()&&item.getPendingTuneResult()==null&&eligible(item.getItemTemplate());
     }
     public static void decorateItem(Map<String,Object> result,Item item,int source) {
         result.put("marketTransferable",source!=125&&marketTransferable(item));

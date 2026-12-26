@@ -63,6 +63,11 @@ public final class CentralMarketService {
 	private CentralMarketService() {}
 
 	public static void start() throws Exception {
+		if (!CentralMarketSimulationConfig.MARKET_ENABLED) {
+			ready = false;
+			log.info("Central Market is disabled by configuration (gameserver.central.market.enable = false)");
+			return;
+		}
 		try (Connection c = DatabaseFactory.getConnection()) {
 			cleanupCancelledSimulation(c);
 		}
@@ -78,17 +83,35 @@ public final class CentralMarketService {
 		catalogCategories = templates.stream().collect(Collectors.toUnmodifiableMap(ItemTemplate::getTemplateId,CentralMarketService::category));
 		try (Connection c = DatabaseFactory.getConnection()) {
 			c.setAutoCommit(false);
-			for (ItemTemplate t : templates) catalog(c, t, t.getTemplateId() + ":0:0", 0, 0);
+			long seedNow = System.currentTimeMillis();
+			try (PreparedStatement seedStmt = c.prepareStatement(
+				"INSERT IGNORE INTO central_market_catalog(variant,item_id,enchant,tempering,base_price,floor_price,ceiling_price,updated_at,previous_price) VALUES(?,?,0,0,?,?,?,?,?)")) {
+				int seeded = 0;
+				for (ItemTemplate t : templates) {
+					long seed = economySeed(t, 0, 0);
+					bind(seedStmt, t.getTemplateId() + ":0:0", t.getTemplateId(), seed, Math.max(1, seed / 2), Math.min(CentralMarketRules.MAX_KINAH, seed * 2), seedNow, seed);
+					seedStmt.addBatch();
+					if (++seeded % 1000 == 0) seedStmt.executeBatch();
+				}
+				seedStmt.executeBatch();
+			}
 			// Retire obsolete virtual quotes before any matching; never cancel a human's order or escrow.
 			CentralMarketSimulation.disable(c);
 			migrateEconomy(c);
 			reappraise(c);
+			reappraisePriceScale(c);
+			// Give untouched rows created with default updated_at=0 their full 8-hour window before demand drift.
+			update(c, "UPDATE central_market_catalog SET updated_at=? WHERE updated_at=0", seedNow);
 			CentralMarketSettlement.migrate(c);
+			List<Integer> startupMergedIds = new ArrayList<>();
+			int consolidated = consolidateExistingMarketStacks(c, startupMergedIds);
 			c.commit();
+			for (int releasedId : startupMergedIds) IDFactory.getInstance().releaseId(releasedId);
+			if (consolidated > 0) log.info("Central Market startup consolidated {} duplicate stackable Market Warehouse rows", consolidated);
 		}
 		ready = true;
 		long tick=Math.max(200,Math.min(5000,Math.max(1,CentralMarketSimulationConfig.TICK_SECONDS)*1000L/Math.max(1,(CentralMarketSimulationConfig.CATALOG_BATCH+39)/40)));
-		MAINTENANCE.scheduleAtFixedRate(CentralMarketService::maintain, 1000, tick, TimeUnit.MILLISECONDS);
+		MAINTENANCE.scheduleWithFixedDelay(CentralMarketService::maintain, 1000, tick, TimeUnit.MILLISECONDS);
 		log.info("Central Market ready: {} tradeable templates, database custody enabled", templates.size());
 	}
 
@@ -145,6 +168,10 @@ public final class CentralMarketService {
 		return deleted;
 	}
 
+	public static boolean isReady() {
+		return ready;
+	}
+
 	/** Ends maintenance before the database pool closes; a pass already running finishes its transaction. */
 	public static void stop() {
 		MAINTENANCE.shutdown();
@@ -154,12 +181,11 @@ public final class CentralMarketService {
 	}
 
 	public static boolean eligible(ItemTemplate t) {
-		if (!ItemEligibility.isPlayerItem(t) || !visibleInStorage(t) || !CentralMarketHttpService.hasClientItem(t.getTemplateId()) || !t.isTradeable() || t.isKinah() || t.getExtraInventoryId() >= 0 || t.getExpireTime() != 0 || t.getPrice() < 0
-			|| ((t.isWeapon() || t.isArmor() || t.isStigma()) && t.getLevel() > GSConfig.PLAYER_MAX_LEVEL)) return false;
+		if (!ItemEligibility.isPlayerItem(t) || !visibleInStorage(t) || !CentralMarketHttpService.hasClientItem(t.getTemplateId()) || t.isKinah() || t.getExtraInventoryId() >= 0 || t.getPrice() < 0)
+			return false;
 		String n = t.getName().toLowerCase(Locale.ROOT);
-		return !n.isBlank() && !n.matches(".*(test|debug|dummy|prototype|placeholder|prop weapon|prop sword).*" ) && !n.matches(".*\\bprop\\s*(sword|dagger|bow|staff|shield|mace).*" ) && !n.endsWith(" form") && !n.contains("npc")
-			&& !n.startsWith("[temp") && (!(t.isWeapon() || t.isArmor()) || t.getPrice() != 5)
-			&& !com.aionemu.gameserver.services.trade.MarketPolicy.excluded(t);
+		return !n.isBlank() && !n.matches(".*(test|debug|dummy|prototype|placeholder|prop weapon|prop sword).*") && !n.matches(".*\\bprop\\s*(sword|dagger|bow|staff|shield|mace).*") && !n.endsWith(" form") && !n.contains("npc")
+			&& !n.startsWith("[temp");
 	}
 
 	static boolean visibleInStorage(ItemTemplate t) {
@@ -200,12 +226,25 @@ public final class CentralMarketService {
 
 	static void catalog(Connection c, ItemTemplate t, String key, int enchant, int tempering) throws SQLException {
 		long seed = economySeed(t,enchant,tempering);
-		update(c, "INSERT IGNORE INTO central_market_catalog(variant,item_id,enchant,tempering,base_price,floor_price,ceiling_price,previous_price) VALUES(?,?,?,?,?,?,?,?)",
-			key, t.getTemplateId(), enchant, tempering, seed, Math.max(1, seed / 2), Math.min(CentralMarketRules.MAX_KINAH, seed * 2), seed);
+		update(c, "INSERT IGNORE INTO central_market_catalog(variant,item_id,enchant,tempering,base_price,floor_price,ceiling_price,updated_at,previous_price) VALUES(?,?,?,?,?,?,?,?,?)",
+			key, t.getTemplateId(), enchant, tempering, seed, Math.max(1, seed / 2), Math.min(CentralMarketRules.MAX_KINAH, seed * 2), System.currentTimeMillis(), seed);
+	}
+
+	public static long scalePrice(ItemTemplate t, long rawPrice) {
+		int scale = Math.clamp(CentralMarketSimulationConfig.PRICE_SCALE_PERCENT, 10, 10000);
+		if (scale == 100)
+			return rawPrice;
+		long scaled = java.math.BigInteger.valueOf(Math.max(1L, rawPrice))
+			.multiply(java.math.BigInteger.valueOf(scale))
+			.divide(java.math.BigInteger.valueOf(100))
+			.min(java.math.BigInteger.valueOf(CentralMarketRules.MAX_KINAH))
+			.longValueExact();
+		long floor = t == null ? 1L : EconomyPrices.retailFloor(t);
+		return Math.max(floor, Math.max(1L, scaled));
 	}
 
 	private static long economySeed(ItemTemplate t,int enchant,int tempering) {
-		return EconomyPrices.enhanced(t,enchant,tempering);
+		return scalePrice(t, EconomyPrices.enhanced(t,enchant,tempering));
 	}
 
 	/** Existing databases need the same appraisal as new entries, once. No player assets are rewritten. */
@@ -249,6 +288,32 @@ public final class CentralMarketService {
 		}
 		update(c,"INSERT INTO central_market_economy_versions VALUES(?,?)",ECONOMY_VERSION,System.currentTimeMillis());
 		log.info("Central Market economy v{}: {} catalogue rows re-appraised",ECONOMY_VERSION,count);
+	}
+
+	private static void reappraisePriceScale(Connection c) throws SQLException {
+		int scale = Math.clamp(CentralMarketSimulationConfig.PRICE_SCALE_PERCENT, 10, 10000);
+		update(c, "CREATE TABLE IF NOT EXISTS central_market_settings (setting_key VARCHAR(64) NOT NULL PRIMARY KEY, setting_value VARCHAR(64) NOT NULL, updated_at BIGINT NOT NULL) ENGINE=InnoDB");
+		var saved = row(c, "SELECT setting_value FROM central_market_settings WHERE setting_key='price_scale_percent'");
+		int previous = saved == null ? 100 : Integer.parseInt(str(saved, "setting_value"));
+		if (previous == scale)
+			return;
+		int count = 0;
+		try (var statement = c.prepareStatement("UPDATE central_market_catalog SET previous_price=base_price,base_price=?,floor_price=?,ceiling_price=?,updated_at=? WHERE variant=?")) {
+			for (var entry : rows(c, "SELECT variant,item_id,enchant,tempering FROM central_market_catalog")) {
+				var template = DataManager.ITEM_DATA.getItemTemplate((int) lng(entry, "item_id"));
+				if (template == null || !eligible(template))
+					continue;
+				long seed = economySeed(template, (int) lng(entry, "enchant"), (int) lng(entry, "tempering"));
+				bind(statement, seed, Math.max(1, seed / 2), Math.min(CentralMarketRules.MAX_KINAH, seed * 2), System.currentTimeMillis(), str(entry, "variant"));
+				statement.addBatch();
+				if (++count % 500 == 0)
+					statement.executeBatch();
+			}
+			statement.executeBatch();
+		}
+		update(c, "INSERT INTO central_market_settings(setting_key,setting_value,updated_at) VALUES('price_scale_percent',?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_at=VALUES(updated_at)",
+			Integer.toString(scale), System.currentTimeMillis());
+		log.info("Central Market price scale changed {}% -> {}%: {} catalogue rows re-appraised", previous, scale, count);
 	}
 
 	public static String action(Player p, Map<String,String> a, String requestId) throws Exception {
@@ -408,8 +473,8 @@ public final class CentralMarketService {
 							case "transferBatch" -> transferBatch(c,p,a,committed);
 							case "kinah" -> kinah(c,p,a,committed,allocated);
 							case "buy", "sell" -> order(c,p,a,allocated,committed);
-							case "cancel" -> cancel(c, account, number(a,"order"));
-							case "collect" -> CentralMarketSettlement.collect(c,account,number(a,"order"),AetherfallBoonService.marketReturn(p));
+							case "cancel" -> cancel(c, account, number(a,"order"), committed);
+							case "collect" -> CentralMarketSettlement.collect(c,account,number(a,"order"),AetherfallBoonService.marketReturn(p),committed);
 							case "favorite" -> favorite(c,account,(int)number(a,"item"));
 							case "saveSearch" -> saveSearch(c,account,a);
 							default -> throw new IllegalArgumentException("Unknown market action.");
@@ -457,8 +522,8 @@ public final class CentralMarketService {
 			throw new IllegalArgumentException("Item or quantity changed. Refresh the warehouse.");
 		if (source == MARKET && row(c,"SELECT item_unique_id FROM central_market_stock WHERE item_unique_id=? AND account_id=? AND order_id IS NULL FOR UPDATE",id,account) == null)
 			throw new IllegalArgumentException("This item is reserved for a sale.");
-		if (target == MARKET && (!eligible(item.getItemTemplate()) || !item.isTradeable() || item.getExpireTime() != 0 || item.getPendingTuneResult() != null))
-			throw new IllegalArgumentException("Only tradeable, permanent items can enter Market Warehouse.");
+		if (target == MARKET && (!eligible(item.getItemTemplate()) || item.getPendingTuneResult() != null))
+			throw new IllegalArgumentException("This item cannot enter Market Warehouse right now.");
 		Item merge = destination == null || !item.getItemTemplate().isStackable() ? null : destination.getItemsByItemId(item.getItemId()).stream()
 			.filter(i -> variant(i).equals(variant(item)) && i.isSoulBound()==item.isSoulBound() && i.getExpireTime()==item.getExpireTime()
 				&& i.getActivationCount()==item.getActivationCount() && i.getItemCount() <= item.getItemTemplate().getMaxStackCount() - qty).findFirst().orElse(null);
@@ -476,13 +541,18 @@ public final class CentralMarketService {
 		if (origin != null) persistStones(c,item);
 		int movedId = split ? split(c,id,qty,allocated) : id;
 		int owner = target == 2 || target == MARKET ? account : p.getObjectId();
-		update(c,"UPDATE inventory SET item_owner=?,item_location=?,slot=65535 WHERE item_unique_id=?",owner,target,movedId);
+		if (target == MARKET)
+			update(c,"UPDATE inventory SET item_owner=?,item_location=?,is_soul_bound=0,slot=65535 WHERE item_unique_id=?",owner,target,movedId);
+		else
+			update(c,"UPDATE inventory SET item_owner=?,item_location=?,slot=65535 WHERE item_unique_id=?",owner,target,movedId);
 		if (source == MARKET && !split) update(c,"DELETE FROM central_market_stock WHERE item_unique_id=?",id);
+		List<Integer> mergedMarketIds = new ArrayList<>();
 		if (target == MARKET) {
 			String key = variant(item);
 			catalog(c,item.getItemTemplate(),key,item.getEnchantLevel(),item.getTempering());
 			update(c,"UPDATE central_market_catalog SET attributes_json=? WHERE variant=?",com.aionemu.commons.utils.Json.write(itemView(item,MARKET).get("attributes")),key);
 			update(c,"INSERT INTO central_market_stock(item_unique_id,account_id,variant) VALUES(?,?,?)",movedId,account,key);
+			consolidateMarketStacks(c,account,item.getItemId(),mergedMarketIds);
 		}
 		long remaining = item.getItemCount() - qty;
 		Item prepared = split && destination != null ? InventoryDAO.loadTransactionItem(c,movedId) : item;
@@ -512,7 +582,10 @@ public final class CentralMarketService {
 					if(destination.add(moved)==null) throw new IllegalStateException("Destination rejected committed item");
 					moved.setPersistentState(PersistentState.UPDATED);
 				}
-			} else if (!split) { moved.setItemLocation(MARKET); moved.setPersistentState(PersistentState.UPDATED); }
+			} else {
+				if (!split && !mergedMarketIds.contains(movedId)) { moved.setItemLocation(MARKET); moved.setSoulBound(false); moved.setPersistentState(PersistentState.UPDATED); }
+				for (int releasedId : mergedMarketIds) IDFactory.getInstance().releaseId(releasedId);
+			}
 		});
 		return "Transferred " + qty + " " + item.getItemName() + ".";
 	}
@@ -584,7 +657,7 @@ public final class CentralMarketService {
 				|| destination != null && ItemRestrictionService.isItemRestrictedTo(p,item,destination.getStorageType()))
 				throw new IllegalArgumentException(item.getItemName() + " cannot be transferred to this warehouse. No items were transferred.");
 			if (target == MARKET) {
-				if (!eligible(item.getItemTemplate()) || !item.isTradeable() || item.getExpireTime() != 0 || item.getPendingTuneResult() != null)
+				if (!eligible(item.getItemTemplate()) || item.getPendingTuneResult() != null)
 					throw new IllegalArgumentException(item.getItemName() + " cannot enter Market Warehouse. No items were transferred.");
 				long unitVolume = CentralMarketRules.volume(category(item.getItemTemplate()));
 				if (item.getItemCount() > (AetherfallBoonService.marketVolume(p) - marketVolume) / unitVolume)
@@ -603,19 +676,28 @@ public final class CentralMarketService {
 			if (saved == null || lng(saved,"item_count") != item.getItemCount()) throw new IllegalArgumentException("Destination items changed. No items were transferred.");
 		}
 		persistBatch(c,selected,plan,source,target,account,owner);
+		List<Integer> mergedMarketIds = new ArrayList<>();
+		if (target == MARKET) {
+			Set<Integer> mergedItems = new LinkedHashSet<>();
+			for (Item item : selected) if (mergedItems.add(item.getItemId())) consolidateMarketStacks(c,account,item.getItemId(),mergedMarketIds);
+		}
 		committed.add(() -> {
 			for (Item item : selected) if (origin != null) {
 				origin.remove(item); ItemPacketService.sendItemDeletePacket(p,origin.getStorageType(),item,ItemDeleteType.MOVE);
 			}
 			for (var entry : plan.counts().entrySet()) {
-				Item item = entry.getKey(); item.setItemCount(entry.getValue());
+				Item item = entry.getKey();
+				if (mergedMarketIds.contains(item.getObjectId())) continue;
+				item.setItemCount(entry.getValue());
 				if (plan.additions().contains(item)) {
 					item.setEquipmentSlot(65535); item.setItemLocation(target);
+					if (target == MARKET) item.setSoulBound(false);
 					if (destination != null && destination.add(item) == null) throw new IllegalStateException("Destination rejected committed batch item");
 				} else ItemPacketService.sendItemUpdatePacket(p,destination.getStorageType(),item,ItemUpdateType.INC_ITEM_COLLECT);
 				item.setPersistentState(PersistentState.UPDATED);
 			}
 			for (Item item : plan.merges().keySet()) IDFactory.getInstance().releaseId(item.getObjectId());
+			for (int releasedId : mergedMarketIds) IDFactory.getInstance().releaseId(releasedId);
 		});
 		return "Transferred " + selected.size() + (selected.size() == 1 ? " item stack." : " item stacks.");
 	}
@@ -626,7 +708,10 @@ public final class CentralMarketService {
 			if (source == MARKET) update(c,"DELETE FROM central_market_stock WHERE item_unique_id=?",item.getObjectId());
 			if (plan.merges().containsKey(item)) update(c,"DELETE FROM inventory WHERE item_unique_id=?",item.getObjectId());
 			else {
-				update(c,"UPDATE inventory SET item_owner=?,item_location=?,slot=65535 WHERE item_unique_id=?",owner,target,item.getObjectId());
+				if (target == MARKET)
+					update(c,"UPDATE inventory SET item_owner=?,item_location=?,is_soul_bound=0,slot=65535 WHERE item_unique_id=?",owner,target,item.getObjectId());
+				else
+					update(c,"UPDATE inventory SET item_owner=?,item_location=?,slot=65535 WHERE item_unique_id=?",owner,target,item.getObjectId());
 				if (target == MARKET) {
 					String key = variant(item); catalog(c,item.getItemTemplate(),key,item.getEnchantLevel(),item.getTempering());
 					update(c,"UPDATE central_market_catalog SET attributes_json=? WHERE variant=?",com.aionemu.commons.utils.Json.write(itemView(item,MARKET).get("attributes")),key);
@@ -690,7 +775,6 @@ public final class CentralMarketService {
 				throw new IllegalArgumentException("Select an available Market Warehouse item.");
 			key = variant(stock);
 			if (qty > stock.getItemCount()) throw new IllegalArgumentException("Not enough items in Market Warehouse.");
-			if (!stock.isTradeable()) throw new IllegalArgumentException("This item cannot be traded.");
 		}
 		Map<String,Object> entry = row(c,"SELECT * FROM central_market_catalog WHERE variant=? FOR UPDATE",key);
 		if (entry == null) throw new IllegalArgumentException("Select a market item.");
@@ -792,7 +876,7 @@ public final class CentralMarketService {
 					id=(int)lng(held,"item_unique_id");
 					if(qty<lng(held,"item_count")) { id=split(c,id,qty,allocated);update(c,"INSERT INTO central_market_stock(item_unique_id,account_id,variant,order_id) VALUES(?,?,?,?)",id,buyer,key,buyId); }
 					else update(c,"UPDATE central_market_stock SET account_id=?,order_id=? WHERE item_unique_id=?",buyer,buyId,id);
-					update(c,"UPDATE inventory SET item_owner=?,slot=65535 WHERE item_unique_id=?",buyer,id);
+					update(c,"UPDATE inventory SET item_owner=?,is_soul_bound=0,slot=65535 WHERE item_unique_id=?",buyer,id);
 				}
 				update(c,"INSERT IGNORE INTO central_market_settlements(order_id) VALUES(?)",buyId);
 				if(refund>0) credit(c,buyer,refund);
@@ -827,11 +911,110 @@ public final class CentralMarketService {
 		return owner;
 	}
 
+	static int parseVariantItemId(String variant) {
+		if (variant == null) return 0;
+		int colon = variant.indexOf(':');
+		if (colon <= 0) return 0;
+		try { return Integer.parseInt(variant.substring(0, colon)); }
+		catch (NumberFormatException e) { return 0; }
+	}
+
+	static record MarketStackRow(int objectId, String groupKey, long count) {}
+	static record MarketStackOp(int targetId, long targetCount, int sourceId, long sourceRemaining) {
+		boolean absorbed() { return sourceRemaining <= 0; }
+	}
+
+	/** Pure greedy bin-packing of compatible unreserved Market Warehouse stacks up to maxStack (item-count conserving). */
+	static List<MarketStackOp> planMarketStackMerges(List<MarketStackRow> rows, long maxStack) {
+		if (rows == null || rows.size() <= 1 || maxStack <= 1) return List.of();
+		Map<String, List<MarketStackRow>> grouped = new LinkedHashMap<>();
+		for (var r : rows) grouped.computeIfAbsent(r.groupKey(), k -> new ArrayList<>()).add(r);
+		List<MarketStackOp> ops = new ArrayList<>();
+		for (var group : grouped.values()) {
+			if (group.size() <= 1) continue;
+			int targetId = 0;
+			long targetCount = 0;
+			for (var row : group) {
+				if (row.count() <= 0) continue;
+				if (targetId == 0) {
+					if (row.count() < maxStack) { targetId = row.objectId(); targetCount = row.count(); }
+					continue;
+				}
+				long space = maxStack - targetCount;
+				if (row.count() <= space) {
+					targetCount += row.count();
+					ops.add(new MarketStackOp(targetId, targetCount, row.objectId(), 0));
+					if (targetCount >= maxStack) { targetId = 0; targetCount = 0; }
+				} else if (space > 0) {
+					long leftover = row.count() - space;
+					ops.add(new MarketStackOp(targetId, maxStack, row.objectId(), leftover));
+					if (leftover < maxStack) { targetId = row.objectId(); targetCount = leftover; }
+					else { targetId = 0; targetCount = 0; }
+				} else {
+					if (row.count() < maxStack) { targetId = row.objectId(); targetCount = row.count(); }
+					else { targetId = 0; targetCount = 0; }
+				}
+			}
+		}
+		return ops;
+	}
+
+	/** Merges compatible unreserved stackable rows in Market Warehouse up to maxStackCount; never touches reserved order stock. */
+	static int consolidateMarketStacks(Connection c, int account, int itemId, List<Integer> released) throws SQLException {
+		if (itemId <= 0 || DataManager.ITEM_DATA == null) return 0;
+		ItemTemplate template = DataManager.ITEM_DATA.getItemTemplate(itemId);
+		if (template == null || !template.isStackable() || template.isWeapon() || template.isArmor() || template.getMaxStackCount() <= 1) return 0;
+		List<Map<String,Object>> saved = rows(c,
+			"SELECT s.item_unique_id,s.variant,i.item_count,i.expire_time,i.activation_count,i.is_soul_bound "
+			+ "FROM central_market_stock s JOIN inventory i USING(item_unique_id) "
+			+ "WHERE s.account_id=? AND s.order_id IS NULL AND i.item_owner=? AND i.item_location=? AND i.item_id=? "
+			+ "ORDER BY i.item_count DESC,s.item_unique_id ASC FOR UPDATE", account, account, MARKET, itemId);
+		if (saved.size() <= 1) return 0;
+		List<MarketStackRow> items = new ArrayList<>(saved.size());
+		for (var r : saved) {
+			String key = str(r, "variant") + "|" + lng(r, "expire_time") + "|" + lng(r, "activation_count") + "|" + lng(r, "is_soul_bound");
+			items.add(new MarketStackRow((int) lng(r, "item_unique_id"), key, lng(r, "item_count")));
+		}
+		List<MarketStackOp> ops = planMarketStackMerges(items, template.getMaxStackCount());
+		int merged = 0;
+		for (var op : ops) {
+			update(c, "UPDATE inventory SET item_count=? WHERE item_unique_id=?", op.targetCount(), op.targetId());
+			if (op.absorbed()) {
+				update(c, "DELETE FROM central_market_stock WHERE item_unique_id=?", op.sourceId());
+				update(c, "DELETE FROM inventory WHERE item_unique_id=?", op.sourceId());
+				if (released != null) released.add(op.sourceId());
+				merged++;
+			} else {
+				update(c, "UPDATE inventory SET item_count=? WHERE item_unique_id=?", op.sourceRemaining(), op.sourceId());
+			}
+		}
+		return merged;
+	}
+
+	private static int consolidateExistingMarketStacks(Connection c, List<Integer> released) throws SQLException {
+		int total = 0;
+		for (var pair : rows(c,
+			"SELECT s.account_id,i.item_id FROM central_market_stock s JOIN inventory i USING(item_unique_id) "
+			+ "WHERE s.order_id IS NULL AND i.item_location=? GROUP BY s.account_id,i.item_id HAVING COUNT(*)>1", MARKET)) {
+			total += consolidateMarketStacks(c, (int) lng(pair, "account_id"), (int) lng(pair, "item_id"), released);
+		}
+		return total;
+	}
+
 	private static String cancel(Connection c, int account, long id) throws SQLException {
+		return cancel(c, account, id, null);
+	}
+
+	private static String cancel(Connection c, int account, long id, List<Runnable> committed) throws SQLException {
 		Map<String,Object> order = row(c,"SELECT * FROM central_market_orders WHERE id=? AND account_id=? FOR UPDATE",id,account);
 		if (order == null || !Set.of("OPEN","QUEUED").contains(str(order,"state"))) throw new IllegalArgumentException("This order has already completed or been cancelled.");
 		if (str(order,"side").equals("B")) credit(c,account,CentralMarketRules.total(lng(order,"price"),lng(order,"remaining")));
-		else update(c,"UPDATE central_market_stock SET order_id=NULL WHERE order_id=? AND account_id=?",id,account);
+		else {
+			update(c,"UPDATE central_market_stock SET order_id=NULL WHERE order_id=? AND account_id=?",id,account);
+			List<Integer> mergedIds = new ArrayList<>();
+			consolidateMarketStacks(c,account,parseVariantItemId(str(order,"variant")),mergedIds);
+			if (committed != null && !mergedIds.isEmpty()) committed.add(() -> { for (int releasedId : mergedIds) IDFactory.getInstance().releaseId(releasedId); });
+		}
 		update(c,"UPDATE central_market_orders SET state='CANCELLED' WHERE id=?",id);
 		return "Order cancelled. Remaining items or Kinah returned to Market Warehouse.";
 	}
@@ -867,12 +1050,17 @@ public final class CentralMarketService {
 		try {
 			long now=System.currentTimeMillis();
 			Set<String> keys=new LinkedHashSet<>();
+			Set<String> dueQueued=new LinkedHashSet<>();
 			// Read the work list, then return the connection. Holding it across the per-variant
 			// transactions below kept 2 of the pool's connections busy on almost every pass, and
 			// the in-game web windows (Market, Cash Shop, Wardrobe...) queued behind it.
 			long phase=System.nanoTime();
 			try(Connection lookup=DatabaseFactory.getConnection()) {
-				for(var r:rows(lookup,"SELECT DISTINCT variant FROM central_market_orders WHERE state='QUEUED' AND available_at<=? AND account_id<>0",now)) keys.add(str(r,"variant"));
+				for(var r:rows(lookup,"SELECT DISTINCT variant FROM central_market_orders WHERE state='QUEUED' AND available_at<=?",now)) {
+					String variant=str(r,"variant");
+					dueQueued.add(variant);
+					keys.add(variant);
+				}
 				// Placing an order already matches it. Open orders only need a periodic look for
 				// new quotes; rechecking them on every pass kept the shared lock permanently busy.
 				if(now>=nextOpenScan) {
@@ -904,7 +1092,8 @@ public final class CentralMarketService {
 				try(Connection c=DatabaseFactory.getConnection()) {
 					c.setAutoCommit(false);
 					try {
-						update(c,"UPDATE central_market_orders SET state='OPEN' WHERE variant=? AND state='QUEUED' AND available_at<=?",key,now);
+						if(dueQueued.contains(key))
+							update(c,"UPDATE central_market_orders SET state='OPEN' WHERE variant=? AND state='QUEUED' AND available_at<=?",key,now);
 						Map<String,Object> entry=row(c,"SELECT * FROM central_market_catalog WHERE variant=?",key);
 						if(entry==null) continue;
 						boolean real=row(c,"SELECT id FROM central_market_orders WHERE variant=? AND account_id<>0 AND state='OPEN' LIMIT 1",key)!=null;
@@ -925,9 +1114,18 @@ public final class CentralMarketService {
 			if(now>=housekeepingAt) {
 				phase=System.nanoTime();
 				housekeepingAt=now+60_000;
+				List<Long> staleOrders=new ArrayList<>();
 				try(Connection lookup=DatabaseFactory.getConnection()) {
 					update(lookup,"DELETE FROM central_market_requests WHERE created_at<?",now-7*86400000L);
-					update(lookup,"DELETE FROM central_market_orders WHERE account_id=0 AND state='CANCELLED' AND id NOT IN (SELECT buy_order FROM central_market_trades) AND id NOT IN (SELECT sell_order FROM central_market_trades) LIMIT 10000");
+					for(var r:rows(lookup,"SELECT id FROM central_market_orders WHERE account_id=0 AND state='CANCELLED' AND id NOT IN (SELECT buy_order FROM central_market_trades) AND id NOT IN (SELECT sell_order FROM central_market_trades) LIMIT 1000"))
+						staleOrders.add(lng(r,"id"));
+				}
+				if(!staleOrders.isEmpty()) {
+					// Serialize virtual-quote cleanup with order/simulation writes on central_market_orders to prevent InnoDB deadlocks.
+					String ids=staleOrders.stream().map(Object::toString).collect(Collectors.joining(","));
+					LOCK.lock();try(Connection cleanup=DatabaseFactory.getConnection()) {
+						update(cleanup,"DELETE FROM central_market_orders WHERE account_id=0 AND state='CANCELLED' AND id IN ("+ids+")");
+					} finally { LOCK.unlock(); }
 				}
 				housekeepingNanos=System.nanoTime()-phase;
 			}
@@ -992,6 +1190,105 @@ public final class CentralMarketService {
 			Map<String,Object> entry = row(c,"SELECT base_price FROM central_market_catalog WHERE variant=?",variant(item));
 			return entry==null ? 0 : lng(entry,"base_price");
 		}
+	}
+
+	/** Live Central Market unit price for a single item instance (catalog variant -> plain grade -> economy appraisal). */
+	public static long liveUnitPrice(Item item) {
+		if (item == null || item.getItemTemplate() == null || item.getItemTemplate().isKinah()) return 0;
+		ItemTemplate template = item.getItemTemplate();
+		String exact = variant(item), grade = item.getItemId() + ":" + item.getEnchantLevel() + ":" + item.getTempering();
+		if (ready) {
+			try (Connection c = DatabaseFactory.getConnection()) {
+				Map<String,Object> entry = row(c, "SELECT base_price FROM central_market_catalog WHERE variant=?", exact);
+				if (entry != null && lng(entry, "base_price") > 0) return lng(entry, "base_price");
+				if (!exact.equals(grade)) {
+					entry = row(c, "SELECT base_price FROM central_market_catalog WHERE variant=?", grade);
+					if (entry != null && lng(entry, "base_price") > 0) return lng(entry, "base_price");
+				}
+			} catch (SQLException ignored) {}
+		}
+		return Math.max(1L, economySeed(template, item.getEnchantLevel(), item.getTempering()));
+	}
+
+	/** Batched live Central Market unit prices keyed by item objectId for companion inventory snapshots (single SQL round-trip per chunk). */
+	public static Map<Integer, Long> liveUnitPrices(Collection<Item> items) {
+		Map<Integer, Long> result = new HashMap<>();
+		if (items == null || items.isEmpty()) return result;
+		List<Item> list = new ArrayList<>();
+		LinkedHashSet<String> keys = new LinkedHashSet<>();
+		for (Item item : items) {
+			if (item == null || item.isEquipped() || item.getItemTemplate() == null || item.getItemTemplate().isKinah() || item.getItemCount() <= 0) continue;
+			list.add(item);
+			keys.add(variant(item));
+			keys.add(item.getItemId() + ":" + item.getEnchantLevel() + ":" + item.getTempering());
+		}
+		if (list.isEmpty()) return result;
+		Map<String, Long> catalogPrices = new HashMap<>();
+		if (ready && !keys.isEmpty()) {
+			List<String> keyList = new ArrayList<>(keys);
+			try (Connection c = DatabaseFactory.getConnection()) {
+				for (int start = 0; start < keyList.size(); start += 250) {
+					List<String> slice = keyList.subList(start, Math.min(start + 250, keyList.size()));
+					String placeholders = String.join(",", Collections.nCopies(slice.size(), "?"));
+					try (PreparedStatement s = c.prepareStatement("SELECT variant,base_price FROM central_market_catalog WHERE variant IN (" + placeholders + ")")) {
+						for (int i = 0; i < slice.size(); i++) s.setString(i + 1, slice.get(i));
+						try (ResultSet r = s.executeQuery()) {
+							while (r.next()) {
+								long price = r.getLong(2);
+								if (price > 0) catalogPrices.put(r.getString(1), price);
+							}
+						}
+					}
+				}
+			} catch (SQLException ignored) {}
+		}
+		for (Item item : list) {
+			String exact = variant(item), grade = item.getItemId() + ":" + item.getEnchantLevel() + ":" + item.getTempering();
+			Long live = catalogPrices.get(exact);
+			if (live == null) live = catalogPrices.get(grade);
+			result.put(item.getObjectId(), live != null ? live : Math.max(1L, economySeed(item.getItemTemplate(), item.getEnchantLevel(), item.getTempering())));
+		}
+		return result;
+	}
+
+	/** Compact live BDO-style Central Market quote for native item tooltips (indexed read-only, lock-free). */
+	public static String tooltipQuote(int itemId, int enchant, int tempering) {
+		int safeEnchant = Math.max(0, Math.min(255, enchant));
+		ItemTemplate template = itemId <= 0 || DataManager.ITEM_DATA == null ? null : DataManager.ITEM_DATA.getItemTemplate(itemId);
+		String plusFields = WeaponPlusAura.tooltipFields(template, safeEnchant);
+		if (!ready || template == null || !eligible(template)) return "tradable=0\n" + plusFields;
+		int safeTemper = Math.max(0, Math.min(255, tempering));
+		String key = itemId + ":" + safeEnchant + ":" + safeTemper;
+		if (safeEnchant > 0 || safeTemper > 0) CentralMarketSimulation.request(template);
+		long basePrice = Math.max(1L, economySeed(template, safeEnchant, safeTemper));
+		long trades = 0, sellPrice = 0, sellQty = 0, stock = 0, buyPrice = 0, buyQty = 0, buyTotal = 0;
+		try (Connection c = DatabaseFactory.getConnection()) {
+			Map<String,Object> entry = row(c, "SELECT base_price,traded FROM central_market_catalog WHERE variant=?", key);
+			if (entry != null) {
+				long catalogBase = lng(entry, "base_price");
+				if (catalogBase > 0) basePrice = catalogBase;
+				trades = lng(entry, "traded");
+			}
+			// Indexed seeks via INDEX matching (variant, side, state, price, created_at)
+			Map<String,Object> sellRow = row(c, "SELECT MIN(price) p, COALESCE(SUM(remaining),0) total FROM central_market_orders WHERE variant=? AND side='S' AND state='OPEN' AND remaining>0", key);
+			if (sellRow != null && sellRow.get("p") != null) {
+				sellPrice = lng(sellRow, "p");
+				stock = lng(sellRow, "total");
+				Map<String,Object> atLowest = row(c, "SELECT COALESCE(SUM(remaining),0) q FROM central_market_orders WHERE variant=? AND side='S' AND state='OPEN' AND price=? AND remaining>0", key, sellPrice);
+				sellQty = atLowest == null ? 0 : lng(atLowest, "q");
+			}
+			Map<String,Object> buyRow = row(c, "SELECT MAX(price) p, COALESCE(SUM(remaining),0) total FROM central_market_orders WHERE variant=? AND side='B' AND state='OPEN' AND remaining>0", key);
+			if (buyRow != null && buyRow.get("p") != null) {
+				buyPrice = lng(buyRow, "p");
+				buyTotal = lng(buyRow, "total");
+				Map<String,Object> atHighest = row(c, "SELECT COALESCE(SUM(remaining),0) q FROM central_market_orders WHERE variant=? AND side='B' AND state='OPEN' AND price=? AND remaining>0", key, buyPrice);
+				buyQty = atHighest == null ? 0 : lng(atHighest, "q");
+			}
+		} catch (SQLException e) {
+			log.debug("Tooltip market quote lookup failed for {}", key, e);
+		}
+		return "tradable=1\nprice=" + basePrice + "\nsell=" + sellPrice + "\nsell_qty=" + sellQty + "\nstock=" + stock
+			+ "\nbuy=" + buyPrice + "\nbuy_qty=" + buyQty + "\nbuy_total=" + buyTotal + "\ntrades=" + trades + "\n" + plusFields;
 	}
 
 	public record CompanionPrice(int owner, long price, long quantity, boolean simulated) {}
@@ -1214,7 +1511,8 @@ public final class CentralMarketService {
 				ItemTemplate selectedTemplate=DataManager.ITEM_DATA.getItemTemplate((int)lng(entry,"item_id"));
 				if(entry.get("attributes_json")!=null) entry.put("attributes",com.aionemu.commons.utils.Json.read(str(entry,"attributes_json")));
 				entry.remove("attributes_json");
-				entry.put("levels",CentralMarketRules.ladder(lng(entry,"base_price"),lng(entry,"floor_price"),lng(entry,"ceiling_price")));
+				List<Long> levels=CentralMarketRules.ladder(lng(entry,"base_price"),lng(entry,"floor_price"),lng(entry,"ceiling_price"));
+				entry.put("levels",levels);
 				entry.put("book",rows(c,"SELECT side,price,SUM(remaining) quantity,SUM(IF(account_id<>?,remaining,0)) available_quantity FROM central_market_orders WHERE variant=? AND state='OPEN' GROUP BY side,price ORDER BY price DESC",account,key));
 				List<Map<String,Object>> variants=rows(c,"SELECT variant,enchant,tempering FROM central_market_catalog WHERE item_id=? ORDER BY enchant,tempering,variant",lng(entry,"item_id"));
 				int currentTemper=(int)lng(entry,"tempering");
@@ -1229,6 +1527,12 @@ public final class CentralMarketService {
 				variants.sort(Comparator.<Map<String,Object>>comparingLong(v->lng(v,"enchant")).thenComparingLong(v->lng(v,"tempering")).thenComparing(v->str(v,"variant")));entry.put("variants",variants);
 				entry.put("chart",rows(c,"SELECT FLOOR(traded_at/86400000) day,ROUND(SUM(unit_price*quantity)/SUM(quantity)) price,SUM(quantity) volume FROM central_market_trades WHERE variant=? AND traded_at>? GROUP BY day ORDER BY day",key,System.currentTimeMillis()-30*86400000L));
 				entry.put("queue",rows(c,"SELECT price,SUM(remaining) quantity,MIN(available_at) available_at FROM central_market_orders WHERE variant=? AND state='QUEUED' GROUP BY price",key));
+				String simStatus=CentralMarketSimulation.supplyStatus(selectedTemplate,key);
+				boolean simActive="active".equals(simStatus) || "slow_black_cloud".equals(simStatus);
+				entry.put("simulatedSupply",simActive);
+				entry.put("simulationStatus",simStatus);
+				long rawSimFloor=simActive ? CentralMarketSimulation.supplyFloor(selectedTemplate,(int)lng(entry,"enchant"),(int)lng(entry,"tempering")) : 0L;
+				entry.put("simulationFloor",rawSimFloor<=0 ? 0L : levels.stream().filter(p->p>=rawSimFloor).findFirst().orElse(rawSimFloor));
 				entry.putAll(templateView(DataManager.ITEM_DATA.getItemTemplate((int)lng(entry,"item_id"))));
 				Item example=held == null ? null : held.stream().filter(i->variant(i).equals(key)).findFirst().orElse(null);
 				if(example==null) {
@@ -1260,7 +1564,9 @@ public final class CentralMarketService {
 		Map<String,Object> v=templateView(i.getItemTemplate());
 		v.put("object",i.getObjectId()); v.put("source",source); v.put("quantity",i.getItemCount());
 		v.put("name",i.getItemName()); v.put("enchant",i.getEnchantLevel()); v.put("tempering",i.getTempering()); v.put("variant",variant(i));
-		v.put("tradeable",i.isTradeable() && eligible(i.getItemTemplate()));
+		String localizedName=LocalizedSearchNames.of(i.getItemTemplate().getL10nId());
+		if(!localizedName.isEmpty()) v.put("searchName",localizedName);
+		v.put("tradeable",eligible(i.getItemTemplate()));
 		Map<String,Object> attributes=new LinkedHashMap<>();
 		attributes.put("Enchantment",i.getEnchantLevel()); attributes.put("Tempering",i.getTempering());
 		if(i.getItemSkinTemplate().getTemplateId()!=i.getItemId())attributes.put("Appearance",i.getItemSkinTemplate().getName());
@@ -1268,7 +1574,7 @@ public final class CentralMarketService {
 		if(i.getFusionedItemId()!=0 && i.getFusionedItemBonusStatsId()!=0)attributes.put("Armsfusion bonuses",bonusDescription(i.getFusionedItemTemplate(),i.getFusionedItemBonusStatsId()));
 		if(i.getGodStone()!=null)attributes.put("Godstone",i.getGodStone().getItemTemplate().getName());
 		if(i.hasManaStones())attributes.put("Manastones",i.getItemStones().stream().map(s->s.getItemTemplate().getName()).collect(Collectors.joining(", ")));
-		if(i.isSoulBound())attributes.put("Soul Bound","Yes");
+		if(source!=MARKET && i.isSoulBound())attributes.put("Soul Bound","Yes");
 		if(i.isAmplified())attributes.put("Amplified","Yes");
 		if((i.getTuneCount()!=0 && i.getTuneCount()!=-1))attributes.put("Retuning",i.getTuneCount());
 		if(i.getBonusStatsId()!=0)attributes.put("Random bonuses",bonusDescription(i.getItemTemplate(),i.getBonusStatsId()));
@@ -1297,7 +1603,12 @@ public final class CentralMarketService {
 		}
 	}
 	static Map<String,Object> row(Connection c,String sql,Object... args) throws SQLException { List<Map<String,Object>> rows=rows(c,sql,args); return rows.isEmpty()?null:rows.getFirst(); }
-	static long lng(Map<String,Object> r,String key) { return ((Number)r.get(key)).longValue(); }
+	static long lng(Map<String,Object> r,String key) {
+		Object v = r.get(key);
+		if (v == null) return 0L;
+		if (v instanceof Boolean b) return b ? 1L : 0L;
+		return ((Number)v).longValue();
+	}
 	static String str(Map<String,Object> r,String key) { return String.valueOf(r.get(key)); }
 	static long number(Map<String,String> a,String key) { try{return Long.parseLong(a.getOrDefault(key,""));}catch(Exception e){throw new IllegalArgumentException("Enter a valid " + key + ".");} }
 	private static int page(Map<String,String> a,String key,long total) {

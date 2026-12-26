@@ -209,7 +209,7 @@ final class PlayerBotWorldPlacement {
    && !bot.isInInstance() && bot.getPlayerGroup()==null && !bot.isInAlliance() && !bot.isFlying() && bot.getFlightPath()==null
    && !bot.isCasting() && !bot.isTrading() && !bot.isLooting() && !bot.getController().isInCombat()
    && bot.canPerformMove() && bot.getAggroList().stream().findAny().isEmpty()
-   && !bot.isInState(CreatureState.RESTING) && !bot.getController().hasTask(TaskId.ITEM_USE);
+   && !bot.isInState(CreatureState.RESTING) && !bot.getController().hasScheduledTask(TaskId.ITEM_USE);
  }
  static boolean nearHuman(int map,float x,float y,float z) {
   return World.getInstance().getAllPlayers().stream().anyMatch(p->!p.isPlayerBot() && p.isSpawned() && p.getWorldId()==map
@@ -245,6 +245,18 @@ final class PlayerBotWorldPlacement {
   for(int map:focus.maps())zones.put(map,List.copyOf(DataManager.ZONE_DATA.getZones(map)));
   return preferPlayerAreas(choices,focus,counts,zones);
  }
+ static List<Location> orderAwayFrom(List<Location> choices,int currentMap,float x,float y,float z,float minDistance) {
+  if(choices.size()<=1)return choices;
+  double minSq=(double)minDistance*minDistance;
+  var far=new ArrayList<Location>(choices.size());var near=new ArrayList<Location>();
+  for(var p:choices) {
+   boolean sameArea=p.map()==currentMap && Math.abs(p.z()-z)<=40f
+    && (Math.pow(p.x()-x,2)+Math.pow(p.y()-y,2))<minSq;
+   if(sameArea)near.add(p);else far.add(p);
+  }
+  if(far.isEmpty())return choices;
+  far.addAll(near);return List.copyOf(far);
+ }
  static Location destination(Race race,int level,int cityPercent,RandomGenerator rng) {
   return destination(race,level,cityPercent,rng,Set.of());
  }
@@ -267,6 +279,9 @@ final class PlayerBotWorldPlacement {
   return chooseDestination(race,level,cityPercent,Purpose.POPULATION,rng,focusMaps);
  }
  private static Selection chooseDestination(Race race,int level,int cityPercent,Purpose purpose,RandomGenerator rng,Set<Integer> focusMaps) {
+  return chooseDestination(race,level,cityPercent,purpose,rng,focusMaps,0,0,0,0);
+ }
+ static Selection chooseDestination(Race race,int level,int cityPercent,Purpose purpose,RandomGenerator rng,Set<Integer> focusMaps,int avoidMap,float avoidX,float avoidY,float avoidZ) {
   if(purpose==Purpose.POPULATION && focusMaps.isEmpty() && PlayerBotPlayerPresence.enabled()) {
    var demand=PlayerBotPlayerPresence.demand(World.getInstance().getAllPlayers(),race,level);
    if(demand.active() && focusCompatible(race,level,demand)) {
@@ -275,12 +290,12 @@ final class PlayerBotWorldPlacement {
    }
    // Local shortage must never block the original manager's safe admission.
   }
-  return chooseDestination(race,level,cityPercent,purpose,rng,focusMaps,null);
+  return chooseDestination(race,level,cityPercent,purpose,rng,focusMaps,null,avoidMap,avoidX,avoidY,avoidZ);
  }
  static Selection choosePresenceDestination(Race race,int level,RandomGenerator rng,PlayerBotPopulationFocus.Snapshot demand) {
-  return chooseDestination(race,level,0,Purpose.PLAYER_PRESENCE,rng,Set.of(),demand);
+  return chooseDestination(race,level,0,Purpose.PLAYER_PRESENCE,rng,Set.of(),demand,0,0,0,0);
  }
- private static Selection chooseDestination(Race race,int level,int cityPercent,Purpose purpose,RandomGenerator rng,Set<Integer> focusMaps,PlayerBotPopulationFocus.Snapshot explicitPresence) {
+ private static Selection chooseDestination(Race race,int level,int cityPercent,Purpose purpose,RandomGenerator rng,Set<Integer> focusMaps,PlayerBotPopulationFocus.Snapshot explicitPresence,int avoidMap,float avoidX,float avoidY,float avoidZ) {
   var enabled=PlayerBotConfig.POPULATION_MAPS;
   var players=World.getInstance().getAllPlayers();
   // Saved reserves are not visible admissions. They need native faction/level
@@ -312,13 +327,8 @@ final class PlayerBotWorldPlacement {
   var positions=new ArrayList<PlayerBotCampDistribution.Position>();
   for(var p:players)if(p.isPlayerBot() && p.isSpawned() && p.getInstanceId()==1)positions.add(new PlayerBotCampDistribution.Position(p.getWorldId(),p.getX(),p.getY(),p.getZ()));
   var distribution=new PlayerBotCampDistribution(positions);preferred=distribution.prefer(preferred,counts);
-  if(nearbyPresence) {
-   // Fill closer native camps first; equal 100m distance bands retain local
-   // crowd spreading. The outer radius is fallback, not a ring to hide bots in.
-   var nearby=new ArrayList<>(preferred);
-   nearby.sort(Comparator.comparingInt(p->(int)(landingFocus.distance(p.map(),p.x(),p.y(),p.z())/100)));
-   preferred=List.copyOf(nearby);
-  }
+  if(nearbyPresence)preferred=orderPresence(preferred,distribution,landingFocus);
+  if(avoidMap>0)preferred=orderAwayFrom(preferred,avoidMap,avoidX,avoidY,avoidZ,120f);
   if(preferred.isEmpty())return new Selection(null,"no native faction/level camps on the current enabled focus maps",0,true);
   Scan scan;String scanKey=race+":"+level+":"+purpose;
   synchronized(admissionCursor){scan=admissionCursor.computeIfAbsent(scanKey,key->new Scan());}
@@ -379,7 +389,7 @@ final class PlayerBotWorldPlacement {
  /** The same native landing guards the nearby probe applies, for standoff points around a camp anchor. */
  private static PlayerBotCampSafety.Ground landingGround(WorldMapTemplate map,Location p,Race race,PlayerBotCampDistribution distribution,PlayerBotPopulationFocus.Snapshot focus,boolean fieldOnly) {
   return new PlayerBotCampSafety.Ground(){
-   public float height(float x,float y,float sourceZ){return GeoService.getInstance().getZ(p.map(),x,y,sourceZ+6,sourceZ-8,1);}
+   public float height(float x,float y,float sourceZ){return GeoService.getInstance().getZ(p.map(),x,y,sourceZ+8,sourceZ-8,1);}
    public boolean valid(float x,float y,float z){
     if(fieldOnly && !PlayerBotWardenBeats.field(p.map(),x,y,z))return false;
     var worldMap=World.getInstance().getWorldMap(p.map());
@@ -394,9 +404,15 @@ final class PlayerBotWorldPlacement {
   var map=DataManager.WORLD_MAPS_DATA.getTemplate(bot.getWorldId());if(map==null)return null;
   long now=System.currentTimeMillis();long deadline=System.nanoTime()+20_000_000;
   boolean fieldOnly=PlayerBotRoadDuty.wardenCareer(bot);
+  var positions=new ArrayList<PlayerBotCampDistribution.Position>();
+  for(var p:World.getInstance().getAllPlayers())if(p.isPlayerBot() && p.isSpawned() && p!=bot && p.getWorldId()==bot.getWorldId() && p.getInstanceId()==1)
+   positions.add(new PlayerBotCampDistribution.Position(p.getWorldId(),p.getX(),p.getY(),p.getZ()));
+  var distribution=new PlayerBotCampDistribution(positions);
   var own=locations().stream().filter(p->p.map()==bot.getWorldId() && suitable(p,bot.getRace(),level,Set.of()))
    .filter(p->!fieldOnly || !p.hub() && !p.city() && PlayerBotWardenBeats.field(p.map(),p.x(),p.y(),p.z()))
-   .sorted(Comparator.comparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).limit(24).toList();
+   .sorted(Comparator.comparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).limit(24)
+   .sorted(Comparator.comparingInt((Location p)->distribution.nearby(p.map(),p.x(),p.y(),p.z()))
+    .thenComparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).toList();
   for(var p:own) {
    if(System.nanoTime()>=deadline)break;
    float z=GeoService.getInstance().getZ(p.map(),p.x(),p.y(),p.z()+2,p.z()-4,1);
@@ -411,7 +427,39 @@ final class PlayerBotWorldPlacement {
  /** Own-faction service points per map (vendor, warehouse, teleporter camps); the camp list is an immutable startup cache. */
  private static final Map<String,List<Location>> HUBS=new java.util.concurrent.ConcurrentHashMap<>();
  static final float HUB_PARK_RADIUS=15;
- private static final float[] HUB_RINGS={0,4,8};
+ static final int HUB_PARK_CAP=3;
+ static final float HUB_PARK_SPACING=2.5f;
+ static final int PRESENCE_DISTANCE_BAND=250;
+ private static final float[] HUB_RINGS={4,8,12};
+ static List<Location> orderPresence(List<Location> distributed,PlayerBotCampDistribution distribution,PlayerBotPopulationFocus.Snapshot focus) {
+  var nearby=new ArrayList<>(distributed);
+  nearby.sort(Comparator.comparingInt((Location p)->distribution.nearby(p.map(),p.x(),p.y(),p.z()))
+   .thenComparingInt(p->(int)(focus.distance(p.map(),p.x(),p.y(),p.z())/PRESENCE_DISTANCE_BAND)));
+  return List.copyOf(nearby);
+ }
+ static List<Location> orderHubsForParking(List<Location> candidates,Collection<PlayerBotCampDistribution.Position> liveBots,float hubRadius,int cap) {
+  double maxSq=(double)hubRadius*hubRadius;
+  record Ranked(Location hub,int count,int order) {}
+  var ranked=new ArrayList<Ranked>();
+  for(int i=0;i<candidates.size();i++) {
+   var h=candidates.get(i);int count=0;
+   for(var b:liveBots)if(b.map()==h.map() && Math.abs(b.z()-h.z())<=10) {
+    double dx=b.x()-h.x(),dy=b.y()-h.y(),dz=b.z()-h.z();
+    if(dx*dx+dy*dy+dz*dz<=maxSq)count++;
+   }
+   if(count<cap)ranked.add(new Ranked(h,count,i));
+  }
+  ranked.sort(Comparator.comparingInt(Ranked::count).thenComparingInt(Ranked::order));
+  return ranked.stream().map(Ranked::hub).toList();
+ }
+ static boolean hubSpotSpaced(Collection<PlayerBotCampDistribution.Position> liveBots,int map,float x,float y,float z,float minSpacing) {
+  double minSq=(double)minSpacing*minSpacing;
+  for(var b:liveBots)if(b.map()==map) {
+   double dx=b.x()-x,dy=b.y()-y,dz=b.z()-z;
+   if(dx*dx+dy*dy+dz*dz<minSq)return false;
+  }
+  return true;
+ }
  static List<Location> hubs(Race race,int map){
   return HUBS.computeIfAbsent(race+":"+map,k->locations().stream().filter(p->p.map()==map && p.race()==race && p.hub()).toList());
  }
@@ -420,19 +468,24 @@ final class PlayerBotWorldPlacement {
   for(var p:hubs(bot.getRace(),bot.getWorldId()))if(PositionUtil.getDistance(bot,p.x(),p.y(),p.z())<=HUB_PARK_RADIUS)return true;
   return false;
  }
- /** Nearest free spot at an own-faction service point: the hub itself, then rings of 4 and 8 m, each with the
-  * same native landing guard as a camp landing. Null when the 12 nearest hubs have no free ground. */
+ /** Nearest free spot at an own-faction service point: fewest already-parked bots first (capped), rings of 4, 8 and 12 m with spacing. */
  static Location nearestHub(Player bot) {
   var map=DataManager.WORLD_MAPS_DATA.getTemplate(bot.getWorldId());if(map==null)return null;
-  var near=hubs(bot.getRace(),bot.getWorldId()).stream().sorted(Comparator.comparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).limit(12).toList();
+  var liveBots=new ArrayList<PlayerBotCampDistribution.Position>();
+  for(var p:World.getInstance().getAllPlayers())if(p.isPlayerBot() && p.isSpawned() && p!=bot && p.getWorldId()==bot.getWorldId() && p.getInstanceId()==1)
+   liveBots.add(new PlayerBotCampDistribution.Position(p.getWorldId(),p.getX(),p.getY(),p.getZ()));
+  var nearest=hubs(bot.getRace(),bot.getWorldId()).stream().sorted(Comparator.comparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).limit(36).toList();
+  var near=orderHubsForParking(nearest,liveBots,HUB_PARK_RADIUS,HUB_PARK_CAP);
+  int startStep=Math.floorMod(bot.getObjectId(),8);
   long deadline=System.nanoTime()+20_000_000;
   for(var p:near) {
    var guard=landingGround(map,p,bot.getRace(),null,null,false);
-   for(float ring:HUB_RINGS)for(int step=0;step<(ring==0?1:8);step++) {
+   for(float ring:HUB_RINGS)for(int s=0;s<8;s++) {
+    int step=(startStep+s)&7;
     if(System.nanoTime()>=deadline)return null;
     float x=p.x()+(float)(Math.cos(step*Math.PI/4)*ring),y=p.y()+(float)(Math.sin(step*Math.PI/4)*ring);
     float z=GeoService.getInstance().getZ(p.map(),x,y,p.z()+2,p.z()-4,1);
-    if(Float.isFinite(z) && Math.abs(z-p.z())<=1.5f && guard.valid(x,y,z) && !occupiedLanding(p.map(),x,y,z))
+    if(Float.isFinite(z) && Math.abs(z-p.z())<=1.5f && guard.valid(x,y,z) && !occupiedLanding(p.map(),x,y,z) && hubSpotSpaced(liveBots,p.map(),x,y,z,HUB_PARK_SPACING))
      return new Location(p.race(),p.map(),x,y,z,p.minimum(),p.maximum(),p.city(),true);
    }
   }
@@ -453,7 +506,8 @@ final class PlayerBotWorldPlacement {
  static boolean place(PlayerBotSession session,Purpose purpose,int cityPercent,RandomGenerator rng,Set<Integer> focusMaps) {
    Player bot=session.bot();if(!idle(session)){PlayerBotWorldActivities.placementDeferred(bot,"native action, combat or party custody");return false;}
    if(nearHuman(bot.getWorldId(),bot.getX(),bot.getY(),bot.getZ())){PlayerBotWorldActivities.placementDeferred(bot,"human nearby; keeping visible position");return false;}
-   var selection=chooseDestination(bot.getRace(),bot.getLevel(),cityPercent,purpose,rng,focusMaps);
+   var selection=chooseDestination(bot.getRace(),bot.getLevel(),cityPercent,purpose,rng,focusMaps,
+    purpose==Purpose.POPULATION && atHub(bot)?bot.getWorldId():0,bot.getX(),bot.getY(),bot.getZ());
    if(selection.location()==null){PlayerBotWorldActivities.placementDeferred(bot,selection.reason());return false;}
    boolean placed=placeAt(session,selection.location());
    if(!placed)PlayerBotWorldActivities.placementDeferred(bot,"landing or native custody changed");

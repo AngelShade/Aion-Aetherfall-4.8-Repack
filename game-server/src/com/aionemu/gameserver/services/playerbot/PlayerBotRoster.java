@@ -22,7 +22,9 @@ public final class PlayerBotRoster {
 			case "active"->ids("IN",active);case "saved"->(generatedSchema?" AND b.player_id IS NOT NULL":" AND FALSE")+ids("IN",saved);
 			default->throw new IllegalArgumentException("Invalid collection filter");};
 		String order=switch(sort){case "name"->"p.name,p.id";case "class"->"p.player_class,p.name,p.id";case "level"->"p.exp DESC,p.name,p.id";case "rarity"->tier("autoEquipRarity",generatedSchema);case "rank"->tier("combatRank",generatedSchema);default->throw new IllegalArgumentException("Invalid collection sort");};
-		String where=base+extra+facets(facets,generatedSchema)+" AND (p.name LIKE ? ESCAPE '!' OR REPLACE(p.player_class,'_',' ') LIKE ? ESCAPE '!')";
+		List<String> classMatches=com.aionemu.gameserver.services.LocalizedSearchNames.matchingPlayerClasses(search);
+		String classClause=classMatches.isEmpty()?"":" OR p.player_class IN ("+classMatches.stream().map(c->"'"+c+"'").collect(java.util.stream.Collectors.joining(","))+")";
+		String where=base+extra+facets(facets,generatedSchema)+" AND (p.name LIKE ? ESCAPE '!' OR REPLACE(p.player_class,'_',' ') LIKE ? ESCAPE '!'"+classClause+")";
 		String query="%"+search.replace("!","!!").replace("%","!%").replace("_","!_")+"%";
 		try(var c=DatabaseFactory.getConnection()) {
 			int total,count;

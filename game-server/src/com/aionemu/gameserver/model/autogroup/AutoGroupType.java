@@ -366,7 +366,8 @@ public enum AutoGroupType implements L10n {
 	}
 
 	public boolean isPvpArena() {
-		return isTrainingPvPFFAArena() || isPvPFFAArena() || isTrainingPvPSoloArena() || isPvPSoloArena();
+		return isTrainingPvPFFAArena() || isPvPFFAArena() || isTrainingPvPSoloArena() || isPvPSoloArena()
+			|| isHarmonyArena() || isTrainingHarmonyArena() || isGloryArena();
 	}
 
 	public boolean isInLvlRange(int level) {

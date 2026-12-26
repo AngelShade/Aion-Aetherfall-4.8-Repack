@@ -4,7 +4,8 @@
   var BOONS = {
     shugo_trade_charter: { name: 'Shugo Trade Charter', icon: 100000679, earn: 'SEASON PASS PREMIUM',
       effects: ['+30% XP from hunting, groups, quests, gathering and crafting', '+30% gathering and crafting skill XP',
-        'Central Market sales return 84.5% instead of 65%', 'Wardrobe appearance unlocks need no ticket'] },
+        'Central Market sales return 84.5% instead of 65%', 'Wardrobe appearance unlocks need no ticket',
+        'Plastic Surgery and Gender Switch need no ticket'] },
     grace_of_the_tower: { name: 'Grace of the Tower', icon: 182206059, earn: 'SEASON PASS ADVANCED PREMIUM',
       effects: ['+20% item drops', 'Energy of Repose refills in 24 hours offline (normally 48)', '+2,000 VT Central Market warehouse capacity'] },
     aetherfall_renown: { name: 'Aetherfall Renown', icon: 186000242, earn: 'ACCOUNT FAME',
@@ -63,7 +64,7 @@
         ? fmt('{current} Account Fame · every tier reached', {current:num(s.renown)})
         : fmt('{current} / {next} Account Fame to the next tier', {current:num(s.renown), next:num(b.goal)});
     }
-    if (b.id === 'chronicle_of_atreia') return fmt('{current} of {goal} chapters written · {quests} quests completed', {current:b.progress, goal:b.goal, quests:num(s.fame.quests)});
+    if (b.id === 'chronicle_of_atreia') return fmt('{current} of {goal} chapters written · {quests} quests completed', {current:b.progress, goal:b.goal, quests:num(s.fame ? s.fame.quests : 0)});
     if (b.id === 'daeva_veterans_coffer' && b.progress < b.goal) return fmt('Highest level {current} of {goal}', {current:b.progress, goal:b.goal});
     if ((b.id === 'shugo_trade_charter' || b.id === 'grace_of_the_tower') && s.season && b.progress === b.goal) {
       return fmt('Unlocked for {season}', {season:tr(s.season)});
@@ -135,21 +136,30 @@
   }
 
   function load() {
-    if (busy) return; busy = true; status('Loading your account...');
-    var x = new XMLHttpRequest();
+    if (busy) return;
+    if (!session) { status('Log in and reopen Account from your Profile.', 'bad'); return; }
+    busy = true; status('Loading your account...');
+    var x = new XMLHttpRequest(), settled = false, timer = null;
+    function finish() { if (settled) return false; settled = true; if (timer) { clearTimeout(timer); timer = null; } busy = false; return true; }
+    function fail(text) { if (!finish()) return; status(text || 'Account is unavailable. Refresh to try again.', 'bad'); }
     x.open('GET', '/market/account/state?session_id=' + encodeURIComponent(session) + '&t=' + new Date().getTime(), true);
+    x.timeout = 20000;
     x.onreadystatechange = function () {
-      if (x.readyState !== 4) return;
-      busy = false;
+      if (x.readyState !== 4 || settled) return;
       var data = null;
       try { data = JSON.parse(x.responseText); } catch (e) { }
-      if (x.status !== 200 || !data || data.error) { status(data && data.error ? data.error : 'Account is unavailable. Refresh to try again.', 'bad'); return; }
+      if (x.status !== 200 || !data || data.error) { fail(data && data.error ? data.error : 'Account is unavailable. Refresh to try again.'); return; }
+      finish();
       var print = JSON.stringify(data), unchanged = print === lastPrint;
       state = data; lastPrint = print;
       if (!unchanged) keepScroll(function () { renderBanner(data); renderBoons(data); renderFame(data); renderCharacters(data); });
       status('Up to date · boons apply to every character on this account', 'ok');
     };
-    x.send(null);
+    x.onerror = function () { fail('Connection interrupted. Refresh to try again.'); };
+    x.ontimeout = function () { fail('Request timed out. Refresh to try again.'); };
+    // Older embedded WebKit builds may ignore XMLHttpRequest.timeout.
+    timer = setTimeout(function () { if (settled) return; fail('Request timed out. Refresh to try again.'); try { x.abort(); } catch (e) { } }, 20000);
+    try { x.send(null); } catch (e) { fail('Account is unavailable. Refresh to try again.'); }
   }
 
   // Scrolling panes are emptied while redrawn; put each back where the player left it.
@@ -161,10 +171,29 @@
   }
 
   var tabs = document.querySelectorAll('nav.sections button'), t;
-  for (t = 0; t < tabs.length; t++) tabs[t].onclick = function () {
-    for (var k = 0; k < tabs.length; k++) { tabs[k].className = tabs[k] === this ? 'active' : ''; id(tabs[k].getAttribute('data-view') + '-view').className = 'view' + (tabs[k] === this ? '' : ' hidden'); }
+  function selectTab(target) {
+    for (var k = 0; k < tabs.length; k++) {
+      var active = tabs[k] === target;
+      tabs[k].className = active ? 'active' : '';
+      tabs[k].setAttribute('aria-selected', active ? 'true' : 'false');
+      tabs[k].tabIndex = active ? 0 : -1;
+      id(tabs[k].getAttribute('data-view') + '-view').className = 'view' + (active ? '' : ' hidden');
+    }
     id('main').scrollTop = 0;
-  };
+  }
+  for (t = 0; t < tabs.length; t++) tabs[t].onclick = function () { selectTab(this); };
+  document.addEventListener('keydown', function (event) {
+    var target = event.target || document.activeElement, code = event.which || event.keyCode;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')) return;
+    if (code === 82) { event.preventDefault(); load(); return; }
+    if (target && target.getAttribute('role') === 'tab' && (code === 37 || code === 39 || code === 36 || code === 35)) {
+      var index = 0, i;
+      for (i = 0; i < tabs.length; i++) if (tabs[i] === target) index = i;
+      index = code === 36 ? 0 : code === 35 ? tabs.length - 1 : (index + (code === 39 ? 1 : -1) + tabs.length) % tabs.length;
+      event.preventDefault(); selectTab(tabs[index]); tabs[index].focus();
+    }
+  }, false);
   id('refresh').onclick = load;
   load();
 }());

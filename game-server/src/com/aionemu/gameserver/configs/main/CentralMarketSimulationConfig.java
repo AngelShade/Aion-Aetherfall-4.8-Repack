@@ -4,6 +4,10 @@ import com.aionemu.commons.configuration.Property;
 
 /** Economic activity in Central Market, independent of the NPC Broker. */
 public class CentralMarketSimulationConfig {
+	@Property(key="gameserver.central.market.enable", defaultValue="true")
+	public static boolean MARKET_ENABLED = true;
+	@Property(key="gameserver.central.market.price_scale_percent", defaultValue="100")
+	public static int PRICE_SCALE_PERCENT = 100;
 	@Property(key="gameserver.central.market.simulation.enhanced_max_enchant", defaultValue="10")
 	public static int ENHANCED_MAX_ENCHANT = 10;
 	@Property(key="gameserver.central.market.simulation.enhanced_max_tempering", defaultValue="5")

@@ -27,7 +27,24 @@ public final class PlayerBotFollowIntent {
   long now=System.currentTimeMillis();var owner=geometry.owner();
   double angle=PlayerBotFormation.turn(geometry.angle(),owner.getHeading()*Math.PI/60,Math.min(1,Math.max(0,now-geometry.time())/1000.0));
   GEOMETRY.replace(bot.getObjectId(),geometry,new Geometry(owner,geometry.front(),geometry.side(),geometry.up(),angle,now));
-  return new PlayerBotNavigation.Point(owner.getX()+(float)(Math.cos(angle)*geometry.front()-Math.sin(angle)*geometry.side()),owner.getY()+(float)(Math.sin(angle)*geometry.front()+Math.cos(angle)*geometry.side()),owner.getZ()+(float)geometry.up());
+  float ox=owner.getX(),oy=owner.getY(),oz=owner.getZ();
+  var ownerMove=owner.getMoveController();
+  if(ownerMove!=null && ownerMove.isInMove() && owner.getGameStats()!=null) {
+   float speed=owner.getGameStats().getMovementSpeedFloat();
+   if(Float.isFinite(speed) && speed>0.1f) {
+    double lead=Math.min(6.0, speed*0.45);
+    double vx=ownerMove.getTargetX2()-ox,vy=ownerMove.getTargetY2()-oy,vlen=Math.hypot(vx,vy);
+    double dirX,dirY;
+    if(vlen>0.1) { dirX=vx/vlen; dirY=vy/vlen; }
+    else { double rad=owner.getHeading()*Math.PI/60; dirX=Math.cos(rad); dirY=Math.sin(rad); }
+    float px=ox+(float)(dirX*lead),py=oy+(float)(dirY*lead);
+    if(owner.getWorldMapInstance()==null
+     || GeoService.getInstance().canSee(owner,px,py,oz,com.aionemu.gameserver.geoEngine.collision.IgnoreProperties.ANY_RACE)) {
+     ox=px;oy=py;
+    }
+   }
+  }
+  return new PlayerBotNavigation.Point(ox+(float)(Math.cos(angle)*geometry.front()-Math.sin(angle)*geometry.side()),oy+(float)(Math.sin(angle)*geometry.front()+Math.cos(angle)*geometry.side()),oz+(float)geometry.up());
  }
  static long lifetime(){return Math.max(1600,Math.min(10000,Math.max(0,com.aionemu.gameserver.configs.main.PlayerBotConfig.TICK_MS)*3L));}
  static boolean traveling(Order order,boolean combat,boolean moving,boolean alive,boolean incapacitated){

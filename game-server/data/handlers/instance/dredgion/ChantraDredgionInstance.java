@@ -57,7 +57,7 @@ public class ChantraDredgionInstance extends DredgionInstance {
 		captureRoom(race, npc.getNpcId() + 14 - 700851);
 		sendMsg(SM_SYSTEM_MESSAGE.STR_MSG_INSTANCE_ROOM_DESTROYED(race.getL10n(), npc.getObjectTemplate().getL10n()));
 		getPlayerReward(mostPlayerDamage).incrementCapturedZones();
-		if (killedSurkanas.incrementAndGet() == 5) {
+		if (shouldSpawnCaptain(npc.getNpcId() == 700851)) {
 			spawn(216886, 485.33f, 832.26f, 416.64f, (byte) 55);
 			sendMsgByRace(1400632, Race.PC_ALL, 0);
 		}
@@ -70,32 +70,35 @@ public class ChantraDredgionInstance extends DredgionInstance {
 		if (instanceScore.getInstanceProgressionType() != InstanceProgressionType.START_PROGRESS) {
 			return;
 		}
+		Player mostPlayerDamage = npc.getAggroList().getMostPlayerDamage();
 		switch (npc.getNpcId()) {
-			case 730350: // Secondary Hatch teleporter
+			case 730350: // Starboard teleporter generator -> starboard free pad (mirrors Terath static_id 10)
 				sendMsgByRace(1400641, Race.PC_ALL, 0);
-				spawn(730315, 415.07663f, 173.85265f, 432.53436f, (byte) 0, 34);
+				spawn(730315, 572.038f, 185.252f, 432.803f, (byte) 0, 10);
 				npc.getController().delete();
 				return;
-			case 730349: // Escape Hatch teleporter
+			case 730349: // Portside teleporter generator -> port free pad (avoids 730312 at 397.12,184.30 static_id 42)
 				sendMsgByRace(1400631, Race.PC_ALL, 0);
-				spawn(730314, 396.979f, 184.392f, 433.940f, (byte) 0, 42);
+				spawn(730314, 415.07663f, 173.85265f, 432.53436f, (byte) 0, 34);
 				npc.getController().delete();
 				return;
 			case 730351:
 				sendMsgByRace(1400226, Race.PC_ALL, 0);
-				spawn(730345, 448.391998f, 493.641998f, 394.131989f, (byte) 90, 12);
+				spawnDefenseShield(730345, 448.391998f, 493.641998f, 394.131989f, (byte) 90, 12,
+					mostPlayerDamage != null ? mostPlayerDamage.getRace() : getStarboardRace());
 				npc.getController().delete();
 				return;
 			case 730352:
 				sendMsgByRace(1400227, Race.PC_ALL, 0);
-				spawn(730346, 520.875977f, 493.401001f, 394.433014f, (byte) 90, 133);
+				spawnDefenseShield(730346, 520.875977f, 493.401001f, 394.433014f, (byte) 90, 133,
+					mostPlayerDamage != null ? mostPlayerDamage.getRace() : getPortRace());
 				npc.getController().delete();
 				return;
-			case 216890:
-			case 216889:
-				return;
+			case 730345:
+			case 730346:
+				clearDefenseShield(npc);
+				break;
 		}
-		Player mostPlayerDamage = npc.getAggroList().getMostPlayerDamage();
 		if (mostPlayerDamage == null) {
 			return;
 		}

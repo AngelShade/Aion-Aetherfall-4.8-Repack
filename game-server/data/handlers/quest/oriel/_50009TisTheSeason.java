@@ -47,11 +47,18 @@ public class _50009TisTheSeason extends AbstractQuestHandler {
 			}
 		} else if (qs.getStatus() == QuestStatus.START) {
 			if (targetId == 831032 || targetId == 831038) {
+				int var = qs.getQuestVarById(0);
 				switch (dialogActionId) {
 					case QUEST_SELECT:
+						if (var == 0)
+							changeQuestStep(env, 0, 1);
 						return sendQuestDialog(env, 2375);
 					case SELECT_QUEST_REWARD:
-						changeQuestStep(env, 0, 0, true);
+						if (var == 0) {
+							changeQuestStep(env, 0, 1);
+							return sendQuestDialog(env, 2375);
+						}
+						changeQuestStep(env, var, 1, true);
 						return sendQuestEndDialog(env);
 				}
 			}

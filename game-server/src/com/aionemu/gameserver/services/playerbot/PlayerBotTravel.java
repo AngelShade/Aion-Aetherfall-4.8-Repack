@@ -20,7 +20,7 @@ public final class PlayerBotTravel {
  }
  static boolean followTeleport(PlayerBotSession session) {
   Player owner=session.owner(),bot=session.bot();
-  if(PlayerBotDredgion.aboard(bot) && !PlayerBotTransfers.different(owner,bot)){close(session);return false;}
+  if(PlayerBotRecall.dredgionRecallBlocked(PlayerBotDredgion.aboard(bot),PlayerBotTransfers.different(owner,bot),PlayerBotDredgion.started(bot))){close(session);return false;}
   Position current=new Position(owner.getWorldId(),owner.getInstanceId(),new PlayerBotNavigation.Point(owner.getX(),owner.getY(),owner.getZ()),System.currentTimeMillis());
   Position previous=POSITIONS.put(bot.getObjectId(),current);
   if(PlayerBotPartyBehavior.catchUp(session))return true;
@@ -41,21 +41,35 @@ public final class PlayerBotTravel {
  static boolean followDredgionPortal(PlayerBotSession session,PlayerBotNavigation navigation) {
   return followDredgionPortal(session.owner(),session.bot(),navigation);
  }
+ static final double PORTAL_FOLLOW_RANGE=120.0;
+ private static final double PORTAL_OWNER_MOVED=20.0,PORTAL_OWNER_MARGIN=15.0;
+ private static final float PORTAL_MAX_DZ=15f;
+
+ static boolean portalFollowEligible(double ownerFromPass,double ownerFromPortal,double botFromPortal,double botFromOwner,float botPortalDz) {
+  return Double.isFinite(ownerFromPass) && Double.isFinite(ownerFromPortal)
+   && Double.isFinite(botFromPortal) && Double.isFinite(botFromOwner)
+   && ownerFromPass>=PORTAL_OWNER_MOVED && ownerFromPortal>=PORTAL_OWNER_MOVED
+   && botFromPortal<=PORTAL_FOLLOW_RANGE && Math.abs(botPortalDz)<=PORTAL_MAX_DZ
+   && botFromPortal+PORTAL_OWNER_MARGIN<botFromOwner;
+ }
+
  static boolean followDredgionPortal(Player owner,Player bot,PlayerBotNavigation navigation) {
   var pass=DREDGION_PASSES.get(owner.getObjectId());
   if(pass==null || System.currentTimeMillis()>=pass.expires() || pass.map()!=bot.getWorldId() || pass.instance()!=bot.getInstanceId()
    || PlayerBotTransfers.different(owner,bot) || !owner.isSpawned() || owner.isDead() || bot.isDead() || PlayerBotSummonPolicy.busy(bot)
    || bot.getController().isInCombat() || !bot.canPerformMove())return false;
   if(!(bot.getWorldMapInstance().getObject(pass.npc()) instanceof Npc portal) || !portal.isSpawned() || portal.isDead())return false;
-  double distance=PositionUtil.getDistance(bot,portal);
-  if(distance>60 || distance>=PositionUtil.getDistance(bot,pass.x(),pass.y(),pass.z())
-   || PositionUtil.getDistance(owner,pass.x(),pass.y(),pass.z())>=PositionUtil.getDistance(owner,portal))return false;
+  double ownerFromPass=PositionUtil.getDistance(owner,pass.x(),pass.y(),pass.z());
+  double ownerFromPortal=PositionUtil.getDistance(owner,portal);
+  double botFromPortal=PositionUtil.getDistance(bot,portal);
+  double botFromOwner=PositionUtil.getDistance(bot,owner);
+  if(!portalFollowEligible(ownerFromPass,ownerFromPortal,botFromPortal,botFromOwner,bot.getZ()-portal.getZ()))return false;
   if(PlayerBotDredgion.canUsePortal(bot,portal)){
    navigation.stop();
    portal.getController().onDialogRequest(bot);
    return true;
   }
-  return navigation.approach(portal,1.5f);
+  return navigation.approach(portal,PlayerBotDredgion.portalApproachRange(portal));
  }
  public static void summon(PlayerBotSession session) {
   PlayerBotSummonPolicy.request();PlayerBotSummonPolicy.regroup(java.util.List.of(session));

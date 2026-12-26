@@ -22,7 +22,8 @@ public class SM_DIE extends AionServerPacket {
 		InstanceHandler instanceHandler = player.getWorldMapInstance().getInstanceHandler();
 		allowReviveBySkill = instanceHandler.allowSelfReviveBySkill() && player.canUseRebirthRevive();
 		allowReviveByItem = instanceHandler.allowSelfReviveByItem() && player.haveSelfRezItem();
-		remainingKiskTimeSeconds = instanceHandler.allowKiskRevive() && player.getKisk() != null ? player.getKisk().getRemainingLifetime() : 0;
+		remainingKiskTimeSeconds = instanceHandler.allowKiskRevive() && player.getKisk() != null && player.getKisk().isActive()
+			? player.getKisk().getRemainingLifetime() : 0;
 		allowInstanceRevive = instanceHandler.allowInstanceRevive();
 		invasion = player.getWorldId() == getInvasionWorld(player).getId();
 	}

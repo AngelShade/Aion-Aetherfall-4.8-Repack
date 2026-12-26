@@ -460,6 +460,7 @@ public class StatFunctions {
 			if (attacker instanceof Player) { // npcs dmg is not reduced because of the level difference GF (4.9) 23.04.2016
 				damage *= 1f - getNpcLevelDiffMod(target, attacker);
 			}
+			damage *= botPveDamageMultiplier(attacker);
 			attackBonus = attacker.getGameStats().getStat(StatEnum.PVE_ATTACK_RATIO, 0).getCurrent();
 			defenseBonus = target.getGameStats().getStat(StatEnum.PVE_DEFEND_RATIO, 0).getCurrent();
 			switch (element) {
@@ -481,6 +482,33 @@ public class StatFunctions {
 		multiplier = Math.max(multiplier, 0.1f);
 
 		return damage * multiplier;
+	}
+
+	/** Configurable PvE damage multiplier for playerbots (and their summons/traps) against monsters/bosses. Never affects PvP. */
+	public static float botPveDamageMultiplier(Creature attacker) {
+		if (attacker == null)
+			return 1f;
+		Creature owner = attacker.getMaster();
+		if (!(owner instanceof Player player) || !player.isPlayerBot())
+			return 1f;
+		float configured = com.aionemu.gameserver.configs.main.PlayerBotConfig.COMBAT_PVE_DAMAGE_MULTIPLIER;
+		if (!Float.isFinite(configured) || configured == 1f)
+			return 1f;
+		if (com.aionemu.gameserver.configs.main.PlayerBotConfig.COMBAT_PVE_DAMAGE_COMPANIONS_ONLY && player.isWorldBot()) {
+			var team = player.getCurrentTeam();
+			if (team == null)
+				return 1f;
+			boolean hasHuman = false;
+			for (Player member : team.getOnlineMembers()) {
+				if (member != null && !member.isPlayerBot()) {
+					hasHuman = true;
+					break;
+				}
+			}
+			if (!hasHuman)
+				return 1f;
+		}
+		return Math.clamp(configured, 0.1f, 5.0f);
 	}
 
 	/**

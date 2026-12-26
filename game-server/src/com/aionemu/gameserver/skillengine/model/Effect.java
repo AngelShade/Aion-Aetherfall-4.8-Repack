@@ -90,6 +90,8 @@ public class Effect implements StatOwner {
 	private int effectHate;
 
 	private final Map<Integer, EffectTemplate> successEffects = new ConcurrentHashMap<>();
+	private List<EffectReserved> lethalReserved;
+	private long killingBlowToken;
 
 	private int carvedSignet = 0;
 
@@ -352,9 +354,14 @@ public class Effect implements StatOwner {
 			value += effected.getLifeStats().getCurrentHp();
 			if (value <= 0) {
 				value = 0;
-				// effected is about to die
-				if (!effected.isDead())
-					effected.getLifeStats().setKillingBlow(er.getValue());
+				// Defer killingBlow arming until initialize() keeps this position in successEffects and the hit is scheduled.
+				if (er.isDamage() && !effected.isDead()) {
+					synchronized (reservedEffects) {
+						if (lethalReserved == null)
+							lethalReserved = new ArrayList<>();
+						lethalReserved.add(er);
+					}
+				}
 				effectedHp = 0;
 			} else {
 				effectedHp = Math.max(1, (int) (100f * value / effected.getLifeStats().getMaxHp()));
@@ -363,6 +370,51 @@ public class Effect implements StatOwner {
 		synchronized (reservedEffects) {
 			reservedEffects.add(er);
 		}
+	}
+
+	public void armKillingBlow(long timeoutMs) {
+		Creature effected = getEffected();
+		if (effected == null || effected.isDead() || effected.isInvulnerable() || successEffects.isEmpty())
+			return;
+		int maxDamage = 0;
+		synchronized (reservedEffects) {
+			if (lethalReserved == null)
+				return;
+			for (EffectReserved er : lethalReserved) {
+				if (successEffects.containsKey(er.getPosition()) && er.getValue() > maxDamage)
+					maxDamage = er.getValue();
+			}
+		}
+		if (maxDamage > 0)
+			killingBlowToken = effected.getLifeStats().armKillingBlow(maxDamage, timeoutMs);
+	}
+
+	public long armKillingBlowForPosition(int position, long timeoutMs) {
+		Creature effected = getEffected();
+		if (effected == null || effected.isDead() || effected.isInvulnerable() || !successEffects.containsKey(position))
+			return 0;
+		int maxDamage = 0;
+		synchronized (reservedEffects) {
+			if (lethalReserved == null)
+				return 0;
+			for (EffectReserved er : lethalReserved) {
+				if (er.getPosition() == position && er.getValue() > maxDamage)
+					maxDamage = er.getValue();
+			}
+		}
+		return maxDamage > 0 ? effected.getLifeStats().armKillingBlow(maxDamage, timeoutMs) : 0;
+	}
+
+	public void releaseKillingBlow() {
+		long token = killingBlowToken;
+		killingBlowToken = 0;
+		releaseKillingBlow(token);
+	}
+
+	public void releaseKillingBlow(long token) {
+		Creature effected = getEffected();
+		if (token != 0 && effected != null)
+			effected.getLifeStats().clearKillingBlow(token);
 	}
 
 	public Set<EffectReserved> getReservedEffectsToSend() {

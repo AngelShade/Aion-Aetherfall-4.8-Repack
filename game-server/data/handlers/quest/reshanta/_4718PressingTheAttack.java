@@ -19,7 +19,7 @@ public class _4718PressingTheAttack extends AbstractQuestHandler {
 
 	@Override
 	public void register() {
-		qe.registerOnDredgionReward(questId);
+		qe.registerOnDredgionReward(questId, 300110000);
 		qe.registerQuestNpc(278001).addOnQuestStart(questId);
 		qe.registerQuestNpc(278001).addOnTalkEvent(questId);
 		qe.registerQuestNpc(214814).addOnKillEvent(questId);

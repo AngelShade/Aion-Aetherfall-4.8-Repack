@@ -1,0 +1,1641 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<skill_tree xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="skill_tree.xsd">
+	<skill skillId="6531" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="6532" minLevel="20" classId="GLADIATOR" skillLearn="6531" autolearn="true" />
+	<skill skillId="6533" minLevel="30" classId="GLADIATOR" skillLearn="6532" autolearn="true" />
+	<skill skillId="6534" minLevel="40" classId="GLADIATOR" skillLearn="6533" autolearn="true" />
+	<skill skillId="6535" minLevel="50" classId="GLADIATOR" skillLearn="6534" autolearn="true" />
+	<skill skillId="6536" minLevel="60" classId="GLADIATOR" skillLearn="6535" autolearn="true" />
+	<skill skillId="6153" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6154" minLevel="20" classId="CLERIC" skillLearn="6153" autolearn="true" />
+	<skill skillId="6155" minLevel="30" classId="CLERIC" skillLearn="6154" autolearn="true" />
+	<skill skillId="6156" minLevel="40" classId="CLERIC" skillLearn="6155" autolearn="true" />
+	<skill skillId="6157" minLevel="50" classId="CLERIC" skillLearn="6156" autolearn="true" />
+	<skill skillId="6158" minLevel="60" classId="CLERIC" skillLearn="6157" autolearn="true" />
+	<skill skillId="5481" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5482" minLevel="20" classId="ASSASSIN" skillLearn="5481" autolearn="true" />
+	<skill skillId="5483" minLevel="30" classId="ASSASSIN" skillLearn="5482" autolearn="true" />
+	<skill skillId="5484" minLevel="40" classId="ASSASSIN" skillLearn="5483" autolearn="true" />
+	<skill skillId="5485" minLevel="50" classId="ASSASSIN" skillLearn="5484" autolearn="true" />
+	<skill skillId="5486" minLevel="60" classId="ASSASSIN" skillLearn="5485" autolearn="true" />
+	<skill skillId="5487" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5488" minLevel="20" classId="ASSASSIN" skillLearn="5487" autolearn="true" />
+	<skill skillId="5489" minLevel="30" classId="ASSASSIN" skillLearn="5488" autolearn="true" />
+	<skill skillId="5490" minLevel="40" classId="ASSASSIN" skillLearn="5489" autolearn="true" />
+	<skill skillId="5491" minLevel="50" classId="ASSASSIN" skillLearn="5490" autolearn="true" />
+	<skill skillId="5492" minLevel="60" classId="ASSASSIN" skillLearn="5491" autolearn="true" />
+	<skill skillId="5493" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5494" minLevel="20" classId="ASSASSIN" skillLearn="5493" autolearn="true" />
+	<skill skillId="5495" minLevel="30" classId="ASSASSIN" skillLearn="5494" autolearn="true" />
+	<skill skillId="5496" minLevel="40" classId="ASSASSIN" skillLearn="5495" autolearn="true" />
+	<skill skillId="5497" minLevel="50" classId="ASSASSIN" skillLearn="5496" autolearn="true" />
+	<skill skillId="5498" minLevel="60" classId="ASSASSIN" skillLearn="5497" autolearn="true" />
+	<skill skillId="5499" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5500" minLevel="20" classId="ASSASSIN" skillLearn="5499" autolearn="true" />
+	<skill skillId="5501" minLevel="30" classId="ASSASSIN" skillLearn="5500" autolearn="true" />
+	<skill skillId="5502" minLevel="40" classId="ASSASSIN" skillLearn="5501" autolearn="true" />
+	<skill skillId="5503" minLevel="50" classId="ASSASSIN" skillLearn="5502" autolearn="true" />
+	<skill skillId="5504" minLevel="60" classId="ASSASSIN" skillLearn="5503" autolearn="true" />
+	<skill skillId="5505" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5506" minLevel="20" classId="ASSASSIN" skillLearn="5505" autolearn="true" />
+	<skill skillId="5507" minLevel="30" classId="ASSASSIN" skillLearn="5506" autolearn="true" />
+	<skill skillId="5508" minLevel="40" classId="ASSASSIN" skillLearn="5507" autolearn="true" />
+	<skill skillId="5509" minLevel="50" classId="ASSASSIN" skillLearn="5508" autolearn="true" />
+	<skill skillId="5510" minLevel="60" classId="ASSASSIN" skillLearn="5509" autolearn="true" />
+	<skill skillId="5511" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5512" minLevel="20" classId="ASSASSIN" skillLearn="5511" autolearn="true" />
+	<skill skillId="5513" minLevel="30" classId="ASSASSIN" skillLearn="5512" autolearn="true" />
+	<skill skillId="5514" minLevel="40" classId="ASSASSIN" skillLearn="5513" autolearn="true" />
+	<skill skillId="5515" minLevel="50" classId="ASSASSIN" skillLearn="5514" autolearn="true" />
+	<skill skillId="5516" minLevel="60" classId="ASSASSIN" skillLearn="5515" autolearn="true" />
+	<skill skillId="5517" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5518" minLevel="20" classId="ASSASSIN" skillLearn="5517" autolearn="true" />
+	<skill skillId="5519" minLevel="30" classId="ASSASSIN" skillLearn="5518" autolearn="true" />
+	<skill skillId="5520" minLevel="40" classId="ASSASSIN" skillLearn="5519" autolearn="true" />
+	<skill skillId="5521" minLevel="50" classId="ASSASSIN" skillLearn="5520" autolearn="true" />
+	<skill skillId="5522" minLevel="60" classId="ASSASSIN" skillLearn="5521" autolearn="true" />
+	<skill skillId="5529" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5530" minLevel="20" classId="ASSASSIN" skillLearn="5529" autolearn="true" />
+	<skill skillId="5531" minLevel="30" classId="ASSASSIN" skillLearn="5530" autolearn="true" />
+	<skill skillId="5532" minLevel="40" classId="ASSASSIN" skillLearn="5531" autolearn="true" />
+	<skill skillId="5533" minLevel="50" classId="ASSASSIN" skillLearn="5532" autolearn="true" />
+	<skill skillId="5534" minLevel="60" classId="ASSASSIN" skillLearn="5533" autolearn="true" />
+	<skill skillId="5535" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5536" minLevel="20" classId="ASSASSIN" skillLearn="5535" autolearn="true" />
+	<skill skillId="5537" minLevel="30" classId="ASSASSIN" skillLearn="5536" autolearn="true" />
+	<skill skillId="5538" minLevel="40" classId="ASSASSIN" skillLearn="5537" autolearn="true" />
+	<skill skillId="5539" minLevel="50" classId="ASSASSIN" skillLearn="5538" autolearn="true" />
+	<skill skillId="5540" minLevel="60" classId="ASSASSIN" skillLearn="5539" autolearn="true" />
+	<skill skillId="5541" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5542" minLevel="20" classId="ASSASSIN" skillLearn="5541" autolearn="true" />
+	<skill skillId="5543" minLevel="30" classId="ASSASSIN" skillLearn="5542" autolearn="true" />
+	<skill skillId="5544" minLevel="40" classId="ASSASSIN" skillLearn="5543" autolearn="true" />
+	<skill skillId="5545" minLevel="50" classId="ASSASSIN" skillLearn="5544" autolearn="true" />
+	<skill skillId="5546" minLevel="60" classId="ASSASSIN" skillLearn="5545" autolearn="true" />
+	<skill skillId="5547" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5548" minLevel="20" classId="ASSASSIN" skillLearn="5547" autolearn="true" />
+	<skill skillId="5549" minLevel="30" classId="ASSASSIN" skillLearn="5548" autolearn="true" />
+	<skill skillId="5550" minLevel="40" classId="ASSASSIN" skillLearn="5549" autolearn="true" />
+	<skill skillId="5551" minLevel="50" classId="ASSASSIN" skillLearn="5550" autolearn="true" />
+	<skill skillId="5552" minLevel="60" classId="ASSASSIN" skillLearn="5551" autolearn="true" />
+	<skill skillId="5553" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5554" minLevel="20" classId="ASSASSIN" skillLearn="5553" autolearn="true" />
+	<skill skillId="5555" minLevel="30" classId="ASSASSIN" skillLearn="5554" autolearn="true" />
+	<skill skillId="5556" minLevel="40" classId="ASSASSIN" skillLearn="5555" autolearn="true" />
+	<skill skillId="5557" minLevel="50" classId="ASSASSIN" skillLearn="5556" autolearn="true" />
+	<skill skillId="5558" minLevel="60" classId="ASSASSIN" skillLearn="5557" autolearn="true" />
+	<skill skillId="5559" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5560" minLevel="20" classId="ASSASSIN" skillLearn="5559" autolearn="true" />
+	<skill skillId="5561" minLevel="30" classId="ASSASSIN" skillLearn="5560" autolearn="true" />
+	<skill skillId="5562" minLevel="40" classId="ASSASSIN" skillLearn="5561" autolearn="true" />
+	<skill skillId="5563" minLevel="50" classId="ASSASSIN" skillLearn="5562" autolearn="true" />
+	<skill skillId="5564" minLevel="60" classId="ASSASSIN" skillLearn="5563" autolearn="true" />
+	<skill skillId="5565" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5566" minLevel="20" classId="ASSASSIN" skillLearn="5565" autolearn="true" />
+	<skill skillId="5567" minLevel="30" classId="ASSASSIN" skillLearn="5566" autolearn="true" />
+	<skill skillId="5568" minLevel="40" classId="ASSASSIN" skillLearn="5567" autolearn="true" />
+	<skill skillId="5569" minLevel="50" classId="ASSASSIN" skillLearn="5568" autolearn="true" />
+	<skill skillId="5570" minLevel="60" classId="ASSASSIN" skillLearn="5569" autolearn="true" />
+	<skill skillId="5571" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5572" minLevel="20" classId="ASSASSIN" skillLearn="5571" autolearn="true" />
+	<skill skillId="5573" minLevel="30" classId="ASSASSIN" skillLearn="5572" autolearn="true" />
+	<skill skillId="5574" minLevel="40" classId="ASSASSIN" skillLearn="5573" autolearn="true" />
+	<skill skillId="5575" minLevel="50" classId="ASSASSIN" skillLearn="5574" autolearn="true" />
+	<skill skillId="5576" minLevel="60" classId="ASSASSIN" skillLearn="5575" autolearn="true" />
+	<skill skillId="5577" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5578" minLevel="20" classId="ASSASSIN" skillLearn="5577" autolearn="true" />
+	<skill skillId="5579" minLevel="30" classId="ASSASSIN" skillLearn="5578" autolearn="true" />
+	<skill skillId="5580" minLevel="40" classId="ASSASSIN" skillLearn="5579" autolearn="true" />
+	<skill skillId="5581" minLevel="50" classId="ASSASSIN" skillLearn="5580" autolearn="true" />
+	<skill skillId="5582" minLevel="60" classId="ASSASSIN" skillLearn="5581" autolearn="true" />
+	<skill skillId="5583" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5584" minLevel="20" classId="ASSASSIN" skillLearn="5583" autolearn="true" />
+	<skill skillId="5585" minLevel="30" classId="ASSASSIN" skillLearn="5584" autolearn="true" />
+	<skill skillId="5586" minLevel="40" classId="ASSASSIN" skillLearn="5585" autolearn="true" />
+	<skill skillId="5587" minLevel="50" classId="ASSASSIN" skillLearn="5586" autolearn="true" />
+	<skill skillId="5588" minLevel="60" classId="ASSASSIN" skillLearn="5587" autolearn="true" />
+	<skill skillId="5589" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5590" minLevel="20" classId="ASSASSIN" skillLearn="5589" autolearn="true" />
+	<skill skillId="5591" minLevel="30" classId="ASSASSIN" skillLearn="5590" autolearn="true" />
+	<skill skillId="5592" minLevel="40" classId="ASSASSIN" skillLearn="5591" autolearn="true" />
+	<skill skillId="5593" minLevel="50" classId="ASSASSIN" skillLearn="5592" autolearn="true" />
+	<skill skillId="5594" minLevel="60" classId="ASSASSIN" skillLearn="5593" autolearn="true" />
+	<skill skillId="5595" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5596" minLevel="20" classId="ASSASSIN" skillLearn="5595" autolearn="true" />
+	<skill skillId="5597" minLevel="30" classId="ASSASSIN" skillLearn="5596" autolearn="true" />
+	<skill skillId="5598" minLevel="40" classId="ASSASSIN" skillLearn="5597" autolearn="true" />
+	<skill skillId="5599" minLevel="50" classId="ASSASSIN" skillLearn="5598" autolearn="true" />
+	<skill skillId="5600" minLevel="60" classId="ASSASSIN" skillLearn="5599" autolearn="true" />
+	<skill skillId="5601" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5602" minLevel="20" classId="ASSASSIN" skillLearn="5601" autolearn="true" />
+	<skill skillId="5603" minLevel="30" classId="ASSASSIN" skillLearn="5602" autolearn="true" />
+	<skill skillId="5604" minLevel="40" classId="ASSASSIN" skillLearn="5603" autolearn="true" />
+	<skill skillId="5605" minLevel="50" classId="ASSASSIN" skillLearn="5604" autolearn="true" />
+	<skill skillId="5606" minLevel="60" classId="ASSASSIN" skillLearn="5605" autolearn="true" />
+	<skill skillId="5607" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5608" minLevel="20" classId="ASSASSIN" skillLearn="5607" autolearn="true" />
+	<skill skillId="5609" minLevel="30" classId="ASSASSIN" skillLearn="5608" autolearn="true" />
+	<skill skillId="5610" minLevel="40" classId="ASSASSIN" skillLearn="5609" autolearn="true" />
+	<skill skillId="5611" minLevel="50" classId="ASSASSIN" skillLearn="5610" autolearn="true" />
+	<skill skillId="5612" minLevel="60" classId="ASSASSIN" skillLearn="5611" autolearn="true" />
+	<skill skillId="5613" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5614" minLevel="20" classId="ASSASSIN" skillLearn="5613" autolearn="true" />
+	<skill skillId="5615" minLevel="30" classId="ASSASSIN" skillLearn="5614" autolearn="true" />
+	<skill skillId="5616" minLevel="40" classId="ASSASSIN" skillLearn="5615" autolearn="true" />
+	<skill skillId="5617" minLevel="50" classId="ASSASSIN" skillLearn="5616" autolearn="true" />
+	<skill skillId="5618" minLevel="60" classId="ASSASSIN" skillLearn="5617" autolearn="true" />
+	<skill skillId="5619" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5620" minLevel="20" classId="ASSASSIN" skillLearn="5619" autolearn="true" />
+	<skill skillId="5621" minLevel="30" classId="ASSASSIN" skillLearn="5620" autolearn="true" />
+	<skill skillId="5622" minLevel="40" classId="ASSASSIN" skillLearn="5621" autolearn="true" />
+	<skill skillId="5623" minLevel="50" classId="ASSASSIN" skillLearn="5622" autolearn="true" />
+	<skill skillId="5624" minLevel="60" classId="ASSASSIN" skillLearn="5623" autolearn="true" />
+	<skill skillId="5625" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5626" minLevel="20" classId="ASSASSIN" skillLearn="5625" autolearn="true" />
+	<skill skillId="5627" minLevel="30" classId="ASSASSIN" skillLearn="5626" autolearn="true" />
+	<skill skillId="5628" minLevel="40" classId="ASSASSIN" skillLearn="5627" autolearn="true" />
+	<skill skillId="5629" minLevel="50" classId="ASSASSIN" skillLearn="5628" autolearn="true" />
+	<skill skillId="5630" minLevel="60" classId="ASSASSIN" skillLearn="5629" autolearn="true" />
+	<skill skillId="5631" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5632" minLevel="20" classId="ASSASSIN" skillLearn="5631" autolearn="true" />
+	<skill skillId="5633" minLevel="30" classId="ASSASSIN" skillLearn="5632" autolearn="true" />
+	<skill skillId="5634" minLevel="40" classId="ASSASSIN" skillLearn="5633" autolearn="true" />
+	<skill skillId="5635" minLevel="50" classId="ASSASSIN" skillLearn="5634" autolearn="true" />
+	<skill skillId="5636" minLevel="60" classId="ASSASSIN" skillLearn="5635" autolearn="true" />
+	<skill skillId="5637" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5638" minLevel="20" classId="ASSASSIN" skillLearn="5637" autolearn="true" />
+	<skill skillId="5639" minLevel="30" classId="ASSASSIN" skillLearn="5638" autolearn="true" />
+	<skill skillId="5640" minLevel="40" classId="ASSASSIN" skillLearn="5639" autolearn="true" />
+	<skill skillId="5641" minLevel="50" classId="ASSASSIN" skillLearn="5640" autolearn="true" />
+	<skill skillId="5642" minLevel="60" classId="ASSASSIN" skillLearn="5641" autolearn="true" />
+	<skill skillId="5643" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5644" minLevel="20" classId="ASSASSIN" skillLearn="5643" autolearn="true" />
+	<skill skillId="5645" minLevel="30" classId="ASSASSIN" skillLearn="5644" autolearn="true" />
+	<skill skillId="5646" minLevel="40" classId="ASSASSIN" skillLearn="5645" autolearn="true" />
+	<skill skillId="5647" minLevel="50" classId="ASSASSIN" skillLearn="5646" autolearn="true" />
+	<skill skillId="5648" minLevel="60" classId="ASSASSIN" skillLearn="5647" autolearn="true" />
+	<skill skillId="5649" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5650" minLevel="20" classId="ASSASSIN" skillLearn="5649" autolearn="true" />
+	<skill skillId="5651" minLevel="30" classId="ASSASSIN" skillLearn="5650" autolearn="true" />
+	<skill skillId="5652" minLevel="40" classId="ASSASSIN" skillLearn="5651" autolearn="true" />
+	<skill skillId="5653" minLevel="50" classId="ASSASSIN" skillLearn="5652" autolearn="true" />
+	<skill skillId="5654" minLevel="60" classId="ASSASSIN" skillLearn="5653" autolearn="true" />
+	<skill skillId="5655" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5656" minLevel="20" classId="ASSASSIN" skillLearn="5655" autolearn="true" />
+	<skill skillId="5657" minLevel="30" classId="ASSASSIN" skillLearn="5656" autolearn="true" />
+	<skill skillId="5658" minLevel="40" classId="ASSASSIN" skillLearn="5657" autolearn="true" />
+	<skill skillId="5659" minLevel="50" classId="ASSASSIN" skillLearn="5658" autolearn="true" />
+	<skill skillId="5660" minLevel="60" classId="ASSASSIN" skillLearn="5659" autolearn="true" />
+	<skill skillId="5661" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5662" minLevel="20" classId="ASSASSIN" skillLearn="5661" autolearn="true" />
+	<skill skillId="5663" minLevel="30" classId="ASSASSIN" skillLearn="5662" autolearn="true" />
+	<skill skillId="5664" minLevel="40" classId="ASSASSIN" skillLearn="5663" autolearn="true" />
+	<skill skillId="5665" minLevel="50" classId="ASSASSIN" skillLearn="5664" autolearn="true" />
+	<skill skillId="5666" minLevel="60" classId="ASSASSIN" skillLearn="5665" autolearn="true" />
+	<skill skillId="5097" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5098" minLevel="20" classId="GLADIATOR" skillLearn="5097" autolearn="true" />
+	<skill skillId="5099" minLevel="30" classId="GLADIATOR" skillLearn="5098" autolearn="true" />
+	<skill skillId="5100" minLevel="40" classId="GLADIATOR" skillLearn="5099" autolearn="true" />
+	<skill skillId="5101" minLevel="50" classId="GLADIATOR" skillLearn="5100" autolearn="true" />
+	<skill skillId="5102" minLevel="60" classId="GLADIATOR" skillLearn="5101" autolearn="true" />
+	<skill skillId="6609" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6610" minLevel="20" classId="CLERIC" skillLearn="6609" autolearn="true" />
+	<skill skillId="6611" minLevel="30" classId="CLERIC" skillLearn="6610" autolearn="true" />
+	<skill skillId="6612" minLevel="40" classId="CLERIC" skillLearn="6611" autolearn="true" />
+	<skill skillId="6613" minLevel="50" classId="CLERIC" skillLearn="6612" autolearn="true" />
+	<skill skillId="6614" minLevel="60" classId="CLERIC" skillLearn="6613" autolearn="true" />
+	<skill skillId="6351" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6352" minLevel="20" classId="CHANTER" skillLearn="6351" autolearn="true" />
+	<skill skillId="6353" minLevel="30" classId="CHANTER" skillLearn="6352" autolearn="true" />
+	<skill skillId="6354" minLevel="40" classId="CHANTER" skillLearn="6353" autolearn="true" />
+	<skill skillId="6355" minLevel="50" classId="CHANTER" skillLearn="6354" autolearn="true" />
+	<skill skillId="6356" minLevel="60" classId="CHANTER" skillLearn="6355" autolearn="true" />
+	<skill skillId="6357" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6358" minLevel="20" classId="CHANTER" skillLearn="6357" autolearn="true" />
+	<skill skillId="6359" minLevel="30" classId="CHANTER" skillLearn="6358" autolearn="true" />
+	<skill skillId="6360" minLevel="40" classId="CHANTER" skillLearn="6359" autolearn="true" />
+	<skill skillId="6361" minLevel="50" classId="CHANTER" skillLearn="6360" autolearn="true" />
+	<skill skillId="6362" minLevel="60" classId="CHANTER" skillLearn="6361" autolearn="true" />
+	<skill skillId="6363" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6364" minLevel="20" classId="CHANTER" skillLearn="6363" autolearn="true" />
+	<skill skillId="6365" minLevel="30" classId="CHANTER" skillLearn="6364" autolearn="true" />
+	<skill skillId="6366" minLevel="40" classId="CHANTER" skillLearn="6365" autolearn="true" />
+	<skill skillId="6367" minLevel="50" classId="CHANTER" skillLearn="6366" autolearn="true" />
+	<skill skillId="6368" minLevel="60" classId="CHANTER" skillLearn="6367" autolearn="true" />
+	<skill skillId="6375" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6376" minLevel="20" classId="CHANTER" skillLearn="6375" autolearn="true" />
+	<skill skillId="6377" minLevel="30" classId="CHANTER" skillLearn="6376" autolearn="true" />
+	<skill skillId="6378" minLevel="40" classId="CHANTER" skillLearn="6377" autolearn="true" />
+	<skill skillId="6379" minLevel="50" classId="CHANTER" skillLearn="6378" autolearn="true" />
+	<skill skillId="6380" minLevel="60" classId="CHANTER" skillLearn="6379" autolearn="true" />
+	<skill skillId="6381" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6382" minLevel="20" classId="CHANTER" skillLearn="6381" autolearn="true" />
+	<skill skillId="6383" minLevel="30" classId="CHANTER" skillLearn="6382" autolearn="true" />
+	<skill skillId="6384" minLevel="40" classId="CHANTER" skillLearn="6383" autolearn="true" />
+	<skill skillId="6385" minLevel="50" classId="CHANTER" skillLearn="6384" autolearn="true" />
+	<skill skillId="6386" minLevel="60" classId="CHANTER" skillLearn="6385" autolearn="true" />
+	<skill skillId="6387" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6388" minLevel="20" classId="CHANTER" skillLearn="6387" autolearn="true" />
+	<skill skillId="6389" minLevel="30" classId="CHANTER" skillLearn="6388" autolearn="true" />
+	<skill skillId="6390" minLevel="40" classId="CHANTER" skillLearn="6389" autolearn="true" />
+	<skill skillId="6391" minLevel="50" classId="CHANTER" skillLearn="6390" autolearn="true" />
+	<skill skillId="6392" minLevel="60" classId="CHANTER" skillLearn="6391" autolearn="true" />
+	<skill skillId="6393" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6394" minLevel="20" classId="CHANTER" skillLearn="6393" autolearn="true" />
+	<skill skillId="6395" minLevel="30" classId="CHANTER" skillLearn="6394" autolearn="true" />
+	<skill skillId="6396" minLevel="40" classId="CHANTER" skillLearn="6395" autolearn="true" />
+	<skill skillId="6397" minLevel="50" classId="CHANTER" skillLearn="6396" autolearn="true" />
+	<skill skillId="6398" minLevel="60" classId="CHANTER" skillLearn="6397" autolearn="true" />
+	<skill skillId="6399" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6400" minLevel="20" classId="CHANTER" skillLearn="6399" autolearn="true" />
+	<skill skillId="6401" minLevel="30" classId="CHANTER" skillLearn="6400" autolearn="true" />
+	<skill skillId="6402" minLevel="40" classId="CHANTER" skillLearn="6401" autolearn="true" />
+	<skill skillId="6403" minLevel="50" classId="CHANTER" skillLearn="6402" autolearn="true" />
+	<skill skillId="6404" minLevel="60" classId="CHANTER" skillLearn="6403" autolearn="true" />
+	<skill skillId="6405" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6406" minLevel="20" classId="CHANTER" skillLearn="6405" autolearn="true" />
+	<skill skillId="6407" minLevel="30" classId="CHANTER" skillLearn="6406" autolearn="true" />
+	<skill skillId="6408" minLevel="40" classId="CHANTER" skillLearn="6407" autolearn="true" />
+	<skill skillId="6409" minLevel="50" classId="CHANTER" skillLearn="6408" autolearn="true" />
+	<skill skillId="6410" minLevel="60" classId="CHANTER" skillLearn="6409" autolearn="true" />
+	<skill skillId="6411" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6412" minLevel="20" classId="CHANTER" skillLearn="6411" autolearn="true" />
+	<skill skillId="6413" minLevel="30" classId="CHANTER" skillLearn="6412" autolearn="true" />
+	<skill skillId="6414" minLevel="40" classId="CHANTER" skillLearn="6413" autolearn="true" />
+	<skill skillId="6415" minLevel="50" classId="CHANTER" skillLearn="6414" autolearn="true" />
+	<skill skillId="6416" minLevel="60" classId="CHANTER" skillLearn="6415" autolearn="true" />
+	<skill skillId="6417" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6418" minLevel="20" classId="CHANTER" skillLearn="6417" autolearn="true" />
+	<skill skillId="6419" minLevel="30" classId="CHANTER" skillLearn="6418" autolearn="true" />
+	<skill skillId="6420" minLevel="40" classId="CHANTER" skillLearn="6419" autolearn="true" />
+	<skill skillId="6421" minLevel="50" classId="CHANTER" skillLearn="6420" autolearn="true" />
+	<skill skillId="6422" minLevel="60" classId="CHANTER" skillLearn="6421" autolearn="true" />
+	<skill skillId="6423" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6424" minLevel="20" classId="CHANTER" skillLearn="6423" autolearn="true" />
+	<skill skillId="6425" minLevel="30" classId="CHANTER" skillLearn="6424" autolearn="true" />
+	<skill skillId="6426" minLevel="40" classId="CHANTER" skillLearn="6425" autolearn="true" />
+	<skill skillId="6427" minLevel="50" classId="CHANTER" skillLearn="6426" autolearn="true" />
+	<skill skillId="6428" minLevel="60" classId="CHANTER" skillLearn="6427" autolearn="true" />
+	<skill skillId="6429" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6430" minLevel="20" classId="CHANTER" skillLearn="6429" autolearn="true" />
+	<skill skillId="6431" minLevel="30" classId="CHANTER" skillLearn="6430" autolearn="true" />
+	<skill skillId="6432" minLevel="40" classId="CHANTER" skillLearn="6431" autolearn="true" />
+	<skill skillId="6433" minLevel="50" classId="CHANTER" skillLearn="6432" autolearn="true" />
+	<skill skillId="6434" minLevel="60" classId="CHANTER" skillLearn="6433" autolearn="true" />
+	<skill skillId="6435" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6436" minLevel="20" classId="CHANTER" skillLearn="6435" autolearn="true" />
+	<skill skillId="6437" minLevel="30" classId="CHANTER" skillLearn="6436" autolearn="true" />
+	<skill skillId="6438" minLevel="40" classId="CHANTER" skillLearn="6437" autolearn="true" />
+	<skill skillId="6439" minLevel="50" classId="CHANTER" skillLearn="6438" autolearn="true" />
+	<skill skillId="6440" minLevel="60" classId="CHANTER" skillLearn="6439" autolearn="true" />
+	<skill skillId="6441" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6442" minLevel="20" classId="CHANTER" skillLearn="6441" autolearn="true" />
+	<skill skillId="6443" minLevel="30" classId="CHANTER" skillLearn="6442" autolearn="true" />
+	<skill skillId="6444" minLevel="40" classId="CHANTER" skillLearn="6443" autolearn="true" />
+	<skill skillId="6445" minLevel="50" classId="CHANTER" skillLearn="6444" autolearn="true" />
+	<skill skillId="6446" minLevel="60" classId="CHANTER" skillLearn="6445" autolearn="true" />
+	<skill skillId="6447" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6448" minLevel="20" classId="CHANTER" skillLearn="6447" autolearn="true" />
+	<skill skillId="6449" minLevel="30" classId="CHANTER" skillLearn="6448" autolearn="true" />
+	<skill skillId="6450" minLevel="40" classId="CHANTER" skillLearn="6449" autolearn="true" />
+	<skill skillId="6451" minLevel="50" classId="CHANTER" skillLearn="6450" autolearn="true" />
+	<skill skillId="6452" minLevel="60" classId="CHANTER" skillLearn="6451" autolearn="true" />
+	<skill skillId="6453" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6454" minLevel="20" classId="CHANTER" skillLearn="6453" autolearn="true" />
+	<skill skillId="6455" minLevel="30" classId="CHANTER" skillLearn="6454" autolearn="true" />
+	<skill skillId="6456" minLevel="40" classId="CHANTER" skillLearn="6455" autolearn="true" />
+	<skill skillId="6457" minLevel="50" classId="CHANTER" skillLearn="6456" autolearn="true" />
+	<skill skillId="6458" minLevel="60" classId="CHANTER" skillLearn="6457" autolearn="true" />
+	<skill skillId="6459" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6460" minLevel="20" classId="CHANTER" skillLearn="6459" autolearn="true" />
+	<skill skillId="6461" minLevel="30" classId="CHANTER" skillLearn="6460" autolearn="true" />
+	<skill skillId="6462" minLevel="40" classId="CHANTER" skillLearn="6461" autolearn="true" />
+	<skill skillId="6463" minLevel="50" classId="CHANTER" skillLearn="6462" autolearn="true" />
+	<skill skillId="6464" minLevel="60" classId="CHANTER" skillLearn="6463" autolearn="true" />
+	<skill skillId="6465" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6466" minLevel="20" classId="CHANTER" skillLearn="6465" autolearn="true" />
+	<skill skillId="6467" minLevel="30" classId="CHANTER" skillLearn="6466" autolearn="true" />
+	<skill skillId="6468" minLevel="40" classId="CHANTER" skillLearn="6467" autolearn="true" />
+	<skill skillId="6469" minLevel="50" classId="CHANTER" skillLearn="6468" autolearn="true" />
+	<skill skillId="6470" minLevel="60" classId="CHANTER" skillLearn="6469" autolearn="true" />
+	<skill skillId="6471" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6472" minLevel="20" classId="CHANTER" skillLearn="6471" autolearn="true" />
+	<skill skillId="6473" minLevel="30" classId="CHANTER" skillLearn="6472" autolearn="true" />
+	<skill skillId="6474" minLevel="40" classId="CHANTER" skillLearn="6473" autolearn="true" />
+	<skill skillId="6475" minLevel="50" classId="CHANTER" skillLearn="6474" autolearn="true" />
+	<skill skillId="6476" minLevel="60" classId="CHANTER" skillLearn="6475" autolearn="true" />
+	<skill skillId="6477" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6478" minLevel="20" classId="CHANTER" skillLearn="6477" autolearn="true" />
+	<skill skillId="6479" minLevel="30" classId="CHANTER" skillLearn="6478" autolearn="true" />
+	<skill skillId="6480" minLevel="40" classId="CHANTER" skillLearn="6479" autolearn="true" />
+	<skill skillId="6481" minLevel="50" classId="CHANTER" skillLearn="6480" autolearn="true" />
+	<skill skillId="6482" minLevel="60" classId="CHANTER" skillLearn="6481" autolearn="true" />
+	<skill skillId="6483" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6484" minLevel="20" classId="CHANTER" skillLearn="6483" autolearn="true" />
+	<skill skillId="6485" minLevel="30" classId="CHANTER" skillLearn="6484" autolearn="true" />
+	<skill skillId="6486" minLevel="40" classId="CHANTER" skillLearn="6485" autolearn="true" />
+	<skill skillId="6487" minLevel="50" classId="CHANTER" skillLearn="6486" autolearn="true" />
+	<skill skillId="6488" minLevel="60" classId="CHANTER" skillLearn="6487" autolearn="true" />
+	<skill skillId="6489" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6490" minLevel="20" classId="CHANTER" skillLearn="6489" autolearn="true" />
+	<skill skillId="6491" minLevel="30" classId="CHANTER" skillLearn="6490" autolearn="true" />
+	<skill skillId="6492" minLevel="40" classId="CHANTER" skillLearn="6491" autolearn="true" />
+	<skill skillId="6493" minLevel="50" classId="CHANTER" skillLearn="6492" autolearn="true" />
+	<skill skillId="6494" minLevel="60" classId="CHANTER" skillLearn="6493" autolearn="true" />
+	<skill skillId="6495" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6496" minLevel="20" classId="CHANTER" skillLearn="6495" autolearn="true" />
+	<skill skillId="6497" minLevel="30" classId="CHANTER" skillLearn="6496" autolearn="true" />
+	<skill skillId="6498" minLevel="40" classId="CHANTER" skillLearn="6497" autolearn="true" />
+	<skill skillId="6499" minLevel="50" classId="CHANTER" skillLearn="6498" autolearn="true" />
+	<skill skillId="6500" minLevel="60" classId="CHANTER" skillLearn="6499" autolearn="true" />
+	<skill skillId="6501" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6502" minLevel="20" classId="CHANTER" skillLearn="6501" autolearn="true" />
+	<skill skillId="6503" minLevel="30" classId="CHANTER" skillLearn="6502" autolearn="true" />
+	<skill skillId="6504" minLevel="40" classId="CHANTER" skillLearn="6503" autolearn="true" />
+	<skill skillId="6505" minLevel="50" classId="CHANTER" skillLearn="6504" autolearn="true" />
+	<skill skillId="6506" minLevel="60" classId="CHANTER" skillLearn="6505" autolearn="true" />
+	<skill skillId="6507" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6508" minLevel="20" classId="CHANTER" skillLearn="6507" autolearn="true" />
+	<skill skillId="6509" minLevel="30" classId="CHANTER" skillLearn="6508" autolearn="true" />
+	<skill skillId="6510" minLevel="40" classId="CHANTER" skillLearn="6509" autolearn="true" />
+	<skill skillId="6511" minLevel="50" classId="CHANTER" skillLearn="6510" autolearn="true" />
+	<skill skillId="6512" minLevel="60" classId="CHANTER" skillLearn="6511" autolearn="true" />
+	<skill skillId="6513" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6514" minLevel="20" classId="CHANTER" skillLearn="6513" autolearn="true" />
+	<skill skillId="6515" minLevel="30" classId="CHANTER" skillLearn="6514" autolearn="true" />
+	<skill skillId="6516" minLevel="40" classId="CHANTER" skillLearn="6515" autolearn="true" />
+	<skill skillId="6517" minLevel="50" classId="CHANTER" skillLearn="6516" autolearn="true" />
+	<skill skillId="6518" minLevel="60" classId="CHANTER" skillLearn="6517" autolearn="true" />
+	<skill skillId="6519" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6520" minLevel="20" classId="CHANTER" skillLearn="6519" autolearn="true" />
+	<skill skillId="6521" minLevel="30" classId="CHANTER" skillLearn="6520" autolearn="true" />
+	<skill skillId="6522" minLevel="40" classId="CHANTER" skillLearn="6521" autolearn="true" />
+	<skill skillId="6523" minLevel="50" classId="CHANTER" skillLearn="6522" autolearn="true" />
+	<skill skillId="6524" minLevel="60" classId="CHANTER" skillLearn="6523" autolearn="true" />
+	<skill skillId="6159" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6160" minLevel="20" classId="CLERIC" skillLearn="6159" autolearn="true" />
+	<skill skillId="6161" minLevel="30" classId="CLERIC" skillLearn="6160" autolearn="true" />
+	<skill skillId="6162" minLevel="40" classId="CLERIC" skillLearn="6161" autolearn="true" />
+	<skill skillId="6163" minLevel="50" classId="CLERIC" skillLearn="6162" autolearn="true" />
+	<skill skillId="6164" minLevel="60" classId="CLERIC" skillLearn="6163" autolearn="true" />
+	<skill skillId="6165" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6166" minLevel="20" classId="CLERIC" skillLearn="6165" autolearn="true" />
+	<skill skillId="6167" minLevel="30" classId="CLERIC" skillLearn="6166" autolearn="true" />
+	<skill skillId="6168" minLevel="40" classId="CLERIC" skillLearn="6167" autolearn="true" />
+	<skill skillId="6169" minLevel="50" classId="CLERIC" skillLearn="6168" autolearn="true" />
+	<skill skillId="6170" minLevel="60" classId="CLERIC" skillLearn="6169" autolearn="true" />
+	<skill skillId="6171" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6172" minLevel="20" classId="CLERIC" skillLearn="6171" autolearn="true" />
+	<skill skillId="6173" minLevel="30" classId="CLERIC" skillLearn="6172" autolearn="true" />
+	<skill skillId="6174" minLevel="40" classId="CLERIC" skillLearn="6173" autolearn="true" />
+	<skill skillId="6175" minLevel="50" classId="CLERIC" skillLearn="6174" autolearn="true" />
+	<skill skillId="6176" minLevel="60" classId="CLERIC" skillLearn="6175" autolearn="true" />
+	<skill skillId="6177" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6178" minLevel="20" classId="CLERIC" skillLearn="6177" autolearn="true" />
+	<skill skillId="6179" minLevel="30" classId="CLERIC" skillLearn="6178" autolearn="true" />
+	<skill skillId="6180" minLevel="40" classId="CLERIC" skillLearn="6179" autolearn="true" />
+	<skill skillId="6181" minLevel="50" classId="CLERIC" skillLearn="6180" autolearn="true" />
+	<skill skillId="6182" minLevel="60" classId="CLERIC" skillLearn="6181" autolearn="true" />
+	<skill skillId="6183" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6184" minLevel="20" classId="CLERIC" skillLearn="6183" autolearn="true" />
+	<skill skillId="6185" minLevel="30" classId="CLERIC" skillLearn="6184" autolearn="true" />
+	<skill skillId="6186" minLevel="40" classId="CLERIC" skillLearn="6185" autolearn="true" />
+	<skill skillId="6187" minLevel="50" classId="CLERIC" skillLearn="6186" autolearn="true" />
+	<skill skillId="6188" minLevel="60" classId="CLERIC" skillLearn="6187" autolearn="true" />
+	<skill skillId="6195" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6196" minLevel="20" classId="CLERIC" skillLearn="6195" autolearn="true" />
+	<skill skillId="6197" minLevel="30" classId="CLERIC" skillLearn="6196" autolearn="true" />
+	<skill skillId="6198" minLevel="40" classId="CLERIC" skillLearn="6197" autolearn="true" />
+	<skill skillId="6199" minLevel="50" classId="CLERIC" skillLearn="6198" autolearn="true" />
+	<skill skillId="6200" minLevel="60" classId="CLERIC" skillLearn="6199" autolearn="true" />
+	<skill skillId="6201" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6202" minLevel="20" classId="CLERIC" skillLearn="6201" autolearn="true" />
+	<skill skillId="6203" minLevel="30" classId="CLERIC" skillLearn="6202" autolearn="true" />
+	<skill skillId="6204" minLevel="40" classId="CLERIC" skillLearn="6203" autolearn="true" />
+	<skill skillId="6205" minLevel="50" classId="CLERIC" skillLearn="6204" autolearn="true" />
+	<skill skillId="6206" minLevel="60" classId="CLERIC" skillLearn="6205" autolearn="true" />
+	<skill skillId="6207" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6208" minLevel="20" classId="CLERIC" skillLearn="6207" autolearn="true" />
+	<skill skillId="6209" minLevel="30" classId="CLERIC" skillLearn="6208" autolearn="true" />
+	<skill skillId="6210" minLevel="40" classId="CLERIC" skillLearn="6209" autolearn="true" />
+	<skill skillId="6211" minLevel="50" classId="CLERIC" skillLearn="6210" autolearn="true" />
+	<skill skillId="6212" minLevel="60" classId="CLERIC" skillLearn="6211" autolearn="true" />
+	<skill skillId="6213" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6214" minLevel="20" classId="CLERIC" skillLearn="6213" autolearn="true" />
+	<skill skillId="6215" minLevel="30" classId="CLERIC" skillLearn="6214" autolearn="true" />
+	<skill skillId="6216" minLevel="40" classId="CLERIC" skillLearn="6215" autolearn="true" />
+	<skill skillId="6217" minLevel="50" classId="CLERIC" skillLearn="6216" autolearn="true" />
+	<skill skillId="6218" minLevel="60" classId="CLERIC" skillLearn="6217" autolearn="true" />
+	<skill skillId="6219" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6220" minLevel="20" classId="CLERIC" skillLearn="6219" autolearn="true" />
+	<skill skillId="6221" minLevel="30" classId="CLERIC" skillLearn="6220" autolearn="true" />
+	<skill skillId="6222" minLevel="40" classId="CLERIC" skillLearn="6221" autolearn="true" />
+	<skill skillId="6223" minLevel="50" classId="CLERIC" skillLearn="6222" autolearn="true" />
+	<skill skillId="6224" minLevel="60" classId="CLERIC" skillLearn="6223" autolearn="true" />
+	<skill skillId="6225" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6226" minLevel="20" classId="CLERIC" skillLearn="6225" autolearn="true" />
+	<skill skillId="6227" minLevel="30" classId="CLERIC" skillLearn="6226" autolearn="true" />
+	<skill skillId="6228" minLevel="40" classId="CLERIC" skillLearn="6227" autolearn="true" />
+	<skill skillId="6229" minLevel="50" classId="CLERIC" skillLearn="6228" autolearn="true" />
+	<skill skillId="6230" minLevel="60" classId="CLERIC" skillLearn="6229" autolearn="true" />
+	<skill skillId="6231" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6232" minLevel="20" classId="CLERIC" skillLearn="6231" autolearn="true" />
+	<skill skillId="6233" minLevel="30" classId="CLERIC" skillLearn="6232" autolearn="true" />
+	<skill skillId="6234" minLevel="40" classId="CLERIC" skillLearn="6233" autolearn="true" />
+	<skill skillId="6235" minLevel="50" classId="CLERIC" skillLearn="6234" autolearn="true" />
+	<skill skillId="6236" minLevel="60" classId="CLERIC" skillLearn="6235" autolearn="true" />
+	<skill skillId="6237" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6238" minLevel="20" classId="CLERIC" skillLearn="6237" autolearn="true" />
+	<skill skillId="6239" minLevel="30" classId="CLERIC" skillLearn="6238" autolearn="true" />
+	<skill skillId="6240" minLevel="40" classId="CLERIC" skillLearn="6239" autolearn="true" />
+	<skill skillId="6241" minLevel="50" classId="CLERIC" skillLearn="6240" autolearn="true" />
+	<skill skillId="6242" minLevel="60" classId="CLERIC" skillLearn="6241" autolearn="true" />
+	<skill skillId="6243" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6244" minLevel="20" classId="CLERIC" skillLearn="6243" autolearn="true" />
+	<skill skillId="6245" minLevel="30" classId="CLERIC" skillLearn="6244" autolearn="true" />
+	<skill skillId="6246" minLevel="40" classId="CLERIC" skillLearn="6245" autolearn="true" />
+	<skill skillId="6247" minLevel="50" classId="CLERIC" skillLearn="6246" autolearn="true" />
+	<skill skillId="6248" minLevel="60" classId="CLERIC" skillLearn="6247" autolearn="true" />
+	<skill skillId="6615" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6616" minLevel="20" classId="CLERIC" skillLearn="6615" autolearn="true" />
+	<skill skillId="6617" minLevel="30" classId="CLERIC" skillLearn="6616" autolearn="true" />
+	<skill skillId="6618" minLevel="40" classId="CLERIC" skillLearn="6617" autolearn="true" />
+	<skill skillId="6619" minLevel="50" classId="CLERIC" skillLearn="6618" autolearn="true" />
+	<skill skillId="6620" minLevel="60" classId="CLERIC" skillLearn="6619" autolearn="true" />
+	<skill skillId="6621" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6622" minLevel="20" classId="CLERIC" skillLearn="6621" autolearn="true" />
+	<skill skillId="6623" minLevel="30" classId="CLERIC" skillLearn="6622" autolearn="true" />
+	<skill skillId="6624" minLevel="40" classId="CLERIC" skillLearn="6623" autolearn="true" />
+	<skill skillId="6625" minLevel="50" classId="CLERIC" skillLearn="6624" autolearn="true" />
+	<skill skillId="6626" minLevel="60" classId="CLERIC" skillLearn="6625" autolearn="true" />
+	<skill skillId="6627" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6628" minLevel="20" classId="CLERIC" skillLearn="6627" autolearn="true" />
+	<skill skillId="6629" minLevel="30" classId="CLERIC" skillLearn="6628" autolearn="true" />
+	<skill skillId="6630" minLevel="40" classId="CLERIC" skillLearn="6629" autolearn="true" />
+	<skill skillId="6631" minLevel="50" classId="CLERIC" skillLearn="6630" autolearn="true" />
+	<skill skillId="6632" minLevel="60" classId="CLERIC" skillLearn="6631" autolearn="true" />
+	<skill skillId="6249" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6250" minLevel="20" classId="CLERIC" skillLearn="6249" autolearn="true" />
+	<skill skillId="6251" minLevel="30" classId="CLERIC" skillLearn="6250" autolearn="true" />
+	<skill skillId="6252" minLevel="40" classId="CLERIC" skillLearn="6251" autolearn="true" />
+	<skill skillId="6253" minLevel="50" classId="CLERIC" skillLearn="6252" autolearn="true" />
+	<skill skillId="6254" minLevel="60" classId="CLERIC" skillLearn="6253" autolearn="true" />
+	<skill skillId="6255" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6256" minLevel="20" classId="CLERIC" skillLearn="6255" autolearn="true" />
+	<skill skillId="6257" minLevel="30" classId="CLERIC" skillLearn="6256" autolearn="true" />
+	<skill skillId="6258" minLevel="40" classId="CLERIC" skillLearn="6257" autolearn="true" />
+	<skill skillId="6259" minLevel="50" classId="CLERIC" skillLearn="6258" autolearn="true" />
+	<skill skillId="6260" minLevel="60" classId="CLERIC" skillLearn="6259" autolearn="true" />
+	<skill skillId="6261" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6262" minLevel="20" classId="CLERIC" skillLearn="6261" autolearn="true" />
+	<skill skillId="6263" minLevel="30" classId="CLERIC" skillLearn="6262" autolearn="true" />
+	<skill skillId="6264" minLevel="40" classId="CLERIC" skillLearn="6263" autolearn="true" />
+	<skill skillId="6265" minLevel="50" classId="CLERIC" skillLearn="6264" autolearn="true" />
+	<skill skillId="6266" minLevel="60" classId="CLERIC" skillLearn="6265" autolearn="true" />
+	<skill skillId="6267" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6268" minLevel="20" classId="CLERIC" skillLearn="6267" autolearn="true" />
+	<skill skillId="6269" minLevel="30" classId="CLERIC" skillLearn="6268" autolearn="true" />
+	<skill skillId="6270" minLevel="40" classId="CLERIC" skillLearn="6269" autolearn="true" />
+	<skill skillId="6271" minLevel="50" classId="CLERIC" skillLearn="6270" autolearn="true" />
+	<skill skillId="6272" minLevel="60" classId="CLERIC" skillLearn="6271" autolearn="true" />
+	<skill skillId="6273" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6274" minLevel="20" classId="CLERIC" skillLearn="6273" autolearn="true" />
+	<skill skillId="6275" minLevel="30" classId="CLERIC" skillLearn="6274" autolearn="true" />
+	<skill skillId="6276" minLevel="40" classId="CLERIC" skillLearn="6275" autolearn="true" />
+	<skill skillId="6277" minLevel="50" classId="CLERIC" skillLearn="6276" autolearn="true" />
+	<skill skillId="6278" minLevel="60" classId="CLERIC" skillLearn="6277" autolearn="true" />
+	<skill skillId="6279" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6280" minLevel="20" classId="CLERIC" skillLearn="6279" autolearn="true" />
+	<skill skillId="6281" minLevel="30" classId="CLERIC" skillLearn="6280" autolearn="true" />
+	<skill skillId="6282" minLevel="40" classId="CLERIC" skillLearn="6281" autolearn="true" />
+	<skill skillId="6283" minLevel="50" classId="CLERIC" skillLearn="6282" autolearn="true" />
+	<skill skillId="6284" minLevel="60" classId="CLERIC" skillLearn="6283" autolearn="true" />
+	<skill skillId="6285" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6286" minLevel="20" classId="CLERIC" skillLearn="6285" autolearn="true" />
+	<skill skillId="6287" minLevel="30" classId="CLERIC" skillLearn="6286" autolearn="true" />
+	<skill skillId="6288" minLevel="40" classId="CLERIC" skillLearn="6287" autolearn="true" />
+	<skill skillId="6289" minLevel="50" classId="CLERIC" skillLearn="6288" autolearn="true" />
+	<skill skillId="6290" minLevel="60" classId="CLERIC" skillLearn="6289" autolearn="true" />
+	<skill skillId="6291" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6292" minLevel="20" classId="CLERIC" skillLearn="6291" autolearn="true" />
+	<skill skillId="6293" minLevel="30" classId="CLERIC" skillLearn="6292" autolearn="true" />
+	<skill skillId="6294" minLevel="40" classId="CLERIC" skillLearn="6293" autolearn="true" />
+	<skill skillId="6295" minLevel="50" classId="CLERIC" skillLearn="6294" autolearn="true" />
+	<skill skillId="6296" minLevel="60" classId="CLERIC" skillLearn="6295" autolearn="true" />
+	<skill skillId="6297" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6298" minLevel="20" classId="CLERIC" skillLearn="6297" autolearn="true" />
+	<skill skillId="6299" minLevel="30" classId="CLERIC" skillLearn="6298" autolearn="true" />
+	<skill skillId="6300" minLevel="40" classId="CLERIC" skillLearn="6299" autolearn="true" />
+	<skill skillId="6301" minLevel="50" classId="CLERIC" skillLearn="6300" autolearn="true" />
+	<skill skillId="6302" minLevel="60" classId="CLERIC" skillLearn="6301" autolearn="true" />
+	<skill skillId="6303" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6304" minLevel="20" classId="CLERIC" skillLearn="6303" autolearn="true" />
+	<skill skillId="6305" minLevel="30" classId="CLERIC" skillLearn="6304" autolearn="true" />
+	<skill skillId="6306" minLevel="40" classId="CLERIC" skillLearn="6305" autolearn="true" />
+	<skill skillId="6307" minLevel="50" classId="CLERIC" skillLearn="6306" autolearn="true" />
+	<skill skillId="6308" minLevel="60" classId="CLERIC" skillLearn="6307" autolearn="true" />
+	<skill skillId="6309" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6310" minLevel="20" classId="CLERIC" skillLearn="6309" autolearn="true" />
+	<skill skillId="6311" minLevel="30" classId="CLERIC" skillLearn="6310" autolearn="true" />
+	<skill skillId="6312" minLevel="40" classId="CLERIC" skillLearn="6311" autolearn="true" />
+	<skill skillId="6313" minLevel="50" classId="CLERIC" skillLearn="6312" autolearn="true" />
+	<skill skillId="6314" minLevel="60" classId="CLERIC" skillLearn="6313" autolearn="true" />
+	<skill skillId="6315" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6316" minLevel="20" classId="CLERIC" skillLearn="6315" autolearn="true" />
+	<skill skillId="6317" minLevel="30" classId="CLERIC" skillLearn="6316" autolearn="true" />
+	<skill skillId="6318" minLevel="40" classId="CLERIC" skillLearn="6317" autolearn="true" />
+	<skill skillId="6319" minLevel="50" classId="CLERIC" skillLearn="6318" autolearn="true" />
+	<skill skillId="6320" minLevel="60" classId="CLERIC" skillLearn="6319" autolearn="true" />
+	<skill skillId="6321" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6322" minLevel="20" classId="CLERIC" skillLearn="6321" autolearn="true" />
+	<skill skillId="6323" minLevel="30" classId="CLERIC" skillLearn="6322" autolearn="true" />
+	<skill skillId="6324" minLevel="40" classId="CLERIC" skillLearn="6323" autolearn="true" />
+	<skill skillId="6325" minLevel="50" classId="CLERIC" skillLearn="6324" autolearn="true" />
+	<skill skillId="6326" minLevel="60" classId="CLERIC" skillLearn="6325" autolearn="true" />
+	<skill skillId="6327" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6328" minLevel="20" classId="CLERIC" skillLearn="6327" autolearn="true" />
+	<skill skillId="6329" minLevel="30" classId="CLERIC" skillLearn="6328" autolearn="true" />
+	<skill skillId="6330" minLevel="40" classId="CLERIC" skillLearn="6329" autolearn="true" />
+	<skill skillId="6331" minLevel="50" classId="CLERIC" skillLearn="6330" autolearn="true" />
+	<skill skillId="6332" minLevel="60" classId="CLERIC" skillLearn="6331" autolearn="true" />
+	<skill skillId="6333" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6334" minLevel="20" classId="CLERIC" skillLearn="6333" autolearn="true" />
+	<skill skillId="6335" minLevel="30" classId="CLERIC" skillLearn="6334" autolearn="true" />
+	<skill skillId="6336" minLevel="40" classId="CLERIC" skillLearn="6335" autolearn="true" />
+	<skill skillId="6337" minLevel="50" classId="CLERIC" skillLearn="6336" autolearn="true" />
+	<skill skillId="6338" minLevel="60" classId="CLERIC" skillLearn="6337" autolearn="true" />
+	<skill skillId="6339" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6340" minLevel="20" classId="CLERIC" skillLearn="6339" autolearn="true" />
+	<skill skillId="6341" minLevel="30" classId="CLERIC" skillLearn="6340" autolearn="true" />
+	<skill skillId="6342" minLevel="40" classId="CLERIC" skillLearn="6341" autolearn="true" />
+	<skill skillId="6343" minLevel="50" classId="CLERIC" skillLearn="6342" autolearn="true" />
+	<skill skillId="6344" minLevel="60" classId="CLERIC" skillLearn="6343" autolearn="true" />
+	<skill skillId="5037" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="5038" minLevel="20" classId="SPIRIT_MASTER" skillLearn="5037" autolearn="true" />
+	<skill skillId="5039" minLevel="30" classId="SPIRIT_MASTER" skillLearn="5038" autolearn="true" />
+	<skill skillId="5040" minLevel="40" classId="SPIRIT_MASTER" skillLearn="5039" autolearn="true" />
+	<skill skillId="5041" minLevel="50" classId="SPIRIT_MASTER" skillLearn="5040" autolearn="true" />
+	<skill skillId="5042" minLevel="60" classId="SPIRIT_MASTER" skillLearn="5041" autolearn="true" />
+	<skill skillId="6045" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6046" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6045" autolearn="true" />
+	<skill skillId="6047" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6046" autolearn="true" />
+	<skill skillId="6048" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6047" autolearn="true" />
+	<skill skillId="6049" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6048" autolearn="true" />
+	<skill skillId="6050" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6049" autolearn="true" />
+	<skill skillId="5007" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5008" minLevel="20" classId="GLADIATOR" skillLearn="5007" autolearn="true" />
+	<skill skillId="5009" minLevel="30" classId="GLADIATOR" skillLearn="5008" autolearn="true" />
+	<skill skillId="5010" minLevel="40" classId="GLADIATOR" skillLearn="5009" autolearn="true" />
+	<skill skillId="5011" minLevel="50" classId="GLADIATOR" skillLearn="5010" autolearn="true" />
+	<skill skillId="5012" minLevel="60" classId="GLADIATOR" skillLearn="5011" autolearn="true" />
+	<skill skillId="6561" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="6562" minLevel="20" classId="RANGER" skillLearn="6561" autolearn="true" />
+	<skill skillId="6563" minLevel="30" classId="RANGER" skillLearn="6562" autolearn="true" />
+	<skill skillId="6564" minLevel="40" classId="RANGER" skillLearn="6563" autolearn="true" />
+	<skill skillId="6565" minLevel="50" classId="RANGER" skillLearn="6564" autolearn="true" />
+	<skill skillId="6566" minLevel="60" classId="RANGER" skillLearn="6565" autolearn="true" />
+	<skill skillId="5001" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5002" minLevel="20" classId="RANGER" skillLearn="5001" autolearn="true" />
+	<skill skillId="5003" minLevel="30" classId="RANGER" skillLearn="5002" autolearn="true" />
+	<skill skillId="5004" minLevel="40" classId="RANGER" skillLearn="5003" autolearn="true" />
+	<skill skillId="5005" minLevel="50" classId="RANGER" skillLearn="5004" autolearn="true" />
+	<skill skillId="5006" minLevel="60" classId="RANGER" skillLearn="5005" autolearn="true" />
+	<skill skillId="6603" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6604" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6603" autolearn="true" />
+	<skill skillId="6605" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6604" autolearn="true" />
+	<skill skillId="6606" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6605" autolearn="true" />
+	<skill skillId="6607" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6606" autolearn="true" />
+	<skill skillId="6608" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6607" autolearn="true" />
+	<skill skillId="5859" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5860" minLevel="20" classId="SORCERER" skillLearn="5859" autolearn="true" />
+	<skill skillId="5861" minLevel="30" classId="SORCERER" skillLearn="5860" autolearn="true" />
+	<skill skillId="5862" minLevel="40" classId="SORCERER" skillLearn="5861" autolearn="true" />
+	<skill skillId="5863" minLevel="50" classId="SORCERER" skillLearn="5862" autolearn="true" />
+	<skill skillId="5864" minLevel="60" classId="SORCERER" skillLearn="5863" autolearn="true" />
+	<skill skillId="5031" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5032" minLevel="20" classId="SORCERER" skillLearn="5031" autolearn="true" />
+	<skill skillId="5033" minLevel="30" classId="SORCERER" skillLearn="5032" autolearn="true" />
+	<skill skillId="5034" minLevel="40" classId="SORCERER" skillLearn="5033" autolearn="true" />
+	<skill skillId="5035" minLevel="50" classId="SORCERER" skillLearn="5034" autolearn="true" />
+	<skill skillId="5036" minLevel="60" classId="SORCERER" skillLearn="5035" autolearn="true" />
+	<skill skillId="5019" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5020" minLevel="20" classId="ASSASSIN" skillLearn="5019" autolearn="true" />
+	<skill skillId="5021" minLevel="30" classId="ASSASSIN" skillLearn="5020" autolearn="true" />
+	<skill skillId="5022" minLevel="40" classId="ASSASSIN" skillLearn="5021" autolearn="true" />
+	<skill skillId="5023" minLevel="50" classId="ASSASSIN" skillLearn="5022" autolearn="true" />
+	<skill skillId="5024" minLevel="60" classId="ASSASSIN" skillLearn="5023" autolearn="true" />
+	<skill skillId="5091" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5092" minLevel="20" classId="GLADIATOR" skillLearn="5091" autolearn="true" />
+	<skill skillId="5093" minLevel="30" classId="GLADIATOR" skillLearn="5092" autolearn="true" />
+	<skill skillId="5094" minLevel="40" classId="GLADIATOR" skillLearn="5093" autolearn="true" />
+	<skill skillId="5095" minLevel="50" classId="GLADIATOR" skillLearn="5094" autolearn="true" />
+	<skill skillId="5096" minLevel="60" classId="GLADIATOR" skillLearn="5095" autolearn="true" />
+	<skill skillId="5067" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5068" minLevel="20" classId="GLADIATOR" skillLearn="5067" autolearn="true" />
+	<skill skillId="5069" minLevel="30" classId="GLADIATOR" skillLearn="5068" autolearn="true" />
+	<skill skillId="5070" minLevel="40" classId="GLADIATOR" skillLearn="5069" autolearn="true" />
+	<skill skillId="5071" minLevel="50" classId="GLADIATOR" skillLearn="5070" autolearn="true" />
+	<skill skillId="5072" minLevel="60" classId="GLADIATOR" skillLearn="5071" autolearn="true" />
+	<skill skillId="5079" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5080" minLevel="20" classId="GLADIATOR" skillLearn="5079" autolearn="true" />
+	<skill skillId="5081" minLevel="30" classId="GLADIATOR" skillLearn="5080" autolearn="true" />
+	<skill skillId="5082" minLevel="40" classId="GLADIATOR" skillLearn="5081" autolearn="true" />
+	<skill skillId="5083" minLevel="50" classId="GLADIATOR" skillLearn="5082" autolearn="true" />
+	<skill skillId="5084" minLevel="60" classId="GLADIATOR" skillLearn="5083" autolearn="true" />
+	<skill skillId="5085" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5086" minLevel="20" classId="GLADIATOR" skillLearn="5085" autolearn="true" />
+	<skill skillId="5087" minLevel="30" classId="GLADIATOR" skillLearn="5086" autolearn="true" />
+	<skill skillId="5088" minLevel="40" classId="GLADIATOR" skillLearn="5087" autolearn="true" />
+	<skill skillId="5089" minLevel="50" classId="GLADIATOR" skillLearn="5088" autolearn="true" />
+	<skill skillId="5090" minLevel="60" classId="GLADIATOR" skillLearn="5089" autolearn="true" />
+	<skill skillId="5103" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5104" minLevel="20" classId="GLADIATOR" skillLearn="5103" autolearn="true" />
+	<skill skillId="5105" minLevel="30" classId="GLADIATOR" skillLearn="5104" autolearn="true" />
+	<skill skillId="5106" minLevel="40" classId="GLADIATOR" skillLearn="5105" autolearn="true" />
+	<skill skillId="5107" minLevel="50" classId="GLADIATOR" skillLearn="5106" autolearn="true" />
+	<skill skillId="5108" minLevel="60" classId="GLADIATOR" skillLearn="5107" autolearn="true" />
+	<skill skillId="5109" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5110" minLevel="20" classId="GLADIATOR" skillLearn="5109" autolearn="true" />
+	<skill skillId="5111" minLevel="30" classId="GLADIATOR" skillLearn="5110" autolearn="true" />
+	<skill skillId="5112" minLevel="40" classId="GLADIATOR" skillLearn="5111" autolearn="true" />
+	<skill skillId="5113" minLevel="50" classId="GLADIATOR" skillLearn="5112" autolearn="true" />
+	<skill skillId="5114" minLevel="60" classId="GLADIATOR" skillLearn="5113" autolearn="true" />
+	<skill skillId="5115" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5116" minLevel="20" classId="GLADIATOR" skillLearn="5115" autolearn="true" />
+	<skill skillId="5117" minLevel="30" classId="GLADIATOR" skillLearn="5116" autolearn="true" />
+	<skill skillId="5118" minLevel="40" classId="GLADIATOR" skillLearn="5117" autolearn="true" />
+	<skill skillId="5119" minLevel="50" classId="GLADIATOR" skillLearn="5118" autolearn="true" />
+	<skill skillId="5120" minLevel="60" classId="GLADIATOR" skillLearn="5119" autolearn="true" />
+	<skill skillId="5121" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5122" minLevel="20" classId="GLADIATOR" skillLearn="5121" autolearn="true" />
+	<skill skillId="5123" minLevel="30" classId="GLADIATOR" skillLearn="5122" autolearn="true" />
+	<skill skillId="5124" minLevel="40" classId="GLADIATOR" skillLearn="5123" autolearn="true" />
+	<skill skillId="5125" minLevel="50" classId="GLADIATOR" skillLearn="5124" autolearn="true" />
+	<skill skillId="5126" minLevel="60" classId="GLADIATOR" skillLearn="5125" autolearn="true" />
+	<skill skillId="5127" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5128" minLevel="20" classId="GLADIATOR" skillLearn="5127" autolearn="true" />
+	<skill skillId="5129" minLevel="30" classId="GLADIATOR" skillLearn="5128" autolearn="true" />
+	<skill skillId="5130" minLevel="40" classId="GLADIATOR" skillLearn="5129" autolearn="true" />
+	<skill skillId="5131" minLevel="50" classId="GLADIATOR" skillLearn="5130" autolearn="true" />
+	<skill skillId="5132" minLevel="60" classId="GLADIATOR" skillLearn="5131" autolearn="true" />
+	<skill skillId="5133" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5134" minLevel="20" classId="GLADIATOR" skillLearn="5133" autolearn="true" />
+	<skill skillId="5135" minLevel="30" classId="GLADIATOR" skillLearn="5134" autolearn="true" />
+	<skill skillId="5136" minLevel="40" classId="GLADIATOR" skillLearn="5135" autolearn="true" />
+	<skill skillId="5137" minLevel="50" classId="GLADIATOR" skillLearn="5136" autolearn="true" />
+	<skill skillId="5138" minLevel="60" classId="GLADIATOR" skillLearn="5137" autolearn="true" />
+	<skill skillId="5139" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5140" minLevel="20" classId="GLADIATOR" skillLearn="5139" autolearn="true" />
+	<skill skillId="5141" minLevel="30" classId="GLADIATOR" skillLearn="5140" autolearn="true" />
+	<skill skillId="5142" minLevel="40" classId="GLADIATOR" skillLearn="5141" autolearn="true" />
+	<skill skillId="5143" minLevel="50" classId="GLADIATOR" skillLearn="5142" autolearn="true" />
+	<skill skillId="5144" minLevel="60" classId="GLADIATOR" skillLearn="5143" autolearn="true" />
+	<skill skillId="5145" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5146" minLevel="20" classId="GLADIATOR" skillLearn="5145" autolearn="true" />
+	<skill skillId="5147" minLevel="30" classId="GLADIATOR" skillLearn="5146" autolearn="true" />
+	<skill skillId="5148" minLevel="40" classId="GLADIATOR" skillLearn="5147" autolearn="true" />
+	<skill skillId="5149" minLevel="50" classId="GLADIATOR" skillLearn="5148" autolearn="true" />
+	<skill skillId="5150" minLevel="60" classId="GLADIATOR" skillLearn="5149" autolearn="true" />
+	<skill skillId="5151" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5152" minLevel="20" classId="GLADIATOR" skillLearn="5151" autolearn="true" />
+	<skill skillId="5153" minLevel="30" classId="GLADIATOR" skillLearn="5152" autolearn="true" />
+	<skill skillId="5154" minLevel="40" classId="GLADIATOR" skillLearn="5153" autolearn="true" />
+	<skill skillId="5155" minLevel="50" classId="GLADIATOR" skillLearn="5154" autolearn="true" />
+	<skill skillId="5156" minLevel="60" classId="GLADIATOR" skillLearn="5155" autolearn="true" />
+	<skill skillId="5157" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5158" minLevel="20" classId="GLADIATOR" skillLearn="5157" autolearn="true" />
+	<skill skillId="5159" minLevel="30" classId="GLADIATOR" skillLearn="5158" autolearn="true" />
+	<skill skillId="5160" minLevel="40" classId="GLADIATOR" skillLearn="5159" autolearn="true" />
+	<skill skillId="5161" minLevel="50" classId="GLADIATOR" skillLearn="5160" autolearn="true" />
+	<skill skillId="5162" minLevel="60" classId="GLADIATOR" skillLearn="5161" autolearn="true" />
+	<skill skillId="5163" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5164" minLevel="20" classId="GLADIATOR" skillLearn="5163" autolearn="true" />
+	<skill skillId="5165" minLevel="30" classId="GLADIATOR" skillLearn="5164" autolearn="true" />
+	<skill skillId="5166" minLevel="40" classId="GLADIATOR" skillLearn="5165" autolearn="true" />
+	<skill skillId="5167" minLevel="50" classId="GLADIATOR" skillLearn="5166" autolearn="true" />
+	<skill skillId="5168" minLevel="60" classId="GLADIATOR" skillLearn="5167" autolearn="true" />
+	<skill skillId="5169" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5170" minLevel="20" classId="GLADIATOR" skillLearn="5169" autolearn="true" />
+	<skill skillId="5171" minLevel="30" classId="GLADIATOR" skillLearn="5170" autolearn="true" />
+	<skill skillId="5172" minLevel="40" classId="GLADIATOR" skillLearn="5171" autolearn="true" />
+	<skill skillId="5173" minLevel="50" classId="GLADIATOR" skillLearn="5172" autolearn="true" />
+	<skill skillId="5174" minLevel="60" classId="GLADIATOR" skillLearn="5173" autolearn="true" />
+	<skill skillId="5175" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5176" minLevel="20" classId="GLADIATOR" skillLearn="5175" autolearn="true" />
+	<skill skillId="5177" minLevel="30" classId="GLADIATOR" skillLearn="5176" autolearn="true" />
+	<skill skillId="5178" minLevel="40" classId="GLADIATOR" skillLearn="5177" autolearn="true" />
+	<skill skillId="5179" minLevel="50" classId="GLADIATOR" skillLearn="5178" autolearn="true" />
+	<skill skillId="5180" minLevel="60" classId="GLADIATOR" skillLearn="5179" autolearn="true" />
+	<skill skillId="5181" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5182" minLevel="20" classId="GLADIATOR" skillLearn="5181" autolearn="true" />
+	<skill skillId="5183" minLevel="30" classId="GLADIATOR" skillLearn="5182" autolearn="true" />
+	<skill skillId="5184" minLevel="40" classId="GLADIATOR" skillLearn="5183" autolearn="true" />
+	<skill skillId="5185" minLevel="50" classId="GLADIATOR" skillLearn="5184" autolearn="true" />
+	<skill skillId="5186" minLevel="60" classId="GLADIATOR" skillLearn="5185" autolearn="true" />
+	<skill skillId="5187" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5188" minLevel="20" classId="GLADIATOR" skillLearn="5187" autolearn="true" />
+	<skill skillId="5189" minLevel="30" classId="GLADIATOR" skillLearn="5188" autolearn="true" />
+	<skill skillId="5190" minLevel="40" classId="GLADIATOR" skillLearn="5189" autolearn="true" />
+	<skill skillId="5191" minLevel="50" classId="GLADIATOR" skillLearn="5190" autolearn="true" />
+	<skill skillId="5192" minLevel="60" classId="GLADIATOR" skillLearn="5191" autolearn="true" />
+	<skill skillId="5193" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5194" minLevel="20" classId="GLADIATOR" skillLearn="5193" autolearn="true" />
+	<skill skillId="5195" minLevel="30" classId="GLADIATOR" skillLearn="5194" autolearn="true" />
+	<skill skillId="5196" minLevel="40" classId="GLADIATOR" skillLearn="5195" autolearn="true" />
+	<skill skillId="5197" minLevel="50" classId="GLADIATOR" skillLearn="5196" autolearn="true" />
+	<skill skillId="5198" minLevel="60" classId="GLADIATOR" skillLearn="5197" autolearn="true" />
+	<skill skillId="5199" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5200" minLevel="20" classId="GLADIATOR" skillLearn="5199" autolearn="true" />
+	<skill skillId="5201" minLevel="30" classId="GLADIATOR" skillLearn="5200" autolearn="true" />
+	<skill skillId="5202" minLevel="40" classId="GLADIATOR" skillLearn="5201" autolearn="true" />
+	<skill skillId="5203" minLevel="50" classId="GLADIATOR" skillLearn="5202" autolearn="true" />
+	<skill skillId="5204" minLevel="60" classId="GLADIATOR" skillLearn="5203" autolearn="true" />
+	<skill skillId="5205" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5206" minLevel="20" classId="GLADIATOR" skillLearn="5205" autolearn="true" />
+	<skill skillId="5207" minLevel="30" classId="GLADIATOR" skillLearn="5206" autolearn="true" />
+	<skill skillId="5208" minLevel="40" classId="GLADIATOR" skillLearn="5207" autolearn="true" />
+	<skill skillId="5209" minLevel="50" classId="GLADIATOR" skillLearn="5208" autolearn="true" />
+	<skill skillId="5210" minLevel="60" classId="GLADIATOR" skillLearn="5209" autolearn="true" />
+	<skill skillId="5211" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5212" minLevel="20" classId="GLADIATOR" skillLearn="5211" autolearn="true" />
+	<skill skillId="5213" minLevel="30" classId="GLADIATOR" skillLearn="5212" autolearn="true" />
+	<skill skillId="5214" minLevel="40" classId="GLADIATOR" skillLearn="5213" autolearn="true" />
+	<skill skillId="5215" minLevel="50" classId="GLADIATOR" skillLearn="5214" autolearn="true" />
+	<skill skillId="5216" minLevel="60" classId="GLADIATOR" skillLearn="5215" autolearn="true" />
+	<skill skillId="5217" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5218" minLevel="20" classId="GLADIATOR" skillLearn="5217" autolearn="true" />
+	<skill skillId="5219" minLevel="30" classId="GLADIATOR" skillLearn="5218" autolearn="true" />
+	<skill skillId="5220" minLevel="40" classId="GLADIATOR" skillLearn="5219" autolearn="true" />
+	<skill skillId="5221" minLevel="50" classId="GLADIATOR" skillLearn="5220" autolearn="true" />
+	<skill skillId="5222" minLevel="60" classId="GLADIATOR" skillLearn="5221" autolearn="true" />
+	<skill skillId="5223" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5224" minLevel="20" classId="GLADIATOR" skillLearn="5223" autolearn="true" />
+	<skill skillId="5225" minLevel="30" classId="GLADIATOR" skillLearn="5224" autolearn="true" />
+	<skill skillId="5226" minLevel="40" classId="GLADIATOR" skillLearn="5225" autolearn="true" />
+	<skill skillId="5227" minLevel="50" classId="GLADIATOR" skillLearn="5226" autolearn="true" />
+	<skill skillId="5228" minLevel="60" classId="GLADIATOR" skillLearn="5227" autolearn="true" />
+	<skill skillId="5229" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5230" minLevel="20" classId="GLADIATOR" skillLearn="5229" autolearn="true" />
+	<skill skillId="5231" minLevel="30" classId="GLADIATOR" skillLearn="5230" autolearn="true" />
+	<skill skillId="5232" minLevel="40" classId="GLADIATOR" skillLearn="5231" autolearn="true" />
+	<skill skillId="5233" minLevel="50" classId="GLADIATOR" skillLearn="5232" autolearn="true" />
+	<skill skillId="5234" minLevel="60" classId="GLADIATOR" skillLearn="5233" autolearn="true" />
+	<skill skillId="5235" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5236" minLevel="20" classId="GLADIATOR" skillLearn="5235" autolearn="true" />
+	<skill skillId="5237" minLevel="30" classId="GLADIATOR" skillLearn="5236" autolearn="true" />
+	<skill skillId="5238" minLevel="40" classId="GLADIATOR" skillLearn="5237" autolearn="true" />
+	<skill skillId="5239" minLevel="50" classId="GLADIATOR" skillLearn="5238" autolearn="true" />
+	<skill skillId="5240" minLevel="60" classId="GLADIATOR" skillLearn="5239" autolearn="true" />
+	<skill skillId="5241" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5242" minLevel="20" classId="GLADIATOR" skillLearn="5241" autolearn="true" />
+	<skill skillId="5243" minLevel="30" classId="GLADIATOR" skillLearn="5242" autolearn="true" />
+	<skill skillId="5244" minLevel="40" classId="GLADIATOR" skillLearn="5243" autolearn="true" />
+	<skill skillId="5245" minLevel="50" classId="GLADIATOR" skillLearn="5244" autolearn="true" />
+	<skill skillId="5246" minLevel="60" classId="GLADIATOR" skillLearn="5245" autolearn="true" />
+	<skill skillId="5247" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5248" minLevel="20" classId="GLADIATOR" skillLearn="5247" autolearn="true" />
+	<skill skillId="5249" minLevel="30" classId="GLADIATOR" skillLearn="5248" autolearn="true" />
+	<skill skillId="5250" minLevel="40" classId="GLADIATOR" skillLearn="5249" autolearn="true" />
+	<skill skillId="5251" minLevel="50" classId="GLADIATOR" skillLearn="5250" autolearn="true" />
+	<skill skillId="5252" minLevel="60" classId="GLADIATOR" skillLearn="5251" autolearn="true" />
+	<skill skillId="5253" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5254" minLevel="20" classId="GLADIATOR" skillLearn="5253" autolearn="true" />
+	<skill skillId="5255" minLevel="30" classId="GLADIATOR" skillLearn="5254" autolearn="true" />
+	<skill skillId="5256" minLevel="40" classId="GLADIATOR" skillLearn="5255" autolearn="true" />
+	<skill skillId="5257" minLevel="50" classId="GLADIATOR" skillLearn="5256" autolearn="true" />
+	<skill skillId="5258" minLevel="60" classId="GLADIATOR" skillLearn="5257" autolearn="true" />
+	<skill skillId="5259" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5260" minLevel="20" classId="GLADIATOR" skillLearn="5259" autolearn="true" />
+	<skill skillId="5261" minLevel="30" classId="GLADIATOR" skillLearn="5260" autolearn="true" />
+	<skill skillId="5262" minLevel="40" classId="GLADIATOR" skillLearn="5261" autolearn="true" />
+	<skill skillId="5263" minLevel="50" classId="GLADIATOR" skillLearn="5262" autolearn="true" />
+	<skill skillId="5264" minLevel="60" classId="GLADIATOR" skillLearn="5263" autolearn="true" />
+	<skill skillId="5265" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5266" minLevel="20" classId="GLADIATOR" skillLearn="5265" autolearn="true" />
+	<skill skillId="5267" minLevel="30" classId="GLADIATOR" skillLearn="5266" autolearn="true" />
+	<skill skillId="5268" minLevel="40" classId="GLADIATOR" skillLearn="5267" autolearn="true" />
+	<skill skillId="5269" minLevel="50" classId="GLADIATOR" skillLearn="5268" autolearn="true" />
+	<skill skillId="5270" minLevel="60" classId="GLADIATOR" skillLearn="5269" autolearn="true" />
+	<skill skillId="5271" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5272" minLevel="20" classId="GLADIATOR" skillLearn="5271" autolearn="true" />
+	<skill skillId="5273" minLevel="30" classId="GLADIATOR" skillLearn="5272" autolearn="true" />
+	<skill skillId="5274" minLevel="40" classId="GLADIATOR" skillLearn="5273" autolearn="true" />
+	<skill skillId="5275" minLevel="50" classId="GLADIATOR" skillLearn="5274" autolearn="true" />
+	<skill skillId="5276" minLevel="60" classId="GLADIATOR" skillLearn="5275" autolearn="true" />
+	<skill skillId="5277" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5278" minLevel="20" classId="GLADIATOR" skillLearn="5277" autolearn="true" />
+	<skill skillId="5279" minLevel="30" classId="GLADIATOR" skillLearn="5278" autolearn="true" />
+	<skill skillId="5280" minLevel="40" classId="GLADIATOR" skillLearn="5279" autolearn="true" />
+	<skill skillId="5281" minLevel="50" classId="GLADIATOR" skillLearn="5280" autolearn="true" />
+	<skill skillId="5282" minLevel="60" classId="GLADIATOR" skillLearn="5281" autolearn="true" />
+	<skill skillId="5283" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5284" minLevel="20" classId="GLADIATOR" skillLearn="5283" autolearn="true" />
+	<skill skillId="5285" minLevel="30" classId="GLADIATOR" skillLearn="5284" autolearn="true" />
+	<skill skillId="5286" minLevel="40" classId="GLADIATOR" skillLearn="5285" autolearn="true" />
+	<skill skillId="5287" minLevel="50" classId="GLADIATOR" skillLearn="5286" autolearn="true" />
+	<skill skillId="5288" minLevel="60" classId="GLADIATOR" skillLearn="5287" autolearn="true" />
+	<skill skillId="5025" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5026" minLevel="20" classId="RANGER" skillLearn="5025" autolearn="true" />
+	<skill skillId="5027" minLevel="30" classId="RANGER" skillLearn="5026" autolearn="true" />
+	<skill skillId="5028" minLevel="40" classId="RANGER" skillLearn="5027" autolearn="true" />
+	<skill skillId="5029" minLevel="50" classId="RANGER" skillLearn="5028" autolearn="true" />
+	<skill skillId="5030" minLevel="60" classId="RANGER" skillLearn="5029" autolearn="true" />
+	<skill skillId="6369" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6370" minLevel="20" classId="CHANTER" skillLearn="6369" autolearn="true" />
+	<skill skillId="6371" minLevel="30" classId="CHANTER" skillLearn="6370" autolearn="true" />
+	<skill skillId="6372" minLevel="40" classId="CHANTER" skillLearn="6371" autolearn="true" />
+	<skill skillId="6373" minLevel="50" classId="CHANTER" skillLearn="6372" autolearn="true" />
+	<skill skillId="6374" minLevel="60" classId="CHANTER" skillLearn="6373" autolearn="true" />
+	<skill skillId="6597" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6598" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6597" autolearn="true" />
+	<skill skillId="6599" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6598" autolearn="true" />
+	<skill skillId="6600" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6599" autolearn="true" />
+	<skill skillId="6601" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6600" autolearn="true" />
+	<skill skillId="6602" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6601" autolearn="true" />
+	<skill skillId="5061" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5062" minLevel="20" classId="GLADIATOR" skillLearn="5061" autolearn="true" />
+	<skill skillId="5063" minLevel="30" classId="GLADIATOR" skillLearn="5062" autolearn="true" />
+	<skill skillId="5064" minLevel="40" classId="GLADIATOR" skillLearn="5063" autolearn="true" />
+	<skill skillId="5065" minLevel="50" classId="GLADIATOR" skillLearn="5064" autolearn="true" />
+	<skill skillId="5066" minLevel="60" classId="GLADIATOR" skillLearn="5065" autolearn="true" />
+	<skill skillId="6189" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="6190" minLevel="20" classId="CLERIC" skillLearn="6189" autolearn="true" />
+	<skill skillId="6191" minLevel="30" classId="CLERIC" skillLearn="6190" autolearn="true" />
+	<skill skillId="6192" minLevel="40" classId="CLERIC" skillLearn="6191" autolearn="true" />
+	<skill skillId="6193" minLevel="50" classId="CLERIC" skillLearn="6192" autolearn="true" />
+	<skill skillId="6194" minLevel="60" classId="CLERIC" skillLearn="6193" autolearn="true" />
+	<skill skillId="6345" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6346" minLevel="20" classId="CHANTER" skillLearn="6345" autolearn="true" />
+	<skill skillId="6347" minLevel="30" classId="CHANTER" skillLearn="6346" autolearn="true" />
+	<skill skillId="6348" minLevel="40" classId="CHANTER" skillLearn="6347" autolearn="true" />
+	<skill skillId="6349" minLevel="50" classId="CHANTER" skillLearn="6348" autolearn="true" />
+	<skill skillId="6350" minLevel="60" classId="CHANTER" skillLearn="6349" autolearn="true" />
+	<skill skillId="5013" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5014" minLevel="20" classId="TEMPLAR" skillLearn="5013" autolearn="true" />
+	<skill skillId="5015" minLevel="30" classId="TEMPLAR" skillLearn="5014" autolearn="true" />
+	<skill skillId="5016" minLevel="40" classId="TEMPLAR" skillLearn="5015" autolearn="true" />
+	<skill skillId="5017" minLevel="50" classId="TEMPLAR" skillLearn="5016" autolearn="true" />
+	<skill skillId="5018" minLevel="60" classId="TEMPLAR" skillLearn="5017" autolearn="true" />
+	<skill skillId="5469" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5470" minLevel="20" classId="ASSASSIN" skillLearn="5469" autolearn="true" />
+	<skill skillId="5471" minLevel="30" classId="ASSASSIN" skillLearn="5470" autolearn="true" />
+	<skill skillId="5472" minLevel="40" classId="ASSASSIN" skillLearn="5471" autolearn="true" />
+	<skill skillId="5473" minLevel="50" classId="ASSASSIN" skillLearn="5472" autolearn="true" />
+	<skill skillId="5474" minLevel="60" classId="ASSASSIN" skillLearn="5473" autolearn="true" />
+	<skill skillId="5679" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5680" minLevel="20" classId="RANGER" skillLearn="5679" autolearn="true" />
+	<skill skillId="5681" minLevel="30" classId="RANGER" skillLearn="5680" autolearn="true" />
+	<skill skillId="5682" minLevel="40" classId="RANGER" skillLearn="5681" autolearn="true" />
+	<skill skillId="5683" minLevel="50" classId="RANGER" skillLearn="5682" autolearn="true" />
+	<skill skillId="5684" minLevel="60" classId="RANGER" skillLearn="5683" autolearn="true" />
+	<skill skillId="5691" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5692" minLevel="20" classId="RANGER" skillLearn="5691" autolearn="true" />
+	<skill skillId="5693" minLevel="30" classId="RANGER" skillLearn="5692" autolearn="true" />
+	<skill skillId="5694" minLevel="40" classId="RANGER" skillLearn="5693" autolearn="true" />
+	<skill skillId="5695" minLevel="50" classId="RANGER" skillLearn="5694" autolearn="true" />
+	<skill skillId="5696" minLevel="60" classId="RANGER" skillLearn="5695" autolearn="true" />
+	<skill skillId="5697" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5698" minLevel="20" classId="RANGER" skillLearn="5697" autolearn="true" />
+	<skill skillId="5699" minLevel="30" classId="RANGER" skillLearn="5698" autolearn="true" />
+	<skill skillId="5700" minLevel="40" classId="RANGER" skillLearn="5699" autolearn="true" />
+	<skill skillId="5701" minLevel="50" classId="RANGER" skillLearn="5700" autolearn="true" />
+	<skill skillId="5702" minLevel="60" classId="RANGER" skillLearn="5701" autolearn="true" />
+	<skill skillId="5703" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5704" minLevel="20" classId="RANGER" skillLearn="5703" autolearn="true" />
+	<skill skillId="5705" minLevel="30" classId="RANGER" skillLearn="5704" autolearn="true" />
+	<skill skillId="5706" minLevel="40" classId="RANGER" skillLearn="5705" autolearn="true" />
+	<skill skillId="5707" minLevel="50" classId="RANGER" skillLearn="5706" autolearn="true" />
+	<skill skillId="5708" minLevel="60" classId="RANGER" skillLearn="5707" autolearn="true" />
+	<skill skillId="5709" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5710" minLevel="20" classId="RANGER" skillLearn="5709" autolearn="true" />
+	<skill skillId="5711" minLevel="30" classId="RANGER" skillLearn="5710" autolearn="true" />
+	<skill skillId="5712" minLevel="40" classId="RANGER" skillLearn="5711" autolearn="true" />
+	<skill skillId="5713" minLevel="50" classId="RANGER" skillLearn="5712" autolearn="true" />
+	<skill skillId="5714" minLevel="60" classId="RANGER" skillLearn="5713" autolearn="true" />
+	<skill skillId="5715" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5716" minLevel="20" classId="RANGER" skillLearn="5715" autolearn="true" />
+	<skill skillId="5717" minLevel="30" classId="RANGER" skillLearn="5716" autolearn="true" />
+	<skill skillId="5718" minLevel="40" classId="RANGER" skillLearn="5717" autolearn="true" />
+	<skill skillId="5719" minLevel="50" classId="RANGER" skillLearn="5718" autolearn="true" />
+	<skill skillId="5720" minLevel="60" classId="RANGER" skillLearn="5719" autolearn="true" />
+	<skill skillId="5721" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5722" minLevel="20" classId="RANGER" skillLearn="5721" autolearn="true" />
+	<skill skillId="5723" minLevel="30" classId="RANGER" skillLearn="5722" autolearn="true" />
+	<skill skillId="5724" minLevel="40" classId="RANGER" skillLearn="5723" autolearn="true" />
+	<skill skillId="5725" minLevel="50" classId="RANGER" skillLearn="5724" autolearn="true" />
+	<skill skillId="5726" minLevel="60" classId="RANGER" skillLearn="5725" autolearn="true" />
+	<skill skillId="5727" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5728" minLevel="20" classId="RANGER" skillLearn="5727" autolearn="true" />
+	<skill skillId="5729" minLevel="30" classId="RANGER" skillLearn="5728" autolearn="true" />
+	<skill skillId="5730" minLevel="40" classId="RANGER" skillLearn="5729" autolearn="true" />
+	<skill skillId="5731" minLevel="50" classId="RANGER" skillLearn="5730" autolearn="true" />
+	<skill skillId="5732" minLevel="60" classId="RANGER" skillLearn="5731" autolearn="true" />
+	<skill skillId="5733" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5734" minLevel="20" classId="RANGER" skillLearn="5733" autolearn="true" />
+	<skill skillId="5735" minLevel="30" classId="RANGER" skillLearn="5734" autolearn="true" />
+	<skill skillId="5736" minLevel="40" classId="RANGER" skillLearn="5735" autolearn="true" />
+	<skill skillId="5737" minLevel="50" classId="RANGER" skillLearn="5736" autolearn="true" />
+	<skill skillId="5738" minLevel="60" classId="RANGER" skillLearn="5737" autolearn="true" />
+	<skill skillId="5739" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5740" minLevel="20" classId="RANGER" skillLearn="5739" autolearn="true" />
+	<skill skillId="5741" minLevel="30" classId="RANGER" skillLearn="5740" autolearn="true" />
+	<skill skillId="5742" minLevel="40" classId="RANGER" skillLearn="5741" autolearn="true" />
+	<skill skillId="5743" minLevel="50" classId="RANGER" skillLearn="5742" autolearn="true" />
+	<skill skillId="5744" minLevel="60" classId="RANGER" skillLearn="5743" autolearn="true" />
+	<skill skillId="5745" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5746" minLevel="20" classId="RANGER" skillLearn="5745" autolearn="true" />
+	<skill skillId="5747" minLevel="30" classId="RANGER" skillLearn="5746" autolearn="true" />
+	<skill skillId="5748" minLevel="40" classId="RANGER" skillLearn="5747" autolearn="true" />
+	<skill skillId="5749" minLevel="50" classId="RANGER" skillLearn="5748" autolearn="true" />
+	<skill skillId="5750" minLevel="60" classId="RANGER" skillLearn="5749" autolearn="true" />
+	<skill skillId="5751" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5752" minLevel="20" classId="RANGER" skillLearn="5751" autolearn="true" />
+	<skill skillId="5753" minLevel="30" classId="RANGER" skillLearn="5752" autolearn="true" />
+	<skill skillId="5754" minLevel="40" classId="RANGER" skillLearn="5753" autolearn="true" />
+	<skill skillId="5755" minLevel="50" classId="RANGER" skillLearn="5754" autolearn="true" />
+	<skill skillId="5756" minLevel="60" classId="RANGER" skillLearn="5755" autolearn="true" />
+	<skill skillId="5757" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5758" minLevel="20" classId="RANGER" skillLearn="5757" autolearn="true" />
+	<skill skillId="5759" minLevel="30" classId="RANGER" skillLearn="5758" autolearn="true" />
+	<skill skillId="5760" minLevel="40" classId="RANGER" skillLearn="5759" autolearn="true" />
+	<skill skillId="5761" minLevel="50" classId="RANGER" skillLearn="5760" autolearn="true" />
+	<skill skillId="5762" minLevel="60" classId="RANGER" skillLearn="5761" autolearn="true" />
+	<skill skillId="6573" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="6574" minLevel="20" classId="RANGER" skillLearn="6573" autolearn="true" />
+	<skill skillId="6575" minLevel="30" classId="RANGER" skillLearn="6574" autolearn="true" />
+	<skill skillId="6576" minLevel="40" classId="RANGER" skillLearn="6575" autolearn="true" />
+	<skill skillId="6577" minLevel="50" classId="RANGER" skillLearn="6576" autolearn="true" />
+	<skill skillId="6578" minLevel="60" classId="RANGER" skillLearn="6577" autolearn="true" />
+	<skill skillId="5763" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5764" minLevel="20" classId="RANGER" skillLearn="5763" autolearn="true" />
+	<skill skillId="5765" minLevel="30" classId="RANGER" skillLearn="5764" autolearn="true" />
+	<skill skillId="5766" minLevel="40" classId="RANGER" skillLearn="5765" autolearn="true" />
+	<skill skillId="5767" minLevel="50" classId="RANGER" skillLearn="5766" autolearn="true" />
+	<skill skillId="5768" minLevel="60" classId="RANGER" skillLearn="5767" autolearn="true" />
+	<skill skillId="5769" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5770" minLevel="20" classId="RANGER" skillLearn="5769" autolearn="true" />
+	<skill skillId="5771" minLevel="30" classId="RANGER" skillLearn="5770" autolearn="true" />
+	<skill skillId="5772" minLevel="40" classId="RANGER" skillLearn="5771" autolearn="true" />
+	<skill skillId="5773" minLevel="50" classId="RANGER" skillLearn="5772" autolearn="true" />
+	<skill skillId="5774" minLevel="60" classId="RANGER" skillLearn="5773" autolearn="true" />
+	<skill skillId="5775" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5776" minLevel="20" classId="RANGER" skillLearn="5775" autolearn="true" />
+	<skill skillId="5777" minLevel="30" classId="RANGER" skillLearn="5776" autolearn="true" />
+	<skill skillId="5778" minLevel="40" classId="RANGER" skillLearn="5777" autolearn="true" />
+	<skill skillId="5779" minLevel="50" classId="RANGER" skillLearn="5778" autolearn="true" />
+	<skill skillId="5780" minLevel="60" classId="RANGER" skillLearn="5779" autolearn="true" />
+	<skill skillId="5781" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5782" minLevel="20" classId="RANGER" skillLearn="5781" autolearn="true" />
+	<skill skillId="5783" minLevel="30" classId="RANGER" skillLearn="5782" autolearn="true" />
+	<skill skillId="5784" minLevel="40" classId="RANGER" skillLearn="5783" autolearn="true" />
+	<skill skillId="5785" minLevel="50" classId="RANGER" skillLearn="5784" autolearn="true" />
+	<skill skillId="5786" minLevel="60" classId="RANGER" skillLearn="5785" autolearn="true" />
+	<skill skillId="5787" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5788" minLevel="20" classId="RANGER" skillLearn="5787" autolearn="true" />
+	<skill skillId="5789" minLevel="30" classId="RANGER" skillLearn="5788" autolearn="true" />
+	<skill skillId="5790" minLevel="40" classId="RANGER" skillLearn="5789" autolearn="true" />
+	<skill skillId="5791" minLevel="50" classId="RANGER" skillLearn="5790" autolearn="true" />
+	<skill skillId="5792" minLevel="60" classId="RANGER" skillLearn="5791" autolearn="true" />
+	<skill skillId="5793" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5794" minLevel="20" classId="RANGER" skillLearn="5793" autolearn="true" />
+	<skill skillId="5795" minLevel="30" classId="RANGER" skillLearn="5794" autolearn="true" />
+	<skill skillId="5796" minLevel="40" classId="RANGER" skillLearn="5795" autolearn="true" />
+	<skill skillId="5797" minLevel="50" classId="RANGER" skillLearn="5796" autolearn="true" />
+	<skill skillId="5798" minLevel="60" classId="RANGER" skillLearn="5797" autolearn="true" />
+	<skill skillId="5799" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5800" minLevel="20" classId="RANGER" skillLearn="5799" autolearn="true" />
+	<skill skillId="5801" minLevel="30" classId="RANGER" skillLearn="5800" autolearn="true" />
+	<skill skillId="5802" minLevel="40" classId="RANGER" skillLearn="5801" autolearn="true" />
+	<skill skillId="5803" minLevel="50" classId="RANGER" skillLearn="5802" autolearn="true" />
+	<skill skillId="5804" minLevel="60" classId="RANGER" skillLearn="5803" autolearn="true" />
+	<skill skillId="5805" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5806" minLevel="20" classId="RANGER" skillLearn="5805" autolearn="true" />
+	<skill skillId="5807" minLevel="30" classId="RANGER" skillLearn="5806" autolearn="true" />
+	<skill skillId="5808" minLevel="40" classId="RANGER" skillLearn="5807" autolearn="true" />
+	<skill skillId="5809" minLevel="50" classId="RANGER" skillLearn="5808" autolearn="true" />
+	<skill skillId="5810" minLevel="60" classId="RANGER" skillLearn="5809" autolearn="true" />
+	<skill skillId="5811" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5812" minLevel="20" classId="RANGER" skillLearn="5811" autolearn="true" />
+	<skill skillId="5813" minLevel="30" classId="RANGER" skillLearn="5812" autolearn="true" />
+	<skill skillId="5814" minLevel="40" classId="RANGER" skillLearn="5813" autolearn="true" />
+	<skill skillId="5815" minLevel="50" classId="RANGER" skillLearn="5814" autolearn="true" />
+	<skill skillId="5816" minLevel="60" classId="RANGER" skillLearn="5815" autolearn="true" />
+	<skill skillId="5817" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5818" minLevel="20" classId="RANGER" skillLearn="5817" autolearn="true" />
+	<skill skillId="5819" minLevel="30" classId="RANGER" skillLearn="5818" autolearn="true" />
+	<skill skillId="5820" minLevel="40" classId="RANGER" skillLearn="5819" autolearn="true" />
+	<skill skillId="5821" minLevel="50" classId="RANGER" skillLearn="5820" autolearn="true" />
+	<skill skillId="5822" minLevel="60" classId="RANGER" skillLearn="5821" autolearn="true" />
+	<skill skillId="5823" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5824" minLevel="20" classId="RANGER" skillLearn="5823" autolearn="true" />
+	<skill skillId="5825" minLevel="30" classId="RANGER" skillLearn="5824" autolearn="true" />
+	<skill skillId="5826" minLevel="40" classId="RANGER" skillLearn="5825" autolearn="true" />
+	<skill skillId="5827" minLevel="50" classId="RANGER" skillLearn="5826" autolearn="true" />
+	<skill skillId="5828" minLevel="60" classId="RANGER" skillLearn="5827" autolearn="true" />
+	<skill skillId="5829" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5830" minLevel="20" classId="RANGER" skillLearn="5829" autolearn="true" />
+	<skill skillId="5831" minLevel="30" classId="RANGER" skillLearn="5830" autolearn="true" />
+	<skill skillId="5832" minLevel="40" classId="RANGER" skillLearn="5831" autolearn="true" />
+	<skill skillId="5833" minLevel="50" classId="RANGER" skillLearn="5832" autolearn="true" />
+	<skill skillId="5834" minLevel="60" classId="RANGER" skillLearn="5833" autolearn="true" />
+	<skill skillId="5835" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5836" minLevel="20" classId="RANGER" skillLearn="5835" autolearn="true" />
+	<skill skillId="5837" minLevel="30" classId="RANGER" skillLearn="5836" autolearn="true" />
+	<skill skillId="5838" minLevel="40" classId="RANGER" skillLearn="5837" autolearn="true" />
+	<skill skillId="5839" minLevel="50" classId="RANGER" skillLearn="5838" autolearn="true" />
+	<skill skillId="5840" minLevel="60" classId="RANGER" skillLearn="5839" autolearn="true" />
+	<skill skillId="5841" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5842" minLevel="20" classId="RANGER" skillLearn="5841" autolearn="true" />
+	<skill skillId="5843" minLevel="30" classId="RANGER" skillLearn="5842" autolearn="true" />
+	<skill skillId="5844" minLevel="40" classId="RANGER" skillLearn="5843" autolearn="true" />
+	<skill skillId="5845" minLevel="50" classId="RANGER" skillLearn="5844" autolearn="true" />
+	<skill skillId="5846" minLevel="60" classId="RANGER" skillLearn="5845" autolearn="true" />
+	<skill skillId="5847" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5848" minLevel="20" classId="RANGER" skillLearn="5847" autolearn="true" />
+	<skill skillId="5849" minLevel="30" classId="RANGER" skillLearn="5848" autolearn="true" />
+	<skill skillId="5850" minLevel="40" classId="RANGER" skillLearn="5849" autolearn="true" />
+	<skill skillId="5851" minLevel="50" classId="RANGER" skillLearn="5850" autolearn="true" />
+	<skill skillId="5852" minLevel="60" classId="RANGER" skillLearn="5851" autolearn="true" />
+	<skill skillId="5673" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5674" minLevel="20" classId="RANGER" skillLearn="5673" autolearn="true" />
+	<skill skillId="5675" minLevel="30" classId="RANGER" skillLearn="5674" autolearn="true" />
+	<skill skillId="5676" minLevel="40" classId="RANGER" skillLearn="5675" autolearn="true" />
+	<skill skillId="5677" minLevel="50" classId="RANGER" skillLearn="5676" autolearn="true" />
+	<skill skillId="5678" minLevel="60" classId="RANGER" skillLearn="5677" autolearn="true" />
+	<skill skillId="5055" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5056" minLevel="20" classId="GLADIATOR" skillLearn="5055" autolearn="true" />
+	<skill skillId="5057" minLevel="30" classId="GLADIATOR" skillLearn="5056" autolearn="true" />
+	<skill skillId="5058" minLevel="40" classId="GLADIATOR" skillLearn="5057" autolearn="true" />
+	<skill skillId="5059" minLevel="50" classId="GLADIATOR" skillLearn="5058" autolearn="true" />
+	<skill skillId="5060" minLevel="60" classId="GLADIATOR" skillLearn="5059" autolearn="true" />
+	<skill skillId="5049" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="5050" minLevel="20" classId="CHANTER" skillLearn="5049" autolearn="true" />
+	<skill skillId="5051" minLevel="30" classId="CHANTER" skillLearn="5050" autolearn="true" />
+	<skill skillId="5052" minLevel="40" classId="CHANTER" skillLearn="5051" autolearn="true" />
+	<skill skillId="5053" minLevel="50" classId="CHANTER" skillLearn="5052" autolearn="true" />
+	<skill skillId="5054" minLevel="60" classId="CHANTER" skillLearn="5053" autolearn="true" />
+	<skill skillId="6525" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="6526" minLevel="20" classId="GLADIATOR" skillLearn="6525" autolearn="true" />
+	<skill skillId="6527" minLevel="30" classId="GLADIATOR" skillLearn="6526" autolearn="true" />
+	<skill skillId="6528" minLevel="40" classId="GLADIATOR" skillLearn="6527" autolearn="true" />
+	<skill skillId="6529" minLevel="50" classId="GLADIATOR" skillLearn="6528" autolearn="true" />
+	<skill skillId="6530" minLevel="60" classId="GLADIATOR" skillLearn="6529" autolearn="true" />
+	<skill skillId="6633" minLevel="10" classId="CHANTER" autolearn="true" />
+	<skill skillId="6634" minLevel="20" classId="CHANTER" skillLearn="6633" autolearn="true" />
+	<skill skillId="6635" minLevel="30" classId="CHANTER" skillLearn="6634" autolearn="true" />
+	<skill skillId="6636" minLevel="40" classId="CHANTER" skillLearn="6635" autolearn="true" />
+	<skill skillId="6637" minLevel="50" classId="CHANTER" skillLearn="6636" autolearn="true" />
+	<skill skillId="6638" minLevel="60" classId="CHANTER" skillLearn="6637" autolearn="true" />
+	<skill skillId="5523" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5524" minLevel="20" classId="ASSASSIN" skillLearn="5523" autolearn="true" />
+	<skill skillId="5525" minLevel="30" classId="ASSASSIN" skillLearn="5524" autolearn="true" />
+	<skill skillId="5526" minLevel="40" classId="ASSASSIN" skillLearn="5525" autolearn="true" />
+	<skill skillId="5527" minLevel="50" classId="ASSASSIN" skillLearn="5526" autolearn="true" />
+	<skill skillId="5528" minLevel="60" classId="ASSASSIN" skillLearn="5527" autolearn="true" />
+	<skill skillId="5667" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5668" minLevel="20" classId="RANGER" skillLearn="5667" autolearn="true" />
+	<skill skillId="5669" minLevel="30" classId="RANGER" skillLearn="5668" autolearn="true" />
+	<skill skillId="5670" minLevel="40" classId="RANGER" skillLearn="5669" autolearn="true" />
+	<skill skillId="5671" minLevel="50" classId="RANGER" skillLearn="5670" autolearn="true" />
+	<skill skillId="5672" minLevel="60" classId="RANGER" skillLearn="5671" autolearn="true" />
+	<skill skillId="5853" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5854" minLevel="20" classId="SORCERER" skillLearn="5853" autolearn="true" />
+	<skill skillId="5855" minLevel="30" classId="SORCERER" skillLearn="5854" autolearn="true" />
+	<skill skillId="5856" minLevel="40" classId="SORCERER" skillLearn="5855" autolearn="true" />
+	<skill skillId="5857" minLevel="50" classId="SORCERER" skillLearn="5856" autolearn="true" />
+	<skill skillId="5858" minLevel="60" classId="SORCERER" skillLearn="5857" autolearn="true" />
+	<skill skillId="5865" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5866" minLevel="20" classId="SORCERER" skillLearn="5865" autolearn="true" />
+	<skill skillId="5867" minLevel="30" classId="SORCERER" skillLearn="5866" autolearn="true" />
+	<skill skillId="5868" minLevel="40" classId="SORCERER" skillLearn="5867" autolearn="true" />
+	<skill skillId="5869" minLevel="50" classId="SORCERER" skillLearn="5868" autolearn="true" />
+	<skill skillId="5870" minLevel="60" classId="SORCERER" skillLearn="5869" autolearn="true" />
+	<skill skillId="5871" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5872" minLevel="20" classId="SORCERER" skillLearn="5871" autolearn="true" />
+	<skill skillId="5873" minLevel="30" classId="SORCERER" skillLearn="5872" autolearn="true" />
+	<skill skillId="5874" minLevel="40" classId="SORCERER" skillLearn="5873" autolearn="true" />
+	<skill skillId="5875" minLevel="50" classId="SORCERER" skillLearn="5874" autolearn="true" />
+	<skill skillId="5876" minLevel="60" classId="SORCERER" skillLearn="5875" autolearn="true" />
+	<skill skillId="5877" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5878" minLevel="20" classId="SORCERER" skillLearn="5877" autolearn="true" />
+	<skill skillId="5879" minLevel="30" classId="SORCERER" skillLearn="5878" autolearn="true" />
+	<skill skillId="5880" minLevel="40" classId="SORCERER" skillLearn="5879" autolearn="true" />
+	<skill skillId="5881" minLevel="50" classId="SORCERER" skillLearn="5880" autolearn="true" />
+	<skill skillId="5882" minLevel="60" classId="SORCERER" skillLearn="5881" autolearn="true" />
+	<skill skillId="5883" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5884" minLevel="20" classId="SORCERER" skillLearn="5883" autolearn="true" />
+	<skill skillId="5885" minLevel="30" classId="SORCERER" skillLearn="5884" autolearn="true" />
+	<skill skillId="5886" minLevel="40" classId="SORCERER" skillLearn="5885" autolearn="true" />
+	<skill skillId="5887" minLevel="50" classId="SORCERER" skillLearn="5886" autolearn="true" />
+	<skill skillId="5888" minLevel="60" classId="SORCERER" skillLearn="5887" autolearn="true" />
+	<skill skillId="5889" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5890" minLevel="20" classId="SORCERER" skillLearn="5889" autolearn="true" />
+	<skill skillId="5891" minLevel="30" classId="SORCERER" skillLearn="5890" autolearn="true" />
+	<skill skillId="5892" minLevel="40" classId="SORCERER" skillLearn="5891" autolearn="true" />
+	<skill skillId="5893" minLevel="50" classId="SORCERER" skillLearn="5892" autolearn="true" />
+	<skill skillId="5894" minLevel="60" classId="SORCERER" skillLearn="5893" autolearn="true" />
+	<skill skillId="5895" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5896" minLevel="20" classId="SORCERER" skillLearn="5895" autolearn="true" />
+	<skill skillId="5897" minLevel="30" classId="SORCERER" skillLearn="5896" autolearn="true" />
+	<skill skillId="5898" minLevel="40" classId="SORCERER" skillLearn="5897" autolearn="true" />
+	<skill skillId="5899" minLevel="50" classId="SORCERER" skillLearn="5898" autolearn="true" />
+	<skill skillId="5900" minLevel="60" classId="SORCERER" skillLearn="5899" autolearn="true" />
+	<skill skillId="5901" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5902" minLevel="20" classId="SORCERER" skillLearn="5901" autolearn="true" />
+	<skill skillId="5903" minLevel="30" classId="SORCERER" skillLearn="5902" autolearn="true" />
+	<skill skillId="5904" minLevel="40" classId="SORCERER" skillLearn="5903" autolearn="true" />
+	<skill skillId="5905" minLevel="50" classId="SORCERER" skillLearn="5904" autolearn="true" />
+	<skill skillId="5906" minLevel="60" classId="SORCERER" skillLearn="5905" autolearn="true" />
+	<skill skillId="5907" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5908" minLevel="20" classId="SORCERER" skillLearn="5907" autolearn="true" />
+	<skill skillId="5909" minLevel="30" classId="SORCERER" skillLearn="5908" autolearn="true" />
+	<skill skillId="5910" minLevel="40" classId="SORCERER" skillLearn="5909" autolearn="true" />
+	<skill skillId="5911" minLevel="50" classId="SORCERER" skillLearn="5910" autolearn="true" />
+	<skill skillId="5912" minLevel="60" classId="SORCERER" skillLearn="5911" autolearn="true" />
+	<skill skillId="5913" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5914" minLevel="20" classId="SORCERER" skillLearn="5913" autolearn="true" />
+	<skill skillId="5915" minLevel="30" classId="SORCERER" skillLearn="5914" autolearn="true" />
+	<skill skillId="5916" minLevel="40" classId="SORCERER" skillLearn="5915" autolearn="true" />
+	<skill skillId="5917" minLevel="50" classId="SORCERER" skillLearn="5916" autolearn="true" />
+	<skill skillId="5918" minLevel="60" classId="SORCERER" skillLearn="5917" autolearn="true" />
+	<skill skillId="5919" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5920" minLevel="20" classId="SORCERER" skillLearn="5919" autolearn="true" />
+	<skill skillId="5921" minLevel="30" classId="SORCERER" skillLearn="5920" autolearn="true" />
+	<skill skillId="5922" minLevel="40" classId="SORCERER" skillLearn="5921" autolearn="true" />
+	<skill skillId="5923" minLevel="50" classId="SORCERER" skillLearn="5922" autolearn="true" />
+	<skill skillId="5924" minLevel="60" classId="SORCERER" skillLearn="5923" autolearn="true" />
+	<skill skillId="5925" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5926" minLevel="20" classId="SORCERER" skillLearn="5925" autolearn="true" />
+	<skill skillId="5927" minLevel="30" classId="SORCERER" skillLearn="5926" autolearn="true" />
+	<skill skillId="5928" minLevel="40" classId="SORCERER" skillLearn="5927" autolearn="true" />
+	<skill skillId="5929" minLevel="50" classId="SORCERER" skillLearn="5928" autolearn="true" />
+	<skill skillId="5930" minLevel="60" classId="SORCERER" skillLearn="5929" autolearn="true" />
+	<skill skillId="5931" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5932" minLevel="20" classId="SORCERER" skillLearn="5931" autolearn="true" />
+	<skill skillId="5933" minLevel="30" classId="SORCERER" skillLearn="5932" autolearn="true" />
+	<skill skillId="5934" minLevel="40" classId="SORCERER" skillLearn="5933" autolearn="true" />
+	<skill skillId="5935" minLevel="50" classId="SORCERER" skillLearn="5934" autolearn="true" />
+	<skill skillId="5936" minLevel="60" classId="SORCERER" skillLearn="5935" autolearn="true" />
+	<skill skillId="5937" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5938" minLevel="20" classId="SORCERER" skillLearn="5937" autolearn="true" />
+	<skill skillId="5939" minLevel="30" classId="SORCERER" skillLearn="5938" autolearn="true" />
+	<skill skillId="5940" minLevel="40" classId="SORCERER" skillLearn="5939" autolearn="true" />
+	<skill skillId="5941" minLevel="50" classId="SORCERER" skillLearn="5940" autolearn="true" />
+	<skill skillId="5942" minLevel="60" classId="SORCERER" skillLearn="5941" autolearn="true" />
+	<skill skillId="5943" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5944" minLevel="20" classId="SORCERER" skillLearn="5943" autolearn="true" />
+	<skill skillId="5945" minLevel="30" classId="SORCERER" skillLearn="5944" autolearn="true" />
+	<skill skillId="5946" minLevel="40" classId="SORCERER" skillLearn="5945" autolearn="true" />
+	<skill skillId="5947" minLevel="50" classId="SORCERER" skillLearn="5946" autolearn="true" />
+	<skill skillId="5948" minLevel="60" classId="SORCERER" skillLearn="5947" autolearn="true" />
+	<skill skillId="5949" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5950" minLevel="20" classId="SORCERER" skillLearn="5949" autolearn="true" />
+	<skill skillId="5951" minLevel="30" classId="SORCERER" skillLearn="5950" autolearn="true" />
+	<skill skillId="5952" minLevel="40" classId="SORCERER" skillLearn="5951" autolearn="true" />
+	<skill skillId="5953" minLevel="50" classId="SORCERER" skillLearn="5952" autolearn="true" />
+	<skill skillId="5954" minLevel="60" classId="SORCERER" skillLearn="5953" autolearn="true" />
+	<skill skillId="5955" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5956" minLevel="20" classId="SORCERER" skillLearn="5955" autolearn="true" />
+	<skill skillId="5957" minLevel="30" classId="SORCERER" skillLearn="5956" autolearn="true" />
+	<skill skillId="5958" minLevel="40" classId="SORCERER" skillLearn="5957" autolearn="true" />
+	<skill skillId="5959" minLevel="50" classId="SORCERER" skillLearn="5958" autolearn="true" />
+	<skill skillId="5960" minLevel="60" classId="SORCERER" skillLearn="5959" autolearn="true" />
+	<skill skillId="5961" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5962" minLevel="20" classId="SORCERER" skillLearn="5961" autolearn="true" />
+	<skill skillId="5963" minLevel="30" classId="SORCERER" skillLearn="5962" autolearn="true" />
+	<skill skillId="5964" minLevel="40" classId="SORCERER" skillLearn="5963" autolearn="true" />
+	<skill skillId="5965" minLevel="50" classId="SORCERER" skillLearn="5964" autolearn="true" />
+	<skill skillId="5966" minLevel="60" classId="SORCERER" skillLearn="5965" autolearn="true" />
+	<skill skillId="5967" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5968" minLevel="20" classId="SORCERER" skillLearn="5967" autolearn="true" />
+	<skill skillId="5969" minLevel="30" classId="SORCERER" skillLearn="5968" autolearn="true" />
+	<skill skillId="5970" minLevel="40" classId="SORCERER" skillLearn="5969" autolearn="true" />
+	<skill skillId="5971" minLevel="50" classId="SORCERER" skillLearn="5970" autolearn="true" />
+	<skill skillId="5972" minLevel="60" classId="SORCERER" skillLearn="5971" autolearn="true" />
+	<skill skillId="5973" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5974" minLevel="20" classId="SORCERER" skillLearn="5973" autolearn="true" />
+	<skill skillId="5975" minLevel="30" classId="SORCERER" skillLearn="5974" autolearn="true" />
+	<skill skillId="5976" minLevel="40" classId="SORCERER" skillLearn="5975" autolearn="true" />
+	<skill skillId="5977" minLevel="50" classId="SORCERER" skillLearn="5976" autolearn="true" />
+	<skill skillId="5978" minLevel="60" classId="SORCERER" skillLearn="5977" autolearn="true" />
+	<skill skillId="6579" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="6580" minLevel="20" classId="SORCERER" skillLearn="6579" autolearn="true" />
+	<skill skillId="6581" minLevel="30" classId="SORCERER" skillLearn="6580" autolearn="true" />
+	<skill skillId="6582" minLevel="40" classId="SORCERER" skillLearn="6581" autolearn="true" />
+	<skill skillId="6583" minLevel="50" classId="SORCERER" skillLearn="6582" autolearn="true" />
+	<skill skillId="6584" minLevel="60" classId="SORCERER" skillLearn="6583" autolearn="true" />
+	<skill skillId="5979" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5980" minLevel="20" classId="SORCERER" skillLearn="5979" autolearn="true" />
+	<skill skillId="5981" minLevel="30" classId="SORCERER" skillLearn="5980" autolearn="true" />
+	<skill skillId="5982" minLevel="40" classId="SORCERER" skillLearn="5981" autolearn="true" />
+	<skill skillId="5983" minLevel="50" classId="SORCERER" skillLearn="5982" autolearn="true" />
+	<skill skillId="5984" minLevel="60" classId="SORCERER" skillLearn="5983" autolearn="true" />
+	<skill skillId="5985" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5986" minLevel="20" classId="SORCERER" skillLearn="5985" autolearn="true" />
+	<skill skillId="5987" minLevel="30" classId="SORCERER" skillLearn="5986" autolearn="true" />
+	<skill skillId="5988" minLevel="40" classId="SORCERER" skillLearn="5987" autolearn="true" />
+	<skill skillId="5989" minLevel="50" classId="SORCERER" skillLearn="5988" autolearn="true" />
+	<skill skillId="5990" minLevel="60" classId="SORCERER" skillLearn="5989" autolearn="true" />
+	<skill skillId="5991" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5992" minLevel="20" classId="SORCERER" skillLearn="5991" autolearn="true" />
+	<skill skillId="5993" minLevel="30" classId="SORCERER" skillLearn="5992" autolearn="true" />
+	<skill skillId="5994" minLevel="40" classId="SORCERER" skillLearn="5993" autolearn="true" />
+	<skill skillId="5995" minLevel="50" classId="SORCERER" skillLearn="5994" autolearn="true" />
+	<skill skillId="5996" minLevel="60" classId="SORCERER" skillLearn="5995" autolearn="true" />
+	<skill skillId="5997" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="5998" minLevel="20" classId="SORCERER" skillLearn="5997" autolearn="true" />
+	<skill skillId="5999" minLevel="30" classId="SORCERER" skillLearn="5998" autolearn="true" />
+	<skill skillId="6000" minLevel="40" classId="SORCERER" skillLearn="5999" autolearn="true" />
+	<skill skillId="6001" minLevel="50" classId="SORCERER" skillLearn="6000" autolearn="true" />
+	<skill skillId="6002" minLevel="60" classId="SORCERER" skillLearn="6001" autolearn="true" />
+	<skill skillId="6003" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="6004" minLevel="20" classId="SORCERER" skillLearn="6003" autolearn="true" />
+	<skill skillId="6005" minLevel="30" classId="SORCERER" skillLearn="6004" autolearn="true" />
+	<skill skillId="6006" minLevel="40" classId="SORCERER" skillLearn="6005" autolearn="true" />
+	<skill skillId="6007" minLevel="50" classId="SORCERER" skillLearn="6006" autolearn="true" />
+	<skill skillId="6008" minLevel="60" classId="SORCERER" skillLearn="6007" autolearn="true" />
+	<skill skillId="6585" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="6586" minLevel="20" classId="SORCERER" skillLearn="6585" autolearn="true" />
+	<skill skillId="6587" minLevel="30" classId="SORCERER" skillLearn="6586" autolearn="true" />
+	<skill skillId="6588" minLevel="40" classId="SORCERER" skillLearn="6587" autolearn="true" />
+	<skill skillId="6589" minLevel="50" classId="SORCERER" skillLearn="6588" autolearn="true" />
+	<skill skillId="6590" minLevel="60" classId="SORCERER" skillLearn="6589" autolearn="true" />
+	<skill skillId="6009" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="6010" minLevel="20" classId="SORCERER" skillLearn="6009" autolearn="true" />
+	<skill skillId="6011" minLevel="30" classId="SORCERER" skillLearn="6010" autolearn="true" />
+	<skill skillId="6012" minLevel="40" classId="SORCERER" skillLearn="6011" autolearn="true" />
+	<skill skillId="6013" minLevel="50" classId="SORCERER" skillLearn="6012" autolearn="true" />
+	<skill skillId="6014" minLevel="60" classId="SORCERER" skillLearn="6013" autolearn="true" />
+	<skill skillId="6015" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="6016" minLevel="20" classId="SORCERER" skillLearn="6015" autolearn="true" />
+	<skill skillId="6017" minLevel="30" classId="SORCERER" skillLearn="6016" autolearn="true" />
+	<skill skillId="6018" minLevel="40" classId="SORCERER" skillLearn="6017" autolearn="true" />
+	<skill skillId="6019" minLevel="50" classId="SORCERER" skillLearn="6018" autolearn="true" />
+	<skill skillId="6020" minLevel="60" classId="SORCERER" skillLearn="6019" autolearn="true" />
+	<skill skillId="6021" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="6022" minLevel="20" classId="SORCERER" skillLearn="6021" autolearn="true" />
+	<skill skillId="6023" minLevel="30" classId="SORCERER" skillLearn="6022" autolearn="true" />
+	<skill skillId="6024" minLevel="40" classId="SORCERER" skillLearn="6023" autolearn="true" />
+	<skill skillId="6025" minLevel="50" classId="SORCERER" skillLearn="6024" autolearn="true" />
+	<skill skillId="6026" minLevel="60" classId="SORCERER" skillLearn="6025" autolearn="true" />
+	<skill skillId="6027" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="6028" minLevel="20" classId="SORCERER" skillLearn="6027" autolearn="true" />
+	<skill skillId="6029" minLevel="30" classId="SORCERER" skillLearn="6028" autolearn="true" />
+	<skill skillId="6030" minLevel="40" classId="SORCERER" skillLearn="6029" autolearn="true" />
+	<skill skillId="6031" minLevel="50" classId="SORCERER" skillLearn="6030" autolearn="true" />
+	<skill skillId="6032" minLevel="60" classId="SORCERER" skillLearn="6031" autolearn="true" />
+	<skill skillId="6591" minLevel="10" classId="SORCERER" autolearn="true" />
+	<skill skillId="6592" minLevel="20" classId="SORCERER" skillLearn="6591" autolearn="true" />
+	<skill skillId="6593" minLevel="30" classId="SORCERER" skillLearn="6592" autolearn="true" />
+	<skill skillId="6594" minLevel="40" classId="SORCERER" skillLearn="6593" autolearn="true" />
+	<skill skillId="6595" minLevel="50" classId="SORCERER" skillLearn="6594" autolearn="true" />
+	<skill skillId="6596" minLevel="60" classId="SORCERER" skillLearn="6595" autolearn="true" />
+	<skill skillId="6033" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6034" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6033" autolearn="true" />
+	<skill skillId="6035" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6034" autolearn="true" />
+	<skill skillId="6036" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6035" autolearn="true" />
+	<skill skillId="6037" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6036" autolearn="true" />
+	<skill skillId="6038" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6037" autolearn="true" />
+	<skill skillId="6051" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6052" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6051" autolearn="true" />
+	<skill skillId="6053" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6052" autolearn="true" />
+	<skill skillId="6054" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6053" autolearn="true" />
+	<skill skillId="6055" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6054" autolearn="true" />
+	<skill skillId="6056" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6055" autolearn="true" />
+	<skill skillId="6057" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6058" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6057" autolearn="true" />
+	<skill skillId="6059" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6058" autolearn="true" />
+	<skill skillId="6060" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6059" autolearn="true" />
+	<skill skillId="6061" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6060" autolearn="true" />
+	<skill skillId="6062" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6061" autolearn="true" />
+	<skill skillId="6063" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6064" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6063" autolearn="true" />
+	<skill skillId="6065" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6064" autolearn="true" />
+	<skill skillId="6066" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6065" autolearn="true" />
+	<skill skillId="6067" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6066" autolearn="true" />
+	<skill skillId="6068" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6067" autolearn="true" />
+	<skill skillId="6069" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6070" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6069" autolearn="true" />
+	<skill skillId="6071" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6070" autolearn="true" />
+	<skill skillId="6072" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6071" autolearn="true" />
+	<skill skillId="6073" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6072" autolearn="true" />
+	<skill skillId="6074" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6073" autolearn="true" />
+	<skill skillId="6075" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6076" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6075" autolearn="true" />
+	<skill skillId="6077" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6076" autolearn="true" />
+	<skill skillId="6078" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6077" autolearn="true" />
+	<skill skillId="6079" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6078" autolearn="true" />
+	<skill skillId="6080" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6079" autolearn="true" />
+	<skill skillId="6081" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6082" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6081" autolearn="true" />
+	<skill skillId="6083" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6082" autolearn="true" />
+	<skill skillId="6084" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6083" autolearn="true" />
+	<skill skillId="6085" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6084" autolearn="true" />
+	<skill skillId="6086" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6085" autolearn="true" />
+	<skill skillId="6087" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6088" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6087" autolearn="true" />
+	<skill skillId="6089" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6088" autolearn="true" />
+	<skill skillId="6090" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6089" autolearn="true" />
+	<skill skillId="6091" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6090" autolearn="true" />
+	<skill skillId="6092" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6091" autolearn="true" />
+	<skill skillId="6093" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6094" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6093" autolearn="true" />
+	<skill skillId="6095" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6094" autolearn="true" />
+	<skill skillId="6096" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6095" autolearn="true" />
+	<skill skillId="6097" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6096" autolearn="true" />
+	<skill skillId="6098" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6097" autolearn="true" />
+	<skill skillId="6099" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6100" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6099" autolearn="true" />
+	<skill skillId="6101" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6100" autolearn="true" />
+	<skill skillId="6102" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6101" autolearn="true" />
+	<skill skillId="6103" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6102" autolearn="true" />
+	<skill skillId="6104" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6103" autolearn="true" />
+	<skill skillId="6105" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6106" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6105" autolearn="true" />
+	<skill skillId="6107" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6106" autolearn="true" />
+	<skill skillId="6108" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6107" autolearn="true" />
+	<skill skillId="6109" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6108" autolearn="true" />
+	<skill skillId="6110" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6109" autolearn="true" />
+	<skill skillId="6111" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6112" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6111" autolearn="true" />
+	<skill skillId="6113" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6112" autolearn="true" />
+	<skill skillId="6114" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6113" autolearn="true" />
+	<skill skillId="6115" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6114" autolearn="true" />
+	<skill skillId="6116" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6115" autolearn="true" />
+	<skill skillId="6117" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6118" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6117" autolearn="true" />
+	<skill skillId="6119" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6118" autolearn="true" />
+	<skill skillId="6120" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6119" autolearn="true" />
+	<skill skillId="6121" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6120" autolearn="true" />
+	<skill skillId="6122" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6121" autolearn="true" />
+	<skill skillId="6123" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6124" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6123" autolearn="true" />
+	<skill skillId="6125" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6124" autolearn="true" />
+	<skill skillId="6126" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6125" autolearn="true" />
+	<skill skillId="6127" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6126" autolearn="true" />
+	<skill skillId="6128" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6127" autolearn="true" />
+	<skill skillId="6129" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6130" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6129" autolearn="true" />
+	<skill skillId="6131" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6130" autolearn="true" />
+	<skill skillId="6132" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6131" autolearn="true" />
+	<skill skillId="6133" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6132" autolearn="true" />
+	<skill skillId="6134" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6133" autolearn="true" />
+	<skill skillId="6135" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6136" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6135" autolearn="true" />
+	<skill skillId="6137" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6136" autolearn="true" />
+	<skill skillId="6138" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6137" autolearn="true" />
+	<skill skillId="6139" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6138" autolearn="true" />
+	<skill skillId="6140" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6139" autolearn="true" />
+	<skill skillId="6141" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6142" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6141" autolearn="true" />
+	<skill skillId="6143" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6142" autolearn="true" />
+	<skill skillId="6144" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6143" autolearn="true" />
+	<skill skillId="6145" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6144" autolearn="true" />
+	<skill skillId="6146" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6145" autolearn="true" />
+	<skill skillId="6147" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6148" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6147" autolearn="true" />
+	<skill skillId="6149" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6148" autolearn="true" />
+	<skill skillId="6150" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6149" autolearn="true" />
+	<skill skillId="6151" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6150" autolearn="true" />
+	<skill skillId="6152" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6151" autolearn="true" />
+	<skill skillId="6567" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="6568" minLevel="20" classId="RANGER" skillLearn="6567" autolearn="true" />
+	<skill skillId="6569" minLevel="30" classId="RANGER" skillLearn="6568" autolearn="true" />
+	<skill skillId="6570" minLevel="40" classId="RANGER" skillLearn="6569" autolearn="true" />
+	<skill skillId="6571" minLevel="50" classId="RANGER" skillLearn="6570" autolearn="true" />
+	<skill skillId="6572" minLevel="60" classId="RANGER" skillLearn="6571" autolearn="true" />
+	<skill skillId="5685" minLevel="10" classId="RANGER" autolearn="true" />
+	<skill skillId="5686" minLevel="20" classId="RANGER" skillLearn="5685" autolearn="true" />
+	<skill skillId="5687" minLevel="30" classId="RANGER" skillLearn="5686" autolearn="true" />
+	<skill skillId="5688" minLevel="40" classId="RANGER" skillLearn="5687" autolearn="true" />
+	<skill skillId="5689" minLevel="50" classId="RANGER" skillLearn="5688" autolearn="true" />
+	<skill skillId="5690" minLevel="60" classId="RANGER" skillLearn="5689" autolearn="true" />
+	<skill skillId="5295" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5296" minLevel="20" classId="TEMPLAR" skillLearn="5295" autolearn="true" />
+	<skill skillId="5297" minLevel="30" classId="TEMPLAR" skillLearn="5296" autolearn="true" />
+	<skill skillId="5298" minLevel="40" classId="TEMPLAR" skillLearn="5297" autolearn="true" />
+	<skill skillId="5299" minLevel="50" classId="TEMPLAR" skillLearn="5298" autolearn="true" />
+	<skill skillId="5300" minLevel="60" classId="TEMPLAR" skillLearn="5299" autolearn="true" />
+	<skill skillId="5301" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5302" minLevel="20" classId="TEMPLAR" skillLearn="5301" autolearn="true" />
+	<skill skillId="5303" minLevel="30" classId="TEMPLAR" skillLearn="5302" autolearn="true" />
+	<skill skillId="5304" minLevel="40" classId="TEMPLAR" skillLearn="5303" autolearn="true" />
+	<skill skillId="5305" minLevel="50" classId="TEMPLAR" skillLearn="5304" autolearn="true" />
+	<skill skillId="5306" minLevel="60" classId="TEMPLAR" skillLearn="5305" autolearn="true" />
+	<skill skillId="5307" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5308" minLevel="20" classId="TEMPLAR" skillLearn="5307" autolearn="true" />
+	<skill skillId="5309" minLevel="30" classId="TEMPLAR" skillLearn="5308" autolearn="true" />
+	<skill skillId="5310" minLevel="40" classId="TEMPLAR" skillLearn="5309" autolearn="true" />
+	<skill skillId="5311" minLevel="50" classId="TEMPLAR" skillLearn="5310" autolearn="true" />
+	<skill skillId="5312" minLevel="60" classId="TEMPLAR" skillLearn="5311" autolearn="true" />
+	<skill skillId="6537" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="6538" minLevel="20" classId="TEMPLAR" skillLearn="6537" autolearn="true" />
+	<skill skillId="6539" minLevel="30" classId="TEMPLAR" skillLearn="6538" autolearn="true" />
+	<skill skillId="6540" minLevel="40" classId="TEMPLAR" skillLearn="6539" autolearn="true" />
+	<skill skillId="6541" minLevel="50" classId="TEMPLAR" skillLearn="6540" autolearn="true" />
+	<skill skillId="6542" minLevel="60" classId="TEMPLAR" skillLearn="6541" autolearn="true" />
+	<skill skillId="5313" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5314" minLevel="20" classId="TEMPLAR" skillLearn="5313" autolearn="true" />
+	<skill skillId="5315" minLevel="30" classId="TEMPLAR" skillLearn="5314" autolearn="true" />
+	<skill skillId="5316" minLevel="40" classId="TEMPLAR" skillLearn="5315" autolearn="true" />
+	<skill skillId="5317" minLevel="50" classId="TEMPLAR" skillLearn="5316" autolearn="true" />
+	<skill skillId="5318" minLevel="60" classId="TEMPLAR" skillLearn="5317" autolearn="true" />
+	<skill skillId="6543" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="6544" minLevel="20" classId="TEMPLAR" skillLearn="6543" autolearn="true" />
+	<skill skillId="6545" minLevel="30" classId="TEMPLAR" skillLearn="6544" autolearn="true" />
+	<skill skillId="6546" minLevel="40" classId="TEMPLAR" skillLearn="6545" autolearn="true" />
+	<skill skillId="6547" minLevel="50" classId="TEMPLAR" skillLearn="6546" autolearn="true" />
+	<skill skillId="6548" minLevel="60" classId="TEMPLAR" skillLearn="6547" autolearn="true" />
+	<skill skillId="5319" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5320" minLevel="20" classId="TEMPLAR" skillLearn="5319" autolearn="true" />
+	<skill skillId="5321" minLevel="30" classId="TEMPLAR" skillLearn="5320" autolearn="true" />
+	<skill skillId="5322" minLevel="40" classId="TEMPLAR" skillLearn="5321" autolearn="true" />
+	<skill skillId="5323" minLevel="50" classId="TEMPLAR" skillLearn="5322" autolearn="true" />
+	<skill skillId="5324" minLevel="60" classId="TEMPLAR" skillLearn="5323" autolearn="true" />
+	<skill skillId="5325" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5326" minLevel="20" classId="TEMPLAR" skillLearn="5325" autolearn="true" />
+	<skill skillId="5327" minLevel="30" classId="TEMPLAR" skillLearn="5326" autolearn="true" />
+	<skill skillId="5328" minLevel="40" classId="TEMPLAR" skillLearn="5327" autolearn="true" />
+	<skill skillId="5329" minLevel="50" classId="TEMPLAR" skillLearn="5328" autolearn="true" />
+	<skill skillId="5330" minLevel="60" classId="TEMPLAR" skillLearn="5329" autolearn="true" />
+	<skill skillId="5331" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5332" minLevel="20" classId="TEMPLAR" skillLearn="5331" autolearn="true" />
+	<skill skillId="5333" minLevel="30" classId="TEMPLAR" skillLearn="5332" autolearn="true" />
+	<skill skillId="5334" minLevel="40" classId="TEMPLAR" skillLearn="5333" autolearn="true" />
+	<skill skillId="5335" minLevel="50" classId="TEMPLAR" skillLearn="5334" autolearn="true" />
+	<skill skillId="5336" minLevel="60" classId="TEMPLAR" skillLearn="5335" autolearn="true" />
+	<skill skillId="5337" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5338" minLevel="20" classId="TEMPLAR" skillLearn="5337" autolearn="true" />
+	<skill skillId="5339" minLevel="30" classId="TEMPLAR" skillLearn="5338" autolearn="true" />
+	<skill skillId="5340" minLevel="40" classId="TEMPLAR" skillLearn="5339" autolearn="true" />
+	<skill skillId="5341" minLevel="50" classId="TEMPLAR" skillLearn="5340" autolearn="true" />
+	<skill skillId="5342" minLevel="60" classId="TEMPLAR" skillLearn="5341" autolearn="true" />
+	<skill skillId="5343" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5344" minLevel="20" classId="TEMPLAR" skillLearn="5343" autolearn="true" />
+	<skill skillId="5345" minLevel="30" classId="TEMPLAR" skillLearn="5344" autolearn="true" />
+	<skill skillId="5346" minLevel="40" classId="TEMPLAR" skillLearn="5345" autolearn="true" />
+	<skill skillId="5347" minLevel="50" classId="TEMPLAR" skillLearn="5346" autolearn="true" />
+	<skill skillId="5348" minLevel="60" classId="TEMPLAR" skillLearn="5347" autolearn="true" />
+	<skill skillId="5349" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5350" minLevel="20" classId="TEMPLAR" skillLearn="5349" autolearn="true" />
+	<skill skillId="5351" minLevel="30" classId="TEMPLAR" skillLearn="5350" autolearn="true" />
+	<skill skillId="5352" minLevel="40" classId="TEMPLAR" skillLearn="5351" autolearn="true" />
+	<skill skillId="5353" minLevel="50" classId="TEMPLAR" skillLearn="5352" autolearn="true" />
+	<skill skillId="5354" minLevel="60" classId="TEMPLAR" skillLearn="5353" autolearn="true" />
+	<skill skillId="5355" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5356" minLevel="20" classId="TEMPLAR" skillLearn="5355" autolearn="true" />
+	<skill skillId="5357" minLevel="30" classId="TEMPLAR" skillLearn="5356" autolearn="true" />
+	<skill skillId="5358" minLevel="40" classId="TEMPLAR" skillLearn="5357" autolearn="true" />
+	<skill skillId="5359" minLevel="50" classId="TEMPLAR" skillLearn="5358" autolearn="true" />
+	<skill skillId="5360" minLevel="60" classId="TEMPLAR" skillLearn="5359" autolearn="true" />
+	<skill skillId="5361" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5362" minLevel="20" classId="TEMPLAR" skillLearn="5361" autolearn="true" />
+	<skill skillId="5363" minLevel="30" classId="TEMPLAR" skillLearn="5362" autolearn="true" />
+	<skill skillId="5364" minLevel="40" classId="TEMPLAR" skillLearn="5363" autolearn="true" />
+	<skill skillId="5365" minLevel="50" classId="TEMPLAR" skillLearn="5364" autolearn="true" />
+	<skill skillId="5366" minLevel="60" classId="TEMPLAR" skillLearn="5365" autolearn="true" />
+	<skill skillId="5367" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5368" minLevel="20" classId="TEMPLAR" skillLearn="5367" autolearn="true" />
+	<skill skillId="5369" minLevel="30" classId="TEMPLAR" skillLearn="5368" autolearn="true" />
+	<skill skillId="5370" minLevel="40" classId="TEMPLAR" skillLearn="5369" autolearn="true" />
+	<skill skillId="5371" minLevel="50" classId="TEMPLAR" skillLearn="5370" autolearn="true" />
+	<skill skillId="5372" minLevel="60" classId="TEMPLAR" skillLearn="5371" autolearn="true" />
+	<skill skillId="5373" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5374" minLevel="20" classId="TEMPLAR" skillLearn="5373" autolearn="true" />
+	<skill skillId="5375" minLevel="30" classId="TEMPLAR" skillLearn="5374" autolearn="true" />
+	<skill skillId="5376" minLevel="40" classId="TEMPLAR" skillLearn="5375" autolearn="true" />
+	<skill skillId="5377" minLevel="50" classId="TEMPLAR" skillLearn="5376" autolearn="true" />
+	<skill skillId="5378" minLevel="60" classId="TEMPLAR" skillLearn="5377" autolearn="true" />
+	<skill skillId="5379" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5380" minLevel="20" classId="TEMPLAR" skillLearn="5379" autolearn="true" />
+	<skill skillId="5381" minLevel="30" classId="TEMPLAR" skillLearn="5380" autolearn="true" />
+	<skill skillId="5382" minLevel="40" classId="TEMPLAR" skillLearn="5381" autolearn="true" />
+	<skill skillId="5383" minLevel="50" classId="TEMPLAR" skillLearn="5382" autolearn="true" />
+	<skill skillId="5384" minLevel="60" classId="TEMPLAR" skillLearn="5383" autolearn="true" />
+	<skill skillId="5385" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5386" minLevel="20" classId="TEMPLAR" skillLearn="5385" autolearn="true" />
+	<skill skillId="5387" minLevel="30" classId="TEMPLAR" skillLearn="5386" autolearn="true" />
+	<skill skillId="5388" minLevel="40" classId="TEMPLAR" skillLearn="5387" autolearn="true" />
+	<skill skillId="5389" minLevel="50" classId="TEMPLAR" skillLearn="5388" autolearn="true" />
+	<skill skillId="5390" minLevel="60" classId="TEMPLAR" skillLearn="5389" autolearn="true" />
+	<skill skillId="5391" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5392" minLevel="20" classId="TEMPLAR" skillLearn="5391" autolearn="true" />
+	<skill skillId="5393" minLevel="30" classId="TEMPLAR" skillLearn="5392" autolearn="true" />
+	<skill skillId="5394" minLevel="40" classId="TEMPLAR" skillLearn="5393" autolearn="true" />
+	<skill skillId="5395" minLevel="50" classId="TEMPLAR" skillLearn="5394" autolearn="true" />
+	<skill skillId="5396" minLevel="60" classId="TEMPLAR" skillLearn="5395" autolearn="true" />
+	<skill skillId="5397" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5398" minLevel="20" classId="TEMPLAR" skillLearn="5397" autolearn="true" />
+	<skill skillId="5399" minLevel="30" classId="TEMPLAR" skillLearn="5398" autolearn="true" />
+	<skill skillId="5400" minLevel="40" classId="TEMPLAR" skillLearn="5399" autolearn="true" />
+	<skill skillId="5401" minLevel="50" classId="TEMPLAR" skillLearn="5400" autolearn="true" />
+	<skill skillId="5402" minLevel="60" classId="TEMPLAR" skillLearn="5401" autolearn="true" />
+	<skill skillId="5403" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5404" minLevel="20" classId="TEMPLAR" skillLearn="5403" autolearn="true" />
+	<skill skillId="5405" minLevel="30" classId="TEMPLAR" skillLearn="5404" autolearn="true" />
+	<skill skillId="5406" minLevel="40" classId="TEMPLAR" skillLearn="5405" autolearn="true" />
+	<skill skillId="5407" minLevel="50" classId="TEMPLAR" skillLearn="5406" autolearn="true" />
+	<skill skillId="5408" minLevel="60" classId="TEMPLAR" skillLearn="5407" autolearn="true" />
+	<skill skillId="5409" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5410" minLevel="20" classId="TEMPLAR" skillLearn="5409" autolearn="true" />
+	<skill skillId="5411" minLevel="30" classId="TEMPLAR" skillLearn="5410" autolearn="true" />
+	<skill skillId="5412" minLevel="40" classId="TEMPLAR" skillLearn="5411" autolearn="true" />
+	<skill skillId="5413" minLevel="50" classId="TEMPLAR" skillLearn="5412" autolearn="true" />
+	<skill skillId="5414" minLevel="60" classId="TEMPLAR" skillLearn="5413" autolearn="true" />
+	<skill skillId="5415" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5416" minLevel="20" classId="TEMPLAR" skillLearn="5415" autolearn="true" />
+	<skill skillId="5417" minLevel="30" classId="TEMPLAR" skillLearn="5416" autolearn="true" />
+	<skill skillId="5418" minLevel="40" classId="TEMPLAR" skillLearn="5417" autolearn="true" />
+	<skill skillId="5419" minLevel="50" classId="TEMPLAR" skillLearn="5418" autolearn="true" />
+	<skill skillId="5420" minLevel="60" classId="TEMPLAR" skillLearn="5419" autolearn="true" />
+	<skill skillId="5421" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5422" minLevel="20" classId="TEMPLAR" skillLearn="5421" autolearn="true" />
+	<skill skillId="5423" minLevel="30" classId="TEMPLAR" skillLearn="5422" autolearn="true" />
+	<skill skillId="5424" minLevel="40" classId="TEMPLAR" skillLearn="5423" autolearn="true" />
+	<skill skillId="5425" minLevel="50" classId="TEMPLAR" skillLearn="5424" autolearn="true" />
+	<skill skillId="5426" minLevel="60" classId="TEMPLAR" skillLearn="5425" autolearn="true" />
+	<skill skillId="5427" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5428" minLevel="20" classId="TEMPLAR" skillLearn="5427" autolearn="true" />
+	<skill skillId="5429" minLevel="30" classId="TEMPLAR" skillLearn="5428" autolearn="true" />
+	<skill skillId="5430" minLevel="40" classId="TEMPLAR" skillLearn="5429" autolearn="true" />
+	<skill skillId="5431" minLevel="50" classId="TEMPLAR" skillLearn="5430" autolearn="true" />
+	<skill skillId="5432" minLevel="60" classId="TEMPLAR" skillLearn="5431" autolearn="true" />
+	<skill skillId="5433" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5434" minLevel="20" classId="TEMPLAR" skillLearn="5433" autolearn="true" />
+	<skill skillId="5435" minLevel="30" classId="TEMPLAR" skillLearn="5434" autolearn="true" />
+	<skill skillId="5436" minLevel="40" classId="TEMPLAR" skillLearn="5435" autolearn="true" />
+	<skill skillId="5437" minLevel="50" classId="TEMPLAR" skillLearn="5436" autolearn="true" />
+	<skill skillId="5438" minLevel="60" classId="TEMPLAR" skillLearn="5437" autolearn="true" />
+	<skill skillId="5439" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5440" minLevel="20" classId="TEMPLAR" skillLearn="5439" autolearn="true" />
+	<skill skillId="5441" minLevel="30" classId="TEMPLAR" skillLearn="5440" autolearn="true" />
+	<skill skillId="5442" minLevel="40" classId="TEMPLAR" skillLearn="5441" autolearn="true" />
+	<skill skillId="5443" minLevel="50" classId="TEMPLAR" skillLearn="5442" autolearn="true" />
+	<skill skillId="5444" minLevel="60" classId="TEMPLAR" skillLearn="5443" autolearn="true" />
+	<skill skillId="5445" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5446" minLevel="20" classId="TEMPLAR" skillLearn="5445" autolearn="true" />
+	<skill skillId="5447" minLevel="30" classId="TEMPLAR" skillLearn="5446" autolearn="true" />
+	<skill skillId="5448" minLevel="40" classId="TEMPLAR" skillLearn="5447" autolearn="true" />
+	<skill skillId="5449" minLevel="50" classId="TEMPLAR" skillLearn="5448" autolearn="true" />
+	<skill skillId="5450" minLevel="60" classId="TEMPLAR" skillLearn="5449" autolearn="true" />
+	<skill skillId="6549" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="6550" minLevel="20" classId="TEMPLAR" skillLearn="6549" autolearn="true" />
+	<skill skillId="6551" minLevel="30" classId="TEMPLAR" skillLearn="6550" autolearn="true" />
+	<skill skillId="6552" minLevel="40" classId="TEMPLAR" skillLearn="6551" autolearn="true" />
+	<skill skillId="6553" minLevel="50" classId="TEMPLAR" skillLearn="6552" autolearn="true" />
+	<skill skillId="6554" minLevel="60" classId="TEMPLAR" skillLearn="6553" autolearn="true" />
+	<skill skillId="5451" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5452" minLevel="20" classId="TEMPLAR" skillLearn="5451" autolearn="true" />
+	<skill skillId="5453" minLevel="30" classId="TEMPLAR" skillLearn="5452" autolearn="true" />
+	<skill skillId="5454" minLevel="40" classId="TEMPLAR" skillLearn="5453" autolearn="true" />
+	<skill skillId="5455" minLevel="50" classId="TEMPLAR" skillLearn="5454" autolearn="true" />
+	<skill skillId="5456" minLevel="60" classId="TEMPLAR" skillLearn="5455" autolearn="true" />
+	<skill skillId="6555" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="6556" minLevel="20" classId="TEMPLAR" skillLearn="6555" autolearn="true" />
+	<skill skillId="6557" minLevel="30" classId="TEMPLAR" skillLearn="6556" autolearn="true" />
+	<skill skillId="6558" minLevel="40" classId="TEMPLAR" skillLearn="6557" autolearn="true" />
+	<skill skillId="6559" minLevel="50" classId="TEMPLAR" skillLearn="6558" autolearn="true" />
+	<skill skillId="6560" minLevel="60" classId="TEMPLAR" skillLearn="6559" autolearn="true" />
+	<skill skillId="5457" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5458" minLevel="20" classId="TEMPLAR" skillLearn="5457" autolearn="true" />
+	<skill skillId="5459" minLevel="30" classId="TEMPLAR" skillLearn="5458" autolearn="true" />
+	<skill skillId="5460" minLevel="40" classId="TEMPLAR" skillLearn="5459" autolearn="true" />
+	<skill skillId="5461" minLevel="50" classId="TEMPLAR" skillLearn="5460" autolearn="true" />
+	<skill skillId="5462" minLevel="60" classId="TEMPLAR" skillLearn="5461" autolearn="true" />
+	<skill skillId="5463" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5464" minLevel="20" classId="TEMPLAR" skillLearn="5463" autolearn="true" />
+	<skill skillId="5465" minLevel="30" classId="TEMPLAR" skillLearn="5464" autolearn="true" />
+	<skill skillId="5466" minLevel="40" classId="TEMPLAR" skillLearn="5465" autolearn="true" />
+	<skill skillId="5467" minLevel="50" classId="TEMPLAR" skillLearn="5466" autolearn="true" />
+	<skill skillId="5468" minLevel="60" classId="TEMPLAR" skillLearn="5467" autolearn="true" />
+	<skill skillId="5475" minLevel="10" classId="ASSASSIN" autolearn="true" />
+	<skill skillId="5476" minLevel="20" classId="ASSASSIN" skillLearn="5475" autolearn="true" />
+	<skill skillId="5477" minLevel="30" classId="ASSASSIN" skillLearn="5476" autolearn="true" />
+	<skill skillId="5478" minLevel="40" classId="ASSASSIN" skillLearn="5477" autolearn="true" />
+	<skill skillId="5479" minLevel="50" classId="ASSASSIN" skillLearn="5478" autolearn="true" />
+	<skill skillId="5480" minLevel="60" classId="ASSASSIN" skillLearn="5479" autolearn="true" />
+	<skill skillId="5043" minLevel="10" classId="CLERIC" autolearn="true" />
+	<skill skillId="5044" minLevel="20" classId="CLERIC" skillLearn="5043" autolearn="true" />
+	<skill skillId="5045" minLevel="30" classId="CLERIC" skillLearn="5044" autolearn="true" />
+	<skill skillId="5046" minLevel="40" classId="CLERIC" skillLearn="5045" autolearn="true" />
+	<skill skillId="5047" minLevel="50" classId="CLERIC" skillLearn="5046" autolearn="true" />
+	<skill skillId="5048" minLevel="60" classId="CLERIC" skillLearn="5047" autolearn="true" />
+	<skill skillId="6039" minLevel="10" classId="SPIRIT_MASTER" autolearn="true" />
+	<skill skillId="6040" minLevel="20" classId="SPIRIT_MASTER" skillLearn="6039" autolearn="true" />
+	<skill skillId="6041" minLevel="30" classId="SPIRIT_MASTER" skillLearn="6040" autolearn="true" />
+	<skill skillId="6042" minLevel="40" classId="SPIRIT_MASTER" skillLearn="6041" autolearn="true" />
+	<skill skillId="6043" minLevel="50" classId="SPIRIT_MASTER" skillLearn="6042" autolearn="true" />
+	<skill skillId="6044" minLevel="60" classId="SPIRIT_MASTER" skillLearn="6043" autolearn="true" />
+	<skill skillId="5289" minLevel="10" classId="TEMPLAR" autolearn="true" />
+	<skill skillId="5290" minLevel="20" classId="TEMPLAR" skillLearn="5289" autolearn="true" />
+	<skill skillId="5291" minLevel="30" classId="TEMPLAR" skillLearn="5290" autolearn="true" />
+	<skill skillId="5292" minLevel="40" classId="TEMPLAR" skillLearn="5291" autolearn="true" />
+	<skill skillId="5293" minLevel="50" classId="TEMPLAR" skillLearn="5292" autolearn="true" />
+	<skill skillId="5294" minLevel="60" classId="TEMPLAR" skillLearn="5293" autolearn="true" />
+	<skill skillId="5073" minLevel="10" classId="GLADIATOR" autolearn="true" />
+	<skill skillId="5074" minLevel="20" classId="GLADIATOR" skillLearn="5073" autolearn="true" />
+	<skill skillId="5075" minLevel="30" classId="GLADIATOR" skillLearn="5074" autolearn="true" />
+	<skill skillId="5076" minLevel="40" classId="GLADIATOR" skillLearn="5075" autolearn="true" />
+	<skill skillId="5077" minLevel="50" classId="GLADIATOR" skillLearn="5076" autolearn="true" />
+	<skill skillId="5078" minLevel="60" classId="GLADIATOR" skillLearn="5077" autolearn="true" />
+</skill_tree>

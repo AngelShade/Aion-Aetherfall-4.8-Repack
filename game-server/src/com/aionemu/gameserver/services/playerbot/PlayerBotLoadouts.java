@@ -100,6 +100,9 @@ final class PlayerBotLoadouts {
   return rows;
  }
  private static final java.util.concurrent.atomic.AtomicLong WORLD_RUNS=new java.util.concurrent.atomic.AtomicLong(),WORLD_NANOS=new java.util.concurrent.atomic.AtomicLong(),WORLD_MAX=new java.util.concurrent.atomic.AtomicLong();
+ private static final java.util.concurrent.ExecutorService WORLD_PICKER=java.util.concurrent.Executors.newSingleThreadExecutor(r->{
+  var thread=new Thread(r,"PlayerbotLoadouts");thread.setDaemon(true);thread.setPriority(Thread.MIN_PRIORITY);return thread;});
+ private static final java.util.Set<Integer> WORLD_QUEUED=java.util.concurrent.ConcurrentHashMap.newKeySet();
  /** World bots share one measured path, so the population's cost can be read from worldstats. */
  private static long worldWindow;
  private static int worldBudget;
@@ -112,9 +115,20 @@ final class PlayerBotLoadouts {
   if(session.closing() || now<PlayerBotGearPolicy.state(session).nextGoals
    || !com.aionemu.gameserver.configs.main.PlayerBotEconomyConfig.ECONOMY_ENABLED
    || !com.aionemu.gameserver.configs.main.PlayerBotEconomyConfig.WORLD_GOALS_ENABLED || !admitWorld(now))return;
-  long begin=System.nanoTime();
-  try{refreshGoals(session);}
-  finally{long spent=System.nanoTime()-begin;WORLD_RUNS.incrementAndGet();WORLD_NANOS.addAndGet(spent);WORLD_MAX.accumulateAndGet(spent,Math::max);}
+  int id=session.bot().getObjectId();
+  if(!WORLD_QUEUED.add(id))return;
+  try{
+   WORLD_PICKER.execute(()->{
+    long begin=System.nanoTime();
+    try{synchronized(session){if(!session.closing())refreshGoals(session);}}
+    catch(RuntimeException ignored){}
+    finally{
+     long spent=System.nanoTime()-begin;
+     WORLD_RUNS.incrementAndGet();WORLD_NANOS.addAndGet(spent);WORLD_MAX.accumulateAndGet(spent,Math::max);
+     WORLD_QUEUED.remove(id);
+    }
+   });
+  }catch(java.util.concurrent.RejectedExecutionException e){WORLD_QUEUED.remove(id);}
  }
  static String worldStats() {
   long runs=WORLD_RUNS.get();
@@ -161,7 +175,7 @@ final class PlayerBotLoadouts {
    if(row.saved()!=null)map.put("saved",row.saved());
    if(row.goal()!=null) {
     var t=row.goal().item();var first=row.goal().sources().getFirst();map.put("target",t.getName());map.put("source",source(first));map.put("sourceDetail",first.detail());
-    map.put("moreSources",row.goal().sources().size()-1);map.put("market",t.isTradeable());
+    map.put("moreSources",row.goal().sources().size()-1);map.put("market",com.aionemu.gameserver.services.CentralMarketService.eligible(t));
     if(t.getRequiredLevel(bot.getPlayerClass())>bot.getLevel())map.put("usableAt",(int)t.getRequiredLevel(bot.getPlayerClass()));
    }
    rows.add(map);

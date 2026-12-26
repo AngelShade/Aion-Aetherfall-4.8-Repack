@@ -70,7 +70,11 @@ public final class PlayerBotOwnedProgression {
     throw new IllegalArgumentException("Wait until this character is alive and outside combat or interactions.");
    if(!ClassChangeService.setClass(bot,PlayerClass.valueOf(selected),true,true))
     throw new IllegalArgumentException("Native class selection refused this choice.");
+   var accountData=session.owner().getAccount().getPlayerAccountData(bot.getObjectId());
+   if(accountData!=null && accountData.getPlayerCommonData()!=null)accountData.getPlayerCommonData().setPlayerClass(bot.getPlayerClass());
    session.setRole(PlayerBotRules.roleFor(bot.getPlayerClass()));
+   try{PlayerBotService.getInstance().checkpointForOwnerAction(session);}
+   catch(java.sql.SQLException error){throw new IllegalStateException("Ascension succeeded in memory but could not be saved: "+error.getMessage(),error);}
    PlayerBotQuestSync.notice(bot,"Ascended as "+selected.replace('_',' ')+". My equipment and earned progress are preserved.","owned-ascension",0);
   }
  }

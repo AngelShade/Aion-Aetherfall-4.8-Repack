@@ -35,6 +35,8 @@ public class PlayerGroupService {
 	private static final AtomicBoolean offlineCheckStarted = new AtomicBoolean();
 
 	public static void inviteToGroup(Player inviter, Player invited) {
+		if (com.aionemu.gameserver.services.dynamicevents.DynamicEventService.tryStartDirectWardenRevive(inviter, invited))
+			return;
 		if (PlayerRestrictions.canInviteToGroup(inviter, invited)) {
 			PacketSendUtility.sendPacket(inviter, SM_SYSTEM_MESSAGE.STR_PARTY_INVITED_HIM(invited.getName()));
 			PlayerGroupInvite invite = new PlayerGroupInvite(inviter);

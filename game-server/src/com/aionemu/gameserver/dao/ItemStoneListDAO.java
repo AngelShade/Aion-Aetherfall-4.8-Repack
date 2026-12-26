@@ -287,4 +287,114 @@ public class ItemStoneListDAO {
 		save(player.getAllItems());
 	}
 
+	/** Companion item stones share the caller's transaction; mark clean only after commit. */
+	public static List<ItemStone> storeCompanionStones(Connection connection, Player player) throws SQLException {
+		if (!player.isPlayerBot() || connection.getAutoCommit())
+			throw new SQLException("Companion item stones require a private non-autocommit transaction");
+		List<Item> privateItems = new ArrayList<>();
+		for (var type : com.aionemu.gameserver.model.items.storage.StorageType.values()) {
+			if (type == com.aionemu.gameserver.model.items.storage.StorageType.ACCOUNT_WAREHOUSE
+				|| type == com.aionemu.gameserver.model.items.storage.StorageType.LEGION_WAREHOUSE
+				|| type == com.aionemu.gameserver.model.items.storage.StorageType.MARKET_WAREHOUSE)
+				continue;
+			var storage = player.getStorage(type.getId());
+			if (storage != null)
+				privateItems.addAll(storage.getItems());
+		}
+		if (player.getEquipment() != null)
+			privateItems.addAll(player.getEquipment().getEquippedItemsWithoutStigma());
+
+		Set<ItemStone> manaStones = new LinkedHashSet<>();
+		Set<ItemStone> fusionStones = new LinkedHashSet<>();
+		Set<ItemStone> godStones = new LinkedHashSet<>();
+		Set<ItemStone> idianStones = new LinkedHashSet<>();
+		for (Item item : privateItems) {
+			if (item.hasManaStones())
+				manaStones.addAll(item.getItemStones());
+			if (item.hasFusionStones())
+				fusionStones.addAll(item.getFusionStones());
+			if (item.getGodStone() != null)
+				godStones.add(item.getGodStone());
+			if (item.getIdianStone() != null)
+				idianStones.add(item.getIdianStone());
+		}
+
+		List<ItemStone> written = new ArrayList<>();
+		storeCompanionGroup(connection, manaStones, ItemStoneType.MANASTONE, written);
+		storeCompanionGroup(connection, fusionStones, ItemStoneType.FUSIONSTONE, written);
+		storeCompanionGroup(connection, godStones, ItemStoneType.GODSTONE, written);
+		storeCompanionGroup(connection, idianStones, ItemStoneType.IDIANSTONE, written);
+		return written;
+	}
+
+	public static void companionStonesCommitted(List<ItemStone> stones) {
+		if (stones == null)
+			return;
+		for (ItemStone stone : stones)
+			stone.setPersistentState(PersistentState.UPDATED);
+	}
+
+	private static void storeCompanionGroup(Connection con, Set<ItemStone> stones, ItemStoneType ist, List<ItemStone> written) throws SQLException {
+		if (stones.isEmpty())
+			return;
+		List<ItemStone> toDelete = stones.stream().filter(Persistable.DELETED).toList();
+		List<ItemStone> toAdd = stones.stream().filter(Persistable.NEW).toList();
+		List<ItemStone> toUpdate = stones.stream().filter(Persistable.CHANGED).toList();
+
+		if (!toDelete.isEmpty()) {
+			try (PreparedStatement st = con.prepareStatement(DELETE_QUERY)) {
+				for (ItemStone is : toDelete) {
+					st.setInt(1, is.getItemObjId());
+					st.setInt(2, is.getSlot());
+					st.setInt(3, ist.ordinal());
+					st.addBatch();
+				}
+				st.executeBatch();
+			}
+			written.addAll(toDelete);
+		}
+		if (!toAdd.isEmpty()) {
+			try (PreparedStatement st = con.prepareStatement(INSERT_QUERY)) {
+				for (ItemStone is : toAdd) {
+					st.setInt(1, is.getItemObjId());
+					st.setInt(2, is.getItemId());
+					st.setInt(3, is.getSlot());
+					st.setInt(4, ist.ordinal());
+					if (is instanceof IdianStone stone) {
+						st.setInt(5, stone.getPolishNumber());
+						st.setInt(6, stone.getPolishCharge());
+					} else {
+						st.setInt(5, 0);
+						st.setInt(6, 0);
+					}
+					st.setInt(7, is instanceof GodStone gs ? gs.getActivatedCount() : 0);
+					st.addBatch();
+				}
+				st.executeBatch();
+			}
+			written.addAll(toAdd);
+		}
+		if (!toUpdate.isEmpty()) {
+			try (PreparedStatement st = con.prepareStatement(UPDATE_QUERY)) {
+				for (ItemStone is : toUpdate) {
+					st.setInt(1, is.getItemId());
+					st.setInt(2, is.getSlot());
+					if (is instanceof IdianStone stone) {
+						st.setInt(3, stone.getPolishNumber());
+						st.setInt(4, stone.getPolishCharge());
+					} else {
+						st.setInt(3, 0);
+						st.setInt(4, 0);
+					}
+					st.setInt(5, is instanceof GodStone gs ? gs.getActivatedCount() : 0);
+					st.setInt(6, is.getItemObjId());
+					st.setInt(7, ist.ordinal());
+					st.addBatch();
+				}
+				st.executeBatch();
+			}
+			written.addAll(toUpdate);
+		}
+	}
+
 }

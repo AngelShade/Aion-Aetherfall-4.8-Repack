@@ -56,8 +56,8 @@ public final class PlayerBotActiveWorkerCheck {
   var ef=PlayerBotService.class.getDeclaredField("execution");ef.setAccessible(true);var execution=(PlayerBotExecution)ef.get(service);
   check(!execution.busy(bot.id),"Skipped stale decision still releases per-actor exclusion");
   var aw=PlayerBotService.class.getDeclaredField("activeWorldWork");aw.setAccessible(true);var actual=(PlayerBotBackgroundWork)aw.get(service);
-  check(actual.available()==4,"Production service uses bounded parallel active-world lane");
-  var cw=PlayerBotService.class.getDeclaredField("controlledWork");cw.setAccessible(true);check(((PlayerBotBackgroundWork)cw.get(service)).available()==1,"Production controlled party lane remains serial");
+  check(actual.available()==PlayerBotService.activeWorldWorkers(Runtime.getRuntime().availableProcessors()),"Production service uses bounded parallel active-world lane");
+  var cw=PlayerBotService.class.getDeclaredField("controlledWork");cw.setAccessible(true);check(((PlayerBotBackgroundWork)cw.get(service)).available()==PlayerBotService.companionShardCount(Runtime.getRuntime().availableProcessors()),"Production controlled party lane matches owner-sharded companion count");
   System.out.println("OK: "+checks+" native active-worker concurrency/drain/rejection, disjoint deadlines and production stale-decision checks; no World/IDs/SQL/casts");
  }
  private PlayerBotActiveWorkerCheck(){}

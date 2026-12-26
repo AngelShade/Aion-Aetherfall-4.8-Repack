@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+import com.aionemu.gameserver.configs.main.MobScalingConfig;
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.TribeClass;
 import com.aionemu.gameserver.model.gameobjects.Creature;
@@ -25,6 +26,7 @@ import com.aionemu.gameserver.model.stats.container.StatEnum;
 import com.aionemu.gameserver.model.templates.npc.AbyssNpcType;
 import com.aionemu.gameserver.model.templates.npc.NpcTemplateType;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_NPC_STATUS_UPDATE;
+import com.aionemu.gameserver.services.dynamicevents.DynamicEventService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.PositionUtil;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
@@ -42,11 +44,30 @@ public final class WorldMobScaler {
 		onDespawn(npc);
 		if (!isEligible(npc))
 			return;
-		Scaling scaling = new Scaling();
-		if (GROUP_ENABLED && npc.getPosition().getMapRegion().isActive())
+		Scaling scaling = new Scaling(MobScalingConfig.tier(npc.getRating()));
+		if (GROUP_ENABLED && scaling.tier.groupEnabled() && npc.getPosition().getMapRegion().isActive())
 			scaling.update(nearbyMembers(npc, nearbyPlayers(npc.getPosition().getMapRegion())));
 		scalings.put(npc.getObjectId(), scaling);
 		npc.getGameStats().addEffect(scaling, List.of(new HealthFunction(scaling), new DamageFunction(scaling)));
+	}
+
+	/** Removes open-world scaling from an NPC owned by another scaler (e.g. Dynamic Event / Zone Meta boss). */
+	public static void suspend(Npc npc) {
+		Scaling scaling = scalings.remove(npc.getObjectId());
+		if (scaling != null) {
+			npc.getGameStats().endEffect(scaling);
+			npc.getLifeStats().onStatsChange(null);
+			refreshTarget(npc);
+		}
+	}
+
+	/** Re-applies open-world scaling after an external scaler releases a surviving NPC. */
+	public static void resume(Npc npc) {
+		onBeforeSpawn(npc);
+		if (scalings.containsKey(npc.getObjectId())) {
+			npc.getLifeStats().onStatsChange(null);
+			refreshTarget(npc);
+		}
 	}
 
 	/** Native movement/spawn/removal events dirty only the affected spatial regions. */
@@ -89,7 +110,7 @@ public final class WorldMobScaler {
 		for (VisibleObject object : region.getObjects().values()) {
 			if (object instanceof Npc npc && npc.isSpawned() && !npc.isDead() && npc.getPosition().getMapRegion() == region) {
 				Scaling scaling = scalings.get(npc.getObjectId());
-				if (scaling != null)
+				if (scaling != null && scaling.tier.groupEnabled())
 					updateMembers(npc, scaling, nearbyMembers(npc, players), false);
 			}
 		}
@@ -146,11 +167,12 @@ public final class WorldMobScaler {
 	public static boolean isEligible(Npc npc) {
 		if (!ENABLED || npc instanceof SummonedObject<?> || npc.getWorldMapInstance() == null
 			|| npc.getWorldMapInstance().getParent().isInstanceType() || EXCLUDED_MAPS.contains(npc.getWorldId())
-			|| EXCLUDED_NPCS.contains(npc.getNpcId()))
+			|| EXCLUDED_NPCS.contains(npc.getNpcId()) || DynamicEventService.isEventBoss(npc.getObjectId()))
 			return false;
 		NpcTemplateType type = npc.getObjectTemplate().getNpcTemplateType();
 		return (type == NpcTemplateType.MONSTER || type == NpcTemplateType.RAID_MONSTER || isLegacyMonster(npc, type))
-			&& npc.getAbyssNpcType() == AbyssNpcType.NONE && RATINGS.contains(npc.getRating());
+			&& npc.getAbyssNpcType() == AbyssNpcType.NONE && RATINGS.contains(npc.getRating())
+			&& MobScalingConfig.tier(npc.getRating()).enabled();
 	}
 
 	/** Older native templates omit type; their tribe still supplies the monster classification. */
@@ -166,7 +188,7 @@ public final class WorldMobScaler {
 	/** Native hate notification occurs before HP loss, including damage-over-time ticks. */
 	public static void onAddHate(Npc npc, Creature attacker) {
 		Scaling scaling = scalings.get(npc.getObjectId());
-		if (scaling == null || !GROUP_ENABLED || npc.isDead() || !(attacker.getMaster() instanceof Player player))
+		if (scaling == null || !GROUP_ENABLED || !scaling.tier.groupEnabled() || npc.isDead() || !(attacker.getMaster() instanceof Player player))
 			return;
 		synchronized (scaling) {
 			long now = System.nanoTime();
@@ -209,7 +231,7 @@ public final class WorldMobScaler {
 	/** A reset uses the current local roster; departures cannot weaken an active fight. */
 	public static void onReset(Npc npc) {
 		Scaling scaling = scalings.get(npc.getObjectId());
-		if (scaling != null) {
+		if (scaling != null && GROUP_ENABLED && scaling.tier.groupEnabled()) {
 			synchronized (scaling) {
 				scaling.nextGroupCheck = 0;
 			}
@@ -257,19 +279,22 @@ public final class WorldMobScaler {
 	}
 
 	static final class Scaling implements StatOwner {
+		private final MobScalingConfig.Tier tier;
 		private int members;
 		private long nextGroupCheck;
 		private volatile float hpMultiplier;
 		private volatile float damageMultiplier;
 
-		Scaling() {
+		Scaling(MobScalingConfig.Tier tier) {
+			this.tier = tier;
 			update(1);
 		}
 
 		void update(int members) {
-			this.members = members;
-			hpMultiplier = multiplier(HP_MULTIPLIER, HP_PER_MEMBER, MAX_HP_MULTIPLIER, members);
-			damageMultiplier = multiplier(DAMAGE_MULTIPLIER, DAMAGE_PER_MEMBER, MAX_DAMAGE_MULTIPLIER, members);
+			int effective = GROUP_ENABLED && tier.groupEnabled() ? members : 1;
+			this.members = effective;
+			hpMultiplier = multiplier(tier.hpMultiplier(), HP_PER_MEMBER, MAX_HP_MULTIPLIER, effective);
+			damageMultiplier = multiplier(tier.damageMultiplier(), DAMAGE_PER_MEMBER, MAX_DAMAGE_MULTIPLIER, effective);
 		}
 	}
 

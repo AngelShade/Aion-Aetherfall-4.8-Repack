@@ -122,6 +122,38 @@ public class DecomposeAction extends AbstractItemAction {
 		action.act(player,item,null,true);return true;
 	}
 
+	/** Owner-triggered direct box opening for a companion: exact native validation, roll, consumption and rewards without multi-second cast delays. */
+	public static boolean openDirectForCompanion(Player player, Item item) {
+		if (item == null || player == null || player.isDead() || !player.isSpawned()
+			|| player.getInventory().getItemByObjId(item.getObjectId()) != item
+			|| player.hasCooldown(item)
+			|| com.aionemu.gameserver.services.item.BundleUseService.isOpening(player, item)
+			|| !PlayerRestrictions.canUseItem(player, item)) return false;
+		var info = DataManager.DECOMPOSABLE_ITEMS_DATA.getInfoByItemId(item.getItemId());
+		if (info == null) return false;
+		if (info.isSelectable()) {
+			var set = info.getSelectableSet(player);
+			if (set == null) return false;
+			int bestIdx = -1, bestQuality = -1, bestLevel = -1;
+			for (int i = 0; i < set.getItems().size(); i++) {
+				var template = DataManager.ITEM_DATA.getItemTemplate(set.getItems().get(i).getItemId());
+				if (template == null || !template.isClassSpecific(player.getPlayerClass())
+					|| template.getRequiredLevel(player.getPlayerClass()) < 0
+					|| template.getRequiredLevel(player.getPlayerClass()) > player.getLevel()) continue;
+				int q = template.getItemQuality() == null ? 0 : template.getItemQuality().getQualityId();
+				int lvl = template.getLevel();
+				if (bestIdx < 0 || q > bestQuality || (q == bestQuality && lvl > bestLevel)) {
+					bestIdx = i; bestQuality = q; bestLevel = lvl;
+				}
+			}
+			if (bestIdx < 0) return false;
+			return select(player, item, bestIdx);
+		}
+		var action = new DecomposeAction();
+		if (!action.canAct(player, item, null)) return false;
+		return action.finishUse(player, item, null, info);
+	}
+
 	private boolean postValidate(Player player, Item parentItem, Item targetItem) {
 		if (!canAct(player, parentItem, targetItem)) {
 			return false;
@@ -133,7 +165,7 @@ public class DecomposeAction extends AbstractItemAction {
 		return true;
 	}
 
-	private void finishUse(Player player, Item parentItem, Item targetItem, DecomposableItemInfo info) {
+	private boolean finishUse(Player player, Item parentItem, Item targetItem, DecomposableItemInfo info) {
 		Map<Integer, Long> rewards = mergeRewards(info.decompose(player));
 		boolean obtainedRewards = !rewards.isEmpty() && !ownsLoreReward(player, rewards);
 		boolean validAction = obtainedRewards && postValidate(player, parentItem, targetItem);
@@ -150,6 +182,7 @@ public class DecomposeAction extends AbstractItemAction {
 		PacketSendUtility.broadcastPacket(player,
 			new SM_ITEM_USAGE_ANIMATION(player.getObjectId(), parentItem.getObjectId(), parentItem.getItemId(), 0, validAction ? USE_SUCCESS : USE_FAIL),
 			true);
+		return validAction;
 	}
 
 	/**

@@ -1,0 +1,190 @@
+{
+  "id": "undead-rising",
+  "title": "The Restless Dead",
+  "minLevel": 15,
+  "maxLevel": 55,
+  "weight": 3,
+  "occupyOnFailure": true,
+  "namedDrop": 121099001,
+  "races": ["UNDEAD", "DEMIHUMANOID", "DARK", "MAGICALMONSTER"],
+  "first": "hold-ward",
+  "stages": [
+    {
+      "id": "hold-ward",
+      "type": "DEFEND",
+      "object": "ward",
+      "title": "Shield the Aetheric Ward",
+      "objective": "Defend the wardstone from {enemy}",
+      "rating": "NORMAL",
+      "wave": 3,
+      "perParticipant": 50,
+      "seconds": 150,
+      "success": "shatter-altars",
+      "failure": "retake-shrine",
+      "say": {
+        "start": [
+          "notice|The wardstone along {road} is under assault!",
+          "warden|Keep the restless dead away from that wardstone — if it breaks, the road turns cursed!"
+        ],
+        "progress": [
+          "warden|Hold firm around the core! Don't let them crack it!",
+          "warden|The ward is stabilizing! Just a bit more!"
+        ],
+        "success": [
+          "warden|The ward held! Now push {place} and shatter their ritual altars!"
+        ],
+        "failure": [
+          "notice|The wardstone fell! Darkness spills across {road}!"
+        ]
+      }
+    },
+    {
+      "id": "retake-shrine",
+      "type": "CAPTURE",
+      "title": "Purify the Ward Ground",
+      "objective": "Hold the ward ground clear to relight it",
+      "rating": "NORMAL",
+      "count": 35,
+      "perParticipant": 0,
+      "wave": 3,
+      "seconds": 240,
+      "setback": true,
+      "success": "shatter-altars",
+      "failure": "thin-dead",
+      "say": {
+        "start": [
+          "notice|Clear enemies off the ground around {road} to relight the ward!",
+          "bots|Stand inside the circle and keep the undead back!"
+        ],
+        "progress": [
+          "warden|The light is returning — stay on the point!"
+        ],
+        "success": [
+          "warden|The ground is cleansed! Advance to their altars {place}!"
+        ],
+        "failure": [
+          "warden|More dead poured in! Thin their ranks before we fall back!"
+        ]
+      }
+    },
+    {
+      "id": "thin-dead",
+      "type": "KILL",
+      "title": "Cull the Rising Tide",
+      "objective": "Destroy {count} advancing undead",
+      "rating": "NORMAL",
+      "count": 7,
+      "perParticipant": 50,
+      "wave": 4,
+      "seconds": 210,
+      "setback": true,
+      "success": "gather-wards",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Cut down the rising horde before it seals off {road}!"
+        ],
+        "progress": [
+          "bots|Push through the rot and bones!"
+        ],
+        "success": [
+          "warden|Their outer ring collapsed. Collect the scattered relics {place}!"
+        ],
+        "failure": [
+          "notice|The restless dead swarm over {road}."
+        ]
+      }
+    },
+    {
+      "id": "shatter-altars",
+      "type": "DESTROY",
+      "object": "altar",
+      "title": "Shatter the Cursed Altars",
+      "objective": "Destroy {count} ritual altars {place}",
+      "rating": "ELITE",
+      "count": 4,
+      "perParticipant": 34,
+      "wave": 3,
+      "seconds": 300,
+      "group": true,
+      "success": "gather-wards",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Break the dark altars fueling {enemy}!",
+          "warden|Topple every altar {place} before another wave rises!"
+        ],
+        "progress": [
+          "warden|That altar shattered! Press on to the rest!"
+        ],
+        "success": [
+          "warden|The altars are dust, but their tainted relics remain. Gather them up!"
+        ],
+        "failure": [
+          "notice|The cursed altars continue raising the dead."
+        ]
+      }
+    },
+    {
+      "id": "gather-wards",
+      "type": "COLLECT",
+      "object": "relics",
+      "title": "Seal the Tainted Relics",
+      "objective": "Collect {count} tainted relics before they reanimate",
+      "rating": "NORMAL",
+      "count": 6,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 240,
+      "success": "necromancer",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Gather the tainted relics scattered across the site!",
+          "warden|Bring me those relics before the mastermind draws power from them!"
+        ],
+        "progress": [
+          "bots|Got another one sealed! Watch your backs!"
+        ],
+        "success": [
+          "warden|The relics are bound! Now the master of this blight steps forward!",
+          "boss|Mortals... you disturb the silent vigil. Join them!"
+        ],
+        "failure": [
+          "notice|The tainted relics surge with dark Aether."
+        ]
+      }
+    },
+    {
+      "id": "necromancer",
+      "type": "BOSS",
+      "title": "Banish {boss}",
+      "objective": "Defeat {boss}",
+      "rating": "BOSS",
+      "count": 2,
+      "wave": 2,
+      "seconds": 600,
+      "phases": [75, 50, 25],
+      "success": "end",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|{boss} manifests {place}!",
+          "warden|Destroy {boss} to end the blight on {road}!"
+        ],
+        "phase": [
+          "boss|Rise, thralls! Claim their flesh!",
+          "boss|Shield me with bone and shadow!",
+          "boss|I am eternal — tear them apart!"
+        ],
+        "success": [
+          "notice|{boss} dissolves into ash! {road} is safe.",
+          "warden|The grave grows quiet again. Thank you, Daevas."
+        ],
+        "failure": [
+          "notice|{boss} claims the site and blankets {road} in dread."
+        ]
+      }
+    }
+  ]
+}

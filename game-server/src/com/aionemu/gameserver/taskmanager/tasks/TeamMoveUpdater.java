@@ -24,7 +24,7 @@ public final class TeamMoveUpdater extends AbstractFIFOPeriodicTaskManager<Playe
 	}
 
 	public TeamMoveUpdater() {
-		super(2000);
+		super(2000, true);
 	}
 
 	@Override

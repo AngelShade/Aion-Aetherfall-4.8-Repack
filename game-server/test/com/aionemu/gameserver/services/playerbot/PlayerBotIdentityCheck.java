@@ -33,6 +33,12 @@ public final class PlayerBotIdentityCheck {
   check(core.contains("std::thread(work,id,asked).detach()") && core.contains("WinHttpSetTimeouts"),"the UI thread never waits on the server");
   check(core.contains("MAX_ASKED=24") && core.contains("RETRY_MS=3000"),"requests stay small and paced");
   check(frames.contains("flag='transparent;not_focusable;") && frames.contains("def remove_overlay_xml"),"labels live inside the native frames, take no input, and the loose overlay window is removed");
+  var growth=Files.readString(root.resolve("src/com/aionemu/gameserver/services/playerbot/PlayerBotGrowth.java"));
+  var portraitLua=Files.readString(mods.resolve("modules/unitframes/Portrait.lua"));
+  check(growth.contains("out.append(player.getName()).append(\"||\").append(fields)") && core.contains("bytes[0x3e]=0")
+   && core.contains("bool has_info=!entry.rarity.empty() || entry.model!=0;")
+   && portraitLua.contains("if frame.group=='party' then return v.name end"),
+   "Party portraits resolve looks for legacy bots, alts and human party members without mislabeling them as rarity bots");
   System.out.println("OK: "+checks+" bot rarity and rank identity checks");
  }
  private PlayerBotIdentityCheck(){}

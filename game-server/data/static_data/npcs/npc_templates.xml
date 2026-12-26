@@ -55288,7 +55288,7 @@
 		</equipment>
 		<bound_radius front="0.79800004" side="0.55799997" upper="0.9625" />
 	</npc_template>
-	<npc_template npc_id="210318" level="18" name="poisonous bubblegut" name_id="300262" height="1.1" group_drop="SLIME" rank="EXPERT" rating="NORMAL" race="BEAST" tribe="MONSTER" ai="aggressive" srange="18" sangle="270" arange="2" attack_speed="1995" cast_speed="100" hpgauge="5" floatcorpse="true" cancel_level="80">
+	<npc_template npc_id="210318" level="18" name="poisonous bubblegut" name_id="300262" height="1.1" group_drop="SLIME" rank="EXPERT" rating="NORMAL" race="BEAST" tribe="MONSTER" ai="bubblegut" srange="18" sangle="270" arange="2" attack_speed="1995" cast_speed="100" hpgauge="5" floatcorpse="true" cancel_level="80">
 		<stats maxHp="2431">
 			<speeds walk="0.6" group_walk="0.6" run="7" run_fight="5" group_run_fight="7" />
 		</stats>
@@ -72128,7 +72128,7 @@
 		</equipment>
 		<bound_radius front="0.35" side="0.35" upper="1.87" />
 	</npc_template>
-	<npc_template npc_id="212598" level="45" name="cursed fighter shade" name_id="306073" height="1.87" group_drop="UNDEADLIGHT_FI" rank="EXPERT" rating="NORMAL" race="UNDEAD" tribe="DARK_SUR_MOB" ai="bubblegut" srange="7" sangle="240" arange="2" attack_speed="2426" cast_speed="100" hpgauge="5" cancel_level="80">
+	<npc_template npc_id="212598" level="45" name="cursed fighter shade" name_id="306073" height="1.87" group_drop="UNDEADLIGHT_FI" rank="EXPERT" rating="NORMAL" race="UNDEAD" tribe="DARK_SUR_MOB" ai="aggressive" srange="7" sangle="240" arange="2" attack_speed="2426" cast_speed="100" hpgauge="5" cancel_level="80">
 		<stats maxHp="60091">
 			<speeds walk="1.457" group_walk="1.457" run="6" run_fight="6" group_run_fight="6" />
 		</stats>
@@ -170456,7 +170456,7 @@
 		<bound_radius front="0.375" side="0.525" upper="3" />
 		<talk_info is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="233537" level="1" name="pashid beastmaster" name_id="330357" height="7.2" title_id="344728" group_drop="DRAKANDRAGONRIDER" rank="DISCIPLINED" rating="ELITE" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="50" attack_speed="2100" hpgauge="11" cancel_level="40">
+	<npc_template npc_id="233537" level="65" name="pashid beastmaster" name_id="330357" height="7.2" title_id="344728" group_drop="DRAKANDRAGONRIDER" rank="DISCIPLINED" rating="ELITE" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="50" attack_speed="2100" hpgauge="11" cancel_level="40">
 		<stats maxHp="123559" />
 		<bound_radius front="6" side="6" upper="7.2" />
 	</npc_template>
@@ -170492,7 +170492,7 @@
 		<bound_radius front="4" side="4.9" upper="5" />
 		<talk_info distance="3" delay="3" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="233543" level="1" name="pashid scout" name_id="330363" height="3.24" group_drop="DRAKANSCOUT" rank="DISCIPLINED" rating="ELITE" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="7" sangle="240" arange="2" attack_speed="1900" hpgauge="11" cancel_level="40">
+	<npc_template npc_id="233543" level="65" name="pashid scout" name_id="330363" height="3.24" group_drop="DRAKANSCOUT" rank="DISCIPLINED" rating="ELITE" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="7" sangle="240" arange="2" attack_speed="1900" hpgauge="11" cancel_level="40">
 		<stats maxHp="48835">
 			<speeds walk="1.38" group_walk="1.38" run="4" run_fight="4" group_run_fight="4" />
 		</stats>
@@ -170506,11 +170506,11 @@
 		<stats maxHp="8678971" msup="1335" />
 		<bound_radius front="14.25" side="12.75" upper="15" />
 	</npc_template>
-	<npc_template npc_id="233545" level="1" name="pashid aetheric cannon" name_id="330365" height="4" title_id="344728" group_drop="SIEGEWEAPON" rank="EXPERT" rating="HERO" race="CONSTRUCT" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="25" sangle="240" attack_speed="2645" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233545" level="65" name="pashid aetheric cannon" name_id="330365" height="4" title_id="344728" group_drop="SIEGEWEAPON" rank="EXPERT" rating="HERO" race="CONSTRUCT" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="25" sangle="240" attack_speed="2645" hpgauge="20" cancel_level="0">
 		<stats maxHp="137140" msup="957" />
 		<bound_radius front="3" side="2.5" upper="4" />
 	</npc_template>
-	<npc_template npc_id="233546" level="1" name="pashid field gun" name_id="330366" height="4.2" title_id="344728" group_drop="SIEGEWEAPON" rank="EXPERT" rating="HERO" race="CONSTRUCT" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="15" sangle="240" attack_speed="2645" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233546" level="65" name="pashid field gun" name_id="330366" height="4.2" title_id="344728" group_drop="SIEGEWEAPON" rank="EXPERT" rating="HERO" race="CONSTRUCT" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="15" sangle="240" attack_speed="2645" hpgauge="20" cancel_level="0">
 		<stats maxHp="137140" msup="957" />
 		<bound_radius front="2.65" side="3.75" upper="4.2" />
 	</npc_template>
@@ -170541,7 +170541,7 @@
 		</equipment>
 		<bound_radius front="1.05" side="0.7" upper="2.66" />
 	</npc_template>
-	<npc_template npc_id="233550" level="1" name="pashid supply base beta officer" name_id="330370" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233550" level="65" name="pashid supply base beta officer" name_id="330370" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170550,7 +170550,7 @@
 		</equipment>
 		<bound_radius front="1.3" side="1.04" upper="3.9" />
 	</npc_template>
-	<npc_template npc_id="233551" level="2" name="pashid military supply base officer" name_id="330371" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233551" level="65" name="pashid military supply base officer" name_id="330371" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170559,7 +170559,7 @@
 		</equipment>
 		<bound_radius front="1.3" side="1.04" upper="3.9" />
 	</npc_template>
-	<npc_template npc_id="233552" level="3" name="pashid supply base alpha officer" name_id="330372" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233552" level="65" name="pashid supply base alpha officer" name_id="330372" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170568,7 +170568,7 @@
 		</equipment>
 		<bound_radius front="1.3" side="1.04" upper="3.9" />
 	</npc_template>
-	<npc_template npc_id="233553" level="4" name="pashid artillery base officer" name_id="330373" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233553" level="65" name="pashid artillery base officer" name_id="330373" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170577,7 +170577,7 @@
 		</equipment>
 		<bound_radius front="1.3" side="1.04" upper="3.9" />
 	</npc_template>
-	<npc_template npc_id="233554" level="5" name="pashid sentry post alpha officer" name_id="330374" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233554" level="65" name="pashid sentry post alpha officer" name_id="330374" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170586,7 +170586,7 @@
 		</equipment>
 		<bound_radius front="1.3" side="1.04" upper="3.9" />
 	</npc_template>
-	<npc_template npc_id="233555" level="6" name="pashid sentry post beta officer" name_id="330375" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233555" level="65" name="pashid sentry post beta officer" name_id="330375" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170595,7 +170595,7 @@
 		</equipment>
 		<bound_radius front="1.3" side="1.04" upper="3.9" />
 	</npc_template>
-	<npc_template npc_id="233556" level="7" name="pashid holy grounds officer" name_id="330376" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233556" level="65" name="pashid holy grounds officer" name_id="330376" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170604,7 +170604,7 @@
 		</equipment>
 		<bound_radius front="1.3" side="1.04" upper="3.9" />
 	</npc_template>
-	<npc_template npc_id="233557" level="8" name="pashid command center officer" name_id="330377" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233557" level="65" name="pashid command center officer" name_id="330377" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170613,7 +170613,7 @@
 		</equipment>
 		<bound_radius front="1.3" side="1.04" upper="3.9" />
 	</npc_template>
-	<npc_template npc_id="233558" level="9" name="pashid headquarters alpha officer" name_id="330378" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233558" level="65" name="pashid headquarters alpha officer" name_id="330378" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170622,7 +170622,7 @@
 		</equipment>
 		<bound_radius front="1.3" side="1.04" upper="3.9" />
 	</npc_template>
-	<npc_template npc_id="233559" level="10" name="pashid headquarters beta officer" name_id="330379" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="233559" level="65" name="pashid headquarters beta officer" name_id="330379" height="3.9" title_id="344730" group_drop="DRAKANFIGHTER" rank="EXPERT" rating="HERO" race="DRAKAN" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="190839" msup="957">
 			<speeds walk="1.37" group_walk="1.37" run="8" run_fight="8" group_run_fight="10" />
 		</stats>
@@ -170647,35 +170647,35 @@
 		</stats>
 		<bound_radius front="2.5" side="5" upper="5" />
 	</npc_template>
-	<npc_template npc_id="233562" level="1" name="pashid snare gun" name_id="330382" height="4.5" title_id="344728" group_drop="SIEGEWEAPON" rank="DISCIPLINED" rating="NORMAL" race="CONSTRUCT" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="233562" level="65" name="pashid snare gun" name_id="330382" height="4.5" title_id="344728" group_drop="SIEGEWEAPON" rank="DISCIPLINED" rating="NORMAL" race="CONSTRUCT" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2000" hpgauge="3">
 		<stats maxHp="26116" />
 		<bound_radius front="2.5" side="3" upper="4.5" />
 	</npc_template>
-	<npc_template npc_id="233563" level="1" name="pashid supplies" name_id="330383" height="3" group_drop="NONE" rank="VETERAN" rating="ELITE" race="CONSTRUCT" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2000" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="233563" level="65" name="pashid supplies" name_id="330383" height="3" group_drop="NONE" rank="VETERAN" rating="ELITE" race="CONSTRUCT" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2000" hpgauge="14" cancel_level="20">
 		<stats maxHp="202046" msup="817" />
 		<bound_radius front="0.375" side="0.525" upper="3" />
 	</npc_template>
-	<npc_template npc_id="233564" level="1" name="inner wall" name_id="330384" height="7" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
+	<npc_template npc_id="233564" level="65" name="inner wall" name_id="330384" height="7" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
 		<stats maxHp="3391169" msup="1150" />
 		<bound_radius front="2.3" side="2.3" upper="7" />
 	</npc_template>
-	<npc_template npc_id="233565" level="1" name="loose wall" name_id="330385" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
+	<npc_template npc_id="233565" level="65" name="loose wall" name_id="330385" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
 		<stats maxHp="3391169" msup="1150" />
 		<bound_radius front="2.3" side="2.3" upper="7" />
 	</npc_template>
-	<npc_template npc_id="233566" level="1" name="rear portcullis" name_id="330386" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
+	<npc_template npc_id="233566" level="65" name="rear portcullis" name_id="330386" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
 		<stats maxHp="3391169" msup="1150" />
 		<bound_radius front="2.3" side="2.3" upper="7" />
 	</npc_template>
-	<npc_template npc_id="233567" level="1" name="main portcullis" name_id="330387" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
+	<npc_template npc_id="233567" level="65" name="main portcullis" name_id="330387" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
 		<stats maxHp="3391169" msup="1150" />
 		<bound_radius front="2.3" side="2.3" upper="7" />
 	</npc_template>
-	<npc_template npc_id="233568" level="1" name="right gate" name_id="330388" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
+	<npc_template npc_id="233568" level="65" name="right gate" name_id="330388" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
 		<stats maxHp="3391169" msup="1150" />
 		<bound_radius front="2.3" side="2.3" upper="7" />
 	</npc_template>
-	<npc_template npc_id="233569" level="1" name="left gate" name_id="330389" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
+	<npc_template npc_id="233569" level="65" name="left gate" name_id="330389" height="7" title_id="344729" group_drop="AB_CASTLEDOOR" rank="MASTER" rating="HERO" race="DRAGON_CASTLE_DOOR" tribe="VRITRASUPPORT" type="MONSTER" ai="aggressive" srange="5" attack_speed="2300" hpgauge="22" cancel_level="0">
 		<stats maxHp="3391169" msup="1150" />
 		<bound_radius front="2.3" side="2.3" upper="7" />
 	</npc_template>
@@ -384576,11 +384576,11 @@
 		<stats maxHp="235721" msup="817" />
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="284879" level="1" name="opposition territory" name_id="330584" height="2.05" group_drop="MONSTER_TRAP" rank="VETERAN" rating="ELITE" tribe="VRITRA" type="MONSTER" ai="aggressive" srange="70" attack_speed="2415" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="284879" level="65" name="opposition territory" name_id="330584" height="2.05" group_drop="MONSTER_TRAP" rank="VETERAN" rating="ELITE" tribe="VRITRA" type="MONSTER" ai="aggressive" srange="70" attack_speed="2415" hpgauge="14" cancel_level="20">
 		<stats maxHp="235721" msup="817" />
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="284880" level="1" name="opposition territory" name_id="330584" height="2.05" group_drop="MONSTER_TRAP" rank="VETERAN" rating="ELITE" tribe="VRITRA" type="MONSTER" ai="aggressive" srange="70" attack_speed="2415" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="284880" level="65" name="opposition territory" name_id="330584" height="2.05" group_drop="MONSTER_TRAP" rank="VETERAN" rating="ELITE" tribe="VRITRA" type="MONSTER" ai="aggressive" srange="70" attack_speed="2415" hpgauge="14" cancel_level="20">
 		<stats maxHp="235721" msup="817" />
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
@@ -442017,23 +442017,23 @@
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="700501" level="80" name="portside defense shield" name_id="371232" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+	<npc_template npc_id="700501" level="1" name="portside defense shield" name_id="371232" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="700502" level="80" name="starboard defense shield" name_id="371233" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+	<npc_template npc_id="700502" level="1" name="starboard defense shield" name_id="371233" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="700503" level="80" name="portside door of captain's cabin" name_id="371234" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+	<npc_template npc_id="700503" level="1" name="portside door of captain's cabin" name_id="371234" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
+		<stats maxHp="100" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="700504" level="80" name="starboard door of captain's cabin" name_id="371235" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+	<npc_template npc_id="700504" level="1" name="starboard door of captain's cabin" name_id="371235" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
+		<stats maxHp="100" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
@@ -442444,12 +442444,12 @@
 		<bound_radius front="0.25" side="0.35" upper="2" />
 	</npc_template>
 	<npc_template npc_id="700598" level="1" name="port bulkhead" name_id="371573" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="700599" level="1" name="starboard bulkhead" name_id="371574" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
@@ -448984,7 +448984,7 @@
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="3" delay="3" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="701984" level="1" name="daeva of zephyr rearguard" name_id="360056" height="2.4" group_drop="LIGHT" rank="DISCIPLINED" rating="NORMAL" race="ELYOS" tribe="IDKAMAR_PROTECTGUARD_LIGHT" type="GENERAL" ai="general" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="701984" level="60" name="daeva of zephyr rearguard" name_id="360056" height="2.4" group_drop="LIGHT" rank="DISCIPLINED" rating="NORMAL" race="ELYOS" tribe="IDKAMAR_PROTECTGUARD_LIGHT" type="GENERAL" ai="general" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="23691" />
 		<equipment>
 			<item>113101546</item>
@@ -453848,22 +453848,22 @@
 		<talk_info distance="5" delay="3" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730345" level="1" name="portside defense shield" name_id="371656" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730346" level="1" name="starboard defense shield" name_id="371657" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730347" level="1" name="portside door of captain's cabin" name_id="371658" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="100" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730348" level="1" name="starboard door of captain's cabin" name_id="371659" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="100" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
@@ -453888,12 +453888,12 @@
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730353" level="1" name="port bulkhead" name_id="371664" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730354" level="1" name="starboard bulkhead" name_id="371665" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
@@ -454925,12 +454925,12 @@
 		<talk_info distance="5" delay="3" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730566" level="1" name="port defense shield" name_id="372246" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730567" level="1" name="starboard defense shield" name_id="372247" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
@@ -454965,12 +454965,12 @@
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730574" level="1" name="port bulkhead" name_id="372254" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<npc_template npc_id="730575" level="1" name="starboard bulkhead" name_id="372255" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="GENERAL" ai="onedmg_passive" sangle="0" attack_speed="2000" hpgauge="3">
-		<stats maxHp="2000" />
+		<stats maxHp="120" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
@@ -456458,7 +456458,7 @@
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730878" level="1" name="reian guardian statue" name_id="373210" height="0.3" title_id="463624" group_drop="AB_ATTACKTOWER" rank="VETERAN" rating="ELITE" tribe="USEALL" type="GENERAL" ai="useitem" sangle="0" attack_speed="2000" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="730878" level="65" name="reian guardian statue" name_id="373210" height="0.3" title_id="463624" group_drop="AB_ATTACKTOWER" rank="VETERAN" rating="ELITE" tribe="USEALL" type="GENERAL" ai="useitem" sangle="0" attack_speed="2000" hpgauge="14" cancel_level="20">
 		<stats maxHp="269394" msup="817" />
 		<bound_radius front="0.0375" side="0.0525" upper="0.3" />
 		<talk_info distance="2" delay="3" can_talk_invisible="false" />
@@ -502185,7 +502185,7 @@
 		<stats maxHp="26116" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 	</npc_template>
-	<npc_template npc_id="802036" level="1" name="northern approach post" name_id="389074" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="ELYOS" tribe="GUARD" type="FLAG" ai="flag" attack_speed="2000" hpgauge="3" flag_type="1">
+	<npc_template npc_id="802036" level="65" name="northern approach post" name_id="389074" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="ELYOS" tribe="GUARD" type="FLAG" ai="flag" attack_speed="2000" hpgauge="3" flag_type="1">
 		<stats maxHp="26116" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 	</npc_template>
@@ -502355,7 +502355,7 @@
 		<bound_radius front="0.84" side="0.84" upper="2.48" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="802054" level="1" name="lundvarr" name_id="360078" height="1.98" group_drop="DARK" rank="EXPERT" rating="HERO" race="ASMODIANS" tribe="GENERAL_DARK" type="GENERAL" ai="general" srange="20" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="802054" level="65" name="lundvarr" name_id="360078" height="1.98" group_drop="DARK" rank="EXPERT" rating="HERO" race="ASMODIANS" tribe="GENERAL_DARK" type="GENERAL" ai="general" srange="20" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="466030" msup="957">
 			<speeds walk="1.5" group_walk="1.5" run="6" run_fight="4.2" group_run_fight="4.2" />
 		</stats>
@@ -502370,7 +502370,7 @@
 		<bound_radius front="0.275" side="0.385" upper="1.98" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="802055" level="1" name="demades" name_id="360079" height="1.98" group_drop="LIGHT" rank="EXPERT" rating="HERO" race="ELYOS" tribe="GENERAL" type="GENERAL" ai="general" srange="20" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="802055" level="65" name="demades" name_id="360079" height="1.98" group_drop="LIGHT" rank="EXPERT" rating="HERO" race="ELYOS" tribe="GENERAL" type="GENERAL" ai="general" srange="20" arange="2" attack_speed="2100" hpgauge="20" cancel_level="0">
 		<stats maxHp="466030" msup="957">
 			<speeds walk="1.5" group_walk="1.5" run="6" run_fight="4.2" group_run_fight="4.2" />
 		</stats>
@@ -551421,7 +551421,7 @@
 		<stats maxHp="26116" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 	</npc_template>
-	<npc_template npc_id="831904" level="1" name="pashid hearquarters beta" name_id="463885" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="DRAKAN" tribe="GUARD_DRAGON" type="FLAG" ai="flag" attack_speed="2000" hpgauge="3" flag_type="1">
+	<npc_template npc_id="831904" level="1" name="pashid headquarters beta" name_id="463885" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="DRAKAN" tribe="GUARD_DRAGON" type="FLAG" ai="flag" attack_speed="2000" hpgauge="3" flag_type="1">
 		<stats maxHp="26116" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 	</npc_template>
@@ -596421,9 +596421,43 @@
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
 	<!-- Aetherfall: Protectors Hall upper-floor teleport statue -->
-	<npc_template npc_id="990180" level="1" name="protectors hall teleport statue" name_id="990180001" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="GENERAL" type="GENERAL" ai="general" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="839180" level="1" name="protectors hall teleport statue" name_id="990180001" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="GENERAL" type="GENERAL" ai="general" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="172" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="6" is_dialog="true" func_dialogs="44" can_talk_invisible="false" />
+	</npc_template>
+	<!-- Aetherfall: Dynamic Events World Event Chest and Warden Quartermasters -->
+	<npc_template npc_id="839181" level="1" name="world event chest" name_id="9902100" height="4" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_ALL" type="GENERAL" ai="event_chest" sangle="0" attack_speed="2000" hpgauge="3">
+		<stats maxHp="1000" />
+		<bound_radius front="0.5" side="0.7" upper="4" />
+		<talk_info distance="5" delay="2" can_talk_invisible="false" />
+	</npc_template>
+	<npc_template npc_id="839182" level="20" name="warden quartermaster" name_id="9902101" height="2" title_id="9902103" group_drop="LIGHT" rank="DISCIPLINED" rating="NORMAL" race="ELYOS" tribe="GENERAL" type="GENERAL" ai="general" srange="20" sangle="240" arange="2" attack_speed="2000" hpgauge="3">
+		<stats maxHp="2961">
+			<speeds walk="1.5" group_walk="1.5" run="6" run_fight="4.2" group_run_fight="4.2" />
+		</stats>
+		<equipment>
+			<item>113100267</item>
+			<item>110100291</item>
+			<item>112100247</item>
+			<item>111100268</item>
+			<item>114100285</item>
+		</equipment>
+		<bound_radius front="0.25" side="0.35" upper="2" />
+		<talk_info distance="5" is_dialog="true" func_dialogs="2" can_talk_invisible="false" />
+	</npc_template>
+	<npc_template npc_id="839183" level="20" name="warden quartermaster" name_id="9902102" height="2" title_id="9902103" group_drop="DARK" rank="DISCIPLINED" rating="NORMAL" race="ASMODIANS" tribe="GENERAL_DARK" type="GENERAL" ai="general" srange="20" sangle="240" arange="2" attack_speed="2000" hpgauge="3">
+		<stats maxHp="2961">
+			<speeds walk="1.5" group_walk="1.5" run="6" run_fight="4.2" group_run_fight="4.2" />
+		</stats>
+		<equipment>
+			<item>113100269</item>
+			<item>110100293</item>
+			<item>112100249</item>
+			<item>111100270</item>
+			<item>114100287</item>
+		</equipment>
+		<bound_radius front="0.25" side="0.35" upper="2" />
+		<talk_info distance="5" is_dialog="true" func_dialogs="2" can_talk_invisible="false" />
 	</npc_template>
 </npc_templates>

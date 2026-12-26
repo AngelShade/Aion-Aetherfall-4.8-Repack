@@ -23,7 +23,9 @@ public class _50008SoloriusShugoSlackers extends AbstractQuestHandler {
 
 	@Override
 	public void register() {
+		qe.registerQuestNpc(831032).addOnQuestStart(questId);
 		qe.registerQuestNpc(831038).addOnQuestStart(questId);
+		qe.registerQuestNpc(831032).addOnTalkEvent(questId);
 		qe.registerQuestNpc(831038).addOnTalkEvent(questId);
 		qe.registerQuestNpc(219290).addOnAttackEvent(questId);
 	}
@@ -36,7 +38,7 @@ public class _50008SoloriusShugoSlackers extends AbstractQuestHandler {
 		int targetId = env.getTargetId();
 
 		if (qs == null || qs.isStartable()) {
-			if (targetId == 831038) {
+			if (targetId == 831032 || targetId == 831038) {
 				if (dialogActionId == QUEST_SELECT) {
 					return sendQuestDialog(env, 4762);
 				} else {
@@ -44,8 +46,8 @@ public class _50008SoloriusShugoSlackers extends AbstractQuestHandler {
 				}
 			}
 		} else if (qs.getStatus() == QuestStatus.REWARD) {
-			if (targetId == 831038) {
-				if (dialogActionId == USE_OBJECT) {
+			if (targetId == 831032 || targetId == 831038) {
+				if (dialogActionId == USE_OBJECT || dialogActionId == QUEST_SELECT) {
 					return sendQuestDialog(env, 10002);
 				}
 				return sendQuestEndDialog(env);
@@ -66,13 +68,15 @@ public class _50008SoloriusShugoSlackers extends AbstractQuestHandler {
 				if (!npc.isSpawned())
 					return false;
 				final SpawnSearchResult searchResult = DataManager.SPAWNS_DATA.getFirstSpawnByNpcId(npc.getWorldId(), 831036);
+				if (searchResult == null)
+					return false;
 				if (PositionUtil.getDistance(searchResult.getSpot().getX(), searchResult.getSpot().getY(), searchResult.getSpot().getZ(), npc.getX(), npc.getY(),
 					npc.getZ()) <= 15) {
 					npc.getController().deleteAndScheduleRespawn();
 					if (var == 0)
 						changeQuestStep(env, 0, 1);
 					else
-						changeQuestStep(env, 1, 1, true);
+						changeQuestStep(env, 1, 2, true);
 					return true;
 				}
 			}

@@ -17,7 +17,10 @@ public final class PlayerBotSkillTiming {
 	}
 	static long remainingLock(Player bot, Skill skill) {
 		var animation = DataManager.MOTION_DATA.calculateAnimationTimesAfterLastHit(bot, skill);
-		return Math.max(400, skill.getCastDuration() + Math.max(skill.getHitTime(), animation == null ? 0 : animation.lastHitMillis()));
+		// ChargeSkill calls endCast() immediately on release; its template duration is the
+		// charge threshold (e.g. 7000 ms on stage-2 Leaping Flash), not post-release cast time.
+		int cast = skill instanceof com.aionemu.gameserver.skillengine.model.ChargeSkill ? 0 : skill.getCastDuration();
+		return Math.max(180, cast + Math.max(skill.getHitTime(), animation == null ? 0 : animation.lastHitMillis()));
 	}
 	private PlayerBotSkillTiming() {}
 }

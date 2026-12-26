@@ -112,8 +112,9 @@ public final class PlayerBotDetailTierCheck {
   var activities=Files.readString(src.resolve("PlayerBotWorldActivities.java"));
   var service=Files.readString(src.resolve("PlayerBotService.java"));
   var config=Files.readString(root.resolve("config/playerbots/features.properties"));
-  check(session.contains("if(autonomous() && !active && detail()==PlayerBotDetailTier.Tier.NEAR)return PlayerBotDetailTier.nearReaction(ordinary,moving);"),
-   "Only idle, out-of-sight world bots slow down; combat and quest targets keep 500 ms");
+  check(session.contains("if(active && tier==PlayerBotDetailTier.Tier.SEEN)ordinary=Math.min(ordinary,250L);")
+   && session.contains("else if(!active && tier==PlayerBotDetailTier.Tier.NEAR)return PlayerBotDetailTier.nearReaction(ordinary,moving);"),
+   "Only idle, out-of-sight world bots slow down; SEEN combat speeds up to 250 ms and offscreen combat keeps 500 ms");
   check(session.contains("bot.getController().isInCombat() || bot.isCasting() || bot.isTrading() || bot.isLooting()"),
    "Native tasks force full detail");
   check(session.contains("bot.isInInstance()") && session.contains("PlayerBotTeams.members(bot).stream().anyMatch(member->!member.isPlayerBot())") && session.contains("PlayerBotDetailTier.humanLegionHere(bot)"),

@@ -27,12 +27,16 @@ public final class DynamicEventsCheck {
 		journalWiring(root);
 		guildWars(root);
 		assistant(root);
+		loot(root);
+		phase3(root);
+		phase4(root);
+		wardenAndBotBehavior(root);
 		System.out.println("OK: " + checks + " dynamic event checks; no World/SQL/tasks");
 	}
 
-	static void catalogue(Path root) {
+	static void catalogue(Path root) throws Exception {
 		var chains = EventCatalogue.load(root.resolve("config/dynamic-events/chains"));
-		check(chains.size() == 3, "All three shipped chains load: " + chains.size());
+		check(chains.size() == 9, "All nine shipped chains load: " + chains.size());
 		var reclaim = chains.stream().filter(c -> c.id.equals("road-reclaim")).findFirst().orElseThrow();
 		check(reclaim.trigger.equals(EventChain.OCCUPIED) && !reclaim.occupyOnFailure && reclaim.stages.size() == 2, "Retake the Road starts on a held road");
 		var ambush = chains.stream().filter(c -> c.id.equals("road-ambush")).findFirst().orElseThrow();
@@ -46,9 +50,19 @@ public final class DynamicEventsCheck {
 		check(ambush.stage("camp").group && ambush.stage("camp-alerted").group && !ambush.stage("ambush").group, "The camp stages are Group Events");
 		var raid = chains.stream().filter(c -> c.id.equals("supply-raid")).findFirst().orElseThrow();
 		check(raid.stage("captain").say.phase.size() == 2, "The raid captain speaks at both phases");
-		for (var c : chains)
-			for (var s : c.stages)
+		var seenTypes = EnumSet.noneOf(EventChain.Type.class);
+		for (var c : chains) {
+			check(c.preferredRaces() != null, c.id + " race preferences valid");
+			for (var s : c.stages) {
+				seenTypes.add(s.kind());
 				check(!s.say.start.isEmpty() && !s.say.success.isEmpty() && !s.say.failure.isEmpty(), c.id + "/" + s.id + " narrates its start and both endings");
+			}
+		}
+		check(seenTypes.equals(EnumSet.allOf(EventChain.Type.class)), "All eight stage types appear across shipped chains: " + seenTypes);
+		for (int level = 6; level <= 65; level++) {
+			int lvl = level;
+			check(chains.stream().anyMatch(c -> EventChain.WARDEN.equals(c.trigger) && c.levels(lvl)), "At least one warden chain fits level " + lvl);
+		}
 		check(EventCatalogue.load(root.resolve("config/dynamic-events/missing")).isEmpty(), "A missing folder loads no chains");
 	}
 
@@ -174,7 +188,10 @@ public final class DynamicEventsCheck {
 			&& EventNarration.plural("Spriggans").equals("Spriggans") && EventNarration.plural("Monkey").equals("Monkeys"), "Crowds read plural");
 		check(EventNarration.direction(1, 0).equals("east") && EventNarration.direction(0, 1).equals("north") && EventNarration.direction(-1, -1).equals("southwest"),
 			"Directions follow the map");
-		check(EventNarration.speaker("warden|Hi|there").equals("warden") && EventNarration.text("warden|Hi|there").equals("Hi|there"), "Only the first bar splits");
+		check(EventNarration.speaker("warden|Hi|there").equals("warden") && EventNarration.text("warden|Hi|there").equals("Hi|there")
+			&& EventNarration.speaker("Thank you — I can hold the line again!").equals("warden")
+			&& EventNarration.text("Thank you — I can hold the line again!").equals("Thank you — I can hold the line again!"),
+			"Only the first bar splits and unprefixed narration lines default to warden speaker");
 		var three = List.of("a", "b", "c");
 		check("a".equals(EventNarration.quarterLine(three, 1)) && "b".equals(EventNarration.quarterLine(three, 2)) && "c".equals(EventNarration.quarterLine(three, 3)),
 			"Three lines fill three quarters");
@@ -219,7 +236,7 @@ public final class DynamicEventsCheck {
 		check(EventJournal.card(e, 99, now).contains("v5_quest_finished_bullet"), "Finished parts are greyed bullets");
 		String key = EventJournal.cardKey(e, now);
 		check(key.equals(EventJournal.cardKey(e, now + 10_000)), "Seconds passing do not refresh the card");
-		check(!key.equals(EventJournal.cardKey(e, now + 100_000)), "A new minute does");
+		check(key.equals(EventJournal.cardKey(e, now + 100_000)), "Minute ticks alone do not spam quest updated chime");
 		e.defeated = 3;
 		check(!key.equals(EventJournal.cardKey(e, now)), "A kill does");
 		e.outcome = "Event complete: Test";
@@ -242,7 +259,8 @@ public final class DynamicEventsCheck {
 		check(delete.indexOf("EventJournal.journalQuest(questId)") > 0 && delete.indexOf("EventJournal.journalQuest(questId)") < delete.indexOf("PlayerBotHelpObjectives.helpQuest(questId)"),
 			"Native Abandon on the event entry goes to the event module");
 		var service = Files.readString(src.resolve("services/dynamicevents/DynamicEventService.java"));
-		check(service.contains("EventJournal.sync(e, audience, now);") && service.contains("EventJournal.close(e, (success ? \"Event complete: \" : \"Event failed: \") + e.chain.title);"),
+		check(service.contains("EventJournal.sync(e, audience, now);")
+			&& service.contains("EventJournal.close(e, success, (success ? \"Event complete: \" : \"Event failed: \") + e.chain.title);"),
 			"Every tick syncs the entry and every ending closes it");
 		check(Files.readString(root.resolve("data/static_data/quest_data/quest_data.xml"))
 			.contains("<quest id=\"14979\" name=\"World Event\" nameId=\"1801389\" minlevel_permitted=\"1\" max_repeat_count=\"255\" cannot_share=\"true\" category=\"QUEST\" />"),
@@ -282,7 +300,7 @@ public final class DynamicEventsCheck {
 		check(DynamicEventService.share(500, 500, 1000) == 50, "Damage alone counts as damage");
 		check(DynamicEventService.share(0, 400, 1000) == 20, "A healer's threat counts at half");
 		check(DynamicEventService.share(2000, 2000, 1000) == 100 && DynamicEventService.share(0, 5000, 1000) == 50, "Each part of the share is capped");
-		check(DynamicEventService.LOOT_SHARE == 5, "Five percent of a monster earns personal loot");
+		check(DynamicEventService.LOOT_SHARE == 1, "Any participant contributing at least 1% earns personal loot");
 		// Schedules.
 		check(DynamicEventService.slot(105, 120, 105) == 0 && DynamicEventService.slot(225, 120, 105) == 1 && DynamicEventService.slot(106, 120, 105) == -1,
 			"A two-hourly :45 timer fires at 01:45, 03:45 and no other minute");
@@ -324,7 +342,7 @@ public final class DynamicEventsCheck {
 		check(personal > 0 && drops.indexOf("DataManager.GLOBAL_DROP_DATA.getAllRules(), items, members", personal) > personal
 			&& drops.indexOf("EventService.getInstance().getActiveEventDropRules(), items, members", personal) > personal,
 			"Personal loot uses the native custom, global and event drop rules (custom drops alone cover only 177 NPCs)");
-		check(service.contains("DropRegistrationService.getInstance().personalDrop(npc, p)") && !service.contains("CUSTOM_NPC_DROP"), "Event helpers roll the full native drop");
+		check(service.contains("takeEventLooters(") && !service.contains("CUSTOM_NPC_DROP"), "Event helpers roll individual corpse loot");
 		var rewards = Files.readString(src.resolve("services/dynamicevents/EventRewards.java"));
 		check(rewards.contains("personalDrop(leader, player)") && EventRewards.GEAR_ROLLS == 40, "The bonus chest's gear comes from the leader's own native drop");
 		var props = Files.readString(root.resolve("config/dynamic-events/dynamic-events.properties"));
@@ -375,12 +393,12 @@ public final class DynamicEventsCheck {
 		check(Files.readString(client.resolve("aetherfall_core.cpp")).contains("if(is(cmd,\"event\"))return event_assistant::query(L);"), "AFCore.Event reaches the cache");
 		check(Files.readString(client.resolve("AetherfallCore.lua")).contains("function AFCore.Event() if core then return core(\"event\") end end"), "The Lua wrapper exists");
 		var module = Files.readString(client.resolve("modules/EventAssistant.lua"));
-		check(module.contains("offsetX={0,'int',-1600,1600}") && module.contains("offsetY={0,'int',-1000,1000}") && !module.contains("AF.Movers:Register")
-			&& !module.contains("K.Hide(canvas)"), "The assistant moves by its offsets (no editor box) and never hides the shared canvas");
+		check(module.contains("offsetX={0,'int',-1600,1600}") && module.contains("offsetY={0,'int',-1000,1000}") && module.contains("AF.Movers:Register('event-assistant'")
+			&& !module.contains("K.Hide(canvas)"), "The assistant supports offsets + MoveUI box (0x827) and never hides the shared canvas");
 		check(Files.readString(client.resolve("load_order.json")).contains("\"modules/EventAssistant.lua\"") && Files.readString(client.resolve("load_order.json")).contains("\"options/EventAssistant.lua\""),
 			"The module and its options load");
 		var prepare = Files.readString(client.resolve("prepare.py"));
-		check(prepare.contains("root.append(event_assistant_widgets(unitframes_dialog()))") && prepare.contains("return event_assistant_update_xml(update_xml(payload))")
+		check(prepare.contains("event_assistant_widgets(unitframes_dialog())") && prepare.contains("event_assistant_update_xml(update_xml(payload))")
 			&& prepare.contains("event_assistant_assets().items()") && !Files.readString(client.resolve("layout/unitframes.py")).contains("event_assistant"),
 			"The pieces join the passive canvas through prepare.py (startup, retained updates, textures); the unit-frame layout stays its own");
 	}
@@ -409,5 +427,674 @@ public final class DynamicEventsCheck {
 		check(Files.isDirectory(chains) && Files.isRegularFile(root.resolve("config/dynamic-events/dynamic-events.properties")), "Settings and chains ship in config");
 		for (String key : List.of("enable", "trigger_chance_percent", "max_running", "beat_cooldown_minutes", "radius", "boss_hp_max_percent", "chest_tickets"))
 			check(Files.readString(root.resolve("config/dynamic-events/dynamic-events.properties")).contains("gameserver.dynamicevents." + key + " = "), "Setting documented: " + key);
+	}
+
+	static void loot(Path root) throws Exception {
+		// Per-part Warden's Marks by tier, halved on failure.
+		check(EventRewards.marks(4, 100, true, 50) == 4 && EventRewards.marks(4, 85, true, 50) == 3 && EventRewards.marks(4, 75, true, 50) == 3,
+			"Warden's Marks follow contribution tier on a won part");
+		check(EventRewards.marks(4, 100, false, 50) == 2 && EventRewards.marks(4, 85, false, 50) == 1 && EventRewards.marks(4, 75, false, 50) == 1,
+			"Failed parts pay half Warden's Marks (at least 1 when positive)");
+		check(EventRewards.marks(10, 100, true, 50) == 10 && EventRewards.marks(10, 85, true, 50) == 8 && EventRewards.marks(10, 75, true, 50) == 7,
+			"Chest Warden's Marks scale by boss tier");
+		check(EventRewards.marks(0, 100, true, 50) == 0 && EventRewards.marks(4, 0, true, 50) == 0, "Zero base or tier pays no marks");
+		check(EventRewards.namedDropHit(25, 0) && EventRewards.namedDropHit(25, 24) && !EventRewards.namedDropHit(25, 25) && !EventRewards.namedDropHit(0, 0),
+			"Named drop roll respects configured percent chance");
+
+		// Shipped chains carry distinct named leader drops; negative IDs are rejected.
+		var chains = EventCatalogue.load(root.resolve("config/dynamic-events/chains"));
+		var byId = new HashMap<String, EventChain>();
+		for (var c : chains)
+			byId.put(c.id, c);
+		check(byId.get("road-ambush").namedDrop == 122099001 && byId.get("supply-raid").namedDrop == 120099001 && byId.get("road-reclaim").namedDrop == 121099001,
+			"Each shipped chain declares its own named rare drop");
+		check(rejected("{\"id\":\"t\",\"title\":\"T\",\"first\":\"a\",\"namedDrop\":-1,\"stages\":[" + stage("a", "KILL", "NORMAL", "end", "fail", "") + "]}", "namedDrop"),
+			"Negative namedDrop IDs are rejected");
+
+		// Ground chest session: every eligible participant opens once; others are refused; chest stays open for remaining participants.
+		var session = new DynamicEventService.ChestSession("road-ambush", "Ambush on the Road", 30, 122099001, null,
+			Map.of(101, EventRewards.Tier.GOLD, 102, EventRewards.Tier.SILVER));
+		check(DynamicEventService.chestRefusal(session, 101) == null && DynamicEventService.chestRefusal(session, 102) == null, "Eligible participants may open the chest");
+		check(DynamicEventService.chestRefusal(session, 999) != null && DynamicEventService.claimChestSession(session, 999) == null, "Bystanders cannot open the chest");
+		check(DynamicEventService.claimChestSession(session, 101) == EventRewards.Tier.GOLD, "First participant claims their tier");
+		check(DynamicEventService.chestRefusal(session, 101) != null && DynamicEventService.claimChestSession(session, 101) == null, "Same participant cannot open the chest twice");
+		check(DynamicEventService.chestRefusal(session, 102) == null && DynamicEventService.claimChestSession(session, 102) == EventRewards.Tier.SILVER,
+			"Other participants still open the same ground chest");
+		check(DynamicEventService.chestRefusal((DynamicEventService.ChestSession) null, 101) != null, "Expired chest refuses cleanly");
+		var genSession = new DynamicEventService.ChestSession("road-ambush", "Ambush on the Road", 30, 122099001, null,
+			Map.of(101, EventRewards.Tier.GOLD, 102, EventRewards.Tier.SILVER));
+		check(DynamicEventService.claimChestGeneration(genSession, 101) == EventRewards.Tier.GOLD
+			&& DynamicEventService.claimChestGeneration(genSession, 101) == null
+			&& DynamicEventService.chestRefusal(genSession, 101) == null,
+			"Chest loot and ticket generation claims only once while allowing re-opening remaining items");
+		check(DynamicEventService.claimChestGeneration(genSession, 102) == EventRewards.Tier.SILVER
+			&& DynamicEventService.claimChestGeneration(genSession, 999) == null,
+			"Chest generation tracks each eligible participant independently");
+		check(EventRewards.chestTicketKey(777, 101, "road-ambush", 1L).equals(EventRewards.chestTicketKey(777, 101, "road-ambush", 9999L))
+			&& !EventRewards.chestTicketKey(777, 101, "road-ambush", 1L).equals(EventRewards.chestTicketKey(778, 101, "road-ambush", 1L)),
+			"Ground chest ticket key is deterministic per chest instance and player");
+
+		// Static data, handlers, settings and client catalog wiring.
+		var itemsXml = Files.readString(root.resolve("data/static_data/items/item_templates.xml"));
+		for (int id : List.of(186099001, 188099001, 188099002, 188099003, 188099004, 122099001, 120099001, 121099001, 125099001, 110999001, 187099001))
+			check(itemsXml.contains("id=\"" + id + "\""), "Server item template present: " + id);
+		var decXml = Files.readString(root.resolve("data/static_data/decomposable_items/decomposable_items.xml"));
+		for (int id : List.of(188099001, 188099002, 188099003, 188099004))
+			check(decXml.contains("item_id=\"" + id + "\""), "Decomposable table present: " + id);
+		for (String glName : List.of("goodslists.xml", "goodslists_usa.xml", "goodslists_europe.xml", "goodslists_china.xml", "goodslists_japan.xml", "goodslists_russia.xml", "goodslists_taiwan.xml")) {
+			var glXml = Files.readString(root.resolve("data/static_data/goodslists/" + glName));
+			check(glXml.contains("<list id=\"60020\">") && glXml.contains("<list id=\"60021\">"), "Warden Quartermaster goodslists present in " + glName);
+		}
+		var tlXml = Files.readString(root.resolve("data/static_data/npc_trade_list.xml"));
+		check(tlXml.contains("<tradelist_template npc_id=\"839182\" npc_type=\"REWARD\">") && tlXml.contains("<tradelist_template npc_id=\"839183\" npc_type=\"REWARD\">"),
+			"Warden Quartermaster REWARD trade lists present");
+		var npcXml = Files.readString(root.resolve("data/static_data/npcs/npc_templates.xml"));
+		check(npcXml.contains("npc_id=\"839181\"") && npcXml.contains("ai=\"event_chest\""), "World Event Chest template present with event_chest AI");
+		check(npcXml.contains("npc_id=\"839182\"") && npcXml.contains("npc_id=\"839183\""), "Both faction Warden Quartermaster templates present");
+		check(!npcXml.contains("npc_id=\"990181\"") && !npcXml.contains("npc_id=\"990182\"") && !npcXml.contains("npc_id=\"990183\""),
+			"Legacy client-rejected NPC IDs 990181-990183 removed from server npc_templates.xml");
+		for (int id : List.of(EventSpawns.EVENT_CHEST_NPC, EventSpawns.WARDEN_QUARTERMASTER_ELYOS, EventSpawns.WARDEN_QUARTERMASTER_ASMODIAN))
+			check(EventSpawns.clientValidNpcId(id), "Dynamic Events custom NPC ID accepted by Game.dll whitelist: " + id);
+		check(!EventSpawns.clientValidNpcId(990181) && !EventSpawns.clientValidNpcId(990182) && !EventSpawns.clientValidNpcId(990183),
+			"Game.dll whitelist guard rejects >= 900000 NPC IDs");
+		var spawnsXml = Files.readString(root.resolve("data/static_data/spawns/Npcs/Custom/Warden_Quartermasters.xml"));
+		check(spawnsXml.contains("npc_id=\"839182\"") && spawnsXml.contains("npc_id=\"839183\""), "Permanent Sanctum and Pandaemonium Quartermaster spawns present");
+		var chestAi = Files.readString(root.resolve("data/handlers/ai/EventChestAI.java"));
+		check(chestAi.contains("@AIName(\"event_chest\")") && chestAi.contains("DynamicEventService.chestRefusal") && chestAi.contains("DynamicEventService.openChest"),
+			"EventChestAI delegates eligibility and opening to DynamicEventService");
+		var props = Files.readString(root.resolve("config/dynamic-events/dynamic-events.properties"));
+		for (String key : List.of("stage_marks", "chest_marks", "chest_satchels", "chest_minutes", "named_drop_chance_percent"))
+			check(props.contains("gameserver.dynamicevents." + key + " = "), "Phase 2 setting documented: " + key);
+		var catalog = Files.readString(root.resolve("../client-mods/dynamic-events-loot/catalog.json"));
+		check(catalog.contains("\"currencyId\": 186099001") && catalog.contains("\"id\": 839181") && catalog.contains("\"id\": 839182") && catalog.contains("\"id\": 839183"),
+			"Client loot catalog defines currency, chest and both Quartermasters inside Game.dll valid NPC ID range");
+		var lootPrepare = Files.readString(root.resolve("../client-mods/dynamic-events-loot/prepare.py"));
+		check(lootPrepare.contains("Data/USA/npcs/npcs.pak") && lootPrepare.contains("LEGACY_NPC_IDS"),
+			"Client loot pack builder updates regional USA goodslist and cleans up legacy 990181-990183 IDs");
+		var eventSpawnsSrc = Files.readString(root.resolve("src/com/aionemu/gameserver/services/dynamicevents/EventSpawns.java"));
+		check(eventSpawnsSrc.contains("Npc merchant = spawn(anchor, best, at, 3, null);")
+			&& eventSpawnsSrc.contains("return merchant != null ? merchant : spawn(anchor, best, at, 0, null);"),
+			"EventSpawns.merchant falls back to exact spot when 3m spread finds no ground");
+	}
+
+	static void phase3(Path root) throws Exception {
+		// Catalogue validations for object keys and preferred races.
+		check(rejected(chain(stage("a", "KILL", "NORMAL", "end", "fail", ",\"object\":\"crate\"")), "invalid object"),
+			"KILL stages reject object keys");
+		check(rejected(chain(stage("a", "DESTROY", "NORMAL", "end", "fail", ",\"object\":\"spaceship\"")), "invalid object"),
+			"DESTROY validates object keys");
+		check(rejected(chain(stage("a", "DEFEND", "NORMAL", "end", "fail", ",\"object\":\"crate\"")), "invalid object"),
+			"DEFEND validates object keys");
+		check(rejected(chain(stage("a", "RESCUE", "NORMAL", "end", "fail", ",\"object\":\"ward\"")), "invalid object"),
+			"RESCUE validates object keys");
+		check(rejected(chain(stage("a", "COLLECT", "NORMAL", "end", "fail", ",\"object\":\"totem\"")), "invalid object"),
+			"COLLECT validates object keys");
+		check(rejected("{\"id\":\"t\",\"title\":\"T\",\"first\":\"a\",\"races\":[\"ALIEN\"],\"stages\":[" + stage("a", "KILL", "NORMAL", "end", "fail", "") + "]}",
+			"unknown race"), "Unknown preferred race names are rejected");
+
+		// Capture mechanics & Phase 3 template selection.
+		check(DynamicEvent.captureDelta(1, 0) == 1 && DynamicEvent.captureDelta(2, 0) == 1 && DynamicEvent.captureDelta(3, 0) == 2
+			&& DynamicEvent.captureDelta(2, 1) == 0 && DynamicEvent.captureDelta(0, 1) == -1 && DynamicEvent.captureDelta(0, 0) == 0,
+			"Capture rate advances by defenders, stalls when contested, and decays if undefended");
+		check(EventSpawns.destroyTemplateId("crate") == 236671 && EventSpawns.destroyTemplateId("totem") == 731463
+			&& EventSpawns.destroyTemplateId("altar") == 701683 && EventSpawns.destroyTemplateId("portal") == 700208
+			&& EventSpawns.destroyTemplateId("crystal") == 700863, "DESTROY templates map cleanly");
+		check(EventSpawns.defendTemplateId("supply", com.aionemu.gameserver.model.Race.ELYOS) == 233510
+			&& EventSpawns.defendTemplateId("supply", com.aionemu.gameserver.model.Race.ASMODIANS) == 233530
+			&& EventSpawns.defendTemplateId("ward", com.aionemu.gameserver.model.Race.ELYOS) == 252336
+			&& EventSpawns.defendTemplateId("ward", com.aionemu.gameserver.model.Race.ASMODIANS) == 252337
+			&& EventSpawns.defendTemplateId("warden", com.aionemu.gameserver.model.Race.ELYOS) == 0, "DEFEND templates match race or protect Warden");
+		check(EventSpawns.rescueTemplateId(0) == 801766 && EventSpawns.rescueTemplateId(1) == 801767, "RESCUE alternates prisoner templates");
+		check(EventSpawns.collectTemplateId("supplies") == 700944 && EventSpawns.collectTemplateId("rations") == 701151
+			&& EventSpawns.collectTemplateId("crystals") == 701859 && EventSpawns.collectTemplateId("relics") == 700856
+			&& EventSpawns.collectTemplateId("cursed") == 701174 && EventSpawns.collectTemplateId("scrolls") == 730547, "COLLECT templates map cleanly");
+		check(EventSpawns.referenceHp(null, 20) == 6000 && EventSpawns.hpMultiplier(100, 500) == 5f && EventSpawns.hpMultiplier(1000, 500) == 1f,
+			"Dynamic object HP scales from local beat strength");
+
+		var npcXml = Files.readString(root.resolve("data/static_data/npcs/npc_templates.xml"));
+		for (int id : EventSpawns.allPhase3TemplateIds())
+			check(npcXml.contains("npc_id=\"" + id + "\""), "Verified native Phase 3 NPC template exists in StaticData: " + id);
+
+		// Assistant icons, progress bars, counts, cardKey & Warden goals for all 5 new stage types.
+		var parsed = EventCatalogue.parse("{\"id\":\"p3\",\"title\":\"Phase3\",\"first\":\"d\","
+			+ "\"races\":[\"DRAKAN\"],\"stages\":["
+			+ stage("d", "DESTROY", "NORMAL", "f", "fail", ",\"object\":\"crate\"") + ","
+			+ stage("f", "DEFEND", "NORMAL", "r", "fail", ",\"object\":\"supply\"") + ","
+			+ stage("r", "RESCUE", "NORMAL", "c", "fail", ",\"object\":\"captive\"") + ","
+			+ stage("c", "CAPTURE", "NORMAL", "g", "fail", "") + ","
+			+ stage("g", "COLLECT", "NORMAL", "end", "fail", ",\"object\":\"crystals\"") + "]}");
+		var anchor = new DynamicEvent.Anchor(210040000, 1, com.aionemu.gameserver.model.Race.ELYOS, 35, 7, "W", "beat:x", "R",
+			new DynamicEvent.Spot(0, 0, 0), List.of());
+		var pool = new EventSpawns.Pool(List.of(), List.of(), null, new DynamicEvent.Spot(80, 0, 0), List.of(new DynamicEvent.Spot(80, 0, 0)), "Drakan");
+		long now = 2_000_000;
+		var e = new DynamicEvent(2, parsed, anchor, pool, now);
+		e.stageEnds = now + 120_000;
+
+		e.stage = parsed.stage("d");
+		e.required = 4; e.defeated = 2;
+		check(EventJournal.icon(e).equals("kill") && EventJournal.progress(e, 100) == 500 && EventJournal.count(e).equals(" 2/4")
+			&& EventTracker.progress(e, now).contains("(2/4)"), "DESTROY icon, progress and count");
+
+		e.stage = parsed.stage("f");
+		e.required = 150; e.defeated = 75;
+		check(EventJournal.icon(e).equals("defend") && EventJournal.progress(e, 100) == 500, "DEFEND icon and elapsed progress");
+
+		e.stage = parsed.stage("r");
+		e.spot = new DynamicEvent.Spot(80, 0, 0);
+		e.goal = anchor.start();
+		e.required = 2; e.defeated = 1; e.rescueEscorting = false;
+		check(EventJournal.icon(e).equals("escort") && EventJournal.progress(e, 100) == 250 && EventJournal.count(e).equals(" 1/2 freed")
+			&& e.wardenGoal().equals(e.spot) && EventTracker.progress(e, now).contains("(1/2 freed)"), "RESCUE freeing phase");
+		e.rescueEscorting = true;
+		e.spot = new DynamicEvent.Spot(40, 0, 0);
+		check(EventJournal.progress(e, 100) == 750 && EventJournal.count(e).equals(" (40 m to go)")
+			&& e.wardenGoal().equals(anchor.start()), "RESCUE escort phase moves Warden goal home");
+
+		e.stage = parsed.stage("c");
+		e.required = 40; e.defeated = 10; e.captureContested = false;
+		String cKey = EventJournal.cardKey(e, now);
+		check(EventJournal.icon(e).equals("retake") && EventJournal.progress(e, 100) == 250 && EventJournal.count(e).equals(" 25%"), "CAPTURE clear status");
+		e.captureContested = true;
+		check(EventJournal.count(e).equals(" 25% (contested)") && EventJournal.cardKey(e, now).equals(cKey)
+			&& EventTracker.progress(e, now).contains("(25% - contested)"), "CAPTURE contested state updates tracker without per-second quest chime spam");
+
+		e.stage = parsed.stage("g");
+		e.required = 5; e.defeated = 3;
+		check(EventJournal.icon(e).equals("chest") && EventJournal.progress(e, 100) == 600 && EventJournal.count(e).equals(" 3/5"), "COLLECT status");
+
+		// Server hooks & client Core 1.3.32 World Map pin + Lua 1.4.21 MoveUI/fixes wiring.
+		var src = root.resolve("src/com/aionemu/gameserver");
+		check(Files.readString(src.resolve("ai/AIActions.java")).contains("DynamicEventService.objectUsed("), "AIActions routes useitem completions");
+		check(Files.readString(src.resolve("services/TribeRelationService.java")).contains("DynamicEventService.opposes("), "TribeRelationService makes event raiders oppose defend objects");
+		var serviceSrc = Files.readString(src.resolve("services/dynamicevents/DynamicEventService.java"));
+		check(serviceSrc.contains("EventSpawns.pool(anchor, chain.preferredRaces())"),
+			"DynamicEventService uses chain preferred races when building pools");
+		check(DynamicEventService.teamCreditShare(0, 80) == 80 && DynamicEventService.teamCreditShare(90, 80) == 0,
+			"Companion/party boss credit inherits team best without exceeding it");
+		var levelSession = new DynamicEventService.ChestSession("road-ambush", "Ambush on the Road", 36, 122099001, null,
+			Map.of(101, EventRewards.Tier.GOLD));
+		check(DynamicEventService.chestRefusal(levelSession, 101, 38, 10) == null
+			&& DynamicEventService.chestRefusal(levelSession, 101, 58, 10) == null
+			&& DynamicEventService.chestRefusal(levelSession, 101, 20, 10).contains("level"),
+			"Chest refusal allows higher-level defenders while reporting under-leveled gap upfront");
+		check(Files.readString(src.resolve("services/dynamicevents/EventSpawns.java")).contains("spawn(anchor, template, at, 2.0f, null)"),
+			"EventSpawns.chest grounds the chest beside the leader before exact fallback");
+		check(Files.readString(src.resolve("services/playerbot/PlayerBotDynamicEvents.java")).contains("PlayerBotRoadDuty.releaseGait(bot);"),
+			"Event Warden releases patrol walk gait and never falls through wardenTravel");
+		check(Files.readString(src.resolve("services/playerbot/PlayerBotSession.java")).contains("rest &= !partyFight && !inDynamicEvent"),
+			"Bots do not sit down to rest or leave to loot during an active dynamic event");
+		check(Files.readString(src.resolve("services/playerbot/PlayerBotRoadDuty.java")).contains("Warden leading dynamic event")
+			&& Files.readString(src.resolve("services/playerbot/PlayerBotWardens.java")).contains("DynamicEventService.warden(bot)"),
+			"RoadDuty and Warden distress/assisting yield cleanly while leading a dynamic event");
+		var readme = Files.readString(root.resolve("config/dynamic-events/README.md"));
+		for (String word : List.of("DESTROY", "DEFEND", "RESCUE", "CAPTURE", "COLLECT", "1.3.34", "1.4.23"))
+			check(readme.contains(word), "README documents " + word);
+		var clientCore = root.resolve("../client-mods/aetherfall-core");
+		check(Files.readString(clientCore.resolve("aetherfall_core.cpp")).contains("CORE_VERSION[]=\"1.3.")
+			&& Files.readString(clientCore.resolve("aetherfall_core.cpp")).contains("event_assistant::tick(codex::map_open())"),
+			"Core bumped to 1.3.34+ and polls zone-wide World Bosses/events while World Map is open");
+		var evHeader = Files.readString(clientCore.resolve("event_assistant.h"));
+		check(evHeader.contains("Spot spot()")
+			&& evHeader.contains("Spot spot(int shownWorld)")
+			&& evHeader.contains("markers(int shownWorld)")
+			&& evHeader.contains("std::vector<Spot> events;")
+			&& evHeader.contains("parse_bosses"),
+			"event_assistant exposes thread-safe spot()/markers(world) and parses bosses/events feeds");
+		var codexH = Files.readString(clientCore.resolve("loot_codex.h"));
+		check(codexH.contains("event_assistant::markers(currentWorld)") && codexH.contains("EVENT_MARKS=4")
+			&& codexH.contains("MARKS=48") && codexH.contains("af_codex_marker_")
+			&& codexH.contains("Textures/UI/AetherfallEvents/map-event.dds")
+			&& codexH.contains("viewX"), "loot_codex projects up to 4 World Event / World Boss map pins even when Codex is closed");
+		var evLua = Files.readString(clientCore.resolve("modules/EventAssistant.lua"));
+		check(evLua.contains("local W,H=sw/s,sh/s") && evLua.contains("AF.Movers:Register('event-assistant'")
+			&& evLua.contains("L('MoveUI preview')"),
+			"EventAssistant scales viewport coordinates by N.Scale(), registers MoveUI box, and translates UI labels");
+	}
+
+	static void phase4(Path root) throws Exception {
+		var metas = EventMetaCatalogue.load(root.resolve("config/dynamic-events/metas.json"));
+		check(metas.size() == 12, "All twelve open-world Warden maps configure a zone meta: " + metas.size());
+		long elyos = metas.stream().filter(m -> m.faction() == com.aionemu.gameserver.model.Race.ELYOS).count();
+		long asmo = metas.stream().filter(m -> m.faction() == com.aionemu.gameserver.model.Race.ASMODIANS).count();
+		check(elyos == 6 && asmo == 6, "Six Elyos and six Asmodian zone metas");
+		for (var m : metas) {
+			EventCatalogue.validate(m.bossChain());
+			check(m.bossChain().id.matches("[a-z0-9-]{1,40}") && m.bossChain().stages.getFirst().group, m.id + " builds valid synthetic [Group Event] boss chain");
+		}
+
+		// Rejection checks for invalid meta definitions.
+		boolean badMapRejected = false;
+		try {
+			EventMetaCatalogue.parse("{\"metas\":[{\"id\":\"a\",\"map\":210040000,\"race\":\"ELYOS\",\"title\":\"T\",\"bossNpcId\":212314,\"bossLevel\":50,"
+				+ "\"landmark\":\"L\",\"preEventCount\":1,\"phases\":[50],\"announcePre\":\"a\",\"announceBoss\":\"b\",\"announceWin\":\"c\",\"announceFail\":\"d\"},"
+				+ "{\"id\":\"b\",\"map\":210040000,\"race\":\"ELYOS\",\"title\":\"T2\",\"bossNpcId\":212314,\"bossLevel\":50,"
+				+ "\"landmark\":\"L2\",\"preEventCount\":1,\"phases\":[50],\"announcePre\":\"a\",\"announceBoss\":\"b\",\"announceWin\":\"c\",\"announceFail\":\"d\"}]}");
+		} catch (IllegalArgumentException e) {
+			badMapRejected = e.getMessage().contains("duplicate meta map");
+		}
+		check(badMapRejected, "Duplicate meta map is rejected");
+
+		boolean badRaceRejected = false;
+		try {
+			EventMetaCatalogue.parse("{\"metas\":[{\"id\":\"a\",\"map\":210040000,\"race\":\"KRALL\",\"title\":\"T\",\"bossNpcId\":212314,\"bossLevel\":50,"
+				+ "\"landmark\":\"L\",\"preEventCount\":1,\"phases\":[50],\"announcePre\":\"a\",\"announceBoss\":\"b\",\"announceWin\":\"c\",\"announceFail\":\"d\"}]}");
+		} catch (IllegalArgumentException e) {
+			badRaceRejected = e.getMessage().contains("ELYOS or ASMODIANS");
+		}
+		check(badRaceRejected, "Non-player faction on meta is rejected");
+
+		// Warband pressure math, triggers, and schedule windows.
+		check(EventMetaService.nextPressure(0, true, 25, 35, 100) == 25 && EventMetaService.nextPressure(75, false, 25, 35, 100) == 100,
+			"Warband pressure adds win/loss deltas and caps at threshold");
+		check(EventMetaService.shouldStartByPressure(true, EventMetaService.Phase.BUILDING, 100, 100, 5000, 1000)
+			&& !EventMetaService.shouldStartByPressure(true, EventMetaService.Phase.BUILDING, 99, 100, 5000, 1000)
+			&& !EventMetaService.shouldStartByPressure(true, EventMetaService.Phase.BUILDING, 100, 100, 1000, 5000)
+			&& !EventMetaService.shouldStartByPressure(true, EventMetaService.Phase.COOLDOWN, 100, 100, 5000, 1000),
+			"Pressure trigger requires enabled, BUILDING phase, expired cooldown and threshold reached");
+		var sched = new EventChain.Schedule();
+		sched.everyMinutes = 240;
+		sched.atMinute = 15;
+		check(EventMetaService.scheduleSlot(java.time.LocalDate.of(2026, 11, 19), java.time.LocalTime.of(0, 15), sched) != null
+			&& EventMetaService.scheduleSlot(java.time.LocalDate.of(2026, 11, 19), java.time.LocalTime.of(0, 16), sched) == null
+			&& EventMetaService.nextScheduleMinutes(java.time.LocalTime.of(0, 10), sched) == 5
+			&& EventMetaService.nextScheduleMinutes(java.time.LocalTime.of(0, 20), sched) == 235,
+			"Meta schedule slot and next countdown compute exact minute offsets");
+
+		// Meta World Boss HP scaling by native rating.
+		check(EventSpawns.metaBossHealth(com.aionemu.gameserver.model.templates.npc.NpcRating.LEGENDARY, 4, 35, 500) == 1.0f
+			&& EventSpawns.metaBossHealth(com.aionemu.gameserver.model.templates.npc.NpcRating.LEGENDARY, 12, 35, 500) > 1.5f
+			&& EventSpawns.metaBossHealth(com.aionemu.gameserver.model.templates.npc.NpcRating.ELITE, 1, 35, 500) == 3.0f,
+			"Meta World Boss HP keeps native Legendary bosses steady up to 6 and scales lower ratings up");
+
+		// Per-map win history aggregation.
+		var history = List.of(
+			new com.aionemu.gameserver.dao.DynamicEventDAO.HistoryEntry(210040000, "road-ambush", "Ambush on the Road", 4, false, 2000L),
+			new com.aionemu.gameserver.dao.DynamicEventDAO.HistoryEntry(210040000, "meta-heiron-bollvig", "Blackheart's Uprising", 1, true, 3000L),
+			new com.aionemu.gameserver.dao.DynamicEventDAO.HistoryEntry(210020000, "supply-raid", "Supply Caravan Raid", 2, false, 1500L));
+		check(EventHistory.totalWins(history) == 7 && EventHistory.totalBossWins(history) == 1 && EventHistory.winsOnMap(history, 210040000) == 5,
+			"EventHistory totals event wins, boss kills and per-map counts");
+		var byMap = EventHistory.summarizeByMap(history, id -> id == 210040000 ? "Heiron" : "Eltnen");
+		check(byMap.size() == 2 && byMap.getFirst().mapId() == 210040000 && byMap.getFirst().totalWins() == 5 && byMap.getFirst().bossWins() == 1,
+			"EventHistory orders map summaries by total wins");
+
+		// EventCodex snapshot across all/metas/history and filters.
+		var allSnap = EventCodex.snapshot(Map.of("view", "events", "mode", "all"), metas, history, 2, true);
+		check("events".equals(allSnap.get("view")) && Integer.valueOf(14).equals(allSnap.get("total")),
+			"EventCodex 'all' view serves 12 zone metas plus 2 history map summaries");
+		@SuppressWarnings("unchecked")
+		var summary = (Map<String, Object>) allSnap.get("summary");
+		check(Integer.valueOf(7).equals(summary.get("totalWins")) && Integer.valueOf(1).equals(summary.get("bossWins"))
+			&& Integer.valueOf(2).equals(summary.get("zonesCleared")) && Integer.valueOf(2).equals(summary.get("activeEvents")),
+			"EventCodex summary carries win/boss/zone/active counts");
+		var elyosMetas = EventCodex.snapshot(Map.of("view", "events", "mode", "metas", "faction", "ELYOS"), metas, history, 0, true);
+		check(Integer.valueOf(6).equals(elyosMetas.get("total")), "EventCodex filters metas by faction");
+		var searchBoss = EventCodex.snapshot(Map.of("view", "events", "mode", "metas", "q", "blackheart"), metas, history, 0, false);
+		check(Integer.valueOf(1).equals(searchBoss.get("total")), "EventCodex searches metas by title/landmark");
+		var guestHistory = EventCodex.snapshot(Map.of("view", "events", "mode", "history"), metas, List.of(), 0, false);
+		check(Integer.valueOf(0).equals(guestHistory.get("total")) && guestHistory.get("notice").toString().contains("inside the game"),
+			"EventCodex guest history explains sign-in requirement");
+
+		// SQL, engine, Codex UI, and docs wiring.
+		var src = root.resolve("src/com/aionemu/gameserver");
+		var daoSrc = Files.readString(src.resolve("dao/DynamicEventDAO.java"));
+		check(daoSrc.contains("CREATE TABLE IF NOT EXISTS dynamic_event_history")
+			&& daoSrc.contains("recordWin(") && daoSrc.contains("loadHistory("),
+			"DynamicEventDAO defines persistent dynamic_event_history table and accessors");
+		var props = Files.readString(root.resolve("config/dynamic-events/dynamic-events.properties"));
+		for (String k : List.of("meta.enable", "meta.pressure_threshold", "meta.pressure_win", "meta.pressure_loss", "meta.cooldown_minutes",
+			"meta.pre_event_timeout_seconds", "meta.boss_time_seconds", "meta.bot_recruit_max", "meta.chest_multiplier", "meta.chest_minutes"))
+			check(props.contains("gameserver.dynamicevents." + k + " = "), "Meta config documented: " + k);
+		var svcSrc = Files.readString(src.resolve("services/dynamicevents/DynamicEventService.java"));
+		check(svcSrc.contains("EventMetaService.initialize()") && svcSrc.contains("EventMetaService.tick(now)")
+			&& svcSrc.contains("EventHistory.recordWin(") && svcSrc.contains("EventMetaService.onBossFinished("),
+			"DynamicEventService drives EventMetaService and records EventHistory wins");
+		var journalSrc = Files.readString(src.resolve("services/dynamicevents/EventJournal.java"));
+		check(journalSrc.contains("EventMetaService.journalLine(") && journalSrc.contains("EventHistory.cachedWinsOnMap(")
+			&& journalSrc.contains("EventHistory.warmAsync(") && journalSrc.contains("EventMetaService.activeBossesLine()")
+			&& EventJournal.formatBosses("210040000:1001:2829:236").equals("bosses=210040000:1001:2829:236\n")
+			&& EventJournal.formatBosses("").isEmpty()
+			&& EventJournal.formatEvents("210040000:100:200:30").equals("events=210040000:100:200:30\n")
+			&& EventJournal.formatEvents("").isEmpty(),
+			"EventJournal page surfaces zone meta status, non-blocking cached map win count, and active World Boss/event map pins");
+		check(Files.readString(src.resolve("services/LootCodexService.java")).contains("EventCodex.snapshot(args, player)"),
+			"LootCodexService routes view=events to EventCodex before building item index");
+		var codexHtml = Files.readString(root.resolve("config/codex/media/codex.html"));
+		check(codexHtml.contains("id=\"events\"") && codexHtml.contains("codex.css?v=10-companions") && codexHtml.contains("codex.js?v=14-companions"),
+			"codex.html exposes World Events tab and Companions-themed asset versions");
+		var codexJs = Files.readString(root.resolve("config/codex/media/codex.js"));
+		check(codexJs.contains("view==='events'") && codexJs.contains("meta-meter")
+			&& codexJs.contains("row.name+' \\u2014 '+row.landmark") && codexJs.contains("Pre-events {done}/{total}")
+			&& codexJs.contains("event-location") && codexJs.contains("Locate on map") && codexJs.contains("/market/codex/media/events/")
+			&& !codexJs.contains("row.title")
+			&& !codexJs.contains("const ") && !codexJs.contains("let ") && !codexJs.contains("=>"),
+			"codex.js renders localized World Events with Locate on map and event media while keeping ES5 Awesomium compatibility");
+		var codexCss = Files.readString(root.resolve("config/codex/media/codex.css"));
+		check(codexCss.contains(".meta-meter") && codexCss.contains("castle-background.png")
+			&& codexCss.contains("skin-panel.png") && codexCss.contains("skin-button-selected.png")
+			&& !codexCss.contains("calc(") && !codexCss.contains("var(--")
+			&& !codexCss.contains("display:flex") && !codexCss.contains("display:grid") && !codexCss.contains("transition:"),
+			"codex.css uses Companions skin plates and styles zone meta bars within Awesomium CSS rules");
+		var chsRoot = root.resolve("../client-mods/launcher/chs");
+		check(Files.readString(chsRoot.resolve("strings.json")).contains("STR_AETHERFALL_WARDEN_MARK")
+			&& Files.readString(chsRoot.resolve("strings.json")).contains("STR_QUEST_NAME_Q14979")
+			&& Files.readString(chsRoot.resolve("dialogues.json")).contains("warden_quartermaster_l.html")
+			&& Files.readString(chsRoot.resolve("dialogues.json")).contains("warden_quartermaster_d.html")
+			&& Files.readString(chsRoot.resolve("mod-text.json")).contains("MoveUI preview")
+			&& Files.readString(chsRoot.resolve("web-text.json")).contains("World Events & Zone Metas"),
+			"Simplified Chinese catalogs include Phase 2 items/dialogs, EventAssistant UI, and Codex World Events labels");
+		var readme = Files.readString(root.resolve("config/dynamic-events/README.md"));
+		check(readme.contains("metas.json") && readme.contains("dynamic_event_history") && readme.contains("//dynevent meta"),
+			"README documents Phase 4 Zone Metas, history table and GM command");
+	}
+
+	static void wardenAndBotBehavior(Path root) throws Exception {
+		var anchor = new DynamicEvent.Anchor(210040000, 1, com.aionemu.gameserver.model.Race.ELYOS, 45, 1001, "Warden",
+			"beat:test", "Test Road", new DynamicEvent.Spot(100, 200, 10), List.of(new DynamicEvent.Spot(100, 200, 10)));
+		var chain = new EventChain();
+		chain.id = "behavior-check";
+		chain.title = "Behavior Check";
+		var e = new DynamicEvent(42L, chain, anchor, null, 1000L);
+		for (String type : List.of("ESCORT", "DEFEND", "RESCUE", "CAPTURE")) {
+			var s = new EventChain.Stage();
+			s.id = type.toLowerCase();
+			s.type = type;
+			e.stage = s;
+			check(e.botHoldRange() == 6 && e.wardenHoldRange() == 5, type + " stage keeps Wardens and bots tight (" + type + ")");
+		}
+		for (String type : List.of("KILL", "DESTROY", "COLLECT", "BOSS")) {
+			var s = new EventChain.Stage();
+			s.id = type.toLowerCase();
+			s.type = type;
+			e.stage = s;
+			check(e.botHoldRange() == 8 && e.wardenHoldRange() == 6, type + " stage holds event combat distance (" + type + ")");
+		}
+
+		var pb = root.resolve("src/com/aionemu/gameserver/services/playerbot");
+		var dutySrc = Files.readString(pb.resolve("PlayerBotRoadDuty.java"));
+		check(dutySrc.contains("if(PlayerBotDynamicEvents.engaged(bot,enemy))return true;")
+			&& dutySrc.contains("if(PlayerBotDynamicEvents.eventAlly(bot,target))return true;")
+			&& dutySrc.contains("DynamicEventService.warden(bot)"),
+			"PlayerBotRoadDuty exempts Dynamic Event foes/allies and releases walk gait for active event Wardens");
+
+		var supportSrc = Files.readString(pb.resolve("PlayerBotSupport.java"));
+		check(supportSrc.contains("PlayerBotDynamicEvents.eventAlly(bot,p)"),
+			"Healer and support Wardens include human event allies inside Dynamic Events");
+
+		var sessionSrc = Files.readString(pb.resolve("PlayerBotSession.java"));
+		check(sessionSrc.contains("autoLoot && !inDynamicEvent && !wardenHelping")
+			&& sessionSrc.contains("!inDynamicEvent && !onWardenDuty")
+			&& sessionSrc.contains("planning paused: participating in dynamic event")
+			&& sessionSrc.contains("PlayerBotWardens.escortMoving(bot)")
+			&& sessionSrc.contains("PlayerBotDynamicEvents.engagedRange(bot)"),
+			"PlayerBotSession protects event/Warden bots from early loot, personal quests, resting while escorting, and caps range for World Bosses");
+
+		var wardensSrc = Files.readString(pb.resolve("PlayerBotWardens.java"));
+		check(wardensSrc.contains("static boolean escortMoving(Player bot)")
+			&& wardensSrc.contains("attackers[0]>=2")
+			&& wardensSrc.contains("PlayerBotTeams.members(human)")
+			&& wardensSrc.contains("rushes in to assist you!")
+			&& wardensSrc.contains("VILLAGE_GRACE_MS=30_000L")
+			&& wardensSrc.contains("villageGraceExpired("),
+			"PlayerBotWardens supports team-wide aid, multi-attacker distress response, 30s settlement wait grace, and escort movement readiness");
+
+		var svcSrc = Files.readString(root.resolve("src/com/aionemu/gameserver/services/dynamicevents/DynamicEventService.java"));
+		check(svcSrc.contains("boolean assistObject = !humanNear || e.objects.size() > 1 && e.defeated + 1 < e.required;"),
+			"DynamicEventService lets Wardens pitch in on RESCUE/COLLECT objects while leaving final click for players");
+
+		var bossSession = new DynamicEventService.ChestSession("meta-poeta", "Poeta World Boss", 25, 122099002, null,
+			Map.of(101, EventRewards.Tier.GOLD), true);
+		check(EventRewards.chestEligible(65, 25, 10, true) && !EventRewards.chestEligible(10, 25, 10, true)
+			&& EventRewards.chestEligible(58, 36, 10, false) && !EventRewards.chestEligible(20, 36, 10, false)
+			&& DynamicEventService.chestRefusal(bossSession, 101, 65, 10) == null
+			&& DynamicEventService.chestRefusal(bossSession, 101, 10, 10) != null,
+			"Event and World Boss chests allow higher-level participants while still refusing severely under-leveled ones");
+
+		var metas = EventMetaCatalogue.load(root.resolve("config/dynamic-events/metas.json"));
+		var history = List.of(
+			new com.aionemu.gameserver.dao.DynamicEventDAO.HistoryEntry(210040000, "road-ambush", "Ambush on the Road", 2, false, 2000L));
+		var activeInfo = new DynamicEventService.ActiveEventInfo(99L, "road-ambush", "Ambush on the Road",
+			"Ambush at the Waystone", "Defeat the raiders", "KILL", "kill", false, false,
+			210040000, "Heiron", "Test Road", "ELYOS", 45, 1001.0f, 2002.0f, 150.0f, 3, 500, 120L);
+		var liveSnap = EventCodex.snapshot(Map.of("view", "events", "mode", "live"), metas, history, List.of(activeInfo), 1, true);
+		@SuppressWarnings("unchecked")
+		var liveRows = (List<Map<String, Object>>) liveSnap.get("rows");
+		var mixedSnap = EventCodex.snapshot(Map.of("view", "events", "mode", "all"), metas, history, List.of(activeInfo), 1, true);
+		@SuppressWarnings("unchecked")
+		var mixedRows = (List<Map<String, Object>>) mixedSnap.get("rows");
+		@SuppressWarnings("unchecked")
+		var historyRow = mixedRows.stream().filter(r -> "history_map".equals(r.get("kind"))).findFirst().orElseThrow();
+		@SuppressWarnings("unchecked")
+		var entriesList = (List<Map<String, Object>>) historyRow.get("entries");
+		check(liveRows.size() == 1 && "active_event".equals(liveRows.getFirst().get("kind"))
+			&& "active_event".equals(mixedRows.getFirst().get("kind")) && Integer.valueOf(210040000).equals(liveRows.getFirst().get("map"))
+			&& !entriesList.isEmpty(),
+			"EventCodex live/all views emit active_event rows first with map coordinates and structured history entries");
+
+		var spawnsSrc = Files.readString(root.resolve("src/com/aionemu/gameserver/services/dynamicevents/EventSpawns.java"));
+		var evSrc = Files.readString(root.resolve("src/com/aionemu/gameserver/services/dynamicevents/DynamicEvent.java"));
+		check(spawnsSrc.contains("findExistingBoss(") && spawnsSrc.contains("unscale(")
+			&& evSrc.contains("boolean adoptedBoss;") && svcSrc.contains("e.adoptedBoss")
+			&& svcSrc.contains("speakQuarters(e, (100 - hp) / 100.0, audience)")
+			&& svcSrc.contains("wardenObjectiveSpot(") && svcSrc.contains("autoWorkObject(") && svcSrc.contains("double best = 10.0;"),
+			"Stock World Boss adoption, living-boss phase shouts, and 10 m Warden object proximity are wired");
+
+		int enemyAllowedStart = dutySrc.indexOf("static boolean enemyAllowed");
+		int engagedIdx = dutySrc.indexOf("if(PlayerBotDynamicEvents.engaged(bot,enemy))return true;", enemyAllowedStart);
+		int fieldIdx = dutySrc.indexOf("!PlayerBotWardenBeats.field(", enemyAllowedStart);
+		check(enemyAllowedStart >= 0 && wardensSrc.contains("releaseEscort(")
+			&& wardensSrc.contains("!com.aionemu.gameserver.services.dynamicevents.DynamicEventService.warden(p)")
+			&& engagedIdx >= 0 && fieldIdx > engagedIdx,
+			"PlayerBotWardens cleanly releases escorts/excludes active event Wardens from distress and enemyAllowed exempts event foes before beat check");
+
+		var bridgeDir = root.resolve("../client-mods/native-icon-bridge");
+		var coreDir = root.resolve("../client-mods/aetherfall-core");
+		check(Files.readString(root.resolve("src/com/aionemu/gameserver/services/LootCodexService.java")).contains("/market/codex/media/events/")
+			&& Files.readString(coreDir.resolve("aetherfall_core.cpp")).contains("aetherfall_codex_button")
+			&& Files.readString(coreDir.resolve("aetherfall_core.cpp")).contains("AetherfallTakeCodexView")
+			&& Files.readString(coreDir.resolve("aetherfall_core.cpp")).contains("codexview")
+			&& Files.readString(bridgeDir.resolve("icon_bridge.cpp")).contains("AetherfallTakeCodexView")
+			&& Files.readString(bridgeDir.resolve("wardrobe_preview.h")).contains("event-location"),
+			"Codex event artwork route and /codex + event-location native browser bridges are wired");
+
+		var evLuaSrc = Files.readString(coreDir.resolve("modules/EventAssistant.lua"));
+		var hudLuaSrc = Files.readString(coreDir.resolve("modules/HUD.lua"));
+		var shortcutsLuaSrc = Files.readString(coreDir.resolve("modules/Shortcuts.lua"));
+		check(evLuaSrc.contains("if M.db.enabled then")
+			&& hudLuaSrc.contains("STATUS_MOVER, DATA_MOVER, MAPINFO_MOVER = 0x828, 0x829, 0x82a")
+			&& hudLuaSrc.contains("place('ChatText', 6 * s, 0, math.max(40, width - 12) * s, height * s)")
+			&& shortcutsLuaSrc.contains("aetherfall_codex_button") && shortcutsLuaSrc.contains("['/codex']=true"),
+			"Lua wires always-on EventAssistant MoveUI, movable auto-width HUD Status/Data/Minimap bars, and Codex shortcut");
+
+		check(DynamicEventService.bossResetDetected(1, false, 70, 100, true, List.of(75, 50, 25))
+			&& !DynamicEventService.bossResetDetected(0, false, 100, 100, true, List.of(75, 50, 25))
+			&& !DynamicEventService.bossResetDetected(1, false, 65, 65, false, List.of(75, 50, 25)),
+			"Boss HP evade/reset back to full HP is detected so phases and shields reset cleanly");
+		var journalSrc = Files.readString(root.resolve("src/com/aionemu/gameserver/services/dynamicevents/EventJournal.java"));
+		var dropSvcSrc = Files.readString(root.resolve("src/com/aionemu/gameserver/services/drop/DropService.java"));
+		var dropRegSrc = Files.readString(root.resolve("src/com/aionemu/gameserver/services/drop/DropRegistrationService.java"));
+		var dynBotsSrc = Files.readString(pb.resolve("PlayerBotDynamicEvents.java"));
+		var suppliesSrc = Files.readString(pb.resolve("PlayerBotSupplies.java"));
+		var revivalSrc = Files.readString(pb.resolve("PlayerBotRevival.java"));
+		check(journalSrc.contains("q.setStatus(QuestStatus.COMPLETE);")
+			&& Files.exists(root.resolve("data/handlers/ai/EventWardenReviveAI.java"))
+			&& svcSrc.contains("tryStartDirectWardenRevive(") && svcSrc.contains("e.awaitingArrival")
+			&& svcSrc.contains("\"warden|Thank you — I can hold the line again!\"")
+			&& dropRegSrc.contains("registerEventPersonalDrops(") && dropRegSrc.contains("registerChestPersonalDrops(")
+			&& dropSvcSrc.contains("requestedItem.getCount() < initialCount") && dropSvcSrc.contains("finishChestLooting(")
+			&& dynBotsSrc.contains("freeWarden(") && suppliesSrc.contains("RESURRECT_OTHER_STONE = 164000010")
+			&& revivalSrc.contains("COMPANION_RELEASE_DELAY = 180_000"),
+			"Quest completion close, fallen Warden field revive, boss arrival staging, individual corpse/chest loot, Warden legion rally, and bot/companion rez & release rules are wired");
+
+		com.aionemu.gameserver.configs.main.PlayerBotMerchantConfig.CHANCE_PEDDLER = 1;
+		check("EVENT".equals(com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.dutyMode(true, false, 80.0))
+			&& "EVENT".equals(com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.dutyMode(true, true, 0.0))
+			&& "RETURNING".equals(com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.dutyMode(false, true, 40.0))
+			&& "NORMAL".equals(com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.dutyMode(false, true, 12.0))
+			&& "NORMAL".equals(com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.dutyMode(false, false, 80.0)),
+			"Warden dutyMode cleanly switches between EVENT, RETURNING (>15m from beat) and NORMAL");
+		check(dutySrc.contains("static void syncEventDuty(PlayerBotSession session,PlayerBotNavigation navigation)")
+			&& dutySrc.contains("private static boolean returnToBeat(State s,PlayerBotNavigation navigation,long now)")
+			&& dutySrc.contains("static void markEventDutyEntered(Player bot,long key)")
+			&& dutySrc.contains("static void markEventDutyExited(int botId,long endedKey)")
+			&& dutySrc.contains("if(s.career==Career.WARDEN && s.returningFromEvent && returnToBeat(s,navigation,now))return true;"),
+			"PlayerBotRoadDuty provides explicit Warden duty switch (enter/exit sync + beat return)");
+		check(svcSrc.contains("releaseRecruit(DynamicEvent e, Player bot)")
+			&& svcSrc.contains("bots.joined(event, anchorWarden)")
+			&& svcSrc.contains("bots.joined(e, bot)")
+			&& dynBotsSrc.contains("public void joined(DynamicEvent event, Player bot)")
+			&& dynBotsSrc.contains("PlayerBotRoadDuty.markEventDutyExited(id, event.key())")
+			&& dynBotsSrc.contains("moveWithEventFallback("),
+			"DynamicEventService and PlayerBotDynamicEvents notify duty switch on enter/exit and recover unreachable travel");
+		check(sessionSrc.contains("PlayerBotRoadDuty.syncEventDuty(this,navigation);")
+			&& sessionSrc.contains("\"lead dynamic event\"")
+			&& sessionSrc.contains("event.phaseAdd(n.getObjectId())")
+			&& sessionSrc.contains("event.destroyTarget(n.getObjectId())")
+			&& Files.readString(pb.resolve("PlayerBotActivityChat.java")).contains("EVENT_WARDEN_LEAD"),
+			"PlayerBotSession focuses bots/Wardens on Dynamic Events and PlayerBotActivityChat speaks event-aware lines");
+
+		// Player feedback pass: red boss circle on World Map, fair boss timers, role-balanced rally squads, warband support, solo auto-party.
+		var chains = EventCatalogue.load(root.resolve("config/dynamic-events/chains"));
+		for (var c : chains)
+			for (var s : c.stages)
+				if (s.kind() == EventChain.Type.BOSS)
+					check(s.seconds >= 600, c.id + "/" + s.id + " boss stage gives at least 10 minutes: " + s.seconds);
+		long t0 = 1_000_000L;
+		check(DynamicEventService.bossGraceEnds(t0 + 90_000L, t0, true, false, 95, 1, DynamicEventService.BOSS_FRESH_GRACE_MS) == t0 + 360_000L,
+			"Player arriving with 1:30 left on a full-HP boss gets at least 6 minutes");
+		check(DynamicEventService.bossGraceEnds(t0 + 90_000L, t0, true, true, 95, 1, DynamicEventService.BOSS_FRESH_GRACE_MS) == t0 + 90_000L,
+			"Boss timer grace only extends once");
+		check(DynamicEventService.bossGraceEnds(t0 + 90_000L, t0, true, false, 50, 1, DynamicEventService.BOSS_FRESH_GRACE_MS) == t0 + 90_000L,
+			"Already heavily wounded boss does not re-extend");
+		check(DynamicEventService.bossGraceEnds(t0 + 500_000L, t0, true, false, 100, 1, DynamicEventService.BOSS_FRESH_GRACE_MS) == t0 + 500_000L,
+			"Ample remaining time is preserved untouched");
+		var rally = DynamicEvent.rallySpot(new DynamicEvent.Spot(100, 0, 10), new DynamicEvent.Spot(0, 0, 10));
+		check(rally.distance(100, 0, 10) >= 20 && rally.distance(100, 0, 10) <= 30, "Boss rally spot stages outside boss aggro radius: " + rally);
+		check(!DynamicEventService.assaultReady(false, false, 1, 5, false, 3_000L)
+			&& DynamicEventService.assaultReady(false, true, 0, 5, false, 0L)
+			&& DynamicEventService.assaultReady(false, false, 3, 5, true, 4_000L)
+			&& !DynamicEventService.assaultReady(false, false, 3, 5, false, 4_000L)
+			&& DynamicEventService.assaultReady(false, false, 3, 5, false, 12_000L)
+			&& DynamicEventService.assaultReady(false, false, 1, 5, false, 25_000L),
+			"Boss tactical rally holds stragglers until a squad/frontline rallies, a human engages, or max wait elapses");
+		check(DynamicEventService.autoJoinBossPartyAllowed(true, false, false, false, false, false, 0)
+			&& !DynamicEventService.autoJoinBossPartyAllowed(true, false, true, false, false, false, 0)
+			&& !DynamicEventService.autoJoinBossPartyAllowed(true, false, false, false, true, false, 0)
+			&& !DynamicEventService.autoJoinBossPartyAllowed(true, false, false, false, false, true, 0)
+			&& !DynamicEventService.autoJoinBossPartyAllowed(true, false, false, false, false, false, 6),
+			"Solo boss auto-party never overrides existing teams, dueling players, opt-outs or full groups");
+		check(com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.recruitLevelFits(22, 25, true, false)
+			&& !com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.recruitLevelFits(18, 25, true, false)
+			&& com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.recruitLevelFits(20, 25, false, false)
+			&& !com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.recruitLevelFits(15, 25, false, false),
+			"Boss recruitment never pulls severely under-leveled bots to get two-shot");
+		var poolCands = List.of(
+			new com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.Candidate(1, com.aionemu.gameserver.services.playerbot.PlayerBotRules.Role.MELEE, false, 10),
+			new com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.Candidate(2, com.aionemu.gameserver.services.playerbot.PlayerBotRules.Role.RANGED, false, 12),
+			new com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.Candidate(3, com.aionemu.gameserver.services.playerbot.PlayerBotRules.Role.MELEE, false, 14),
+			new com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.Candidate(4, com.aionemu.gameserver.services.playerbot.PlayerBotRules.Role.TANK, false, 80),
+			new com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.Candidate(5, com.aionemu.gameserver.services.playerbot.PlayerBotRules.Role.HEALER, false, 90));
+		var bossPicked = com.aionemu.gameserver.services.playerbot.PlayerBotDynamicEvents.selectBalanced(poolCands, 3, true, false);
+		check(bossPicked.contains(4) && bossPicked.contains(5) && bossPicked.size() == 3,
+			"Boss squad selection guarantees Tank + Healer even when DPS bots are closer: " + bossPicked);
+		check(EventJournal.mergeSpots("210040000:1:2:3", "210040000:4:5:6").equals("210040000:1:2:3;210040000:4:5:6")
+			&& EventJournal.mergeSpots("", "210040000:4:5:6").equals("210040000:4:5:6"),
+			"EventJournal merges Zone Meta and road boss coordinates into the bosses red-circle feed");
+		check(svcSrc.contains("activeBossEventsLine(") && svcSrc.contains("syncBossEventParty(") && svcSrc.contains("disbandBossEventParty(")
+			&& svcSrc.contains("ChatUtil.position(")
+			&& Files.readString(coreDir.resolve("loot_codex.h")).contains("Textures/UI/AetherfallEvents/map-boss-ring.dds")
+			&& Files.exists(coreDir.resolve("art/event-assistant/map-boss-ring.dds")),
+			"Boss red-circle map overlay, clickable chat position links, and temporary boss assault party are wired end-to-end");
+
+		// GW2-style road event preparation phase, zero ghost announcements, and single-packet wrapper quest start.
+		check(DynamicEventService.prepSeconds(60, false) == 60
+			&& DynamicEventService.prepSeconds(-5, false) == 0
+			&& DynamicEventService.prepSeconds(999, false) == 300
+			&& DynamicEventService.prepSeconds(15, true) == 15
+			&& DynamicEventService.prepSeconds(999, true) == 120,
+			"Preparation countdown clamps cleanly for map-wide and nearby road events");
+		String prepAnnounce = DynamicEventService.roadAnnouncement("ELTNEN FORTRESS to LANKUSIS PLATEAU", 210020000,
+			new DynamicEvent.Spot(100, 200, 30), "Balaur Reconnaissance", "Arwen", 60);
+		check(prepAnnounce.contains("begins in 1:00") && prepAnnounce.contains("rally to Arwen")
+			&& prepAnnounce.contains("[pos:ELTNEN FORTRESS to LANKUSIS PLATEAU;210020000"),
+			"Map announcement names the prep countdown, clickable location link and staging Warden: " + prepAnnounce);
+		String instantAnnounce = DynamicEventService.roadAnnouncement("ELTNEN FORTRESS to LANKUSIS PLATEAU", 210020000,
+			new DynamicEvent.Spot(100, 200, 30), "Balaur Reconnaissance", "Arwen", 0);
+		check(instantAnnounce.endsWith("has begun."), "Zero prep seconds keeps immediate announcement phrasing");
+
+		var prepEvent = new DynamicEvent(77L, chain, anchor, null, 1_000_000L);
+		prepEvent.preparing = true;
+		prepEvent.prepStarted = 1_000_000L;
+		prepEvent.prepEnds = 1_060_000L;
+		prepEvent.prepSeconds = 60;
+		check(prepEvent.preparing() && prepEvent.botHoldRange() == 6 && prepEvent.wardenHoldRange() == 4,
+			"Preparing event holds Warden and rallied bots tightly at the staging spot");
+		check(!EventTracker.group(prepEvent) && EventTracker.headline(prepEvent).equals("Behavior Check - Preparing")
+			&& EventTracker.progress(prepEvent, 1_015_000L).contains("Rally to Warden")
+			&& EventTracker.progress(prepEvent, 1_015_000L).contains("0:45"),
+			"EventTracker renders preparing headline and live countdown");
+		check(EventJournal.icon(prepEvent).equals("defend")
+			&& EventJournal.progress(prepEvent, 100, 1_030_000L) == 500
+			&& EventJournal.cardKey(prepEvent, 1_000_000L).equals(EventJournal.cardKey(prepEvent, 1_045_000L))
+			&& EventJournal.tracker(prepEvent, 1_000_000L).contains("(Preparing)")
+			&& EventJournal.card(prepEvent, 99, 1_000_000L).contains("Preparation: Rally to Warden"),
+			"EventJournal renders preparing status in tracker, journal card and Event Assistant without per-second quest chime spam");
+
+		var propsSrc = Files.readString(root.resolve("config/dynamic-events/dynamic-events.properties"));
+		var questSvcSrc = Files.readString(root.resolve("src/com/aionemu/gameserver/services/QuestService.java"));
+		check(propsSrc.contains("gameserver.dynamicevents.prep_seconds = ")
+			&& propsSrc.contains("gameserver.dynamicevents.nearby_prep_seconds = ")
+			&& svcSrc.contains("private static void enterPrep(")
+			&& svcSrc.contains("AMBIENT_STARTING")
+			&& !svcSrc.contains("announceRoadEvent(anchor, chain)")
+			&& journalSrc.contains("QuestService.startQuest(new QuestEnv(null, p, QUEST), QuestStatus.START, false, revision(e.cardRevision))")
+			&& questSvcSrc.contains("public static boolean startQuest(QuestEnv env, QuestStatus status, boolean warn, int initialQuestVars)"),
+			"Prep phase, post-validation road announcements, ambient candidate fallthrough, and single-packet wrapper quest start are wired");
+		var rewardsSrc = Files.readString(root.resolve("src/com/aionemu/gameserver/services/dynamicevents/EventRewards.java"));
+		check(svcSrc.contains("hasChestPersonalDrops(chest, player)")
+			&& svcSrc.contains("claimChestGeneration(session, player.getObjectId())")
+			&& svcSrc.contains("unregisterChestDrops(chest.getObjectId())")
+			&& dropRegSrc.contains("public boolean hasChestPersonalDrops(")
+			&& dropRegSrc.contains("public void unregisterChestDrops(")
+			&& rewardsSrc.contains("alreadyOwnsUnique(")
+			&& rewardsSrc.contains("chestTicketKey(")
+			&& dropSvcSrc.contains("Npc loreNpc = World.getInstance().findVisibleObject(npcObjectId)"),
+			"World Event Chest re-open reuses registered drops without re-awarding tickets, cleans up expired chests, and avoids unique-item lockups");
+
+		// Walkable ground-object spawning (no cliff drops/rock traps) and exact live objective markers across all event stages.
+		var flatOrigin = new DynamicEvent.Spot(1645.75f, 850.0f, 405.5f);
+		check(EventSpawns.walkableCandidate(flatOrigin, 1650.0f, 852.0f, 1649.8f, 851.9f, 404.8f, 2.2f, 1.0f)
+			&& !EventSpawns.walkableCandidate(flatOrigin, 1650.0f, 852.0f, 1650.0f, 852.0f, 401.2f, 2.2f, 1.0f)
+			&& !EventSpawns.walkableCandidate(flatOrigin, 1655.0f, 850.0f, 1649.0f, 850.0f, 405.4f, 2.2f, 1.0f)
+			&& !EventSpawns.walkableCandidate(flatOrigin, 1650.0f, 852.0f, 1650.0f, 852.0f, Float.NaN, 2.2f, 1.0f),
+			"EventSpawns.walkableCandidate accepts flat walkable positions and rejects cliff drop-offs, blocked walks, and NaN heights");
+		var placedSpots = List.of(new DynamicEvent.Spot(1648.0f, 852.0f, 405.5f));
+		check(!EventSpawns.separated(1649.0f, 852.5f, placedSpots, 2.4)
+			&& EventSpawns.separated(1651.0f, 852.5f, placedSpots, 2.4)
+			&& EventSpawns.separated(1648.0f, 852.0f, List.of(), 2.4),
+			"EventSpawns.separated keeps DESTROY/COLLECT/RESCUE objects readable instead of stacking them");
+		var destroyStage = new EventChain.Stage();
+		destroyStage.id = "shatter-altars";
+		destroyStage.type = "DESTROY";
+		destroyStage.object = "altar";
+		var markerEvent = new DynamicEvent(88L, chain, anchor, null, 1_000_000L);
+		markerEvent.stage = destroyStage;
+		markerEvent.required = 4;
+		check(DynamicEventService.focusSpot(markerEvent).equals(markerEvent.spot)
+			&& DynamicEventService.focusObjectId(markerEvent) == 0
+			&& EventJournal.cardKey(markerEvent, 1_000_000L).equals("shatter-altars|0/4:0|null"),
+			"DynamicEventService.focusSpot falls back cleanly to stage spot and cardKey encodes stationary objective focus without tick spam");
+		check(spawnsSrc.contains("findGroundMovementCollision(")
+			&& spawnsSrc.contains("isPlayerBotLanding(")
+			&& spawnsSrc.contains("playerBotClearBodyRay(")
+			&& spawnsSrc.contains("tryGroundObjectRing(")
+			&& spawnsSrc.contains("groundReady("),
+			"EventSpawns validates camp ground landing and places ground objectives on flat walkable unobstructed rings");
+		check(svcSrc.contains("static DynamicEvent.Spot focusSpot(DynamicEvent e, Player viewer)")
+			&& svcSrc.contains("EventSpawns.spawnObject(e.anchor, templateId, e.spot, 7.5f, existing)")
+			&& svcSrc.contains("kind == EventChain.Type.DESTROY && !e.targets.isEmpty()")
+			&& journalSrc.contains("DynamicEventService.focusSpot(e, p)")
+			&& journalSrc.contains("DynamicEventService.focusSpot(e, viewer)")
+			&& journalSrc.contains("DynamicEventService.focusObjectId(e)"),
+			"DynamicEventService and EventJournal snap event pins, Locate markers, Codex snapshots, and Warden goals to exact live objectives");
 	}
 }

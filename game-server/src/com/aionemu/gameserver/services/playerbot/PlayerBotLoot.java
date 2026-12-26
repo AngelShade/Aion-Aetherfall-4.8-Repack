@@ -84,29 +84,74 @@ public final class PlayerBotLoot {
 	void passRoll(Player bot) {
 		var distribution = DropDistributionService.getInstance();
 		for (var roll : distribution.getPendingRolls(bot)) {
-			int vote = roll.getRollType() == 2 ? vote(bot, DataManager.ITEM_DATA.getItemTemplate(roll.getItemId())) : DropDistributionService.PASS;
+			int vote = roll.getRollType() == 2 ? vote(bot, roll, distribution) : DropDistributionService.PASS;
+			if (vote < 0) continue;
 			distribution.handleRollOrBid(bot, roll.getRollType(), vote, 0,
 				roll.getItemId(), roll.getNpcId(), roll.getIndex());
 		}
 	}
-	/** LootRollAction/ItemUsageValue at pinned 037c014: usable upgrades Need,
-	 * useful supplies/vendor items Greed, unusable/unique/full-bag items Pass.
-	 * User-requested differences: required native quest objectives also Need;
-	 * Greed is enabled here rather than copying WoW's default disabled option. */
-	private int vote(Player bot, ItemTemplate template) {
-		if (template == null || PlayerBotGearPolicy.settings(bot).rolls() == PlayerBotGearPolicy.Rolls.PASS
-			|| bot.getInventory().isFull(template.getExtraInventoryId())) return DropDistributionService.PASS;
+	static int afterPassDecision(DropDistributionService.HumanRollState humanState, boolean classItem, boolean questObjective) {
+		if (humanState == DropDistributionService.HumanRollState.WAITING) return -1;
+		if (humanState == DropDistributionService.HumanRollState.CLAIMED) return DropDistributionService.PASS;
+		return classItem || questObjective ? DropDistributionService.NEED : DropDistributionService.PASS;
+	}
+	public static int timeoutVote(Player bot, ItemTemplate template, boolean humanClaimed, int mode) {
+		if (mode != 2 || PlayerBotGearPolicy.settings(bot).rolls() != PlayerBotGearPolicy.Rolls.AFTER_PASS)
+			return DropDistributionService.PASS;
+		var humanState = DropDistributionService.evaluateHumanRollState(humanClaimed, false);
+		boolean available = template != null && !bot.getInventory().isFull(template.getExtraInventoryId()) && !uniqueOwned(bot, template);
+		int decision = afterPassDecision(humanState, available && PlayerBotGearPolicy.classLoot(bot, template),
+			available && needsObjective(bot, template.getTemplateId()));
+		return decision < 0 ? DropDistributionService.PASS : decision;
+	}
+	private static boolean uniqueOwned(Player bot, ItemTemplate template) {
 		int id = template.getTemplateId();
-		if (template.hasLimitOne() && (bot.getInventory().getItemCountByItemId(id) > 0
+		return template.hasLimitOne() && (bot.getInventory().getItemCountByItemId(id) > 0
 			|| bot.getEquipment().getEquippedItems().stream().anyMatch(i -> i.getItemId() == id)
-			|| bot.getStorage(StorageType.REGULAR_WAREHOUSE.getId()).getFirstItemByItemId(id) != null)) return DropDistributionService.PASS;
-		long owned = bot.getInventory().getItemCountByItemId(id);
-		if (needsObjective(bot, id)) return DropDistributionService.NEED;
-		if (PlayerBotGearPolicy.roll(bot, template)) return DropDistributionService.NEED;
-		boolean supplies = PlayerBotSupplies.available(bot, template) && owned < Math.max(1, template.getMaxStackCount());
-		boolean vendor = (template.getMask() & ItemMask.SELLABLE) != 0 && template.getPrice() > 0;
-		return supplies || vendor || PlayerBotGearPolicy.settings(bot).rolls() == PlayerBotGearPolicy.Rolls.ALL
+			|| bot.getStorage(StorageType.REGULAR_WAREHOUSE.getId()).getFirstItemByItemId(id) != null);
+	}
+	public static boolean passOnInvalidNeed(Player bot) {
+		return bot != null && bot.isPlayerBot()
+			&& PlayerBotGearPolicy.settings(bot).rolls() != PlayerBotGearPolicy.Rolls.ALL;
+	}
+	static int rollDecision(PlayerBotGearPolicy.Rolls mode, boolean objective, boolean upgrade,
+		boolean lowJunk, boolean supplies, boolean vendor) {
+		if (mode == PlayerBotGearPolicy.Rolls.PASS) return DropDistributionService.PASS;
+		if (objective || upgrade) return DropDistributionService.NEED;
+		if (mode == PlayerBotGearPolicy.Rolls.UPGRADES || lowJunk) return DropDistributionService.PASS;
+		return supplies || vendor || mode == PlayerBotGearPolicy.Rolls.ALL
 			? DropDistributionService.GREED : DropDistributionService.PASS;
+	}
+	/** LootRollAction/ItemUsageValue at pinned 037c014: usable upgrades Need,
+	 * unusable/unique/full-bag items Pass.
+	 * User-requested differences: required native quest objectives also Need;
+	 * UPGRADES ("Need upgrades only") passes on non-upgrade/unusable drops instead of
+	 * rolling Greed on sellable gear, while ALL still rolls Greed on supplies/vendor drops;
+	 * AFTER_PASS holds the bot's vote until all human party members decide,
+	 * passing if any human rolled and rolling Need on class items if all passed. */
+	private int vote(Player bot, com.aionemu.gameserver.model.gameobjects.player.InRoll roll, DropDistributionService distribution) {
+		var template = DataManager.ITEM_DATA.getItemTemplate(roll.getItemId());
+		var mode = PlayerBotGearPolicy.settings(bot).rolls();
+		if (mode == PlayerBotGearPolicy.Rolls.AFTER_PASS) {
+			var humanState = distribution.humanRollState(bot, roll.getNpcId(), roll.getIndex(), roll.getItemId(), roll.getRollType());
+			if (humanState == DropDistributionService.HumanRollState.WAITING) return -1;
+			boolean available = template != null && !bot.getInventory().isFull(template.getExtraInventoryId()) && !uniqueOwned(bot, template);
+			return afterPassDecision(humanState, available && PlayerBotGearPolicy.classLoot(bot, template),
+				available && needsObjective(bot, template.getTemplateId()));
+		}
+		if (template == null || mode == PlayerBotGearPolicy.Rolls.PASS
+			|| bot.getInventory().isFull(template.getExtraInventoryId()) || uniqueOwned(bot, template)) return DropDistributionService.PASS;
+		int id = template.getTemplateId();
+		long owned = bot.getInventory().getItemCountByItemId(id);
+		boolean objective = needsObjective(bot, id);
+		boolean upgrade = !objective && PlayerBotGearPolicy.roll(bot, template);
+		if (objective || upgrade || mode == PlayerBotGearPolicy.Rolls.UPGRADES)
+			return rollDecision(mode, objective, upgrade, false, false, false);
+		boolean lowJunk = bot.getInventory().getFreeSlots() < PlayerBotLootPolicy.JUNK_FREE_SLOT_FLOOR
+			&& PlayerBotBagCleanup.isLowValueLootJunk(bot, template);
+		boolean supplies = !lowJunk && PlayerBotSupplies.available(bot, template) && owned < Math.max(1, template.getMaxStackCount());
+		boolean vendor = !lowJunk && (template.getMask() & ItemMask.SELLABLE) != 0 && template.getPrice() > 0;
+		return rollDecision(mode, false, false, lowJunk, supplies, vendor);
 	}
  /** Compatibility path for companions; autonomous actors use separate select/move/open stages. */
  Npc choose(Player owner,Player bot){
@@ -140,6 +185,7 @@ public final class PlayerBotLoot {
    }
   }finally{if(opened && bot.isLooting() && bot.getLootingNpcOid()==npc.getObjectId())service.closeDropList(bot,npc.getObjectId());}
   available.remove(npc.getObjectId());if(selected==npc)selected=null;pending=false;
+  PlayerBotHelpObjectives.progressCheck(bot);
   return true;
  }
  private List<DropItem> eligible(Player bot,Npc npc){
@@ -152,9 +198,10 @@ public final class PlayerBotLoot {
    var template=DataManager.ITEM_DATA.getItemTemplate(item.getDropTemplate().getItemId());if(template==null)continue;
    var winner=item.isDistributeItem() ? item.getWinningPlayer() : null;
    var rules=drop.getLootGroupRules();boolean queued=!item.isFreeForAll() && rules!=null && rules.containDropItem(item);
+   boolean allowed=allowedItem(bot,template) && !skipLowValue(bot,template,item.getCount());
    var slot=new PlayerBotLootPolicy.Slot(item.canViewDropItem(bot.getObjectId()),item.getCount(),drop.isAllowedToLoot(bot),
     item.isDistributeItem(),winner!=null && winner.getObjectId()==bot.getObjectId(),queued,rollRequired(drop,item,template),
-    allowedItem(bot,template),canStore(bot,template,item.getCount()));
+    allowed,canStore(bot,template,item.getCount()));
    if(PlayerBotLootPolicy.work(slot)!=PlayerBotLootPolicy.Work.NONE)result.add(item);
   }
   return result;
@@ -174,6 +221,13 @@ public final class PlayerBotLoot {
    || needsObjective(bot,template.getTemplateId()) || PlayerBotCare.worldQuestItem(bot,template.getTemplateId())
    || PlayerBotGearPolicy.roll(bot,template) || PlayerBotSupplies.available(bot,template)
    || Set.of("QUEST","RECIPE","MANASTONE","SPECIAL_MANASTONE","ENCHANTMENT","FLUX","BALIC_MATERIAL","RAWHIDE","SOULSTONE","GATHERABLE","GATHERABLE_BONUS","DROP_MATERIAL","COINS","MEDALS").contains(template.getItemGroup().name());
+ }
+ static boolean skipLowValue(Player bot,ItemTemplate template,long count){
+  var inventory=bot.getInventory();
+  if(template.isKinah() || template.getExtraInventoryId()>0 || inventory.getFreeSlots()>=PlayerBotLootPolicy.JUNK_FREE_SLOT_FLOOR)return false;
+  if(!PlayerBotBagCleanup.isLowValueLootJunk(bot,template))return false;
+  var stacks=inventory.getItemsByItemId(template.getTemplateId()).stream().map(i->i.getItemCount()).toList();
+  return PlayerBotLootPolicy.skipLowValueLoot(false,false,inventory.getFreeSlots(),template.isStackable(),template.getMaxStackCount(),stacks,count,true);
  }
  static boolean canStore(Player bot,ItemTemplate template,long count){
   var inventory=bot.getInventory();var stacks=inventory.getItemsByItemId(template.getTemplateId());

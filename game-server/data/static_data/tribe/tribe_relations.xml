@@ -1114,10 +1114,10 @@
         <friend>VRITRA IDF5_TD_SIEGE IDF5_TD_ASSULT VRITRASUPPORT</friend>
     </tribe>
     <tribe name="IDF5_TD_WAR_DARK" base="GUARD_DARK">
-        <friend>MONSTER VRITRA VRITRASUPPORT GENERAL</friend>
+        <friend>MONSTER VRITRA VRITRASUPPORT GENERAL_DARK</friend>
     </tribe>
     <tribe name="IDF5_TD_WAR_LIGHT" base="GUARD">
-        <friend>MONSTER VRITRA VRITRASUPPORT GENERAL_DARK</friend>
+        <friend>MONSTER VRITRA VRITRASUPPORT GENERAL</friend>
     </tribe>
     <tribe name="IDF5_TD_WEAPON_PC" base="PC">
         <hostile>MONSTER PC_DARK GENERAL_DARK GUARD_DARK IDF5_TD_WEAPON_PC_DARK</hostile>

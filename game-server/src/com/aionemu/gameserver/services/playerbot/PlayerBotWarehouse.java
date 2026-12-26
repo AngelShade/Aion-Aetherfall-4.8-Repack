@@ -52,8 +52,7 @@ public final class PlayerBotWarehouse {
   if(owner.getWorldId()!=bot.getWorldId() || owner.getInstanceId()!=bot.getInstanceId() || owner.getRace()!=bot.getRace()
    || !PlayerBotTeams.same(owner,bot))return "Your companion must be in your current party or alliance on the same map.";
   if(bot.getStorage(StorageType.REGULAR_WAREHOUSE.getId())==null)return "The companion's private warehouse has not loaded.";
-  boolean[] found={false};bot.getKnownList().forEachNpc(n->{if(!found[0] && banker(owner,bot,n))found[0]=true;});
-  return found[0]?"":"Bring both characters within talking distance of the same accessible warehouse keeper.";
+  return "";
  }
  static boolean bankable(Item item) {
   return item!=null && item.getObjectId()>0 && item.getItemCount()>0 && !item.isEquipped()

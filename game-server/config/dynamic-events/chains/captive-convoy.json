@@ -1,0 +1,188 @@
+{
+  "id": "captive-convoy",
+  "title": "Prisoners of the Road",
+  "minLevel": 6,
+  "maxLevel": 50,
+  "weight": 3,
+  "occupyOnFailure": true,
+  "namedDrop": 122099001,
+  "races": ["KRALL", "LYCAN", "SHULACK", "DRAKAN", "GOBLIN", "BROWNIE"],
+  "first": "scatter-raiders",
+  "stages": [
+    {
+      "id": "scatter-raiders",
+      "type": "KILL",
+      "title": "Intercept the Slaver Raid",
+      "objective": "Defeat the raiders and keep {warden} alive",
+      "rating": "NORMAL",
+      "count": 5,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 210,
+      "protect": true,
+      "success": "free-captives",
+      "failure": "track-convoy",
+      "say": {
+        "start": [
+          "notice|Slavers ambushed travellers along {road}!",
+          "warden|Help me break this picket line — they're dragging captives {place}!"
+        ],
+        "progress": [
+          "warden|They're giving way! Push through!"
+        ],
+        "success": [
+          "warden|The picket line broke! Follow me {place} and untie those prisoners!"
+        ],
+        "failure": [
+          "notice|The slavers hauled the prisoners away — salvage their trail markers!"
+        ]
+      }
+    },
+    {
+      "id": "track-convoy",
+      "type": "COLLECT",
+      "object": "rations",
+      "title": "Trace the Convoy Trail",
+      "objective": "Recover {count} dropped supply packs",
+      "rating": "NORMAL",
+      "count": 5,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 210,
+      "setback": true,
+      "success": "free-captives",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Search the trail for dropped prisoner packs to find their holding pen!"
+        ],
+        "progress": [
+          "bots|Fresh tracks right beside these packs — keep looking!"
+        ],
+        "success": [
+          "notice|You located the prisoner pen {place}!"
+        ],
+        "failure": [
+          "notice|The trail grew cold; the raiders slipped deeper into enemy ground."
+        ]
+      }
+    },
+    {
+      "id": "free-captives",
+      "type": "RESCUE",
+      "object": "captive",
+      "title": "Free the Captives",
+      "objective": "Release {count} captives and escort {warden} back to safety",
+      "rating": "NORMAL",
+      "count": 4,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 360,
+      "protect": true,
+      "success": "shield-convoy",
+      "failure": "rally-stragglers",
+      "say": {
+        "start": [
+          "notice|Free the captives {place} and escort {warden} back to {road}!",
+          "warden|Cut their bindings while I hold off the guards!"
+        ],
+        "progress": [
+          "warden|Watch the flank — raiders are trying to cut us off on the road!"
+        ],
+        "success": [
+          "warden|Everyone made it back to {road}, but the slavers are rushing to reclaim them!"
+        ],
+        "failure": [
+          "notice|The rescue convoy broke up under attack!"
+        ]
+      }
+    },
+    {
+      "id": "rally-stragglers",
+      "type": "KILL",
+      "title": "Cover the Retreat",
+      "objective": "Drive back the pursuing guards",
+      "rating": "NORMAL",
+      "count": 6,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 240,
+      "setback": true,
+      "success": "shield-convoy",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Drive off the guards pursuing the freed prisoners!"
+        ],
+        "progress": [
+          "bots|Keep their blades off the road!"
+        ],
+        "success": [
+          "notice|The pursuers retreated, though another wave forms around the supply carts!"
+        ],
+        "failure": [
+          "notice|The raiders retook {road}."
+        ]
+      }
+    },
+    {
+      "id": "shield-convoy",
+      "type": "DEFEND",
+      "object": "supply",
+      "title": "Shield the Safehouse Supplies",
+      "objective": "Defend the relief supplies from retaliation",
+      "rating": "ELITE",
+      "wave": 3,
+      "perParticipant": 34,
+      "seconds": 150,
+      "group": true,
+      "success": "slaver-chief",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Raiders are charging the relief depot on {road}!",
+          "warden|Stand beside the supplies until their warleader runs out of fighters!"
+        ],
+        "progress": [
+          "warden|Hold fast — their main boss is losing patience!"
+        ],
+        "success": [
+          "warden|They couldn't break our shield wall. Here comes their master!"
+        ],
+        "failure": [
+          "notice|The relief depot was overrun."
+        ]
+      }
+    },
+    {
+      "id": "slaver-chief",
+      "type": "BOSS",
+      "title": "Defeat {boss}",
+      "objective": "Slay {boss}",
+      "rating": "BOSS",
+      "count": 2,
+      "wave": 2,
+      "seconds": 600,
+      "phases": [65, 30],
+      "success": "end",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|{boss} storms onto {road} in fury!",
+          "boss|Nobody steals prisoners from my camp and walks away!"
+        ],
+        "phase": [
+          "boss|Hunters, circle them!",
+          "boss|Bring the chains — leave none standing!"
+        ],
+        "success": [
+          "notice|{boss} is defeated! Every prisoner walks free along {road}.",
+          "warden|They're safe because of you. May Aether light your path!"
+        ],
+        "failure": [
+          "notice|{boss} retreats vowing vengeance along {road}."
+        ]
+      }
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 package com.aionemu.gameserver.world.knownlist;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -163,6 +165,43 @@ public class KnownList {
 		}
 	}
 
+	static int humanDiscoveryPriority(VisibleObject object) {
+		if (object instanceof Player player)
+			return player.isPlayerBot() ? 2 : 0;
+		if (object instanceof Pet pet) {
+			Player master = pet.getMaster();
+			return master != null && master.isPlayerBot() ? 3 : 1;
+		}
+		return 0;
+	}
+
+	static void orderForHuman(VisibleObject owner, List<VisibleObject> discovered) {
+		int size = discovered.size();
+		if (size <= 1)
+			return;
+		float ox = owner.getX();
+		float oy = owner.getY();
+		float oz = owner.getZ();
+		record Ranked(VisibleObject object, int priority, double distanceSq, int objectId) {}
+		List<Ranked> ranked = new ArrayList<>(size);
+		for (int i = 0; i < size; i++) {
+			VisibleObject obj = discovered.get(i);
+			double dx = obj.getX() - ox;
+			double dy = obj.getY() - oy;
+			double dz = obj.getZ() - oz;
+			ranked.add(new Ranked(obj, humanDiscoveryPriority(obj), dx * dx + dy * dy + dz * dz, obj.getObjectId()));
+		}
+		ranked.sort((a, b) -> {
+			int byPriority = Integer.compare(a.priority(), b.priority());
+			if (byPriority != 0)
+				return byPriority;
+			int byDistance = Double.compare(a.distanceSq(), b.distanceSq());
+			return byDistance != 0 ? byDistance : Integer.compare(a.objectId(), b.objectId());
+		});
+		for (int i = 0; i < size; i++)
+			discovered.set(i, ranked.get(i).object());
+	}
+
 	/**
 	 * Find objects that are in visibility range.
 	 */
@@ -178,6 +217,8 @@ public class KnownList {
 				}
 			});
 		}
+		boolean prioritizeForHuman = owner instanceof Player player && !player.isPlayerBot();
+		List<VisibleObject> discovered = null;
 		for (MapRegion region : position.getMapRegion().getNeighbours()) {
 			for (VisibleObject newObject : region.getObjects().values()) {
 				if (!isAwareOf(newObject))
@@ -189,6 +230,18 @@ public class KnownList {
 				if (!isInRange(newObject))
 					continue;
 
+				if (prioritizeForHuman) {
+					if (discovered == null)
+						discovered = new ArrayList<>();
+					discovered.add(newObject);
+				} else if (newObject.getKnownList().add(owner)) {
+					add(newObject);
+				}
+			}
+		}
+		if (discovered != null) {
+			orderForHuman(owner, discovered);
+			for (VisibleObject newObject : discovered) {
 				if (newObject.getKnownList().add(owner))
 					add(newObject);
 			}

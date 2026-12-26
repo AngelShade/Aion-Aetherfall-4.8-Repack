@@ -99,6 +99,8 @@ public class PlayerEffectController extends EffectController {
 		if (EventService.getInstance().isInactiveEventForceType(forceType))
 			return;
 		SkillTemplate template = DataManager.SKILL_DATA.getSkillTemplate(skillId);
+		if (template == null)
+			return;
 
 		if (remainingTime <= 0)
 			return;

@@ -37,6 +37,10 @@
       m = /^Claimed (\d+) (?:reward|rewards) for (\S+)\. Collect them through the companion's Mail tab at a mailbox\.$/.exec(text);
       if (m) return fmt("Claimed {count} rewards for {name}. Collect them through the companion's Mail tab at a mailbox.", {count:m[1], name:m[2]});
     }
+    if (action === 'useitem') {
+      m = /^(\S+) used (.+)\.$/.exec(text);
+      if (m) return fmt('{name} used {item}.', {name:m[1], item:m[2]});
+    }
     return tr(text);
   }
 
@@ -47,7 +51,8 @@
   var stateRevision = 0, receivedAt = 0, renderedViews = {}, partyRevision = -1;
   var mountedDetail = null, detailCache = {}, detailHistory = [], rosterView = 'characters';
 
-  var itemSelections = {}, helpAbandon = '';
+  var itemSelections = {}, helpAbandon = '', inventoryFilters = {}, detailLoadKey = '';
+  var pendingPresetEdit = null, pendingRename = null, pendingTransferPick = null;
 
   var parts = location.search.substring(1).split('&');
 
@@ -137,6 +142,13 @@
 
   function catchUpCount(count) { return fmt(count === 1 ? '{count} catch-up request' : '{count} catch-up requests', {count: count}); }
   function node(tag, text, className) { var el = document.createElement(tag); if (text != null) el.textContent = typeof text === 'string' ? botText(text) : text; if (className) el.className = className; return el; }
+  function rawNode(tag, text, className) { var el = document.createElement(tag); if (text != null) el.textContent = String(text); if (className) el.className = className; return el; }
+  function formatNumber(n) { var s = String(Math.max(0, Math.floor(Number(n) || 0))); return s.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function queueDetailLoad(key) {
+    if (detailLoadKey === key) return;
+    detailLoadKey = key;
+    window.setTimeout(function () { if (!busy && state && detailLoadKey === key) request(null); }, 0);
+  }
 
   function label(value) {
     return tr(value === 'RIDER' ? 'Aethertech' : String(value || '').toLowerCase().replace(/_/g, ' ').replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }));
@@ -178,8 +190,8 @@
     care: [['maintenance',tr('Maintenance')],['budget',tr('Spending budget')],['benefits',tr('Benefits')],['recycle',tr('Recycle')]]
   };
 
-  function captureDrafts() {
-    var fields = document.querySelectorAll('[data-draft-key]');
+  function captureDrafts(scope) {
+    var fields = (scope || document).querySelectorAll('[data-draft-key]');
     for (var i = 0; i < fields.length; i++) {
       var el = fields[i], owner = el.getAttribute('data-draft-owner'), key = el.getAttribute('data-draft-key');
       if (!fieldDrafts[owner]) fieldDrafts[owner] = {};
@@ -247,18 +259,32 @@
 
   function chooseSubTab(body, key) {
     var panels = body.querySelectorAll('[data-section]'), tabs = body.querySelectorAll('#bot-subtabs button');
-    for (var i = 0; i < panels.length; i++) panels[i].style.display = panels[i].getAttribute('data-section') === key ? 'block' : 'none';
+    for (var i = 0; i < panels.length; i++) {
+      var panel = panels[i], match = panel.getAttribute('data-section') === key;
+      if (match && body._builders && body._builders[key] && !panel.getAttribute('data-built')) {
+        panel.setAttribute('data-built', '1');
+        body._builders[key](panel);
+        compactHelp(panel);
+        skinSelects(panel);
+        if (busy) setBusy();
+      }
+      panel.style.display = match ? 'block' : 'none';
+    }
     for (var t = 0; t < tabs.length; t++) {
       var active = tabs[t].getAttribute('aria-controls') === 'bot-section-' + key;
       tabs[t].className = active ? 'selected' : ''; tabs[t].setAttribute('aria-selected',active ? 'true' : 'false'); tabs[t].tabIndex = active ? 0 : -1;
+    }
+    if (botTab === 'equipment' && key === 'transfer' && state && state.ownerBagLoaded === false) {
+      queueDetailLoad('transfer|' + selectedBot);
     }
   }
 
   function compactHelp(body) {
     var hints = body.querySelectorAll('p.hint'), groups = {};
-    for (var i = 0; i < hints.length; i++) if (hints[i].textContent.length > 190 && hints[i].className.indexOf('availability-note') === -1) {
+    for (var i = 0; i < hints.length; i++) if (!hints[i].getAttribute('data-compacted') && hints[i].textContent.length > 190 && hints[i].className.indexOf('availability-note') === -1) {
       var hint = hints[i], parent = hint.parentNode;
-      while (parent !== body && parent.className.indexOf('control-panel') === -1) parent = parent.parentNode;
+      while (parent && parent !== body && parent.className.indexOf('control-panel') === -1) parent = parent.parentNode;
+      if (!parent) parent = body;
       var key = 'help-' + botTab + '-' + (parent.id || 'main'), group = groups[key];
       if (!group) {
         group = { section: node('section',null,'section-help'), toggle: node('button',tr('Details and rules'),'disclosure-toggle'), text: node('div') };
@@ -267,6 +293,7 @@
         group.section.appendChild(group.toggle); group.section.appendChild(group.text); parent.appendChild(group.section); groups[key] = group;
         (function (button,text,id) { button.onclick = function () { selectedDetails[id] = !selectedDetails[id]; text.style.display = selectedDetails[id] ? 'block' : 'none'; button.setAttribute('aria-expanded',selectedDetails[id] ? 'true' : 'false'); }; }(group.toggle,group.text,key));
       }
+      hint.setAttribute('data-compacted','1');
       group.text.appendChild(hint);
     }
   }
@@ -278,18 +305,18 @@
   }
 
   function itemIcon(item, className) {
-    var link = nativeItemLink(item), icon = node(link ? 'a' : 'span',null,className || 'item-icon');
+    var link = nativeItemLink(item), icon = rawNode(link ? 'a' : 'span',null,className || 'item-icon');
     if (link) { icon.href = link; icon.title = link; icon.onclick = function (event) { if (event) event.preventDefault(); return false; }; }
     if (item.itemId && /^[0-9]+$/.test(String(item.itemId))) {
-      var picture = node('img'); picture.alt = ''; picture.src = '/shop/media/icons/' + encodeURIComponent(item.itemId) + '.png';
+      var picture = document.createElement('img'); picture.alt = ''; picture.src = '/shop/media/icons/' + encodeURIComponent(item.itemId) + '.png';
       picture.onerror = function () { this.style.display = 'none'; }; icon.appendChild(picture);
-    } else icon.appendChild(node('span','?', 'unknown-item'));
+    } else icon.appendChild(rawNode('span','?', 'unknown-item'));
     return icon;
   }
 
   function itemHeading(parent,item) {
-    var heading = node('div',null,'item-title'); heading.appendChild(itemIcon(item));
-    heading.appendChild(node('span',item.name + ' \u00d7' + item.count)); parent.appendChild(heading);
+    var heading = rawNode('div',null,'item-title'); heading.appendChild(itemIcon(item));
+    heading.appendChild(rawNode('span',item.name + ' \u00d7' + item.count)); parent.appendChild(heading);
     if (item.equipped) parent.appendChild(node('span',tr('Equipped'),'status-pill'));
     if (item.quality) parent.appendChild(node('p',label(item.quality) + ' \u00b7 Item level ' + item.itemLevel,'item-meta'));
     if (item.enchant || item.tempering) parent.appendChild(node('p','Enchant +' + (item.enchant || 0) + ' \u00b7 Tempering +' + (item.tempering || 0),'item-meta'));
@@ -311,25 +338,42 @@
   }
 
   function itemGrid(parent,bot,items,key,title,renderer) {
-    var box = node('section',null,'cube-panel'), grid = node('div',null,'cube-grid'), details = node('div',null,'cube-details');
-    var choiceKey = bot.id + '|' + key, selected = itemSelections[choiceKey], exists = false;
-    for (var i = 0; i < items.length; i++) if (String(items[i].id) === String(selected)) exists = true;
+    var box = rawNode('section',null,'cube-panel'), grid = rawNode('div',null,'cube-grid'), details = rawNode('div',null,'cube-details');
+    var choiceKey = bot.id + '|' + key, selected = itemSelections[choiceKey], exists = false, i;
+    for (i = 0; i < items.length; i++) if (String(items[i].id) === String(selected)) { exists = true; break; }
     if (!exists) selected = items.length ? items[0].id : null; itemSelections[choiceKey] = selected;
     box.appendChild(node('h3',title)); grid.setAttribute('aria-label',botText(title)); grid.setAttribute('data-grid',key);
-    for (var i = 0; i < items.length; i++) (function(item) {
-      var tile = node('button',null,'cube-slot' + (String(item.id) === String(selected) ? ' selected' : ''));
-      if (nativeItemLink(item)) tile.title = nativeItemLink(item);
-      tile.type = 'button'; tile.setAttribute('data-local-control','true'); tile.setAttribute('data-item-id',item.id);
-      tile.setAttribute('data-focus-key','cube|' + bot.id + '|' + key + '|' + item.id);
-      tile.setAttribute('aria-label',item.name + ', ' + item.count); tile.setAttribute('aria-pressed',String(item.id) === String(selected) ? 'true' : 'false');
-      var icon = itemIcon(item,'cube-icon');
-      // Keep the native hover anchor and selection control separate, never nest interactive controls.
-      var cell = node('div',null,'cube-cell'); cell.appendChild(icon); tile.appendChild(node('span',item.count > 1 ? item.count : '', 'stack-count')); cell.appendChild(tile);
-      tile.onclick = function () { captureDrafts(); itemSelections[choiceKey] = item.id; renderSelection(); };
-      grid.appendChild(cell);
-      if (String(item.id) === String(selected)) renderer(details,bot,item);
-    }(items[i]));
-    if (!items.length) grid.appendChild(node('p',tr('Empty'),'empty-cube'));
+    var frag = document.createDocumentFragment(), byItemId = {}, selectedTile = null, selectedItem = null;
+    for (i = 0; i < items.length; i++) {
+      var item = items[i], idStr = String(item.id), isSel = idStr === String(selected);
+      var tile = document.createElement('button'); tile.className = isSel ? 'cube-slot selected' : 'cube-slot';
+      var link = nativeItemLink(item); if (link) tile.title = link;
+      tile.type = 'button'; tile.setAttribute('data-local-control','true'); tile.setAttribute('data-item-id',idStr);
+      tile.setAttribute('data-focus-key','cube|' + bot.id + '|' + key + '|' + idStr);
+      tile.setAttribute('aria-label',item.name + ', ' + item.count); tile.setAttribute('aria-pressed',isSel ? 'true' : 'false');
+      if (item.count > 1) tile.appendChild(rawNode('span',item.count,'stack-count'));
+      var cell = document.createElement('div'); cell.className = 'cube-cell';
+      cell.appendChild(itemIcon(item,'cube-icon')); cell.appendChild(tile);
+      frag.appendChild(cell);
+      byItemId[idStr] = {item: item, tile: tile};
+      if (isSel) { selectedTile = tile; selectedItem = item; }
+    }
+    if (items.length) grid.appendChild(frag);
+    else grid.appendChild(node('p',tr('Empty'),'empty-cube'));
+    if (selectedItem) { renderer(details,bot,selectedItem); skinSelects(details); }
+    grid.onclick = function (event) {
+      var target = event && event.target;
+      while (target && target !== grid && target.className.indexOf('cube-slot') === -1) target = target.parentNode;
+      if (!target || target === grid) return;
+      var entry = byItemId[target.getAttribute('data-item-id')];
+      if (!entry || selectedTile === entry.tile) return;
+      captureDrafts(details);
+      if (selectedTile) { selectedTile.className = 'cube-slot'; selectedTile.setAttribute('aria-pressed','false'); }
+      selectedTile = entry.tile; selectedTile.className = 'cube-slot selected'; selectedTile.setAttribute('aria-pressed','true');
+      itemSelections[choiceKey] = entry.item.id;
+      clear(details); renderer(details,bot,entry.item); skinSelects(details);
+      if (busy) setBusy();
+    };
     box.appendChild(grid); box.appendChild(details); parent.appendChild(box); return box;
   }
 
@@ -339,28 +383,48 @@
     ['NECKLACE','amulet',268,62],['EARRINGS_RIGHT','rearring',268,110],['SHOULDER','shoulder',268,158],['GLOVES','glove',268,206],['RING_RIGHT','rring',268,254],['WAIST','belt',268,302],
     ['MAIN_OFF_HAND','switch',62,358],['PLUME','feather',138,362],['SUB_OFF_HAND','switch',206,358]];
   function renderProfile(parent,bot,items) {
-    var layout = node('div',null,'character-profile'), doll = node('div',null,'paperdoll'), portrait = node('div',null,'portrait'), details = node('div',null,'doll-details');
-    var choiceKey = bot.id + '|equipped', selected = itemSelections[choiceKey], chosen = null;
+    var layout = rawNode('div',null,'character-profile'), doll = rawNode('div',null,'paperdoll'), portrait = rawNode('div',null,'portrait'), details = rawNode('div',null,'doll-details');
+    var choiceKey = bot.id + '|equipped', selected = itemSelections[choiceKey], chosen = null, selectedSlot = null, slotsById = {};
     portrait.appendChild(cardPortrait(bot.playerClass,'profile-class-art',bot.gender));
-    portrait.appendChild(crest(bot.playerClass, bot.role)); portrait.appendChild(node('strong',bot.name));
+    portrait.appendChild(crest(bot.playerClass, bot.role)); portrait.appendChild(rawNode('strong',bot.name));
     portrait.appendChild(node('span','Level ' + bot.level + ' ' + label(bot.playerClass),'portrait-class'));
     portrait.appendChild(node('span',label(bot.role) + ' · ' + items.length + ' equipped','portrait-role')); doll.appendChild(portrait);
-    for (var n = 0; n < DOLL.length; n++) (function (slotName, art, x, y) {
+    for (var n = 0; n < DOLL.length; n++) {
+      var slotName = DOLL[n][0], art = DOLL[n][1], x = DOLL[n][2], y = DOLL[n][3];
       var present = null, small = art === 'battery' || art === 'feather';
-      for (var i = 0; i < items.length; i++) if ((items[i].equippedSlots || []).indexOf(slotName) !== -1) present = items[i];
-      var slot = node('div',null,'doll-slot' + (small ? ' small' : '') + (present ? ' filled' : '')); slot.style.left = x + 'px'; slot.style.top = y + 'px';
+      for (var i = 0; i < items.length; i++) if ((items[i].equippedSlots || []).indexOf(slotName) !== -1) { present = items[i]; break; }
+      var baseCls = 'doll-slot' + (small ? ' small' : '') + (present ? ' filled' : '');
+      var slot = rawNode('div',null,baseCls); slot.style.left = x + 'px'; slot.style.top = y + 'px';
       slot.title = label(slotName);
-      if (!present) { var empty = node('img',null,'doll-empty'); empty.alt = ''; empty.src = ART + 'slot-' + art + '.png'; slot.appendChild(empty); doll.appendChild(slot); return; }
-      if (String(present.id) === String(selected)) { chosen = present; slot.className += ' selected'; }
+      if (!present) { var empty = document.createElement('img'); empty.className = 'doll-empty'; empty.alt = ''; empty.src = ART + 'slot-' + art + '.png'; slot.appendChild(empty); doll.appendChild(slot); continue; }
+      var pid = String(present.id);
+      if (pid === String(selected)) { chosen = present; selectedSlot = slot; slot.className = baseCls + ' selected'; }
       slot.appendChild(itemIcon(present,'doll-icon'));
-      var pick = node('button',null,'doll-pick'); pick.type = 'button'; pick.setAttribute('data-local-control','true'); pick.setAttribute('data-item-id',present.id);
+      var pick = document.createElement('button'); pick.className = 'doll-pick'; pick.type = 'button'; pick.setAttribute('data-local-control','true'); pick.setAttribute('data-item-id',pid);
       pick.setAttribute('data-focus-key','doll|' + bot.id + '|' + slotName); pick.setAttribute('aria-label',label(slotName) + ': ' + present.name);
-      if (nativeItemLink(present)) pick.title = nativeItemLink(present);
-      pick.onclick = function () { captureDrafts(); itemSelections[choiceKey] = present.id; renderSelection(); };
+      var plink = nativeItemLink(present); if (plink) pick.title = plink;
       slot.appendChild(pick); doll.appendChild(slot);
-    }(DOLL[n][0], DOLL[n][1], DOLL[n][2], DOLL[n][3]));
-    if (!chosen && items.length) { chosen = items[0]; itemSelections[choiceKey] = chosen.id; var first = doll.querySelector('[data-item-id="' + chosen.id + '"]'); if (first) first.parentNode.className += ' selected'; }
-    if (chosen) renderItem(details,bot,chosen);
+      if (!slotsById[pid]) slotsById[pid] = {item: present, slot: slot, baseCls: baseCls};
+    }
+    if (!chosen && items.length) {
+      chosen = items[0]; itemSelections[choiceKey] = chosen.id;
+      var firstEntry = slotsById[String(chosen.id)];
+      if (firstEntry) { selectedSlot = firstEntry.slot; firstEntry.slot.className = firstEntry.baseCls + ' selected'; }
+    }
+    doll.onclick = function (event) {
+      var target = event && event.target;
+      while (target && target !== doll && target.className.indexOf('doll-pick') === -1) target = target.parentNode;
+      if (!target || target === doll) return;
+      var entry = slotsById[target.getAttribute('data-item-id')];
+      if (!entry || selectedSlot === entry.slot) return;
+      captureDrafts(details);
+      if (selectedSlot) selectedSlot.className = selectedSlot.className.replace(/\s+selected\b/g, '');
+      selectedSlot = entry.slot; selectedSlot.className = entry.baseCls + ' selected';
+      itemSelections[choiceKey] = entry.item.id;
+      clear(details); renderItem(details,bot,entry.item); skinSelects(details);
+      if (busy) setBusy();
+    };
+    if (chosen) { renderItem(details,bot,chosen); skinSelects(details); }
     else details.appendChild(node('p',tr('Nothing equipped yet. Equip items from the Inventory section.'),'empty-state'));
     layout.appendChild(doll); layout.appendChild(details); parent.appendChild(layout);
     var other = items.filter(function (item) {
@@ -382,6 +446,24 @@
     for (var i = 0; i < ORDERS.length; i++) {
       var order = button(parent,'',ORDERS[i][3],!state.active.length,'order'), icon = node('span', GLYPHS[ORDERS[i][0]], 'order-glyph ' + ORDERS[i][0]);
       order.title = ORDERS[i][1] + ': ' + ORDERS[i][2]; order.setAttribute('aria-label',ORDERS[i][1]); order.appendChild(icon);
+    }
+    var partyJunk = 0, partyJunkValue = 0, eligibleParty = 0;
+    for (var j = 0; j < state.active.length; j++) {
+      var member = state.active[j];
+      if (!member.world && (member.generated || member.temporary)) {
+        eligibleParty++;
+        partyJunk += Number(member.junkCount) || 0;
+        partyJunkValue += Number(member.junkValue) || 0;
+      }
+    }
+    if (eligibleParty > 0) {
+      var bagRow = rawNode('div', null, 'party-bag-actions');
+      var sellLabel = partyJunk > 0
+        ? tr('Sell party junk') + ' (' + partyJunk + ' \u00b7 ' + formatNumber(partyJunkValue) + ' Kinah)'
+        : tr('Sell party junk') + ' (0)';
+      var sellBtn = button(bagRow, sellLabel, { action: 'sellpartyjunk' }, !partyJunk, partyJunk > 0 ? 'primary small' : 'small');
+      sellBtn.title = tr('Sell safe vendor trash and non-upgrade gear across generated companions without a nearby merchant. Account Alts keep their items unless cleaned on their Inventory tab.');
+      parent.appendChild(bagRow);
     }
   }
 
@@ -436,6 +518,10 @@
     var xhr = new XMLHttpRequest(), mutation = values !== null, finished = false, watchdog;
 
     var rosterArgs = {page:rosterPage, search:byId('roster-search').value, filter:currentView === 'roster' && rosterView === 'presets' ? 'all' : collectionFilter(), sort:byId('roster-sort').value};
+    var detailTarget = activeBot(selectedBot);
+    var wantsItems = currentView === 'party' && detailTarget != null && (botTab === 'equipment' || botTab === 'mail');
+    rosterArgs.detailBot = wantsItems ? detailTarget.id : 0;
+    rosterArgs.needOwnerBag = (wantsItems && botTab === 'equipment' && (subTabs.equipment || 'profile') === 'transfer') || !!mailTarget ? 1 : 0;
     if (currentView === 'party' && botTab === 'care' && subTabs.care === 'benefits' && inspecting && selectedBot != null) rosterArgs.benefitBot = selectedBot;
     xhr.open(mutation ? 'POST' : 'GET', '/market/companions/' + (mutation ? 'action' : 'state?session_id=' + encodeURIComponent(session) + '&' + encode(rosterArgs)), true);
     xhr.timeout = 30000;
@@ -449,34 +535,44 @@
 
       var result;
 
-      try { result = JSON.parse(xhr.responseText); } catch (ignore) { clearPendingRecruit(); if (state) state.request = ''; notice(tr('Companions is unavailable. Refresh before trying again.'), true); return; }
+      try { result = JSON.parse(xhr.responseText); } catch (ignore) { pendingPresetEdit = pendingRename = pendingTransferPick = null; clearPendingRecruit(); if (state) state.request = ''; notice(tr('Companions is unavailable. Refresh before trying again.'), true); return; }
 
       if (!result || xhr.status !== 200 || result.error) {
+        pendingPresetEdit = pendingRename = pendingTransferPick = null;
         clearPendingRecruit(); if (state) state.request = ''; notice(companionNotice(result && result.error, values && values.action) || tr('Refresh Companions to reconnect.'), true);
         // A refused action spends its nonce: fetch one fresh state now, under the same message.
         if (mutation && xhr.status === 400 && state) { keepNotice = true; request(null); }
         return;
       }
 
-      if (!result || !Array.isArray(result.active) || !Array.isArray(result.roster) || !Array.isArray(result.quests) || !Array.isArray(result.classes) || !Array.isArray(result.roles) || typeof result.request !== 'string' || !result.request) { clearPendingRecruit(); if (state) state.request = ''; notice(tr('Companion data is incomplete. Refresh before trying again.'),true); return; }
+      if (!result || !Array.isArray(result.active) || !Array.isArray(result.roster) || !Array.isArray(result.quests) || !Array.isArray(result.classes) || !Array.isArray(result.roles) || typeof result.request !== 'string' || !result.request) { pendingPresetEdit = pendingRename = pendingTransferPick = null; clearPendingRecruit(); if (state) state.request = ''; notice(tr('Companion data is incomplete. Refresh before trying again.'),true); return; }
 
       if (mutation && values.action === 'spacing') { for (var d = 0; d < result.active.length; d++) if (result.active[d].name === values.name && Number(result.active[d].ownerSpacing) === Number(values.ownerSpacing) && Number(result.active[d].attackSpacing) === Number(values.attackSpacing)) delete spacingDrafts[result.active[d].id]; }
 
       if (mutation && values.action === 'carebudget') { for (var d = 0; d < result.active.length; d++) if (result.active[d].name === values.name && String(result.active[d].reserve) === String(values.reserve) && String(result.active[d].dailyBudget) === String(values.dailyBudget)) delete careDrafts[result.active[d].id]; }
 
+      if (mutation && values.action === 'editparty' && pendingPresetEdit && String(pendingPresetEdit) === String(values.preset)) { presetEdit = null; pendingPresetEdit = null; }
+      if (mutation && values.action === 'renamebot' && pendingRename && pendingRename.name === values.name) { if (cardRenames[pendingRename.id] === pendingRename.value) delete cardRenames[pendingRename.id]; pendingRename = null; }
+      if (mutation && (values.action === 'transfer' || values.action === 'companiontransfer' || values.action === 'sendalt') && pendingTransferPick) { if (String(transferPick[pendingTransferPick.key]) === String(pendingTransferPick.item)) transferPick[pendingTransferPick.key] = null; pendingTransferPick = null; }
+      if (mutation && values.action === 'helpabandon') helpAbandon = '';
+
       receivedAt = new Date().getTime();
       if (followup && (!recycleFlow || pendingRecycle === recycleFlow)) { state = result; invalidateViews(); request(followup); return; }
-      // Refresh is explicit. Keep an unchanged visible panel instead of rebuilding it.
-      var fingerprint = viewPrint(result);
-      if (!mutation && state && fingerprint === lastFingerprint) { state = result; invalidateViews(); quietUpdate(); advanceRecycling(); return; }
-      lastFingerprint = fingerprint;
+      // Refresh is explicit. Keep an unchanged visible panel instead of rebuilding it; skip fingerprint cost on mutations.
+      if (mutation) {
+        lastFingerprint = null;
+      } else {
+        var fingerprint = viewPrint(result);
+        if (state && fingerprint === lastFingerprint) { state = result; invalidateViews(); quietUpdate(); advanceRecycling(); return; }
+        lastFingerprint = fingerprint;
+      }
       state = result; invalidateViews(); render(); restoreFocus(focus); if (!holdNotice) notice(companionNotice(result.notice, values && values.action) || fmt('Connected as {name}. Refresh when you want updated status.', {name: result.owner}), false);
       if (mutation && values.action === 'helptrack' && window.AionObject && AionObject.HelpRequestTrack) AionObject.HelpRequestTrack();
       advanceRecycling();
 
     };
 
-    function interrupted() { if (finish()) { clearPendingRecruit(); if (state) state.request = ''; notice(tr('Connection interrupted. Refresh to check the result before retrying.'), true); } }
+    function interrupted() { if (finish()) { pendingPresetEdit = pendingRename = pendingTransferPick = null; clearPendingRecruit(); if (state) state.request = ''; notice(tr('Connection interrupted. Refresh to check the result before retrying.'), true); } }
 
     xhr.onerror = xhr.ontimeout = interrupted;
 
@@ -489,8 +585,6 @@
   }
 
   function setBusy() {
-    skinSelects(document);
-
     var controls = document.querySelectorAll(busy ? 'button,select,input' : '[data-disabled]');
 
     for (var i = 0; i < controls.length; i++) {
@@ -603,8 +697,8 @@
     var keys = Object.keys(value).sort(); for (i = 0; i < keys.length; i++) out.push(JSON.stringify(keys[i]) + ':' + canon(value[keys[i]]));
     return '{' + out.join(',') + '}';
   }
-  var VIEW_KEYS = { party: ['active', 'team', 'teamKind', 'recruitRemaining', 'limit', 'enabled', 'generatedEnabled', 'ownerBag', 'ownerKinah', 'movable', 'companionMovable', 'collectionRenown', 'benefits', 'recycleQuote', 'recyclingEnabled', 'recycleReceivers', 'roles', 'owner'],
-    roster: ['roster', 'rosterTotal', 'rosterPage', 'presets', 'savedBots', 'presetLimit', 'recruitRemaining', 'enabled', 'generatedEnabled', 'recyclingEnabled', 'recycleReceivers', 'ownerBag', 'ownerKinah', 'roles'],
+  var VIEW_KEYS = { party: ['active', 'team', 'teamKind', 'recruitRemaining', 'limit', 'enabled', 'generatedEnabled', 'ownerBagLoaded', 'ownerBag', 'ownerKinah', 'movable', 'companionMovable', 'collectionRenown', 'benefits', 'recycleQuote', 'recyclingEnabled', 'recycleReceivers', 'roles', 'owner'],
+    roster: ['roster', 'rosterTotal', 'rosterPage', 'presets', 'savedBots', 'presetLimit', 'recruitRemaining', 'enabled', 'generatedEnabled', 'recyclingEnabled', 'recycleReceivers', 'ownerBagLoaded', 'ownerBag', 'ownerKinah', 'roles'],
     create: ['classes', 'startingClasses', 'creationJourney', 'generatedCount', 'freeGeneratedCount', 'generatedLimit', 'enabled', 'generatedEnabled', 'generatedRandomLooks', 'recruitRemaining', 'tickets'],
     quests: ['active', 'quests', 'helpRequest', 'helpRequests', 'helpMax', 'helpPosts'] };
   function viewPrint(result) {
@@ -767,6 +861,7 @@
       button(confirm,tr('Confirm'),values(teamConfirmation.operation,{member:teamConfirmation.member || '',confirm:'yes'}),teamConfirmation.operation === 'kick' && !team.canLead,'danger');
       localButton(confirm,tr('Cancel'),function () { teamConfirmation = null; renderTeamControls(); },'secondary'); parent.appendChild(confirm);
     }
+    skinSelects(byId('team-controls'));
     setBusy();
   }
 
@@ -887,7 +982,7 @@
       var actions = node('div', null, 'preset-actions');
       if (editing) {
         var save = button(actions, tr('Save changes'), {}, !members.length, 'primary small');
-        save.onclick = function () { var spec = []; for (var m = 0; m < presetEdit.members.length; m++) spec.push(presetEdit.members[m].id + ':' + presetEdit.members[m].role + ':' + presetEdit.members[m].order); act({ action: 'editparty', preset: preset.id, presetName: presetEdit.name, members: spec.join(',') }); presetEdit = null; };
+        save.onclick = function () { var spec = []; for (var m = 0; m < presetEdit.members.length; m++) spec.push(presetEdit.members[m].id + ':' + presetEdit.members[m].role + ':' + presetEdit.members[m].order); pendingPresetEdit = preset.id; act({ action: 'editparty', preset: preset.id, presetName: presetEdit.name, members: spec.join(',') }); };
         localButton(actions, tr('Cancel'), function () { presetEdit = null; renderPresets(); }, 'quiet small');
       } else {
         button(actions, tr('Summon'), { action: 'loadparty', preset: preset.id }, !state.enabled, 'primary small');
@@ -921,6 +1016,7 @@
       }
       parent.appendChild(card);
     }(presets[i]));
+    skinSelects(parent);
   }
 
   // Class illustrations are deliberately separate from a character's saved native face/equipment.
@@ -1078,7 +1174,8 @@
         field.type = 'text'; field.maxLength = 16; field.placeholder = tr('New name'); field.value = renamed; field.setAttribute('aria-label', 'New name for ' + character.name);
         field.oninput = function () { cardRenames[id] = field.value; };
         rename.appendChild(field);
-        localButton(rename, tr('Rename'), function () { var wanted = field.value; delete cardRenames[id]; act({ action:'renamebot', name:character.name, newName:wanted }); });
+        var renameBtn = localButton(rename, tr('Rename'), function () { var wanted = field.value; pendingRename = { id: id, name: character.name, value: wanted }; act({ action:'renamebot', name:character.name, newName:wanted }); });
+        field.onkeydown = function (event) { if ((event.which || event.keyCode) === 13) { event.preventDefault(); renameBtn.onclick(); } };
         actions.appendChild(rename);
       }
     }
@@ -1160,7 +1257,8 @@
     byId('roster-results').textContent = total ? fmt('Showing {first}–{last} of {total} companions', {first: rosterPage * pageSize + 1, last: rosterPage * pageSize + end, total: total}) : tr('No companions match your search.');
     byId('roster-page').textContent = fmt('Page {page} of {total}', {page: rosterPage + 1, total: pages}); byId('roster-prev').disabled = rosterPage === 0; byId('roster-next').disabled = rosterPage >= pages - 1;
     var mailPanel = byId('mail-alt-panel'); clear(mailPanel); if (mailTarget) renderMailAlt(mailPanel);
-    if (!rows.length) parent.appendChild(node('div', state.roster.length ? tr('Try another name, class or filter.') : tr('Your roster is empty. Create a companion to get started.'), 'empty'));
+    var filtered = !!(query || filter !== 'all' || (byId('roster-class') && byId('roster-class').value !== 'all') || (byId('roster-rank') && byId('roster-rank').value !== 'all') || (byId('roster-rarity') && byId('roster-rarity').value !== 'all'));
+    if (!rows.length) parent.appendChild(node('div', filtered ? tr('No companions match your search. Try another name, class or filter.') : tr('Your roster is empty. Create a companion to get started.'), 'empty'));
 
     var classSelect = byId('roster-class');
     if (classSelect && classSelect.options.length === 1) {
@@ -1204,8 +1302,8 @@
     var row = node('p', null, 'overview-row'); row.appendChild(node('span', title)); row.appendChild(node('strong', String(value))); tile.appendChild(row);
   }
   function overviewBoard(body, bot) {
-    var grid = node('div', null, 'overview-grid'), items = bot.inventory || [], worn = 0, carried = 0, ready = 0;
-    for (var i = 0; i < items.length; i++) { if (items[i].equipped) worn++; else carried++; }
+    var grid = node('div', null, 'overview-grid'), items = bot.inventory || [], worn = bot.wornCount != null ? bot.wornCount : 0, carried = bot.carriedCount != null ? bot.carriedCount : 0, ready = 0;
+    if (bot.wornCount == null || bot.carriedCount == null) { worn = 0; carried = 0; for (var i = 0; i < items.length; i++) { if (items[i].equipped) worn++; else carried++; } }
     for (var q = 0; q < (bot.quests || []).length; q++) if (bot.quests[q].ready) ready++;
     var now = overviewTile(grid, 'Right now', 'activity');
     overviewRow(now, 'Status', bot.closing ? 'Saving and dismissing' : bot.dead ? 'Waiting for resurrection' : label(bot.status));
@@ -1236,7 +1334,11 @@
 
     var health = node('div', null, 'vitals'); vitals(health, 'Health', bot.health, 'health'); vitals(health, 'Mana', bot.mana, 'mana'); if (bot.xp != null) vitals(health, 'XP', bot.xp, 'xp'); header.appendChild(health); card.appendChild(header);
 
-    if (bot.generated || bot.temporary) button(header, 'Save ' + originLabel(true, false, bot.growth), { action: 'savebot', name: bot.name }, bot.closing, 'secondary');
+    var headerActions = node('div', null, 'bot-header-actions');
+    if (bot.generated || bot.temporary) button(headerActions, 'Save ' + originLabel(true, false, bot.growth), { action: 'savebot', name: bot.name }, bot.closing, 'secondary');
+    var dismissBtn = button(headerActions, tr('Dismiss'), { action: 'dismiss', name: bot.name }, bot.closing, 'secondary');
+    dismissBtn.title = tr('Dismiss this companion from your active party. Saved progress and roster entry are kept.');
+    header.appendChild(headerActions);
     var tabs = node('nav', null, 'tabs bot-tabs'), names = [['overview','Overview'],['behavior','Behavior'],['equipment','Equipment'],['mail','Mail'],['quests','Quests'],['care','Care'],['activity','Activity']]; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', fmt('{name} details', {name: bot.name}));
 
     for (var t = 0; t < names.length; t++) (function (name, title) { var tab = localButton(tabs, title, function () { captureDrafts(); botTab = name; renderSelection(true); var selected = byId('bot-tab-' + name); if (selected) selected.focus(); }, botTab === name ? 'selected' : ''); tab.id = 'bot-tab-' + name; tab.setAttribute('role','tab'); tab.setAttribute('aria-controls','bot-content'); tab.setAttribute('aria-selected',botTab === name ? 'true' : 'false'); tab.tabIndex = botTab === name ? 0 : -1; }(names[t][0], names[t][1])); card.appendChild(tabs);
@@ -1284,40 +1386,78 @@
 
     } else if (botTab === 'equipment') {
 
-      if (bot.temporary && (bot.stigmaBuilds || []).length) renderStigmaBuilds(subPanel(body,'build',tr('Stigma build')), bot);
-      if (bot.loadout) renderLoadout(subPanel(body,'saved',tr('Saved gear')), bot);
-      if (!ticketRecruit(bot.growth)) renderGearPolicy(subPanel(body,'policy',tr('Equipment rules')), bot);
-      var equipped = [], carried = [];
-      for (var i = 0; i < bot.inventory.length; i++) (bot.inventory[i].equipped ? equipped : carried).push(bot.inventory[i]);
-      var profile = subPanel(body,'profile',tr('Character equipment')); renderProfile(profile,bot,equipped);
-      var inventory = subPanel(body,'inventory',tr('Inventory'));
-      inventory.appendChild(node('p',tr('Items belong to this companion. Hover for native item details; select a slot for available actions.'),'hint'));
-      itemGrid(inventory,bot,carried,'inventory','Inventory (' + carried.length + (bot.inventoryLimit != null ? ' / ' + bot.inventoryLimit : '') + ')',renderItem);
-      renderTransfer(subPanel(body,'transfer',tr('Transfer items')),bot);
+      if (bot.inventoryLoaded === false) {
+        var loadingBox = subPanel(body, subTabs.equipment || 'profile', tr('Equipment'));
+        loadingBox.appendChild(node('p', fmt('Loading equipment for {name}\u2026', {name: bot.name}), 'hint'));
+        queueDetailLoad('equip|' + bot.id);
+      } else {
+        detailLoadKey = '';
+        var equipped = [], carried = [];
+        for (var i = 0; i < (bot.inventory || []).length; i++) (bot.inventory[i].equipped ? equipped : carried).push(bot.inventory[i]);
+        body._builders = {};
+        if (bot.temporary && (bot.stigmaBuilds || []).length) {
+          subPanel(body,'build',tr('Stigma build'));
+          body._builders.build = function (panel) { renderStigmaBuilds(panel, bot); };
+        }
+        if (bot.loadout) {
+          subPanel(body,'saved',tr('Saved gear'));
+          body._builders.saved = function (panel) { renderLoadout(panel, bot); };
+        }
+        subPanel(body,'policy',tr('Equipment rules'));
+        body._builders.policy = function (panel) { renderGearPolicy(panel, bot); };
 
-      var warehousePanel = subPanel(body,'warehouse',tr('Private warehouse')), legionPanel = subPanel(body,'legion',tr('Legion storage'));
-      if (bot.world) { warehousePanel.appendChild(node('p',tr('Independent bots retain ownership of their private warehouse.'),'empty-state')); legionPanel.appendChild(node('p',tr('Inviting an independent bot does not grant access to its stored possessions.'),'empty-state')); }
-      if (!bot.world) {
-        var warehouse = bot.warehouse || [];
-        warehousePanel.appendChild(node('h3', 'Private warehouse (' + warehouse.length + ' / ' + (bot.warehouseLimit || 0) + ')'));
-        warehousePanel.appendChild(node('p', bot.warehouseReason || tr('Deposit or withdraw a whole stack while you and your companion are beside the same warehouse keeper. Items stay owned by this companion.'), 'hint availability-note'));
-        if (!warehouse.length) warehousePanel.appendChild(node('p', tr('The companion\u2019s private warehouse is empty.'), 'empty'));
-        itemGrid(warehousePanel,bot,warehouse,'warehouse',tr('Stored items'),renderWarehouseItem);
-        var deposits = bot.inventory || [], bankable = [], legionable = [];
-        for (var d = 0; d < deposits.length; d++) { if (deposits[d].bankable) bankable.push(deposits[d]); if (deposits[d].legionStorable) legionable.push(deposits[d]); }
-        itemGrid(warehousePanel,bot,bankable,'bankdeposit',tr('Inventory available to deposit'),function(parent,bot,item) { var row = node('div',null,'item'); itemHeading(row,item); button(row,tr('Deposit whole stack'),{action:'bankdeposit',name:bot.name,item:item.id},bot.closing || !bot.warehouseAvailable); parent.appendChild(row); });
-        var shared = bot.legionStorage || [];
-        legionPanel.appendChild(node('h3', 'Legion storage: ' + (bot.legionStorageName || 'No access') + ' (' + shared.length + ' / ' + (bot.legionStorageLimit || 0) + ')'));
-        legionPanel.appendChild(node('p', bot.legionStorageReason || tr('Deposit a whole stack beside the legion keeper. Deposited items belong to the legion and can be withdrawn by members with native withdrawal rights.'), 'hint availability-note'));
-        if (!shared.length) legionPanel.appendChild(node('p', tr('No legion items to display.'), 'empty'));
-        itemGrid(legionPanel,bot,shared,'legion',tr('Legion items'),function(parent,bot,item) { var row = node('div',null,'item'); itemHeading(row,item); row.appendChild(node('p',tr('Legion-owned item. Use the native legion warehouse for withdrawals.'),'hint')); parent.appendChild(row); });
-        itemGrid(legionPanel,bot,legionable,'legiondeposit',tr('Inventory available to deposit'),function(parent,bot,item) { var row = node('div',null,'item'); itemHeading(row,item); button(row,tr('Deposit whole stack to legion'),{action:'legiondeposit',name:bot.name,item:item.id},bot.closing || !bot.legionStorageAvailable); parent.appendChild(row); });
+        subPanel(body,'profile',tr('Character equipment'));
+        body._builders.profile = function (panel) { renderProfile(panel, bot, equipped); };
 
+        subPanel(body,'inventory',tr('Inventory'));
+        body._builders.inventory = function (panel) { renderInventoryPanel(panel, bot, carried); };
+
+        subPanel(body,'transfer',tr('Transfer items'));
+        body._builders.transfer = function (panel) {
+          if (state && state.ownerBagLoaded === false) {
+            panel.removeAttribute('data-built');
+            if (!panel.querySelector('.transfer-loading')) panel.appendChild(node('p', tr('Loading your bag\u2026'), 'hint transfer-loading'));
+            queueDetailLoad('transfer|' + bot.id);
+            return;
+          }
+          renderTransfer(panel, bot);
+        };
+
+        subPanel(body,'warehouse',tr('Private warehouse'));
+        body._builders.warehouse = function (panel) {
+          if (bot.world) { panel.appendChild(node('p',tr('Independent bots retain ownership of their private warehouse.'),'empty-state')); return; }
+          var warehouse = bot.warehouse || [];
+          panel.appendChild(node('h3', 'Private warehouse (' + warehouse.length + ' / ' + (bot.warehouseLimit || 0) + ')'));
+          panel.appendChild(node('p', bot.warehouseReason || tr('Deposit or withdraw a whole stack outside combat. Items stay owned by this companion.'), 'hint availability-note'));
+          if (!warehouse.length) panel.appendChild(node('p', tr('The companion\u2019s private warehouse is empty.'), 'empty'));
+          itemGrid(panel,bot,warehouse,'warehouse',tr('Stored items'),renderWarehouseItem);
+          var bankable = [];
+          for (var d = 0; d < carried.length; d++) if (carried[d].bankable) bankable.push(carried[d]);
+          itemGrid(panel,bot,bankable,'bankdeposit',tr('Inventory available to deposit'),function(parent,bot,item) { var row = rawNode('div',null,'item'); itemHeading(row,item); var dep = button(row,tr('Deposit whole stack'),{action:'bankdeposit',name:bot.name,item:item.id},bot.closing || !bot.warehouseAvailable); if (!bot.warehouseAvailable && bot.warehouseReason) dep.title = tr(bot.warehouseReason); parent.appendChild(row); });
+        };
+
+        subPanel(body,'legion',tr('Legion storage'));
+        body._builders.legion = function (panel) {
+          if (bot.world) { panel.appendChild(node('p',tr('Inviting an independent bot does not grant access to its stored possessions.'),'empty-state')); return; }
+          var shared = bot.legionStorage || [];
+          panel.appendChild(node('h3', 'Legion storage: ' + (bot.legionStorageName || 'No access') + ' (' + shared.length + ' / ' + (bot.legionStorageLimit || 0) + ')'));
+          panel.appendChild(node('p', bot.legionStorageReason || tr('Deposit a whole stack outside combat. Deposited items belong to the legion and can be withdrawn by members with native withdrawal rights.'), 'hint availability-note'));
+          if (!shared.length) panel.appendChild(node('p', tr('No legion items to display.'), 'empty'));
+          itemGrid(panel,bot,shared,'legion',tr('Legion items'),function(parent,bot,item) { var row = rawNode('div',null,'item'); itemHeading(row,item); row.appendChild(node('p',tr('Legion-owned item. Use the native legion warehouse for withdrawals.'),'hint')); parent.appendChild(row); });
+          var legionable = [];
+          for (var d = 0; d < carried.length; d++) if (carried[d].legionStorable) legionable.push(carried[d]);
+          itemGrid(panel,bot,legionable,'legiondeposit',tr('Inventory available to deposit'),function(parent,bot,item) { var row = rawNode('div',null,'item'); itemHeading(row,item); var ldep = button(row,tr('Deposit whole stack to legion'),{action:'legiondeposit',name:bot.name,item:item.id},bot.closing || !bot.legionStorageAvailable); if (!bot.legionStorageAvailable && bot.legionStorageReason) ldep.title = tr(bot.legionStorageReason); parent.appendChild(row); });
+        };
       }
 
     } else if (botTab === 'mail') {
       if (bot.world) { body.appendChild(node('p', tr('World bots retain their private mailbox. Inviting one does not grant access to its mail or money.'), 'hint')); }
+      else if (bot.inventoryLoaded === false) {
+        body.appendChild(node('p', fmt('Loading mail items for {name}\u2026', {name: bot.name}), 'hint'));
+        queueDetailLoad('mail|' + bot.id);
+      }
       else {
+        detailLoadKey = '';
         var inbox = subPanel(body,'inbox',tr('Inbox')), send = subPanel(body,'send','Send to ' + state.owner);
         var mails = bot.mail || [], locked = bot.closing || !bot.mailAvailable;
         inbox.appendChild(node('h3', 'Mailbox (' + (bot.mailCount || 0) + ')'));
@@ -1348,6 +1488,7 @@
           if (!/^[1-9][0-9]{0,18}$/.test(money.value) || money.value.length === 19 && money.value > '9223372036854775807') { notice(tr('Enter a positive whole Kinah amount within the native currency limit.'), true);return; }
           act({ action:'mailsendkinah',name:bot.name,kinah:money.value });
         };
+        money.onkeydown = function (event) { if ((event.which || event.keyCode) === 13 && !moneyButton.disabled) { event.preventDefault(); moneyButton.onclick(); } };
       }
 
     } else if (botTab === 'quests') {
@@ -1375,8 +1516,70 @@
 
     else { body.appendChild(node('h3', tr('Recent activity'))); if (!bot.announcements || !bot.announcements.length) body.appendChild(node('p', tr('Companion announcements will appear here.'), 'empty')); else for (var msg = bot.announcements.length - 1; msg >= 0; msg--) body.appendChild(node('p', bot.announcements[msg], 'activity-row')); }
 
-    parent.appendChild(card); renderSubTabs(body,bot); compactHelp(body); setBusy();
+    parent.appendChild(card); renderSubTabs(body,bot); compactHelp(body); skinSelects(card); setBusy();
 
+  }
+
+  function renderInventoryPanel(panel, bot, carried) {
+    panel.appendChild(node('p', tr('Items belong to this companion. Sell junk or individual sellable items directly from here without needing a nearby merchant. Hover for native item details; select a slot for available actions.'), 'hint'));
+    var junkItems = [], boxItems = [], junkValue = 0;
+    for (var i = 0; i < carried.length; i++) {
+      if (carried[i].junk) { junkItems.push(carried[i]); junkValue += Number(carried[i].sellPrice) || 0; }
+      if (carried[i].openable) boxItems.push(carried[i]);
+    }
+    var freeSlots = bot.freeSlots != null ? bot.freeSlots : Math.max(0, (bot.inventoryLimit || 0) - carried.length);
+    var toolbar = rawNode('div', null, 'bag-toolbar'), meta = rawNode('div', null, 'bag-toolbar-meta');
+    meta.appendChild(rawNode('span', freeSlots + (bot.inventoryLimit != null ? ' / ' + bot.inventoryLimit : '') + ' ' + tr('free slots'), 'status-pill'));
+    if (freeSlots < 15) meta.appendChild(rawNode('span', tr('Low-value junk loot is paused below 15 free slots (quest items, upgrades, Kinah and valuables are still looted).'), 'bag-low-note'));
+    toolbar.appendChild(meta);
+    if (!bot.world) {
+      var actions = rawNode('div', null, 'bag-toolbar-actions');
+      var sellLabel = junkItems.length > 0
+        ? tr('Sell junk') + ' (' + junkItems.length + ' \u00b7 ' + formatNumber(junkValue) + ' Kinah)'
+        : tr('Sell junk') + ' (0)';
+      var sellBtn = button(actions, sellLabel, { action: 'selljunk', name: bot.name }, bot.closing || bot.dead || !junkItems.length, junkItems.length > 0 ? 'primary small' : 'small');
+      sellBtn.title = tr('Sells gray vendor trash and unenhanced non-upgrade gear/accessories directly for Kinah without needing a nearby merchant.');
+      var boxLabel = tr('Open reward boxes') + ' (' + boxItems.length + ')';
+      var boxBtn = button(actions, boxLabel, { action: 'openboxes', name: bot.name }, bot.closing || bot.dead || !boxItems.length, 'small');
+      boxBtn.title = tr('Opens safe reward boxes and pouches while bag space remains.');
+      toolbar.appendChild(actions);
+    }
+    panel.appendChild(toolbar);
+
+    var filterBar = rawNode('div', null, 'bag-filters'), gridHost = rawNode('div', null, 'bag-grid-host');
+    var activeFilter = inventoryFilters[bot.id] || 'all';
+    if (activeFilter === 'junk' && !junkItems.length) activeFilter = 'all';
+    if (activeFilter === 'boxes' && !boxItems.length) activeFilter = 'all';
+    inventoryFilters[bot.id] = activeFilter;
+    var filterDefs = [
+      ['all', tr('All') + ' (' + carried.length + ')', carried],
+      ['junk', tr('Junk') + ' (' + junkItems.length + ')', junkItems],
+      ['boxes', tr('Reward boxes') + ' (' + boxItems.length + ')', boxItems]
+    ];
+    var filterButtons = [];
+    function drawFiltered(key) {
+      inventoryFilters[bot.id] = key;
+      for (var fb = 0; fb < filterButtons.length; fb++) {
+        var on = filterButtons[fb].key === key;
+        filterButtons[fb].el.className = 'small' + (on ? ' on' : '');
+        filterButtons[fb].el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      var list = carried, heading = 'Inventory (' + carried.length + (bot.inventoryLimit != null ? ' / ' + bot.inventoryLimit : '') + ')';
+      if (key === 'junk') { list = junkItems; heading = tr('Safe junk items') + ' (' + junkItems.length + ')'; }
+      else if (key === 'boxes') { list = boxItems; heading = tr('Reward boxes') + ' (' + boxItems.length + ')'; }
+      clear(gridHost);
+      itemGrid(gridHost, bot, list, 'inventory', heading, renderItem);
+      if (busy) setBusy();
+    }
+    for (var f = 0; f < filterDefs.length; f++) (function (def) {
+      var btn = localButton(filterBar, def[1], function () { drawFiltered(def[0]); }, 'small' + (activeFilter === def[0] ? ' on' : ''));
+      btn.setAttribute('aria-pressed', activeFilter === def[0] ? 'true' : 'false');
+      if (def[0] !== 'all' && !def[2].length) btn.disabled = true;
+      filterButtons.push({ key: def[0], el: btn });
+    }(filterDefs[f]));
+    panel.appendChild(filterBar);
+    panel.appendChild(gridHost);
+    drawFiltered(activeFilter);
   }
 
   function renderQuestions(parent, bot) {
@@ -1436,15 +1639,15 @@
   }
   function renderHelpRequests() {
     // Several requests at once (owner 8 Nov): one panel per accepted request, each with its own controls.
-    var parent = byId('help-requests'), mines = state.helpRequests || (state.helpRequest && state.helpRequest.key ? [state.helpRequest] : []), all = state.helpPosts || [], posts = [], helpable = 0, busy = {}, open = [];
+    var parent = byId('help-requests'), mines = state.helpRequests || (state.helpRequest && state.helpRequest.key ? [state.helpRequest] : []), all = state.helpPosts || [], posts = [], helpable = 0, busyBots = {}, open = [];
     function live(m) { return !!(m && m.key && m.status !== 'CLAIMED' && m.status !== 'ABANDONED'); }
-    for (var m = 0; m < mines.length; m++) if (live(mines[m])) { open.push(mines[m]); busy[mines[m].bot] = true; }
+    for (var m = 0; m < mines.length; m++) if (live(mines[m])) { open.push(mines[m]); busyBots[mines[m].bot] = true; }
     var limit = state.helpMax || 1, full = open.length >= limit; clear(parent);
     function redraw() { keepScroll(renderHelpRequests); }
-    for (var i = 0; i < all.length; i++) if (!busy[all[i].bot]) { posts.push(all[i]); if (all[i].eligible) helpable++; }
+    for (var i = 0; i < all.length; i++) if (!busyBots[all[i].bot]) { posts.push(all[i]); if (all[i].eligible) helpable++; }
     var board = node('div', null, 'quest-board help-board'), head = node('div', null, 'quest-board-head'), reward = (mines[0] && mines[0].reward) || (posts[0] && posts[0].reward) || '';
     head.appendChild(node('h3', tr('Help requests') + (open.length ? ' (' + open.length + '/' + limit + ')' : ''))); board.appendChild(head); parent.appendChild(board);
-    board.appendChild(node('p', fmt("Accept a world companion's request, then join through its group invitation. You can help up to {limit} at once. {reward}", {limit: limit, reward: reward}), 'hint'));
+    board.appendChild(node('p', fmt("Accept a world companion's request to join their party automatically. You can help up to {limit} at once. {reward}", {limit: limit, reward: reward}), 'hint'));
     mines.forEach(function (mine) {
       if (!mine || !mine.key) return;
       var active = live(mine), panel = node('div', null, 'help-mine'), title = node('div', null, 'help-mine-head');
@@ -1455,7 +1658,10 @@
         button(controls, tr('Track'), { action:'helptrack', key:mine.key }, !mine.myCharacter || !(window.AionObject && AionObject.HelpRequestTrack));
         button(controls, tr('Collect reward'), { action:'helpclaim', key:mine.key }, mine.status !== 'COMPLETE');
         localButton(controls, tr('Abandon request'), function () { helpAbandon = mine.key; redraw(); }, 'quiet');
-        if (helpAbandon === mine.key) button(controls, tr('Confirm abandon'), { action:'helpabandon', key:mine.key }, false);
+        if (helpAbandon === mine.key) {
+          button(controls, tr('Confirm abandon'), { action:'helpabandon', key:mine.key }, false, 'danger');
+          localButton(controls, tr('Cancel'), function () { helpAbandon = ''; redraw(); }, 'secondary');
+        }
         if (!mine.myCharacter) panel.appendChild(node('p', tr('Track this request on the character that accepted it.'), 'hint'));
         if (mine.status === 'REVISED' || mine.status === 'CANCELLED' || mine.status === 'RESOLVED') panel.appendChild(node('p', tr('This request ended or changed. Credit you already earned stays, but no partial reward is paid.'), 'hint'));
       }
@@ -1549,21 +1755,43 @@
   // Stigma builds (config/playerbots/stigma-builds.properties): the chosen build's Stigmas are equipped first, out of combat.
   // Item transfer: your bag on the left, the companion's on the right; one whole stack or a Kinah amount per move.
   var keepNotice = false, transferPick = {}, pendingTransfer = null, pendingTransferTimer = null, pendingRecycle = null, recycleTimer = null, recyclePoll = null, recycleSource = null, mailTarget = null;
-  function bagGrid(parent, title, items, key) {
-    var box = node('section', null, 'bag'), grid = node('div', null, 'cube-grid');
+  function bagGrid(parent, title, items, key, onSelect) {
+    var box = rawNode('section', null, 'bag'), grid = rawNode('div', null, 'cube-grid');
     box.appendChild(node('h3', title));
-    for (var i = 0; i < items.length; i++) (function (item) {
-      var cell = node('div', null, 'cube-cell'), tile = node('button', null, 'cube-slot' + (String(transferPick[key]) === String(item.id) ? ' selected' : ''));
-      cell.appendChild(itemIcon(item, 'cube-icon')); tile.type = 'button'; tile.setAttribute('data-local-control', 'true');
+    var frag = document.createDocumentFragment(), byItemId = {}, selectedTile = null, picked = null;
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i], idStr = String(item.id), isSel = String(transferPick[key]) === idStr;
+      var cell = document.createElement('div'); cell.className = 'cube-cell';
+      var tile = document.createElement('button'); tile.className = isSel ? 'cube-slot selected' : 'cube-slot';
+      cell.appendChild(itemIcon(item, 'cube-icon')); tile.type = 'button'; tile.setAttribute('data-local-control', 'true'); tile.setAttribute('data-item-id', idStr);
       tile.title = nativeItemLink(item) || item.name; tile.setAttribute('aria-label', item.name + ', ' + item.count);
-      tile.appendChild(node('span', item.count > 1 ? item.count : '', 'stack-count'));
-      tile.onclick = function () { transferPick[key] = String(transferPick[key]) === String(item.id) ? null : item.id; keepScroll(function () { renderSelection(); renderRoster(); }); };
-      cell.appendChild(tile); grid.appendChild(cell);
-    }(items[i]));
-    if (!items.length) grid.appendChild(node('p', tr('Nothing tradeable here.'), 'empty-cube'));
+      if (item.count > 1) tile.appendChild(rawNode('span', item.count, 'stack-count'));
+      cell.appendChild(tile); frag.appendChild(cell);
+      byItemId[idStr] = { item: item, tile: tile };
+      if (isSel) { selectedTile = tile; picked = item; }
+    }
+    if (items.length) grid.appendChild(frag);
+    else grid.appendChild(node('p', tr('Nothing tradeable here.'), 'empty-cube'));
     box.appendChild(grid);
-    var picked = null; for (var n = 0; n < items.length; n++) if (String(items[n].id) === String(transferPick[key])) picked = items[n];
-    box.appendChild(node('p', picked ? picked.name + ' ×' + picked.count : tr('Select a stack to move it.'), 'bag-pick'));
+    var pickLine = rawNode('p', picked ? picked.name + ' \u00d7' + picked.count : tr('Select a stack to move it.'), 'bag-pick');
+    box.appendChild(pickLine);
+    grid.onclick = function (event) {
+      var target = event && event.target;
+      while (target && target !== grid && target.className.indexOf('cube-slot') === -1) target = target.parentNode;
+      if (!target || target === grid) return;
+      var entry = byItemId[target.getAttribute('data-item-id')];
+      if (!entry) return;
+      if (selectedTile === entry.tile) {
+        selectedTile.className = 'cube-slot';
+        selectedTile = null; picked = null; transferPick[key] = null;
+      } else {
+        if (selectedTile) selectedTile.className = 'cube-slot';
+        selectedTile = entry.tile; selectedTile.className = 'cube-slot selected';
+        picked = entry.item; transferPick[key] = entry.item.id;
+      }
+      pickLine.textContent = picked ? picked.name + ' \u00d7' + picked.count : tr('Select a stack to move it.');
+      if (onSelect) onSelect(picked);
+    };
     parent.appendChild(box); return picked;
   }
   function kinahField(parent, id, text) {
@@ -1576,20 +1804,22 @@
     var ids = (state.movable || {})[bot.name] || [], theirs = [], ownKey = 'own', botKey = 'bot' + bot.id;
     for (var i = 0; i < (bot.inventory || []).length; i++) if (ids.indexOf(bot.inventory[i].id) !== -1) theirs.push(bot.inventory[i]);
     parent.appendChild(node('p', bot.giveOnly ? 'Give a whole tradeable stack or Kinah to ' + bot.name + ' outside combat. Ticket recruits keep what you give them.' : 'Move a whole tradeable stack or Kinah between you and ' + bot.name + ', anywhere outside combat. Equipped, soul-bound and quest items stay where they are.', 'hint'));
-    var layout = node('div', null, 'transfer'), mine = bagGrid(layout, 'Your bag', state.ownerBag || [], ownKey);
+    var layout = node('div', null, 'transfer'), mine = null, picked = null, give = null, take = null;
+    mine = bagGrid(layout, 'Your bag', state.ownerBag || [], ownKey, function (item) { mine = item; if (give) give.disabled = busy || !mine || bot.closing; });
     var middle = node('div', null, 'transfer-arrows');
-    var give = button(middle, tr('Give →'), { action: 'transfer', name: bot.name, direction: 'give', item: mine ? mine.id : 0 }, !mine || bot.closing, 'primary');
+    give = button(middle, tr('Give \u2192'), { action: 'transfer', name: bot.name, direction: 'give', item: mine ? mine.id : 0 }, !mine || bot.closing, 'primary');
     layout.appendChild(middle);
-    var picked = bagGrid(layout, bot.name + '’s bag', theirs, botKey);
-    var take = button(middle, tr('← Take'), { action: 'transfer', name: bot.name, direction: 'take', item: picked ? picked.id : 0 }, !picked || bot.closing || bot.giveOnly, 'primary');
-    give.onclick = function () { transferPick[ownKey] = null; act({ action: 'transfer', name: bot.name, direction: 'give', item: mine.id }); };
-    take.onclick = function () { transferPick[botKey] = null; act({ action: 'transfer', name: bot.name, direction: 'take', item: picked.id }); };
+    picked = bagGrid(layout, bot.name + '\u2019s bag', theirs, botKey, function (item) { picked = item; if (take) take.disabled = busy || !picked || bot.closing || bot.giveOnly; });
+    take = button(middle, tr('\u2190 Take'), { action: 'transfer', name: bot.name, direction: 'take', item: picked ? picked.id : 0 }, !picked || bot.closing || bot.giveOnly, 'primary');
+    give.onclick = function () { if (!mine) return; pendingTransferPick = { key: ownKey, item: mine.id }; act({ action: 'transfer', name: bot.name, direction: 'give', item: mine.id }); };
+    take.onclick = function () { if (!picked) return; pendingTransferPick = { key: botKey, item: picked.id }; act({ action: 'transfer', name: bot.name, direction: 'take', item: picked.id }); };
     parent.appendChild(layout);
     if (bot.giveOnly) parent.appendChild(node('p', tr('Ticket companions keep their items and Kinah. Giving is permanent.'), 'hint'));
     var money = node('div', null, 'transfer-kinah'), amount = kinahField(money, 'transfer-kinah-' + bot.id, 'Kinah (you have ' + (state.ownerKinah || 0) + ')');
-    var giveK = button(money, tr('Give Kinah →'), {}, bot.closing), takeK = button(money, tr('← Take Kinah'), {}, bot.closing || bot.giveOnly);
+    var giveK = button(money, tr('Give Kinah \u2192'), {}, bot.closing), takeK = button(money, tr('\u2190 Take Kinah'), {}, bot.closing || bot.giveOnly);
     giveK.onclick = function () { var k = wholeKinah(amount); if (!k) { notice(tr('Enter a whole Kinah amount.'), true); return; } act({ action: 'transfer', name: bot.name, direction: 'give', kinah: k }); };
     takeK.onclick = function () { var k = wholeKinah(amount); if (!k) { notice(tr('Enter a whole Kinah amount.'), true); return; } act({ action: 'transfer', name: bot.name, direction: 'take', kinah: k }); };
+    amount.onkeydown = function (event) { if ((event.which || event.keyCode) === 13 && !giveK.disabled) { event.preventDefault(); giveK.onclick(); } };
     draftField(amount, bot, 'transfer-kinah'); parent.appendChild(money);
     if (bot.giveOnly) renderCompanionTransfer(parent, bot);
   }
@@ -1604,16 +1834,17 @@
       var candidate = state.active[n];
       if (candidate.id !== bot.id && !candidate.closing && Object.prototype.hasOwnProperty.call(state.companionMovable || {}, candidate.name)) targets.push(candidate.name);
     }
-    var picked = bagGrid(panel, bot.name + '\u2019s transferable items', items, 'collection' + bot.id);
+    var picked = null, send = null;
+    picked = bagGrid(panel, bot.name + '\u2019s transferable items', items, 'collection' + bot.id, function (item) { picked = item; if (send) send.disabled = busy || bot.closing || !picked; });
     if (!targets.length) panel.appendChild(node('p', tr('Recruit another ticket companion from this account to receive items.'), 'hint'));
     else {
       var targetLabel = node('label', tr('Receiving ticket recruit')); panel.appendChild(targetLabel);
       var target = select(panel, targets, targets[0]);
       target.id = 'companion-transfer-target-' + bot.id; targetLabel.htmlFor = target.id;
       draftField(target, bot, 'companion-transfer-target');
-      var send = localButton(panel, tr('Give selected stack'), function () {
+      send = localButton(panel, tr('Give selected stack'), function () {
         if (!picked) return;
-        transferPick['collection' + bot.id] = null;
+        pendingTransferPick = { key: 'collection' + bot.id, item: picked.id };
         act({action:'companiontransfer',name:bot.name,target:target.value,item:picked.id});
       }, 'primary');
       send.disabled = busy || bot.closing || !picked;
@@ -1626,11 +1857,19 @@
     head.appendChild(node('span', tr('Express mail: arrives in their mailbox at once; normal postage applies'), 'preset-meta'));
     var actions = node('div', null, 'preset-actions'); localButton(actions, tr('Close'), function () { mailTarget = null; renderRoster(); }, 'quiet small'); head.appendChild(actions);
     panel.appendChild(head);
-    var picked = bagGrid(panel, 'Your bag', state.ownerBag || [], 'mail');
-    var send = button(panel, tr('Mail this stack'), {}, !picked, 'primary');
-    send.onclick = function () { transferPick.mail = null; act({ action: 'sendalt', alt: mailTarget, item: picked.id }); };
+    if (state && state.ownerBagLoaded === false) {
+      panel.appendChild(node('p', tr('Loading your bag\u2026'), 'hint'));
+      parent.appendChild(panel);
+      queueDetailLoad('mailalt|' + mailTarget);
+      return;
+    }
+    var picked = null, send = null;
+    picked = bagGrid(panel, 'Your bag', state.ownerBag || [], 'mail', function (item) { picked = item; if (send) send.disabled = busy || !picked; });
+    send = button(panel, tr('Mail this stack'), {}, !picked, 'primary');
+    send.onclick = function () { if (!picked) return; pendingTransferPick = { key: 'mail', item: picked.id }; act({ action: 'sendalt', alt: mailTarget, item: picked.id }); };
     var money = node('div', null, 'transfer-kinah'), amount = kinahField(money, 'mail-alt-kinah', 'Kinah (you have ' + (state.ownerKinah || 0) + ')');
     var sendK = button(money, tr('Mail Kinah'), {}, false); sendK.onclick = function () { var k = wholeKinah(amount); if (!k) { notice(tr('Enter a whole Kinah amount.'), true); return; } act({ action: 'sendalt', alt: mailTarget, kinah: k }); };
+    amount.onkeydown = function (event) { if ((event.which || event.keyCode) === 13 && !sendK.disabled) { event.preventDefault(); sendK.onclick(); } };
     panel.appendChild(money); parent.appendChild(panel);
   }
 
@@ -1713,8 +1952,18 @@
   function renderGearPolicy(parent, bot) {
 
     var body = node('div', null, 'gear-policy'); parent.appendChild(body);
+    var rollOptions = ['PASS', 'AFTER_PASS', 'UPGRADES', 'ALL'];
+    var rollHint = tr('After Pass waits for players: passes if any player rolls, or rolls Need on class items if all players pass.');
 
-    if (!bot.temporary) { body.appendChild(node('p', bot.world ? tr('Independent bot: equipment comes from its own earned loot, quests and native shops. Private ownership and progression stay with this bot.') : tr('Player-owned alt: automatic equipment, build and Stigma management are disabled. Your existing setup is preserved; you can equip items manually below.'), 'hint')); return; }
+    if (!bot.temporary || ticketRecruit(bot.growth)) {
+      body.appendChild(node('p', ticketRecruit(bot.growth) ? 'Ticket recruit: equipment is automatic, up to ' + label(bot.growth.rarity) + ' gear rarity.' : bot.world ? tr('Independent bot: equipment comes from its own earned loot, quests and native shops. Private ownership and progression stay with this bot.') : tr('Player-owned alt: automatic equipment, build and Stigma management are disabled. Your existing setup is preserved; you can equip items manually below.'), 'hint'));
+      var rollRow = node('label', tr('Party dice rolls')), rollSelect = select(rollRow, rollOptions, bot.gearRolls || 'UPGRADES');
+      rollSelect.disabled = bot.closing; draftField(rollSelect, bot, 'gear-rolls'); body.appendChild(rollRow);
+      body.appendChild(node('p', rollHint, 'hint'));
+      var saveRolls = button(body, tr('Save dice rolls'), { action: 'gearrolls', name: bot.name }, bot.closing);
+      saveRolls.onclick = function () { act({ action: 'gearrolls', name: bot.name, rolls: rollSelect.value }); };
+      return;
+    }
 
     body.appendChild(node('p', (bot.build || 'Temporary Bot') + '. Automatic native skills and Stigmas follow your role and level. Catch-up gear is checked every level, up to its permanent gear rarity. Only replaced system-generated gear is retired, and never an item saved in a build; earned equipment stays in your inventory.', 'hint'));
 
@@ -1734,7 +1983,9 @@
 
     choice('weapon', 'Preferred weapon', ['AUTO', 'SWORD', '2H_SWORD', 'DAGGER', 'MACE', 'ORB', 'SPELLBOOK', 'POLEARM', 'STAFF', 'BOW', 'HARP', 'GUN', 'CANNON', 'KEYBLADE'], bot.gearWeapon || 'AUTO');
 
-    choice('rolls', 'Party dice rolls', ['PASS', 'UPGRADES', 'ALL'], bot.gearRolls || 'UPGRADES');
+    choice('rolls', 'Party dice rolls', rollOptions, bot.gearRolls || 'UPGRADES');
+
+    body.appendChild(node('p', rollHint, 'hint'));
 
     choice('vendors', 'Buy equipment upgrades at nearby shops', ['false', 'true'], String(!!bot.gearVendors));
 
@@ -1941,7 +2192,7 @@
 
     var body = subPanel(parent,'maintenance',tr('Equipment care')); body.className += ' care-fields'; body.appendChild(node('h3', tr('Equipment care')));
 
-    if (!bot.temporary) { body.appendChild(node('p', bot.world ? tr('Independent bots retain their own care settings and funds.') : tr('Automatic enchanting and extraction apply only to Temporary Bots. Your alt retains its existing items.'), 'hint')); return; }
+    if (!bot.temporary) { body.appendChild(node('p', bot.world ? tr('Independent bots retain their own care settings and funds.') : tr('Automatic enchanting, manastone socketing and extraction apply to Temporary Bots and Ticket Recruits. Your alt retains its existing items.'), 'hint')); return; }
 
     var draft = careDrafts[bot.id];
 
@@ -1949,12 +2200,12 @@
 
     button(body, 'Extract unused loot: ' + (bot.salvage ? 'On' : 'Off'), { action: 'setting', name: bot.name, setting: 'salvage', enabled: !bot.salvage }, bot.closing, bot.salvage ? 'on' : '');
 
-    body.appendChild(node('p', tr('Uses this companion\u2019s own stones, tools and Kinah. Visits nearby real shops when needed. Enchants ordinary equipped armour toward +5 using native success/failure rules. Extracts expendable new loot; protects existing possessions, upgrades, quest items and valuable gear.'), 'hint'));
+    body.appendChild(node('p', tr('Uses this companion\u2019s own stones, manastones, tools and Kinah. Visits nearby real shops and Central Market when needed. Enchants equipped weapons and armour toward the configured cap (+15 by default) and sockets class-appropriate manastones using native success/failure rules. Extracts expendable new loot; protects existing possessions, upgrades, quest items and valuable gear.'), 'hint'));
 
     body = subPanel(parent,'budget',tr('Spending limits'));
     var reserveLabel = node('label', tr('Minimum Kinah reserve (at least 10,000)')), reserve = node('input'); reserve.id = 'care-reserve'; reserve.type = 'text'; reserve.value = draft ? draft.reserve : (bot.reserve == null ? '10000' : bot.reserve); reserve.disabled = bot.closing; reserveLabel.appendChild(reserve); body.appendChild(reserveLabel);
 
-    var budgetLabel = node('label', tr('Daily purchase budget (0 disables purchases)')), budget = node('input'); budget.id = 'care-budget'; budget.type = 'text'; budget.value = draft ? draft.dailyBudget : (bot.dailyBudget == null ? '50000' : bot.dailyBudget); budget.disabled = bot.closing; budgetLabel.appendChild(budget); body.appendChild(budgetLabel);
+    var budgetLabel = node('label', tr('Daily purchase budget (0 disables purchases)')), budget = node('input'); budget.id = 'care-budget'; budget.type = 'text'; budget.value = draft ? draft.dailyBudget : (bot.dailyBudget == null ? '50000000' : bot.dailyBudget); budget.disabled = bot.closing; budgetLabel.appendChild(budget); body.appendChild(budgetLabel);
 
     reserve.oninput = budget.oninput = function () { careDrafts[bot.id] = { reserve: reserve.value, dailyBudget: budget.value }; };
 
@@ -1992,8 +2243,46 @@
 
     }
 
-    if (!bot.world && item.legionStorable) button(row, tr('Deposit to legion'), { action: 'legiondeposit', name: bot.name, item: item.id }, bot.closing || !bot.legionStorageAvailable);
-    if (!bot.world && item.bankable) button(row, tr('Deposit'), { action: 'bankdeposit', name: bot.name, item: item.id }, bot.closing || !bot.warehouseAvailable);
+    if (!bot.world && !item.equipped && item.usable) button(row, tr('Use'), { action: 'useitem', name: bot.name, item: item.id }, bot.closing || bot.dead);
+
+    if (!bot.world && !item.equipped && item.openable) button(row, tr('Open box'), { action: 'openboxes', name: bot.name, item: item.id }, bot.closing || bot.dead, 'primary');
+
+    if (!bot.world && !item.equipped && item.marketBuyable && Number(item.marketBuyPrice) > 0) {
+      var marketCost = Number(item.marketBuyPrice);
+      var ownerKinah = Number(state && state.ownerKinah) || 0;
+      var canAfford = ownerKinah >= marketCost;
+      row.appendChild(rawNode('p', tr('Central Market price') + ': ' + formatNumber(marketCost) + ' Kinah', 'item-meta'));
+      var buyBtn = button(row, tr('Buy at Market Price') + ' (' + formatNumber(marketCost) + ' Kinah)', { action: 'buyfrombot', name: bot.name, item: item.id }, bot.closing || bot.dead || !canAfford, 'primary');
+      buyBtn.title = canAfford
+        ? tr('Buy this stack from your companion at live Central Market price. Kinah goes to the companion and the item moves to your bag.')
+        : tr('Requires') + ' ' + formatNumber(marketCost) + ' Kinah (' + tr('you have') + ' ' + formatNumber(ownerKinah) + ' Kinah).';
+    }
+
+    if (!bot.world && !item.equipped && item.sellable) {
+      var sellBtn = button(row, tr('Sell') + ' (' + formatNumber(item.sellPrice) + ' Kinah)', { action: 'sellitem', name: bot.name, item: item.id }, bot.closing || bot.dead);
+      sellBtn.title = tr('Sell this stack directly for Kinah without needing a nearby merchant.');
+    }
+
+    if (!bot.world && item.legionStorable) {
+      var lbtn = button(row, tr('Deposit to legion'), { action: 'legiondeposit', name: bot.name, item: item.id }, bot.closing || !bot.legionStorageAvailable);
+      if (!bot.legionStorageAvailable && bot.legionStorageReason) lbtn.title = tr(bot.legionStorageReason);
+    }
+    if (!bot.world && item.bankable) {
+      var wbtn = button(row, tr('Deposit'), { action: 'bankdeposit', name: bot.name, item: item.id }, bot.closing || !bot.warehouseAvailable);
+      if (!bot.warehouseAvailable && bot.warehouseReason) wbtn.title = tr(bot.warehouseReason);
+    }
+
+    if (!bot.world && !item.equipped && item.discardable) {
+      var discardWrap = rawNode('div', null, 'discard-wrap'), confirmBox = rawNode('div', null, 'discard-confirm');
+      confirmBox.style.display = 'none';
+      confirmBox.appendChild(rawNode('p', fmt('Permanently discard {item}?', { item: item.name + (item.count > 1 ? ' \u00d7' + item.count : '') })));
+      button(confirmBox, tr('Confirm discard'), { action: 'discarditem', name: bot.name, item: item.id, confirm: 'yes' }, bot.closing || bot.dead, 'danger');
+      localButton(confirmBox, tr('Cancel'), function () { confirmBox.style.display = 'none'; discardTrigger.style.display = ''; }, 'secondary');
+      var discardTrigger = localButton(discardWrap, tr('Discard\u2026'), function () { discardTrigger.style.display = 'none'; confirmBox.style.display = 'block'; }, 'danger');
+      discardTrigger.disabled = busy || bot.closing || bot.dead;
+      discardWrap.appendChild(confirmBox);
+      row.appendChild(discardWrap);
+    }
 
     parent.appendChild(row);
 
@@ -2001,7 +2290,8 @@
 
   function renderWarehouseItem(parent, bot, item) {
     var row = node('div', null, 'item'); row.setAttribute('data-item-id',item.id); itemHeading(row,item);
-    button(row, tr('Withdraw'), { action: 'bankwithdraw', name: bot.name, item: item.id }, bot.closing || !bot.warehouseAvailable);
+    var wbtn = button(row, tr('Withdraw'), { action: 'bankwithdraw', name: bot.name, item: item.id }, bot.closing || !bot.warehouseAvailable);
+    if (!bot.warehouseAvailable && bot.warehouseReason) wbtn.title = tr(bot.warehouseReason);
     parent.appendChild(row);
   }
 
@@ -2148,6 +2438,7 @@
   var rosterSearchTimer;
   function queueRosterSearch() { window.clearTimeout(rosterSearchTimer); rosterSearchTimer = window.setTimeout(function () { if (busy) queueRosterSearch(); else request(null); }, 250); }
   byId('roster-search').oninput = byId('roster-filter').onchange = byId('roster-sort').onchange = function () { rosterPage = 0; queueRosterSearch(); };
+  if (byId('roster-search-clear')) byId('roster-search-clear').onclick = function () { byId('roster-search').value = ''; rosterPage = 0; queueRosterSearch(); byId('roster-search').focus(); };
   byId('roster-class').onchange = byId('roster-rank').onchange = byId('roster-rarity').onchange = function () { rosterPage = 0; queueRosterSearch(); };
 
   byId('roster-prev').onclick = function () { if (rosterPage > 0) rosterPage--; request(null); };
@@ -2209,7 +2500,7 @@
     }
   },false);
 
-  skinChromeIcons();
+  skinChromeIcons(); skinSelects(document);
   if (currentView !== 'party') showView(currentView);
   if (session) request(null); else notice(tr('Open Companions from Additional Functions while logged in to your character.'), true);
 

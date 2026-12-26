@@ -219,10 +219,14 @@ public class DialogService {
 					LegionService.getInstance().openLegionWarehouse(player, npc);
 					break;
 				case EDIT_CHARACTER_ALL:
-				case EDIT_CHARACTER_GENDER: // (2.5) and (4.3)
-					PacketSendUtility.sendPacket(player, new SM_PLASTIC_SURGERY(player, dialogActionId == EDIT_CHARACTER_GENDER));
-					player.getCommonData().setInEditMode(true);
+				case EDIT_CHARACTER_GENDER: { // (2.5) and (4.3)
+					boolean isGenderSwitch = dialogActionId == EDIT_CHARACTER_GENDER;
+					PacketSendUtility.sendPacket(player, new SM_PLASTIC_SURGERY(player, isGenderSwitch));
+					// Game.dll (0x72300) sends CM_QUIT(stayConnected=1) for both result=1 (ticket/boon) and result=2 (preview-only);
+					// always record provenance so preview-only does not trip the CM_MAY_QUIT audit check. CM_CHARACTER_EDIT still enforces payment/boon.
+					player.getCommonData().setEditMode(npc.getObjectId(), dialogActionId);
 					break;
+				}
 				case MATCH_MAKER: // dredgion
 					if (AutoGroupConfig.AUTO_GROUP_ENABLE) {
 						AutoGroupType agt = AutoGroupType.getAutoGroup(npc.getNpcId());

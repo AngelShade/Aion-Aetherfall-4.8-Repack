@@ -3907,6 +3907,14 @@
 		<tradelist id="60012"/>
 		<tradelist id="60013"/>
 	</tradelist_template>
+	<tradelist_template npc_id="839182" npc_type="REWARD">
+		<tradelist id="60020"/>
+		<tradelist id="60021"/>
+	</tradelist_template>
+	<tradelist_template npc_id="839183" npc_type="REWARD">
+		<tradelist id="60020"/>
+		<tradelist id="60021"/>
+	</tradelist_template>
 	<tradelist_template npc_id="800401" sell_price_rate="100">
 		<tradelist id="185" />
 		<tradelist id="155" />

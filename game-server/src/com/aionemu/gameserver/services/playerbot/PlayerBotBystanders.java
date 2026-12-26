@@ -58,11 +58,13 @@ public final class PlayerBotBystanders {
  private static long helpersOf(Player human){return ANSWERS.values().stream().filter(a->a.human()==human).count();}
  private static boolean free(Player bot) {
   return !bot.isDead() && PlayerBotPopulationManager.global(bot) && !bot.isInTeam() && !PlayerBotRoadDuty.onDuty(bot) && !PlayerBotFindGroup.committed(bot)
+   && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)==null
    && !bot.getController().isInCombat() && !bot.isTrading() && !bot.isFlying() && bot.getFlightPath()==null
    && bot.getLifeStats().getHpPercentage()>=MINIMUM_BOT_HEALTH;
  }
  private static boolean callingHuman(Player bot,Player human) {
-  return !human.isPlayerBot() && human.isOnline() && !human.isDead() && human.getRace()==bot.getRace() && !bot.isEnemy(human) && !human.isEnemy(bot)
+  return !human.isPlayerBot() && human.isOnline() && !human.isDead() && !com.aionemu.gameserver.services.DuelService.getInstance().isDueling(human)
+   && human.getRace()==bot.getRace() && !bot.isEnemy(human) && !human.isEnemy(bot)
    && human.getWorldId()==bot.getWorldId() && human.getInstanceId()==bot.getInstanceId() && !human.isInInstance()
    && human.getController().isInCombat() && PositionUtil.isInRange(bot,human,PlayerBotConfig.BYSTANDERS_RANGE);
  }
@@ -83,7 +85,8 @@ public final class PlayerBotBystanders {
  private static boolean elite(Npc npc){var rating=npc.getObjectTemplate().getRating();return rating!=NpcRating.NORMAL && rating!=NpcRating.JUNK;}
  private static boolean current(Player bot,Answer answer) {
   var human=answer.human();var enemy=answer.enemy();
-  return !bot.isDead() && !bot.isInTeam() && human.isOnline() && !human.isDead() && !enemy.isDead() && enemy.isSpawned()
+  return !bot.isDead() && !bot.isInTeam() && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)==null
+   && human.isOnline() && !human.isDead() && !enemy.isDead() && enemy.isSpawned()
    && human.getWorldId()==bot.getWorldId() && human.getInstanceId()==bot.getInstanceId() && enemy.getWorldId()==bot.getWorldId() && enemy.getInstanceId()==bot.getInstanceId()
    && hates(enemy,human) && PositionUtil.isInRange(bot,human,PlayerBotConfig.BYSTANDERS_RANGE*STAY_FACTOR);
  }

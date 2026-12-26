@@ -13,6 +13,7 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 /** A headless companion must wait for death/rebirth animations like a real client. */
 public final class PlayerBotRevival {
  static final long DEATH_DELAY = 2500, REVIVE_DELAY = 2000;
+ static final long WORLD_SELF_REZ_DELAY = 12_000, WORLD_RELEASE_DELAY = 35_000, COMPANION_RELEASE_DELAY = 180_000;
  static final class State { volatile long death, recovery; }
  private static final Map<Integer, State> STATES = new ConcurrentHashMap<>();
 
@@ -31,8 +32,44 @@ public final class PlayerBotRevival {
    if (now - state.death < DEATH_DELAY) return false;
    if (bot.getResStatus()) PlayerReviveService.skillRevive(bot);
    else if (bot.canUseRebirthRevive()) PlayerReviveService.rebirthRevive(bot);
-   else if (bot.isSpawned() && PlayerBotDredgion.aboard(bot) && PlayerBotDredgion.started(bot)
+   else if (bot.isSpawned() && (PlayerBotDredgion.aboard(bot) && PlayerBotDredgion.started(bot)
+     || PlayerBotBattlegroundPlay.aboard(bot) && PlayerBotBattlegroundPlay.started(bot))
      && bot.getWorldMapInstance().getInstanceHandler().allowInstanceRevive()) PlayerReviveService.instanceRevive(bot);
+   else if (bot.isSpawned() && !PlayerBotBattlegroundPlay.aboardAny(bot) && bot.getPosition() != null && bot.getWorldMapInstance() != null) {
+    boolean autonomousWorld = bot.isWorldBot() && bot.getPlayerBotOwnerId() == 0;
+    if (autonomousWorld) {
+     boolean inSiege = PlayerBotSieges.activeParticipant(bot);
+     boolean inAhserion = !inSiege && PlayerBotAhserion.activeParticipant(bot);
+     var selfStone = !inSiege && !inAhserion && now - state.death >= WORLD_SELF_REZ_DELAY && bot.getInventory() != null ? bot.getSelfRezStone() : null;
+     if (selfStone != null && !bot.hasCooldown(selfStone)) {
+      PlayerReviveService.itemSelfRevive(bot);
+      if (!bot.isDead()) PlayerBotService.getInstance().onAutonomousRelease(bot);
+     } else if (inSiege) {
+      if (now - state.death >= com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_SIEGE_RESPAWN_SECONDS * 1000L
+       && !PlayerBotSieges.reviveAtRally(bot)) {
+       if (bot.getKisk() != null && bot.getKisk().isActive()) PlayerReviveService.kiskRevive(bot);
+       else PlayerReviveService.bindRevive(bot);
+       if (!bot.isDead()) PlayerBotService.getInstance().onAutonomousRelease(bot);
+      }
+     } else if (inAhserion) {
+      if (now - state.death >= com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_SIEGE_RESPAWN_SECONDS * 1000L
+       && !PlayerBotAhserion.reviveAtStart(bot)) {
+       PlayerReviveService.bindRevive(bot);
+       if (!bot.isDead()) PlayerBotService.getInstance().onAutonomousRelease(bot);
+      }
+     } else if (now - state.death >= WORLD_RELEASE_DELAY
+      && !com.aionemu.gameserver.services.dynamicevents.DynamicEventService.warden(bot)) {
+      if (bot.getKisk() != null && bot.getKisk().isActive()) PlayerReviveService.kiskRevive(bot);
+      else PlayerReviveService.bindRevive(bot);
+      if (!bot.isDead()) PlayerBotService.getInstance().onAutonomousRelease(bot);
+     }
+    } else if (now - state.death >= COMPANION_RELEASE_DELAY) {
+     if (bot.getKisk() != null && bot.getKisk().isActive()) PlayerReviveService.kiskRevive(bot);
+     else if (bot.isInInstance()) PlayerReviveService.instanceRevive(bot);
+     else PlayerReviveService.bindRevive(bot);
+     if (!bot.isDead()) PlayerBotRecall.schedulePostReleaseTeleport(bot);
+    }
+   }
    if (!bot.isDead()) state.recovery = now;
    return false;
   }

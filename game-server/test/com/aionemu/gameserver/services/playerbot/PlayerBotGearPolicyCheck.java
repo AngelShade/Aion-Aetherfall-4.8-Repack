@@ -73,6 +73,8 @@ public final class PlayerBotGearPolicyCheck {
    PlayerBotSession session=(PlayerBotSession)unsafe.allocateInstance(PlayerBotSession.class);field(session,"owner",bot);field(session,"bot",bot);field(session,"role",Role.TANK);
    // getAccount is native and reads the player field; use an isolated account object.
    var account=new com.aionemu.gameserver.model.account.Account(1999999001);field(bot,"playerAccount",account);
+   var pcd=(PlayerCommonData)unsafe.allocateInstance(PlayerCommonData.class);field(pcd,"name","Fixture");
+   var pad=(com.aionemu.gameserver.model.account.PlayerAccountData)unsafe.allocateInstance(com.aionemu.gameserver.model.account.PlayerAccountData.class);field(pad,"playerCommonData",pcd);field(bot,"playerAccountData",pad);
    var state=PlayerBotGearPolicy.state(session);
    check(state.settings.mode()==PlayerBotGearPolicy.Mode.EARNED && !state.settings.vendors(),"No generated gear or spending without a per-bot choice");
    for(var mode:PlayerBotGearPolicy.Mode.values())for(var profile:PlayerBotGearPolicy.Profile.values())for(var quality:ItemQuality.values())if(quality!=ItemQuality.JUNK) {
@@ -96,6 +98,27 @@ public final class PlayerBotGearPolicyCheck {
    check(!PlayerBotGearPolicy.roll(bot,strong.getItemTemplate()),"An already-owned upgrade is not rolled for twice");bot.cube.contents.clear();
    check(PlayerBotGearPolicy.roll(bot,strong.getItemTemplate()),"Useful native party loot is rolled for");bot.cube.contents.add(strong);
    state.settings=setting("EARNED","AUTO","LEGEND","0","1.1","AUTO","false","PASS");check(!PlayerBotGearPolicy.roll(bot,strong.getItemTemplate()),"Per-bot passing preference applies");state.settings=PlayerBotGearPolicy.DEFAULT;
+   state.settings=setting("EARNED","AUTO","LEGEND","0","1.1","AUTO","false","AFTER_PASS");state.save();
+   check(new PlayerBotGearPolicy.State(session).settings.rolls()==PlayerBotGearPolicy.Rolls.AFTER_PASS,"AFTER_PASS dice roll policy persists cleanly");
+   PlayerBotGearPolicy.configureRolls(session,"PASS");
+   check(state.settings.rolls()==PlayerBotGearPolicy.Rolls.PASS && state.settings.mode()==PlayerBotGearPolicy.Mode.EARNED && !state.settings.vendors(),"configureRolls updates dice rolls without altering owned equipment settings");
+   state.settings=PlayerBotGearPolicy.DEFAULT;
+   check(com.aionemu.gameserver.services.drop.DropDistributionService.evaluateHumanRollState(false,true)==com.aionemu.gameserver.services.drop.DropDistributionService.HumanRollState.WAITING,"AFTER_PASS waits while a human has not voted");
+   check(com.aionemu.gameserver.services.drop.DropDistributionService.evaluateHumanRollState(true,true)==com.aionemu.gameserver.services.drop.DropDistributionService.HumanRollState.CLAIMED
+    && com.aionemu.gameserver.services.drop.DropDistributionService.evaluateHumanRollState(true,false)==com.aionemu.gameserver.services.drop.DropDistributionService.HumanRollState.CLAIMED,"Any human Need/Greed marks the roll claimed");
+   check(com.aionemu.gameserver.services.drop.DropDistributionService.evaluateHumanRollState(false,false)==com.aionemu.gameserver.services.drop.DropDistributionService.HumanRollState.ALL_PASSED,"No waiting or claiming humans marks all players passed");
+   check(PlayerBotLoot.afterPassDecision(com.aionemu.gameserver.services.drop.DropDistributionService.HumanRollState.WAITING,true,true)<0,"AFTER_PASS holds vote while waiting on humans");
+   check(PlayerBotLoot.afterPassDecision(com.aionemu.gameserver.services.drop.DropDistributionService.HumanRollState.CLAIMED,true,true)==com.aionemu.gameserver.services.drop.DropDistributionService.PASS,"AFTER_PASS passes when a human rolled");
+   check(PlayerBotLoot.afterPassDecision(com.aionemu.gameserver.services.drop.DropDistributionService.HumanRollState.ALL_PASSED,true,false)==com.aionemu.gameserver.services.drop.DropDistributionService.NEED,"AFTER_PASS rolls Need on class items after players pass");
+   check(PlayerBotLoot.afterPassDecision(com.aionemu.gameserver.services.drop.DropDistributionService.HumanRollState.ALL_PASSED,false,false)==com.aionemu.gameserver.services.drop.DropDistributionService.PASS,"AFTER_PASS passes on off-class items even after players pass");
+   check(PlayerBotLoot.afterPassDecision(com.aionemu.gameserver.services.drop.DropDistributionService.HumanRollState.ALL_PASSED,false,true)==com.aionemu.gameserver.services.drop.DropDistributionService.NEED,"AFTER_PASS rolls Need on active quest objectives after players pass");
+   check(PlayerBotLoot.rollDecision(PlayerBotGearPolicy.Rolls.UPGRADES,false,true,false,false,true)==com.aionemu.gameserver.services.drop.DropDistributionService.NEED,"UPGRADES rolls Need on usable upgrades");
+   check(PlayerBotLoot.rollDecision(PlayerBotGearPolicy.Rolls.UPGRADES,true,false,false,false,false)==com.aionemu.gameserver.services.drop.DropDistributionService.NEED,"UPGRADES rolls Need on active quest objectives");
+   check(PlayerBotLoot.rollDecision(PlayerBotGearPolicy.Rolls.UPGRADES,false,false,false,true,true)==com.aionemu.gameserver.services.drop.DropDistributionService.PASS,"UPGRADES passes on unusable/non-upgrade sellable gear and supplies");
+   check(PlayerBotLoot.rollDecision(PlayerBotGearPolicy.Rolls.ALL,false,false,false,false,true)==com.aionemu.gameserver.services.drop.DropDistributionService.GREED,"ALL still rolls Greed on sellable non-upgrades");
+   check(PlayerBotLoot.rollDecision(PlayerBotGearPolicy.Rolls.PASS,true,true,false,true,true)==com.aionemu.gameserver.services.drop.DropDistributionService.PASS,"PASS always passes");
+   ItemTemplate cloth=template(100006,ItemGroup.RB_TORSO,60,ItemQuality.UNIQUE);
+   check(PlayerBotGearPolicy.classLoot(bot,weak.getItemTemplate()) && !PlayerBotGearPolicy.classLoot(bot,cloth),"classLoot admits class-usable items even if not upgrades and rejects off-class armor");
    ItemTemplate wrongRace=template(100003,ItemGroup.PL_TORSO,60,ItemQuality.UNIQUE);field(wrongRace,"race",Race.ASMODIANS);check(!PlayerBotGearPolicy.eligible(bot,wrongRace),"Opposite-faction equipment cannot be selected");
    ItemTemplate high=template(100004,ItemGroup.PL_TORSO,70,ItemQuality.UNIQUE);check(!PlayerBotGearPolicy.generatedTemplate(bot,high,state.settings,65),"Items above chosen level cannot be generated");
    ItemTemplate great=template(100005,ItemGroup.GREATSWORD,60,ItemQuality.LEGEND);check(!PlayerBotGearPolicy.allowedWeapon(great,state.settings,Role.TANK),"Auto tank profile preserves shield-capable setup");

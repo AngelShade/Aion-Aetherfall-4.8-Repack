@@ -60,6 +60,11 @@ public final class PlayerBotPvpCheck {
   check(PlayerBotPvpSeek.seekers(claims,now)==1 && !claims.containsKey(2),"A claim older than the give-up time expires, so an unloaded seeker never blocks a target");
   check(PlayerBotPvpSeek.seekers(null,now)==0,"No claims, no seekers");
   check(PlayerBotPvpSeek.GIVE_UP_MS>=60000 && PlayerBotPvpSeek.MOVED>=20 && PlayerBotPvpSeek.GUARD_RADIUS>=40,"Seeking gives up, re-plans rarely and keeps clear of guards");
+  check(PlayerBotPvp.strengthAllowed(true,false,6000,1000,1.5) && PlayerBotPvp.strengthAllowed(false,true,6000,1000,1.5)
+   && PlayerBotPvp.strengthAllowed(false,false,1500,1000,1.5) && !PlayerBotPvp.strengthAllowed(false,false,1600,1000,1.5),
+   "Rift invaders and battleground actors engage even against companion parties while open-world bystanders keep the strength limit");
+  double basePower=PlayerBotPvp.power(32,100,1.0,1.0),strongPower=PlayerBotPvp.power(35,100,2.0,1.4);
+  check(strongPower>basePower*1.5 && PlayerBotPvp.power(32,100,1.8,1.0)>basePower,"Visible gear and max HP raise estimated PvP power above level alone");
  }
 
  static PlayerBotWorldPlacement.Location camp(Race race,int map,float x,int min,int max,boolean city){return new PlayerBotWorldPlacement.Location(race,map,x,0,0,min,max,city,city);}
@@ -98,6 +103,9 @@ public final class PlayerBotPvpCheck {
    "Headless bot killers and party members take kills, kill quests and AP like players");
   check(pvp.contains("(PlayerBotLeanings.pvp(bot) || session.autonomous() && PlayerBotConfig.PVP_BATTLEGROUNDS && PlayerBotPvpSeek.battleground(bot)?100:PlayerBotConfig.PVP_AGGRESSION)") && pvp.contains("PlayerBotPvpStats.engaged(bestAnswer);"),
    "A PVP bot that walked to a fight starts it; engagements are counted");
+  check(pvp.contains("!invader && Math.floorMod(") && pvp.contains("inEnemyHomeland(bot)"),"Rift and homeland invaders bypass passive aggression and strength refusal");
+  var seek=Files.readString(src.resolve("PlayerBotPvpSeek.java"));
+  check(seek.contains("GeoService.getInstance().canSee(bot,chosen)") && seek.contains("PlayerBotPvp.inEnemyHomeland(bot)"),"Seekers require line of sight before releasing at notice distance and keep hunting in enemy homelands");
   check(session.contains("|| PlayerBotPvpPresence.due(this);}") && session.contains("if(worldDormant)PlayerBotPvpPresence.turn(this,System.currentTimeMillis());"),"An invited sleeping bot wakes for its own turn");
   check(session.contains("&& pvp.seek.tick(this,navigation,now)) {") && session.contains("status=\"seeking enemy players\""),"Seeking runs after the rift trip behind the same safety guards");
   check(rifts.contains("boolean invite(Player bot,Npc rift,long now)") && rifts.contains("boolean crossed=rift.enterPlayerBot(bot);"),"Invaders cross through the unchanged native rift entry");

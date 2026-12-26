@@ -1,10 +1,12 @@
 package instance.pvp;
 
 import java.util.List;
+import java.util.Set;
 
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.instance.handlers.InstanceID;
 import com.aionemu.gameserver.model.Race;
+import com.aionemu.gameserver.model.drop.DropItem;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.instance.InstanceProgressionType;
@@ -14,6 +16,7 @@ import com.aionemu.gameserver.model.instance.playerreward.PvpInstancePlayerRewar
 import com.aionemu.gameserver.network.aion.instanceinfo.PvpInstanceScoreWriter;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_INSTANCE_SCORE;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
+import com.aionemu.gameserver.services.drop.DropRegistrationService;
 import com.aionemu.gameserver.services.teleport.TeleportService;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.WorldMapInstance;
@@ -25,6 +28,10 @@ import com.aionemu.gameserver.world.WorldMapInstance;
 public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 
 	private final static int MAX_PLAYERS_PER_FACTION = 6;
+	private final static int MATCH_DURATION_MS = 1200000;
+	private final static int WIN_SCORE_DIFF = 30000;
+	private final static int ITEM_BOMB_KEY = 164000278;
+	private final static int ITEM_TELEPORT_SCROLL = 164000279;
 	private int timeInMin = 0;
 
 	public EngulfedOphidanBridgeInstance(WorldMapInstance instance) {
@@ -42,7 +49,7 @@ public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 		spawn((raceStartPosition == 0 ? 701947 : 701950), 739.6952f, 536.6952f, 576.5571f, (byte) 87);
 		spawn((raceStartPosition == 0 ? 701947 : 701950), 741.9557f, 557.69574f, 576.7407f, (byte) 87);
 		spawn((raceStartPosition == 0 ? 701947 : 701950), 744.59814f, 573.4721f, 577.14624f, (byte) 87);
-		spawn((raceStartPosition == 0 ? 802025 : 802026), 311.8876f, 570.89905f, 597.13184f, (byte) 70);
+		spawn((raceStartPosition == 0 ? 802026 : 802025), 311.8876f, 490.16f, 596.54047f, (byte) 0);
 		spawn((raceStartPosition == 0 ? 701948 : 701949), 300.15576f, 500.93283f, 597.13184f, (byte) 0);
 		spawn((raceStartPosition == 0 ? 701948 : 701949), 300.3278f, 476.23727f, 597.13184f, (byte) 0);
 		spawn((raceStartPosition == 0 ? 701948 : 701949), 309.21387f, 509.46008f, 596.54047f, (byte) 0);
@@ -54,15 +61,27 @@ public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 	}
 
 	@Override
+	protected int getMatchDurationMillis() {
+		return MATCH_DURATION_MS;
+	}
+
+	@Override
 	protected void onStart() {
+		if (isStopped())
+			return;
 		updateProgress(InstanceProgressionType.START_PROGRESS);
 		openFirstDoors();
 		startTimeCheck();
-		tasks.add(ThreadPoolManager.getInstance().schedule(() -> onStop(false), 1200000));
+		tasks.add(ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isStopped())
+				onStop(false);
+		}, getMatchDurationMillis()));
 	}
 
 	private void startTimeCheck() {
 		tasks.add(ThreadPoolManager.getInstance().scheduleAtFixedRate(() -> {
+			if (isStopped())
+				return;
 			timeInMin += 30;
 			switch (timeInMin) {
 				case 300: // 5 minutes *TODO Spawn supply on captured bases
@@ -194,6 +213,8 @@ public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 	}
 
 	private void checkBases() {
+		if (isStopped())
+			return;
 		updatePointsByGenerators(instance.getNpcs(701944), Race.ASMODIANS, true);
 		updatePointsByGenerators(instance.getNpcs(701943), Race.ELYOS, true);
 	}
@@ -220,16 +241,16 @@ public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 	}
 
 	@Override
-	protected void updatePoints(Player player, Race race, String npcL10n, int points) {
-		super.updatePoints(player, race, npcL10n, points);
-
+	protected void onScoreUpdated(Race race, int points) {
+		if (isStopped() || !instanceScore.isStartProgress())
+			return;
 		int diff = Math.abs(instanceScore.getAsmodiansPoints() - instanceScore.getElyosPoints());
-		if (diff >= 30000)
+		if (diff >= WIN_SCORE_DIFF)
 			onStop(false);
 	}
 
 	private void updatePointsByGenerators(List<Npc> generators, Race race, boolean check) {
-		if (check && !instanceScore.isStartProgress())
+		if (isStopped() || (check && !instanceScore.isStartProgress()))
 			return;
 		if (generators.isEmpty())
 			return;
@@ -238,13 +259,54 @@ public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 		instanceScore.addPointsByRace(race, points);
 		sendPacket(
 			new SM_INSTANCE_SCORE(instance.getMapId(), new PvpInstanceScoreWriter(instanceScore, InstanceScoreType.UPDATE_FACTION_SCORE, race), getTime()));
-		int diff = Math.abs(instanceScore.getAsmodiansPoints() - instanceScore.getElyosPoints());
-		if (diff >= 30000)
-			onStop(false);
+		sendPacket(new SM_INSTANCE_SCORE(instance.getMapId(),
+			new PvpInstanceScoreWriter(instanceScore, InstanceScoreType.UPDATE_ALL_PLAYER_INFO, instance.getPlayersInside()), getTime()));
+		onScoreUpdated(race, points);
+	}
+
+	@Override
+	public void onDropRegistered(Npc npc, int winnerObj) {
+		if (isStopped())
+			return;
+		int npcObjId = npc.getObjectId();
+		Set<DropItem> dropItems = DropRegistrationService.getInstance().getCurrentDropMap().get(npcObjId);
+		if (dropItems == null)
+			return;
+		int keyCount;
+		int scrollCount;
+		switch (npc.getNpcId()) {
+			case 701974:
+			case 702018:
+			case 702042:
+			case 702043:
+			case 702044:
+			case 233490:
+				keyCount = 1;
+				scrollCount = 1;
+				break;
+			case 701976:
+			case 233491:
+				keyCount = 2;
+				scrollCount = 2;
+				break;
+			default:
+				return;
+		}
+		synchronized (dropItems) {
+			int nextIndex = 1;
+			for (DropItem item : dropItems) {
+				if (item != null)
+					nextIndex = Math.max(nextIndex, item.getIndex() + 1);
+			}
+			dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, ITEM_BOMB_KEY, keyCount));
+			dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex, winnerObj, npcObjId, ITEM_TELEPORT_SCROLL, scrollCount));
+		}
 	}
 
 	@Override
 	public void onDie(Npc npc) {
+		if (isStopped())
+			return;
 		Player player = npc.getAggroList().getMostPlayerDamage();
 		captureBasesBalaurs(npc);
 		if (player == null) {
@@ -273,9 +335,11 @@ public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 			case 233480:
 				points = 300;
 				break;
+			case 233490:
 			case 702042:
 				points = 500;
 				break;
+			case 233491:
 			case 233492:
 			case 233493:
 				points = 2000;
@@ -284,6 +348,7 @@ public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 				points = 5000;
 				break;
 			case 233494:
+			case 233495:
 				points = 30000;
 				break;
 		}
@@ -294,13 +359,15 @@ public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 
 	@Override
 	public void handleUseItemFinish(Player player, Npc npc) {
-		if (player == null) {
+		if (player == null || isStopped() || !instanceScore.isStartProgress()) {
 			return;
 		}
 		captureBases(player, npc);
 	}
 
-	private void captureBasesBalaurs(Npc npc) {
+	private synchronized void captureBasesBalaurs(Npc npc) {
+		if (isStopped() || !npc.isSpawned())
+			return;
 		if (npc.getNpcId() == 701944 || npc.getNpcId() == 701943) {
 			int npcId = 701945;
 			switch (npc.getSpawn().getStaticId()) {
@@ -314,7 +381,9 @@ public class EngulfedOphidanBridgeInstance extends BasicPvpInstance {
 		}
 	}
 
-	private void captureBases(Player player, Npc npc) {
+	private synchronized void captureBases(Player player, Npc npc) {
+		if (isStopped() || npc.isDead() || !npc.isSpawned())
+			return;
 		if (npc.getNpcId() == 701945 || npc.getNpcId() == 701944 || npc.getNpcId() == 701943) {
 			int npcId = player.getRace() == Race.ELYOS ? 701943 : 701944;
 			if (npc.getRace() == player.getRace()) {

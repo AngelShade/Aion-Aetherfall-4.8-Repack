@@ -1319,7 +1319,7 @@
 			</spawn_map>
 		</spawns>
 	</event>
-	<event name="Celebrate Solorius" start="2024-12-16T00:00:00" end="2024-12-31T23:59:59" theme="CHRISTMAS">
+	<event name="Celebrate Solorius" start="2026-12-06T00:00:00" end="2027-01-11T23:59:59" theme="CHRISTMAS">
 		<quests>
 			<maintainable>50007 50008 50009 51007 51008 51009</maintainable>
 		</quests>
@@ -1595,7 +1595,7 @@
 			</spawn_map>
 		</spawns>
 	</event>
-	<event name="Trick or treat! The witch and the king" start="2026-11-03T00:00:00" theme="HALLOWEEN">
+	<event name="Trick or treat! The witch and the king" start="2026-11-03T00:00:00" end="2026-12-05T23:59:59" theme="HALLOWEEN">
 		<quests>
 			<maintainable>80010 80011 80012 80013 80014 80015 80086 80087 80088 80089 80090 80091 80092 80093 80094 80095 80096 80097 80098 80099 80100 80101 80102 80103 80104 80105 80106 80107 80108 80109 80110 80111</maintainable>
 		</quests>
@@ -3911,7 +3911,7 @@
 		</spawns>
 	</event>
 	<!-- https://web.archive.org/web/20170703184348/http://na.aiononline.com:80/en/news/events/12142016-frozen-magic-event-2016.php -->
-	<event name="Frozen Magic Event" start="2024-12-16T00:00:00" end="2024-12-31T23:59:59">
+	<event name="Frozen Magic Event" start="2026-12-06T00:00:00" end="2027-01-11T23:59:59">
 		<quests>
 			<maintainable>80575 80576 80577 80578 80579 80580</maintainable>
 		</quests>
@@ -3924,6 +3924,7 @@
 					<gd_map map_id="210070000" /><!-- Cygnea -->
 					<gd_map map_id="220080000" /><!-- Enshar -->
 					<gd_map map_id="600090000" /><!-- Kaldor -->
+					<gd_map map_id="600100000" /><!-- Levinshor -->
 				</gd_maps>
 				<gd_ratings>
 					<gd_rating rating="NORMAL" />

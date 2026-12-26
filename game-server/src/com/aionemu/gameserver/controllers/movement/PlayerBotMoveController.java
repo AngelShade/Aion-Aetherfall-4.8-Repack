@@ -86,11 +86,27 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 	public static final int WALK_POINTS=64;
 	private static final float WALK_METRES=48;
 	private static final long WALK_LEASE_MS=3000;
-	private boolean walkActive,walkBlocked,internalWalkDirection;
+	private boolean walkActive,walkBlocked,internalWalkDirection,internalStopMove;
 	private boolean walkLearnsObstructions=true;
 	private int walkWorld,walkInstance;
-	/** One steering sample for a persistent follow source. */
-	public record FollowStep(float x,float y,float z) {}
+	// Throttled KnownList refresh to avoid scanning 9 MapRegions on every 200 ms micro-step.
+	private long lastKnownListAt;
+	private float lastKnownX=Float.NaN,lastKnownY=Float.NaN;
+	private int lastKnownWorld,lastKnownInstance;
+	private void updateKnownList(long now) {
+		int w=owner.getWorldId(),inst=owner.getInstanceId();
+		float x=owner.getX(),y=owner.getY();
+		if(w!=lastKnownWorld || inst!=lastKnownInstance || !Float.isFinite(lastKnownX)
+			|| now-lastKnownListAt>=500 || Math.hypot(x-lastKnownX,y-lastKnownY)>=2.5) {
+			owner.getKnownList().update();
+			lastKnownListAt=now;lastKnownX=x;lastKnownY=y;lastKnownWorld=w;lastKnownInstance=inst;
+		}
+	}
+	/** One steering sample for a persistent follow source; {@code proved} marks a straight-line segment already proved water-safe on this tick. */
+	public record FollowStep(float x,float y,float z,boolean proved,float minZ) {
+		public FollowStep(float x,float y,float z) { this(x,y,z,false,Float.NEGATIVE_INFINITY); }
+		public FollowStep(float x,float y,float z,boolean proved) { this(x,y,z,proved,Float.NEGATIVE_INFINITY); }
+	}
 	/** Moving-target generator, the counterpart of WoW's MoveFollow. It is
 	 * evaluated on every native movement step, so following needs no AI renewal.
 	 * A null step holds position while remaining attached. */
@@ -104,7 +120,10 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 	 * or abort detaches it; the session re-attaches when following is wanted. */
 	public synchronized boolean startFollow(FollowSource source) {
 		if(source==null || failed || heightPlan!=null || platformPlan!=null || !owner.isSpawned() || owner.isDead() || owner.isFlying())return false;
-		if(follow==source)return true;
+		if(follow==source){
+			PlayerMoveTaskManager.getInstance().addPlayer(owner);
+			return true;
+		}
 		if(walkActive)revokeWalk(false);
 		com.aionemu.gameserver.services.playerbot.PlayerBotFollowIntent.clear(owner);
 		follow=source;followPacket=0;updateLastMove();
@@ -113,6 +132,28 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 	}
 	public synchronized boolean following(FollowSource source) { return source!=null && follow==source; }
 	public synchronized boolean followMotionActive() { return follow!=null; }
+	/** True when any server-driven motion flag or source remains armed, even if an external stop already cleared isInMove. */
+	public synchronized boolean hasPendingMotion() { return isInMove() || started.get() || walkActive || follow!=null; }
+	/** Syncs mover custody when an external engine effect (e.g. Stumble/Stagger/OpenAerial/Pulled/SimpleRoot) invokes PlayerController.onStopMove() directly without abortMove(). */
+	public synchronized void onExternalStopMove() {
+		if(internalStopMove)return;
+		if(traced())trace("external onStopMove from "+caller(6));
+		started.set(false);
+		setInMove(false);
+		follow=null;
+		revokeWalk(false);
+		if(platformPlan!=null) {
+			platformPlan.close();platformPlan=null;
+			vehicleId=vehiclePartId=0;vehicleX=vehicleY=vehicleZ=0;
+		}
+		if(heightPlan!=null) {
+			heightPlan=null;interruptedHeight=false;setIsJumping(false);
+		}
+		com.aionemu.gameserver.services.playerbot.PlayerBotFollowIntent.clear(owner);
+		com.aionemu.gameserver.services.playerbot.PlayerBotFollowSpeed.close(owner);
+		onMovementStopped();
+		updateLastMove();
+	}
 	/** A generation owns one immutable prefix. Refreshes append/trim its bounded
 	 * tail without replacing the active edge or acknowledging physical progress. */
 	public synchronized boolean publishWalk(long generation,java.util.List<WalkPoint> points,
@@ -168,12 +209,27 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 	private void revokeWalk(boolean blocked) {
 		walkAhead.clear();walkCurrent=null;walkSafe=null;walkUntil=0;walkActive=false;walkBlocked=blocked;
 	}
+	private static final long BLOCKED_LOG_COOLDOWN_MS=30_000L;
+	private long nextBlockedLogAt;
+	private String lastBlockedKey="";
+	private int suppressedBlockedLogs;
+	/** Rate-limits identical blocked-step reasons per mover so a transient obstacle cannot flood logs. */
+	public static boolean shouldLogBlocked(String key,String lastKey,long now,long nextLogAt) {
+		return !java.util.Objects.equals(key,lastKey) || now>=nextLogAt;
+	}
 	/** Marks the current walk as blocked and records where and why, so blocked places can be collected from a live log. */
 	private void blockedStep(String why,float x,float y,float z,com.aionemu.gameserver.geoEngine.math.Vector3f ground) {
 		walkBlocked=true;
 		if(!walkActive)return;
-		log.info("Playerbot blocked step: {} map {} at {} {} {} -> {} {} {} ({}; floor found {}; {})",owner.getName(),owner.getWorldId(),owner.getX(),owner.getY(),owner.getZ(),x,y,z,why,
-			ground==null?"none":ground.x+" "+ground.y+" "+ground.z,walkLearnsObstructions?"local route":"whole route");
+		long now=System.currentTimeMillis();
+		String key=owner.getWorldId()+":"+why;
+		if(!shouldLogBlocked(key,lastBlockedKey,now,nextBlockedLogAt)){suppressedBlockedLogs++;return;}
+		int suppressed=suppressedBlockedLogs;
+		suppressedBlockedLogs=0;
+		lastBlockedKey=key;
+		nextBlockedLogAt=now+BLOCKED_LOG_COOLDOWN_MS;
+		log.info("Playerbot blocked step: {} map {} at {} {} {} -> {} {} {} ({}; floor found {}; {}{})",owner.getName(),owner.getWorldId(),owner.getX(),owner.getY(),owner.getZ(),x,y,z,why,
+			ground==null?"none":ground.x+" "+ground.y+" "+ground.z,walkLearnsObstructions?"local route":"whole route",suppressed>0?"; "+suppressed+" repeats suppressed":"");
 	}
 	private void walkDirection(WalkPoint point) {
 		byte direction=(byte)Math.floorMod((int)Math.round(Math.toDegrees(Math.atan2(point.y()-owner.getY(),point.x()-owner.getX()))/3),120);
@@ -188,17 +244,54 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		var next=walkAhead.peekFirst();
 		var from=new WalkPoint(-1,owner.getX(),owner.getY(),owner.getZ());
 		if(walkSafe==null || !walkSafe.test(from,next)){blockedStep(walkSafe==null?"no hazard check for the next corner":"hazard check refused the next corner",next.x(),next.y(),next.z(),null);return false;}
-		// Recheck the whole handoff edge for fresh walls/doors. The ordinary
-		// ground loop still checks the actual floor step on every movement tick.
-		var ground=com.aionemu.gameserver.services.playerbot.PlayerBotWater.walk(owner,owner.getWorldId(),owner.getInstanceId(),
+		// Fast endpoint floor + center-body/door check for mesh-proved corridor handoffs instead of full 0.35 m edge re-walks.
+		var ground=com.aionemu.gameserver.services.playerbot.PlayerBotGroundNavigation.checkCorridorEdge(owner,owner.getWorldId(),owner.getInstanceId(),
 			owner.getX(),owner.getY(),owner.getZ(),next.x(),next.y(),next.z());
-		if(ground==null || !Float.isFinite(ground.x) || !Float.isFinite(ground.y) || !Float.isFinite(ground.z)
-			|| Math.hypot(ground.x-next.x(),ground.y-next.y())>.15 || Math.abs(ground.z-next.z())>2){blockedStep("game floor does not reach the next corner",next.x(),next.y(),next.z(),ground);return false;}
+		boolean horizontalBlocked=ground==null || !Float.isFinite(ground.x) || !Float.isFinite(ground.y) || !Float.isFinite(ground.z)
+			|| Math.hypot(ground.x-next.x(),ground.y-next.y())>.15;
+		// Long hillside navmesh edges drift in Z by 2-4 m from real ground; when the continuous
+		// tick-free walk reaches the corner XY, scale Z slack with edge length while keeping
+		// short edges strict (2 m) and capping long ones (4.5 m) to reject separate storeys.
+		double edgeLen=Math.hypot(next.x()-owner.getX(),next.y()-owner.getY());
+		double zTolerance=Math.max(2,Math.min(4.5,edgeLen*.25));
+		// On long flat-deck edges (e.g. Sanctum bridge 1864,2079,517.9 -> 1866.8,2103,522.7), a baked
+		// overhead arch/deck mesh vertex can sit ~4.8 m above the continuous ground floor; allow up to
+		// 5.5 m drift only when the walk stayed flat on the actor's own deck and reached exact corner XY.
+		if(!horizontalBlocked && edgeLen>=12.0 && Math.abs(ground.z-owner.getZ())<=1.0)zTolerance=Math.max(zTolerance,5.5);
+		if(horizontalBlocked || Math.abs(ground.z-next.z())>zTolerance){
+			if(walkLearnsObstructions && ground!=null && Float.isFinite(ground.x) && Float.isFinite(ground.y) && Float.isFinite(ground.z)){
+				com.aionemu.gameserver.services.playerbot.PlayerBotRouteMemory.obstructed(owner.getWorldId(),
+					ground.x,ground.y,ground.z,next.x(),next.y());
+			}
+			blockedStep("game floor does not reach the next corner",next.x(),next.y(),next.z(),ground);return false;
+		}
 		walkAhead.removeFirst();
 		// Prepared corner heights are approximate: walk to the native floor at that
 		// XY, while the published point keeps its identity for corridor refreshes.
 		walkCurrent=next;walkUntil=now+WALK_LEASE_MS;walkDirection(new WalkPoint(next.index(),next.x(),next.y(),ground.z));setAndSendStartMove(owner);
 		if(traced())trace("next corner "+next.index());
+		return true;
+	}
+	/** Pre-broadcasts the next intermediate corner slightly before physical arrival so clients blend smoothly instead of stopping/snapping.
+	 * Never marks the corridor blocked if cutting slightly early would clip a tight doorway; normal arrival still handles the exact corner. */
+	private boolean tryAdvanceCornerEarly(long now) {
+		if(!walkActive || walkAhead.isEmpty() || now>walkUntil || owner.getWorldId()!=walkWorld || owner.getInstanceId()!=walkInstance
+			|| owner.isCasting() || owner.isTrading() || owner.isLooting() || !owner.canPerformMove()
+			|| com.aionemu.gameserver.services.playerbot.PlayerBotFollowIntent.active(owner))return false;
+		var next=walkAhead.peekFirst();
+		var from=new WalkPoint(-1,owner.getX(),owner.getY(),owner.getZ());
+		if(walkSafe==null || !walkSafe.test(from,next))return false;
+		var ground=com.aionemu.gameserver.services.playerbot.PlayerBotGroundNavigation.checkCorridorEdge(owner,owner.getWorldId(),owner.getInstanceId(),
+			owner.getX(),owner.getY(),owner.getZ(),next.x(),next.y(),next.z());
+		if(ground==null || !Float.isFinite(ground.x) || !Float.isFinite(ground.y) || !Float.isFinite(ground.z)
+			|| Math.hypot(ground.x-next.x(),ground.y-next.y())>.15)return false;
+		double edgeLen=Math.hypot(next.x()-owner.getX(),next.y()-owner.getY());
+		double zTolerance=Math.max(2,Math.min(4.5,edgeLen*.25));
+		if(Math.abs(ground.z-next.z())>zTolerance)return false;
+		if(walkCurrent!=null)walkReached=walkCurrent.index();
+		walkAhead.removeFirst();
+		walkCurrent=next;walkUntil=now+WALK_LEASE_MS;walkDirection(new WalkPoint(next.index(),next.x(),next.y(),ground.z));setAndSendStartMove(owner);
+		if(traced())trace("early corner "+next.index());
 		return true;
 	}
 	private com.aionemu.gameserver.services.playerbot.PlayerBotHeightTraversal.Plan heightPlan;
@@ -284,7 +377,7 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		if (failed || !owner.canPerformMove() || owner.isCasting()) return;
 		if (started.compareAndSet(false, true)) {
 			updateLastMove();
-			owner.getController().onStartMove();
+			if (owner.getController() != null) owner.getController().onStartMove();
 			setInMove(true);
 			com.aionemu.gameserver.services.playerbot.PlayerBotFollowSpeed.update(owner,targetDestX,targetDestY,targetDestZ);
 			setAndSendStartMove(owner);
@@ -348,7 +441,7 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 			super.moveToDestination();
 		}
 		else {groundStep(now,elapsed);return;}
-		owner.getKnownList().update();owner.getController().onMove();
+		updateKnownList(now);owner.getController().onMove();
 		if(PositionUtil.getDistance(owner,targetDestX,targetDestY,targetDestZ)<.3
 			&& !com.aionemu.gameserver.services.playerbot.PlayerBotFollowIntent.active(owner))abortMove();
 	}
@@ -370,6 +463,7 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 					owner.getWorldId(),owner.getInstanceId(),owner.getX(),owner.getY(),owner.getZ(),owner.getX(),owner.getY(),targetDestZ);
 				if(ground!=null && Float.isFinite(ground.z) && ground.z<owner.getZ()-1.25f){startSupportedFall();return;}
 				if(ground==null || !Float.isFinite(ground.z) || Math.abs(ground.z-targetDestZ)>.75) {blockedStep("floor height at the corner differs from the route",targetDestX,targetDestY,targetDestZ,ground);abortMove();return;}
+				if(Math.abs(ground.z-owner.getZ())>.01f){com.aionemu.gameserver.world.World.getInstance().updatePosition(owner,ground.x,ground.y,ground.z,heading,false);owner.getKnownList().update();owner.getController().onMove();}
 				if(com.aionemu.gameserver.services.playerbot.PlayerBotFollowIntent.active(owner)){updateLastMove();return;}
 				if(!nextWalkPoint(now)){abortMove();return;}
 				continue;
@@ -377,14 +471,18 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 			if(remaining<=0){updateLastMove();return;}
 			float speed=requestedMovementSpeed();
 			if(!Float.isFinite(speed) || speed<=0){updateLastMove();return;}
-			// Whole-route corners can leave less than a millimetre of this tick.
-			// Discard that residual time before float rounding creates a false blocked step.
-			if(walkActive && !walkLearnsObstructions && speed*remaining<.001){updateLastMove();return;}
+			// Multi-corner corridors can leave less than a millimetre of this tick (e.g. exact 12 m mesh strides at 6 or 12 m/s).
+			// Discard that residual time before float rounding creates a false blocked step and blacklists the corridor arc.
+			if(speed*remaining<.001){updateLastMove();return;}
 			double fraction=Math.min(1,speed*remaining/distance);
 			float x=owner.getX()+(float)((targetDestX-owner.getX())*fraction);
 			float y=owner.getY()+(float)((targetDestY-owner.getY())*fraction);
-			var ground=com.aionemu.gameserver.services.playerbot.PlayerBotWater.walk(owner,
-				owner.getWorldId(),owner.getInstanceId(),owner.getX(),owner.getY(),owner.getZ(),x,y,targetDestZ);
+			if(Math.hypot(x-owner.getX(),y-owner.getY())<.001){updateLastMove();return;}
+			var ground=walkActive
+				? com.aionemu.gameserver.services.playerbot.PlayerBotGroundNavigation.walkCorridor(owner,
+					owner.getWorldId(),owner.getInstanceId(),owner.getX(),owner.getY(),owner.getZ(),x,y,targetDestZ)
+				: com.aionemu.gameserver.services.playerbot.PlayerBotWater.walk(owner,
+					owner.getWorldId(),owner.getInstanceId(),owner.getX(),owner.getY(),owner.getZ(),x,y,targetDestZ);
 			if(ground==null || !Float.isFinite(ground.x) || !Float.isFinite(ground.y) || !Float.isFinite(ground.z)){
 				if(!walkActive || walkLearnsObstructions)com.aionemu.gameserver.services.playerbot.PlayerBotRouteMemory.obstructed(owner.getWorldId(),owner.getX(),owner.getY(),owner.getZ(),x,y);
 				blockedStep("game finds no floor for the step",x,y,targetDestZ,ground);abortMove();return;
@@ -392,18 +490,31 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 			if(steepDrop(ground)){startSupportedFall();return;}
 			double covered=Math.hypot(ground.x-owner.getX(),ground.y-owner.getY());
 			if(covered<.001){
+				if(Math.abs(ground.z-owner.getZ())>.3f){com.aionemu.gameserver.world.World.getInstance().updatePosition(owner,ground.x,ground.y,ground.z,heading,false);updateKnownList(now);owner.getController().onMove();}
+				// On steep stair crests or small edge lips where a tiny remaining corner step drops sharply,
+				// transition cleanly to supported gravity fall instead of aborting as a blocked step.
+				if(targetDestZ<owner.getZ()-0.35f) {
+					var fall=com.aionemu.gameserver.world.geo.GeoService.getInstance().findPlayerBotFall(
+						owner.getWorldId(),owner.getInstanceId(),owner.getX(),owner.getY(),owner.getZ());
+					if(fall!=null && startHeightTraversal(fall))return;
+				}
 				if(!walkActive || walkLearnsObstructions)com.aionemu.gameserver.services.playerbot.PlayerBotRouteMemory.obstructed(owner.getWorldId(),owner.getX(),owner.getY(),owner.getZ(),x,y);
 				blockedStep("step made no progress",x,y,targetDestZ,ground);abortMove();return;
 			}
-			if(!com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.permitRoadStep(owner,ground.x,ground.y,ground.z)){blockedStep("road duty refused the step",ground.x,ground.y,ground.z,null);abortMove();return;}
+			if(!com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.permitRoadStep(owner,ground.x,ground.y,ground.z)){blockedStep("road duty refused the step",ground.x,ground.y,ground.z,ground);abortMove();return;}
 			long generation=walkGeneration;boolean owned=walkActive;
 			com.aionemu.gameserver.world.World.getInstance().updatePosition(owner,ground.x,ground.y,ground.z,heading,false);
 			remaining=Math.max(0,remaining-covered/speed);updateLastMove();
 			if(walkActive)walkUntil=now+WALK_LEASE_MS; // physical progress renews corridor custody
-			owner.getKnownList().update();owner.getController().onMove();
+			updateKnownList(now);owner.getController().onMove();
 			// A native observer may change casting, movement or the command itself.
 			if(owner.isCasting() || !isInMove() || !started.get() || generation!=walkGeneration || owned && !walkActive)return;
-			if(fraction<1 || Math.hypot(targetDestX-owner.getX(),targetDestY-owner.getY())>=.01)return;
+			double remDist=Math.hypot(targetDestX-owner.getX(),targetDestY-owner.getY());
+			if(walkActive && !walkAhead.isEmpty() && remDist<=Math.min(1.5,Math.max(0.25,speed*0.15)) && tryAdvanceCornerEarly(now)) {
+				if(remaining>0)continue;
+				return;
+			}
+			if(fraction<1 || remDist>=.01)return;
 			if(Math.abs(targetDestZ-owner.getZ())>2){blockedStep("reached the corner at a different height",targetDestX,targetDestY,targetDestZ,null);abortMove();return;}
 			if(com.aionemu.gameserver.services.playerbot.PlayerBotFollowIntent.active(owner))return;
 			if(!nextWalkPoint(now)){abortMove();return;}
@@ -443,14 +554,55 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		if(elapsed<=0 || !Float.isFinite(speed) || speed<=0){updateLastMove();return;}
 		double fraction=Math.min(1,speed*elapsed/1000.0/distance);
 		float x=owner.getX()+(float)((step.x()-owner.getX())*fraction),y=owner.getY()+(float)((step.y()-owner.getY())*fraction);
-		var ground=com.aionemu.gameserver.services.playerbot.PlayerBotWater.walk(owner,
-			owner.getWorldId(),owner.getInstanceId(),owner.getX(),owner.getY(),owner.getZ(),x,y,step.z());
-		if(ground==null || !Float.isFinite(ground.x) || !Float.isFinite(ground.y) || !Float.isFinite(ground.z)){follow.blocked(now);holdFollow();return;}
-		if(steepDrop(ground)){startSupportedFall();return;}
-		if(Math.hypot(ground.x-owner.getX(),ground.y-owner.getY())<.001){follow.blocked(now);holdFollow();return;}
-		if(!com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.permitRoadStep(owner,ground.x,ground.y,ground.z)){follow.blocked(now);holdFollow();return;}
+		var ground=resolveFollowGround(step,x,y,fraction);
+		boolean blocked=ground==null || !Float.isFinite(ground.x) || !Float.isFinite(ground.y) || !Float.isFinite(ground.z);
+		if(!blocked && steepDrop(ground)){startSupportedFall();return;}
+		if(!blocked && Math.hypot(ground.x-owner.getX(),ground.y-owner.getY())<.001){
+			if(Math.abs(ground.z-owner.getZ())>.3f){com.aionemu.gameserver.world.World.getInstance().updatePosition(owner,ground.x,ground.y,ground.z,heading,false);updateKnownList(now);owner.getController().onMove();}
+			blocked=true;
+		}
+		if(!blocked && !com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.permitRoadStep(owner,ground.x,ground.y,ground.z))blocked=true;
+		if(blocked){
+			follow.blocked(now);
+			// Immediately try local Detour corner steering before emitting a stop packet (avoids 700 ms corner freezes).
+			var alt=follow.steer(now);
+			if(alt!=null && Float.isFinite(alt.x()) && Float.isFinite(alt.y()) && Float.isFinite(alt.z())
+				&& Math.hypot(alt.x()-owner.getX(),alt.y()-owner.getY())>=.05) {
+				byte altDir=(byte)Math.floorMod((int)Math.round(Math.toDegrees(Math.atan2(alt.y()-owner.getY(),alt.x()-owner.getX()))/3),120);
+				internalWalkDirection=true;
+				try{setNewDirection(alt.x(),alt.y(),alt.z(),altDir);}finally{internalWalkDirection=false;}
+				setAndSendStartMove(owner);followPacket=now;
+				double altDist=Math.hypot(alt.x()-owner.getX(),alt.y()-owner.getY());
+				double altFrac=Math.min(1,speed*elapsed/1000.0/altDist);
+				float ax=owner.getX()+(float)((alt.x()-owner.getX())*altFrac),ay=owner.getY()+(float)((alt.y()-owner.getY())*altFrac);
+				var altGround=resolveFollowGround(alt,ax,ay,altFrac);
+				if(altGround!=null && Float.isFinite(altGround.x) && Float.isFinite(altGround.y) && Float.isFinite(altGround.z)
+					&& !steepDrop(altGround) && Math.hypot(altGround.x-owner.getX(),altGround.y-owner.getY())>=.001
+					&& com.aionemu.gameserver.services.playerbot.PlayerBotRoadDuty.permitRoadStep(owner,altGround.x,altGround.y,altGround.z)) {
+					com.aionemu.gameserver.world.World.getInstance().updatePosition(owner,altGround.x,altGround.y,altGround.z,heading,false);
+					updateLastMove();updateKnownList(now);owner.getController().onMove();
+					return;
+				}
+			}
+			holdFollow();return;
+		}
 		com.aionemu.gameserver.world.World.getInstance().updatePosition(owner,ground.x,ground.y,ground.z,heading,false);
-		updateLastMove();owner.getKnownList().update();owner.getController().onMove();
+		updateLastMove();updateKnownList(now);owner.getController().onMove();
+	}
+	/** Reuses a straight segment already proved water-safe by FollowMotion.steer() on this tick, falling back to full corridor checks otherwise. */
+	private com.aionemu.gameserver.geoEngine.math.Vector3f resolveFollowGround(FollowStep step,float x,float y,double fraction) {
+		if(step.proved()) {
+			if(fraction>=1.0)return new com.aionemu.gameserver.geoEngine.math.Vector3f(step.x(),step.y(),step.z());
+			double horiz=Math.hypot(x-owner.getX(),y-owner.getY());
+			float top=Math.max(owner.getZ(),step.z())+1.0f,bottom=Math.min(owner.getZ(),step.z())-1.5f;
+			float floor=com.aionemu.gameserver.world.geo.GeoService.getInstance()
+				.playerBotStaticFloor(owner.getWorldId(),owner.getInstanceId(),x,y,top,bottom);
+			if(Float.isFinite(floor) && floor>=step.minZ() && Math.abs(floor-owner.getZ())<=horiz+0.35f) {
+				return new com.aionemu.gameserver.geoEngine.math.Vector3f(x,y,floor);
+			}
+		}
+		return com.aionemu.gameserver.services.playerbot.PlayerBotGroundNavigation.walkCorridor(owner,
+			owner.getWorldId(),owner.getInstanceId(),owner.getX(),owner.getY(),owner.getZ(),x,y,step.z());
 	}
 	/** Stop walking but keep the follow source and its movement-task slot. */
 	private void holdFollow() {
@@ -458,7 +610,10 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 			started.set(false);setAndSendStopMove(owner);onMovementStopped();
 			com.aionemu.gameserver.services.playerbot.PlayerBotFollowSpeed.close(owner);
 			// The native stop hook cancels casts; a cast that took over keeps custody.
-			if(!owner.isCasting())owner.getController().onStopMove();
+			if(!owner.isCasting()) {
+				internalStopMove=true;
+				try{owner.getController().onStopMove();}finally{internalStopMove=false;}
+			}
 			if(follow!=null)PlayerMoveTaskManager.getInstance().addPlayer(owner);
 		}
 		updateLastMove();
@@ -471,7 +626,7 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		revokeWalk(walkBlocked);
 		if(platformPlan!=null && platformPlan.onboard() && owner.isSpawned() && !owner.isDead()){
 			// A command or cast cannot leave the actor suspended off its moving floor.
-			platformPlan.interrupt();return;
+			platformPlan.interrupt();PlayerMoveTaskManager.getInstance().addPlayer(owner);return;
 		}
 		if(platformPlan!=null)platformPlan.close();platformPlan=null;
 		if(heightPlan!=null && (heightTime>0 || heightPlan.falling()) && owner.isSpawned() && !owner.isDead() && owner.getWorldId()==heightWorld && owner.getInstanceId()==heightInstance) {
@@ -479,6 +634,7 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 			// Once horizontal intent has been shed, repeated stop requests must not
 			// restart a vertical fall from rest on every decision tick.
 			if(!heightPlan.falling())interruptedHeight=true;
+			PlayerMoveTaskManager.getInstance().addPlayer(owner);
 			return;
 		}
 		heightPlan=null;setIsJumping(false);
@@ -487,7 +643,10 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		boolean wasMoving = isInMove();
 		if (wasMoving || started.get()) super.abortMove();
 		com.aionemu.gameserver.services.playerbot.PlayerBotFollowSpeed.close(owner);
-		if (wasMoving) owner.getController().onStopMove();
+		if (wasMoving) {
+			internalStopMove=true;
+			try{owner.getController().onStopMove();}finally{internalStopMove=false;}
+		}
 	}
 	/** A walked step that descends more than its own slope allows is a fall. Stairs walked
 	 * in one long step (lag, catch-up speed) drop with their horizontal distance and are not. */
@@ -530,7 +689,7 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 			return;
 		}
 		boolean changed=PositionUtil.getDistance(owner,step.x(),step.y(),step.z())>.001;
-		if(changed){com.aionemu.gameserver.world.World.getInstance().updatePosition(owner,step.x(),step.y(),step.z(),heading,false);owner.getKnownList().update();owner.getController().onMove();}
+		if(changed){com.aionemu.gameserver.world.World.getInstance().updatePosition(owner,step.x(),step.y(),step.z(),heading,false);updateKnownList(System.currentTimeMillis());owner.getController().onMove();}
 		restartFalling(owner.getZ());updateLastMove();sendPlatformMove();
 		if(step.state()==com.aionemu.gameserver.services.playerbot.PlayerBotPlatformRide.State.COMPLETE){platformPlan=null;completedPlatform=plan;vehicleId=vehiclePartId=0;vehicleX=vehicleY=vehicleZ=0;abortMove();}
 	}
@@ -571,7 +730,8 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		int samples=heightPlan.leap()?0:Math.max(1,(int)Math.ceil(previous.distance(next)/.2));
 		for(int i=1;i<=samples;i++) {
 			var sample=heightPlan.at(heightTime+(nextTime-heightTime)*i/samples);
-			if(!geo.validatePlayerBotHeightSegment(heightWorld,heightInstance,previous,sample)){clear=false;break;}
+			boolean takeoff=com.aionemu.gameserver.services.playerbot.PlayerBotHeightTraversal.isTakeoffStep(heightPlan,previous,sample);
+			if(!geo.validatePlayerBotHeightSegment(heightWorld,heightInstance,previous,sample,takeoff)){clear=false;break;}
 			previous=sample;
 		}
 		if(!clear || nextTime>=heightPlan.seconds() && !geo.validatePlayerBotHeightLanding(heightWorld,heightInstance,heightPlan)) {
@@ -588,7 +748,7 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		// the actor. Such a callback owns the outcome, not this queued sample.
 		if(!retainHeightStep(activePlan))return;
 		com.aionemu.gameserver.world.World.getInstance().updatePosition(owner,next.x,next.y,next.z,heading,false);
-		heightTime=nextTime;updateLastMove();owner.getKnownList().update();owner.getController().onMove();
+		heightTime=nextTime;updateLastMove();updateKnownList(System.currentTimeMillis());owner.getController().onMove();
 		if(!retainHeightStep(activePlan))return;
 		if(nextTime>=heightPlan.seconds()) {
 			stopFalling(next.z);heightPlan=null;setIsJumping(false);abortMove();

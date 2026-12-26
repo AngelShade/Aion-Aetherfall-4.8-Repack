@@ -26,6 +26,8 @@ public final class PlayerBotArenasCheck {
   check(PlayerBotBattlegroundPlay.value(f,218690,0,0,false)==1500 && !PlayerBotBattlegroundPlay.use(f,218690),"Arena monsters are fought for their points");
   check(f.boss()==0,"Arenas have no boss; they end on the third round");
   for(int map:PlayerBotArenas.MAPS)check(PlayerBotArenas.field(map)!=null && PlayerBotArenas.field(map).map()==map,"Arena "+map+" has its table");
+  check(PlayerBotArenas.ready(60,40,true) && !PlayerBotArenas.ready(59,40,true) && !PlayerBotArenas.ready(60,39,true),"Arena recovery threshold is 60% HP / 40% MP");
+  check(PlayerBotArenas.ready(35,20,false) && !PlayerBotArenas.ready(34,20,false) && !PlayerBotArenas.ready(35,19,false),"Arena ready floor is 35% HP / 20% MP");
  }
  static Map<Integer,Integer> points(String source) {
   int at=source.indexOf("private int getPoints(int npcId)");String body=source.substring(at,source.indexOf("default:",at));
@@ -52,6 +54,24 @@ public final class PlayerBotArenasCheck {
    check(m.find() && maps.contains(Integer.parseInt(m.group(1))),h+" is one of the arena maps");
    check(!s.contains("int getPoints("),h+" keeps the shared point table");
   }
+  var s30045=Files.readString(root.resolve("data/static_data/spawns/Instances/300450000_Arena_of_Harmony.xml"));
+  var s30057=Files.readString(root.resolve("data/static_data/spawns/Instances/300570000_Arena_Team.xml"));
+  check(s30045.replace("map_id=\"300450000\"","map_id=\"300570000\"").equals(s30057),"300570000_Arena_Team.xml matches Harmony spawns");
+  var s30042=Files.readString(root.resolve("data/static_data/spawns/Instances/300420000_Chaos_Training_Grounds.xml"));
+  check(s30042.contains("x=\"693.061\" y=\"1752.479\" z=\"186.750\""),"300420000 has all 3 701211 Aether Vortex spots");
+  var s30055=Files.readString(root.resolve("data/static_data/spawns/Instances/300550000_Arena_Of_Glory.xml"));
+  check(s30055.contains("npc_id=\"701317\" respawn_time=\"105\"") && s30055.contains("npc_id=\"701318\" respawn_time=\"105\"") && s30055.contains("npc_id=\"701319\" respawn_time=\"105\""),"300550000 Blessed Relics have respawn_time=105");
+  var scoreWriter=Files.readString(root.resolve("src/com/aionemu/gameserver/network/aion/instanceinfo/ArenaScoreWriter.java"));
+  check(scoreWriter.contains("writePoints(buf, arenaReward.getAp())") && scoreWriter.contains("private void writeReward(ByteBuffer buf, ArenaRewardItem rewardItem) {\n\t\twriteD(buf, rewardItem.itemId());") || scoreWriter.contains("writePoints(buf, arenaReward.getAp())") && scoreWriter.contains("private void writeReward(ByteBuffer buf, ArenaRewardItem rewardItem) {\r\n\t\twriteD(buf, rewardItem.itemId());"),"ArenaScoreWriter always writes 12B points and 16B insignia slots");
+  var arenaScoreSrc=Files.readString(root.resolve("src/com/aionemu/gameserver/model/instance/instancescore/PvPArenaScore.java"));
+  var harmonyScoreSrc=Files.readString(root.resolve("src/com/aionemu/gameserver/model/instance/instancescore/HarmonyArenaScore.java"));
+  check(arenaScoreSrc.contains("r.getScorePoints() > scorePoints") && harmonyScoreSrc.contains("r.getScorePoints() > scorePoints"),"getRank uses strict '>' so tied 1st place gets rank 0");
+  var glorySrc=Files.readString(dir.resolve("ArenaOfGloryInstance.java"));
+  check(glorySrc.contains("reward.setRewardItem2(new RewardItem(186000096, 3))"),"ArenaOfGlory rank 1 preserves Mithril Medal and puts Platinum Medal in slot 2");
+  var rewardSrc=Files.readString(root.resolve("src/com/aionemu/gameserver/model/instance/playerreward/PvPArenaPlayerReward.java"));
+  check(rewardSrc.contains("if (logoutTime <= 0L)") && rewardSrc.contains("private final int initialTimeBonus;") && rewardSrc.contains("getTimeBonus() / initialTimeBonus") && rewardSrc.contains("return getTimeBonus() + getPoints();"),"PvPArenaPlayerReward guards logoutTime==0 overflow, uses initialTimeBonus for participation, and clamps scorePoints");
+  var arenaHandlerSrc=Files.readString(dir.resolve("PvPArenaInstance.java"));
+  check(arenaHandlerSrc.contains("if (reward != null && reward.hasLogoutTime())") && arenaHandlerSrc.contains("if (totalDamage <= 0)") && arenaHandlerSrc.contains("if (!ended.compareAndSet(false, true))") && arenaHandlerSrc.contains("refundAndReviveInterrupted()"),"PvPArenaInstance guards double-teleport, div-by-zero, double-end, and interrupted ticket refunds");
  }
  static void wiring(Path root) throws Exception {
   var src=root.resolve("src/com/aionemu/gameserver/services/playerbot");

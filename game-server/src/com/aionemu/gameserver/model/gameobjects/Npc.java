@@ -51,6 +51,7 @@ public class Npc extends Creature {
 	private CreatureType overriddenType = null;
 	private NpcEquippedGear overriddenEquipment;
 	private SummonOwner summonOwner = null;
+	private float homeZ = Float.NaN;
 
 	public Npc(NpcController controller, SpawnTemplate spawnTemplate, NpcTemplate objectTemplate) {
 		Objects.requireNonNull(objectTemplate);
@@ -206,11 +207,20 @@ public class Npc extends Creature {
 		return getAi().modifyAggroAngle(getObjectTemplate().getAggroAngle());
 	}
 
+	public void setHomeZ(float z) {
+		this.homeZ = z;
+	}
+
+	/** Effective grounded spawn Z when adjusted on admission, else the authored spawn Z. */
+	public float getHomeZ() {
+		return Float.isFinite(homeZ) ? homeZ : (getSpawn() != null ? getSpawn().getZ() : getZ());
+	}
+
 	/**
 	 * @return True if the npc is within 1m of it's spawn location
 	 */
 	public boolean isAtSpawnLocation() {
-		return PositionUtil.isInRange(this, getSpawn().getX(), getSpawn().getY(), getSpawn().getZ(), 1);
+		return PositionUtil.isInRange(this, getSpawn().getX(), getSpawn().getY(), getHomeZ(), 1);
 	}
 
 	@Override
@@ -281,7 +291,7 @@ public class Npc extends Creature {
 	 * @return distance to spawn location
 	 */
 	public double getDistanceToSpawnLocation() {
-		return PositionUtil.getDistance(getSpawn().getX(), getSpawn().getY(), getSpawn().getZ(), getX(), getY(), getZ());
+		return PositionUtil.getDistance(getSpawn().getX(), getSpawn().getY(), getHomeZ(), getX(), getY(), getZ());
 	}
 
 	@Override

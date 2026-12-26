@@ -4103,24 +4103,24 @@
 	</decomposable>
 	<decomposable item_id="188050700"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="2" chance="15"/><!-- Mithril Coin -->
-			<item id="186000018" count="3" chance="15"/><!-- Mithril Coin -->
-			<item id="186000018" count="4" chance="20"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="15"/><!-- Mithril Coin -->
+			<item id="186000018" count="3" chance="10"/><!-- Mithril Coin -->
 			<item id="186000018" count="6" chance="15"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="9" chance="15"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="15"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="15"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="10"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050701"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="2" chance="15"/><!-- Mithril Coin -->
-			<item id="186000019" count="3" chance="15"/><!-- Mithril Coin -->
-			<item id="186000019" count="4" chance="20"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="15"/><!-- Mithril Coin -->
+			<item id="186000019" count="3" chance="10"/><!-- Mithril Coin -->
 			<item id="186000019" count="6" chance="15"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="9" chance="15"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="15"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="15"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="10"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050702"><!-- Veille's 1st Grade Reward -->
@@ -5553,1812 +5553,1812 @@
 	</decomposable>
 	<decomposable item_id="188050773"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" chance="50"/><!-- Bronze Coin -->
-			<item id="186000002" count="2" chance="50"/><!-- Bronze Coin -->
+			<item id="186000002" count="3" chance="50"/><!-- Bronze Coin -->
+			<item id="186000002" count="6" chance="50"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050774"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" chance="33.33"/><!-- Bronze Coin -->
-			<item id="186000002" count="2" chance="33.34"/><!-- Bronze Coin -->
 			<item id="186000002" count="3" chance="33.33"/><!-- Bronze Coin -->
+			<item id="186000002" count="6" chance="33.34"/><!-- Bronze Coin -->
+			<item id="186000002" count="9" chance="33.33"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050775"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="2" chance="50"/><!-- Bronze Coin -->
-			<item id="186000002" count="3" chance="50"/><!-- Bronze Coin -->
+			<item id="186000002" count="6" chance="50"/><!-- Bronze Coin -->
+			<item id="186000002" count="9" chance="50"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050776"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="2" chance="33.33"/><!-- Bronze Coin -->
-			<item id="186000002" count="3" chance="33.34"/><!-- Bronze Coin -->
-			<item id="186000002" count="4" chance="33.33"/><!-- Bronze Coin -->
+			<item id="186000002" count="6" chance="33.33"/><!-- Bronze Coin -->
+			<item id="186000002" count="9" chance="33.34"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="33.33"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050777"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="2" chance="25"/><!-- Bronze Coin -->
-			<item id="186000002" count="3" chance="25"/><!-- Bronze Coin -->
-			<item id="186000002" count="4" chance="25"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="25"/><!-- Bronze Coin -->
+			<item id="186000002" count="6" chance="25"/><!-- Bronze Coin -->
+			<item id="186000002" count="9" chance="25"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="25"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="25"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050778"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="2" chance="20"/><!-- Bronze Coin -->
-			<item id="186000002" count="3" chance="20"/><!-- Bronze Coin -->
-			<item id="186000002" count="4" chance="20"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="20"/><!-- Bronze Coin -->
 			<item id="186000002" count="6" chance="20"/><!-- Bronze Coin -->
+			<item id="186000002" count="9" chance="20"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="20"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="20"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="20"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050779"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="3" chance="25"/><!-- Bronze Coin -->
-			<item id="186000002" count="4" chance="25"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="25"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="25"/><!-- Bronze Coin -->
+			<item id="186000002" count="9" chance="25"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="25"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="25"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="25"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050780"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="3" chance="20"/><!-- Bronze Coin -->
-			<item id="186000002" count="4" chance="20"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="20"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="20"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="20"/><!-- Bronze Coin -->
+			<item id="186000002" count="9" chance="20"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="20"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="20"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="20"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="20"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050781"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="3" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000002" count="4" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="16.68"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="16.68"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000002" count="9" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="16.68"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="16.68"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="16.66"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050782"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="3" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000002" count="4" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="14.32"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="14.28"/><!-- Bronze Coin -->
 			<item id="186000002" count="9" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="14.32"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="27" chance="14.28"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050783"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="4" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="16.68"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="16.68"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000002" count="9" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="16.68"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="16.68"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000002" count="27" chance="16.66"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050784"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="4" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="14.32"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000002" count="9" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000002" count="10" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="14.32"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="27" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000002" count="30" chance="14.28"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050785"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="4" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="9" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="10" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="11" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="12" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="27" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="30" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="33" chance="12.5"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050786"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="4" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="11.12"/><!-- Bronze Coin -->
-			<item id="186000002" count="9" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="10" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="11" chance="11.11"/><!-- Bronze Coin -->
 			<item id="186000002" count="12" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="11.12"/><!-- Bronze Coin -->
+			<item id="186000002" count="27" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="30" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="33" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="36" chance="11.11"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050787"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="5" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="9" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="10" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="11" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000002" count="12" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="27" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="30" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="33" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000002" count="36" chance="12.5"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050788"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="5" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="9" chance="11.12"/><!-- Bronze Coin -->
-			<item id="186000002" count="10" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="11" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="12" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000002" count="13" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="27" chance="11.12"/><!-- Bronze Coin -->
+			<item id="186000002" count="30" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="33" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="36" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000002" count="39" chance="11.11"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050789"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="5" chance="10"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="10"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="10"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="10"/><!-- Bronze Coin -->
-			<item id="186000002" count="9" chance="10"/><!-- Bronze Coin -->
-			<item id="186000002" count="10" chance="10"/><!-- Bronze Coin -->
-			<item id="186000002" count="11" chance="10"/><!-- Bronze Coin -->
-			<item id="186000002" count="12" chance="10"/><!-- Bronze Coin -->
-			<item id="186000002" count="13" chance="10"/><!-- Bronze Coin -->
-			<item id="186000002" count="14" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="27" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="30" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="33" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="36" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="39" chance="10"/><!-- Bronze Coin -->
+			<item id="186000002" count="42" chance="10"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050790"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000002" count="5" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000002" count="6" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000002" count="7" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000002" count="8" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000002" count="9" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000002" count="10" chance="9.1"/><!-- Bronze Coin -->
-			<item id="186000002" count="11" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000002" count="12" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000002" count="13" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000002" count="14" chance="9.09"/><!-- Bronze Coin -->
 			<item id="186000002" count="15" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000002" count="18" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000002" count="21" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000002" count="24" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000002" count="27" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000002" count="30" chance="9.1"/><!-- Bronze Coin -->
+			<item id="186000002" count="33" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000002" count="36" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000002" count="39" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000002" count="42" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000002" count="45" chance="9.09"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050791"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" chance="50"/><!-- Silver Coin -->
-			<item id="186000003" count="2" chance="50"/><!-- Silver Coin -->
+			<item id="186000003" count="3" chance="50"/><!-- Silver Coin -->
+			<item id="186000003" count="6" chance="50"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050792"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" chance="33.33"/><!-- Silver Coin -->
-			<item id="186000003" count="2" chance="33.34"/><!-- Silver Coin -->
 			<item id="186000003" count="3" chance="33.33"/><!-- Silver Coin -->
+			<item id="186000003" count="6" chance="33.34"/><!-- Silver Coin -->
+			<item id="186000003" count="9" chance="33.33"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050793"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="2" chance="50"/><!-- Silver Coin -->
-			<item id="186000003" count="3" chance="50"/><!-- Silver Coin -->
+			<item id="186000003" count="6" chance="50"/><!-- Silver Coin -->
+			<item id="186000003" count="9" chance="50"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050794"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="2" chance="33.33"/><!-- Silver Coin -->
-			<item id="186000003" count="3" chance="33.34"/><!-- Silver Coin -->
-			<item id="186000003" count="4" chance="33.33"/><!-- Silver Coin -->
+			<item id="186000003" count="6" chance="33.33"/><!-- Silver Coin -->
+			<item id="186000003" count="9" chance="33.34"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="33.33"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050795"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="2" chance="25"/><!-- Silver Coin -->
-			<item id="186000003" count="3" chance="25"/><!-- Silver Coin -->
-			<item id="186000003" count="4" chance="25"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="25"/><!-- Silver Coin -->
+			<item id="186000003" count="6" chance="25"/><!-- Silver Coin -->
+			<item id="186000003" count="9" chance="25"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="25"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="25"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050796"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="2" chance="20"/><!-- Silver Coin -->
-			<item id="186000003" count="3" chance="20"/><!-- Silver Coin -->
-			<item id="186000003" count="4" chance="20"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="20"/><!-- Silver Coin -->
 			<item id="186000003" count="6" chance="20"/><!-- Silver Coin -->
+			<item id="186000003" count="9" chance="20"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="20"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="20"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="20"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050797"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="3" chance="25"/><!-- Silver Coin -->
-			<item id="186000003" count="4" chance="25"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="25"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="25"/><!-- Silver Coin -->
+			<item id="186000003" count="9" chance="25"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="25"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="25"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="25"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050798"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="3" chance="20"/><!-- Silver Coin -->
-			<item id="186000003" count="4" chance="20"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="20"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="20"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="20"/><!-- Silver Coin -->
+			<item id="186000003" count="9" chance="20"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="20"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="20"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="20"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="20"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050799"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="3" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000003" count="4" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="16.68"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="16.68"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000003" count="9" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="16.68"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="16.68"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="16.66"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050800"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="3" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000003" count="4" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="14.32"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="14.28"/><!-- Silver Coin -->
 			<item id="186000003" count="9" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="14.32"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="27" chance="14.28"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050801"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="4" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="16.68"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="16.68"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000003" count="9" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="16.68"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="16.68"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000003" count="27" chance="16.66"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050802"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="4" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="14.32"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000003" count="9" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000003" count="10" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="14.32"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="27" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000003" count="30" chance="14.28"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050803"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="4" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="9" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="10" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="11" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="12" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="27" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="30" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="33" chance="12.5"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050804"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="4" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="11.12"/><!-- Silver Coin -->
-			<item id="186000003" count="9" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="10" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="11" chance="11.11"/><!-- Silver Coin -->
 			<item id="186000003" count="12" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="11.12"/><!-- Silver Coin -->
+			<item id="186000003" count="27" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="30" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="33" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="36" chance="11.11"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050805"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="5" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="9" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="10" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="11" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000003" count="12" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="27" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="30" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="33" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000003" count="36" chance="12.5"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050806"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="5" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="9" chance="11.12"/><!-- Silver Coin -->
-			<item id="186000003" count="10" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="11" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="12" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000003" count="13" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="27" chance="11.12"/><!-- Silver Coin -->
+			<item id="186000003" count="30" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="33" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="36" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000003" count="39" chance="11.11"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050807"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="5" chance="10"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="10"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="10"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="10"/><!-- Silver Coin -->
-			<item id="186000003" count="9" chance="10"/><!-- Silver Coin -->
-			<item id="186000003" count="10" chance="10"/><!-- Silver Coin -->
-			<item id="186000003" count="11" chance="10"/><!-- Silver Coin -->
-			<item id="186000003" count="12" chance="10"/><!-- Silver Coin -->
-			<item id="186000003" count="13" chance="10"/><!-- Silver Coin -->
-			<item id="186000003" count="14" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="27" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="30" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="33" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="36" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="39" chance="10"/><!-- Silver Coin -->
+			<item id="186000003" count="42" chance="10"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050808"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000003" count="5" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000003" count="6" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000003" count="7" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000003" count="8" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000003" count="9" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000003" count="10" chance="9.1"/><!-- Silver Coin -->
-			<item id="186000003" count="11" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000003" count="12" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000003" count="13" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000003" count="14" chance="9.09"/><!-- Silver Coin -->
 			<item id="186000003" count="15" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000003" count="18" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000003" count="21" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000003" count="24" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000003" count="27" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000003" count="30" chance="9.1"/><!-- Silver Coin -->
+			<item id="186000003" count="33" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000003" count="36" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000003" count="39" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000003" count="42" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000003" count="45" chance="9.09"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050809"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" chance="50"/><!-- Gold Coin -->
-			<item id="186000004" count="2" chance="50"/><!-- Gold Coin -->
+			<item id="186000004" count="3" chance="50"/><!-- Gold Coin -->
+			<item id="186000004" count="6" chance="50"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050810"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" chance="33.33"/><!-- Gold Coin -->
-			<item id="186000004" count="2" chance="33.34"/><!-- Gold Coin -->
 			<item id="186000004" count="3" chance="33.33"/><!-- Gold Coin -->
+			<item id="186000004" count="6" chance="33.34"/><!-- Gold Coin -->
+			<item id="186000004" count="9" chance="33.33"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050811"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="2" chance="50"/><!-- Gold Coin -->
-			<item id="186000004" count="3" chance="50"/><!-- Gold Coin -->
+			<item id="186000004" count="6" chance="50"/><!-- Gold Coin -->
+			<item id="186000004" count="9" chance="50"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050812"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="2" chance="33.33"/><!-- Gold Coin -->
-			<item id="186000004" count="3" chance="33.34"/><!-- Gold Coin -->
-			<item id="186000004" count="4" chance="33.33"/><!-- Gold Coin -->
+			<item id="186000004" count="6" chance="33.33"/><!-- Gold Coin -->
+			<item id="186000004" count="9" chance="33.34"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="33.33"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050813"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="2" chance="25"/><!-- Gold Coin -->
-			<item id="186000004" count="3" chance="25"/><!-- Gold Coin -->
-			<item id="186000004" count="4" chance="25"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="25"/><!-- Gold Coin -->
+			<item id="186000004" count="6" chance="25"/><!-- Gold Coin -->
+			<item id="186000004" count="9" chance="25"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="25"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="25"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050814"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="2" chance="20"/><!-- Gold Coin -->
-			<item id="186000004" count="3" chance="20"/><!-- Gold Coin -->
-			<item id="186000004" count="4" chance="20"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="20"/><!-- Gold Coin -->
 			<item id="186000004" count="6" chance="20"/><!-- Gold Coin -->
+			<item id="186000004" count="9" chance="20"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="20"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="20"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="20"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050815"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="3" chance="25"/><!-- Gold Coin -->
-			<item id="186000004" count="4" chance="25"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="25"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="25"/><!-- Gold Coin -->
+			<item id="186000004" count="9" chance="25"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="25"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="25"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="25"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050816"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="3" chance="20"/><!-- Gold Coin -->
-			<item id="186000004" count="4" chance="20"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="20"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="20"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="20"/><!-- Gold Coin -->
+			<item id="186000004" count="9" chance="20"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="20"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="20"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="20"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="20"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050817"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="3" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000004" count="4" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="16.68"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="16.68"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000004" count="9" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="16.68"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="16.68"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="16.66"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050818"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="3" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000004" count="4" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="14.32"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="14.28"/><!-- Gold Coin -->
 			<item id="186000004" count="9" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="14.32"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="27" chance="14.28"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050819"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="4" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="16.68"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="16.68"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000004" count="9" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="16.68"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="16.68"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000004" count="27" chance="16.66"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050820"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="4" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="14.32"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000004" count="9" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000004" count="10" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="14.32"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="27" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000004" count="30" chance="14.28"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050821"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="4" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="9" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="10" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="11" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="12" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="27" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="30" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="33" chance="12.5"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050822"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="4" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="11.12"/><!-- Gold Coin -->
-			<item id="186000004" count="9" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="10" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="11" chance="11.11"/><!-- Gold Coin -->
 			<item id="186000004" count="12" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="11.12"/><!-- Gold Coin -->
+			<item id="186000004" count="27" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="30" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="33" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="36" chance="11.11"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050823"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="5" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="9" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="10" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="11" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000004" count="12" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="27" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="30" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="33" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000004" count="36" chance="12.5"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050824"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="5" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="9" chance="11.12"/><!-- Gold Coin -->
-			<item id="186000004" count="10" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="11" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="12" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000004" count="13" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="27" chance="11.12"/><!-- Gold Coin -->
+			<item id="186000004" count="30" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="33" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="36" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000004" count="39" chance="11.11"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050825"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="5" chance="10"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="10"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="10"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="10"/><!-- Gold Coin -->
-			<item id="186000004" count="9" chance="10"/><!-- Gold Coin -->
-			<item id="186000004" count="10" chance="10"/><!-- Gold Coin -->
-			<item id="186000004" count="11" chance="10"/><!-- Gold Coin -->
-			<item id="186000004" count="12" chance="10"/><!-- Gold Coin -->
-			<item id="186000004" count="13" chance="10"/><!-- Gold Coin -->
-			<item id="186000004" count="14" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="27" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="30" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="33" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="36" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="39" chance="10"/><!-- Gold Coin -->
+			<item id="186000004" count="42" chance="10"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050826"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000004" count="5" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000004" count="6" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000004" count="7" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000004" count="8" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000004" count="9" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000004" count="10" chance="9.1"/><!-- Gold Coin -->
-			<item id="186000004" count="11" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000004" count="12" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000004" count="13" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000004" count="14" chance="9.09"/><!-- Gold Coin -->
 			<item id="186000004" count="15" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000004" count="18" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000004" count="21" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000004" count="24" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000004" count="27" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000004" count="30" chance="9.1"/><!-- Gold Coin -->
+			<item id="186000004" count="33" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000004" count="36" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000004" count="39" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000004" count="42" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000004" count="45" chance="9.09"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050827"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" chance="50"/><!-- Platinum Coin -->
-			<item id="186000005" count="2" chance="50"/><!-- Platinum Coin -->
+			<item id="186000005" count="3" chance="50"/><!-- Platinum Coin -->
+			<item id="186000005" count="6" chance="50"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050828"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" chance="33.33"/><!-- Platinum Coin -->
-			<item id="186000005" count="2" chance="33.34"/><!-- Platinum Coin -->
 			<item id="186000005" count="3" chance="33.33"/><!-- Platinum Coin -->
+			<item id="186000005" count="6" chance="33.34"/><!-- Platinum Coin -->
+			<item id="186000005" count="9" chance="33.33"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050829"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="2" chance="50"/><!-- Platinum Coin -->
-			<item id="186000005" count="3" chance="50"/><!-- Platinum Coin -->
+			<item id="186000005" count="6" chance="50"/><!-- Platinum Coin -->
+			<item id="186000005" count="9" chance="50"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050830"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="2" chance="33.33"/><!-- Platinum Coin -->
-			<item id="186000005" count="3" chance="33.34"/><!-- Platinum Coin -->
-			<item id="186000005" count="4" chance="33.33"/><!-- Platinum Coin -->
+			<item id="186000005" count="6" chance="33.33"/><!-- Platinum Coin -->
+			<item id="186000005" count="9" chance="33.34"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="33.33"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050831"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="2" chance="25"/><!-- Platinum Coin -->
-			<item id="186000005" count="3" chance="25"/><!-- Platinum Coin -->
-			<item id="186000005" count="4" chance="25"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="25"/><!-- Platinum Coin -->
+			<item id="186000005" count="6" chance="25"/><!-- Platinum Coin -->
+			<item id="186000005" count="9" chance="25"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="25"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="25"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050832"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="2" chance="20"/><!-- Platinum Coin -->
-			<item id="186000005" count="3" chance="20"/><!-- Platinum Coin -->
-			<item id="186000005" count="4" chance="20"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="20"/><!-- Platinum Coin -->
 			<item id="186000005" count="6" chance="20"/><!-- Platinum Coin -->
+			<item id="186000005" count="9" chance="20"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="20"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="20"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="20"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050833"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="3" chance="25"/><!-- Platinum Coin -->
-			<item id="186000005" count="4" chance="25"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="25"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="25"/><!-- Platinum Coin -->
+			<item id="186000005" count="9" chance="25"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="25"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="25"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="25"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050834"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="3" chance="20"/><!-- Platinum Coin -->
-			<item id="186000005" count="4" chance="20"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="20"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="20"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="20"/><!-- Platinum Coin -->
+			<item id="186000005" count="9" chance="20"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="20"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="20"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="20"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="20"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050835"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="3" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000005" count="4" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="16.68"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="16.68"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000005" count="9" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="16.68"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="16.68"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="16.66"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050836"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="3" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000005" count="4" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="14.32"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="14.28"/><!-- Platinum Coin -->
 			<item id="186000005" count="9" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="14.32"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="27" chance="14.28"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050837"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="4" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="16.68"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="16.68"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000005" count="9" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="16.68"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="16.68"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000005" count="27" chance="16.66"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050838"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="4" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="14.32"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000005" count="9" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000005" count="10" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="14.32"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="27" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000005" count="30" chance="14.28"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050839"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="4" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="9" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="10" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="11" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="12" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="27" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="30" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="33" chance="12.5"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050840"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="4" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="11.12"/><!-- Platinum Coin -->
-			<item id="186000005" count="9" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="10" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="11" chance="11.11"/><!-- Platinum Coin -->
 			<item id="186000005" count="12" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="11.12"/><!-- Platinum Coin -->
+			<item id="186000005" count="27" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="30" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="33" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="36" chance="11.11"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050841"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="5" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="9" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="10" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="11" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000005" count="12" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="27" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="30" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="33" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000005" count="36" chance="12.5"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050842"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="5" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="9" chance="11.12"/><!-- Platinum Coin -->
-			<item id="186000005" count="10" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="11" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="12" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000005" count="13" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="27" chance="11.12"/><!-- Platinum Coin -->
+			<item id="186000005" count="30" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="33" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="36" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000005" count="39" chance="11.11"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050843"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="5" chance="10"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="10"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="10"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="10"/><!-- Platinum Coin -->
-			<item id="186000005" count="9" chance="10"/><!-- Platinum Coin -->
-			<item id="186000005" count="10" chance="10"/><!-- Platinum Coin -->
-			<item id="186000005" count="11" chance="10"/><!-- Platinum Coin -->
-			<item id="186000005" count="12" chance="10"/><!-- Platinum Coin -->
-			<item id="186000005" count="13" chance="10"/><!-- Platinum Coin -->
-			<item id="186000005" count="14" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="27" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="30" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="33" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="36" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="39" chance="10"/><!-- Platinum Coin -->
+			<item id="186000005" count="42" chance="10"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050844"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000005" count="5" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000005" count="6" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000005" count="7" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000005" count="8" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000005" count="9" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000005" count="10" chance="9.1"/><!-- Platinum Coin -->
-			<item id="186000005" count="11" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000005" count="12" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000005" count="13" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000005" count="14" chance="9.09"/><!-- Platinum Coin -->
 			<item id="186000005" count="15" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000005" count="18" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000005" count="21" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000005" count="24" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000005" count="27" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000005" count="30" chance="9.1"/><!-- Platinum Coin -->
+			<item id="186000005" count="33" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000005" count="36" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000005" count="39" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000005" count="42" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000005" count="45" chance="9.09"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050845"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" chance="50"/><!-- Mithril Coin -->
-			<item id="186000018" count="2" chance="50"/><!-- Mithril Coin -->
+			<item id="186000018" count="3" chance="50"/><!-- Mithril Coin -->
+			<item id="186000018" count="6" chance="50"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050846"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" chance="33.33"/><!-- Mithril Coin -->
-			<item id="186000018" count="2" chance="33.34"/><!-- Mithril Coin -->
 			<item id="186000018" count="3" chance="33.33"/><!-- Mithril Coin -->
+			<item id="186000018" count="6" chance="33.34"/><!-- Mithril Coin -->
+			<item id="186000018" count="9" chance="33.33"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050847"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="2" chance="50"/><!-- Mithril Coin -->
-			<item id="186000018" count="3" chance="50"/><!-- Mithril Coin -->
+			<item id="186000018" count="6" chance="50"/><!-- Mithril Coin -->
+			<item id="186000018" count="9" chance="50"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050848"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="2" chance="33.33"/><!-- Mithril Coin -->
-			<item id="186000018" count="3" chance="33.34"/><!-- Mithril Coin -->
-			<item id="186000018" count="4" chance="33.33"/><!-- Mithril Coin -->
+			<item id="186000018" count="6" chance="33.33"/><!-- Mithril Coin -->
+			<item id="186000018" count="9" chance="33.34"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="33.33"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050849"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="2" chance="25"/><!-- Mithril Coin -->
-			<item id="186000018" count="3" chance="25"/><!-- Mithril Coin -->
-			<item id="186000018" count="4" chance="25"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="25"/><!-- Mithril Coin -->
+			<item id="186000018" count="6" chance="25"/><!-- Mithril Coin -->
+			<item id="186000018" count="9" chance="25"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="25"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="25"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050850"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="2" chance="20"/><!-- Mithril Coin -->
-			<item id="186000018" count="3" chance="20"/><!-- Mithril Coin -->
-			<item id="186000018" count="4" chance="20"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="20"/><!-- Mithril Coin -->
 			<item id="186000018" count="6" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="9" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="20"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050851"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="3" chance="25"/><!-- Mithril Coin -->
-			<item id="186000018" count="4" chance="25"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="25"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="25"/><!-- Mithril Coin -->
+			<item id="186000018" count="9" chance="25"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="25"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="25"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="25"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050852"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="3" chance="20"/><!-- Mithril Coin -->
-			<item id="186000018" count="4" chance="20"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="20"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="20"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="9" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="20"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="20"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050853"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="3" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000018" count="4" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="16.68"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="16.68"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000018" count="9" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="16.68"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="16.68"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="16.66"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050854"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="3" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000018" count="4" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="14.32"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="14.28"/><!-- Mithril Coin -->
 			<item id="186000018" count="9" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="14.32"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="27" chance="14.28"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050855"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="4" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="16.68"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="16.68"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000018" count="9" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="16.68"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="16.68"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000018" count="27" chance="16.66"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050856"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="4" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="14.32"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000018" count="9" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000018" count="10" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="14.32"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="27" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000018" count="30" chance="14.28"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050857"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="4" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="9" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="10" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="11" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="12" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="27" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="30" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="33" chance="12.5"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050858"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="4" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="11.12"/><!-- Mithril Coin -->
-			<item id="186000018" count="9" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="10" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="11" chance="11.11"/><!-- Mithril Coin -->
 			<item id="186000018" count="12" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="11.12"/><!-- Mithril Coin -->
+			<item id="186000018" count="27" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="30" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="33" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="36" chance="11.11"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050859"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="5" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="9" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="10" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="11" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000018" count="12" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="27" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="30" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="33" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000018" count="36" chance="12.5"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050860"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="5" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="9" chance="11.12"/><!-- Mithril Coin -->
-			<item id="186000018" count="10" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="11" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="12" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000018" count="13" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="27" chance="11.12"/><!-- Mithril Coin -->
+			<item id="186000018" count="30" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="33" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="36" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000018" count="39" chance="11.11"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050861"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="5" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="9" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="10" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="11" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="12" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="13" chance="10"/><!-- Mithril Coin -->
-			<item id="186000018" count="14" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="27" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="30" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="33" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="36" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="39" chance="10"/><!-- Mithril Coin -->
+			<item id="186000018" count="42" chance="10"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050862"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000018" count="5" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000018" count="6" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000018" count="7" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000018" count="8" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000018" count="9" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000018" count="10" chance="9.1"/><!-- Mithril Coin -->
-			<item id="186000018" count="11" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000018" count="12" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000018" count="13" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000018" count="14" chance="9.09"/><!-- Mithril Coin -->
 			<item id="186000018" count="15" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000018" count="18" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000018" count="21" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000018" count="24" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000018" count="27" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000018" count="30" chance="9.1"/><!-- Mithril Coin -->
+			<item id="186000018" count="33" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000018" count="36" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000018" count="39" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000018" count="42" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000018" count="45" chance="9.09"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050863"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" chance="50"/><!-- Bronze Coin -->
-			<item id="186000007" count="2" chance="50"/><!-- Bronze Coin -->
+			<item id="186000007" count="3" chance="50"/><!-- Bronze Coin -->
+			<item id="186000007" count="6" chance="50"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050864"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" chance="33.33"/><!-- Bronze Coin -->
-			<item id="186000007" count="2" chance="33.34"/><!-- Bronze Coin -->
 			<item id="186000007" count="3" chance="33.33"/><!-- Bronze Coin -->
+			<item id="186000007" count="6" chance="33.34"/><!-- Bronze Coin -->
+			<item id="186000007" count="9" chance="33.33"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050865"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="2" chance="50"/><!-- Bronze Coin -->
-			<item id="186000007" count="3" chance="50"/><!-- Bronze Coin -->
+			<item id="186000007" count="6" chance="50"/><!-- Bronze Coin -->
+			<item id="186000007" count="9" chance="50"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050866"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="2" chance="33.33"/><!-- Bronze Coin -->
-			<item id="186000007" count="3" chance="33.34"/><!-- Bronze Coin -->
-			<item id="186000007" count="4" chance="33.33"/><!-- Bronze Coin -->
+			<item id="186000007" count="6" chance="33.33"/><!-- Bronze Coin -->
+			<item id="186000007" count="9" chance="33.34"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="33.33"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050867"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="2" chance="25"/><!-- Bronze Coin -->
-			<item id="186000007" count="3" chance="25"/><!-- Bronze Coin -->
-			<item id="186000007" count="4" chance="25"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="25"/><!-- Bronze Coin -->
+			<item id="186000007" count="6" chance="25"/><!-- Bronze Coin -->
+			<item id="186000007" count="9" chance="25"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="25"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="25"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050868"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="2" chance="20"/><!-- Bronze Coin -->
-			<item id="186000007" count="3" chance="20"/><!-- Bronze Coin -->
-			<item id="186000007" count="4" chance="20"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="20"/><!-- Bronze Coin -->
 			<item id="186000007" count="6" chance="20"/><!-- Bronze Coin -->
+			<item id="186000007" count="9" chance="20"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="20"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="20"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="20"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050869"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="3" chance="25"/><!-- Bronze Coin -->
-			<item id="186000007" count="4" chance="25"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="25"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="25"/><!-- Bronze Coin -->
+			<item id="186000007" count="9" chance="25"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="25"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="25"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="25"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050870"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="3" chance="20"/><!-- Bronze Coin -->
-			<item id="186000007" count="4" chance="20"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="20"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="20"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="20"/><!-- Bronze Coin -->
+			<item id="186000007" count="9" chance="20"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="20"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="20"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="20"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="20"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050871"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="3" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000007" count="4" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="16.68"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="16.68"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000007" count="9" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="16.68"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="16.68"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="16.66"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050872"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="3" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000007" count="4" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="14.32"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="14.28"/><!-- Bronze Coin -->
 			<item id="186000007" count="9" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="14.32"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="27" chance="14.28"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050873"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="4" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="16.68"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="16.68"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="16.66"/><!-- Bronze Coin -->
-			<item id="186000007" count="9" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="16.68"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="16.68"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="16.66"/><!-- Bronze Coin -->
+			<item id="186000007" count="27" chance="16.66"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050874"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="4" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="14.32"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000007" count="9" chance="14.28"/><!-- Bronze Coin -->
-			<item id="186000007" count="10" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="14.32"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="27" chance="14.28"/><!-- Bronze Coin -->
+			<item id="186000007" count="30" chance="14.28"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050875"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="4" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="9" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="10" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="11" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="12" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="27" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="30" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="33" chance="12.5"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050876"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="4" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="11.12"/><!-- Bronze Coin -->
-			<item id="186000007" count="9" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="10" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="11" chance="11.11"/><!-- Bronze Coin -->
 			<item id="186000007" count="12" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="11.12"/><!-- Bronze Coin -->
+			<item id="186000007" count="27" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="30" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="33" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="36" chance="11.11"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050877"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="5" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="9" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="10" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="11" chance="12.5"/><!-- Bronze Coin -->
-			<item id="186000007" count="12" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="27" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="30" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="33" chance="12.5"/><!-- Bronze Coin -->
+			<item id="186000007" count="36" chance="12.5"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050878"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="5" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="9" chance="11.12"/><!-- Bronze Coin -->
-			<item id="186000007" count="10" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="11" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="12" chance="11.11"/><!-- Bronze Coin -->
-			<item id="186000007" count="13" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="27" chance="11.12"/><!-- Bronze Coin -->
+			<item id="186000007" count="30" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="33" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="36" chance="11.11"/><!-- Bronze Coin -->
+			<item id="186000007" count="39" chance="11.11"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050879"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="5" chance="10"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="10"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="10"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="10"/><!-- Bronze Coin -->
-			<item id="186000007" count="9" chance="10"/><!-- Bronze Coin -->
-			<item id="186000007" count="10" chance="10"/><!-- Bronze Coin -->
-			<item id="186000007" count="11" chance="10"/><!-- Bronze Coin -->
-			<item id="186000007" count="12" chance="10"/><!-- Bronze Coin -->
-			<item id="186000007" count="13" chance="10"/><!-- Bronze Coin -->
-			<item id="186000007" count="14" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="27" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="30" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="33" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="36" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="39" chance="10"/><!-- Bronze Coin -->
+			<item id="186000007" count="42" chance="10"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050880"><!-- Bronze Coin Chest -->
 		<set>
-			<item id="186000007" count="5" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000007" count="6" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000007" count="7" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000007" count="8" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000007" count="9" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000007" count="10" chance="9.1"/><!-- Bronze Coin -->
-			<item id="186000007" count="11" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000007" count="12" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000007" count="13" chance="9.09"/><!-- Bronze Coin -->
-			<item id="186000007" count="14" chance="9.09"/><!-- Bronze Coin -->
 			<item id="186000007" count="15" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000007" count="18" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000007" count="21" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000007" count="24" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000007" count="27" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000007" count="30" chance="9.1"/><!-- Bronze Coin -->
+			<item id="186000007" count="33" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000007" count="36" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000007" count="39" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000007" count="42" chance="9.09"/><!-- Bronze Coin -->
+			<item id="186000007" count="45" chance="9.09"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050881"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" chance="50"/><!-- Silver Coin -->
-			<item id="186000008" count="2" chance="50"/><!-- Silver Coin -->
+			<item id="186000008" count="3" chance="50"/><!-- Silver Coin -->
+			<item id="186000008" count="6" chance="50"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050882"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" chance="33.33"/><!-- Silver Coin -->
-			<item id="186000008" count="2" chance="33.34"/><!-- Silver Coin -->
 			<item id="186000008" count="3" chance="33.33"/><!-- Silver Coin -->
+			<item id="186000008" count="6" chance="33.34"/><!-- Silver Coin -->
+			<item id="186000008" count="9" chance="33.33"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050883"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="2" chance="50"/><!-- Silver Coin -->
-			<item id="186000008" count="3" chance="50"/><!-- Silver Coin -->
+			<item id="186000008" count="6" chance="50"/><!-- Silver Coin -->
+			<item id="186000008" count="9" chance="50"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050884"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="2" chance="33.33"/><!-- Silver Coin -->
-			<item id="186000008" count="3" chance="33.34"/><!-- Silver Coin -->
-			<item id="186000008" count="4" chance="33.33"/><!-- Silver Coin -->
+			<item id="186000008" count="6" chance="33.33"/><!-- Silver Coin -->
+			<item id="186000008" count="9" chance="33.34"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="33.33"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050885"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="2" chance="25"/><!-- Silver Coin -->
-			<item id="186000008" count="3" chance="25"/><!-- Silver Coin -->
-			<item id="186000008" count="4" chance="25"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="25"/><!-- Silver Coin -->
+			<item id="186000008" count="6" chance="25"/><!-- Silver Coin -->
+			<item id="186000008" count="9" chance="25"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="25"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="25"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050886"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="2" chance="20"/><!-- Silver Coin -->
-			<item id="186000008" count="3" chance="20"/><!-- Silver Coin -->
-			<item id="186000008" count="4" chance="20"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="20"/><!-- Silver Coin -->
 			<item id="186000008" count="6" chance="20"/><!-- Silver Coin -->
+			<item id="186000008" count="9" chance="20"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="20"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="20"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="20"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050887"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="3" chance="25"/><!-- Silver Coin -->
-			<item id="186000008" count="4" chance="25"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="25"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="25"/><!-- Silver Coin -->
+			<item id="186000008" count="9" chance="25"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="25"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="25"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="25"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050888"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="3" chance="20"/><!-- Silver Coin -->
-			<item id="186000008" count="4" chance="20"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="20"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="20"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="20"/><!-- Silver Coin -->
+			<item id="186000008" count="9" chance="20"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="20"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="20"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="20"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="20"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050889"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="3" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000008" count="4" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="16.68"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="16.68"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000008" count="9" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="16.68"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="16.68"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="16.66"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050890"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="3" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000008" count="4" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="14.32"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="14.28"/><!-- Silver Coin -->
 			<item id="186000008" count="9" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="14.32"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="27" chance="14.28"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050891"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="4" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="16.68"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="16.68"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="16.66"/><!-- Silver Coin -->
-			<item id="186000008" count="9" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="16.68"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="16.68"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="16.66"/><!-- Silver Coin -->
+			<item id="186000008" count="27" chance="16.66"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050892"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="4" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="14.32"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000008" count="9" chance="14.28"/><!-- Silver Coin -->
-			<item id="186000008" count="10" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="14.32"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="27" chance="14.28"/><!-- Silver Coin -->
+			<item id="186000008" count="30" chance="14.28"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050893"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="4" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="9" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="10" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="11" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="12" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="27" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="30" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="33" chance="12.5"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050894"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="4" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="11.12"/><!-- Silver Coin -->
-			<item id="186000008" count="9" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="10" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="11" chance="11.11"/><!-- Silver Coin -->
 			<item id="186000008" count="12" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="11.12"/><!-- Silver Coin -->
+			<item id="186000008" count="27" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="30" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="33" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="36" chance="11.11"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050895"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="5" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="9" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="10" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="11" chance="12.5"/><!-- Silver Coin -->
-			<item id="186000008" count="12" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="27" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="30" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="33" chance="12.5"/><!-- Silver Coin -->
+			<item id="186000008" count="36" chance="12.5"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050896"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="5" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="9" chance="11.12"/><!-- Silver Coin -->
-			<item id="186000008" count="10" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="11" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="12" chance="11.11"/><!-- Silver Coin -->
-			<item id="186000008" count="13" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="27" chance="11.12"/><!-- Silver Coin -->
+			<item id="186000008" count="30" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="33" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="36" chance="11.11"/><!-- Silver Coin -->
+			<item id="186000008" count="39" chance="11.11"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050897"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="5" chance="10"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="10"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="10"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="10"/><!-- Silver Coin -->
-			<item id="186000008" count="9" chance="10"/><!-- Silver Coin -->
-			<item id="186000008" count="10" chance="10"/><!-- Silver Coin -->
-			<item id="186000008" count="11" chance="10"/><!-- Silver Coin -->
-			<item id="186000008" count="12" chance="10"/><!-- Silver Coin -->
-			<item id="186000008" count="13" chance="10"/><!-- Silver Coin -->
-			<item id="186000008" count="14" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="27" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="30" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="33" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="36" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="39" chance="10"/><!-- Silver Coin -->
+			<item id="186000008" count="42" chance="10"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050898"><!-- Silver Coin Chest -->
 		<set>
-			<item id="186000008" count="5" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000008" count="6" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000008" count="7" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000008" count="8" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000008" count="9" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000008" count="10" chance="9.1"/><!-- Silver Coin -->
-			<item id="186000008" count="11" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000008" count="12" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000008" count="13" chance="9.09"/><!-- Silver Coin -->
-			<item id="186000008" count="14" chance="9.09"/><!-- Silver Coin -->
 			<item id="186000008" count="15" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000008" count="18" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000008" count="21" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000008" count="24" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000008" count="27" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000008" count="30" chance="9.1"/><!-- Silver Coin -->
+			<item id="186000008" count="33" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000008" count="36" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000008" count="39" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000008" count="42" chance="9.09"/><!-- Silver Coin -->
+			<item id="186000008" count="45" chance="9.09"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050899"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" chance="50"/><!-- Gold Coin -->
-			<item id="186000009" count="2" chance="50"/><!-- Gold Coin -->
+			<item id="186000009" count="3" chance="50"/><!-- Gold Coin -->
+			<item id="186000009" count="6" chance="50"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050900"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" chance="33.33"/><!-- Gold Coin -->
-			<item id="186000009" count="2" chance="33.34"/><!-- Gold Coin -->
 			<item id="186000009" count="3" chance="33.33"/><!-- Gold Coin -->
+			<item id="186000009" count="6" chance="33.34"/><!-- Gold Coin -->
+			<item id="186000009" count="9" chance="33.33"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050901"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="2" chance="50"/><!-- Gold Coin -->
-			<item id="186000009" count="3" chance="50"/><!-- Gold Coin -->
+			<item id="186000009" count="6" chance="50"/><!-- Gold Coin -->
+			<item id="186000009" count="9" chance="50"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050902"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="2" chance="33.33"/><!-- Gold Coin -->
-			<item id="186000009" count="3" chance="33.34"/><!-- Gold Coin -->
-			<item id="186000009" count="4" chance="33.33"/><!-- Gold Coin -->
+			<item id="186000009" count="6" chance="33.33"/><!-- Gold Coin -->
+			<item id="186000009" count="9" chance="33.34"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="33.33"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050903"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="2" chance="25"/><!-- Gold Coin -->
-			<item id="186000009" count="3" chance="25"/><!-- Gold Coin -->
-			<item id="186000009" count="4" chance="25"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="25"/><!-- Gold Coin -->
+			<item id="186000009" count="6" chance="25"/><!-- Gold Coin -->
+			<item id="186000009" count="9" chance="25"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="25"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="25"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050904"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="2" chance="20"/><!-- Gold Coin -->
-			<item id="186000009" count="3" chance="20"/><!-- Gold Coin -->
-			<item id="186000009" count="4" chance="20"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="20"/><!-- Gold Coin -->
 			<item id="186000009" count="6" chance="20"/><!-- Gold Coin -->
+			<item id="186000009" count="9" chance="20"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="20"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="20"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="20"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050905"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="3" chance="25"/><!-- Gold Coin -->
-			<item id="186000009" count="4" chance="25"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="25"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="25"/><!-- Gold Coin -->
+			<item id="186000009" count="9" chance="25"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="25"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="25"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="25"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050906"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="3" chance="20"/><!-- Gold Coin -->
-			<item id="186000009" count="4" chance="20"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="20"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="20"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="20"/><!-- Gold Coin -->
+			<item id="186000009" count="9" chance="20"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="20"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="20"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="20"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="20"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050907"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="3" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000009" count="4" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="16.68"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="16.68"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000009" count="9" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="16.68"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="16.68"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="16.66"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050908"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="3" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000009" count="4" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="14.32"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="14.28"/><!-- Gold Coin -->
 			<item id="186000009" count="9" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="14.32"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="27" chance="14.28"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050909"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="4" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="16.68"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="16.68"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="16.66"/><!-- Gold Coin -->
-			<item id="186000009" count="9" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="16.68"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="16.68"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="16.66"/><!-- Gold Coin -->
+			<item id="186000009" count="27" chance="16.66"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050910"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="4" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="14.32"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000009" count="9" chance="14.28"/><!-- Gold Coin -->
-			<item id="186000009" count="10" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="14.32"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="27" chance="14.28"/><!-- Gold Coin -->
+			<item id="186000009" count="30" chance="14.28"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050911"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="4" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="9" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="10" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="11" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="12" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="27" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="30" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="33" chance="12.5"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050912"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="4" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="11.12"/><!-- Gold Coin -->
-			<item id="186000009" count="9" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="10" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="11" chance="11.11"/><!-- Gold Coin -->
 			<item id="186000009" count="12" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="11.12"/><!-- Gold Coin -->
+			<item id="186000009" count="27" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="30" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="33" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="36" chance="11.11"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050913"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="5" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="9" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="10" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="11" chance="12.5"/><!-- Gold Coin -->
-			<item id="186000009" count="12" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="27" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="30" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="33" chance="12.5"/><!-- Gold Coin -->
+			<item id="186000009" count="36" chance="12.5"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050914"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="5" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="9" chance="11.12"/><!-- Gold Coin -->
-			<item id="186000009" count="10" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="11" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="12" chance="11.11"/><!-- Gold Coin -->
-			<item id="186000009" count="13" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="27" chance="11.12"/><!-- Gold Coin -->
+			<item id="186000009" count="30" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="33" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="36" chance="11.11"/><!-- Gold Coin -->
+			<item id="186000009" count="39" chance="11.11"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050915"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="5" chance="10"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="10"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="10"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="10"/><!-- Gold Coin -->
-			<item id="186000009" count="9" chance="10"/><!-- Gold Coin -->
-			<item id="186000009" count="10" chance="10"/><!-- Gold Coin -->
-			<item id="186000009" count="11" chance="10"/><!-- Gold Coin -->
-			<item id="186000009" count="12" chance="10"/><!-- Gold Coin -->
-			<item id="186000009" count="13" chance="10"/><!-- Gold Coin -->
-			<item id="186000009" count="14" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="27" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="30" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="33" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="36" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="39" chance="10"/><!-- Gold Coin -->
+			<item id="186000009" count="42" chance="10"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050916"><!-- Gold Coin Chest -->
 		<set>
-			<item id="186000009" count="5" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000009" count="6" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000009" count="7" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000009" count="8" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000009" count="9" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000009" count="10" chance="9.1"/><!-- Gold Coin -->
-			<item id="186000009" count="11" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000009" count="12" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000009" count="13" chance="9.09"/><!-- Gold Coin -->
-			<item id="186000009" count="14" chance="9.09"/><!-- Gold Coin -->
 			<item id="186000009" count="15" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000009" count="18" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000009" count="21" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000009" count="24" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000009" count="27" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000009" count="30" chance="9.1"/><!-- Gold Coin -->
+			<item id="186000009" count="33" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000009" count="36" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000009" count="39" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000009" count="42" chance="9.09"/><!-- Gold Coin -->
+			<item id="186000009" count="45" chance="9.09"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050917"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" chance="50"/><!-- Platinum Coin -->
-			<item id="186000010" count="2" chance="50"/><!-- Platinum Coin -->
+			<item id="186000010" count="3" chance="50"/><!-- Platinum Coin -->
+			<item id="186000010" count="6" chance="50"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050918"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" chance="33.33"/><!-- Platinum Coin -->
-			<item id="186000010" count="2" chance="33.34"/><!-- Platinum Coin -->
 			<item id="186000010" count="3" chance="33.33"/><!-- Platinum Coin -->
+			<item id="186000010" count="6" chance="33.34"/><!-- Platinum Coin -->
+			<item id="186000010" count="9" chance="33.33"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050919"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="2" chance="50"/><!-- Platinum Coin -->
-			<item id="186000010" count="3" chance="50"/><!-- Platinum Coin -->
+			<item id="186000010" count="6" chance="50"/><!-- Platinum Coin -->
+			<item id="186000010" count="9" chance="50"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050920"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="2" chance="33.33"/><!-- Platinum Coin -->
-			<item id="186000010" count="3" chance="33.34"/><!-- Platinum Coin -->
-			<item id="186000010" count="4" chance="33.33"/><!-- Platinum Coin -->
+			<item id="186000010" count="6" chance="33.33"/><!-- Platinum Coin -->
+			<item id="186000010" count="9" chance="33.34"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="33.33"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050921"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="2" chance="25"/><!-- Platinum Coin -->
-			<item id="186000010" count="3" chance="25"/><!-- Platinum Coin -->
-			<item id="186000010" count="4" chance="25"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="25"/><!-- Platinum Coin -->
+			<item id="186000010" count="6" chance="25"/><!-- Platinum Coin -->
+			<item id="186000010" count="9" chance="25"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="25"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="25"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050922"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="2" chance="20"/><!-- Platinum Coin -->
-			<item id="186000010" count="3" chance="20"/><!-- Platinum Coin -->
-			<item id="186000010" count="4" chance="20"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="20"/><!-- Platinum Coin -->
 			<item id="186000010" count="6" chance="20"/><!-- Platinum Coin -->
+			<item id="186000010" count="9" chance="20"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="20"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="20"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="20"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050923"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="3" chance="25"/><!-- Platinum Coin -->
-			<item id="186000010" count="4" chance="25"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="25"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="25"/><!-- Platinum Coin -->
+			<item id="186000010" count="9" chance="25"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="25"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="25"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="25"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050924"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="3" chance="20"/><!-- Platinum Coin -->
-			<item id="186000010" count="4" chance="20"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="20"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="20"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="20"/><!-- Platinum Coin -->
+			<item id="186000010" count="9" chance="20"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="20"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="20"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="20"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="20"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050925"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="3" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000010" count="4" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="16.68"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="16.68"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000010" count="9" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="16.68"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="16.68"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="16.66"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050926"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="3" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000010" count="4" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="14.32"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="14.28"/><!-- Platinum Coin -->
 			<item id="186000010" count="9" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="14.32"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="27" chance="14.28"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050927"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="4" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="16.68"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="16.68"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="16.66"/><!-- Platinum Coin -->
-			<item id="186000010" count="9" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="16.68"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="16.68"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="16.66"/><!-- Platinum Coin -->
+			<item id="186000010" count="27" chance="16.66"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050928"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="4" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="14.32"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000010" count="9" chance="14.28"/><!-- Platinum Coin -->
-			<item id="186000010" count="10" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="14.32"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="27" chance="14.28"/><!-- Platinum Coin -->
+			<item id="186000010" count="30" chance="14.28"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050929"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="4" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="9" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="10" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="11" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="12" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="27" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="30" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="33" chance="12.5"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050930"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="4" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="11.12"/><!-- Platinum Coin -->
-			<item id="186000010" count="9" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="10" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="11" chance="11.11"/><!-- Platinum Coin -->
 			<item id="186000010" count="12" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="11.12"/><!-- Platinum Coin -->
+			<item id="186000010" count="27" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="30" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="33" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="36" chance="11.11"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050931"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="5" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="9" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="10" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="11" chance="12.5"/><!-- Platinum Coin -->
-			<item id="186000010" count="12" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="27" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="30" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="33" chance="12.5"/><!-- Platinum Coin -->
+			<item id="186000010" count="36" chance="12.5"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050932"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="5" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="9" chance="11.12"/><!-- Platinum Coin -->
-			<item id="186000010" count="10" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="11" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="12" chance="11.11"/><!-- Platinum Coin -->
-			<item id="186000010" count="13" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="27" chance="11.12"/><!-- Platinum Coin -->
+			<item id="186000010" count="30" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="33" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="36" chance="11.11"/><!-- Platinum Coin -->
+			<item id="186000010" count="39" chance="11.11"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050933"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="5" chance="10"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="10"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="10"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="10"/><!-- Platinum Coin -->
-			<item id="186000010" count="9" chance="10"/><!-- Platinum Coin -->
-			<item id="186000010" count="10" chance="10"/><!-- Platinum Coin -->
-			<item id="186000010" count="11" chance="10"/><!-- Platinum Coin -->
-			<item id="186000010" count="12" chance="10"/><!-- Platinum Coin -->
-			<item id="186000010" count="13" chance="10"/><!-- Platinum Coin -->
-			<item id="186000010" count="14" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="27" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="30" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="33" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="36" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="39" chance="10"/><!-- Platinum Coin -->
+			<item id="186000010" count="42" chance="10"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050934"><!-- Platinum Coin Chest -->
 		<set>
-			<item id="186000010" count="5" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000010" count="6" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000010" count="7" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000010" count="8" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000010" count="9" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000010" count="10" chance="9.1"/><!-- Platinum Coin -->
-			<item id="186000010" count="11" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000010" count="12" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000010" count="13" chance="9.09"/><!-- Platinum Coin -->
-			<item id="186000010" count="14" chance="9.09"/><!-- Platinum Coin -->
 			<item id="186000010" count="15" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000010" count="18" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000010" count="21" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000010" count="24" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000010" count="27" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000010" count="30" chance="9.1"/><!-- Platinum Coin -->
+			<item id="186000010" count="33" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000010" count="36" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000010" count="39" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000010" count="42" chance="9.09"/><!-- Platinum Coin -->
+			<item id="186000010" count="45" chance="9.09"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050935"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" chance="50"/><!-- Mithril Coin -->
-			<item id="186000019" count="2" chance="50"/><!-- Mithril Coin -->
+			<item id="186000019" count="3" chance="50"/><!-- Mithril Coin -->
+			<item id="186000019" count="6" chance="50"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050936"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" chance="33.33"/><!-- Mithril Coin -->
-			<item id="186000019" count="2" chance="33.34"/><!-- Mithril Coin -->
 			<item id="186000019" count="3" chance="33.33"/><!-- Mithril Coin -->
+			<item id="186000019" count="6" chance="33.34"/><!-- Mithril Coin -->
+			<item id="186000019" count="9" chance="33.33"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050937"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="2" chance="50"/><!-- Mithril Coin -->
-			<item id="186000019" count="3" chance="50"/><!-- Mithril Coin -->
+			<item id="186000019" count="6" chance="50"/><!-- Mithril Coin -->
+			<item id="186000019" count="9" chance="50"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050938"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="2" chance="33.33"/><!-- Mithril Coin -->
-			<item id="186000019" count="3" chance="33.34"/><!-- Mithril Coin -->
-			<item id="186000019" count="4" chance="33.33"/><!-- Mithril Coin -->
+			<item id="186000019" count="6" chance="33.33"/><!-- Mithril Coin -->
+			<item id="186000019" count="9" chance="33.34"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="33.33"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050939"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="2" chance="25"/><!-- Mithril Coin -->
-			<item id="186000019" count="3" chance="25"/><!-- Mithril Coin -->
-			<item id="186000019" count="4" chance="25"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="25"/><!-- Mithril Coin -->
+			<item id="186000019" count="6" chance="25"/><!-- Mithril Coin -->
+			<item id="186000019" count="9" chance="25"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="25"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="25"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050940"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="2" chance="20"/><!-- Mithril Coin -->
-			<item id="186000019" count="3" chance="20"/><!-- Mithril Coin -->
-			<item id="186000019" count="4" chance="20"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="20"/><!-- Mithril Coin -->
 			<item id="186000019" count="6" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="9" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="20"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050941"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="3" chance="25"/><!-- Mithril Coin -->
-			<item id="186000019" count="4" chance="25"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="25"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="25"/><!-- Mithril Coin -->
+			<item id="186000019" count="9" chance="25"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="25"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="25"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="25"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050942"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="3" chance="20"/><!-- Mithril Coin -->
-			<item id="186000019" count="4" chance="20"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="20"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="20"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="9" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="20"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="20"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050943"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="3" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000019" count="4" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="16.68"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="16.68"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000019" count="9" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="16.68"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="16.68"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="16.66"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050944"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="3" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000019" count="4" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="14.32"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="14.28"/><!-- Mithril Coin -->
 			<item id="186000019" count="9" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="14.32"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="27" chance="14.28"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050945"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="4" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="16.68"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="16.68"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="16.66"/><!-- Mithril Coin -->
-			<item id="186000019" count="9" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="16.68"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="16.68"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="16.66"/><!-- Mithril Coin -->
+			<item id="186000019" count="27" chance="16.66"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050946"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="4" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="14.32"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000019" count="9" chance="14.28"/><!-- Mithril Coin -->
-			<item id="186000019" count="10" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="14.32"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="27" chance="14.28"/><!-- Mithril Coin -->
+			<item id="186000019" count="30" chance="14.28"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050947"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="4" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="9" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="10" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="11" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="12" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="27" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="30" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="33" chance="12.5"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050948"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="4" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="11.12"/><!-- Mithril Coin -->
-			<item id="186000019" count="9" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="10" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="11" chance="11.11"/><!-- Mithril Coin -->
 			<item id="186000019" count="12" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="11.12"/><!-- Mithril Coin -->
+			<item id="186000019" count="27" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="30" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="33" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="36" chance="11.11"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050949"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="5" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="9" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="10" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="11" chance="12.5"/><!-- Mithril Coin -->
-			<item id="186000019" count="12" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="27" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="30" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="33" chance="12.5"/><!-- Mithril Coin -->
+			<item id="186000019" count="36" chance="12.5"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050950"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="5" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="9" chance="11.12"/><!-- Mithril Coin -->
-			<item id="186000019" count="10" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="11" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="12" chance="11.11"/><!-- Mithril Coin -->
-			<item id="186000019" count="13" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="27" chance="11.12"/><!-- Mithril Coin -->
+			<item id="186000019" count="30" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="33" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="36" chance="11.11"/><!-- Mithril Coin -->
+			<item id="186000019" count="39" chance="11.11"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050951"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="5" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="9" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="10" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="11" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="12" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="13" chance="10"/><!-- Mithril Coin -->
-			<item id="186000019" count="14" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="27" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="30" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="33" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="36" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="39" chance="10"/><!-- Mithril Coin -->
+			<item id="186000019" count="42" chance="10"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050952"><!-- Mithril Coin Chest -->
 		<set>
-			<item id="186000019" count="5" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000019" count="6" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000019" count="7" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000019" count="8" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000019" count="9" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000019" count="10" chance="9.1"/><!-- Mithril Coin -->
-			<item id="186000019" count="11" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000019" count="12" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000019" count="13" chance="9.09"/><!-- Mithril Coin -->
-			<item id="186000019" count="14" chance="9.09"/><!-- Mithril Coin -->
 			<item id="186000019" count="15" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000019" count="18" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000019" count="21" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000019" count="24" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000019" count="27" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000019" count="30" chance="9.1"/><!-- Mithril Coin -->
+			<item id="186000019" count="33" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000019" count="36" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000019" count="39" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000019" count="42" chance="9.09"/><!-- Mithril Coin -->
+			<item id="186000019" count="45" chance="9.09"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188050953"><!-- Minor Azure Drakie Bundle -->
@@ -42489,72 +42489,72 @@
 	</decomposable>
 	<decomposable item_id="188052812"><!-- Bronze Coin Lockbox -->
 		<set race="ELYOS">
-			<item id="186000002" chance="44"/><!-- Bronze Coin -->
-			<item id="186000002" count="2" chance="40"/><!-- Bronze Coin -->
-			<item id="186000002" count="5" chance="16"/><!-- Bronze Coin -->
+			<item id="186000002" count="3" chance="44"/><!-- Bronze Coin -->
+			<item id="186000002" count="6" chance="40"/><!-- Bronze Coin -->
+			<item id="186000002" count="15" chance="16"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052813"><!-- Silver Coin Lockbox -->
 		<set race="ELYOS">
-			<item id="186000003" chance="44"/><!-- Silver Coin -->
-			<item id="186000003" count="2" chance="40"/><!-- Silver Coin -->
-			<item id="186000003" count="5" chance="16"/><!-- Silver Coin -->
+			<item id="186000003" count="3" chance="44"/><!-- Silver Coin -->
+			<item id="186000003" count="6" chance="40"/><!-- Silver Coin -->
+			<item id="186000003" count="15" chance="16"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052814"><!-- Gold Coin Lockbox -->
 		<set race="ELYOS">
-			<item id="186000004" chance="44"/><!-- Gold Coin -->
-			<item id="186000004" count="2" chance="40"/><!-- Gold Coin -->
-			<item id="186000004" count="5" chance="16"/><!-- Gold Coin -->
+			<item id="186000004" count="3" chance="44"/><!-- Gold Coin -->
+			<item id="186000004" count="6" chance="40"/><!-- Gold Coin -->
+			<item id="186000004" count="15" chance="16"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052815"><!-- Platinum Coin Lockbox -->
 		<set race="ELYOS">
-			<item id="186000005" chance="44"/><!-- Platinum Coin -->
-			<item id="186000005" count="2" chance="40"/><!-- Platinum Coin -->
-			<item id="186000005" count="5" chance="16"/><!-- Platinum Coin -->
+			<item id="186000005" count="3" chance="44"/><!-- Platinum Coin -->
+			<item id="186000005" count="6" chance="40"/><!-- Platinum Coin -->
+			<item id="186000005" count="15" chance="16"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052816"><!-- Mithril Coin Lockbox -->
 		<set race="ELYOS">
-			<item id="186000018" chance="44"/><!-- Mithril Coin -->
-			<item id="186000018" count="2" chance="40"/><!-- Mithril Coin -->
-			<item id="186000018" count="5" chance="16"/><!-- Mithril Coin -->
+			<item id="186000018" count="3" chance="44"/><!-- Mithril Coin -->
+			<item id="186000018" count="6" chance="40"/><!-- Mithril Coin -->
+			<item id="186000018" count="15" chance="16"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052817"><!-- Bronze Coin Lockbox -->
 		<set race="ASMODIANS">
-			<item id="186000007" chance="44"/><!-- Bronze Coin -->
-			<item id="186000007" count="2" chance="40"/><!-- Bronze Coin -->
-			<item id="186000007" count="5" chance="16"/><!-- Bronze Coin -->
+			<item id="186000007" count="3" chance="44"/><!-- Bronze Coin -->
+			<item id="186000007" count="6" chance="40"/><!-- Bronze Coin -->
+			<item id="186000007" count="15" chance="16"/><!-- Bronze Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052818"><!-- Silver Coin Lockbox -->
 		<set race="ASMODIANS">
-			<item id="186000008" chance="44"/><!-- Silver Coin -->
-			<item id="186000008" count="2" chance="40"/><!-- Silver Coin -->
-			<item id="186000008" count="5" chance="16"/><!-- Silver Coin -->
+			<item id="186000008" count="3" chance="44"/><!-- Silver Coin -->
+			<item id="186000008" count="6" chance="40"/><!-- Silver Coin -->
+			<item id="186000008" count="15" chance="16"/><!-- Silver Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052819"><!-- Gold Coin Lockbox -->
 		<set race="ASMODIANS">
-			<item id="186000009" chance="44"/><!-- Gold Coin -->
-			<item id="186000009" count="2" chance="40"/><!-- Gold Coin -->
-			<item id="186000009" count="5" chance="16"/><!-- Gold Coin -->
+			<item id="186000009" count="3" chance="44"/><!-- Gold Coin -->
+			<item id="186000009" count="6" chance="40"/><!-- Gold Coin -->
+			<item id="186000009" count="15" chance="16"/><!-- Gold Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052820"><!-- Platinum Coin Lockbox -->
 		<set race="ASMODIANS">
-			<item id="186000010" chance="44"/><!-- Platinum Coin -->
-			<item id="186000010" count="2" chance="40"/><!-- Platinum Coin -->
-			<item id="186000010" count="5" chance="16"/><!-- Platinum Coin -->
+			<item id="186000010" count="3" chance="44"/><!-- Platinum Coin -->
+			<item id="186000010" count="6" chance="40"/><!-- Platinum Coin -->
+			<item id="186000010" count="15" chance="16"/><!-- Platinum Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052821"><!-- Mithril Coin Lockbox -->
 		<set race="ASMODIANS">
-			<item id="186000019" chance="44"/><!-- Mithril Coin -->
-			<item id="186000019" count="2" chance="40"/><!-- Mithril Coin -->
-			<item id="186000019" count="5" chance="16"/><!-- Mithril Coin -->
+			<item id="186000019" count="3" chance="44"/><!-- Mithril Coin -->
+			<item id="186000019" count="6" chance="40"/><!-- Mithril Coin -->
+			<item id="186000019" count="15" chance="16"/><!-- Mithril Coin -->
 		</set>
 	</decomposable>
 	<decomposable item_id="188052822"><!-- Noble Ancient Manastone Chest -->
@@ -72042,4 +72042,105 @@
 	<decomposable item_id="188100066"/><!-- [Event] Enchanting Sorcerer Robe Set Bundle (6 hours) -->
 	<decomposable item_id="188100067"/><!-- [Event] Velvet Sorcerer Clothes Bundle (6 hours) -->
 	<decomposable item_id="188710084"/><!-- Coin Crate -->
+	<!-- Aetherfall Dynamic Events Loot: Raider's Satchel & Warden Quartermaster Supply Packs -->
+	<decomposable item_id="188099001"><!-- Raider's Satchel -->
+		<set min_level="1" max_level="24">
+			<item id="162000046" count="3" chance="50" /><!-- Minor Recovery Serum -->
+			<item id="162000047" count="3" chance="50" /><!-- Lesser Recovery Serum -->
+		</set>
+		<set min_level="25" max_level="39">
+			<item id="162000048" count="3" chance="100" /><!-- Recovery Serum -->
+		</set>
+		<set min_level="40" max_level="54">
+			<item id="162000049" count="3" chance="50" /><!-- Greater Recovery Serum -->
+			<item id="162000050" count="3" chance="50" /><!-- Major Recovery Serum -->
+		</set>
+		<set min_level="55" max_level="65">
+			<item id="162000080" count="3" chance="100" /><!-- Fine Recovery Serum -->
+		</set>
+		<set min_level="1" max_level="29">
+			<item id="164000075" count="2" chance="40" /><!-- Running Scroll -->
+			<item id="164000072" count="2" chance="30" /><!-- Courage Scroll -->
+			<item id="164000133" count="2" chance="30" /><!-- Awakening Scroll -->
+		</set>
+		<set min_level="30" max_level="65">
+			<item id="164000076" count="2" chance="40" /><!-- Greater Running Scroll -->
+			<item id="164000073" count="2" chance="30" /><!-- Greater Courage Scroll -->
+			<item id="164000134" count="2" chance="30" /><!-- Greater Awakening Scroll -->
+		</set>
+		<set chance="70" min_level="1" max_level="34">
+			<item id="167000418" count="1" chance="34" /><!-- Manastone: HP +55 -->
+			<item id="167000459" count="1" chance="33" /><!-- Manastone: Crit Strike +11 -->
+			<item id="167000423" count="1" chance="33" /><!-- Manastone: Magic Boost +19 -->
+		</set>
+		<set chance="70" min_level="35" max_level="54">
+			<item id="167000482" count="1" chance="34" /><!-- Manastone: HP +75 -->
+			<item id="167000522" count="1" chance="33" /><!-- Manastone: Crit Strike +15 -->
+			<item id="167000487" count="1" chance="33" /><!-- Manastone: Magic Boost +23 -->
+		</set>
+		<set chance="70" min_level="55" max_level="65">
+			<item id="167000551" count="1" chance="34" /><!-- Manastone: HP +95 -->
+			<item id="167000558" count="1" chance="33" /><!-- Manastone: Crit Strike +17 -->
+			<item id="167000555" count="1" chance="33" /><!-- Manastone: Magic Boost +27 -->
+		</set>
+		<set chance="35" min_level="1" max_level="29">
+			<item id="166000191" count="1" chance="65" /><!-- Alpha Enchantment Stone -->
+			<item id="166000192" count="1" chance="35" /><!-- Beta Enchantment Stone -->
+		</set>
+		<set chance="35" min_level="30" max_level="49">
+			<item id="166000192" count="1" chance="50" /><!-- Beta Enchantment Stone -->
+			<item id="166000193" count="1" chance="50" /><!-- Gamma Enchantment Stone -->
+		</set>
+		<set chance="35" min_level="50" max_level="65">
+			<item id="166000194" count="1" chance="65" /><!-- Delta Enchantment Stone -->
+			<item id="166000195" count="1" chance="35" /><!-- Epsilon Enchantment Stone -->
+		</set>
+	</decomposable>
+	<decomposable item_id="188099002"><!-- Warden's Field Rations -->
+		<set min_level="1" max_level="24">
+			<item id="162000047" count="5" chance="100" />
+		</set>
+		<set min_level="25" max_level="39">
+			<item id="162000048" count="5" chance="100" />
+		</set>
+		<set min_level="40" max_level="54">
+			<item id="162000050" count="5" chance="100" />
+		</set>
+		<set min_level="55" max_level="65">
+			<item id="162000080" count="5" chance="100" />
+		</set>
+	</decomposable>
+	<decomposable item_id="188099003"><!-- Warden's Scroll Case -->
+		<set min_level="1" max_level="29">
+			<item id="164000075" count="3" chance="100" />
+		</set>
+		<set min_level="1" max_level="29">
+			<item id="164000072" count="3" chance="50" />
+			<item id="164000133" count="3" chance="50" />
+		</set>
+		<set min_level="30" max_level="65">
+			<item id="164000076" count="3" chance="100" />
+		</set>
+		<set min_level="30" max_level="65">
+			<item id="164000073" count="3" chance="50" />
+			<item id="164000134" count="3" chance="50" />
+		</set>
+	</decomposable>
+	<decomposable item_id="188099004"><!-- Warden's Manastone Pouch -->
+		<set min_level="1" max_level="34">
+			<item id="167000418" count="2" chance="34" />
+			<item id="167000459" count="2" chance="33" />
+			<item id="167000423" count="2" chance="33" />
+		</set>
+		<set min_level="35" max_level="54">
+			<item id="167000482" count="2" chance="34" />
+			<item id="167000522" count="2" chance="33" />
+			<item id="167000487" count="2" chance="33" />
+		</set>
+		<set min_level="55" max_level="65">
+			<item id="167000551" count="2" chance="34" />
+			<item id="167000558" count="2" chance="33" />
+			<item id="167000555" count="2" chance="33" />
+		</set>
+	</decomposable>
 </decomposable_items>

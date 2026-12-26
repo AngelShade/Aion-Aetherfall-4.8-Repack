@@ -23,9 +23,9 @@ public final class PlayerBotSpacingCheck {
   var table=PlayerBotMemoryMetadata.install().selfOwned().owner(bot.id,owner.account.getId());
   for(int shared:new int[]{1999999202,1999999204,1999999203,1999999206})table.owner(shared,owner.account.getId());
   try {
-   check(PlayerBotSpacing.values(bot).follow()==4&&PlayerBotSpacing.values(bot).attack()==10,"Compact default owner/target spacing");
+   check(PlayerBotSpacing.values(bot).follow()==4&&PlayerBotSpacing.values(bot).attack()==20,"Default owner/target spacing");
    for(float bad:new float[]{Float.NaN,Float.POSITIVE_INFINITY,-1,1,13})rejected(()->PlayerBotSpacing.validate(bad,10),"Reject owner spacing");
-   for(float bad:new float[]{Float.NaN,Float.NEGATIVE_INFINITY,-1,3,19})rejected(()->PlayerBotSpacing.validate(4,bad),"Reject attack spacing");
+   for(float bad:new float[]{Float.NaN,Float.NEGATIVE_INFINITY,-1,3,26})rejected(()->PlayerBotSpacing.validate(4,bad),"Reject attack spacing");
    PlayerBotSpacing.configure(session,3,12);check(!PlayerBotMetadata.pending(owner.account.getId(),bot.id).isEmpty() && !Files.exists(path),"Explicit save queues spacing for the checkpoint and writes no file");
    PlayerBotSpacing.close(bot);check(PlayerBotSpacing.values(bot).follow()==3&&PlayerBotSpacing.values(bot).attack()==12,"Reload exact account-owned settings");
    check(PlayerBotSpacing.attack(bot,23.5f)==12,"User distance overrides longer native spells");
@@ -62,12 +62,12 @@ public final class PlayerBotSpacingCheck {
     check(Math.hypot(innerPoint.x()-outerPoint.x(),innerPoint.y()-outerPoint.y())>2,"Line companions retain separate slots");
    }finally{sessions.clear();Files.deleteIfExists(PlayerBotFormationLayout.path(owner.id));PlayerBotSpacing.close(outer);PlayerBotSpacing.close(middle);PlayerBotSpacing.close(last);}
    var target=(PlayerBotPositionCheck.Enemy)PlayerBotPositionCheck.u.allocateInstance(PlayerBotPositionCheck.Enemy.class);target.template=new NpcTemplate();PlayerBotPositionCheck.set(target.template,"boundRadius",new BoundRadius(1,1,1));target.x=1;
-   PlayerBotSpacing.observe(bot,target,10000);check(PlayerBotSpacing.canRetreat(bot,target,12),"One emergency retreat available");
+   PlayerBotSpacing.observe(bot,target,10000);check(PlayerBotSpacing.canRetreat(bot,target,12),"Emergency retreat available");
    owner.x=100;check(!PlayerBotSpacing.retreat(owner,bot,target,null),"Owner leash prevents further retreat");
-   check(!PlayerBotSpacing.canRetreat(bot,target,12),"Consumed retreat cannot loop when enemy follows");
-   target.x=2;PlayerBotSpacing.observe(bot,target,12000);check(!PlayerBotSpacing.canRetreat(bot,target,12),"Moving/changing pursuit cannot reset retreat");
-   PlayerBotSpacing.observe(bot,null,13000);PlayerBotSpacing.observe(bot,target,14000);check(!PlayerBotSpacing.canRetreat(bot,target,12),"Brief target gap cannot renew kiting");
-   PlayerBotSpacing.observe(bot,null,15000);PlayerBotSpacing.observe(bot,null,20000);check(PlayerBotSpacing.canRetreat(bot,target,12),"Five seconds out of combat resets engagement");
+   check(!PlayerBotSpacing.canRetreat(bot,target,12),"Consumed retreat respects cooldown when enemy follows");
+   target.x=2;PlayerBotSpacing.observe(bot,target,12000);check(!PlayerBotSpacing.canRetreat(bot,target,12),"Moving/changing pursuit cannot bypass retreat cooldown");
+   PlayerBotSpacing.observe(bot,null,12100);PlayerBotSpacing.observe(bot,target,12500);check(!PlayerBotSpacing.canRetreat(bot,target,12),"Brief target gap cannot reset retreat cooldown");
+   PlayerBotSpacing.observe(bot,null,15000);PlayerBotSpacing.observe(bot,null,20000);check(PlayerBotSpacing.canRetreat(bot,target,12),"Cooldown and out-of-combat reset re-enable retreat");
    var foreign=PlayerBotPositionCheck.actor(1999999203,PlayerClass.RANGER);
    var invalid=PlayerBotPositionCheck.session(owner,foreign,Role.RANGED);rejected(()->PlayerBotSpacing.configure(invalid,4,10),"Foreign account cannot save");
    bot.account=foreign.account;try{PlayerBotSpacing.values(bot);throw new AssertionError("Cached owner mismatch accepted");}catch(IllegalStateException expected){checks++;}finally{bot.account=owner.account;}

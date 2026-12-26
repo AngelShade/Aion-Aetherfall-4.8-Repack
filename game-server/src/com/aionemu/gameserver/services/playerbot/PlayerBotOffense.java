@@ -73,8 +73,22 @@ final class PlayerBotOffense {
   return skills.stream().anyMatch(e->e.template().hasAnyEffect(EffectType.CARVESIGNET)
    && !bot.isSkillDisabled(e.template()) && PlayerBotSkills.chainAvailable(bot,e) && PlayerBotSkills.canPlan(bot,e,target,false));
  }
+ static boolean oneDmgSkillAllowed(SkillTemplate skill) {
+  if(skill==null || skill.getDuration()>0 || skill.isCharge())return false;
+  if(skill.hasAnyEffect(EffectType.SIGNETBURST))return false;
+  if(skill.getSubType()==SkillSubType.DEBUFF && !instant(skill))return false;
+  if(!instant(skill) && skill.hasAnyEffect(EffectType.STATDOWN,EffectType.SNARE,EffectType.ROOT,EffectType.BIND,
+   EffectType.BLIND,EffectType.CURSE,EffectType.SLOW,EffectType.FEAR,EffectType.STUN,EffectType.SLEEP,
+   EffectType.PARALYZE,EffectType.SILENCE,EffectType.DISPELBUFF,EffectType.DISPELNPCBUFF,EffectType.DISPELBUFFCOUNTERATK))
+   return false;
+  return !periodic(skill) || instant(skill);
+ }
+ static boolean oneDmgSkillAllowed(SkillTemplate playerSkill,SkillTemplate actualSkill) {
+  return oneDmgSkillAllowed(playerSkill) && oneDmgSkillAllowed(actualSkill);
+ }
  static double routine(Player bot,PlayerBotSkills.Entry entry,Creature target,List<PlayerBotSkills.Entry> skills,double fitness) {
   var actual=PlayerBotSkills.actualTemplate(bot,entry);if(actual==null)return 0;
+  if(PlayerBotDredgion.oneDmgObject(target))return oneDmgSkillAllowed(entry.template(),actual)?10+Math.max(0,fitness)*0.25:0;
   var effects=active(target);double health=PlayerBotDefense.health(target);
   if(PlayerBotSorcerer.applies(bot.getPlayerClass()) && PlayerBotSorcerer.singleTarget(actual))return PlayerBotSorcerer.damage(bot,entry,target,effects,fitness);
   if(PlayerBotSpiritmaster.applies(bot.getPlayerClass()) && PlayerBotSorcerer.singleTarget(actual))return PlayerBotSpiritmaster.damage(bot,entry,target,effects,fitness);
@@ -100,8 +114,12 @@ final class PlayerBotOffense {
   return Double.isNaN(assassinChain) ? (PlayerBotSkills.followUp(entry) ? 23 : 10)+fitness : assassinChain;
  }
  static boolean useful(Player bot,PlayerBotSkills.Entry entry,Creature target) {
+  return useful(bot,entry,target,null);
+ }
+ static boolean useful(Player bot,PlayerBotSkills.Entry entry,Creature target,List<PlayerBotSkills.Entry> learned) {
   if(entry.kind()!=PlayerBotRules.SkillKind.DAMAGE && entry.kind()!=PlayerBotRules.SkillKind.PET_ORDER)return true;
   var skill=PlayerBotSkills.actualTemplate(bot,entry);if(skill==null)return false;
+  if(PlayerBotDredgion.oneDmgObject(target))return oneDmgSkillAllowed(entry.template(),skill);
   var effects=active(target);
   // Hybrid direct damage remains useful on an ongoing same-rank DoT, but
   // never risk replacing a stronger native periodic effect for that damage.
@@ -111,7 +129,7 @@ final class PlayerBotOffense {
   if(target.isCasting() && PlayerBotSkills.canInterrupt(skill) || PlayerBotEnemyUtility.purge(skill))return true;
   if(skill.hasAnyEffect(EffectType.SIGNETBURST))
    return finisher(runes(skill,effects),PlayerBotDefense.health(target),runeTime(skill,effects),
-    skill.getDuration()+750L,builderAvailable(bot,PlayerBotSkills.read(bot),target))>0;
+    skill.getDuration()+750L,builderAvailable(bot,learned!=null ? learned : PlayerBotSkills.read(bot),target))>0;
   return !periodic(skill) || instant(skill) || refresh(skill,entry.level(),effects,PlayerBotDefense.health(target));
  }
  private PlayerBotOffense() {}

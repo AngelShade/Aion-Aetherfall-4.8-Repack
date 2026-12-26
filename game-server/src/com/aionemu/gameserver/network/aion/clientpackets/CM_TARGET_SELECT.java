@@ -65,5 +65,7 @@ public class CM_TARGET_SELECT extends AionClientPacket {
 			}
 		}
 		player.setTarget(newTarget);
+		if (!selectTargetOfTarget && newTarget instanceof Player targetPlayer && targetPlayer.isDead())
+			com.aionemu.gameserver.services.dynamicevents.DynamicEventService.tryStartDirectWardenRevive(player, targetPlayer);
 	}
 }

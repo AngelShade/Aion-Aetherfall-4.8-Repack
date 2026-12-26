@@ -31,6 +31,7 @@ import com.aionemu.gameserver.network.aion.serverpackets.SM_PET;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.questEngine.QuestEngine;
 import com.aionemu.gameserver.questEngine.model.QuestEnv;
+import com.aionemu.gameserver.services.CombatDpService;
 import com.aionemu.gameserver.services.DialogService;
 import com.aionemu.gameserver.services.RespawnService;
 import com.aionemu.gameserver.services.abyss.AbyssPointsService;
@@ -137,6 +138,7 @@ public class NpcController extends CreatureController<Npc> {
 
 	@Override
 	public void onDespawn() {
+		CombatDpService.clear(getOwner());
 		WorldMobScaler.onDespawn(getOwner());
 		Npc owner = getOwner();
 		cancelCurrentSkill(null);
@@ -168,9 +170,11 @@ public class NpcController extends CreatureController<Npc> {
 			shouldLoot = owner.getAi().ask(AIQuestion.REWARD_LOOT);
 			if (owner.getAi().ask(AIQuestion.REWARD_AP_XP_DP_LOOT))
 				doReward();
+			CombatDpService.clear(owner);
 			owner.getPosition().getWorldMapInstance().getInstanceHandler().onDie(owner);
 			owner.getAi().onGeneralEvent(AIEventType.DIED);
 		} catch (Exception e) {
+			CombatDpService.clear(owner);
 			log.error("onDie() exception for {}:", owner, e);
 		}
 
@@ -189,30 +193,48 @@ public class NpcController extends CreatureController<Npc> {
 	}
 
 	private void petLoot(Npc owner) {
-		Pet lootingPet = findPetForLooting(owner);
-		if (lootingPet != null && PositionUtil.isInRange(owner, lootingPet.getMaster(), 28, false)) {
-			int npcObjId = owner.getObjectId();
-			Set<DropItem> drops = DropRegistrationService.getInstance().getCurrentDropMap().get(npcObjId);
-			if (drops != null && !drops.isEmpty()) {
-				PacketSendUtility.sendPacket(lootingPet.getMaster(), new SM_PET(PetSpecialFunction.AUTOLOOT, true, npcObjId));
-				for (DropItem dropItem : drops.toArray(new DropItem[drops.size()])) // array copy since the drops get removed on retrieval
-					DropService.getInstance().requestDropItem(lootingPet.getMaster(), npcObjId, dropItem.getIndex(), true);
-				PacketSendUtility.sendPacket(lootingPet.getMaster(), new SM_PET(PetSpecialFunction.AUTOLOOT, false, npcObjId));
+		DropNpc dropNpc = DropRegistrationService.getInstance().getDropRegistrationMap().get(owner.getObjectId());
+		if (dropNpc == null || dropNpc.getAllowedLooters().isEmpty())
+			return;
+		int npcObjId = owner.getObjectId();
+		Set<DropItem> drops = DropRegistrationService.getInstance().getCurrentDropMap().get(npcObjId);
+		if (drops == null || drops.isEmpty())
+			return;
+		var lootRules = dropNpc.getLootGroupRules();
+		int primaryLooterId = 0;
+		if (lootRules != null) {
+			if (lootRules.getLootRule() != com.aionemu.gameserver.model.team.common.legacy.LootRuleType.FREEFORALL) {
+				primaryLooterId = dropNpc.getPrimaryLooterId();
+				if (primaryLooterId == 0 && dropNpc.getAllowedLooters().size() == 1)
+					primaryLooterId = dropNpc.getAllowedLooters().iterator().next();
 			}
 		}
-	}
-
-	private Pet findPetForLooting(Npc npc) {
-		DropNpc dropNpc = DropRegistrationService.getInstance().getDropRegistrationMap().get(npc.getObjectId());
-		if (dropNpc == null) // npc didn't drop anything
-			return null;
-		if (dropNpc.getAllowedLooters().size() != 1) // auto looting is not available in FFA loot mode
-			return null;
-		Player player = World.getInstance().getPlayer(dropNpc.getAllowedLooters().iterator().next());
-		if (player == null) // looter got disconnected
-			return null;
-		Pet pet = player.getPet();
-		return pet != null && pet.getCommonData().isLooting() ? pet : null;
+		DropItem[] snapshot = drops.toArray(new DropItem[0]);
+		for (int looterId : new java.util.ArrayList<>(dropNpc.getAllowedLooters())) {
+			Player player = World.getInstance().getPlayer(looterId);
+			Pet pet = player == null ? null : player.getPet();
+			if (pet == null || !pet.getCommonData().isLooting() || !PositionUtil.isInRange(owner, player, 28, false))
+				continue;
+			boolean fullLoot = lootRules == null || looterId == primaryLooterId;
+			java.util.List<DropItem> eligible = new java.util.ArrayList<>();
+			for (DropItem dropItem : snapshot) {
+				if (dropItem.getCount() <= 0)
+					continue;
+				if (fullLoot) {
+					if (dropItem.canViewDropItem(looterId))
+						eligible.add(dropItem);
+				} else if (dropItem.isQuestDrop() && dropItem.getPlayerObjIds().contains(looterId)) {
+					// Personal quest drops belong only to this member, even in FFA or another member's round-robin turn.
+					eligible.add(dropItem);
+				}
+			}
+			if (eligible.isEmpty())
+				continue;
+			PacketSendUtility.sendPacket(player, new SM_PET(PetSpecialFunction.AUTOLOOT, true, npcObjId));
+			for (DropItem dropItem : eligible)
+				DropService.getInstance().requestDropItem(player, npcObjId, dropItem.getIndex(), true);
+			PacketSendUtility.sendPacket(player, new SM_PET(PetSpecialFunction.AUTOLOOT, false, npcObjId));
+		}
 	}
 
 	@SuppressWarnings("lossy-conversions")
@@ -235,7 +257,7 @@ public class NpcController extends CreatureController<Npc> {
 			AionObject attacker = info.getAttacker();
 			float percentage = fullCredit ? 1f : info.getDamage() / (float) finalList.getTotalDamage();
 			if (attacker instanceof TemporaryPlayerTeam<?> tmpPlayerTeam) {
-				PlayerTeamDistributionService.doReward(tmpPlayerTeam, percentage, getOwner(), winner, finalList);
+				PlayerTeamDistributionService.doReward(tmpPlayerTeam, percentage, getOwner(), fullCredit ? null : winner, finalList);
 			} else if (attacker instanceof Player player) {
 				if (!player.isDead()) {
 					// Reward init
@@ -258,7 +280,9 @@ public class NpcController extends CreatureController<Npc> {
 					if (finalList.isExperienceEligible(player))
 						player.getCommonData().addExp(rewardXp, Rates.XP_HUNTING, getOwner().getObjectTemplate().getL10n());
 					com.aionemu.gameserver.services.playerbot.PlayerBotRoadBounty.killed(player, getOwner(), rewardXp > 0 && finalList.isExperienceEligible(player));
-					player.getCommonData().addDp(rewardDp);
+					int unpaidDp = CombatDpService.takeUnpaidDp(getOwner(), player, rewardDp);
+					if (unpaidDp > 0)
+						player.getCommonData().addDp(unpaidDp);
 					if (getOwner().getAi().ask(AIQuestion.REWARD_AP)) {
 						int calculatedAp = StatFunctions.calculatePvEApGained(player, getOwner());
 						rewardAp *= calculatedAp;
@@ -267,9 +291,13 @@ public class NpcController extends CreatureController<Npc> {
 						}
 					}
 				}
-				if (attacker.equals(winner) && getOwner().getAi().ask(AIQuestion.REWARD_LOOT))
+				if (!fullCredit && attacker.equals(winner) && getOwner().getAi().ask(AIQuestion.REWARD_LOOT))
 					DropRegistrationService.getInstance().registerDrop(getOwner(), player, player.getLevel(), null);
 			}
+		}
+		if (fullCredit && getOwner().getAi().ask(AIQuestion.REWARD_LOOT)) {
+			DropRegistrationService.getInstance().registerEventPersonalDrops(getOwner(),
+				com.aionemu.gameserver.services.dynamicevents.DynamicEventService.takeEventLooters(getOwner()));
 		}
 	}
 
@@ -362,6 +390,7 @@ public class NpcController extends CreatureController<Npc> {
 		getOwner().setTarget(null);
 		getOwner().getAggroList().clear();
 		if (restoreHp) {
+			CombatDpService.clear(getOwner());
 			WorldMobScaler.onReset(getOwner());
 			getOwner().getLifeStats().triggerRestoreTask();
 		}

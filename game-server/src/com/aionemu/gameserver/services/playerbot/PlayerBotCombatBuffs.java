@@ -31,6 +31,8 @@ final class PlayerBotCombatBuffs {
 		// Aion stances are cancelled by the next ordinary native cast. Repeatedly
 		// rebuilding one while idle serves neither a threat nor a lasting aura.
 		if(skill.isStance())return false;
+		// Reserve DP-consuming buffs (e.g., Word of Wind) for actual major combat.
+		if(PlayerBotChanter.requiresDp(skill))return false;
 		if(skill.isToggle() || skill.getCooldown()<=0 || skill.getEffects()==null || skill.getEffects().getEffects().isEmpty())return true;
 		boolean attackBurst=skill.getEffects().getEffects().stream().allMatch(e->e.getSubEffect()==null && e.getDuration2()>0 && e.getDuration2()<skill.getCooldown()*100L
 			&& e.getChange()!=null && !e.getChange().isEmpty() && e.getChange().stream().allMatch(c->ATTACK_STATS.contains(c.getStat())

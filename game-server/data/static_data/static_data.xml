@@ -57,7 +57,7 @@
 		* by merged xml file (because it'll be used for validation when loading)
 		* by every single xml file (IDE will use it to validate xml files, when editing)
 	-->
-	<import file="items/item_templates.xml" />
+	<import file="items/item_templates.xml,items/custom_skill_items" singleRootTag="true" />
 	<import file="items/assembly_items.xml" />
 	<import file="items/item_groups.xml" />
 	<import file="items/item_purifications.xml" />
@@ -130,9 +130,9 @@
 	<import file="roads/roads.xml" />
 	<import file="conqueror_protector_ranks/conqueror_protector_ranks.xml" />
 	<import file="siege/siege_locations.xml" />
-	<import file="skills/motion_times.xml" />
+	<import file="skills/motion_times.xml,skills/custom_motion_times" singleRootTag="true" />
 	<import file="skills/skill_charge.xml" />
-	<import file="skills/skill_templates.xml" />
+	<import file="skills/skill_templates.xml,skills/custom_skills" singleRootTag="true" />
 	<import file="skill_tree" singleRootTag="true" />
 	<import file="spawns" singleRootTag="true" />
 	<import file="staticdoors/staticdoor_templates.xml" />

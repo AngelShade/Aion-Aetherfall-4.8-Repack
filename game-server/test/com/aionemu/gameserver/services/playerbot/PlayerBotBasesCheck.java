@@ -28,7 +28,20 @@ public final class PlayerBotBasesCheck {
   check(session.contains("engaged |= autonomous() && PlayerBotBases.mechanicEnemy(bot,npc,party);"),"Its own statement in the combat code, for world bots only");
   check(session.contains("&& PlayerBotBases.travel(this,navigation,now)) {") && session.contains("status=\"heading to an enemy-held base\""),"Its own travel step");
   check(service.contains("lines.add(\"Bases: \"+PlayerBotBases.stats());") && manager.contains("PlayerBotBases.forget(id);")
-   && config.contains("gameserver.playerbots.pvp.bases.enable = ") && config.contains("gameserver.playerbots.pvp.bases.trip_minutes = "),"Its own report line, cleanup and switches");
+   && config.contains("gameserver.playerbots.pvp.bases.enable = ") && config.contains("gameserver.playerbots.pvp.bases.trip_minutes = ")
+   && config.contains("gameserver.playerbots.pvp.bases.squad_size = 6"),"Its own report line, cleanup and switches");
+  check(PlayerBotBases.squadHasRoom(0,6) && PlayerBotBases.squadHasRoom(5,6) && !PlayerBotBases.squadHasRoom(6,6) && !PlayerBotBases.squadHasRoom(0,0),
+   "Base squads cap membership cleanly");
+  check(PlayerBotBases.baseTypeAllowed(com.aionemu.gameserver.model.base.BaseType.CASUAL,BaseOccupier.BALAUR,false)
+   && PlayerBotBases.baseTypeAllowed(com.aionemu.gameserver.model.base.BaseType.STAINED,BaseOccupier.ELYOS,false)
+   && PlayerBotBases.baseTypeAllowed(com.aionemu.gameserver.model.base.BaseType.SIEGE,BaseOccupier.ASMODIANS,false)
+   && !PlayerBotBases.baseTypeAllowed(com.aionemu.gameserver.model.base.BaseType.PANESTERRA_FACTION_CAMP,BaseOccupier.BALAUR,false)
+   && !PlayerBotBases.baseTypeAllowed(com.aionemu.gameserver.model.base.BaseType.PANESTERRA_FACTION_CAMP,BaseOccupier.PEACE,true)
+   && PlayerBotBases.baseTypeAllowed(com.aionemu.gameserver.model.base.BaseType.PANESTERRA_FACTION_CAMP,BaseOccupier.BALAUR,true),
+   "Panesterra bases/camps only activate during Belus siege and skip PEACE occupiers");
+  var basesSrc=Files.readString(src.resolve("PlayerBotBases.java"));
+  check(basesSrc.contains("PlayerBotSiegeTargets.attackable(npc)") && basesSrc.contains("SQUADS.put("),"Base targeting excludes non-combat NPCs and coordinates squads");
+  check(com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_BASE_SQUAD_SIZE==6,"Default base squad size is 6");
   System.out.println("OK: "+checks+" base checks; no World/SQL/tasks");
  }
  private PlayerBotBasesCheck(){}

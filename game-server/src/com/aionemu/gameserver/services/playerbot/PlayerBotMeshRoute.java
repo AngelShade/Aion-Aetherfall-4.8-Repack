@@ -72,15 +72,27 @@ final class PlayerBotMeshRoute implements AutoCloseable {
      * likewise avoid known-bad path spots). Learned at runtime from every failure and
      * kept in data/navmesh/learned-blocks.csv (map,x,y,z), loaded at start and appended
      * as new spots are found. A cost, not a wall: if no other way exists the spot is
-     * still usable, and the native step check stays authoritative. Bounded to 200k. */
+     * still usable, and the native step check stays authoritative. Bounded globally, per
+     * map, per 4 m cell, and on disk so learned-blocks.csv cannot grow without limit. */
+    private static final int MAX_LEARNED_TOTAL=50_000,MAX_LEARNED_PER_MAP=4_000,MAX_LEARNED_PER_CELL=8,MAX_LEARNED_PENDING=2_048;
+    /** Consecutive native walksPast() passes required to self-heal a false-positive learned spot. */
+    private static final int LEARNED_CLEAR_STRIKES=3;
+    /** Brief cooldown after a learned spot is cleared by native walk so nearby bots don't immediately re-run walksPast() on the same spot. */
+    private static final long LEARNED_CLEAR_COOLDOWN_MS=5_000L;
+    private static final long MAX_LEARNED_FILE_BYTES=2L*1024*1024;
     private static final java.nio.file.Path LEARNED_FILE=java.nio.file.Path.of("data","navmesh","learned-blocks.csv");
     private static final java.util.concurrent.ConcurrentHashMap<Long,java.util.concurrent.CopyOnWriteArrayList<float[]>> LEARNED=new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<float[],Integer> LEARNED_PASSES=new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<float[],Long> LEARNED_COOLDOWN_UNTIL=new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.concurrent.ConcurrentLinkedQueue<String> LEARNED_PENDING=new java.util.concurrent.ConcurrentLinkedQueue<>();
     private static final java.util.concurrent.atomic.AtomicInteger LEARNED_COUNT=new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger LEARNED_PENDING_SIZE=new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicBoolean LEARNED_DIRTY_COMPACT=new java.util.concurrent.atomic.AtomicBoolean();
+    private static final Object LEARNED_FLUSH_LOCK=new Object();
     private static volatile boolean learnedLoaded;
     // Dredgion doors and shields belong to the current instance. Prove prepared
     // corridors against that instance before publishing them to the mover.
-    static boolean usesSharedNavigationMemory(int world){return PlayerBotDredgion.ship(world)==null;}
+    static boolean usesSharedNavigationMemory(int world){return PlayerBotDredgion.ship(world)==null && !PlayerBotBattlegroundPlay.isBasicBgMap(world);}
     private static long learnedCell(int world,float x,float y){return ((long)world<<40)^(((long)Math.floor(x/4)&0xFFFFF)<<20)^((long)Math.floor(y/4)&0xFFFFF);}
     private static synchronized void loadLearned(){
         if(learnedLoaded)return;learnedLoaded=true;
@@ -94,7 +106,7 @@ final class PlayerBotMeshRoute implements AutoCloseable {
     private static boolean nearLearned(int world,float x,float y,float z){
         for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++){
             var list=LEARNED.get(learnedCell(world,x+dx*4,y+dy*4));if(list==null)continue;
-            for(float[] p:list)if(Math.hypot(p[0]-x,p[1]-y)<2.5 && Math.abs(p[2]-z)<3)return true;
+            for(float[] p:list)if(Math.hypot(p[0]-x,p[1]-y)<1.25 && Math.abs(p[2]-z)<2)return true;
         }
         return false;
     }
@@ -103,8 +115,13 @@ final class PlayerBotMeshRoute implements AutoCloseable {
         loadLearned();remember(world,x,y,z,true);
     }
     static boolean learnedObstruction(int world,Point from,Point to){
-        if(!PlayerBotConfig.NAVMESH_LEARN_BLOCKS || !usesSharedNavigationMemory(world))return false;
+        return !findLearnedObstructions(world,from,to,0L).isEmpty();
+    }
+    /** Find learned spots intersecting [from, to], optionally skipping spots within their brief clear-cooldown window. */
+    private static List<float[]> findLearnedObstructions(int world,Point from,Point to,long now){
+        if(!PlayerBotConfig.NAVMESH_LEARN_BLOCKS || !usesSharedNavigationMemory(world))return List.of();
         loadLearned();double length=distance(from,to);int samples=(int)Math.min(64,Math.max(1,Math.ceil(length/2)));
+        List<float[]> hits=null;
         for(int i=1;i<=samples;i++){float t=(float)i/samples;
             float x=from.x()+(to.x()-from.x())*t,y=from.y()+(to.y()-from.y())*t;
             for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++){
@@ -115,20 +132,68 @@ final class PlayerBotMeshRoute implements AutoCloseable {
                     double separation=Math.hypot(from.x()+vx*at-p[0],from.y()+vy*at-p[1]);
                     // A failed spot ahead is avoided; leaving that spot must
                     // remain possible, including when the actor starts inside its radius.
-                    if(at>.001 && separation<2.5 && separation+.1<Math.hypot(from.x()-p[0],from.y()-p[1])
-                        && Math.abs(from.z()+(to.z()-from.z())*at-p[2])<3)return true;
+                    if(at>.001 && separation<1.25 && separation+.1<Math.hypot(from.x()-p[0],from.y()-p[1])
+                        && Math.abs(from.z()+(to.z()-from.z())*at-p[2])<2){
+                        if(now>0){
+                            Long until=LEARNED_COOLDOWN_UNTIL.get(p);
+                            if(until!=null && now<until)continue;
+                        }
+                        if(hits==null)hits=new ArrayList<>(2);
+                        if(!hits.contains(p))hits.add(p);
+                    }
                 }
             }
         }
-        return false;
+        return hits==null?List.of():hits;
+    }
+    /** Record a native walksPast() result against every hit spot: evict false positives after >=3 consecutive passes,
+     * reset streaks on confirmation, and apply a brief cooldown once >=2 passes occur (leaving single-pass checks re-verifiable). */
+    private static void observeLearnedWalk(int world,List<float[]> hits,boolean passed,long now){
+        if(hits.isEmpty())return;
+        if(!passed){
+            for(float[] spot:hits){
+                LEARNED_PASSES.remove(spot);
+                LEARNED_COOLDOWN_UNTIL.remove(spot);
+            }
+            return;
+        }
+        for(float[] spot:hits){
+            int strikes=LEARNED_PASSES.merge(spot,1,Integer::sum);
+            if(strikes>=LEARNED_CLEAR_STRIKES){
+                evictLearnedSpot(world,spot);
+            } else if(strikes>=2 && now>0){
+                LEARNED_COOLDOWN_UNTIL.put(spot,now+LEARNED_CLEAR_COOLDOWN_MS);
+            }
+        }
+    }
+    private static void evictLearnedSpot(int world,float[] spot){
+        var cell=LEARNED.get(learnedCell(world,spot[0],spot[1]));
+        if(cell!=null && cell.remove(spot)){
+            LEARNED_COUNT.updateAndGet(n->Math.max(0,n-1));
+            LEARNED_DIRTY_COMPACT.set(true);
+            count("note: self-healed false-positive learned spot");
+        }
+        LEARNED_PASSES.remove(spot);
+        LEARNED_COOLDOWN_UNTIL.remove(spot);
     }
     private static void remember(int world,float x,float y,float z,boolean persist){
-        if(!PlayerBotConfig.NAVMESH_LEARN_BLOCKS || !usesSharedNavigationMemory(world) || LEARNED_COUNT.get()>=200_000 || dedupe(world,x,y,z))return;
-        var spot=new float[]{x,y,z};
-        LEARNED.computeIfAbsent(learnedCell(world,x,y),k->new java.util.concurrent.CopyOnWriteArrayList<>()).add(spot);
-        var order=LEARNED_ORDER.computeIfAbsent(world,k->new ArrayList<>());synchronized(order){order.add(spot);}
-        LEARNED_COUNT.incrementAndGet();
-        if(persist)LEARNED_PENDING.add(world+","+String.format(Locale.ROOT,"%.1f,%.1f,%.1f",x,y,z));
+        if(!PlayerBotConfig.NAVMESH_LEARN_BLOCKS || !usesSharedNavigationMemory(world)
+            || !Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(z)
+            || LEARNED_COUNT.get()>=MAX_LEARNED_TOTAL || dedupe(world,x,y,z))return;
+        var order=LEARNED_ORDER.computeIfAbsent(world,k->new ArrayList<>());
+        synchronized(order){
+            if(order.size()>=MAX_LEARNED_PER_MAP || LEARNED_COUNT.get()>=MAX_LEARNED_TOTAL || dedupe(world,x,y,z))return;
+            var cell=LEARNED.computeIfAbsent(learnedCell(world,x,y),k->new java.util.concurrent.CopyOnWriteArrayList<>());
+            if(cell.size()>=MAX_LEARNED_PER_CELL)return;
+            var spot=new float[]{x,y,z};
+            cell.add(spot);
+            order.add(spot);
+            LEARNED_COUNT.incrementAndGet();
+            if(persist && LEARNED_PENDING_SIZE.get()<MAX_LEARNED_PENDING){
+                LEARNED_PENDING.add(world+","+String.format(Locale.ROOT,"%.1f,%.1f,%.1f",x,y,z));
+                LEARNED_PENDING_SIZE.incrementAndGet();
+            }
+        }
     }
     /** Polygon area for mesh polygons within a learned spot's 2.5 m/3 m radius. Default area costs stay 1. */
     static final int LEARNED_AREA=1;
@@ -148,21 +213,39 @@ final class PlayerBotMeshRoute implements AutoCloseable {
         List<float[]> fresh;
         synchronized(done){
             synchronized(order){if(done[0]>=order.size())return;fresh=new ArrayList<>(order.subList(done[0],order.size()));done[0]=order.size();}
-            var all=new DefaultQueryFilter();float[] extents={2.5f,3,2.5f};
+            var all=new DefaultQueryFilter();float[] extents={1.5f,2,1.5f};
             for(float[] p:fresh)query.queryPolygons(new float[]{p[0],p[2],p[1]},extents,all,(tile,poly,ref)->poly.setArea(LEARNED_AREA));
         }
     }
     private static boolean dedupe(int world,float x,float y,float z){
-        var list=LEARNED.get(learnedCell(world,x,y));if(list==null)return false;
-        for(float[] p:list)if(Math.hypot(p[0]-x,p[1]-y)<1.5 && Math.abs(p[2]-z)<2)return true;
+        for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++){
+            var list=LEARNED.get(learnedCell(world,x+dx*4,y+dy*4));if(list==null)continue;
+            for(float[] p:list)if(Math.hypot(p[0]-x,p[1]-y)<1.5 && Math.abs(p[2]-z)<2)return true;
+        }
         return false;
     }
     static void flushLearned(){
         PlayerBotRouteMemory.flush();
         if(LEARNED_PENDING.isEmpty())return;
-        var lines=new ArrayList<String>();for(String l;(l=LEARNED_PENDING.poll())!=null;)lines.add(l);
-        try{java.nio.file.Files.write(LEARNED_FILE,lines,java.nio.charset.StandardCharsets.UTF_8,java.nio.file.StandardOpenOption.CREATE,java.nio.file.StandardOpenOption.APPEND);}
-        catch(java.io.IOException e){LEARNED_PENDING.addAll(lines);LOG.warn("Could not save learned navmesh blocks {}: {}",LEARNED_FILE,e.getMessage());}
+        synchronized(LEARNED_FLUSH_LOCK){
+            var lines=new java.util.LinkedHashSet<String>();
+            for(String l;(l=LEARNED_PENDING.poll())!=null;){
+                LEARNED_PENDING_SIZE.updateAndGet(n->Math.max(0,n-1));
+                lines.add(l);
+            }
+            if(lines.isEmpty())return;
+            try{
+                if(java.nio.file.Files.exists(LEARNED_FILE) && java.nio.file.Files.size(LEARNED_FILE)>=MAX_LEARNED_FILE_BYTES)return;
+                java.nio.file.Files.write(LEARNED_FILE,lines,java.nio.charset.StandardCharsets.UTF_8,java.nio.file.StandardOpenOption.CREATE,java.nio.file.StandardOpenOption.APPEND);
+            }catch(java.io.IOException e){
+                for(String l:lines){
+                    if(LEARNED_PENDING_SIZE.get()>=MAX_LEARNED_PENDING)break;
+                    LEARNED_PENDING.add(l);
+                    LEARNED_PENDING_SIZE.incrementAndGet();
+                }
+                LOG.warn("Could not save learned navmesh blocks {}: {}",LEARNED_FILE,e.getMessage());
+            }
+        }
     }
     static String outcomes(){
         flushLearned();
@@ -271,7 +354,34 @@ final class PlayerBotMeshRoute implements AutoCloseable {
     }
     /** Reuse the world navigation loader/cache; relocation owns only cancellable demands. */
     static PlayerBotNavmeshStore relocationStore(){return runtime(admission()).store;}
-    static synchronized void shutdown(){flushLearned();if(runtime!=null)runtime.store.close();if(companionRuntime!=null)companionRuntime.store.close();}
+    /** Rewrites {@code learned-blocks.csv} from live {@link #LEARNED} cells when self-healing evicted spots, so false positives stay cleared across restarts. */
+    private static void compactLearned(){
+        if(!learnedLoaded || !LEARNED_DIRTY_COMPACT.getAndSet(false))return;
+        synchronized(LEARNED_FLUSH_LOCK){
+            var lines=new java.util.LinkedHashSet<String>();
+            for(var entry:LEARNED_ORDER.entrySet()){
+                int w=entry.getKey();
+                var order=entry.getValue();
+                synchronized(order){
+                    for(float[] p:order){
+                        var cell=LEARNED.get(learnedCell(w,p[0],p[1]));
+                        if(cell!=null && cell.contains(p))lines.add(w+","+String.format(Locale.ROOT,"%.1f,%.1f,%.1f",p[0],p[1],p[2]));
+                    }
+                }
+            }
+            try{
+                java.nio.file.Path tmp=LEARNED_FILE.resolveSibling(LEARNED_FILE.getFileName()+".tmp");
+                java.nio.file.Files.write(tmp,lines,java.nio.charset.StandardCharsets.UTF_8);
+                try{java.nio.file.Files.move(tmp,LEARNED_FILE,java.nio.file.StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE);}
+                catch(java.nio.file.AtomicMoveNotSupportedException e){java.nio.file.Files.move(tmp,LEARNED_FILE,java.nio.file.StandardCopyOption.REPLACE_EXISTING);}
+                LOG.info("Playerbot navigation: compacted {} learned blocked spots on shutdown",lines.size());
+            }catch(java.io.IOException e){
+                LEARNED_DIRTY_COMPACT.set(true);
+                LOG.warn("Could not compact learned navmesh blocks {}: {}",LEARNED_FILE,e.getMessage());
+            }
+        }
+    }
+    static synchronized void shutdown(){flushLearned();compactLearned();if(runtime!=null)runtime.store.close();if(companionRuntime!=null)companionRuntime.store.close();}
     private final int world;
     private final Point start,goal;
     private Point target;
@@ -409,13 +519,16 @@ final class PlayerBotMeshRoute implements AutoCloseable {
         }
     }
     private float minimumZ=Float.NEGATIVE_INFINITY;
+    private List<PlayerBotHazards.Area> hazards=List.of();
     void minimumZ(float value){minimumZ=value;}
+    void hazards(List<PlayerBotHazards.Area> areas){hazards=areas==null || areas.isEmpty()?List.of():List.copyOf(areas);}
     private int advanceGraph(int allowance,BooleanSupplier expired,int used,boolean journeyNeeded){
         if(query==null){
             if(!learnedLoaded)loadLearned();
             query=new NavMeshQuery(lease.mesh());admission.releaseDemand(this);
             tagLearned(world,lease.mesh(),query);
             final NavMeshQuery boundedQuery=query;
+            final List<PlayerBotHazards.Area> activeHazards=hazards;
             var filter=new DefaultQueryFilter(){
                 @Override public boolean passFilter(long ref,MeshTile tile,Poly poly){
                     // Sliced options=0 creates only state-0 nodes immediately after this predicate.
@@ -426,15 +539,33 @@ final class PlayerBotMeshRoute implements AutoCloseable {
                 }
                 @Override public float getCost(float[] pa,float[] pb,long prevRef,MeshTile prevTile,Poly prevPoly,long curRef,MeshTile curTile,Poly curPoly,long nextRef,MeshTile nextTile,Poly nextPoly){
                     float cost=super.getCost(pa,pb,prevRef,prevTile,prevPoly,curRef,curTile,curPoly,nextRef,nextTile,nextPoly);
+                    if(!activeHazards.isEmpty()){
+                        Point mid=new Point((pa[0]+pb[0])/2f,(pa[2]+pb[2])/2f,(pa[1]+pb[1])/2f);
+                        Point endPt=new Point(pb[0],pb[2],pb[1]);
+                        if(PlayerBotHazards.risk(mid,activeHazards)>0 || PlayerBotHazards.risk(endPt,activeHazards)>0)cost*=50f;
+                    }
                     // Exact spot lookup only on polygons tagged as touching a learned spot.
                     if(curPoly.getArea()!=LEARNED_AREA && (nextPoly==null || nextPoly.getArea()!=LEARNED_AREA))return cost;
                     return nearLearned(world,pb[0],pb[2],pb[1]) || nearLearned(world,(pa[0]+pb[0])/2,(pa[2]+pb[2])/2,(pa[1]+pb[1])/2)?cost*25:cost;
                 }
-            };float[] extents={1,.75f,1};
+            };float[] extents={3f,3.5f,3f};
             var a=query.findNearestPoly(position(start),extents,filter);
+            if(a.failed() || a.result.getNearestRef()==0){
+                var wider=query.findNearestPoly(position(start),new float[]{6f,6.5f,6f},filter);work++;used++;
+                if(!wider.failed() && wider.result.getNearestRef()!=0 && Math.abs(wider.result.getNearestPos()[1]-start.z())<=6.5f)a=wider;
+                else if(world==400010000){
+                    // Reshanta floating islands have steep terraced rims/fortress stairs where a grounded bot can sit 6.5..10 m from the nearest navmesh rim.
+                    var abyssWider=query.findNearestPoly(position(start),new float[]{10f,10f,10f},filter);work++;used++;
+                    if(!abyssWider.failed() && abyssWider.result.getNearestRef()!=0 && Math.abs(abyssWider.result.getNearestPos()[1]-start.z())<=10f)a=abyssWider;
+                }
+            }
             var b=query.findNearestPoly(position(target),extents,filter);work+=2;used+=2;
             if(a.failed() || a.result.getNearestRef()==0){useNative("no prepared origin on the requested floor");return used;}
             requestedEndpoint=!b.failed() && b.result.getNearestRef()!=0;
+            if(!requestedEndpoint){
+                var widerB=query.findNearestPoly(position(target),new float[]{6f,6.5f,6f},filter);work++;used++;
+                if(!widerB.failed() && widerB.result.getNearestRef()!=0 && Math.abs(widerB.result.getNearestPos()[1]-target.z())<=6.5f){b=widerB;requestedEndpoint=true;}
+            }
             if(!requestedEndpoint){
                 // The final destination can lie outside this immutable tile set.
                 // Select an actual polygon toward it; never manufacture a floor
@@ -468,9 +599,42 @@ final class PlayerBotMeshRoute implements AutoCloseable {
                 var closest=query.closestPointOnPoly(path.result.getLast(),end);
                 if(closest.failed()){useNative("prepared partial endpoint unavailable");return used;}end=closest.result.getClosest();
             }
-            var straight=query.findStraightPath(projectedStart,end,path.result,4096,0);work++;used++;
+            var straight=query.findStraightPath(projectedStart,end,path.result,4096,NavMeshQuery.DT_STRAIGHTPATH_ALL_CROSSINGS);work++;used++;
             if(straight.failed() || straight.result.isEmpty()){useNative("prepared corridor extraction failed");return used;}
-            candidates=straight.result.stream().map(p->point(p.getPos())).toList();
+            var detailed=new ArrayList<Point>(straight.result.size());
+            Point previous=start;long segmentRef=path.result.getFirst(),lastRef=path.result.getLast();
+            for(var corner:straight.result){
+                long ref=corner.getRef(),poly=ref!=0?ref:lastRef;
+                Point raw=point(corner.getPos());
+                Point next=PlayerBotWholeRoute.detailPoint(query,poly,segmentRef,raw.x(),raw.y(),raw.z());
+                int pieces=Math.max(1,(int)Math.ceil(Math.hypot(next.x()-previous.x(),next.y()-previous.y())/16));
+                for(int piece=1;piece<=pieces;piece++){
+                    if(piece==pieces)detailed.add(next);
+                    else {
+                        float t=(float)piece/pieces;
+                        detailed.add(PlayerBotWholeRoute.detailPoint(query,segmentRef,poly,
+                            previous.x()+(next.x()-previous.x())*t,
+                            previous.y()+(next.y()-previous.y())*t,
+                            previous.z()+(next.z()-previous.z())*t));
+                    }
+                }
+                previous=next;
+                if(ref!=0)segmentRef=ref;
+            }
+            // Same-polygon or short corridor: ensure the projected endpoint is present (like AzerothCore PathGenerator.cpp:656).
+            if(path.result.size()==1 && detailed.size()<=1){
+                Point endPt=PlayerBotWholeRoute.detailPoint(query,lastRef,segmentRef,end[0],end[2],end[1]);
+                if(Math.hypot(endPt.x()-start.x(),endPt.y()-start.y())>=.05)detailed.add(endPt);
+                else if(graphComplete && Math.hypot(target.x()-start.x(),target.y()-start.y())>=.05 && distance(start,target)<=6.0)detailed.add(target);
+            }
+            // If Detour returned a non-advancing single-vertex straight path while the endpoint is still far away
+            // (e.g. disconnected island/cliff/terrace or blocked local tile apron), request the coarse component journey
+            // before giving up so multi-component ramps/bridges can be routed.
+            if(!graphComplete && !journeyNeeded && !detailed.isEmpty()){
+                Point lastDetailed=detailed.getLast();
+                if(Math.hypot(lastDetailed.x()-start.x(),lastDetailed.y()-start.y())<.05 && distance(start,target)>6.0 && requestJourney())return used;
+            }
+            candidates=List.copyOf(detailed);
             graphComplete &= (straight.result.getLast().getFlags() & NavMeshQuery.DT_STRAIGHTPATH_END)!=0;
             // Polygon refs never survive eviction: retain only copied candidate coordinates.
             releaseGraph();reason="proving prepared corridor against native terrain";
@@ -506,23 +670,59 @@ final class PlayerBotMeshRoute implements AutoCloseable {
             if(remaining<=.05)break;
             float t=(float)Math.min(1,remaining/Math.max(.001,length));
             Point end=new Point(proofOrigin.x()+(next.x()-proofOrigin.x())*t,proofOrigin.y()+(next.y()-proofOrigin.y())*t,proofOrigin.z()+(next.z()-proofOrigin.z())*t);
-            if(learnedObstruction(world,proofOrigin,end) && !walksPast(ground,proofOrigin,end)){
-                // Publish the earned prefix before obstruction invalidates its
-                // itinerary. A callback after that reset has no corridor to credit.
-                useNative("prepared corridor crosses a recorded obstruction");journey.obstructed(proofOrigin);return;
+            long now=System.currentTimeMillis();
+            var hits=findLearnedObstructions(world,proofOrigin,end,now);
+            if(!hits.isEmpty()){
+                boolean passed=walksPast(ground,proofOrigin,end);
+                observeLearnedWalk(world,hits,passed,now);
+                if(!passed){
+                    // Publish the earned prefix before obstruction invalidates its
+                    // itinerary. A callback after that reset has no corridor to credit.
+                    useNative("prepared corridor crosses a recorded obstruction");journey.obstructed(proofOrigin);return;
+                }
             }
             proved.add(end);provedDistance+=distance(proofOrigin,end);proofOrigin=end;
             if(t==1)cursor++;
             if(t<1 || provedDistance>=horizon-.05)break;
         }
         if(proved.isEmpty()){
-            if(cursor>=candidates.size())useNative("prepared corridor has no advancing corners");
-            return;
+            if(cursor>=candidates.size()){
+                if(distance(proofOrigin,goal)<=2.0){
+                    route=List.of();done=true;reason="already at prepared destination";
+                    releaseGraph();count("prepared route already at destination");recordArea("passed","");
+                    return;
+                }
+                double dxy=Math.hypot(target.x()-start.x(),target.y()-start.y());
+                double dz=Math.abs(target.z()-start.z());
+                // Short/same-poly goal whose projected mesh vertex coincided with start: emit direct target for native mover validation.
+                if(graphComplete && distance(start,target)<=6.0 && dxy>=.05){
+                    proved.add(target);provedDistance=distance(start,target);proofOrigin=target;
+                } else if(dz>6.0 && (dxy<6.0 || !graphComplete && dz>dxy*0.35)){
+                    // Vertical cliff / cave / canyon / elevated terrace separation where the local navmesh component
+                    // cannot advance horizontally toward the target (e.g. Poeta cliff 85-88m, Eltnen valley->fortress 120m, Reshanta ledges).
+                    if(!graphComplete && windowRadius<4){
+                        releaseGraph();windowRadius*=2;expanded=0;cursor=0;provedDistance=0;
+                        proved.clear();candidates=List.of();proofOrigin=start;
+                        reason="expanding prepared tile corridor";return;
+                    }
+                    useNative("prepared destination on different vertical layer");return;
+                } else if(!graphComplete && windowRadius<4){
+                    releaseGraph();windowRadius*=2;expanded=0;cursor=0;provedDistance=0;
+                    proved.clear();candidates=List.of();proofOrigin=start;
+                    reason="expanding prepared tile corridor";return;
+                } else if(!graphComplete && dxy>=.05 && dxy<=12.0 && dz<=3.5){
+                    // Short same-layer gap across a thin mesh seam/edge (e.g. Sanctum stairs/ramp or Reshanta bridge lip):
+                    // emit direct local target so the native mover can step across or report real geometry blockage.
+                    proved.add(target);provedDistance=distance(start,target);proofOrigin=target;
+                } else {
+                    useNative("prepared corridor has no advancing corners");return;
+                }
+            } else return;
         }
         // A callback deadline can yield a useful prefix, not a new global turn.
         route=List.copyOf(proved);partial=!graphComplete || cursor<candidates.size() || distance(proofOrigin,goal)>.6;
         if(bakedCorridor)journey.provedCorridor(start,proofOrigin,bakedStart,cursor);else journey.provedSegment(start,proofOrigin,target);
-        done=true;reason="prepared route from shared map memory";releaseGraph();count("prepared route from RAM");
+        done=true;reason="prepared route from shared map memory";releaseGraph();count("prepared route from RAM");recordArea("passed","");
     }
     /** A learned spot on a corridor is a reason to check, not a verdict. Spots are recorded wherever a step was blocked,
      * including by bots pressing into the walls beside Sanctum's stairs and doorways, and refusing every corridor
@@ -580,7 +780,7 @@ final class PlayerBotMeshRoute implements AutoCloseable {
             try(var lease=r.store.resident(world,from.x(),from.y(),to.x(),to.y())){
                 if(lease==null)continue;
                 var query=new NavMeshQuery(lease.mesh());var filter=new DefaultQueryFilter();
-                var start=query.findNearestPoly(position(from),new float[]{1,.75f,1},filter);
+                var start=query.findNearestPoly(position(from),new float[]{3f,3.5f,3f},filter);
                 if(start.failed() || start.result.getNearestRef()==0)return null;
                 var hit=query.raycast(start.result.getNearestRef(),start.result.getNearestPos(),position(to),filter,0,0);
                 if(hit.failed())return null;
@@ -590,6 +790,51 @@ final class PlayerBotMeshRoute implements AutoCloseable {
             }
         }
         return null;
+    }
+    /** Fast in-RAM local Detour corner path on already resident tiles (zero disk I/O, bounded expansions).
+     * Used by persistent companion follow to round corners immediately without a 700 ms dead stop. */
+    static List<Point> quickPath(int world,Point from,Point to,float minimumZ){
+        if(!PlayerBotConfig.NAVMESH_ENABLED || !finite(from) || !finite(to))return List.of();
+        for(var r:new Runtime[]{companionRuntime,runtime}){
+            if(r==null)continue;
+            try(var lease=r.store.resident(world,from.x(),from.y(),to.x(),to.y())){
+                if(lease==null)continue;
+                var query=new NavMeshQuery(lease.mesh());
+                var filter=new DefaultQueryFilter(){
+                    @Override public boolean passFilter(long ref,MeshTile tile,Poly poly){
+                        return super.passFilter(ref,tile,poly) && PlayerBotWater.polygon(tile.data.verts,poly.verts,poly.vertCount,minimumZ);
+                    }
+                };
+                float[] extents={3f,3.5f,3f};
+                var a=query.findNearestPoly(position(from),extents,filter);
+                var b=query.findNearestPoly(position(to),extents,filter);
+                if(a.failed() || a.result.getNearestRef()==0 || b.failed() || b.result.getNearestRef()==0)continue;
+                if(query.initSlicedFindPath(a.result.getNearestRef(),b.result.getNearestRef(),a.result.getNearestPos(),b.result.getNearestPos(),filter,0).isFailed())continue;
+                var upd=query.updateSlicedFindPath(64);
+                if(upd.failed())continue;
+                var path=query.finalizeSlicedFindPath();
+                if(path.failed() || path.result.isEmpty())continue;
+                float[] endPos=b.result.getNearestPos();
+                if(path.result.getLast()!=b.result.getNearestRef()){
+                    var cl=query.closestPointOnPoly(path.result.getLast(),endPos);
+                    if(cl.failed())continue;
+                    endPos=cl.result.getClosest();
+                }
+                var straight=query.findStraightPath(a.result.getNearestPos(),endPos,path.result,16,NavMeshQuery.DT_STRAIGHTPATH_ALL_CROSSINGS);
+                if(straight.failed() || straight.result.isEmpty())continue;
+                var corners=new ArrayList<Point>(straight.result.size());
+                long segRef=path.result.getFirst(),lastRef=path.result.getLast();
+                for(var corner:straight.result){
+                    long ref=corner.getRef(),poly=ref!=0?ref:lastRef;
+                    Point raw=point(corner.getPos());
+                    Point detailed=PlayerBotWholeRoute.detailPoint(query,poly,segRef,raw.x(),raw.y(),raw.z());
+                    if(Math.hypot(detailed.x()-from.x(),detailed.y()-from.y())>=.35)corners.add(detailed);
+                    if(ref!=0)segRef=ref;
+                }
+                if(!corners.isEmpty())return List.copyOf(corners);
+            }
+        }
+        return List.of();
     }
     private static Point point(float[] p){return new Point(p[0],p[2],p[1]);}
     private static boolean finite(Point p){return Float.isFinite(p.x())&&Float.isFinite(p.y())&&Float.isFinite(p.z());}

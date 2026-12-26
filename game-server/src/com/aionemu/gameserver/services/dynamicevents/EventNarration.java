@@ -45,11 +45,13 @@ final class EventNarration {
 	}
 
 	static String speaker(String line) {
-		return line.substring(0, line.indexOf('|'));
+		int bar = line.indexOf('|');
+		return bar < 0 ? "warden" : line.substring(0, bar);
 	}
 
 	static String text(String line) {
-		return line.substring(line.indexOf('|') + 1);
+		int bar = line.indexOf('|');
+		return bar < 0 ? line : line.substring(bar + 1);
 	}
 
 	/** Each line is sent at once, in order; the audience is every player in the event area. */

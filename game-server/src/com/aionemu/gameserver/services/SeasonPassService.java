@@ -46,6 +46,11 @@ public final class SeasonPassService {
 	private SeasonPassService() {}
 
 	static void start() throws Exception {
+		if (!com.aionemu.gameserver.configs.main.GSConfig.ENABLE_SEASON_PASS) {
+			ready = false;
+			log.info("Season Pass is disabled by configuration (gameserver.seasonpass.enable = false)");
+			return;
+		}
 		load(ROOT);
 		for (Reward r : rewards) {
 			var t = DataManager.ITEM_DATA.getItemTemplate(r.item());
@@ -224,32 +229,61 @@ public final class SeasonPassService {
 		if(id==0) return r; // preview placeholder only; claims are blocked until ascension
 		return new Reward(r.level(),r.track(),id,r.count(),DataManager.ITEM_DATA.getItemTemplate(id).getName(),r.description(),r.classBundle());
 	}
+	private static final Map<String,Map<String,Object>> boxPreviewCache = new java.util.concurrent.ConcurrentHashMap<>();
 	/** Preview the existing native contents; selecting/rolling still happens in the game's own box window. */
 	private static Map<String,Object> boxPreview(Reward r,Player p) {
-		var info=DataManager.DECOMPOSABLE_ITEMS_DATA.getInfoByItemId(r.item());
-		List<com.aionemu.gameserver.model.templates.item.DecomposedItem> contents=new ArrayList<>();
-		boolean random=false;
-		if(info!=null) for(var group:info.getSets()) if(group.isApplicableTo(p)) {
-			random |= group.getRewards().size()>1 || group.getChance()<100;
-			for(var reward:group.getRewards()) contents.addAll(reward.getItems());
-		}
-		List<Map<String,Object>> items=new ArrayList<>(); Set<Integer> seen=new HashSet<>();
-		for(var item:contents) if(seen.add(item.getItemId())) {
-			var t=DataManager.ITEM_DATA.getItemTemplate(item.getItemId());
-			items.add(Map.of("item",item.getItemId(),"name",t.getName(),"min",item.getMinimumCount(),"max",item.getMaximumCount(),"requiredLevel",t.getLevel()));
-		}
-		return Map.of("mode",info!=null && info.isSelectable()?"choice":random?"random":"contents","items",items);
+		String key = r.item() + ":" + p.getRace().ordinal() + ":" + p.getPlayerClass().ordinal() + ":" + p.getLevel();
+		return boxPreviewCache.computeIfAbsent(key, ignored -> {
+			var info=DataManager.DECOMPOSABLE_ITEMS_DATA.getInfoByItemId(r.item());
+			List<com.aionemu.gameserver.model.templates.item.DecomposedItem> contents=new ArrayList<>();
+			boolean random=false;
+			if(info!=null) for(var group:info.getSets()) if(group.isApplicableTo(p)) {
+				random |= group.getRewards().size()>1 || group.getChance()<100;
+				for(var reward:group.getRewards()) contents.addAll(reward.getItems());
+			}
+			List<Map<String,Object>> items=new ArrayList<>(); Set<Integer> seen=new HashSet<>();
+			for(var item:contents) if(seen.add(item.getItemId())) {
+				var t=DataManager.ITEM_DATA.getItemTemplate(item.getItemId());
+				String quality=t.getItemQuality()==null?"COMMON":t.getItemQuality().name();
+				items.add(Map.of("item",item.getItemId(),"name",t.getName(),"min",item.getMinimumCount(),"max",item.getMaximumCount(),"requiredLevel",t.getLevel(),"quality",quality));
+			}
+			return Map.of("mode",info!=null && info.isSelectable()?"choice":random?"random":"contents","items",List.copyOf(items));
+		});
+	}
+
+	static long scalePassPrice(long baseKinah, int scalePercent) {
+		int scale = Math.clamp(scalePercent, 10, 10000);
+		if (scale == 100)
+			return baseKinah;
+		return Math.max(1L, java.math.BigInteger.valueOf(Math.max(1L, baseKinah))
+			.multiply(java.math.BigInteger.valueOf(scale))
+			.divide(java.math.BigInteger.valueOf(100))
+			.min(java.math.BigInteger.valueOf(1_000_000_000_000L))
+			.longValueExact());
+	}
+
+	static int scaleMissionXp(int baseXp, float xpRate) {
+		float rate = Math.clamp(xpRate, 0.1f, 10.0f);
+		if (rate == 1.0f)
+			return baseXp;
+		return Math.max(1, Math.round(baseXp * rate));
 	}
 
 	static void load(Path root) throws Exception {
 		Properties p = new Properties(); try (var in = Files.newInputStream(root.resolve("season.properties"))) { p.load(in); }
 		ZoneId zone = ZoneId.of(p.getProperty("timezone"));
+		int priceScale = com.aionemu.gameserver.configs.main.GSConfig.SEASON_PASS_PRICE_SCALE_PERCENT;
+		long premiumKinah = scalePassPrice(Long.parseLong(p.getProperty("premiumKinah")), priceScale);
+		long advancedKinah = Math.max(premiumKinah + 1L, scalePassPrice(Long.parseLong(p.getProperty("advancedKinah")), priceScale));
+		advancedKinah = Math.min(1_000_000_000_000L, advancedKinah);
+		if (premiumKinah >= advancedKinah)
+			premiumKinah = Math.max(1L, advancedKinah - 1L);
 		season = new Season(p.getProperty("id"), p.getProperty("serverName"), p.getProperty("name"), p.getProperty("subtitle"), zone,
 			LocalDateTime.parse(p.getProperty("starts")).atZone(zone).toInstant(),
 			LocalDateTime.parse(p.getProperty("ends")).atZone(zone).toInstant(),
 			LocalDateTime.parse(p.getProperty("claimsEnd")).atZone(zone).toInstant(),
 			Integer.parseInt(p.getProperty("levels")), Integer.parseInt(p.getProperty("xpPerLevel")),
-			Long.parseLong(p.getProperty("premiumKinah")), Long.parseLong(p.getProperty("advancedKinah")), Integer.parseInt(p.getProperty("advancedLevels")));
+			premiumKinah, advancedKinah, Integer.parseInt(p.getProperty("advancedLevels")));
 		if (season.serverName() == null || season.serverName().isBlank() || !season.id().matches("[a-zA-Z0-9-]{1,40}") || season.levels() < 1 || season.levels() > 100 || season.xpPerLevel() < 1
 			|| season.premiumKinah() < 1 || season.advancedKinah() <= season.premiumKinah() || season.advancedKinah() > 1_000_000_000_000L
 			|| season.advancedLevels() < 0 || season.advancedLevels() > season.levels() || !season.ends().isAfter(season.starts())
@@ -284,6 +318,7 @@ public final class SeasonPassService {
 		}
 		if (rs.size() != season.levels()*3 || ms.isEmpty()) throw new IllegalArgumentException("Every level needs all three reward tracks.");
 		rewards = List.copyOf(rs);
+		boxPreviewCache.clear();
 	}
 
 	static Map<String,Object> progress(Connection c, int player) throws SQLException {
@@ -310,7 +345,7 @@ public final class SeasonPassService {
 			int next = (int)Math.min(m.target(),lng(r,"progress")+amount);
 			boolean done = next == m.target();
 			update(c,"UPDATE season_pass_missions SET progress=?,awarded=? WHERE season_id=? AND player_id=? AND mission_id=? AND period_key=?",next,done,season.id(),player,m.id(),period);
-			if (done) earned += m.xp();
+			if (done) earned += scaleMissionXp(m.xp(), com.aionemu.gameserver.configs.main.GSConfig.SEASON_PASS_XP_RATE);
 		}
 		if (earned > 0) update(c,"UPDATE season_pass_progress SET xp=LEAST(?,xp+?) WHERE season_id=? AND player_id=?",season.maxXp(),earned,season.id(),player);
 		return earned;
@@ -400,6 +435,17 @@ public final class SeasonPassService {
 	public static final class CompanionHeld extends SQLException {
 		public CompanionHeld(Throwable cause) {super("Companion pass custody needs verification",cause);}
 	}
+	private static boolean retryableLockError(Throwable t) {
+		for (Throwable cur = t; cur != null; cur = cur.getCause()) {
+			if (cur instanceof SQLException sql) {
+				int code = sql.getErrorCode();
+				String state = sql.getSQLState();
+				if (code == 1020 || code == 1213 || code == 1205 || "40001".equals(state))
+					return true;
+			}
+		}
+		return false;
+	}
 	private static String action(Player p,Map<String,String> args,String request,boolean companion)throws Exception {
 		if (!ready) throw new IllegalStateException("Season pass is unavailable.");
 		Object guard=companion?p:p.getClientConnection(); if(guard==null) throw new IllegalArgumentException("Reopen the pass after logging in.");
@@ -420,80 +466,86 @@ public final class SeasonPassService {
 				// This save uses its own connection. Finish it before opening the purchase transaction.
 				if(!InventoryDAO.store(p))throw new SQLException("Inventory save failed.");
 			}
-			List<Integer> allocated=new ArrayList<>(); List<Letter> mail=new ArrayList<>(); boolean committed=false;
-			List<Item> companionInventory=List.of(); List<PlayerBotMetadata.Pending> companionMetadata=List.of();
-			Item coin=p.getInventory().getKinahItem(); long balance=p.getInventory().getKinah(); Upgrade plan=null;
-			long mailboxAfter=0;
-			try (Connection c=DatabaseFactory.getConnection()) {
-				c.setAutoCommit(false);
-				try {
-					var state=progress(c,p.getObjectId());
-					String prior=priorResult(c,p.getObjectId(),request,action);
-					if(prior!=null)return prior;
-					String result;
-					if (purchase) {
-						if (coin==null) throw new IllegalArgumentException("Not enough Kinah in Inventory.");
-						if(companion) {
-							companionInventory=InventoryDAO.storeCompanionInventory(c,p);
-							companionMetadata=PlayerBotMetadata.pending(p.getAccount().getId(),p.getObjectId());
-							PlayerBotMetadata.store(c,companionMetadata);
-						}
-						int tier=Integer.parseInt(args.getOrDefault("tier","0"));
-						plan=purchase(c,p.getObjectId(),tier,coin.getObjectId(),balance,Instant.now());
-						result=(tier==1?"Premium":"Advanced Premium")+" unlocked. Paid "+plan.cost()+" Kinah. Earlier earned rewards are now claimable.";
-					} else {
-						Instant now=Instant.now(); Set<String> claimed=new HashSet<>();
-						for(var r:rows(c,"SELECT reward_level,track FROM season_pass_claims WHERE season_id=? AND player_id=?",season.id(),p.getObjectId())) claimed.add(lng(r,"reward_level")+":"+lng(r,"track"));
-						List<Reward> selected=new ArrayList<>();
-						for(Reward r:rewards) if (canClaim(season,r,(int)lng(state,"tier"),(int)lng(state,"xp"),claimed.contains(r.level()+":"+r.track()),now)
-							&& classReady(r,p) && (action.equals("claimAll") || (Integer.toString(r.level()).equals(args.get("level")) && Integer.toString(r.track()).equals(args.get("track"))))) selected.add(resolve(r,p));
-						if(selected.isEmpty()) throw new IllegalArgumentException("No eligible rewards to claim.");
-						var mailboxCount=row(c,"SELECT COUNT(*) n FROM mail WHERE mail_recipient_id=?",p.getObjectId());
-						if(lng(mailboxCount,"n")+selected.size()>200) throw new IllegalArgumentException("Collect existing mail first. These rewards need "+selected.size()+" free letters.");
-						for(Reward r:selected) {
-							Item item=ItemFactory.newItem(r.item(),r.count()); allocated.add(item.getObjectId()); item.setItemLocation(StorageType.MAILBOX.getId());
-							if(!InventoryDAO.insertTransactionItem(c,item,p)) throw new SQLException("Reward item could not be saved.");
-							int id=IDFactory.getInstance().nextId(); allocated.add(id);
-							saveReward(c,p.getObjectId(),r,id,item.getObjectId(),now);
-							mail.add(new Letter(id,p.getObjectId(),item,0,mailTitle(r),mailMessage(r),"Daeva Pass",new Timestamp(now.toEpochMilli()),true,LetterType.BLACKCLOUD));
-						}
-						mailboxAfter=lng(mailboxCount,"n")+mail.size();
-						update(c,"UPDATE players SET mailbox_letters=? WHERE id=?",mailboxAfter,p.getObjectId());
-						result="Claimed "+mail.size()+" reward"+(mail.size()==1?"":"s")+(companion?" for "+p.getName()+". Collect them through the companion's Mail tab at a mailbox.":". Collect them from Black Cloud mail.");
-					}
-					receipt(c,p.getObjectId(),request,action,result);
-					try {c.commit();}catch(SQLException e){if(companion)throw new CompanionHeld(e);throw e;}
-					committed=true;
+			for (int attempt = 0; ; attempt++) {
+				List<Integer> allocated=new ArrayList<>(); List<Letter> mail=new ArrayList<>(); boolean committed=false;
+				List<Item> companionInventory=List.of(); List<PlayerBotMetadata.Pending> companionMetadata=List.of();
+				Item coin=p.getInventory().getKinahItem(); long balance=p.getInventory().getKinah(); Upgrade plan=null;
+				long mailboxAfter=0;
+				try (Connection c=DatabaseFactory.getConnection()) {
+					c.setAutoCommit(false);
 					try {
-						if(companion) {PlayerBotMetadata.committed(companionMetadata);InventoryDAO.companionInventoryCommitted(companionInventory);}
-						if(plan!=null) { coin.setItemCount(balance-plan.cost()); coin.setPersistentState(PersistentState.UPDATED);
-							ItemPacketService.sendItemUpdatePacket(p,p.getInventory().getStorageType(),coin,ItemUpdateType.DEC_KINAH_BUY); }
-						for(Letter l:mail) {
-							l.setPersistentState(PersistentState.UPDATED);
-							l.getAttachedItem().setPersistentState(PersistentState.UPDATED);
-							if(companion)PlayerBotMail.delivered(p,l);else p.getMailbox().putLetterToMailbox(l);
+						var state=progress(c,p.getObjectId());
+						String prior=priorResult(c,p.getObjectId(),request,action);
+						if(prior!=null)return prior;
+						String result;
+						if (purchase) {
+							if (coin==null) throw new IllegalArgumentException("Not enough Kinah in Inventory.");
+							if(companion) {
+								companionInventory=InventoryDAO.storeCompanionInventory(c,p);
+								companionMetadata=PlayerBotMetadata.pending(p.getAccount().getId(),p.getObjectId());
+								PlayerBotMetadata.store(c,companionMetadata);
+							}
+							int tier=Integer.parseInt(args.getOrDefault("tier","0"));
+							plan=purchase(c,p.getObjectId(),tier,coin.getObjectId(),balance,Instant.now());
+							result=(tier==1?"Premium":"Advanced Premium")+" unlocked. Paid "+plan.cost()+" Kinah. Earlier earned rewards are now claimable.";
+						} else {
+							Instant now=Instant.now(); Set<String> claimed=new HashSet<>();
+							for(var r:rows(c,"SELECT reward_level,track FROM season_pass_claims WHERE season_id=? AND player_id=?",season.id(),p.getObjectId())) claimed.add(lng(r,"reward_level")+":"+lng(r,"track"));
+							List<Reward> selected=new ArrayList<>();
+							for(Reward r:rewards) if (canClaim(season,r,(int)lng(state,"tier"),(int)lng(state,"xp"),claimed.contains(r.level()+":"+r.track()),now)
+								&& classReady(r,p) && (action.equals("claimAll") || (Integer.toString(r.level()).equals(args.get("level")) && Integer.toString(r.track()).equals(args.get("track"))))) selected.add(resolve(r,p));
+							if(selected.isEmpty()) throw new IllegalArgumentException("No eligible rewards to claim.");
+							var mailboxCount=row(c,"SELECT COUNT(*) n FROM mail WHERE mail_recipient_id=?",p.getObjectId());
+							if(lng(mailboxCount,"n")+selected.size()>200) throw new IllegalArgumentException("Collect existing mail first. These rewards need "+selected.size()+" free letters.");
+							for(Reward r:selected) {
+								Item item=ItemFactory.newItem(r.item(),r.count()); allocated.add(item.getObjectId()); item.setItemLocation(StorageType.MAILBOX.getId());
+								InventoryDAO.insertTransactionItemOrThrow(c,item,p);
+								int id=IDFactory.getInstance().nextId(); allocated.add(id);
+								saveReward(c,p.getObjectId(),r,id,item.getObjectId(),now);
+								mail.add(new Letter(id,p.getObjectId(),item,0,mailTitle(r),mailMessage(r),"Daeva Pass",new Timestamp(now.toEpochMilli()),true,LetterType.BLACKCLOUD));
+							}
+							mailboxAfter=lng(mailboxCount,"n")+mail.size();
+							update(c,"UPDATE players SET mailbox_letters=? WHERE id=?",mailboxAfter,p.getObjectId());
+							result="Claimed "+mail.size()+" reward"+(mail.size()==1?"":"s")+(companion?" for "+p.getName()+". Collect them through the companion's Mail tab at a mailbox.":". Collect them from Black Cloud mail.");
 						}
-						if(!mail.isEmpty()) { p.getCommonData().setMailboxLetters(companion?(int)mailboxAfter:p.getMailbox().size()); if(!companion)PacketSendUtility.sendPacket(p,new SM_MAIL_SERVICE()); }
-					} catch(Exception refresh) {
-						if(companion)throw new CompanionHeld(refresh);
-						if(plan!=null) { coin.setItemCount(balance-plan.cost()); InventoryDAO.quarantineMarketInventory(p.getObjectId()); }
-						log.error("Committed season pass action needs reconnect for {}",p,refresh); p.getClientConnection().close();
-						return result+" Reconnect to refresh your Inventory and mail.";
+						receipt(c,p.getObjectId(),request,action,result);
+						try {c.commit();}catch(SQLException e){if(companion)throw new CompanionHeld(e);throw e;}
+						committed=true;
+						try {
+							if(companion) {PlayerBotMetadata.committed(companionMetadata);InventoryDAO.companionInventoryCommitted(companionInventory);}
+							if(plan!=null) { coin.setItemCount(balance-plan.cost()); coin.setPersistentState(PersistentState.UPDATED);
+								ItemPacketService.sendItemUpdatePacket(p,p.getInventory().getStorageType(),coin,ItemUpdateType.DEC_KINAH_BUY); }
+							for(Letter l:mail) {
+								l.setPersistentState(PersistentState.UPDATED);
+								l.getAttachedItem().setPersistentState(PersistentState.UPDATED);
+								if(companion)PlayerBotMail.delivered(p,l);else p.getMailbox().putLetterToMailbox(l);
+							}
+							if(!mail.isEmpty()) { p.getCommonData().setMailboxLetters(companion?(int)mailboxAfter:p.getMailbox().size()); if(!companion)PacketSendUtility.sendPacket(p,new SM_MAIL_SERVICE()); }
+						} catch(Exception refresh) {
+							if(companion)throw new CompanionHeld(refresh);
+							if(plan!=null) { coin.setItemCount(balance-plan.cost()); InventoryDAO.quarantineMarketInventory(p.getObjectId()); }
+							log.error("Committed season pass action needs reconnect for {}",p,refresh); p.getClientConnection().close();
+							return result+" Reconnect to refresh your Inventory and mail.";
+						}
+						log.info("Season pass {} for {}: {}",action,p,result);
+						if(action.equals("purchase")) {
+							if(companion)AetherfallBoonService.setBotPassBenefits(p,Integer.parseInt(args.getOrDefault("tier","0")),season.ends());
+							else AetherfallBoonService.refresh(p);
+						}
+						return result;
+					} catch(Exception e) {
+						if(e instanceof CompanionHeld)throw e;
+						if(!committed) {
+							try {c.rollback();}catch(SQLException rollback) {e.addSuppressed(rollback);if(companion)throw new CompanionHeld(e);throw e;}
+							if(companion)InventoryDAO.markCompanionInventoryDirty(p);
+							for(int id:allocated)IDFactory.getInstance().releaseId(id);
+							if(attempt<2 && retryableLockError(e)) {
+								try { Thread.sleep(30L * (attempt + 1)); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); throw e; }
+								continue;
+							}
+						}
+						throw e;
 					}
-					log.info("Season pass {} for {}: {}",action,p,result);
-					if(action.equals("purchase")) {
-						if(companion)AetherfallBoonService.setBotPassBenefits(p,Integer.parseInt(args.getOrDefault("tier","0")),season.ends());
-						else AetherfallBoonService.refresh(p);
-					}
-					return result;
-				} catch(Exception e) {
-					if(e instanceof CompanionHeld)throw e;
-					if(!committed) {
-						try {c.rollback();}catch(SQLException rollback) {e.addSuppressed(rollback);if(companion)throw new CompanionHeld(e);throw e;}
-						if(companion)InventoryDAO.markCompanionInventoryDirty(p);
-						for(int id:allocated)IDFactory.getInstance().releaseId(id);
-					}
-					throw e;
 				}
 			}
 		}
@@ -534,13 +586,24 @@ public final class SeasonPassService {
 				List<Map<String,Object>> history=rows(c,"SELECT reward_level,track,item_id,quantity,claimed_at FROM season_pass_claims WHERE season_id=? AND player_id=? ORDER BY claimed_at DESC",season.id(),p.getObjectId());
 				for(var r:history) claimed.add(lng(r,"reward_level")+":"+lng(r,"track"));
 				out.put("history",history); List<Map<String,Object>> rs=new ArrayList<>();
+				Map<String,Object> boxes=new LinkedHashMap<>();
 				for(Reward configured:rewards) {
 					Reward r=resolve(configured,p); boolean needsClass=!classReady(configured,p);
 					boolean done=claimed.contains(r.level()+":"+r.track()); var t=DataManager.ITEM_DATA.getItemTemplate(r.item());
 					Map<String,Object> entry=new LinkedHashMap<>();
 					entry.putAll(Map.of("level",r.level(),"track",r.track(),"item",r.item(),"quantity",r.count(),"name",needsClass?"Class Stigma Bundle":r.name(),"description",r.description(),"requiredLevel",t.getLevel(),"claimed",done,"available",!needsClass&&canClaim(season,r,(int)lng(state,"tier"),(int)lng(state,"xp"),done,now)));
-					entry.put("needsClass",needsClass); entry.put("box",needsClass?Map.of("mode","contents","items",List.of()):boxPreview(r,p)); rs.add(entry);
+					entry.put("quality",t.getItemQuality()==null?"COMMON":t.getItemQuality().name());
+					entry.put("needsClass",needsClass);
+					if(!needsClass) {
+						String itemKey=Integer.toString(r.item());
+						if(!boxes.containsKey(itemKey)) {
+							var preview=boxPreview(r,p);
+							if(preview.get("items") instanceof List<?> list && !list.isEmpty()) boxes.put(itemKey,preview);
+						}
+					}
+					rs.add(entry);
 				}
+				out.put("boxes",boxes);
 				out.put("rewards",rs);out.put("companion",companion);
 				if(companion) {
 					var events=companionEvents.get(p.getObjectId());long queued=0;

@@ -67294,14 +67294,14 @@
 		</rewards>
 		<quest_kill step="0" var="1" count="1" npc_ids="236300" seq="1"/>
 	</quest>
-	<quest id="30600" name="[Group] Fight of the Navigators" nameId="1136973" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="1" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="30600" name="[Group] Fight of the Navigators" nameId="1136973" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="1" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards gold="577800" exp="6775529" ap="2000">
 			<reward_item item_id="188051598" count="1"/>
 		</rewards>
-		<quest_kill step="0" var="0" count="1" npc_ids="219256 219257" seq="0"/>
-		<quest_kill step="1" var="1" count="1" npc_ids="219264" seq="1"/>
+		<quest_kill step="0" var="0" count="1" npc_ids="233363 233364" seq="0"/>
+		<quest_kill step="1" var="1" count="1" npc_ids="233371" seq="1"/>
 	</quest>
-	<quest id="30601" name="[Group] Crew Cut" nameId="1136974" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="30601" name="[Group] Crew Cut" nameId="1136974" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="3387764" ap="900">
 			<selectable_reward_item item_id="160001338" count="6"/>
 			<selectable_reward_item item_id="160001339" count="6"/>
@@ -67312,7 +67312,7 @@
 		</rewards>
 		<quest_kill step="0" var="0" count="5" npc_ids="233347 233349 233350 233351 233348" seq="0"/>
 	</quest>
-	<quest id="30602" name="[Group] Supplant the Supplies" nameId="1136975" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="30602" name="[Group] Supplant the Supplies" nameId="1136975" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="182212606" count="1"/>
 		</collect_items>
@@ -67323,7 +67323,7 @@
 		</rewards>
 		<quest_drop npc_id="701440" item_id="182212606"/>
 	</quest>
-	<quest id="30603" name="[Service/Group] Terrors of the Terath" nameId="1136976" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="30603" name="[Service/Group] Terrors of the Terath" nameId="1136976" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="4742870">
 			<reward_item item_id="186000147" count="1"/>
 		</rewards>
@@ -67332,19 +67332,19 @@
 		<quest_kill step="0" var="2" count="1" npc_ids="233362" seq="2"/>
 		<quest_kill step="0" var="3" count="1" npc_ids="233379" seq="3"/>
 	</quest>
-	<quest id="30604" name="[Service/Group] Unending Assault" nameId="1136977" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="30604" name="[Service/Group] Unending Assault" nameId="1136977" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="4742870">
 			<reward_item item_id="186000096" count="1"/>
 		</rewards>
 	</quest>
-	<quest id="30610" name="[Group] The Good News, and Bad" nameId="1136978" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="1" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="30610" name="[Group] The Good News, and Bad" nameId="1136978" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="1" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards gold="577800" exp="6775529" ap="2000">
 			<reward_item item_id="188051598" count="1"/>
 		</rewards>
-		<quest_kill step="0" var="0" count="1" npc_ids="219256 219257" seq="0"/>
-		<quest_kill step="1" var="1" count="1" npc_ids="219264" seq="1"/>
+		<quest_kill step="0" var="0" count="1" npc_ids="233363 233364" seq="0"/>
+		<quest_kill step="1" var="1" count="1" npc_ids="233371" seq="1"/>
 	</quest>
-	<quest id="30611" name="[Group] Alluna's Crew Cuts" nameId="1136979" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="30611" name="[Group] Alluna's Crew Cuts" nameId="1136979" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="3387764" ap="900">
 			<selectable_reward_item item_id="160002336" count="6"/>
 			<selectable_reward_item item_id="160002337" count="6"/>
@@ -67355,7 +67355,7 @@
 		</rewards>
 		<quest_kill step="0" var="0" count="5" npc_ids="233347 233349 233350 233351 233348" seq="0"/>
 	</quest>
-	<quest id="30612" name="[Group] Supply Seizure" nameId="1136980" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="30612" name="[Group] Supply Seizure" nameId="1136980" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="182212607" count="1"/>
 		</collect_items>
@@ -67366,7 +67366,7 @@
 		</rewards>
 		<quest_drop npc_id="701440" item_id="182212607"/>
 	</quest>
-	<quest id="30613" name="[Service/Group] Officer's Mess" nameId="1136981" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="30613" name="[Service/Group] Officer's Mess" nameId="1136981" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="4742870">
 			<reward_item item_id="186000147" count="1"/>
 		</rewards>
@@ -67375,7 +67375,7 @@
 		<quest_kill step="0" var="2" count="1" npc_ids="233362" seq="2"/>
 		<quest_kill step="0" var="3" count="1" npc_ids="233379" seq="3"/>
 	</quest>
-	<quest id="30614" name="[Service/Group] Wrath of Terath" nameId="1136982" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="60" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="30614" name="[Service/Group] Wrath of Terath" nameId="1136982" quest_zone="Terath Dredgion" minlevel_permitted="56" maxlevel_permitted="65" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="4742870">
 			<reward_item item_id="186000096" count="1"/>
 		</rewards>

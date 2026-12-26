@@ -26,6 +26,8 @@ final class PlayerBotPvp {
  static boolean held(Creature target){return target.getEffectController().isAbnormalSet(AbnormalState.SLEEP)
   || target.getEffectController().isAbnormalSet(AbnormalState.PARALYZE)
   || target.getEffectController().isUnderFear();}
+ /** Only Sleep breaks on damage in Aion; Fear and Paralyze remain active PvP kill windows. */
+ static boolean sleepHeld(Creature target){return target.getEffectController().isAbnormalSet(AbnormalState.SLEEP);}
  private boolean legal(Creature target) {
   Player bot=session.bot();
   if(PlayerBotRoadDuty.onDuty(bot) && !PlayerBotRoadDuty.withinRoad(bot,100))return false;
@@ -38,6 +40,9 @@ final class PlayerBotPvp {
  }
  private boolean dredgion(Player bot) {
   return PlayerBotDredgion.enabled() && PlayerBotDredgion.aboard(bot);
+ }
+ private boolean battlegroundOrArena(Player bot) {
+  return dredgion(bot) || PlayerBotBattlegroundPlay.aboard(bot) && PlayerBotBattlegroundPlay.enabledForMap(bot.getWorldId());
  }
  private static boolean recent(Creature ally,Creature enemy,long now) {
   return ally.getAggroList().stream().anyMatch(a->a.getHate()>0 && now-a.getLastInteractionTime()<12000
@@ -52,7 +57,7 @@ final class PlayerBotPvp {
  }
  boolean allows(Creature target,List<Player> party,boolean explicit,Order order) {
   if(order==Order.PASSIVE || !legal(target))return false;
-  if(held(target) && !explicit)return false;
+  if(sleepHeld(target) && !explicit)return false;
   Player bot=session.bot();
   if(dredgion(bot) && PlayerBotMarks.nativeCcMarked(bot,target))return false;
   if(!PositionUtil.isInRange(session.autonomous()?bot:session.owner(),target,session.autonomous()?PlayerBotConfig.PVP_CHASE_DISTANCE:45))return false;
@@ -60,18 +65,28 @@ final class PlayerBotPvp {
   if(target==current && PositionUtil.getDistance(target,originX,originY,originZ)>PlayerBotConfig.PVP_CHASE_DISTANCE)return false;
   return explicit || target==current || threatens(target,party,System.currentTimeMillis());
  }
+ static int dredgionMinInitiateHp(){return 45;}
+ static int dredgionMinInitiateMp(){return 15;}
+ static int dredgionMaxAttackers(){return 6;}
+ static int dredgionLevelDiff(){return Math.max(10,PlayerBotConfig.PVP_LEVEL_DIFFERENCE);}
+ static float dredgionNoticeDistance(){return Math.max(40f,PlayerBotConfig.PVP_NOTICE_DISTANCE);}
+ static boolean dredgionFocusBypassesCap(boolean dredgion,boolean partyFocus,double botHp){return dredgion && partyFocus && botHp>=25;}
+
  Creature choose(List<Player> party,Order order,int commanded,boolean mayStart,long now) {
   Player bot=session.bot();
-  if(PlayerBotRoadDuty.assigned(bot))mayStart=false;
+  if(PlayerBotRoadDuty.onDuty(bot))mayStart=false;
   if(order==Order.PASSIVE || !PlayerBotConfig.PVP_ENABLED){clear();return null;}
+  boolean siege=session.autonomous() && (PlayerBotSieges.inActiveSiegeCombat(bot) || PlayerBotAhserion.inCombat(bot));
   // Ended engagements, including a kill/despawn, must rest before scanning for
   // another unprovoked fight. Explicit orders and real defence can still act.
-  if(current!=null && !legal(current)){quietUntil=now+15000;clear();}
+  if(current!=null && !legal(current)){quietUntil=now+(siege?1500:15000);clear();}
   var objects=new ArrayList<Creature>();bot.getKnownList().forEachObject(o->{if(o instanceof Creature c && playerOwned(c))objects.add(c);});
   var visibleCandidates=objects.stream().filter(this::legal).filter(c->PositionUtil.isInRange(bot,c,PlayerBotConfig.PVP_CHASE_DISTANCE));
   var visible=session.autonomous()?nearest(bot,visibleCandidates,32):visibleCandidates
    .sorted(Comparator.comparingDouble(c->PositionUtil.getDistance(bot,c))).limit(32).toList();
   boolean dredgion=dredgion(bot);
+  boolean bgMode=battlegroundOrArena(bot);
+  boolean dredgionActive=bgMode && (session.autonomous() || order!=Order.STAY);
   var focus=dredgion && order==Order.FOLLOW
    ?PlayerBotDredgionParty.pvpFocus(bot,visible,now,session.autonomous()):null;
   var nearbyCandidates=bot.getKnownList().streamPlayers().filter(p->p.isSpawned() && !p.isDead() && bot.canSee(p)
@@ -82,6 +97,13 @@ final class PlayerBotPvp {
    .filter(p->p.getRace()==bot.getRace() && !bot.isEnemy(p))).distinct().toList():party;
   double friendly=power(bot),hostile=0;
   for(var p:nearby)if(bot.isEnemy(p))hostile+=power(p);else if(p.getRace()==bot.getRace())friendly+=power(p);
+  boolean invader=session.autonomous() && (session.riftVisiting(now) || inEnemyHomeland(bot));
+  boolean bg=session.autonomous() && PlayerBotConfig.PVP_BATTLEGROUNDS && PlayerBotPvpSeek.battleground(bot);
+  int minInitiateHp=siege?55:dredgionActive?dredgionMinInitiateHp():70;
+  int minInitiateMp=siege || dredgionActive?dredgionMinInitiateMp():30;
+  int maxAttackers=siege?8:dredgionActive?dredgionMaxAttackers():PlayerBotConfig.PVP_ATTACKERS_PER_TARGET;
+  int levelDiff=siege?15:dredgionActive?dredgionLevelDiff():PlayerBotConfig.PVP_LEVEL_DIFFERENCE;
+  float noticeDistance=siege?Math.max(45f,PlayerBotConfig.PVP_NOTICE_DISTANCE):dredgionActive?dredgionNoticeDistance():PlayerBotConfig.PVP_NOTICE_DISTANCE;
   Creature best=null;double score=Double.NEGATIVE_INFINITY;boolean bestAnswer=false;
   for(var target:visible) {
    if(session.autonomous() && !legal(target))continue;
@@ -93,27 +115,28 @@ final class PlayerBotPvp {
    boolean direct=threatens(target,party,now);
    boolean defence=direct || threatens(target,allies,now);
    boolean partyFocus=focus!=null && focus.target()==target;
-   boolean humanAssist=partyFocus && focus.human() && (session.autonomous() || session.owner().getTarget()==target || defence);
+   boolean humanAssist=partyFocus && focus.human() && (session.autonomous() || session.owner().getTarget()==target || defence || dredgionActive);
+   boolean teamFocus=dredgionFocusBypassesCap(dredgionActive,partyFocus,hp(bot));
    if(!session.autonomous() && !PositionUtil.isInRange(session.owner(),target,order==Order.GUARD?20:45))continue;
-   if(held(target) && !explicit)continue;
+   if(sleepHeld(target) && !explicit)continue;
    boolean continuing=target==current;
    // Answer attacks on self/party immediately, but nearby bystanders must still
    // judge numbers and avoid piling onto an already crowded target.
-   if(!explicit && !humanAssist && !direct && !continuing && (hp(bot)<70 || hostile>friendly*PlayerBotConfig.PVP_STRENGTH_LIMIT
-    || nearby.stream().filter(p->!bot.isEnemy(p) && p.getTarget()==target).count()>=PlayerBotConfig.PVP_ATTACKERS_PER_TARGET))continue;
+   if(!explicit && !humanAssist && !teamFocus && !direct && !continuing && (hp(bot)<minInitiateHp || !strengthAllowed(invader,bg||siege||dredgionActive,hostile,friendly,PlayerBotConfig.PVP_STRENGTH_LIMIT)
+    || nearby.stream().filter(p->!bot.isEnemy(p) && p.getTarget()==target).count()>=maxAttackers))continue;
    if(continuing && (PositionUtil.getDistance(target,originX,originY,originZ)>PlayerBotConfig.PVP_CHASE_DISTANCE
-    || now-started>PlayerBotConfig.PVP_CHASE_SECONDS*1000L && !PositionUtil.isInRange(bot,target,PlayerBotConfig.PVP_NOTICE_DISTANCE))) {
+    || now-started>PlayerBotConfig.PVP_CHASE_SECONDS*1000L && !PositionUtil.isInRange(bot,target,noticeDistance))) {
     quietUntil=now+15000;clear();continuing=false;
-    if(!defence || !PositionUtil.isInRange(bot,target,PlayerBotConfig.PVP_NOTICE_DISTANCE))continue;
+    if(!defence || !PositionUtil.isInRange(bot,target,noticeDistance))continue;
    }
-   if(!explicit && !humanAssist && !defence && !continuing) {
-    if(!session.autonomous() && !PlayerBotFocus.pvp(session) || !mayStart || now<quietUntil || hp(bot)<70 || mp(bot)<30
-     || Math.abs(target.getLevel()-bot.getLevel())>PlayerBotConfig.PVP_LEVEL_DIFFERENCE
-     || !PositionUtil.isInRange(bot,target,PlayerBotConfig.PVP_NOTICE_DISTANCE)
-     || hostile>friendly*PlayerBotConfig.PVP_STRENGTH_LIMIT
-     // A PVP-leaning bot came to fight; everyone else keeps the configured share of stable bot/enemy pairs.
-     || Math.floorMod(bot.getObjectId()*31L+target.getObjectId()*17L,100)>=(PlayerBotLeanings.pvp(bot) || session.autonomous() && PlayerBotConfig.PVP_BATTLEGROUNDS && PlayerBotPvpSeek.battleground(bot)?100:PlayerBotConfig.PVP_AGGRESSION)
-     || nearby.stream().filter(p->!bot.isEnemy(p) && p.getTarget()==target).count()>=PlayerBotConfig.PVP_ATTACKERS_PER_TARGET)continue;
+   if(!explicit && !humanAssist && !teamFocus && !defence && !continuing) {
+    if(!session.autonomous() && !dredgionActive && !PlayerBotFocus.pvp(session) || !mayStart || now<quietUntil || hp(bot)<minInitiateHp || mp(bot)<minInitiateMp
+     || Math.abs(target.getLevel()-bot.getLevel())>levelDiff
+     || !PositionUtil.isInRange(bot,target,noticeDistance)
+     || !strengthAllowed(invader,bg||siege||dredgionActive,hostile,friendly,PlayerBotConfig.PVP_STRENGTH_LIMIT)
+     // A PVP-leaning bot, rift invader, battleground or siege actor came to fight; everyone else keeps the configured share of stable bot/enemy pairs.
+     || !invader && Math.floorMod(bot.getObjectId()*31L+target.getObjectId()*17L,100)>=(siege||dredgionActive?100:(PlayerBotLeanings.pvp(bot) || session.autonomous() && PlayerBotConfig.PVP_BATTLEGROUNDS && PlayerBotPvpSeek.battleground(bot)?100:PlayerBotConfig.PVP_AGGRESSION))
+     || nearby.stream().filter(p->!bot.isEnemy(p) && p.getTarget()==target).count()>=maxAttackers)continue;
    }
    // New engagement needs actual sight; retained combat can approach a briefly broken sight line. An agreed duel
    // opponent is fought even from behind a wall: the reach action walks round to them (owner play test, 8 Nov).
@@ -140,7 +163,31 @@ final class PlayerBotPvp {
    .sorted(Comparator.<Distance<T>>comparingDouble(Distance::distance).thenComparingInt(Distance::id))
    .limit(limit).map(Distance::actor).toList();
  }
- private static double power(Player p){return Math.pow(Math.max(1,p.getLevel()),2)*(.35+.65*hp(p)/100);}
+ static boolean inEnemyHomeland(Player bot) {
+  var land=PlayerBotTerritory.homeland(bot.getWorldId());
+  return land!=com.aionemu.gameserver.model.Race.NONE && land!=bot.getRace();
+ }
+ static boolean strengthAllowed(boolean invader,boolean battleground,double hostile,double friendly,double limit) {
+  return invader || battleground || hostile<=friendly*limit;
+ }
+ static double power(Player p) {
+  int level=Math.max(1,p.getLevel());
+  double gear=1,health=1;
+  if(p.getEquipment()!=null && com.aionemu.gameserver.dataholders.DataManager.ITEM_DATA!=null) {
+   double expected=PlayerBotGearBaseline.expected(p.getPlayerClass(),level);
+   if(expected>0)gear=PlayerBotGearBaseline.actual(p)/expected;
+  }
+  if(p.getLifeStats()!=null) {
+   double baseline=180.0+level*95.0;
+   if(p.getLifeStats().getMaxHp()>0)health=p.getLifeStats().getMaxHp()/baseline;
+  }
+  return power(level,hp(p),gear,health);
+ }
+ static double power(int level,double hpPercent,double gearRatio,double hpRatio) {
+  double gear=Math.clamp(Double.isFinite(gearRatio)?gearRatio:1,0.6,3.0);
+  double health=Math.clamp(Double.isFinite(hpRatio)?hpRatio:1,0.6,3.0);
+  return Math.pow(Math.max(1,level),2)*(0.65*gear+0.35*health)*(0.35+0.65*Math.clamp(hpPercent,0,100)/100);
+ }
  static double hp(Creature p){return PlayerBotDefense.health(p);}
  private static double mp(Creature p){return PlayerBotDefense.mana(p);}
  boolean retreat(Creature target){return session.autonomous() && hp(session.bot())<PlayerBotConfig.PVP_RETREAT_HEALTH

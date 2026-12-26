@@ -1,0 +1,192 @@
+{
+  "id": "elemental-breach",
+  "title": "Aetheric Breach",
+  "minLevel": 20,
+  "maxLevel": 65,
+  "weight": 3,
+  "occupyOnFailure": false,
+  "namedDrop": 121099001,
+  "schedule": {
+    "everyMinutes": 240,
+    "atMinute": 135
+  },
+  "races": ["ELEMENTAL", "MAGICALMONSTER", "CONSTRUCT", "OUTSIDER"],
+  "first": "harvest-shards",
+  "stages": [
+    {
+      "id": "harvest-shards",
+      "type": "COLLECT",
+      "object": "crystals",
+      "title": "Contain Loose Keystones",
+      "objective": "Collect {count} unstable Aether keystones",
+      "rating": "NORMAL",
+      "count": 6,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 240,
+      "success": "shatter-nodes",
+      "failure": "quell-surges",
+      "say": {
+        "start": [
+          "notice|Unstable Aether keystones are tearing open along {road}!",
+          "warden|Gather the loose keystones before the rift widens!"
+        ],
+        "progress": [
+          "warden|Halfway contained — grab the remaining keystones!"
+        ],
+        "success": [
+          "warden|Good! Now trace the surge {place} and shatter the anchor fragments!"
+        ],
+        "failure": [
+          "notice|The keystones overloaded! Fight back the elemental surge!"
+        ]
+      }
+    },
+    {
+      "id": "quell-surges",
+      "type": "KILL",
+      "title": "Contain the Surge",
+      "objective": "Dispel the surging elementals",
+      "rating": "NORMAL",
+      "count": 6,
+      "perParticipant": 50,
+      "wave": 3,
+      "seconds": 210,
+      "setback": true,
+      "success": "shatter-nodes",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Strike down the surging {enemy} spilling into {road}!"
+        ],
+        "progress": [
+          "bots|Their Aether shell is cracking!"
+        ],
+        "success": [
+          "warden|The surge calmed. Now break the anchor fragments {place}!"
+        ],
+        "failure": [
+          "notice|The elemental surge fades back into an unstable storm."
+        ]
+      }
+    },
+    {
+      "id": "shatter-nodes",
+      "type": "DESTROY",
+      "object": "crystal",
+      "title": "Shatter the Anchor Shards",
+      "objective": "Destroy {count} Orkanimum fragments {place}",
+      "rating": "ELITE",
+      "count": 4,
+      "perParticipant": 34,
+      "wave": 3,
+      "seconds": 300,
+      "group": true,
+      "success": "stabilize-anchor",
+      "failure": "defend-seal",
+      "say": {
+        "start": [
+          "notice|Destroy the Aether anchor fragments {place}!",
+          "warden|Break every shard anchoring the breach!"
+        ],
+        "progress": [
+          "warden|Keep shattering the fragments — the field is weakening!"
+        ],
+        "success": [
+          "warden|The shards are broken! Hold the center to seal the rift!"
+        ],
+        "failure": [
+          "notice|Wild Aether lashes back! Protect the emergency ward!"
+        ]
+      }
+    },
+    {
+      "id": "defend-seal",
+      "type": "DEFEND",
+      "object": "ward",
+      "title": "Protect the Emergency Seal",
+      "objective": "Keep the sealing artifact intact",
+      "rating": "NORMAL",
+      "wave": 3,
+      "perParticipant": 50,
+      "seconds": 150,
+      "setback": true,
+      "success": "stabilize-anchor",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Hold the sealing artifact together until the discharge passes!"
+        ],
+        "progress": [
+          "warden|The discharge is peaking — defend the core!"
+        ],
+        "success": [
+          "warden|The artifact held! Step into the center and close the rift!"
+        ],
+        "failure": [
+          "notice|The emergency seal shattered under the Aether gale."
+        ]
+      }
+    },
+    {
+      "id": "stabilize-anchor",
+      "type": "CAPTURE",
+      "title": "Collapse the Rift Point",
+      "objective": "Hold the rift focal point clear",
+      "rating": "ELITE",
+      "count": 40,
+      "perParticipant": 0,
+      "wave": 3,
+      "seconds": 300,
+      "group": true,
+      "success": "anomaly",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|Stand within the breach {place} and clear hostile spirits to collapse it!"
+        ],
+        "progress": [
+          "warden|The breach is shrinking — keep enemies outside the circle!"
+        ],
+        "success": [
+          "warden|Wait — something immense is pulling itself out of the closing rift!",
+          "boss|Who dares bind the tide of Aether?!"
+        ],
+        "failure": [
+          "notice|The breach snaps shut in a violent burst, scattering the defenders."
+        ]
+      }
+    },
+    {
+      "id": "anomaly",
+      "type": "BOSS",
+      "title": "Quell {boss}",
+      "objective": "Defeat {boss}",
+      "rating": "BOSS",
+      "count": 2,
+      "wave": 2,
+      "seconds": 600,
+      "phases": [75, 50, 25],
+      "success": "end",
+      "failure": "fail",
+      "say": {
+        "start": [
+          "notice|{boss} tears free from the closing breach!",
+          "warden|Strike together and banish {boss}!"
+        ],
+        "phase": [
+          "boss|Shards of storm, answer my call!",
+          "boss|Shielded in raw Aether — break if you can!",
+          "boss|I will tear this road back to the flow!"
+        ],
+        "success": [
+          "notice|{boss} dissipates back into the Aether! {road} is tranquil again.",
+          "warden|The rift is closed for good. Remarkable work!"
+        ],
+        "failure": [
+          "notice|{boss} vanishes into a lingering Aether storm."
+        ]
+      }
+    }
+  ]
+}

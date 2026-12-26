@@ -1,6 +1,7 @@
 package com.aionemu.gameserver.services.playerbot;
 
 import java.sql.SQLException;
+import java.text.NumberFormat;
 import java.util.*;
 import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.gameserver.GameServer;
@@ -9,8 +10,11 @@ import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.LetterType;
 import com.aionemu.gameserver.model.gameobjects.Persistable.PersistentState;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.model.templates.item.enums.ItemGroup;
 import com.aionemu.gameserver.network.aion.serverpackets.*;
 import com.aionemu.gameserver.questEngine.QuestEngine;
+import com.aionemu.gameserver.services.CentralMarketRules;
+import com.aionemu.gameserver.services.CentralMarketService;
 import com.aionemu.gameserver.services.item.ItemPacketService;
 import com.aionemu.gameserver.services.mail.MailService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
@@ -240,6 +244,115 @@ public final class PlayerBotItemTransfer {
   boolean sent = item != null ? owner.getInventory().getItemByObjId(object) == null : owner.getInventory().getKinah() < beforeKinah;
   if (!sent) throw new IllegalArgumentException("The mail was not sent; check postage Kinah and the mail rules shown in chat.");
   return "Sent by express mail to " + data.getName() + "'s mailbox.";
+ }
+
+ /** Unequipped cube items owned by a private companion (including Ticket Recruits) can be bought by the owner at live Central Market price. */
+ public static boolean marketBuyable(PlayerBotSession session, Item item) {
+  if (session == null || !PlayerBotWarehouse.privateOwner(session)) return false;
+  if (item == null || item.getObjectId() <= 0 || item.getItemCount() <= 0 || item.isEquipped() || item.getItemLocation() != 0) return false;
+  var t = item.getItemTemplate();
+  if (t == null || t.isKinah() || t.getItemGroup() == ItemGroup.QUEST) return false;
+  if (item.getPendingTuneResult() != null) return false;
+  return !PlayerBotGearPolicy.referenced(session.bot(), item)
+   && (session.bot().getQuestStateList() == null || !PlayerBotCare.worldQuestItem(session.bot(), item.getItemId()));
+ }
+
+ public static long marketBuyTotal(Item item, long unitPrice) {
+  if (item == null || item.getItemCount() <= 0 || unitPrice <= 0) return 0;
+  return CentralMarketRules.total(unitPrice, item.getItemCount());
+ }
+
+ /** Atomically buys one whole stack from an active private companion at its live Central Market price. */
+ public static String buyFromCompanion(Player owner, String name, int object) {
+  var service = PlayerBotService.getInstance();
+  var session = service.find(owner, name);
+  synchronized (session) {
+   if (!service.current(session)) throw new IllegalArgumentException("This companion has left; refresh before retrying.");
+   String reason = blocker(session);
+   if (!reason.isEmpty()) throw new IllegalArgumentException(reason);
+   if (object <= 0) throw new IllegalArgumentException("Choose an item to buy.");
+   Player bot = session.bot();
+   Item item = bot.getInventory().getItemByObjId(object);
+   if (!marketBuyable(session, item))
+    throw new IllegalArgumentException("Choose an unequipped item from this companion's bag that is not saved to a build or required for a quest.");
+   long unitPrice = CentralMarketService.liveUnitPrice(item);
+   if (unitPrice <= 0) throw new IllegalArgumentException("Unable to appraise this item's Central Market price.");
+   long totalPrice = marketBuyTotal(item, unitPrice);
+   if (owner.getInventory().getKinah() < totalPrice)
+    throw new IllegalArgumentException("You need " + NumberFormat.getIntegerInstance(Locale.US).format(totalPrice) + " Kinah to buy " + item.getItemTemplate().getName() + " at Central Market price.");
+   PlayerBotWarehouse.freeSlot(owner.getInventory(), item);
+   bot.getMoveController().abortMove();
+   try {
+    commitPurchase(owner, bot, item, totalPrice);
+   } catch (PlayerBotTradeStore.Indeterminate error) {
+    PlayerBotTrade.hold(session, error);
+    throw new IllegalStateException("Companion purchase persistence needs custody verification; see the server log.", error);
+   } catch (SQLException | RuntimeException error) {
+    LoggerFactory.getLogger(PlayerBotItemTransfer.class).error("Companion market purchase rolled back", error);
+    throw new IllegalStateException("Companion purchase was rolled back; nothing moved.", error);
+   }
+   try {
+    projectPurchase(owner, bot, item, totalPrice);
+   } catch (RuntimeException error) {
+    PlayerBotTrade.hold(session, error);
+    throw new IllegalStateException("Companion purchase persistence needs custody verification; see the server log.", error);
+   }
+   PlayerBotGearPolicy.state(session).nextGoals = 0;
+   String what = item.getItemTemplate().getName() + (item.getItemCount() > 1 ? " x" + item.getItemCount() : "");
+   return "Bought " + what + " from " + bot.getName() + " for " + NumberFormat.getIntegerInstance(Locale.US).format(totalPrice) + " Kinah (Central Market price).";
+  }
+ }
+
+ private static void commitPurchase(Player owner, Player bot, Item item, long price) throws SQLException {
+  if (!InventoryDAO.store(owner.getDirtyItemsToUpdate(), owner.getObjectId(), owner.getAccount().getId(),
+   owner.getLegion() == null ? null : owner.getLegion().getLegionId())) throw new SQLException("Owner checkpoint failed");
+  if (bot.getInventory().getKinahItem() == null) bot.getInventory().increaseKinah(0);
+  try (var c = DatabaseFactory.getConnection()) {
+   c.setAutoCommit(false);
+   try {
+    var pending = InventoryDAO.storeCompanionInventory(c, bot);
+    var metadata = PlayerBotMetadata.pending(bot.getAccount().getId(), bot.getObjectId());
+    PlayerBotMetadata.store(c, metadata); c.commit(); PlayerBotMetadata.committed(metadata); InventoryDAO.companionInventoryCommitted(pending);
+   } catch (SQLException | RuntimeException e) { c.rollback(); InventoryDAO.markCompanionInventoryDirty(bot); throw e; }
+  }
+  try (var c = DatabaseFactory.getConnection()) {
+   c.setAutoCommit(false);
+   try {
+    PlayerBotTradeStore.source(c, bot, item, false);
+    long ownerBefore = owner.getInventory().getKinah(), botBefore = bot.getInventory().getKinah();
+    long botAfter = PlayerBotTradeStore.balance(botBefore, price);
+    if (ownerBefore < price) throw new SQLException("Owner Kinah changed");
+    PlayerBotTradeStore.currency(c, owner, owner.getInventory().getKinahItem(), ownerBefore, ownerBefore - price);
+    PlayerBotTradeStore.currency(c, bot, bot.getInventory().getKinahItem(), botBefore, botAfter);
+    try (var s = c.prepareStatement("UPDATE inventory SET item_owner=?,slot=0,is_soul_bound=0,pack_count=CASE WHEN pack_count>0 THEN -pack_count ELSE pack_count END WHERE item_unique_id=? AND item_owner=? AND item_id=? AND item_location=0 AND item_count=? AND is_equipped=0")) {
+     s.setInt(1, owner.getObjectId()); s.setInt(2, item.getObjectId()); s.setInt(3, bot.getObjectId());
+     s.setInt(4, item.getItemId()); s.setLong(5, item.getItemCount());
+     if (s.executeUpdate() != 1) throw new SQLException("Purchase item custody changed");
+    }
+    try { c.commit(); } catch (SQLException e) { throw new PlayerBotTradeStore.Indeterminate(e); }
+   } catch (SQLException | RuntimeException e) {
+    if (!(e instanceof PlayerBotTradeStore.Indeterminate)) try { c.rollback(); } catch (SQLException cleanup) { e.addSuppressed(cleanup); }
+    throw e;
+   }
+  }
+ }
+
+ private static void projectPurchase(Player owner, Player bot, Item item, long price) {
+  bot.getInventory().remove(item);
+  item.setSoulBound(false);
+  item.setEquipmentSlot(0);
+  if (item.getPackCount() > 0) item.setPackCount(-item.getPackCount());
+  if (owner.getInventory().add_CharacterTransfer(item) == null) throw new IllegalStateException("Committed purchase could not be projected");
+  item.setPersistentState(PersistentState.UPDATED);
+  Item ownerKinah = owner.getInventory().getKinahItem(), botKinah = bot.getInventory().getKinahItem();
+  ownerKinah.setItemCount(ownerKinah.getItemCount() - price);
+  botKinah.setItemCount(botKinah.getItemCount() + price);
+  ownerKinah.setPersistentState(PersistentState.UPDATED);
+  botKinah.setPersistentState(PersistentState.UPDATED);
+  PacketSendUtility.sendPacket(owner, new SM_INVENTORY_ADD_ITEM(List.of(item), owner, ItemPacketService.ItemAddType.PLAYER_EXCHANGE_GET));
+  PacketSendUtility.sendPacket(owner, new SM_INVENTORY_UPDATE_ITEM(owner, ownerKinah, ItemPacketService.ItemUpdateType.DEC_KINAH_BUY));
+  try { QuestEngine.getInstance().onItemGet(owner, item.getItemId()); }
+  catch (RuntimeException error) { LoggerFactory.getLogger(PlayerBotItemTransfer.class).error("Committed purchase quest notification failed", error); }
  }
  private PlayerBotItemTransfer() {}
 }

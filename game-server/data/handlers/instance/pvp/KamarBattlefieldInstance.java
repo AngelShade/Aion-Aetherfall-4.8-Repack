@@ -2,16 +2,21 @@ package instance.pvp;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.instance.handlers.InstanceID;
 import com.aionemu.gameserver.model.Race;
+import com.aionemu.gameserver.model.drop.DropItem;
 import com.aionemu.gameserver.model.gameobjects.Npc;
+import com.aionemu.gameserver.model.gameobjects.VisibleObject;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.instance.InstanceProgressionType;
 import com.aionemu.gameserver.model.instance.instancescore.PvpInstanceScore;
 import com.aionemu.gameserver.model.instance.playerreward.PvpInstancePlayerReward;
+import com.aionemu.gameserver.model.team.alliance.PlayerAllianceGroup;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
+import com.aionemu.gameserver.services.drop.DropRegistrationService;
 import com.aionemu.gameserver.services.teleport.TeleportService;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.WorldMapInstance;
@@ -33,6 +38,8 @@ public class KamarBattlefieldInstance extends BasicPvpInstance {
 	private static final List<WorldPosition> generalsPos = new ArrayList<>();
 	private static final List<WorldPosition> garnonPos = new ArrayList<>();
 	private static final int MAX_PLAYERS_PER_FACTION = 12;
+	private static final int MATCH_DURATION_MS = 1800000;
+	private volatile boolean endingOnBossKill;
 	private byte timeInMin = -1;
 
 	static {
@@ -56,22 +63,21 @@ public class KamarBattlefieldInstance extends BasicPvpInstance {
 
 	@Override
 	protected void onStart() {
-		updateProgress(InstanceProgressionType.PREPARING);
-		instance.getPlayersInside().forEach(this::portToStartPosition); // split groups
-		tasks.add(ThreadPoolManager.getInstance().schedule(this::endPreparingAndStart, 60000));
-	}
-
-	private void endPreparingAndStart() {
+		if (isStopped())
+			return;
 		updateProgress(InstanceProgressionType.START_PROGRESS);
+		instance.getPlayersInside().forEach(this::portToStartPosition);
 		openFirstDoors();
 
 		WorldPosition pos = Rnd.get(garnonPos);
 		spawn(801903, pos.getX(), pos.getY(), pos.getZ(), pos.getHeading());
 		tasks.add(ThreadPoolManager.getInstance().scheduleAtFixedRate(this::onTimeProgressed, 0, 60000));
-		tasks.add(ThreadPoolManager.getInstance().schedule(() -> onStop(false), 1800000));
+		tasks.add(ThreadPoolManager.getInstance().schedule(() -> onStop(false), MATCH_DURATION_MS));
 	}
 
 	private void onTimeProgressed() {
+		if (isStopped())
+			return;
 		switch (++timeInMin) {
 			case 5:
 				spawn(802016, 1440.3145f, 1227.4073f, 587.36328f, (byte) 0, 223);
@@ -100,7 +106,7 @@ public class KamarBattlefieldInstance extends BasicPvpInstance {
 				spawn(232847, 1312.6637f, 1426.5917f, 596.912f, (byte) 0);
 				spawn(232847, 1421.0524f, 1503.8083f, 597.0f, (byte) 0);
 				spawn(232847, 1347.8895f, 1278.5276f, 593.75f, (byte) 0);
-				spawn(232848, 1318.0083f, 1423.2358f, 697.1422f, (byte) 0);
+				spawn(232848, 1318.0083f, 1423.2358f, 597.1422f, (byte) 0);
 				spawn(232848, 1352.3656f, 1281.6598f, 593.75f, (byte) 0);
 				spawn(232848, 1415.9098f, 1507.7222f, 597.0f, (byte) 0);
 				spawn(232848, 1226.0847f, 1566.771f, 585.25f, (byte) 53);
@@ -170,25 +176,84 @@ public class KamarBattlefieldInstance extends BasicPvpInstance {
 	}
 
 	@Override
-	protected void updatePoints(Player player, Race race, String npcL10n, int points) {
-		super.updatePoints(player, race, npcL10n, points);
+	protected int getMatchDurationMillis() {
+		return MATCH_DURATION_MS;
+	}
 
-		int diff = Math.abs(instanceScore.getAsmodiansPoints() - instanceScore.getElyosPoints());
-		if (diff >= 20000)
+	@Override
+	protected void onScoreUpdated(Race race, int points) {
+		if (!endingOnBossKill && !isStopped() && Math.abs(instanceScore.getAsmodiansPoints() - instanceScore.getElyosPoints()) >= 20000)
 			onStop(false);
 	}
 
 	@Override
+	public void onSpawn(VisibleObject obj) {
+		if (isStopped() && obj instanceof Npc npc)
+			npc.getController().delete();
+	}
+
+	@Override
+	public void onDropRegistered(Npc npc, int winnerObj) {
+		if (npc == null || isStopped())
+			return;
+		Set<DropItem> dropItems = DropRegistrationService.getInstance().getCurrentDropMap().get(npc.getObjectId());
+		if (dropItems == null)
+			return;
+		int nextIndex = 1;
+		synchronized (dropItems) {
+			for (DropItem existing : dropItems) {
+				if (existing.getIndex() >= nextIndex)
+					nextIndex = existing.getIndex() + 1;
+			}
+			int npcObjId = npc.getObjectId();
+			switch (npc.getNpcId()) {
+				case 801772: // Reian Supply Items
+					dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, 164000262, 1)); // Siege's Power
+					dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, 162000133, 2)); // Kamar Herbal Remedy
+					dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId,
+						Rnd.chance() < 50 ? 164000261 : 164000276, 1)); // Handmade Explosive / Beritran Explosive Shell
+					if (Rnd.chance() < 50)
+						dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, 162000132, 1)); // Steelskin Elixir
+					break;
+				case 801777: // Rack
+					if (Rnd.chance() < 50)
+						dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, 164000262, 1)); // Siege's Power
+					dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, 162000133, 1)); // Kamar Herbal Remedy
+					break;
+				case 232852: // Varga Raider Captain
+				case 232854: // Varga Assault Commander
+					dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, 164000262, 1)); // Siege's Power
+					break;
+				case 232853: // General Varga
+					dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, 164000262, 1)); // Siege's Power
+					dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, 186000258, 2)); // Kamar Siege Cannonball
+					dropItems.add(DropRegistrationService.getInstance().regDropItem(nextIndex++, winnerObj, npcObjId, 162000132, 2)); // Steelskin Elixir
+					break;
+			}
+		}
+	}
+
+	@Override
 	public void onDie(Npc npc) {
+		if (npc == null || isStopped()) {
+			return;
+		}
 		Player player = npc.getAggroList().getMostPlayerDamage();
 		if (player == null) {
 			return;
 		}
+		int npcId = npc.getNpcId();
+		if (isFactionOwnedNpc(npcId) && npc.getRace() == player.getRace()) {
+			return;
+		}
 		int points = 0;
-		switch (npc.getNpcId()) {
+		switch (npcId) {
 			case 232856:
 			case 232855:
 			case 232852:
+			case 232854:
+			case 232857:
+			case 232858:
 				points = 1250;
 				break;
 			case 701807:
@@ -212,24 +277,42 @@ public class KamarBattlefieldInstance extends BasicPvpInstance {
 			case 232844:
 			case 232845:
 			case 232846:
+			case 232859:
+			case 232860:
 				points = 50;
 				break;
 			case 801771:
 				points = 75;
 				break;
+			case 801773:
+				points = 25;
+				break;
 			case 232853:
 				points = 3500;
-				onStop(true);
-				break;
+				endingOnBossKill = true;
+				try {
+					updatePoints(player, player.getRace(), npc.getObjectTemplate().getL10n(), points);
+					onStop(true);
+				} finally {
+					endingOnBossKill = false;
+				}
+				return;
 		}
 		if (points > 0) {
 			updatePoints(player, player.getRace(), npc.getObjectTemplate().getL10n(), points);
 		}
 	}
 
+	private static boolean isFactionOwnedNpc(int npcId) {
+		return switch (npcId) {
+			case 232855, 232856, 232857, 232858, 232859, 232860, 701807, 701808, 701911, 701912 -> true;
+			default -> false;
+		};
+	}
+
 	@Override
 	public void handleUseItemFinish(Player player, Npc npc) {
-		if (player == null) {
+		if (player == null || npc == null || isStopped()) {
 			return;
 		}
 		int points = 0;
@@ -259,7 +342,8 @@ public class KamarBattlefieldInstance extends BasicPvpInstance {
 		}
 		if (points > 0) {
 			updatePoints(player, player.getRace(), npc.getObjectTemplate().getL10n(), points);
-			npc.getController().delete();
+			if (npc.getNpcId() != 801772 || !npc.isDead())
+				npc.getController().delete();
 		}
 	}
 
@@ -283,7 +367,9 @@ public class KamarBattlefieldInstance extends BasicPvpInstance {
 
 	@Override
 	public void portToStartPosition(Player player) {
-		boolean useAlternativePos = player.isInAlliance() && player.getPlayerAllianceGroup().getObjectId() == 1001;
+		PlayerAllianceGroup allianceGroup = player.isInAlliance() ? player.getPlayerAllianceGroup() : null;
+		int groupId = allianceGroup != null ? allianceGroup.getObjectId() : 1000;
+		boolean useAlternativePos = groupId == 1001 || groupId == 1003;
 		if (player.getRace() == Race.ELYOS && raceStartPosition == 0 || player.getRace() == Race.ASMODIANS && raceStartPosition != 0) {
 			if (useAlternativePos)
 				TeleportService.teleportTo(player, instance.getMapId(), instance.getInstanceId(), 1099.0986f, 1541.5055f, 585.0f);

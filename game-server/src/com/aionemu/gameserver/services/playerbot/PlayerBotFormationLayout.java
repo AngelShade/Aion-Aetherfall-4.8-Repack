@@ -12,6 +12,8 @@ public final class PlayerBotFormationLayout {
     private record Preference(int account, String formation) {}
     private static final Map<Integer, Preference> PREFERENCES = new ConcurrentHashMap<>();
     private static final Map<String, List<PlayerBotNavigation.Point>> SLOTS = new ConcurrentHashMap<>();
+    private static final Map<Integer, Long> OWNER_MOVED_AT = new ConcurrentHashMap<>();
+    private static final long TRAVEL_HYSTERESIS_MS = 1500L;
     static final Set<String> NAMES = Set.of("circle", "box", "line", "spread");
 
     static String parse(String value) {
@@ -97,9 +99,21 @@ public final class PlayerBotFormationLayout {
         String formation = selected(owner.getAccount().getId(), owner.getObjectId());
         var point = rolePoint(heading, slot, ids.size(), formation);
         var rest = PlayerBotSpacing.formation(owner,bot,new PlayerBotNavigation.Point(owner.getX()+point.x(), owner.getY()+point.y(), owner.getZ()));
-        if (!owner.getMoveController().isInMove() || owner.isFlying()) return rest;
+        if (owner.isFlying()) { OWNER_MOVED_AT.remove(owner.getObjectId()); return rest; }
+        long now = System.currentTimeMillis();
+        boolean moving = owner.getMoveController() != null && owner.getMoveController().isInMove();
+        if (moving) {
+            if (OWNER_MOVED_AT.size() > 4096) OWNER_MOVED_AT.clear();
+            OWNER_MOVED_AT.put(owner.getObjectId(), now);
+        } else {
+            Long lastMoved = OWNER_MOVED_AT.get(owner.getObjectId());
+            if (lastMoved == null || now - lastMoved >= TRAVEL_HYSTERESIS_MS) {
+                if (lastMoved != null) OWNER_MOVED_AT.remove(owner.getObjectId());
+                return rest;
+            }
+        }
         // Like WoW followers, travel behind the leader instead of racing to the
-        // formation's front slots; the chosen formation is restored on stopping.
+        // formation's front slots; the chosen formation is restored after stopping.
         double spacing = Math.hypot(rest.x()-owner.getX(), rest.y()-owner.getY());
         return travel(owner, heading, slot, ids.size(), spacing);
     }

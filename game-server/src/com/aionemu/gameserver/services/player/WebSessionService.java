@@ -23,6 +23,9 @@ public final class WebSessionService {
             // The client's Broker Swap module hides Broker controls while the native Broker is retired.
             connection.sendPacket(new com.aionemu.gameserver.network.aion.serverpackets.SM_WEB_COMMAND(
                 com.aionemu.gameserver.network.aion.serverpackets.SM_WEB_COMMAND.BROKER_STATE, com.aionemu.gameserver.services.BrokerService.enabled() ? 1 : 0));
+            connection.sendPacket(new com.aionemu.gameserver.network.aion.serverpackets.SM_WEB_COMMAND(
+                com.aionemu.gameserver.network.aion.serverpackets.SM_WEB_COMMAND.AION2_SKILLS_STATE,
+                com.aionemu.gameserver.configs.main.CustomConfig.ENABLE_AION2_SKILLS ? 1 : 0));
             connection.sendPacket(new SM_WEB_CONNECTION(nativeToken, WebUiConnection.describe(connection)));
             connection.sendPacket(new SM_SECURITY_TOKEN(nativeToken));
         }

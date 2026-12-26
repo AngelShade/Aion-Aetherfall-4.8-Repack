@@ -19,7 +19,7 @@ public class _4725CeaselessAttack extends AbstractQuestHandler {
 
 	@Override
 	public void register() {
-		qe.registerOnDredgionReward(questId);
+		qe.registerOnDredgionReward(questId, 300210000);
 		qe.registerQuestNpc(799403).addOnQuestStart(questId);
 		qe.registerQuestNpc(799403).addOnTalkEvent(questId);
 		qe.registerQuestNpc(799226).addOnTalkEvent(questId);

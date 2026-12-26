@@ -39,6 +39,7 @@ public class AhserionRaid {
 
 	private final List<PanesterraFaction> factions = List.of(BELUS, ASPIDA, ATANATOS, DISILLON);
 	private final AtomicBoolean isStarted = new AtomicBoolean();
+	private volatile boolean doorsOpen;
 	private PanesterraTeam winner;
 	private Future<?> progressTask;
 
@@ -48,6 +49,7 @@ public class AhserionRaid {
 
 	public void start() {
 		if (isStarted.compareAndSet(false, true)) {
+			doorsOpen = false;
 			spawnRaid();
 			startInstanceTimer();
 		}
@@ -56,6 +58,7 @@ public class AhserionRaid {
 	public void stop() {
 		if (!isStarted.compareAndSet(true, false))
 			return;
+		doorsOpen = false;
 		winner = null;
 		cancelProgressTask();
 		cleanUp();
@@ -108,6 +111,7 @@ public class AhserionRaid {
 					case 20:
 						checkForIllegalMovement();
 						World.getInstance().getWorldMap(400030000).getMainWorldMapInstance().forEachDoor(door -> door.setOpen(true));
+						doorsOpen = true;
 						sendMsg(SM_SYSTEM_MESSAGE.STR_MSG_GAB1_SUB_ALARM_08());
 						break;
 					case 30:
@@ -299,6 +303,10 @@ public class AhserionRaid {
 
 	public boolean isStarted() {
 		return isStarted.get();
+	}
+
+	public boolean areDoorsOpen() {
+		return doorsOpen;
 	}
 
 	private static class SingletonHolder {

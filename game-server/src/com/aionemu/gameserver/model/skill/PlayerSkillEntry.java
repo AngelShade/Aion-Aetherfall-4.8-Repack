@@ -23,9 +23,10 @@ public class PlayerSkillEntry extends SkillEntry implements Persistable {
 	public PlayerSkillEntry(Player player, int skillId, int skillLvl, PersistentState persistentState) {
 		this(skillId, skillLvl, 0, persistentState);
 		List<SkillLearnTemplate> learnTemplates = DataManager.SKILL_TREE_DATA.getTemplatesForSkill(skillId, player.getPlayerClass(), player.getRace());
-		if (learnTemplates.isEmpty())
-			skillType = getSkillTemplate().getStigmaType() == StigmaType.NONE ? 0 : 1; // no way to tell if linked stigma
-		else {
+		if (learnTemplates.isEmpty()) {
+			var template = getSkillTemplate();
+			skillType = template != null && template.getStigmaType() != StigmaType.NONE ? 1 : 0; // no way to tell if linked stigma
+		} else {
 			for (SkillLearnTemplate template : learnTemplates) {
 				if (template.isStigma()) {
 					skillType = template.isLinkedStigma() ? 3 : 1;

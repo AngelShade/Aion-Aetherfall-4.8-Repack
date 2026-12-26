@@ -1,0 +1,79 @@
+/* AFUI 2 Central Market appearance. Artwork from FWindow_Trade.
+   Fixed chrome and stock control geometry keep the Awesomium interaction paths. */
+body.aion2-market { background: #11131a; color: #e6edf5; }
+.aion2-market header {
+    background: #15181f url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAA8CAYAAADPLpCHAAAEL0lEQVR42u2dy7LbIBBE3Sl+IVXZ5f+/srO4Sa5lI2aGhyWgZ2frYdk+ajXDAPj56zcfCsUi8UM/gUJAKxQCWqEQ0AqFgFYIaIVCQCsUAlqhENAKhYBWCGiFQkArFAJaoRDQCoWAVuwUST/BiEBgX5WjC+hbAzr63LoBBPStAB5xbYJcQP+Hg/UAj+aeglxAh/94DIQWbdSiBXZsCXeShYjuiguujfZhFNwbAI2bwdv7e7AC8LXhTluqMXoCjAvNcwFOROCmgF5DjXHTzAcqQIet3huAnQRyG8AYwDlZAa1HvU3Vnh/sJJB924HPqfbXZ9EBuhdw5FV7QcVOy8GMURD3U3WfnUDmeugE3Am2y4pQQN+Hc4Th80OMC3zz0TP8u9Y6sL0eey61TvupsgUyKgBGG+f0Qvy8DVnlPsJdgjFqQ6TQU6hyGWR0gtfwurnvQAvw/Ht51bbA9kA9B+1pD2VG0FogCDE6NmgzGYkD4HSDnbci9HnrSe1HWl+ZI6p8osghiFs9B8qAE06wS2pNf93WZI3FNKU6ox4iP8xekBv9c9RiuMH+hu5drdFoP2Q5LspHowJmOG8aOCCGX5kPCQwUGoGvtgBZdbYtCJb01GndIvtRMGOgl87lhwvAHtSaFbA5oZZCX8056k9WBXPGpzuugdnOlFx+2AMszLxzvqHYY4CEgP6oiufV2dkgDMKMgKfGX2tBMy1nwJPd1KrSnl2oaQzmuT/iXd14hv7tXHjfAKeau27IK+q3IaCnJh3jhn3B9cToVfj00EQzWwSNDYx64n8HsfD67Ngxj3NSQM9IYMWxTqBY3ocPfjPLAth8vk+Mz2bufRoXxy3n+UjrSi0OqvRdY4zK89CYLgBZtQXhVPIIzFEm2XazU0B3h9J6uw+k/EqRobT/U8cHymDb8BaIofPJ4VbvnN3ghU9IKXQnlbbuEGaAZX78UhHsHox4YPZZJ1Lzckzmo9FgPU5e8xXqk4F5bKjpcKmm14ZEYGaj3VBx0mDb4fMiR6jPinpKKkx7rgBW1HI02ZBPwyyFvtBLZxptfB2M6igGYk6B2TKdkX/fCpDjnnluZZ7MchSgLnrd8jnO1dqoNz61GByQjaQTKhq5ZlY8CeZL8aUlvLLpdSNqXZrAomQxMDivbgNJ1h+7AsyTNgq9FqQO7Nx0AeHBpsM7jOjo/YudY3aQ10zbhRuLJ7ljliZ9QYd56No8djkF1wvkh9J2t7Efp94W4TF9r/C8q3ePjIbRnd6lJ5DBw1Tgf7Mc9FmjMTohIpxwsbmSzd/50Zg96d5VLqAvBtsLt2+KrvGVbB3Sf9yjUCmtWf+JoLNgz7UgLljWbW+IN6m2M8AqCjQfnef2+pxic+8l4tJeFfvw/6+omWT8w1aDD61xuPcqWAHlpYdfTjKeQatgbQQ3+nJxuUPZexHOP9++yw5/cApNAAAAAElFTkSuQmCC") no-repeat 12px top;
+    border-bottom-color: #7689a8;
+}
+.aion2-market header:after { background: #2a3345; }
+.aion2-market .crest {
+    border-color: transparent;
+    outline: 0;
+    background: transparent url("data:image/png;base64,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") no-repeat center;
+    color: transparent;
+}
+.aion2-market .heading h1 { color: #e6edf5; letter-spacing: 1px; }
+.aion2-market .heading h1 small, .aion2-market .funds span { color: #c2cfe2; }
+.aion2-market .panel-title, .aion2-market .book-heading, .aion2-market .catalog-heading {
+    background-color: #242b37;
+    border-color: #505d73;
+    color: #d6ddeb;
+}
+.aion2-market #warehouse, .aion2-market .categories, .aion2-market .categories button {
+    background-color: #1a1e27;
+    border-color: #323b4c;
+}
+.aion2-market main, .aion2-market .catalog-list, .aion2-market .price-book, .aion2-market .detail {
+    background-color: #15181f;
+    border-color: #3d485b;
+}
+.aion2-market .market-search, .aion2-market .catalog-tools, .aion2-market .catalog-context,
+.aion2-market .storage-tabs, .aion2-market .market-tabs {
+    background-color: #1c1f28;
+    border-color: #3d485b;
+}
+.aion2-market .market-tabs, .aion2-market .storage-tabs {
+    background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAACCAYAAAC3zQLZAAAATElEQVR42u2RsRIAIAhCpf//Z5qbBHXLNxlQ1yFIRgEM5WCcVQ+in2Wd++7fHa3avbMfDr7JYibTKHrZrGqdrOMpnXGw+4cTy7J8ywVIjB0BZAG/7AAAAABJRU5ErkJggg==");
+    background-repeat: repeat-x;
+    background-position: left bottom;
+}
+.aion2-market button, .aion2-market .storage-tabs button, .aion2-market .market-tabs button {
+    background: #262e3b;
+    border-color: #435066;
+    color: #d6ddeb;
+}
+.aion2-market button:hover, .aion2-market .storage-tabs button:hover, .aion2-market .market-tabs button:hover,
+.aion2-market .categories button:hover {
+    background: #333e50;
+    border-color: #8298bc;
+    color: #f1f6ff;
+}
+.aion2-market .storage-tabs button.active, .aion2-market .market-tabs button.active,
+.aion2-market .categories button.active {
+    background: #33445f;
+    border-color: #a0bbef;
+    color: #eef5ff;
+}
+.aion2-market button:disabled, .aion2-market button:disabled:hover {
+    background: #1a2029;
+    border-color: #2a3342;
+    color: #8390a3;
+}
+.aion2-market .primary, .aion2-market .primary:hover {
+    background: #596c8c;
+    border-color: #8b9dbb;
+    color: #fff;
+}
+.aion2-market input, .aion2-market select, .aion2-market .slot {
+    background-color: #15181f;
+    border-color: #4e596b;
+}
+.aion2-market button:focus, .aion2-market input:focus, .aion2-market select:focus {
+    outline-color: #a0bbef;
+}
+.aion2-market .slot:hover, .aion2-market .slot.selected, .aion2-market .book-row.chosen {
+    border-color: #a0bbef;
+    background-color: #33445f;
+}
+.aion2-market .dialog-notice { background-color: #26221b; border-color: #8b7650; color: #f1dca8; }
+.aion2-market footer { background-color: #11131a; border-color: #3d485b; color: #c2cfe2; }

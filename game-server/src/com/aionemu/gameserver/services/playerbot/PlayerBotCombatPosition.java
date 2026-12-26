@@ -37,17 +37,16 @@ public final class PlayerBotCombatPosition {
   return role == Role.RANGED || role == Role.HEALER || role == Role.SUPPORT && pc != PlayerClass.CHANTER;
  }
  static float desired(PlayerClass pc, Role role, float weapon, List<PlayerBotSkills.Entry> skills) {
-  float nativeDistance=PlayerBotSpacing.nativeDistance(pc,role,weapon,skills);
-  return ranged(pc,role)?Math.min(10,nativeDistance):nativeDistance;
+  return PlayerBotSpacing.nativeDistance(pc,role,weapon,skills);
  }
  static float desired(Player bot, Role role, List<PlayerBotSkills.Entry> skills) {
   float nativeDistance=PlayerBotSpacing.nativeDistance(bot.getPlayerClass(),role,bot.getGameStats().getAttackRange().getCurrent()/1000f,skills);
   return ranged(bot.getPlayerClass(),role)?PlayerBotSpacing.attack(bot,nativeDistance):nativeDistance;
  }
  static boolean allowSpellApproach(Player bot, Role role, PlayerBotSkills.Entry entry, Creature target, List<PlayerBotSkills.Entry> skills) {
-  if (!ranged(bot.getPlayerClass(),role) || !(target instanceof Npc) || !bot.isEnemy(target)) return true;
+  if (!ranged(bot.getPlayerClass(),role) || target==null || !bot.isEnemy(target)) return true;
   // Short hostile utility remains usable when an enemy comes close. It must not
-  // drag a ranged build forward; friendly recovery/resurrection keeps its range.
+  // drag a ranged build forward in PvE or PvP; friendly recovery/resurrection keeps its range.
   return entry.range()>=Math.min(8,desired(bot,role,skills))
    || PositionUtil.isInRange(bot,target,entry.range(),false);
  }

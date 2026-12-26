@@ -2,7 +2,6 @@ package quest.reshanta;
 
 import static com.aionemu.gameserver.model.DialogAction.*;
 
-import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.questEngine.handlers.AbstractQuestHandler;
 import com.aionemu.gameserver.questEngine.model.QuestEnv;
@@ -22,8 +21,8 @@ public class _3712DredgionPrisonBreak extends AbstractQuestHandler {
 	public void register() {
 		qe.registerQuestNpc(279045).addOnQuestStart(questId);
 		qe.registerQuestNpc(279045).addOnTalkEvent(questId);
-		qe.registerQuestNpc(798323).addOnTalkEvent(questId);
-		qe.registerQuestNpc(798326).addOnTalkEvent(questId);
+		qe.registerQuestNpc(798324).addOnTalkEvent(questId); // Captured Guardian (port brig)
+		qe.registerQuestNpc(798326).addOnTalkEvent(questId); // Captured Elyos Scholar (starboard brig)
 	}
 
 	@Override
@@ -42,14 +41,12 @@ public class _3712DredgionPrisonBreak extends AbstractQuestHandler {
 				}
 			}
 		} else if (qs.getStatus() == QuestStatus.START) {
-			if (targetId == 798326 || targetId == 798323) {
+			if (targetId == 798324 || targetId == 798326) {
 				if (dialogActionId == QUEST_SELECT) {
 					if (qs.getQuestVarById(0) == 0) {
 						return sendQuestDialog(env, 1011);
 					}
 				} else if (dialogActionId == SETPRO1) {
-					Npc npc = (Npc) env.getVisibleObject();
-					npc.getController().delete();
 					return defaultCloseDialog(env, 0, 1, true, false);
 				}
 			}
@@ -62,10 +59,5 @@ public class _3712DredgionPrisonBreak extends AbstractQuestHandler {
 			}
 		}
 		return false;
-	}
-
-	@Override
-	public boolean onKillEvent(QuestEnv env) {
-		return defaultOnKillEvent(env, 214823, 2, true);
 	}
 }

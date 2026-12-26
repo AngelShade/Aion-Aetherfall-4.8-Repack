@@ -9,6 +9,12 @@ public final class PlayerBotConfig {
  // Save long cooldowns for durable enemies, players or emergencies. Native data uses 100 ms units.
  @Property(key = "gameserver.playerbots.skills.long_cooldown_seconds", defaultValue = "180")
  public static int SKILL_LONG_COOLDOWN_SECONDS = 180;
+ // Optional PvE damage multiplier for playerbots and their summons against monsters/bosses (0.1..5.0; 1.0 = unmodified; never affects PvP).
+ @Property(key = "gameserver.playerbots.combat.pve_damage_multiplier", defaultValue = "1.25")
+ public static float COMBAT_PVE_DAMAGE_MULTIPLIER = 1.25f;
+ // True restricts the PvE damage multiplier to player-owned companions and bots grouped with a human player.
+ @Property(key = "gameserver.playerbots.combat.pve_damage_companions_only", defaultValue = "false")
+ public static boolean COMBAT_PVE_DAMAGE_COMPANIONS_ONLY = false;
  // A free world bot passing a human of its faction joins a hard fight. The kill and its rewards stay the human's.
  @Property(key = "gameserver.playerbots.bystanders.enable", defaultValue = "true")
  public static boolean BYSTANDERS_ENABLED = true;
@@ -36,6 +42,9 @@ public final class PlayerBotConfig {
  public static int TICKET_PVP_WIN = 1;
  @Property(key = "gameserver.playerbots.world.trait_weights", defaultValue = "4354,2854,1854,554,384")
  public static String WORLD_TRAIT_WEIGHTS = "4354,2854,1854,554,384";
+ /** Scales CombatRank cast-mistake rates (0.0 = clean AzerothCore-grade execution; 1.0 = full rank mistake rates). */
+ @Property(key = "gameserver.playerbots.world.mistake_multiplier", defaultValue = "0.0")
+ public static float WORLD_MISTAKE_MULTIPLIER = 0.0f;
  @Property(key = "gameserver.playerbots.tickets.level_step", defaultValue = "0.1")
  public static double TICKET_LEVEL_STEP = 0.1;
  @Property(key = "gameserver.playerbots.tickets.level_min", defaultValue = "0.25")
@@ -73,15 +82,19 @@ public final class PlayerBotConfig {
    || POPULATION_UNSEEN_DISTANCE<150 || POPULATION_UNSEEN_DISTANCE>1000 || !Float.isFinite(POPULATION_ENEMY_CAMP_DISTANCE)
    || POPULATION_ENEMY_CAMP_DISTANCE<0 || POPULATION_ENEMY_CAMP_DISTANCE>1000)
    throw new IllegalArgumentException("Playerbots pvp.properties: use rest_minutes 1..1440, visit_minutes 1..120, search_distance 5..3000, travel_seconds 10..900, unseen_spawn_distance 150..1000, enemy_camp_distance 0..1000.");
-  if(PVP_BASE_TRIP_MINUTES<1 || PVP_BASE_TRIP_MINUTES>1440)
-   throw new IllegalArgumentException("Playerbots pvp.properties: use bases.trip_minutes 1..1440.");
+  if(PVP_BASE_TRIP_MINUTES<1 || PVP_BASE_TRIP_MINUTES>1440 || PVP_BASE_SQUAD_SIZE<1 || PVP_BASE_SQUAD_SIZE>12)
+   throw new IllegalArgumentException("Playerbots pvp.properties: use bases.trip_minutes 1..1440, bases.squad_size 1..12.");
   if(PVP_DUEL_REWARD_KINAH_PER_LEVEL<0 || PVP_DUEL_REWARD_KINAH_PER_LEVEL>100000 || PVP_DUEL_REWARD_AP<0 || PVP_DUEL_REWARD_AP>30000 || PVP_DUEL_REWARDS_PER_DAY<0 || PVP_DUEL_REWARDS_PER_DAY>1000)
    throw new IllegalArgumentException("Playerbots pvp.properties: use duels.reward_kinah_per_level 0..100000, duels.reward_ap 0..30000, duels.rewards_per_day 0..1000.");
-  if(PVP_DUEL_ACCEPT<0 || PVP_DUEL_ACCEPT>100 || PVP_DUEL_CHALLENGE_MINUTES<0 || PVP_DUEL_CHALLENGE_MINUTES>1440)
-   throw new IllegalArgumentException("Playerbots pvp.properties: use duels.accept_percent 0..100 and duels.challenge_minutes 0..1440.");
+  if(PVP_DUEL_ACCEPT<0 || PVP_DUEL_ACCEPT>100 || PVP_DUEL_CHALLENGE_MINUTES<0 || PVP_DUEL_CHALLENGE_MINUTES>1440 || PVP_DUEL_LEVEL_DIFFERENCE<0 || PVP_DUEL_LEVEL_DIFFERENCE>64)
+   throw new IllegalArgumentException("Playerbots pvp.properties: use duels.accept_percent 0..100, duels.challenge_minutes 0..1440 and duels.level_difference 0..64.");
   if(PVP_LEANING_FOCUS_PERCENT<10 || PVP_LEANING_FOCUS_PERCENT>100 || PVP_LEANING_MIN_LEVEL<1 || PVP_LEANING_MIN_LEVEL>65 || PVP_SHARED_ENEMIES<0 || PVP_SHARED_ENEMIES>30 || PVP_SHARED_LEVEL_RANGE<0 || PVP_SHARED_LEVEL_RANGE>20
-   || !Float.isFinite(PVP_SEEK_DISTANCE) || PVP_SEEK_DISTANCE<50 || PVP_SEEK_DISTANCE>3000 || PVP_RIFT_INVADERS<0 || PVP_RIFT_INVADERS>24 || PVP_VICTORY_EMOTE<0 || PVP_VICTORY_EMOTE>100)
-   throw new IllegalArgumentException("Playerbots pvp.properties: use leaning_focus_percent 10..100, leaning_min_level 1..65, shared_enemies_per_human 0..30, shared_level_range 0..20, seek_distance 50..3000, rifts.invaders_per_rift 0..24, victory_emote_percent 0..100.");
+   || !Float.isFinite(PVP_SEEK_DISTANCE) || PVP_SEEK_DISTANCE<50 || PVP_SEEK_DISTANCE>3000 || PVP_RIFT_INVADERS<0 || PVP_RIFT_INVADERS>24 || PVP_VICTORY_EMOTE<0 || PVP_VICTORY_EMOTE>100
+   || PVP_SIEGE_PER_FACTION<0 || PVP_SIEGE_PER_FACTION>96 || PVP_SIEGE_RESPAWN_SECONDS<10 || PVP_SIEGE_RESPAWN_SECONDS>180
+   || PVP_SIEGE_WEAPONS_PER_FACTION<0 || PVP_SIEGE_WEAPONS_PER_FACTION>24
+   || PVP_SIEGE_ARTIFACT_SQUAD<0 || PVP_SIEGE_ARTIFACT_SQUAD>24
+   || PVP_SIEGE_AHSERION_PER_TEAM<0 || PVP_SIEGE_AHSERION_PER_TEAM>48)
+   throw new IllegalArgumentException("Playerbots pvp.properties: use leaning_focus_percent 10..100, leaning_min_level 1..65, shared_enemies_per_human 0..30, shared_level_range 0..20, seek_distance 50..3000, rifts.invaders_per_rift 0..24, victory_emote_percent 0..100, sieges.per_faction 0..96, sieges.respawn_seconds 10..180, sieges.weapons_per_faction 0..24, sieges.artifact_squad_size 0..24, sieges.ahserion_per_team 0..48.");
   com.aionemu.gameserver.services.playerbot.PlayerBotLeanings.weights(PVP_LEANING_WEIGHTS);
  }
  @Property(key = "gameserver.playerbots.pvp.enable", defaultValue = "true")
@@ -141,6 +154,8 @@ public final class PlayerBotConfig {
  public static int PVP_DUEL_ACCEPT = 70;
  @Property(key = "gameserver.playerbots.pvp.duels.challenge_minutes", defaultValue = "30")
  public static int PVP_DUEL_CHALLENGE_MINUTES = 30;
+ @Property(key = "gameserver.playerbots.pvp.duels.level_difference", defaultValue = "5")
+ public static int PVP_DUEL_LEVEL_DIFFERENCE = 5;
  @Property(key = "gameserver.playerbots.pvp.duels.reward_kinah_per_level", defaultValue = "150")
  public static int PVP_DUEL_REWARD_KINAH_PER_LEVEL = 150;
  @Property(key = "gameserver.playerbots.pvp.duels.reward_ap", defaultValue = "25")
@@ -172,12 +187,46 @@ public final class PlayerBotConfig {
  /** PvP-5: a running Agent fight draws every bot on its map, not only PvP-leaning ones. */
  @Property(key = "gameserver.playerbots.pvp.sieges.agent_all_bots", defaultValue = "true")
  public static boolean PVP_SIEGE_AGENT_ALL = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.fortress_all_bots", defaultValue = "true")
+ public static boolean PVP_SIEGE_FORTRESS_ALL = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.per_faction", defaultValue = "48")
+ public static int PVP_SIEGE_PER_FACTION = 48;
+ @Property(key = "gameserver.playerbots.pvp.sieges.auto_group", defaultValue = "true")
+ public static boolean PVP_SIEGE_AUTO_GROUP = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.detached", defaultValue = "true")
+ public static boolean PVP_SIEGE_DETACHED = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.humans_first_rewards", defaultValue = "true")
+ public static boolean PVP_SIEGE_HUMANS_FIRST_REWARDS = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.bot_legion_capture", defaultValue = "true")
+ public static boolean PVP_SIEGE_BOT_LEGION_CAPTURE = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.respawn_seconds", defaultValue = "35")
+ public static int PVP_SIEGE_RESPAWN_SECONDS = 35;
+ @Property(key = "gameserver.playerbots.pvp.sieges.panesterra", defaultValue = "true")
+ public static boolean PVP_SIEGE_PANESTERRA = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.weapons", defaultValue = "true")
+ public static boolean PVP_SIEGE_WEAPONS = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.weapons_per_faction", defaultValue = "6")
+ public static int PVP_SIEGE_WEAPONS_PER_FACTION = 6;
+ @Property(key = "gameserver.playerbots.pvp.sieges.agent_fights", defaultValue = "true")
+ public static boolean PVP_SIEGE_AGENTS = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.outposts", defaultValue = "true")
+ public static boolean PVP_SIEGE_OUTPOSTS = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.artifact_assaults", defaultValue = "true")
+ public static boolean PVP_SIEGE_ARTIFACT_ASSAULTS = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.artifact_squad_size", defaultValue = "8")
+ public static int PVP_SIEGE_ARTIFACT_SQUAD = 8;
+ @Property(key = "gameserver.playerbots.pvp.sieges.ahserion", defaultValue = "true")
+ public static boolean PVP_SIEGE_AHSERION = true;
+ @Property(key = "gameserver.playerbots.pvp.sieges.ahserion_per_team", defaultValue = "12")
+ public static int PVP_SIEGE_AHSERION_PER_TEAM = 12;
  @Property(key = "gameserver.playerbots.pvp.sieges.enable", defaultValue = "true")
  public static boolean PVP_SIEGES = true;
  @Property(key = "gameserver.playerbots.pvp.bases.enable", defaultValue = "true")
  public static boolean PVP_BASES = true;
  @Property(key = "gameserver.playerbots.pvp.bases.trip_minutes", defaultValue = "30")
  public static int PVP_BASE_TRIP_MINUTES = 30;
+ @Property(key = "gameserver.playerbots.pvp.bases.squad_size", defaultValue = "6")
+ public static int PVP_BASE_SQUAD_SIZE = 6;
  @Property(key = "gameserver.playerbots.population.faction_home_spawns", defaultValue = "true")
  public static boolean POPULATION_FACTION_HOME = true;
  @Property(key = "gameserver.playerbots.population.unseen_spawn_distance", defaultValue = "200")
@@ -209,8 +258,8 @@ public final class PlayerBotConfig {
  @Property(key = "gameserver.playerbots.social.findgroup.offers", defaultValue = "true")
  public static boolean FIND_GROUP_OFFERS = true;
  /** Custom catch-up while a companion owns an admitted follow movement. */
- @Property(key = "gameserver.playerbots.companion.catchup_multiplier", defaultValue = "4")
- public static float COMPANION_CATCHUP_MULTIPLIER = 4;
+ @Property(key = "gameserver.playerbots.companion.catchup_multiplier", defaultValue = "1.5")
+ public static float COMPANION_CATCHUP_MULTIPLIER = 1.5f;
  /** Nearby follow recovery measures physical progress, not published path requests. */
  @Property(key = "gameserver.playerbots.companion.stuck_recall_ms", defaultValue = "5000")
  public static long COMPANION_STUCK_RECALL_MS = 5000;
@@ -228,6 +277,9 @@ public final class PlayerBotConfig {
  /** Maximum activity updates each player hears from all bots in any sixty seconds. */
  @Property(key = "gameserver.playerbots.chat.activity.human_cap_per_minute", defaultValue = "4")
  public static int ACTIVITY_CHAT_HUMAN_CAP_PER_MINUTE = 4;
+ /** Hours before a bot may repeat the exact same activity chat line (0..168; default 24). */
+ @Property(key = "gameserver.playerbots.chat.activity.repeat_hours", defaultValue = "24")
+ public static int ACTIVITY_CHAT_REPEAT_HOURS = 24;
  @Property(key = "gameserver.playerbots.navigation.platform.queue_limit", defaultValue = "8")
  public static int PLATFORM_QUEUE_LIMIT = 8;
  @Property(key = "gameserver.playerbots.navigation.platform.passengers", defaultValue = "4")
@@ -365,6 +417,12 @@ public static boolean NAVIGATION_WHOLE_ROUTE = false;
 	public static int WORLD_RPG_VISITORS_PER_NPC = 3;
 	@Property(key = "gameserver.playerbots.world.rpg_revisit_ms", defaultValue = "180000")
 	public static int WORLD_RPG_REVISIT_MS = 180000;
+	@Property(key = "gameserver.playerbots.world.town_rotation.enable", defaultValue = "true")
+	public static boolean WORLD_TOWN_ROTATION_ENABLED = true;
+	@Property(key = "gameserver.playerbots.world.town_rotation_min_seconds", defaultValue = "900")
+	public static int WORLD_TOWN_ROTATION_MIN_SECONDS = 900;
+	@Property(key = "gameserver.playerbots.world.town_rotation_max_seconds", defaultValue = "1800")
+	public static int WORLD_TOWN_ROTATION_MAX_SECONDS = 1800;
 	@Property(key = "gameserver.playerbots.world.max_active", defaultValue = "3000")
 	public static int WORLD_MAX_ACTIVE;
 	@Property(key = "gameserver.playerbots.population.enable", defaultValue = "true")
@@ -433,9 +491,9 @@ public static boolean NAVIGATION_WHOLE_ROUTE = false;
 	/** Additive nearby residency; the pinned worldwide manager and its target remain authoritative. */
 	@Property(key = "gameserver.playerbots.population.player_presence.enable", defaultValue = "false")
 	public static boolean POPULATION_PLAYER_PRESENCE;
-	@Property(key = "gameserver.playerbots.population.player_presence.per_area", defaultValue = "40")
+	@Property(key = "gameserver.playerbots.population.player_presence.per_area", defaultValue = "120")
 	public static int POPULATION_PRESENCE_PER_AREA;
-	@Property(key = "gameserver.playerbots.population.player_presence.radius", defaultValue = "600")
+	@Property(key = "gameserver.playerbots.population.player_presence.radius", defaultValue = "400")
 	public static int POPULATION_PRESENCE_RADIUS;
 	/** User-requested responsive residency around real players; no saved character rerolls. */
 	@Property(key = "gameserver.playerbots.population.player_focus.enable", defaultValue = "true")

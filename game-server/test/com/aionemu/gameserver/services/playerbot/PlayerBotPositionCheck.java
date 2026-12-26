@@ -80,7 +80,7 @@ public final class PlayerBotPositionCheck {
   check(PlayerBotSpacing.nativeDistance(PlayerClass.SORCERER,Role.RANGED,1.5f,List.of(longSpell,longSpell,utility))==23.5f,"Rare shorter ranged utility cannot pull the main rotation forward");
   check(PlayerBotSpacing.nativeDistance(PlayerClass.SORCERER,Role.RANGED,1.5f,List.of(longSpell,utility))==23.5f,"Equal range bands prefer the longer casting distance");
   for(var pc:new PlayerClass[]{PlayerClass.SORCERER,PlayerClass.SPIRIT_MASTER,PlayerClass.RANGER,PlayerClass.GUNNER,PlayerClass.BARD,PlayerClass.CLERIC}){
-   Role role=roleFor(pc);check(PlayerBotCombatPosition.desired(pc,role,1.5f,skills)==10f,"Ranged role uses compact default within actual 25m skill: "+pc);
+   Role role=roleFor(pc);check(PlayerBotCombatPosition.desired(pc,role,1.5f,skills)==23.5f,"Ranged role uses actual 25m skill range: "+pc);
   }
   check(PlayerBotCombatPosition.desired(PlayerClass.TEMPLAR,Role.TANK,1.5f,skills)==1.5f,"Tank retains melee range despite ranged utility");
   check(PlayerBotCombatPosition.desired(PlayerClass.CHANTER,Role.SUPPORT,2.5f,skills)==2.5f,"Support Chanter retains melee build");

@@ -43,7 +43,10 @@ final class PlayerBotHealing {
     && (cast.getFirstTarget()==target || cast.getEffectedList().contains(target)))return true;
   }return false;
  }
+ /** Out-of-combat rest skills (Bandage Heal, Herb Treatment, MP Recovery) carry cancel_rate 100000 and are broken by any hit. */
+ static boolean combatSafe(SkillTemplate skill,boolean combat){return !combat || skill.getCancelRate()<1000;}
  static boolean needs(Player bot,PlayerBotSkills.Entry e,Creature target,List<Player> party,boolean combat) {
+  if(!combatSafe(e.template(),combat))return false;
   if(target.isDead() || !target.isSpawned() || target.getWorldId()!=bot.getWorldId() || target.getInstanceId()!=bot.getInstanceId())return false;
   double hp=health(target);if(hp>=recoveryLimit(bot,target,combat) || hp<=0)return false;
   if(target instanceof Summon && e.template().getProperties().getFirstTarget()!=FirstTargetAttribute.MYPET && hp>=65)return false;

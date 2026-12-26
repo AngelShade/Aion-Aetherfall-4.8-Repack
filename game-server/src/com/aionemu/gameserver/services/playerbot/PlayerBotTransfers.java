@@ -33,12 +33,24 @@ public final class PlayerBotTransfers {
  }
  public static boolean relocate(PlayerBotSession session) {
   Player owner=session.owner(),bot=session.bot();boolean transfer=different(owner,bot);
-  if(!transfer && PlayerBotDredgion.aboard(bot))return false;
+  if(PlayerBotRecall.dredgionRecallBlocked(PlayerBotDredgion.aboard(bot),transfer,PlayerBotDredgion.started(bot)))return false;
   if(session.closing() || !owner.isOnline() || !owner.isSpawned() || owner.getWorldMapInstance()==null || (!transfer && !PlayerBotRecall.recalling(session) && !PlayerBotPartyBehavior.canRelocate(session)))return false;
   var point=PlayerBotFormation.arrival(owner,bot);
   if(point==null || owner.getWorldMapInstance().getRegion(point.x(),point.y(),point.z())==null)return false;
+  com.aionemu.gameserver.model.gameobjects.Summon retainedPet=null;
   try {
-  session.releasePet();bot.getController().cancelCurrentSkill(null);bot.getMoveController().abortMove();bot.getObserveController().notifyMoveObservers();
+  if(!transfer) {
+   var pet=bot.getSummon();
+   if(pet!=null && pet.isPet() && pet.isSpawned() && !pet.isDead() && !pet.isBeingReleased()) {
+    retainedPet=pet;
+    pet.getMoveController().abortMove();pet.clearSkillOrders();pet.getController().cancelCurrentSkill(null);
+    com.aionemu.gameserver.services.summons.SummonsService.guardMode(pet);pet.setTarget(null);
+    pet.getController().setRelocatingWithMaster(true);
+    World.getInstance().despawn(pet);
+   }
+  }
+  if(retainedPet==null)session.releasePet();
+  bot.getController().cancelCurrentSkill(null);bot.getMoveController().abortMove();bot.getObserveController().notifyMoveObservers();
   if(bot.isFlying() && !owner.isFlying())bot.getFlyController().endFly(false);
   if(bot.isSpawned()) {
    if(transfer && bot.getPosition().getMapRegion()!=null)InstanceService.onLeaveInstance(bot);
@@ -47,13 +59,32 @@ public final class PlayerBotTransfers {
   // No health/level/items/skills/role/order changes. Native despawn clears old-map hate.
   PlayerBotTeams.restore(owner,bot);
   float x=point.x(),y=point.y(),z=point.z();
-  if(!World.getInstance().setPosition(bot,owner.getWorldId(),owner.getInstanceId(),x,y,z,owner.getHeading()))return false;
+  if(!World.getInstance().setPosition(bot,owner.getWorldId(),owner.getInstanceId(),x,y,z,owner.getHeading())) {
+   if(retainedPet!=null){retainedPet.getController().setRelocatingWithMaster(false);retainedPet=null;session.releasePet();}
+   return false;
+  }
   if(owner.isInInstance())owner.getWorldMapInstance().register(bot.getObjectId());
   World.getInstance().spawn(bot);bot.getController().updateZone();
+  if(retainedPet!=null) {
+   double radian=Math.toRadians(com.aionemu.gameserver.utils.PositionUtil.convertHeadingToAngle(owner.getHeading()));
+   var petPos=com.aionemu.gameserver.world.geo.GeoService.getInstance().getClosestCollision(bot,
+    x+(float)(Math.cos(radian)*2),y+(float)(Math.sin(radian)*2),z,true,
+    com.aionemu.gameserver.geoEngine.collision.CollisionIntention.DEFAULT_COLLISIONS.getId(),
+    com.aionemu.gameserver.geoEngine.collision.IgnoreProperties.of(bot.getRace()));
+   float px=petPos!=null && Float.isFinite(petPos.x)?petPos.x:x,py=petPos!=null && Float.isFinite(petPos.y)?petPos.y:y,pz=petPos!=null && Float.isFinite(petPos.z)?petPos.z:z;
+   if(World.getInstance().setPosition(retainedPet,owner.getWorldId(),owner.getInstanceId(),px,py,pz,owner.getHeading())) {
+    World.getInstance().spawn(retainedPet);retainedPet.getKnownList().update();
+   } else {
+    retainedPet.getController().setRelocatingWithMaster(false);retainedPet=null;session.releasePet();
+   }
+  }
   if(transfer && owner.isInInstance())InstanceService.onEnterInstance(bot);
   if("GUARD".equals(session.snapshot().get("order")))session.order(PlayerBotRules.Order.GUARD);
   return true;
-  } finally {PlayerBotLegionPresence.changed(bot);}
+  } finally {
+   if(retainedPet!=null){retainedPet.getController().setRelocatingWithMaster(false);if(!retainedPet.isSpawned())session.releasePet();}
+   PlayerBotLegionPresence.changed(bot);
+  }
  }
  static void close(Player bot){RETRY.remove(bot.getObjectId());}
  private PlayerBotTransfers(){}

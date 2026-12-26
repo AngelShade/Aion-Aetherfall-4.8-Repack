@@ -128,9 +128,10 @@ public abstract class AbstractQuestHandler {
 			case QUEST_ACCEPT_1:
 				return env.getVisibleObject() instanceof Npc ? sendQuestDialog(env, 1003) : closeDialogWindow(env);
 			case QUEST_REFUSE:
-			case QUEST_REFUSE_SIMPLE:
 			case QUEST_REFUSE_1:
 				return env.getVisibleObject() instanceof Npc ? sendQuestDialog(env, 1004) : closeDialogWindow(env);
+			case QUEST_REFUSE_SIMPLE:
+				return closeDialogWindow(env);
 			case QUEST_REFUSE_2:
 				return env.getVisibleObject() instanceof Npc ? sendQuestDialog(env, 1005) : closeDialogWindow(env);
 			case QUEST_REFUSE_3:

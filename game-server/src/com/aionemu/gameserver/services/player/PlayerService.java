@@ -205,8 +205,9 @@ public class PlayerService {
 
 		Player newPlayer = new Player(playerAccountData, account);
 
-		// Unified inventory starts at its base capacity; legacy inventory and warehouse keep the solo starting tiers.
-		playerCommonData.setNpcExpands(CustomConfig.UNIFIED_INVENTORY ? 0 : 5);
+		// Unified inventory and custom starting_slots begin at effectiveStart; default legacy keeps 5 starting NPC tiers (72 slots).
+		playerCommonData.setNpcExpands(!CustomConfig.UNIFIED_INVENTORY && CustomConfig.CUBE_STARTING_SLOTS <= 0
+			? CustomConfig.LEGACY_INVENTORY_DEFAULT_NPC_EXPANDS : 0);
 		playerCommonData.setWhNpcExpands(6);
 		newPlayer.setCubeLimit();
 		newPlayer.setWarehouseLimit();

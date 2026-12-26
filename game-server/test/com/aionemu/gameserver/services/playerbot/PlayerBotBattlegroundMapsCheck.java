@@ -28,7 +28,7 @@ public final class PlayerBotBattlegroundMapsCheck {
   check(PlayerBotBattlegroundPlay.value(k,999999,0,0,false)==0 && PlayerBotBattlegroundPlay.value(null,232856,0,0,false)==0,"Anything else is not an objective");
   var o=PlayerBotOphidanBridge.FIELD;
   check(PlayerBotBattlegroundPlay.value(o,701943,0,0,true)==0 && PlayerBotBattlegroundPlay.value(o,701944,0,0,false)==5000,"A side never captures its own generator, only the enemy's or the Balaur one");
-  check(PlayerBotBattlegroundPlay.use(o,701945) && !PlayerBotBattlegroundPlay.use(PlayerBotIronWall.FIELD,701945),"Ophidan captures generators by use; Iron Wall fights them");
+  check(PlayerBotBattlegroundPlay.use(o,701945) && !PlayerBotBattlegroundPlay.use(PlayerBotIronWall.FIELD,233565) && PlayerBotIronWall.FIELD.uses().isEmpty(),"Ophidan captures generators by use; Iron Wall fights gates and objectives");
   check(PlayerBotBattlegroundPlay.value(PlayerBotIronWall.FIELD,233544,10000,35000,false)==30000 && PlayerBotBattlegroundPlay.value(PlayerBotIronWall.FIELD,233544,0,40000,false)==0,"Pashid likewise");
   check(PlayerBotBattlegroundPlay.value(PlayerBotIdgelDome.FIELD,287249,100,0,false)==6000 && PlayerBotIdgelDome.FIELD.uses().isEmpty(),"Kunax likewise; Idgel's chests and fires score nothing");
   check(PlayerBotBattlegroundPlay.score(1500,30,false)>PlayerBotBattlegroundPlay.score(255,30,false) && PlayerBotBattlegroundPlay.score(255,5,false)>PlayerBotBattlegroundPlay.score(1500,400,false),

@@ -119,10 +119,36 @@ public final class PlayerBotAppearance {
  }
  static List<Map<String,Object>> inventory(PlayerBotSession s,List<Map<String,Object>> original) {
   if(!enabled())return original;
-  List<Map<String,Object>> result=new ArrayList<>();Map<Integer,Item> items=new HashMap<>();
-  for(Item item:s.bot().getEquipment().getEquippedItems())items.put(item.getObjectId(),item);
+  List<Item> equippedList=s.bot().getEquipment().getEquippedItems();
+  List<Item> eligibleTargets=new ArrayList<>(equippedList.size());
+  Map<Integer,Item> items=new HashMap<>(equippedList.size()+s.bot().getInventory().size());
+  for(Item item:equippedList) {
+   items.put(item.getObjectId(),item);
+   if(targetEligible(item.getItemTemplate()))eligibleTargets.add(item);
+  }
   for(Item item:s.bot().getInventory().getItems())items.put(item.getObjectId(),item);
-  for(var row:original) {Item item=items.get(((Number)row.get("id")).intValue());if(item!=null){var view=new LinkedHashMap<String,Object>(row);view.putAll(itemView(s,item));result.add(view);}}
+  Map<Long,Integer> skins=selection(s).skins();
+  var race=s.bot().getRace();var gender=s.bot().getGender();
+  List<Map<String,Object>> result=new ArrayList<>(original.size());
+  for(var row:original) {
+   Item item=items.get(((Number)row.get("id")).intValue());
+   if(item==null)continue;
+   var view=new LinkedHashMap<String,Object>(row);
+   ItemTemplate skinTemplate=item.getItemSkinTemplate();
+   view.put("skinName",skinTemplate.getName());
+   view.put("appearanceSet",item.isEquipped() && targetEligible(item.getItemTemplate()) && (skins.getOrDefault(item.getEquipmentSlot(),0)>0 || item.isSkinnedItem()));
+   List<Map<String,Object>> targets=List.of();
+   if(!item.isEquipped() && sourceEligible(item) && WardrobeRules.permitted(skinTemplate,race,gender)) {
+    List<Map<String,Object>> matched=null;
+    for(Item equipped:eligibleTargets)if(WardrobeRules.compatible(equipped.getItemTemplate(),skinTemplate)) {
+     if(matched==null)matched=new ArrayList<>();
+     matched.add(Map.of("id",equipped.getObjectId(),"name",equipped.getItemName()));
+    }
+    if(matched!=null)targets=matched;
+   }
+   view.put("appearanceTargets",targets);
+   result.add(view);
+  }
   return result;
  }
  static void close(PlayerBotSession s){SELECTED.remove(s.bot().getObjectId());}

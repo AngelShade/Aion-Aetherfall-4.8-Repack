@@ -28,7 +28,7 @@ public final class PlayerBotWardenExpansionCheck {
  }
  private static void beats(Path work)throws Exception {
   var beat=PlayerBotWardenBeats.parse(row(),null);check(beat.length()==1600,"Measured beat length");check(beat.route().points().size()==201,"Dense road samples retained");
-  for(float distance:new float[]{0,80,100,125,149,150,175})check(Math.abs(beat.route().distance(800,20+distance,10)-distance)<.01,"Indexed corridor includes escort leash "+distance);
+  for(float distance:new float[]{0,80,100,150,210,249,250})check(Math.abs(beat.route().distance(800,20+distance,10)-distance)<.01,"Indexed corridor includes escort leash "+distance);
   check(beat.route().distance(800,20,35)==25,"Stacked floors use 3D distance");
   rejected(row().replace("\t1600\t","\tNaN\t"));rejected(row().replace("\t6\t","\t4\t"));rejected(row().replace("\tELYOS\t","\tNONE\t"));
   rejected(row().replace("Second Outpost","First Outpost"));rejected(row().replace("8,20,10","80,20,10"));rejected(row().replace("8,20,10","NaN,20,10"));
@@ -116,16 +116,20 @@ public final class PlayerBotWardenExpansionCheck {
   PlayerBotWardens.expireQuestion(123,requester,newer);
   check(!PlayerBotWardens.fair(19,81,20),"Below twenty percent is ineligible");check(PlayerBotWardens.fair(20,80,20),"Exactly twenty percent pays fully");
   check(PlayerBotWardens.fair(1,0,20),"Unassisted kills are untouched");check(!PlayerBotWardens.fair(0,100,20),"No human effort gives no credit");
-  check(PlayerBotWardens.distress(true,true,true,59,false,60,100,1000,1000),"Boundary distress admitted");
-  check(!PlayerBotWardens.distress(true,true,true,60,false,60,100,1000,1000),"Healthy ordinary fight does not draw Wardens");
-  check(PlayerBotWardens.distress(true,true,true,100,true,60,100,1000,1000),"Elite fight draws help even at full HP");
-  check(!PlayerBotWardens.distress(true,true,true,1,true,60.01,100,1000,1000),"No remote distress");
-  check(!PlayerBotWardens.distress(true,true,true,1,true,60,100,1000,1001),"Distress cooldown enforced");
+  check(PlayerBotWardens.distress(true,true,true,59,false,60,150,1000,1000),"Boundary distress admitted");
+  check(!PlayerBotWardens.distress(true,true,true,59,false,60,150.01,1000,1000),"Outside bounty corridor does not draw distress Wardens");
+  check(!PlayerBotWardens.distress(true,true,true,60,false,60,150,1000,1000),"Healthy ordinary fight does not draw Wardens");
+  check(PlayerBotWardens.distress(true,true,true,100,true,60,150,1000,1000),"Elite fight draws help even at full HP");
+  check(!PlayerBotWardens.distress(true,true,true,1,true,60.01,150,1000,1000),"No remote distress");
+  check(!PlayerBotWardens.distress(true,true,true,1,true,60,150,1000,1001),"Distress cooldown enforced");
   check(PlayerBotWardens.rescue(true,true,false,false,4,7000,1000),"Clear corpse after six seconds admitted");
   check(!PlayerBotWardens.rescue(false,true,false,false,4,7000,1000),"PvP/environment deaths excluded");
   check(!PlayerBotWardens.rescue(true,true,true,false,4,7000,1000),"Hostile player blocks rescue");check(!PlayerBotWardens.rescue(true,true,false,true,4,7000,1000),"Monster pile blocks rescue");
   check(!PlayerBotWardens.rescue(true,true,false,false,4,6999,1000),"Arrival delay enforced");
-  check(PlayerBotRoadBounty.counts(210020000,210020000,true,100),"Bounty corridor boundary admitted");
+  check(!PlayerBotWardens.villageExpired(true,1000,50000) && !PlayerBotWardens.villageExpired(false,0,50000)
+   && !PlayerBotWardens.villageExpired(false,1000,30999) && PlayerBotWardens.villageExpired(false,1000,31000),
+   "Warden settlement wait grants a 30-second grace window before ending escort");
+  check(PlayerBotRoadBounty.counts(210020000,210020000,true,150) && !PlayerBotRoadBounty.counts(210020000,210020000,true,150.01),"Bounty corridor boundary admitted");
   check(!PlayerBotRoadBounty.counts(210020000,210040000,true,0),"Bounty stays on its accepted map");check(!PlayerBotRoadBounty.counts(210020000,210020000,false,0),"Gray monsters give no bounty credit");
   var q=new QuestState(PlayerBotRoadBounty.QUEST,QuestStatus.START);q.setQuestVar((210020000/10000)<<12);
   for(int kill=1;kill<=15;kill++){q.setQuestVarById(1,kill);check(q.getQuestVarById(1)==kill && (q.getQuestVars().getQuestVars()>>>12)*10000==210020000,"Native six-bit quest count and accepted map survive packing "+kill);}

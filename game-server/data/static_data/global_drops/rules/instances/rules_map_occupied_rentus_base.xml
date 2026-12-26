@@ -76,8 +76,8 @@
 			<gd_map map_id="300620000" /><!-- Occupied_Rentus_Base -->
 		</gd_maps>
 		<gd_npcs>
-			<gd_npc npc_id="217309" /><!-- Captain Xasta -->
-			<gd_npc npc_id="217310" /><!-- Captain Xasta -->
+			<gd_npc npc_id="236296" /><!-- Captain Xasta -->
+			<gd_npc npc_id="236297" /><!-- Captain Xasta -->
 		</gd_npcs>
 		<gd_items>
 			<gd_item id="114101737" /><!-- Vasharti Legionnaire's Shoes -->

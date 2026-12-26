@@ -34,7 +34,7 @@ public final class PlayerBotCustodyCheck {
  static Object fallback(Class<?> type){if(!type.isPrimitive() || type==void.class)return null;if(type==boolean.class)return false;if(type==long.class)return 0L;if(type==float.class)return 0f;if(type==double.class)return 0d;return 0;}
  static <T>T proxy(Class<T> type,InvocationHandler h){return type.cast(Proxy.newProxyInstance(type.getClassLoader(),new Class<?>[]{type},h));}
  static class Jdbc {
-  Map<Integer,int[]> rows=new HashMap<>();List<Integer> checked=new ArrayList<>(),written=new ArrayList<>();boolean autoCommit,failBatch;
+  Map<Integer,int[]> rows=new HashMap<>();List<Integer> checked=new ArrayList<>(),locked=new ArrayList<>(),unlocked=new ArrayList<>(),written=new ArrayList<>();boolean autoCommit,failBatch;
   Connection connection(){return proxy(Connection.class,(p,m,a)->{
    if(m.getName().equals("getAutoCommit"))return autoCommit;
    if(m.getName().equals("prepareStatement"))return statement((String)a[0]);
@@ -44,7 +44,9 @@ public final class PlayerBotCustodyCheck {
   PreparedStatement statement(String sql){var params=new HashMap<Integer,Object>();return proxy(PreparedStatement.class,(p,m,a)->{
    if(m.getName().startsWith("set")){params.put((Integer)a[0],a[1]);return null;}
    if(m.getName().equals("executeQuery")){
-    int id=(Integer)params.get(1);checked.add(id);int[] row=rows.get(id);boolean[] seen={false};
+    int id=(Integer)params.get(1);checked.add(id);
+    if(sql.contains("FOR UPDATE"))locked.add(id);else unlocked.add(id);
+    int[] row=rows.get(id);boolean[] seen={false};
     return proxy(ResultSet.class,(r,rm,ra)->{if(rm.getName().equals("next")){boolean next=row!=null && !seen[0];seen[0]=true;return next;}if(rm.getName().equals("getInt"))return row[(Integer)ra[0]-1];return fallback(rm.getReturnType());});
    }
    if(m.getName().equals("addBatch")){int pos=sql.startsWith("DELETE")?1:sql.startsWith("INSERT")?1:28;written.add((Integer)params.get(pos));return null;}
@@ -77,6 +79,8 @@ public final class PlayerBotCustodyCheck {
   var pending=InventoryDAO.storeCompanionInventory(db.connection(),a);
   check(pending.size()==3 && pending.stream().noneMatch(i->i==old),"Recycled ID preserves distinct new object; stale identity excluded");
   check(db.checked.equals(List.of(106916,9000001,9000002)),"Custody checks exactly pending writes");
+  check(db.locked.equals(List.of(106916,9000002)),"Existing rows still lock in global ID order");
+  check(db.unlocked.equals(List.of(9000001)),"NEW items avoid FOR UPDATE gap locks that deadlock concurrent inserts");
   check(db.written.equals(List.of(9000002,9000001,106916)),"Correct native delete/insert/update order and IDs");
   check(deleted.getPersistentState()==PersistentState.DELETED && created.getPersistentState()==PersistentState.NEW,"State unchanged until caller commit");
   deleted.setPersistentState(PersistentState.UPDATED);created.setPersistentState(PersistentState.UPDATED);current.setPersistentState(PersistentState.UPDATED);

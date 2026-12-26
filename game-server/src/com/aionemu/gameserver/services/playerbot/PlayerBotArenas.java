@@ -4,6 +4,7 @@ import java.util.*;
 import com.aionemu.gameserver.configs.main.PlayerBotConfig;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.model.instance.InstanceProgressionType;
 
 /**
  * PvP-4 arenas, a hook of its own (pvp.battlegrounds.arenas): in the Arenas of Chaos, Discipline, Harmony and Glory and
@@ -33,11 +34,41 @@ final class PlayerBotArenas {
   Map.entry(219283,50),Map.entry(219284,50),Map.entry(219285,50),Map.entry(219650,50),Map.entry(219328,50));
  /** Arena of Chaos, Discipline, Glory, Harmony; Chaos, Discipline, Harmony training grounds. */
  static final int[] MAPS={300350000,300360000,300550000,300450000,300420000,300430000,300570000};
+ static final double READY_HP=35,READY_MP=20,RECOVERED_HP=60,RECOVERED_MP=40;
  private static final Map<Integer,PlayerBotBattlegroundPlay.Field> FIELDS=new HashMap<>();
  static{for(int map:MAPS)FIELDS.put(map,new PlayerBotBattlegroundPlay.Field(map,"Arena",KILLS,USES,0,0,false));}
  static final PlayerBotBattlegroundPlay.Stats STATS=new PlayerBotBattlegroundPlay.Stats();
  static boolean enabled(){return PlayerBotConfig.PVP_ENABLED && PlayerBotConfig.PVP_BATTLEGROUNDS && PlayerBotConfig.PVP_ARENAS;}
  static PlayerBotBattlegroundPlay.Field field(int map){return FIELDS.get(map);}
+ static boolean inArena(Player player){return player!=null && player.getPosition()!=null && player.isInInstance() && field(player.getWorldId())!=null;}
+ static boolean activeMatch(Player player) {
+  if(!inArena(player))return false;
+  var handler=player.getPosition().getWorldMapInstance().getInstanceHandler();
+  var score=handler==null?null:handler.getInstanceScore();
+  return score==null || score.getInstanceProgressionType()!=InstanceProgressionType.END_PROGRESS;
+ }
+ static boolean preparing(Player player) {
+  if(!inArena(player))return false;
+  var handler=player.getPosition().getWorldMapInstance().getInstanceHandler();
+  var score=handler==null?null:handler.getInstanceScore();
+  return score!=null && score.getInstanceProgressionType().isPreparing();
+ }
+ static boolean started(Player player) {
+  if(!inArena(player))return false;
+  var handler=player.getPosition().getWorldMapInstance().getInstanceHandler();
+  var score=handler==null?null:handler.getInstanceScore();
+  return score!=null && score.getInstanceProgressionType().isStartProgress();
+ }
+ static boolean ready(double health,double mana,boolean recovering) {
+  return Double.isFinite(health) && Double.isFinite(mana) && health>0
+   && health>=(recovering?RECOVERED_HP:READY_HP) && mana>=(recovering?RECOVERED_MP:READY_MP);
+ }
+ static boolean ready(Player bot) {
+  return bot!=null && !bot.isDead() && ready(PlayerBotDefense.health(bot),PlayerBotDefense.mana(bot),PlayerBotRecoveryIntent.active(bot));
+ }
+ static boolean recover(Player bot,boolean combat) {
+  return !combat && bot!=null && !bot.isDead() && !ready(bot);
+ }
  static boolean mechanicEnemy(Player bot,Npc npc,List<Player> party) {
   if(!enabled() || bot.getPosition()==null)return false;
   var f=field(bot.getWorldId());return f!=null && PlayerBotBattlegroundPlay.mechanicEnemy(f,STATS,bot,npc);

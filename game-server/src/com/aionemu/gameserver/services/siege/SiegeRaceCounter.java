@@ -137,28 +137,24 @@ public class SiegeRaceCounter implements Comparable<SiegeRaceCounter> {
 					if (!player.isInLeague()) {
 						Player teamLeader = player.getCurrentTeam().getLeaderObject();
 						long damage = playerDamageCounter.get(id).get();
-						if (teamLeader != null) {
-							if (!teamDamageMap.containsKey(teamLeader)) {
-								teamDamageMap.put(teamLeader, new AtomicLong());
-							}
-							teamDamageMap.get(teamLeader).addAndGet(damage);
+						if (teamLeader != null && (com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_SIEGE_BOT_LEGION_CAPTURE || !teamLeader.isPlayerBot())) {
+							teamDamageMap.computeIfAbsent(teamLeader, k -> new AtomicLong()).addAndGet(damage);
 						}
 					} else {
-						Player teamLeader = player.getPlayerAlliance().getLeague().getLeaderObject().getLeaderObject();
+						var alliance = player.getPlayerAlliance();
+						var league = alliance == null ? null : alliance.getLeague();
+						var leadAlliance = league == null ? null : league.getLeaderObject();
+						Player teamLeader = leadAlliance == null ? null : leadAlliance.getLeaderObject();
 						long damage = playerDamageCounter.get(id).get();
-						if (teamLeader != null) {
-							if (!teamDamageMap.containsKey(teamLeader)) {
-								teamDamageMap.put(teamLeader, new AtomicLong());
-							}
-							teamDamageMap.get(teamLeader).addAndGet(damage);
+						if (teamLeader != null && (com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_SIEGE_BOT_LEGION_CAPTURE || !teamLeader.isPlayerBot())) {
+							teamDamageMap.computeIfAbsent(teamLeader, k -> new AtomicLong()).addAndGet(damage);
 						}
 					}
 				} else { // solo
 					long damage = playerDamageCounter.get(id).get();
-					if (!teamDamageMap.containsKey(player)) {
-						teamDamageMap.put(player, new AtomicLong());
+					if (com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_SIEGE_BOT_LEGION_CAPTURE || !player.isPlayerBot()) {
+						teamDamageMap.computeIfAbsent(player, k -> new AtomicLong()).addAndGet(damage);
 					}
-					teamDamageMap.get(player).addAndGet(damage);
 				}
 			}
 		}

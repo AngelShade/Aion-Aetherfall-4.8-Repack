@@ -4,7 +4,9 @@ import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -26,6 +28,7 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.helpers.DefaultHandler;
 
+import com.aionemu.gameserver.configs.main.CustomConfig;
 import com.aionemu.gameserver.configs.main.GSConfig;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.utils.xml.XmlUtil;
@@ -206,25 +209,63 @@ public class XmlMerger {
 	 * This method processes the 'import' element, replacing it by the data from the relevant files.
 	 */
 	private void processImportElement(XMLStreamReader reader, XMLStreamWriter writer, Metadata metadata) throws XMLStreamException, IOException {
-		File file = new File(sourceFile.getParent(), getAttributeValue(reader, qNameFile, null));
-		file = applyCountryOverride(file);
-
-		if (!file.exists())
-			throw new FileNotFoundException("Missing file to import:" + file.getPath());
-
-		QName startElement = null;
-		if (file.isFile()) {
-			importFile(file, false, false, writer, metadata);
-		} else {
-			boolean singleRootTag = Boolean.parseBoolean(getAttributeValue(reader, qNameSingleRootTag, "false"));
-			boolean recImport = Boolean.parseBoolean(getAttributeValue(reader, qNameRecursiveImport, "true"));
-			log.debug("Processing dir {}", file);
-			for (File file2 : XmlUtil.listFiles(file, recImport)) {
-				boolean skipRootStartElement = singleRootTag && startElement != null;
-				startElement = importFile(file2, skipRootStartElement, singleRootTag, writer, metadata);
+		String fileSpec = getAttributeValue(reader, qNameFile, null);
+		boolean recImport = Boolean.parseBoolean(getAttributeValue(reader, qNameRecursiveImport, "true"));
+		if (!fileSpec.contains(",")) {
+			File single = applyCountryOverride(new File(sourceFile.getParent(), fileSpec.trim()));
+			if (!single.exists())
+				throw new FileNotFoundException("Missing file to import:" + single.getPath());
+			if (single.isFile()) {
+				importFile(single, false, false, writer, metadata);
+				return;
 			}
-			writer.writeEndElement();
 		}
+
+		boolean singleRootTag = Boolean.parseBoolean(getAttributeValue(reader, qNameSingleRootTag, "false"));
+		List<File> files = resolveImportFiles(sourceFile.getParentFile(), fileSpec, recImport);
+		log.debug("Processing multi-import {}", fileSpec);
+		QName startElement = null;
+		for (File file2 : files) {
+			boolean skipRootStartElement = singleRootTag && startElement != null;
+			QName root = importFile(file2, skipRootStartElement, singleRootTag, writer, metadata);
+			if (startElement == null)
+				startElement = root;
+		}
+		if (singleRootTag && startElement != null)
+			writer.writeEndElement();
+	}
+
+	private static List<File> resolveImportFiles(File basedir, String fileSpec, boolean recImport) throws FileNotFoundException {
+		List<File> files = new ArrayList<>();
+		for (String segment : fileSpec.split(",")) {
+			String trimmed = segment.trim();
+			if (trimmed.isEmpty())
+				continue;
+			File file = applyCountryOverride(new File(basedir, trimmed));
+			if (isDisabledAion2SkillImport(file))
+				continue;
+			if (!file.exists())
+				throw new FileNotFoundException("Missing file to import:" + file.getPath());
+			if (file.isFile())
+				files.add(file);
+			else if (file.isDirectory()) {
+				for (File child : XmlUtil.listFiles(file, recImport)) {
+					if (!isDisabledAion2SkillImport(child))
+						files.add(child);
+				}
+			}
+		}
+		return files;
+	}
+
+	private static boolean isDisabledAion2SkillImport(File file) {
+		if (CustomConfig.ENABLE_AION2_SKILLS)
+			return false;
+		String norm = file.getPath().replace('\\', '/');
+		return norm.endsWith("/custom_skills") || norm.contains("/custom_skills/")
+			|| norm.endsWith("/custom_skill_items") || norm.contains("/custom_skill_items/")
+			|| norm.endsWith("/custom_motion_times") || norm.contains("/custom_motion_times/")
+			|| norm.endsWith("/skill_tree/custom_skill_tree.xml");
 	}
 
 	/**
@@ -370,26 +411,20 @@ public class XmlMerger {
 			if (value == null)
 				throw new SAXParseException("Attribute 'file' is missing", locator);
 
-			File file = new File(basedir, value);
-			file = applyCountryOverride(file);
-
-			if (!file.exists())
-				throw new SAXParseException("Imported file not found. file=" + file.getPath(), locator);
+			String rec = attributes.getValue(qNameRecursiveImport.getLocalPart());
+			boolean recImport = rec == null || Boolean.parseBoolean(rec);
 
 			try {
-				if (file.isFile()) {
-					isModified |= metadata.checkIsNewOrModified(file);
-				} else if (file.isDirectory()) {
-					String rec = attributes.getValue(qNameRecursiveImport.getLocalPart());
-					for (File childFile : XmlUtil.listFiles(file, rec == null || Boolean.parseBoolean(rec))) {
-						if (metadata.checkIsNewOrModified(childFile)) {
-							isModified = true;
-							return;
-						}
+				for (File childFile : resolveImportFiles(basedir, value, recImport)) {
+					if (metadata.checkIsNewOrModified(childFile)) {
+						isModified = true;
+						return;
 					}
 				}
+			} catch (FileNotFoundException e) {
+				throw new SAXParseException("Imported file not found. file=" + value, locator, e);
 			} catch (IOException e) {
-				log.warn("File verification error. File: {}, location={}:{}", file.getPath(), locator.getLineNumber(), locator.getColumnNumber(), e);
+				log.warn("File verification error. File: {}, location={}:{}", value, locator.getLineNumber(), locator.getColumnNumber(), e);
 				isModified = true;
 			}
 		}

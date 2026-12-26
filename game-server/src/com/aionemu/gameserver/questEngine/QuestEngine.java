@@ -73,6 +73,7 @@ public class QuestEngine implements GameEngine {
 	private final Map<Integer, List<Integer>> questOnEquipItem = new HashMap<>();
 	private final Map<Integer, List<Integer>> questCanAct = new HashMap<>();
 	private final List<Integer> questOnDredgionReward = new ArrayList<>();
+	private final Map<Integer, Integer> questOnDredgionRewardMap = new HashMap<>();
 	private final Map<BonusType, List<Integer>> questOnBonusApply = new EnumMap<>(BonusType.class);
 	private final List<Integer> questUpdateItems = new ArrayList<>();
 	private final List<Integer> reachTarget = new ArrayList<>();
@@ -144,6 +145,7 @@ public class QuestEngine implements GameEngine {
 		questOnEquipItem.clear();
 		questCanAct.clear();
 		questOnDredgionReward.clear();
+		questOnDredgionRewardMap.clear();
 		questOnBonusApply.clear();
 		questUpdateItems.clear();
 		reachTarget.clear();
@@ -606,7 +608,11 @@ public class QuestEngine implements GameEngine {
 
 	public void onDredgionReward(QuestEnv env) {
 		try {
+			int playerWorldId = env.getPlayer() != null ? env.getPlayer().getWorldId() : 0;
 			for (int questId : questOnDredgionReward) {
+				Integer requiredMapId = questOnDredgionRewardMap.get(questId);
+				if (requiredMapId != null && requiredMapId != playerWorldId)
+					continue;
 				AbstractQuestHandler questHandler = getQuestHandlerByQuestId(questId);
 				if (questHandler != null) {
 					env.setQuestId(questId);
@@ -865,6 +871,12 @@ public class QuestEngine implements GameEngine {
 	public void registerOnDredgionReward(int questId) {
 		if (!questOnDredgionReward.contains(questId))
 			questOnDredgionReward.add(questId);
+	}
+
+	public void registerOnDredgionReward(int questId, int mapId) {
+		registerOnDredgionReward(questId);
+		if (mapId != 0)
+			questOnDredgionRewardMap.put(questId, mapId);
 	}
 
 	public void registerOnBonusApply(int questId, BonusType bonusType) {

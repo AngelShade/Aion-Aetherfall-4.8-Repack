@@ -618,6 +618,7 @@ CREATE TABLE `player_appearance` (
   `facial_rate` int NOT NULL,
   `voice` int NOT NULL,
   `height` float NOT NULL,
+  `hide_mane` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`player_id`),
   CONSTRAINT `player_id_fk` FOREIGN KEY (`player_id`) REFERENCES `players` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

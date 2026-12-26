@@ -125,6 +125,8 @@ public final class PlayerBotLedgeLeap {
    for(float top:tier==Tier.GHOST?new float[]{z+.8f,z-.6f}:new float[]{z+.8f}) {
     var landing=settle(map,instance,tx,ty,top,z-MIN_DROP,minimumZ);
     if(landing==null || z-landing.z()>MAX_DROP)continue;
+    // Never let a sub-floor GHOST probe drop a bot underneath a standable floor or ramp mesh.
+    if(tier==Tier.GHOST && top<z && Float.isFinite(PlayerBotGroundSupport.floor(map,instance,landing.x(),landing.y(),z+.8f,landing.z()+.3f)))continue;
     var plan=plan(x,y,z,landing,speed);
     if(tier==Tier.GHOST?!door(map,instance,x,y,z,landing):!arc(map,instance,plan))continue;
     return new Escape(landing,plan);

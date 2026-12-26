@@ -8,7 +8,7 @@ import com.aionemu.gameserver.model.instance.playerreward.HarmonyGroupReward;
 import com.aionemu.gameserver.model.team.TeamType;
 import com.aionemu.gameserver.model.team.group.PlayerGroup;
 import com.aionemu.gameserver.model.team.group.PlayerGroupService;
-import com.aionemu.gameserver.network.aion.serverpackets.SM_AUTO_GROUP;
+import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.services.AutoGroupService;
 import com.aionemu.gameserver.services.autogroup.AutoGroupUtility;
 import com.aionemu.gameserver.utils.PacketSendUtility;
@@ -49,10 +49,8 @@ public class AutoHarmonyInstance extends AutoInstance {
 	public void onPressEnter(Player player) {
 		if (agt.isHarmonyArena() && !AutoGroupUtility.serverOwnedBot(player)) {
 			if (!removeItem(player, 186000184, 1)) {
-				registeredAGPlayers.remove(player.getObjectId());
-				PacketSendUtility.sendPacket(player, new SM_AUTO_GROUP(agt.getTemplate().getMaskId(), 5));
-				if (registeredAGPlayers.isEmpty())
-					AutoGroupService.getInstance().destroyIfPossible(this);
+				PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_MSG_INSTANCE_CANT_ENTER_WITHOUT_ITEM());
+				AutoGroupService.getInstance().cancelEnter(player, agt.getTemplate().getMaskId());
 				return;
 			}
 		}
@@ -61,34 +59,45 @@ public class AutoHarmonyInstance extends AutoInstance {
 	}
 
 	@Override
-	public void onEnterInstance(Player player) {
+	public synchronized void onEnterInstance(Player player) {
 		super.onEnterInstance(player);
 		if (player.isInGroup()) {
 			return;
 		}
 		int playerId = player.getObjectId();
+		AGPlayer agPlayer = registeredAGPlayers.get(playerId);
 		Map.Entry<Integer, List<AGPlayer>> groupEntry = getGroupEntry(playerId);
-		if (groupEntry == null)
+		if (agPlayer == null || groupEntry == null)
 			return;
 
 		HarmonyArenaScore score = (HarmonyArenaScore) instance.getInstanceHandler().getInstanceScore();
 		List<Player> players = findPlayersInInstance(groupEntry.getValue());
 		players.remove(player);
 
-		if (players.isEmpty()) { // Create Group
+		PlayerGroup pg = players.isEmpty() ? null : players.getFirst().getPlayerGroup();
+		if (pg == null) { // Create Group
 			PlayerGroup newGroup = PlayerGroupService.createGroup(player, player, TeamType.AUTO_GROUP, 0);
 			int groupId = newGroup.getObjectId();
 			if (!instance.isRegistered(groupId)) {
 				instance.register(groupId);
 				HarmonyGroupReward reward = new HarmonyGroupReward(groupEntry.getKey(), 12000, (byte) 7, groupId);
-				reward.addPlayer(registeredAGPlayers.get(player.getObjectId()));
+				reward.addPlayer(agPlayer);
 				score.addHarmonyGroup(reward);
 			}
 		} else { // Add To Group
-			PlayerGroup pg = players.getFirst().getPlayerGroup();
 			PlayerGroupService.addPlayer(pg, player);
 			HarmonyGroupReward reward = score.getGroupReward(pg.getLeader().getObjectId());
-			reward.addPlayer(registeredAGPlayers.get(player.getObjectId()));
+			if (reward == null) {
+				reward = new HarmonyGroupReward(groupEntry.getKey(), 12000, (byte) 7, pg.getObjectId());
+				for (Player existing : pg.getMembers()) {
+					AGPlayer existingAg = registeredAGPlayers.get(existing.getObjectId());
+					if (existingAg != null && !reward.containsPlayer(existing.getObjectId()))
+						reward.addPlayer(existingAg);
+				}
+				score.addHarmonyGroup(reward);
+			}
+			if (!reward.containsPlayer(playerId))
+				reward.addPlayer(agPlayer);
 		}
 
 		if (!instance.isRegistered(playerId)) {
@@ -103,7 +112,7 @@ public class AutoHarmonyInstance extends AutoInstance {
 	}
 
 	@Override
-	public void unregister(Player player) {
+	public synchronized void unregister(Player player) {
 		AGPlayer agp = registeredAGPlayers.get(player.getObjectId());
 		if (agp != null) {
 			groups.get(0).remove(agp);

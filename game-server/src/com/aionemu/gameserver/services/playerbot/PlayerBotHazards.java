@@ -13,9 +13,9 @@ final class PlayerBotHazards {
 	enum Shape { CIRCLE, SPHERE, DONUT, CONE, LINE }
 	record Area(float x, float y, float z, float radius, float inner, float heading, float angle, float width, float altitude, Shape shape) {
 		boolean valid() {
-			return Float.isFinite(x) && Float.isFinite(y) && Float.isFinite(z) && Float.isFinite(radius) && radius > 0 && radius <= 35
+			return shape != null && Float.isFinite(x) && Float.isFinite(y) && Float.isFinite(z) && Float.isFinite(radius) && radius > 0 && radius <= (shape == Shape.LINE ? 45 : 35)
 				&& Float.isFinite(inner) && inner >= 0 && inner < radius && Float.isFinite(heading) && Float.isFinite(angle)
-				&& Float.isFinite(width) && width >= 0 && Float.isFinite(altitude) && altitude > 0 && shape != null;
+				&& Float.isFinite(width) && width >= 0 && Float.isFinite(altitude) && altitude > 0;
 		}
 		double risk(PlayerBotNavigation.Point point) {
 			if (!valid() || Math.abs(point.z() - z) > altitude + 1) return 0;
@@ -36,7 +36,7 @@ final class PlayerBotHazards {
 			return penetration >= 0 ? 1 + penetration : 0;
 		}
 	}
-	static final Map<String, Integer> EMITTERS = Map.of("spilled_oil", 19658, "bladestorm", 20748, "malicious_ice_storm", 21180, "tahabatafirestorm", 20759);
+	static final Map<String, Integer> EMITTERS = Map.of("spilled_oil", 19658, "bladestorm", 20748, "malicious_ice_storm", 21180, "vengeful_orb", 21178, "tahabatafirestorm", 20759, "unstable_id_energy", 21559, "repelling_flame_cannon", 21648);
 	static Area scripted(String ai, float x, float y, float z, float heading) {
 		return switch (ai == null ? "" : ai) {
 			case "drakenspire_dimensional_wave" -> new Area(x, y, z, 29, 0, heading - 90, 180, 0, 29, Shape.CONE);

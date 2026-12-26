@@ -47,6 +47,26 @@ public final class PlayerBotEconomyCheck {
   check(money.getItemCount()==41000 && money.getPersistentState()==PersistentState.UPDATE_REQUIRED,"Paid refill leaves the actual native wallet dirty so its debit is checkpointed");
   money.setPersistentState(PersistentState.NEW);PlayerBotSupplies.supplyBalance(money,32000);
   check(money.getPersistentState()==PersistentState.NEW,"A newly created wallet retains native insert semantics");
+  var careState=(PlayerBotQuestSync.State)((Unsafe)field.get(null)).allocateInstance(PlayerBotQuestSync.State.class);
+  check(!careState.loadBudget(new java.util.Properties()) && careState.dailyBudget==PlayerBotQuestSync.State.DEFAULT_DAILY_BUDGET && careState.dailyBudget==50_000_000L,"New care state uses the 50,000,000 Kinah default daily budget");
+  var legacy=new java.util.Properties();legacy.setProperty("dailyBudget","50000");
+  check(careState.loadBudget(legacy) && careState.dailyBudget==PlayerBotQuestSync.State.DEFAULT_DAILY_BUDGET && careState.budgetVersion==2,"Untouched legacy 50,000 default migrates once to 50,000,000");
+  var priorDefault=new java.util.Properties();priorDefault.setProperty("dailyBudget","2000000");priorDefault.setProperty("budgetVersion","1");
+  check(careState.loadBudget(priorDefault) && careState.dailyBudget==PlayerBotQuestSync.State.DEFAULT_DAILY_BUDGET && careState.budgetVersion==2,"Untouched v1 2,000,000 default migrates once to 50,000,000");
+  var explicit2m=new java.util.Properties();explicit2m.setProperty("dailyBudget","2000000");
+  check(!careState.loadBudget(explicit2m) && careState.dailyBudget==2_000_000L,"An explicit pre-migration 2,000,000 choice is preserved");
+  var disabled=new java.util.Properties();disabled.setProperty("dailyBudget","0");
+  check(!careState.loadBudget(disabled) && careState.dailyBudget==0,"Explicitly disabled 0 daily budget is preserved");
+  var custom=new java.util.Properties();custom.setProperty("dailyBudget","50000");custom.setProperty("budgetVersion","1");
+  check(!careState.loadBudget(custom) && careState.dailyBudget==50000,"A post-migration 50,000 choice is preserved");
+  var custom2m=new java.util.Properties();custom2m.setProperty("dailyBudget","2000000");custom2m.setProperty("budgetVersion","2");
+  check(!careState.loadBudget(custom2m) && careState.dailyBudget==2_000_000L,"A post-v2 2,000,000 choice is preserved");
+  check(PlayerBotSupplies.triggerPriority(true,25,10,true,true)==PlayerBotEngine.EMERGENCY+4,"Critical HP potion priority stays highest");
+  check(PlayerBotSupplies.triggerPriority(true,80,10,false,true)==PlayerBotEngine.EMERGENCY+2,"Critically low MP (<15%) escalates to emergency priority");
+  check(PlayerBotSupplies.triggerPriority(true,80,30,false,true)>PlayerBotEngine.MOVE+4 && PlayerBotSupplies.triggerPriority(true,80,30,false,true)<PlayerBotEngine.INTERRUPT,"In-combat low MP (<40%) outranks movement/mode/buffs without preempting interrupts");
+  check(PlayerBotSupplies.triggerPriority(false,80,30,false,false)==PlayerBotEngine.HIGH+4,"Non-recovery buffs stay at routine priority");
+  check(PlayerBotSupplies.categoryTier("mp")==0 && PlayerBotSupplies.categoryTier("hp")==0 && PlayerBotSupplies.categoryTier("buff:food")>PlayerBotSupplies.categoryTier("mp-regen"),"HP/MP recovery tiers provision ahead of buffs");
+  check(!PlayerBotSupplies.adequatePotency(250,1680) && PlayerBotSupplies.adequatePotency(1500,1680),"Low-tier potions do not block provisioning level-appropriate replacements");
   System.out.println("OK: "+checks+" Playerbots hiring, trade and Pass economy checks; no actors or database");
  }
  private PlayerBotEconomyCheck(){}

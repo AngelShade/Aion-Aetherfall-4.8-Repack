@@ -45,7 +45,11 @@ final class PlayerBotWorldActivity {
  /** A human is on this map's open-world channel, as the dormancy observer last saw it. */
  static boolean occupiedMap(int map){return occupied.contains(zone(map,1));}
  static boolean allowed(PlayerBotSession session){
-  return !PlayerBotConfig.WORLD_ONLY_OCCUPIED_MAPS || !session.autonomous() || session.worldExcursion() || occupied(session.bot());
+  return !PlayerBotConfig.WORLD_ONLY_OCCUPIED_MAPS || !session.autonomous() || session.worldExcursion()
+   || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(session.bot())!=null
+   || PlayerBotSieges.activeParticipant(session.bot()) || PlayerBotAhserion.activeParticipant(session.bot())
+   || PlayerBotDredgion.enabled() && PlayerBotDredgion.activeMatch(session.bot())
+   || PlayerBotBattlegroundPlay.activeMatch(session.bot()) || occupied(session.bot());
  }
  /** A mob on an empty map may never finish a fight, so hate alone holds a bot awake only this long once blows have stopped. */
  static final long SETTLE_MS=30000;

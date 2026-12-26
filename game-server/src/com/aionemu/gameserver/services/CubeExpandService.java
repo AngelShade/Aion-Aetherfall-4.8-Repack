@@ -41,19 +41,30 @@ public class CubeExpandService {
 			PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_EXTEND_INVENTORY_CANT_EXTEND_DUE_TO_MINIMUM_EXTEND_LEVEL_BY_THIS_NPC(npc.getObjectTemplate().getL10n(), minExpansionLevel - 1));
 			return;
 		}
+		int templateMax = template.getMaxExpansionLevel();
+		int effectiveNpcLimit = CustomConfig.getEffectiveNpcExpandLimit();
+		boolean allowContinuation = templateMax >= 4 && effectiveNpcLimit > CustomConfig.NPC_CUBE_EXPANDS_SIZE_LIMIT;
+		int maxExpansionLevel = allowContinuation ? effectiveNpcLimit : Math.min(templateMax, effectiveNpcLimit);
 		Integer price = template.getPrice(newNpcExpansions);
-		int maxExpansionLevel = Math.min(template.getMaxExpansionLevel(), CustomConfig.NPC_CUBE_EXPANDS_SIZE_LIMIT);
+		if (price == null && allowContinuation && newNpcExpansions <= maxExpansionLevel && newNpcExpansions > templateMax)
+			price = getContinuationPrice();
 		if (price == null || newNpcExpansions > maxExpansionLevel) {
 			PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_EXTEND_INVENTORY_CANT_EXTEND_MORE_DUE_TO_MAXIMUM_EXTEND_LEVEL_BY_THIS_NPC(npc.getObjectTemplate().getL10n(), maxExpansionLevel));
 			return;
 		}
+		final int finalPrice = price;
+		final int finalMaxExpansionLevel = maxExpansionLevel;
 		RequestResponseHandler<Npc> responseHandler = new RequestResponseHandler<>(npc) {
 
 			@Override
 			public void acceptRequest(Npc requester, Player responder) {
 				if (!canExpand(responder))
 					return;
-				if (responder.getInventory().tryDecreaseKinah(price, ItemUpdateType.DEC_KINAH_CUBE))
+				if (responder.getNpcExpands() + 1 > finalMaxExpansionLevel) {
+					PacketSendUtility.sendPacket(responder, SM_SYSTEM_MESSAGE.STR_EXTEND_INVENTORY_CANT_EXTEND_MORE_DUE_TO_MAXIMUM_EXTEND_LEVEL_BY_THIS_NPC(requester.getObjectTemplate().getL10n(), finalMaxExpansionLevel));
+					return;
+				}
+				if (responder.getInventory().tryDecreaseKinah(finalPrice, ItemUpdateType.DEC_KINAH_CUBE))
 					npcExpand(responder);
 				else
 					PacketSendUtility.sendPacket(responder, SM_SYSTEM_MESSAGE.STR_WAREHOUSE_EXPAND_NOT_ENOUGH_MONEY()); // warehouse and cube use the same msg..
@@ -61,7 +72,7 @@ public class CubeExpandService {
 		};
 		boolean result = player.getResponseRequester().putRequest(SM_QUESTION_WINDOW.STR_WAREHOUSE_EXPAND_WARNING, responseHandler);
 		if (result) {
-			PacketSendUtility.sendPacket(player, new SM_QUESTION_WINDOW(SM_QUESTION_WINDOW.STR_WAREHOUSE_EXPAND_WARNING, 0, 0, String.valueOf(price)));
+			PacketSendUtility.sendPacket(player, new SM_QUESTION_WINDOW(SM_QUESTION_WINDOW.STR_WAREHOUSE_EXPAND_WARNING, 0, 0, String.valueOf(finalPrice)));
 		}
 	}
 
@@ -113,12 +124,17 @@ public class CubeExpandService {
 		return true;
 	}
 
+	private static int getContinuationPrice() {
+		StorageExpansionTemplate tier5 = DataManager.CUBEEXPANDER_DATA.getCubeExpansionTemplate(279022);
+		Integer price = tier5 != null ? tier5.getPrice(5) : null;
+		return price != null ? price : 360000;
+	}
+
 	public static boolean canExpand(Player player) {
 		int newExpansions = player.getNpcExpands() + player.getQuestExpands() + player.getItemExpands() + 1;
-		if (newExpansions < 0)
+		if (newExpansions <= 0)
 			return false;
-		int expansionLimit = CustomConfig.UNIFIED_INVENTORY
-			? Math.min(CustomConfig.CUBE_EXPANSION_LIMIT, CustomConfig.UNIFIED_INVENTORY_MAX_EXPANSIONS) : CustomConfig.CUBE_EXPANSION_LIMIT;
+		int expansionLimit = CustomConfig.getEffectiveCubeMaxExpansionsFromBase();
 		if (newExpansions > expansionLimit) {
 			PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_EXTEND_INVENTORY_CANT_EXTEND_MORE());
 			return false;

@@ -19,6 +19,12 @@ final class PlayerBotLootPolicy {
  static boolean rollRequired(boolean kinah,boolean freeForAll,boolean distributed,int inRange,int mode,boolean quality) {
   return !kinah && !freeForAll && !distributed && inRange>1 && mode>1 && quality;
  }
+ static final int JUNK_FREE_SLOT_FLOOR = 15;
+ static boolean skipLowValueLoot(boolean kinah,boolean special,int free,boolean stackable,long max,List<Long> stacks,long count,boolean lowValueJunk) {
+  if(kinah || special || !lowValueJunk || free>=JUNK_FREE_SLOT_FLOOR)return false;
+  if(stackable && stacks.stream().anyMatch(current->count<=max-current))return false;
+  return true;
+ }
  static boolean canStore(boolean kinah,boolean full,boolean autonomous,boolean special,int limit,int free,
                          boolean stackable,long max,List<Long> stacks,long count) {
   if(kinah)return true;

@@ -45,22 +45,18 @@ public final class PlayerBotService {
 	private static long decisionCpuTime() {
 		return DECISION_CPU.isCurrentThreadCpuTimeSupported() && DECISION_CPU.isThreadCpuTimeEnabled() ? DECISION_CPU.getCurrentThreadCpuTime() : -1;
 	}
-	/** Blocked and waited milliseconds of this thread so far, or -1 when the JVM cannot tell. */
-	private static long[] decisionWaits() {
-		try {
-			if (!DECISION_CPU.isThreadContentionMonitoringSupported()) return new long[] {-1, -1};
-			if (!DECISION_CPU.isThreadContentionMonitoringEnabled()) DECISION_CPU.setThreadContentionMonitoringEnabled(true);
-			var info = DECISION_CPU.getThreadInfo(Thread.currentThread().threadId());
-			return info == null ? new long[] {-1, -1} : new long[] {info.getBlockedTime(), info.getWaitedTime()};
-		} catch (RuntimeException e) { return new long[] {-1, -1}; }
+	static int activeWorldWorkers(int cores){return Math.max(4,Math.min(32,Math.max(2,cores)));}
+	static int autonomousWorkers(int cores){return Math.max(2,Math.min(16,Math.max(2,cores/2)));}
+	static int overflowWorkers(int cores){return Math.max(2,Math.min(8,Math.max(2,cores/4)));}
+	static int dormantWorkers(int cores,int dbMax){return Math.max(1,Math.min(8,Math.min(Math.max(1,cores/4),Math.max(1,(dbMax-PlayerBotLoginLane.POOL_RESERVE)/4))));}
+	static int checkpointWorkers(int cores,int dbMax){return Math.max(1,Math.min(8,Math.min(Math.max(1,cores/3),Math.max(1,(dbMax-PlayerBotLoginLane.POOL_RESERVE)/4))));}
+	static int companionShardCount(int cores){return Math.max(1,Math.min(8,Math.max(1,cores/2)));}
+	private static ThreadPoolExecutor boundedExecutor(String prefix,int size){
+		var pool=new ThreadPoolExecutor(size,size,30,TimeUnit.SECONDS,new LinkedBlockingQueue<>(),
+			new com.aionemu.commons.utils.concurrent.PriorityThreadFactory(prefix,Thread.NORM_PRIORITY));
+		pool.allowCoreThreadTimeOut(true);
+		return pool;
 	}
-	/** Total collector time; a jump during one decision means a stop-the-world pause, not bot work. */
-	private static long gcMillis() {
-		long total = 0;
-		for (var gc : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) total += Math.max(0, gc.getCollectionTime());
-		return total;
-	}
-	private static final PlayerBotService INSTANCE = new PlayerBotService();
 	private final Map<Integer, PlayerBotSession> sessions = new java.util.concurrent.ConcurrentHashMap<>();
 	// Published with sessions; the companion clock never scans the world population.
 	private final Map<Integer, PlayerBotSession> controlledSessions = new java.util.concurrent.ConcurrentHashMap<>();
@@ -69,24 +65,76 @@ public final class PlayerBotService {
 	private record Reservation(int caster, long until) {}
 	private final Map<ReservationKey, Reservation> reservations = new java.util.concurrent.ConcurrentHashMap<>();
 	private Future<?> task, saveTask, companionTask, companionSaveTask;
+	private static final int CPU_CORES = Math.max(2, Runtime.getRuntime().availableProcessors());
+	private static final int DB_POOL_MAX = Math.max(16, com.aionemu.commons.configs.DatabaseConfig.DATABASE_CONNECTIONS_MAX);
+	private static final int ACTIVE_WORLD_WORKERS = activeWorldWorkers(CPU_CORES);
+	private static final int AUTONOMOUS_WORKERS = autonomousWorkers(CPU_CORES);
+	private static final int DORMANT_WORKERS = dormantWorkers(CPU_CORES, DB_POOL_MAX);
+	private static final int OVERFLOW_WORKERS = overflowWorkers(CPU_CORES);
+	private static final int CHECKPOINT_WORKERS = checkpointWorkers(CPU_CORES, DB_POOL_MAX);
+	private static final int COMPANION_SHARDS = companionShardCount(CPU_CORES);
+	private static final PlayerBotService INSTANCE = new PlayerBotService();
 	private final java.util.concurrent.ScheduledExecutorService companionClock = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(
 		new com.aionemu.commons.utils.concurrent.PriorityThreadFactory("CompanionClock", Thread.NORM_PRIORITY));
 	private final java.util.concurrent.ExecutorService companionWorker = java.util.concurrent.Executors.newSingleThreadExecutor(
 		new com.aionemu.commons.utils.concurrent.PriorityThreadFactory("CompanionDecision", Thread.NORM_PRIORITY));
+	private final List<java.util.concurrent.ExecutorService> companionShards = createCompanionShards(COMPANION_SHARDS);
+	private final java.util.concurrent.atomic.AtomicIntegerArray companionShardBusy = new java.util.concurrent.atomic.AtomicIntegerArray(COMPANION_SHARDS);
+	private static List<java.util.concurrent.ExecutorService> createCompanionShards(int count){
+		var shards=new ArrayList<java.util.concurrent.ExecutorService>(count);
+		for(int i=0;i<count;i++)shards.add(java.util.concurrent.Executors.newSingleThreadExecutor(
+			new com.aionemu.commons.utils.concurrent.PriorityThreadFactory("CompanionShard-"+(i+1),Thread.NORM_PRIORITY)));
+		return List.copyOf(shards);
+	}
 	private volatile boolean shuttingDown;
  private final PlayerBotBackgroundWork backgroundWork=new PlayerBotBackgroundWork();
  // RandomPlayerbotMgr batch login: a whole batch is in flight at once (botLoading), its
  // character loads run in parallel on the login pool, and the next batch starts once it drains.
  private final PlayerBotBackgroundWork loginWork=new PlayerBotBackgroundWork(PlayerBotLoginLane.MAX_BATCH);
  private final Set<Integer> loginsInFlight=java.util.concurrent.ConcurrentHashMap.newKeySet();
+ private final Set<Integer> spawningWorldBots=java.util.concurrent.ConcurrentHashMap.newKeySet();
+ private final java.util.concurrent.atomic.AtomicInteger pendingWorldSpawns=new java.util.concurrent.atomic.AtomicInteger();
+ private final java.util.concurrent.atomic.AtomicInteger pendingGlobalSpawns=new java.util.concurrent.atomic.AtomicInteger();
+ private final Set<Integer> suspendedActors=java.util.concurrent.ConcurrentHashMap.newKeySet();
+ private final Map<Integer,PlayerBotSession> awakeSessions=new java.util.concurrent.ConcurrentHashMap<>();
+ private final Map<Integer,PlayerBotSession> sleepingSessions=new java.util.concurrent.ConcurrentHashMap<>();
+ private static final long SLEEP_SWEEP_MS=500L;
+ private long nextSleepSweep;
  private final PlayerBotLoginLane.Rate loginRate=new PlayerBotLoginLane.Rate();
  private final Object loginPrepareLock=new Object();
  private volatile java.util.concurrent.ExecutorService loginExecutor;
- private final PlayerBotBackgroundWork controlledWork=new PlayerBotBackgroundWork(),autonomousWork=new PlayerBotBackgroundWork(),maintenanceWork=new PlayerBotBackgroundWork(),checkpointWork=new PlayerBotBackgroundWork();
- private final PlayerBotBackgroundWork activeWorldWork=new PlayerBotBackgroundWork(4);
- private final PlayerBotBackgroundWork worldOverflowWork=new PlayerBotBackgroundWork();
- private final ThreadPoolExecutor worldOverflowWorker=new ThreadPoolExecutor(0,1,30,TimeUnit.SECONDS,
-  new LinkedBlockingQueue<>(1),new com.aionemu.commons.utils.concurrent.PriorityThreadFactory("WorldBotDecisionOverflow",Thread.NORM_PRIORITY));
+ private final PlayerBotBackgroundWork controlledWork=new PlayerBotBackgroundWork(COMPANION_SHARDS),autonomousWork=new PlayerBotBackgroundWork(AUTONOMOUS_WORKERS),dormantWork=new PlayerBotBackgroundWork(DORMANT_WORKERS),maintenanceWork=new PlayerBotBackgroundWork(),checkpointWork=new PlayerBotBackgroundWork(CHECKPOINT_WORKERS);
+ private final PlayerBotBackgroundWork activeWorldWork=new PlayerBotBackgroundWork(ACTIVE_WORLD_WORKERS);
+ private final PlayerBotBackgroundWork worldOverflowWork=new PlayerBotBackgroundWork(OVERFLOW_WORKERS);
+ private final Set<Integer> overflowInFlight=java.util.concurrent.ConcurrentHashMap.newKeySet();
+ private final Set<Integer> pendingMarketIds=java.util.concurrent.ConcurrentHashMap.newKeySet();
+ private final java.util.concurrent.ConcurrentLinkedQueue<Integer> pendingMarketQueue=new java.util.concurrent.ConcurrentLinkedQueue<>();
+ /** Offloads autonomous Central Market SQL/checkpoint visits off WorldBotAwake onto the isolated dormantWork pool. */
+ void queueBackgroundMarket(PlayerBotSession session){
+  if(session==null || !session.autonomous())return;
+  int id=session.bot().getObjectId();
+  if(pendingMarketIds.add(id))pendingMarketQueue.add(id);
+ }
+ private void drainBackgroundMarket(){
+  if(pendingMarketQueue.isEmpty())return;
+  while(dormantWork.available()>0){
+   Integer id=pendingMarketQueue.poll();
+   if(id==null)break;
+   var session=sessions.get(id);
+   if(session==null || !session.autonomous() || session.closing() || id==focusJobId){pendingMarketIds.remove(id);continue;}
+   if(!execution.claim(id,"market",System.currentTimeMillis())){pendingMarketQueue.add(id);break;}
+   if(!dormantWork.submit(dormantExecutor,()->{
+    try{synchronized(session){if(current(session) && session.autonomous() && !session.closing() && !session.bot().getController().isInCombat())PlayerBotMarket.idle(session,true);}}
+    catch(Exception e){log.warn("Background market visit failed for {}",session.bot().getName(),e);}
+    finally{execution.complete(id);pendingMarketIds.remove(id);}
+   })){execution.complete(id);pendingMarketQueue.add(id);break;}
+  }
+ }
+ private final ThreadPoolExecutor activeWorldExecutor=boundedExecutor("WorldBotActive",ACTIVE_WORLD_WORKERS);
+ private final ThreadPoolExecutor autonomousExecutor=boundedExecutor("WorldBotAwake",AUTONOMOUS_WORKERS);
+ private final ThreadPoolExecutor dormantExecutor=boundedExecutor("WorldBotDormant",DORMANT_WORKERS);
+ private final ThreadPoolExecutor worldOverflowWorker=boundedExecutor("WorldBotDecisionOverflow",OVERFLOW_WORKERS);
+ private final ThreadPoolExecutor checkpointExecutor=boundedExecutor("PlayerBotSave",CHECKPOINT_WORKERS+1);
  private final PlayerBotBackgroundWork companionCheckpointWork=new PlayerBotBackgroundWork();
  private final PlayerBotCheckpointSchedule companionCheckpoints=new PlayerBotCheckpointSchedule();
  private long nextCompanionLagReport;
@@ -119,6 +167,7 @@ public final class PlayerBotService {
 	private final java.util.Set<Integer> retiringWorldBots = java.util.concurrent.ConcurrentHashMap.newKeySet();
 	private volatile long nextWorldLoad, nextPopulation, nextServerPopulation;
  private final Map<Integer,Long> nextPlacementAttempt = new java.util.concurrent.ConcurrentHashMap<>();
+ private final Map<Integer,Long> nextPresenceReuse = new java.util.concurrent.ConcurrentHashMap<>();
  private volatile PlayerBotPopulationFocus.Snapshot playerFocus=new PlayerBotPopulationFocus.Snapshot(List.of(),900);
  private long nextFocusSnapshot,nextFocusWork;
  private long nextPlayerPresenceWork;
@@ -138,7 +187,8 @@ public final class PlayerBotService {
   PlayerBotLeanings.initialize(session);
   if(session.autonomous())PlayerBotWorldActivities.begin(session.bot());
   sessions.put(id,session);
-  if(session.autonomous())controlledSessions.remove(id);else controlledSessions.put(id,session);
+  sleepingSessions.remove(id);
+  if(session.autonomous()){controlledSessions.remove(id);awakeSessions.put(id,session);}else{controlledSessions.put(id,session);awakeSessions.remove(id);}
  }
 	public void worldPopulation(Player owner,int count) {synchronized(populationLock) {
 		if(!PlayerBotConfig.ENABLED || !PlayerBotConfig.WORLD_ENABLED || shuttingDown || !owner.isOnline())throw new IllegalArgumentException("World population is unavailable.");
@@ -298,20 +348,29 @@ public final class PlayerBotService {
     onlineLevels.computeIfAbsent(session.bot().getRace(),k->new HashMap<>()).merge((int)session.bot().getLevel(),1,Integer::sum);
    var admitted=settings.randomLevels() && !PlayerBotPopulationConfig.UPSTREAM_ADMISSION?PlayerBotPopulationPolicy.admit(candidates,slots,percent,populationRandom,savedLevels,onlineLevels)
     :PlayerBotPopulationPolicy.admit(candidates,slots,percent,populationRandom);
+   var addedResidents=new TreeMap<Integer,PlayerBotWorldRoster.Resident>();
+   var addedEvents=new TreeMap<Integer,PlayerBotPopulationSchedule.Events>();
+   var existingEvents=populationSchedule.load().events();
+   Map<Integer,Integer> runningFocusCounts=playerFocus.active()?focusCounts():null;
    for(int id:admitted) {
     var data=AccountService.loadPlayerAccountData(id);if(data==null || data.getDeletionDate()!=null || data.getPlayerCommonData().isOnline())continue;
     var common=data.getPlayerCommonData();var r=new PlayerBotWorldRoster.Resident(owners.get(id),id,common.getMapId(),common.getX(),common.getY(),common.getZ(),common.getHeading());
     if(playerFocus.active()) {
-     var counts=focusCounts();var demand=playerFocus.available(counts,target);
+     var demand=playerFocus.available(runningFocusCounts,target);
      if(!demand.active())continue;
-     var choices=demand.prefer(PlayerBotWorldPlacement.focusChoices(common.getRace(),common.getLevel(),demand,populationRandom),counts);
+     var choices=demand.prefer(PlayerBotWorldPlacement.focusChoices(common.getRace(),common.getLevel(),demand,populationRandom),runningFocusCounts);
      if(choices.isEmpty())continue;var p=choices.getFirst();
      r=new PlayerBotWorldRoster.Resident(owners.get(id),id,p.map(),p.x(),p.y(),p.z(),common.getHeading());
+     runningFocusCounts.merge(r.map(),1,Integer::sum);
     }
     validateResidence(r);
-    var previous=populationSchedule.load().events().get(id);
-    populationSchedule.event(id,new PlayerBotPopulationSchedule.Events(settings.periodic()?PlayerBotPopulationPolicy.deadline(now,populationRandom,settings.presenceMin(),settings.presenceMax()):0,0,previous==null?0:previous.teleportAt(),previous==null?0:previous.placedLevel()));
-    var updated=new TreeMap<>(residents);updated.put(id,r);worldRoster.save(updated);residents=updated;nextWorldLoad=0;
+    var previous=existingEvents.get(id);
+    addedEvents.put(id,new PlayerBotPopulationSchedule.Events(settings.periodic()?PlayerBotPopulationPolicy.deadline(now,populationRandom,settings.presenceMin(),settings.presenceMax()):0,0,previous==null?0:previous.teleportAt(),previous==null?0:previous.placedLevel()));
+    addedResidents.put(id,r);
+   }
+   if(!addedResidents.isEmpty()) {
+    populationRepository.admitBatch(addedResidents,addedEvents);
+    var updated=new TreeMap<>(residents);updated.putAll(addedResidents);residents=updated;nextWorldLoad=0;
    }
   }catch(Exception e){log.error("Server population maintenance failed; native identities/progress and saved configuration retained",e);}
  }
@@ -439,9 +498,11 @@ public final class PlayerBotService {
       }
       if(work.action()==PlayerBotPopulationManager.Action.REVIVE) {
        if(!populationManager.reviveAllowed(work.session()) || !populationManager.reviveDue(work.session().bot(),System.currentTimeMillis()))return;
+       if(com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(work.session().bot())!=null
+        || PlayerBotSieges.activeParticipant(work.session().bot()) || PlayerBotAhserion.activeParticipant(work.session().bot()))return;
        com.aionemu.gameserver.services.player.PlayerReviveService.bindRevive(work.session().bot());
        if(!work.session().bot().isDead()) {
-        if(PlayerBotPopulationConfig.MOVE_IN_PLACE)reviveInPlace(work.session());
+        if(PlayerBotPopulationConfig.MOVE_IN_PLACE && !PlayerBotRoadDuty.onDuty(work.session().bot()))reviveInPlace(work.session());
         else populationManager.revived(work.session().bot());
        }
        PlayerBotPersistence.save(work.session().bot(),checkpoint(work.session()));return;
@@ -457,6 +518,9 @@ public final class PlayerBotService {
     });
    }finally{if(!submitted){focusJobId=0;execution.complete(id);}}
   }catch(Exception e){log.error("Population management pass deferred; native identities and protection data retained",e);}
+ }
+ public void onAutonomousRelease(Player bot) {
+  if(bot!=null)try{populationManager.revived(bot);}catch(java.io.IOException e){log.warn("Autonomous release state update deferred for {}",bot.getName(),e);}
  }
  /** Revival without a reload: native bind revive already happened; teleport the live bot to a camp it can survive. */
  private void reviveInPlace(PlayerBotSession session)throws java.io.IOException {
@@ -507,9 +571,12 @@ public final class PlayerBotService {
    nextPlacementAttempt.put(bot.getObjectId(),now+30000);
    populationSchedule.event(bot.getObjectId(),new PlayerBotPopulationSchedule.Events(event.presentUntil(),event.offlineUntil(),now+30000,event.placedLevel()));
    if(!PlayerBotWorldPlacement.place(session,stranded?PlayerBotWorldPlacement.Purpose.FIELD_RESCUE:PlayerBotWorldPlacement.Purpose.POPULATION,settings.cityChance(),populationRandom,focusMaps))return false;
-   if(stranded)log.info("World bot {} has no reachable eligible activity; moved to a validated field camp with the same saved character/progress",bot.getName());
+   if(stranded){log.info("World bot {} has no reachable eligible activity; moved to a validated field camp with the same saved character/progress",bot.getName());nextPresenceReuse.put(bot.getObjectId(),now+PlayerBotPlayerPresence.REUSE_COOLDOWN_MS);}
    if(focusMove)PlayerBotActivityMetrics.FOCUS_MOVES.increment();
-   populationSchedule.event(bot.getObjectId(),new PlayerBotPopulationSchedule.Events(event.presentUntil(),event.offlineUntil(),PlayerBotPopulationPolicy.deadline(now,populationRandom,settings.teleportMin(),settings.teleportMax()),bot.getLevel()));
+   boolean atTown=PlayerBotWorldPlacement.atHub(bot);
+   populationSchedule.event(bot.getObjectId(),new PlayerBotPopulationSchedule.Events(event.presentUntil(),event.offlineUntil(),
+    PlayerBotPopulationPolicy.nextPlacementDeadline(now,populationRandom,atTown,PlayerBotConfig.WORLD_TOWN_ROTATION_ENABLED,
+     PlayerBotConfig.WORLD_TOWN_ROTATION_MIN_SECONDS,PlayerBotConfig.WORLD_TOWN_ROTATION_MAX_SECONDS,settings.teleportMin(),settings.teleportMax()),bot.getLevel()));
    populationManager.placed(bot);
    return true;
   }catch(Exception e){log.error("Population placement failed for {}; native character retained",bot.getName(),e);return false;}
@@ -612,6 +679,7 @@ public final class PlayerBotService {
   lines.add(PlayerBotPlayerPresence.summary(World.getInstance().getAllPlayers()));
   lines.add("World population: requested="+requestedWorldTarget+", target="+effectiveWorldTarget+", spawned="+global+", remaining="+Math.max(0,effectiveWorldTarget-global)
    +", admitted waiting="+Math.max(0,admitted-global)+", native job="+(backgroundWork.busy()?"in progress":"idle")+", world limit="+PlayerBotConfig.WORLD_MAX_ACTIVE+"; companions="+companionCount()+"/"+PlayerBotConfig.MAX_ACTIVE
+   +"; workers active/awake/dormant/overflow/companions/saves="+ACTIVE_WORLD_WORKERS+"/"+AUTONOMOUS_WORKERS+"/"+DORMANT_WORKERS+"/"+OVERFLOW_WORKERS+"/"+COMPANION_SHARDS+"/"+CHECKPOINT_WORKERS
    +"; logins/min="+loginRate.perMinute(System.currentTimeMillis())+", logins in flight="+loginWork.running()+", login workers="+PlayerBotLoginLane.size(loginExecutor));
   lines.add(heapGuard.summary());
   if(playerFocus.active())lines.add("Player-area population: maps="+new TreeSet<>(playerFocus.maps())+", redistributing existing population="+PlayerBotPopulationLifecycle.redistributionCeiling(effectiveWorldTarget,admitted)
@@ -702,9 +770,10 @@ public final class PlayerBotService {
    var bot=session.bot();int id=bot.getObjectId();
    if(!session.autonomous() || session.closing() || !PlayerBotPlayerPresence.global(bot) || !bot.isSpawned() || PlayerBotRoadDuty.assigned(bot)
     || PlayerBotPlayerPresence.resident(bot) || PlayerBotFindGroup.committed(bot) || session.worldExcursion()
+    || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)!=null
     || !PlayerBotWorldPlacement.idle(session) || PlayerBotWorldAscension.pending(bot)
     || PlayerBotWorldActivities.committedTravel(bot) && PlayerBotWorldActivities.questTravel(bot)
-    || now<nextPlacementAttempt.getOrDefault(id,0L) || focusProtected(session))continue;
+    || now<nextPlacementAttempt.getOrDefault(id,0L) || PlayerBotPlayerPresence.reuseCoolingDown(now,nextPresenceReuse.getOrDefault(id,0L)) || focusProtected(session))continue;
    var area=PlayerBotPlayerPresence.demand(World.getInstance().getAllPlayers(),bot.getRace(),bot.getLevel());
    if(!area.active())continue;
    eligible.add(session);areas.put(session,area);
@@ -720,13 +789,16 @@ public final class PlayerBotService {
      focusJobThread=Thread.currentThread();
      try{synchronized(session){
       if(shuttingDown || sessions.get(id)!=session || !PlayerBotPlayerPresence.enabled() || focusProtected(session) || PlayerBotRoadDuty.assigned(bot)
+       || PlayerBotPlayerPresence.resident(bot) || PlayerBotPlayerPresence.reuseCoolingDown(System.currentTimeMillis(),nextPresenceReuse.getOrDefault(id,0L))
        || PlayerBotFindGroup.committed(bot) || session.worldExcursion() || PlayerBotWorldAscension.pending(bot)
+       || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)!=null
        || PlayerBotWorldActivities.committedTravel(bot) && PlayerBotWorldActivities.questTravel(bot))return;
       var state=populationSchedule.peek();var event=state==null?null:state.events().get(id);if(event==null)return;
       // Native SQL continues to own the existing relocation event and retry deadline.
       long attempt=System.currentTimeMillis();nextPlacementAttempt.put(id,attempt+30000);
       populationSchedule.event(id,new PlayerBotPopulationSchedule.Events(event.presentUntil(),event.offlineUntil(),attempt+30000,event.placedLevel()));
       if(!PlayerBotWorldPlacement.placePresence(session,populationRandom))return;
+      nextPresenceReuse.put(id,attempt+PlayerBotPlayerPresence.REUSE_COOLDOWN_MS);
       var settings=PlayerBotPopulationPolicy.settings();
       populationSchedule.event(id,new PlayerBotPopulationSchedule.Events(event.presentUntil(),event.offlineUntil(),
        PlayerBotPopulationPolicy.deadline(attempt,populationRandom,settings.teleportMin(),settings.teleportMax()),bot.getLevel()));
@@ -743,6 +815,7 @@ public final class PlayerBotService {
  private boolean focusProtected(PlayerBotSession session) {
   var bot=session.bot();return populationManager.queueReserved(bot.getObjectId())
    || com.aionemu.gameserver.services.AutoGroupService.getInstance().isLookingForInstance(bot)
+   || com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)!=null
    || session.worldExcursion() || PlayerBotPopulationFocus.protectedActor(session.autonomous(),session.closing(),PlayerBotWorldPlacement.idle(session),
    focusHumans.stream().anyMatch(p->p.isSpawned() && p.getInstanceId()==1 && p.getWorldId()==bot.getWorldId()
     && com.aionemu.gameserver.utils.PositionUtil.getDistance(p,bot)<150),
@@ -776,12 +849,13 @@ public final class PlayerBotService {
    var demand=offMap?playerFocus.available(counts,distribution):playerFocus;
    if((offMap && shortage || !offMap && distant && playerFocus.mapTarget(b.getWorldId(),distribution)>0
     && counts.getOrDefault(b.getWorldId(),0)<=playerFocus.mapTarget(b.getWorldId(),distribution)) && now>=nextPlacementAttempt.getOrDefault(b.getObjectId(),0L)
+    && !PlayerBotPlayerPresence.reuseCoolingDown(now,nextPresenceReuse.getOrDefault(b.getObjectId(),0L))
     && demand.active() && !PlayerBotWorldAscension.pending(b) && PlayerBotWorldPlacement.focusCompatible(b.getRace(),b.getLevel(),demand)) {
     focusJobId=b.getObjectId();
     // A refused job must not leave the bot marked as being moved: its decisions skip while the mark stands.
     if(!backgroundWork.submit(ThreadPoolManager.getInstance()::executeLongRunning,()->{
      focusJobThread=Thread.currentThread();
-     try{synchronized(s){if(!shuttingDown && sessions.get(b.getObjectId())==s && !focusProtected(s))placePopulation(s,true);}}
+     try{synchronized(s){if(!shuttingDown && sessions.get(b.getObjectId())==s && !focusProtected(s) && !PlayerBotPlayerPresence.reuseCoolingDown(System.currentTimeMillis(),nextPresenceReuse.getOrDefault(b.getObjectId(),0L)))placePopulation(s,true);}}
      catch(Exception e){log.error("Player-area relocation failed for {}; native character retained",b.getName(),e);}
      finally{focusJobThread=null;focusJobId=0;worldWorkCompleted();}
     }))focusJobId=0;
@@ -918,6 +992,39 @@ public final class PlayerBotService {
  void checkpointForOwnerAction(PlayerBotSession session) throws java.sql.SQLException {
   checkpointBeforeArchive(session);
  }
+ private final java.util.Set<Integer> helpCheckpointQueued=java.util.concurrent.ConcurrentHashMap.newKeySet();
+ private final java.util.Set<Integer> helpCheckpointDirty=java.util.concurrent.ConcurrentHashMap.newKeySet();
+ /** Coalesced near-immediate checkpoint after help-request kill/loot/completion progress so the helper sees updates right away. */
+ void checkpointHelpProgress(Player requester) {
+  if(shuttingDown || requester==null || !requester.isPlayerBot())return;
+  int id=requester.getObjectId();
+  helpCheckpointDirty.add(id);
+  if(!helpCheckpointQueued.add(id))return;
+  scheduleHelpCheckpoint(id,250L,0);
+ }
+ private void scheduleHelpCheckpoint(int id,long delayMs,int attempt) {
+  ThreadPoolManager.getInstance().schedule(()->{
+   if(shuttingDown){helpCheckpointQueued.remove(id);helpCheckpointDirty.remove(id);return;}
+   var session=sessions.get(id);
+   if(session==null || session.closing()){helpCheckpointQueued.remove(id);helpCheckpointDirty.remove(id);return;}
+   if(id==focusJobId || !execution.claim(id,"help checkpoint",System.currentTimeMillis())) {
+    if(attempt<10)scheduleHelpCheckpoint(id,500L,attempt+1);
+    else{helpCheckpointQueued.remove(id);helpCheckpointDirty.remove(id);}
+    return;
+   }
+   try {
+    helpCheckpointDirty.remove(id);
+    synchronized(session) {
+     if(!shuttingDown && sessions.get(id)==session && !session.closing())PlayerBotPersistence.save(session.bot(),checkpoint(session));
+    }
+   }catch(Exception e){log.warn("Immediate help checkpoint deferred for {}: {}",session.bot().getName(),e.toString());}
+   finally {
+    execution.complete(id);
+    if(helpCheckpointDirty.remove(id) && !shuttingDown && sessions.get(id)==session && !session.closing())scheduleHelpCheckpoint(id,250L,0);
+    else helpCheckpointQueued.remove(id);
+   }
+  },delayMs);
+ }
  PlayerBotSession worldSession(Player bot){var s=sessions.get(bot.getObjectId());return s!=null && s.world() && !s.closing() ? s : null;}
 
 	private void loadWorldResident(PlayerBotWorldRoster.Resident r,boolean[] fieldRetry)throws Exception {
@@ -960,6 +1067,7 @@ public final class PlayerBotService {
 			account.setName(pool==null?"world-bot-"+r.account():pool.name());if(pool!=null){account.setMembership(pool.membership());account.setCreationDate(pool.created());}account.addPlayerAccountData(data);
 			account.setAccountWarehouse(new PlayerStorage(null,StorageType.ACCOUNT_WAREHOUSE));
 			long began=System.currentTimeMillis();bot=PlayerService.getPlayer(r.character(),account);PlayerBotPersistence.validateLoaded(bot,began);
+			com.aionemu.gameserver.services.SkillLearnService.pruneOrphanedCustomSkills(bot);
 			if(bot.isInPrison())throw new IllegalArgumentException("World bot is in prison");
 			bot.setPlayerBotOwner(bot.getObjectId());bot.setWorldBotController(0);bot.setCubeLimit();bot.setWarehouseLimit();
    // This factory state is not a completed quest. Restore it only for dedicated global advanced characters.
@@ -1008,10 +1116,11 @@ public final class PlayerBotService {
      || !PlayerBotWorldPlacement.mapEligible(DataManager.WORLD_MAPS_DATA.getTemplate(saved.map()),bot.getRace(),PlayerBotConfig.POPULATION_MAPS)
      || !queueReload && !PlayerBotWorldPlacement.focusCompatibleOnMap(bot.getRace(),bot.getLevel(),saved.map()));
    if(!safeLanding || concentrate || guardedLanding) {
-    var camp=entryCamp!=null?entryCamp:queueReload
-     ?PlayerBotWorldPlacement.chooseReserveDestination(bot.getRace(),bot.getLevel(),100,populationRandom).location()
-     :PlayerBotWorldPlacement.destination(bot.getRace(),bot.getLevel(),PlayerBotPopulationPolicy.settings().cityChance(),populationRandom);
-    if(camp==null && (focused || guardedLanding)){log.info("World bot {} admission deferred: no currently safe faction camp; saved character remains offline",r.character());return;}
+    var campSelection=entryCamp!=null?new PlayerBotWorldPlacement.Selection(entryCamp,"",0,false):queueReload
+     ?PlayerBotWorldPlacement.chooseReserveDestination(bot.getRace(),bot.getLevel(),100,populationRandom)
+     :PlayerBotWorldPlacement.chooseDestination(bot.getRace(),bot.getLevel(),PlayerBotPopulationPolicy.settings().cityChance(),populationRandom);
+    var camp=campSelection.location();
+    if(camp==null && (focused || guardedLanding || !campSelection.exhausted())){log.info("World bot {} admission deferred: {}; saved character remains offline",r.character(),campSelection.exhausted()?"no currently safe faction camp":campSelection.reason());return;}
     if(camp==null && !safeLanding)throw new IllegalStateException("Saved world position has no safe walking exit and no validated replacement camp exists; character retained");
     if(camp!=null) {
      if(PlayerBotPopulationPolicy.serverAccount(r.account()))entryCamp=camp;
@@ -1022,38 +1131,60 @@ public final class PlayerBotService {
    if(entryCamp!=null && !PlayerBotWorldPlacement.current(entryCamp)){fieldRetry[0]=warden;return;}
    if(warden && (!PlayerBotWardenBeats.field(saved.map(),saved.x(),saved.y(),saved.z())
     || PlayerBotWorldPlacement.nearHuman(saved.map(),saved.x(),saved.y(),saved.z()))){fieldRetry[0]=true;return;}
-   synchronized(this) {synchronized(session) {
-    var latestFocus=PlayerBotPopulationFocus.capture(World.getInstance().getAllPlayers());
-    if(!queueReload && !warden && PlayerBotPopulationPolicy.serverAccount(r.account()) && latestFocus.active() && !latestFocus.contains(saved.map()))return;
+   boolean global=PlayerBotPopulationPolicy.serverAccount(r.account());
+   var latestFocus=PlayerBotPopulationFocus.capture(World.getInstance().getAllPlayers());
+   int target=global?PlayerBotPopulationPolicy.target(PlayerBotConfig.POPULATION_ENABLED?populationSchedule.load().target():0,
+    PlayerBotConfig.WORLD_MAX_ACTIVE,(int)residents.values().stream().filter(resident->!PlayerBotPopulationPolicy.serverAccount(resident.account())).count())
+    :pool!=null?pool.desired():(int)residents.values().stream().filter(resident->resident.account()==r.account()).count();
+   if(global && !queueReload)target=latestFocus.target(target);
+   boolean reservedSpawn=false;
+   synchronized(this) {
+    if(!queueReload && !warden && global && latestFocus.active() && !latestFocus.contains(saved.map()))return;
+    int activeWorld=(int)sessions.values().stream().filter(PlayerBotSession::world).count()+pendingWorldSpawns.get();
+    int activeGlobal=(int)sessions.values().stream().filter(s->s.world() && PlayerBotPopulationPolicy.serverAccount(s.bot().getAccount().getId())).count()+pendingGlobalSpawns.get();
     if(shuttingDown || !PlayerBotConfig.ENABLED || !PlayerBotConfig.WORLD_ENABLED || !residents.containsKey(r.character()) || retiringWorldBots.contains(r.character())
-     || sessions.values().stream().filter(PlayerBotSession::world).count()>=PlayerBotConfig.WORLD_MAX_ACTIVE || sessions.containsKey(r.character()))return;
-    boolean global=PlayerBotPopulationPolicy.serverAccount(r.account());
-    int target=global?PlayerBotPopulationPolicy.target(PlayerBotConfig.POPULATION_ENABLED?populationSchedule.load().target():0,
-     PlayerBotConfig.WORLD_MAX_ACTIVE,(int)residents.values().stream().filter(resident->!PlayerBotPopulationPolicy.serverAccount(resident.account())).count())
-     :pool!=null?pool.desired():(int)residents.values().stream().filter(resident->resident.account()==r.account()).count();
-    if(global && !queueReload)target=latestFocus.target(target);
-    int activeWorld=(int)sessions.values().stream().filter(PlayerBotSession::world).count();
-    int activeGlobal=(int)sessions.values().stream().filter(s->s.world() && PlayerBotPopulationPolicy.serverAccount(s.bot().getAccount().getId())).count();
+     || activeWorld>=PlayerBotConfig.WORLD_MAX_ACTIVE || sessions.containsKey(r.character()) || spawningWorldBots.contains(r.character()))return;
     // Recheck after slow native loading, under the same lock as publication/manual admission.
     // Target/config/manual capacity can have changed while this character was being loaded.
     if(global && (!automaticPopulationReady || !automaticAdmissionsInitialized) || !PlayerBotPopulationPolicy.mayEnter(global,PlayerBotConfig.POPULATION_ENABLED,target,activeGlobal,activeWorld,PlayerBotConfig.WORLD_MAX_ACTIVE))return;
+    spawningWorldBots.add(r.character());
+    pendingWorldSpawns.incrementAndGet();
+    if(global)pendingGlobalSpawns.incrementAndGet();
+    reservedSpawn=true;
+   }
+   try {
     com.aionemu.gameserver.services.AetherfallBoonService.onBotEnterWorld(bot, true);
     PlayerBotHiring.loaded(bot);
     PlayerBotPass.loaded(bot);
     if(!World.getInstance().setPosition(bot,saved.map(),1,saved.x(),saved.y(),saved.z(),saved.heading()))throw new IllegalStateException("Invalid residence position");
     World.getInstance().storeObject(bot);World.getInstance().spawn(bot);bot.getController().updateZone();bot.getLifeStats().updateCurrentStats();
-     publishSession(session);homes.put(bot.getObjectId(),global?saved:repairedLanding?saved:r.home());registered=true;
-    if(PlayerBotPopulationPolicy.serverAccount(r.account())){loadedWorldCharacters++;loginRate.record(System.currentTimeMillis());}
-    nextWorldAdmission.remove(bot.getObjectId());
-    nativeLoginCompleted();
-    com.aionemu.gameserver.questEngine.QuestEngine.getInstance().onLevelChanged(bot);
-    com.aionemu.gameserver.questEngine.QuestEngine.getInstance().onEnterWorld(bot);
-    if(bot.isSpawned()) {
-     long spawned=sessions.values().stream().filter(s->s.world() && s.bot().isSpawned() && !s.closing())
-      .filter(s->global?PlayerBotPopulationPolicy.serverAccount(s.bot().getAccount().getId()):s.bot().getAccount().getId()==r.account()).count();
-     log.info("[{}/{}] World bot spawned: {} ({}) {} level {} map {} instance {} at {}, {}, {}",spawned,target,bot.getName(),bot.getObjectId(),bot.getRace(),bot.getLevel(),bot.getWorldId(),bot.getInstanceId(),bot.getX(),bot.getY(),bot.getZ());
+    synchronized(this) {
+     synchronized(session) {
+      if(shuttingDown || !PlayerBotConfig.ENABLED || !PlayerBotConfig.WORLD_ENABLED || !residents.containsKey(r.character()) || retiringWorldBots.contains(r.character()) || sessions.containsKey(r.character()))return;
+      publishSession(session);homes.put(bot.getObjectId(),global?saved:repairedLanding?saved:r.home());registered=true;
+      if(global){loadedWorldCharacters++;loginRate.record(System.currentTimeMillis());}
+      nextWorldAdmission.remove(bot.getObjectId());
+      nativeLoginCompleted();
+     }
     }
-   }}
+    synchronized(session) {
+     if(sessions.get(bot.getObjectId())==session && !session.closing()) {
+      com.aionemu.gameserver.questEngine.QuestEngine.getInstance().onLevelChanged(bot);
+      com.aionemu.gameserver.questEngine.QuestEngine.getInstance().onEnterWorld(bot);
+      if(bot.isSpawned()) {
+       long spawned=sessions.values().stream().filter(s->s.world() && s.bot().isSpawned() && !s.closing())
+        .filter(s->global?PlayerBotPopulationPolicy.serverAccount(s.bot().getAccount().getId()):s.bot().getAccount().getId()==r.account()).count();
+       log.info("[{}/{}] World bot spawned: {} ({}) {} level {} map {} instance {} at {}, {}, {}",spawned,target,bot.getName(),bot.getObjectId(),bot.getRace(),bot.getLevel(),bot.getWorldId(),bot.getInstanceId(),bot.getX(),bot.getY(),bot.getZ());
+      }
+     }
+    }
+   } finally {
+    if(reservedSpawn) {
+     spawningWorldBots.remove(r.character());
+     pendingWorldSpawns.decrementAndGet();
+     if(global)pendingGlobalSpawns.decrementAndGet();
+    }
+   }
 			// Native roster/cache notifications may load legion data; keep them outside the shared monitor.
 			synchronized(session) {
 				if(sessions.get(bot.getObjectId())==session && !session.closing() && bot.isSpawned())PlayerBotLegionPresence.entered(bot);
@@ -1165,10 +1296,13 @@ public final class PlayerBotService {
    try {synchronized(a){synchronized(b){
     if(!current(a) || !current(b) || !PlayerBotFindGroup.canJoin(leader,member))return false;
     if(PlayerBotFindGroup.recruitmentController(leader)!=controller || !(a.autonomous() || a.owner()==controller))return false;
+    if(controller!=null && (!controller.isOnline() || controller.isDead() || controller.getRace()!=member.getRace()
+     || companions(controller).size()>=Math.min(5,PlayerBotRaidPolicy.limit()) || !PlayerBotFindGroup.canAdoptForPost(controller,leader)))return false;
     var inviter=leader.getPlayerGroup()==null?leader:leader.getPlayerGroup().getLeaderObject();
     new com.aionemu.gameserver.model.team.group.events.PlayerGroupInvite(inviter).acceptRequest(inviter,member);
     if(!PlayerBotTeams.same(leader,member))return false;
     if(controller!=null && !adoptFindGroupMember(controller,member)) {
+     PlayerBotFindGroup.joinFailed(member);
      PlayerGroupService.removePlayer(member);
      return false;
     }
@@ -1255,6 +1389,7 @@ public final class PlayerBotService {
    && (PlayerBotHiring.paidControl(p,s.bot()) || PlayerBotFindGroup.freeHelpControl(p,s.bot()))).findFirst().orElse(null);
 	}
 	public void controllerLogout(Player owner) {
+		PlayerBotSieges.playerLogout(owner.getObjectId());
 		for(var s:companions(owner)) {
 			if(!s.world()){dismiss(s);continue;}
 			synchronized(this){if(sessions.get(s.bot().getObjectId())==s){PlayerBotHiring.released(s.bot(),"DISCONNECTED");if(PlayerBotHiring.shouldRelease(s,System.currentTimeMillis()))releaseWorldControl(s);}}
@@ -1335,6 +1470,7 @@ public final class PlayerBotService {
 			bot = PlayerService.getPlayer(id, account);
 			try { PlayerBotPersistence.validateLoaded(bot, loadStarted); }
 			catch (java.sql.SQLException e) { throw new IllegalArgumentException("Companion data could not be loaded completely. Check server logs before recruiting it.", e); }
+			com.aionemu.gameserver.services.SkillLearnService.pruneOrphanedCustomSkills(bot);
 			if (generated && !bot.getPlayerClass().isStartingClass()) bot.getCommonData().setDaeva(true);
 			if (bot.isInPrison()) throw new IllegalArgumentException("Leave prison before recruiting this character.");
 			PlayerBotPersistence.Home home = PlayerBotPersistence.Home.of(bot);
@@ -1545,6 +1681,8 @@ public final class PlayerBotService {
    if(saveTask==null || saveTask.isCancelled())saveTask=ThreadPoolManager.getInstance().schedule(this::runSave,1000);
    if(companionTask==null || companionTask.isCancelled())companionTask=companionClock.schedule(this::runCompanionTick,100,java.util.concurrent.TimeUnit.MILLISECONDS);
    if(companionSaveTask==null || companionSaveTask.isCancelled())companionSaveTask=companionClock.schedule(this::runCompanionSave,1000,java.util.concurrent.TimeUnit.MILLISECONDS);
+   log.info("Playerbot workers initialized (cores={}, dbMax={}): active={}, awake={}, dormant={}, overflow={}, companionShards={}, checkpoints={}",
+    CPU_CORES,DB_POOL_MAX,ACTIVE_WORLD_WORKERS,AUTONOMOUS_WORKERS,DORMANT_WORKERS,OVERFLOW_WORKERS,COMPANION_SHARDS,CHECKPOINT_WORKERS);
   }
  }
  private void runCompanionTick() {
@@ -1568,7 +1706,24 @@ public final class PlayerBotService {
    pass.observe(session,id,decisions.due(id,session.reactionDelay(),now),true,true,decisionWork(session),slots,now,reportLag);
   }
   pass.finish();
-  for(var ready:pass.ready().values())controlledWork.submit(companionWorker,()->decide(ready));
+  var controlledReady=pass.ready().values();
+  if(companionShards==null || companionShards.isEmpty() || companionShards.size()==1) {
+   for(var ready:controlledReady)controlledWork.submit(companionWorker,()->decide(ready));
+  } else {
+   int shardCount=companionShards.size();
+   var byShard=new LinkedHashMap<Integer,List<PlayerBotDecisionSchedule.Ready<PlayerBotSession>>>();
+   for(var ready:controlledReady)for(var entry:ready) {
+    int shard=Math.floorMod(entry.value().owner().getObjectId(),shardCount);
+    byShard.computeIfAbsent(shard,_->new ArrayList<>()).add(entry);
+   }
+   for(var entry:byShard.entrySet()) {
+    int shard=entry.getKey();
+    if(!companionShardBusy.compareAndSet(shard,0,1))continue;
+    var batch=List.copyOf(entry.getValue());
+    if(!controlledWork.submit(companionShards.get(shard),()->{try{decide(batch);}finally{companionShardBusy.set(shard,0);}}))
+     companionShardBusy.set(shard,0);
+   }
+  }
   if(reportLag && pass.lateCount()>0) {
    var oldest=pass.oldest();
    log.warn("Companion decision backlog: {} actors overdue >=5s; oldest {} ({}) overdue {}ms; companion worker busy {}; activity: {}",
@@ -1582,16 +1737,21 @@ public final class PlayerBotService {
   try{pass=tickPass(System.currentTimeMillis());}finally{synchronized(schedulerLock){if(!shuttingDown) {
    // Reuse immutable deadlines; only the world lane states need a fresh check.
    long earliest=pass==null?Long.MAX_VALUE:pass.earliest(lane->!lane.busy());
-   boolean running=pass!=null && pass.saturated() || activeWorldWork.busy() || autonomousWork.busy();
+   boolean running=pass!=null && pass.saturated() || activeWorldWork.busy();
    task=ThreadPoolManager.getInstance().schedule(this::runTick,PlayerBotDecisionSchedule.delay(System.currentTimeMillis(),earliest,PlayerBotDecisionSchedule.maximum(PlayerBotConfig.TICK_MS,running)));
   }}}
  }
  private void runSave() {
-  try{checkpointWork.submit(ThreadPoolManager.getInstance()::executeLongRunning,this::saveAll);}
-  finally{synchronized(schedulerLock){if(!shuttingDown)saveTask=ThreadPoolManager.getInstance().schedule(this::runSave,100);}}
+  long delay=100;
+  try{
+   int free=checkpointWork.available();
+   if(free>0)saveAll(false,free);
+   if(checkpoints.hasDue(System.currentTimeMillis()))delay=25;
+  }
+  finally{synchronized(schedulerLock){if(!shuttingDown)saveTask=ThreadPoolManager.getInstance().schedule(this::runSave,delay);}}
  }
  private void runCompanionSave() {
-  try{companionCheckpointWork.submit(ThreadPoolManager.getInstance()::executeLongRunning,()->saveAll(true));}
+  try{companionCheckpointWork.submit(checkpointExecutor,()->saveAll(true));}
   finally{synchronized(schedulerLock){if(!shuttingDown)companionSaveTask=companionClock.schedule(this::runCompanionSave,100,java.util.concurrent.TimeUnit.MILLISECONDS);}}
  }
  private void tick() {tickPass(System.currentTimeMillis());}
@@ -1619,38 +1779,75 @@ public final class PlayerBotService {
     loadWorldResidents();reportWorldPopulation();
    }});
   }
-  reservations.values().removeIf(r->r.until()<now);
-  if(now>=nextScheduleCleanup){nextScheduleCleanup=now+1000;decisions.retain(sessions.keySet());}
-  int activeSlots=activeWorldWork.available(),idleSlots=autonomousWork.available();
+  if(now>=nextScheduleCleanup){nextScheduleCleanup=now+1000;reservations.values().removeIf(r->r.until()<now);decisions.retain(sessions.keySet());suspendedActors.retainAll(sessions.keySet());awakeSessions.keySet().retainAll(sessions.keySet());sleepingSessions.keySet().retainAll(sessions.keySet());}
+  // Fast path: skip sleeping bots on 25-200 ms hot ticks; sweep sleepers every 500 ms or when sessions membership changes.
+  if(now>=nextSleepSweep || sessions.size()!=awakeSessions.size()+sleepingSessions.size()+controlledSessions.size()) {
+   nextSleepSweep=now+SLEEP_SWEEP_MS;
+   for(var session:sessions.values()) {
+    int id=session.bot().getObjectId();
+    if(!session.autonomous()){awakeSessions.remove(id);sleepingSessions.remove(id);continue;}
+    var sleeper=sleepingSessions.get(id);
+    if(sleeper==session) {
+     if(session.closing() || !session.dormant() || session.bot().getController().isInCombat() || session.needsDecision(now)) {
+      sleepingSessions.remove(id,session);awakeSessions.put(id,session);suspendedActors.remove(id);
+     }
+    } else {
+     sleepingSessions.remove(id);awakeSessions.put(id,session);
+    }
+   }
+   awakeSessions.keySet().retainAll(sessions.keySet());
+   sleepingSessions.keySet().retainAll(sessions.keySet());
+  }
+  int activeSlots=activeWorldWork.available(),idleSlots=autonomousWork.available(),dormantSlots=dormantWork.available();
   boolean overflow=activeSlots==0 && worldOverflowWork.available()>0;
-  var pass=new PlayerBotDecisionSchedule.Pass<PlayerBotSession,PlayerBotBackgroundWork>(activeSlots==0 || idleSlots==0);
+  var pass=new PlayerBotDecisionSchedule.Pass<PlayerBotSession,PlayerBotBackgroundWork>(activeSlots==0);
   boolean reportLag=now>=nextDecisionLagReport;
-  for(var session:sessions.values()) {
+  for(var session:awakeSessions.values()) {
    int id=session.bot().getObjectId();
-   if(!session.autonomous() || session.closing() || id==focusJobId || execution.busy(id) || sessions.get(id)!=session)continue;
+   if(!session.autonomous() || sessions.get(id)!=session){awakeSessions.remove(id,session);continue;}
+   if(session.closing() || id==focusJobId || execution.busy(id))continue;
    // Sleeping actors own no decision lane or terrain ticket. Observe only map
    // presence until a human arrives or a player takes control of the actor.
-   if(!session.needsDecision()){decisions.suspend(id);continue;}
+   if(!session.needsDecision(now)){
+    if(!suspendedActors.contains(id) && suspendedActors.add(id))decisions.suspend(id);
+    if(session.dormant()){awakeSessions.remove(id,session);sleepingSessions.put(id,session);}
+    continue;
+   }
+   if(suspendedActors.contains(id))suspendedActors.remove(id);
    long reaction=session.reactionDelay();
-   boolean active=reaction<=500 || session.bot().isLooting();
-   var lane=active?activeWorldWork:autonomousWork;
-   int slots=active?activeSlots:idleSlots;
+   boolean dormantTurn=session.dormant() && !PlayerBotWorldActivity.allowed(session) && !session.settlingCombat() && !PlayerBotWater.endangered(session.bot());
+   boolean active=!dormantTurn && (reaction<=500 || session.bot().isLooting());
+   var lane=active?activeWorldWork:dormantTurn?dormantWork:autonomousWork;
+   int slots=active?activeSlots:dormantTurn?dormantSlots:idleSlots;
    long due=decisions.due(id,reaction,now);
    pass.observe(session,id,due,false,active,lane,slots,now,reportLag);
-   if(active && overflow)pass.observeOverflow(session,id,due,now);
+   if(active && overflow && !overflowInFlight.contains(id))pass.observeOverflow(session,id,due,now);
   }
   pass.finish();
+  drainBackgroundMarket();
   // An idle route/SQL operation must not own the lane of every fighting bot.
+  // Sleeping SQL/profession/market turns run on dormantWork so they cannot stall awake bots.
   // World decisions cannot use the companion worker; actor exclusion protects transitions.
-  for(var lane:pass.ready().entrySet())for(var batch:PlayerBotDecisionSchedule.batches(lane.getValue(),lane.getKey().available()))
-   lane.getKey().submit(ThreadPoolManager.getInstance()::executeLongRunning,()->decide(batch));
+  for(var lane:pass.ready().entrySet()) {
+   var executor=lane.getKey()==activeWorldWork?activeWorldExecutor:lane.getKey()==dormantWork?dormantExecutor:autonomousExecutor;
+   for(var batch:PlayerBotDecisionSchedule.batches(lane.getValue(),lane.getKey().available()))
+    lane.getKey().submit(executor,()->decide(batch));
+  }
   var overdue=pass.overflow();
-  if(overdue!=null)worldOverflowWork.submit(worldOverflowWorker,()->decide(List.of(overdue)));
+  if(overdue!=null && overflowInFlight.add(overdue.id())) {
+   try {
+    if(!worldOverflowWork.submit(worldOverflowWorker,()->{try{decide(List.of(overdue));}finally{overflowInFlight.remove(overdue.id());}}))
+     overflowInFlight.remove(overdue.id());
+   } catch (RuntimeException | Error e) {
+    overflowInFlight.remove(overdue.id());
+    throw e;
+   }
+  }
   if(reportLag){
    if(pass.lateCount()>0){
     var oldest=pass.oldest();
-    log.warn("World playerbot decision backlog: {} active actors overdue >=5s; oldest {} ({}) overdue {}ms; active-world/idle lanes at capacity {}/{}; active-world workers {}/4; overflow worker busy {}; activity: {}",
-     pass.lateCount(),oldest.value().bot().getName(),oldest.id(),now-oldest.due(),activeSlots==0,idleSlots==0,activeWorldWork.running(),worldOverflowWork.busy(),oldest.value().activitySummary());
+    log.warn("World playerbot decision backlog: {} active actors overdue >=5s; oldest {} ({}) overdue {}ms; active/awake/dormant full {}/{}/{}; active workers {}/{}; overflow busy {}; activity: {}",
+     pass.lateCount(),oldest.value().bot().getName(),oldest.id(),now-oldest.due(),activeSlots==0,idleSlots==0,dormantSlots==0,activeWorldWork.running(),ACTIVE_WORLD_WORKERS,worldOverflowWork.busy(),oldest.value().activitySummary());
     nextDecisionLagReport=now+30000;
    }
   }
@@ -1661,8 +1858,7 @@ public final class PlayerBotService {
   for(var candidate:ready) {
    var session=candidate.value();int id=session.bot().getObjectId();
    if(!execution.claim(id,"decision",System.currentTimeMillis()))continue;
-   long actorBegan=System.nanoTime(),actorCpuBegan=decisionCpuTime(),sessionWait=0,tickMs=0,dismissMs=0,gcBegan=gcMillis();boolean dismiss=false;
-   long[] waitsBegan=decisionWaits();
+   long actorBegan=System.nanoTime(),actorCpuBegan=decisionCpuTime(),sessionWait=0,tickMs=0,dismissMs=0;boolean dismiss=false;
    boolean decided=false;
    try {
     if(shuttingDown || sessions.get(id)!=session || session.closing() || id==focusJobId || candidate.controlled()==session.autonomous())continue;
@@ -1745,43 +1941,72 @@ public final class PlayerBotService {
     }
     if(dismiss){long dismissBegan=System.nanoTime();try{dismiss(session);}finally{dismissMs=(System.nanoTime()-dismissBegan)/1_000_000L;}}
    }finally {
-    if(decided)decisions.complete(id,System.currentTimeMillis());execution.complete(id);
+    if(decided){decisions.complete(id,System.currentTimeMillis());suspendedActors.remove(id);}execution.complete(id);
     long elapsedNanos=System.nanoTime()-actorBegan,elapsed=elapsedNanos/1_000_000L;
     if(decided){long cpuNow=decisionCpuTime();PlayerBotActivityMetrics.decision(session.bot(),actorCpuBegan<0 || cpuNow<0?-1:cpuNow-actorCpuBegan,elapsedNanos);}
     if(elapsed>1000){
      long cpuEnd=decisionCpuTime(),cpu=actorCpuBegan<0 || cpuEnd<0?-1:(cpuEnd-actorCpuBegan)/1_000_000L;
-     long[] waitsEnd=decisionWaits();long blocked=waitsBegan[0]<0 || waitsEnd[0]<0?-1:waitsEnd[0]-waitsBegan[0],waited=waitsBegan[1]<0 || waitsEnd[1]<0?-1:waitsEnd[1]-waitsBegan[1];
-     // Wall time minus CPU is waiting: monitors (blocked), parks/sleeps/IO futures (waited), GC pauses, or DB/socket IO (the rest).
-     log.warn("Playerbot {} ({}) decision took {}ms; CPU {}ms; session-lock wait {}ms; tick {}ms; dismiss {}ms; blocked {}ms; waited {}ms; GC {}ms; activity: {}",
-      session.bot().getName(),id,elapsed,cpu,sessionWait,tickMs,dismissMs,blocked,waited,gcMillis()-gcBegan,session.activitySummary());
+     log.warn("Playerbot {} ({}) decision took {}ms; CPU {}ms; session-lock wait {}ms; tick {}ms; dismiss {}ms; activity: {}",
+      session.bot().getName(),id,elapsed,cpu,sessionWait,tickMs,dismissMs,session.activitySummary());
     }
    }
-   if(System.nanoTime()-began>=50_000_000L)break;
+   if(System.nanoTime()-began>=250_000_000L)break;
   }
  }
  private void saveAll() {saveAll(false);}
- private void saveAll(boolean controlled) {
-  if(shuttingDown)return;
+ private void saveAll(boolean controlled) {saveAll(controlled,1);}
+ private void saveAll(boolean controlled,int maxSlots) {
+  if(shuttingDown || maxSlots<=0)return;
+  long now=System.currentTimeMillis();
   long interval=PlayerBotCheckpointSchedule.interval(PlayerBotConfig.SAVE_SECONDS);
   var schedule=controlled?companionCheckpoints:checkpoints;
   var actors=controlled?controlledSessions:sessions;
-  Integer id=schedule.next(actors.keySet(),System.currentTimeMillis(),interval,key->{var s=actors.get(key);return s!=null && controlled!=s.autonomous() && !execution.busy(key) && key!=focusJobId;});
-  if(!controlled && id==null)for(var entry:retireQueue.entrySet())if(entry.getValue()<=System.currentTimeMillis()) {
-   int retiring=entry.getKey();var s=sessions.get(retiring);
-   if(s==null){retireQueue.remove(retiring);continue;}
-   if(retiring==focusJobId || !execution.claim(retiring,"retirement",System.currentTimeMillis()))continue;
-   try{synchronized(s){if(s.closing() || (expiryRetirements.contains(retiring)?populationRetirementAllowed(s):PlayerBotWorldPlacement.idle(s)))dismiss(s);}}finally{execution.complete(retiring);if(sessions.containsKey(retiring))retireQueue.put(retiring,System.currentTimeMillis()+5000);else retireQueue.remove(retiring);}
+  var due=schedule.nextBatch(actors.keySet(),now,interval,maxSlots,key->{var s=actors.get(key);return s!=null && controlled!=s.autonomous() && !execution.busy(key) && key!=focusJobId;});
+  if(due.isEmpty()) {
+   if(!controlled)for(var entry:retireQueue.entrySet())if(entry.getValue()<=now) {
+    int retiring=entry.getKey();var s=sessions.get(retiring);
+    if(s==null){retireQueue.remove(retiring);continue;}
+    if(retiring==focusJobId || !execution.claim(retiring,"retirement",now))continue;
+    if(!checkpointWork.submit(checkpointExecutor,()->{
+     try{synchronized(s){if(s.closing() || (expiryRetirements.contains(retiring)?populationRetirementAllowed(s):PlayerBotWorldPlacement.idle(s)))dismiss(s);}}
+     finally{execution.complete(retiring);if(sessions.containsKey(retiring))retireQueue.put(retiring,System.currentTimeMillis()+5000);else retireQueue.remove(retiring);}
+    }))execution.complete(retiring);
+    return;
+   }
    return;
   }
-  // A busy actor cannot monopolize the checkpoint schedule either.
-  if(id==null)return;
-  var session=sessions.get(id);if(session==null || !execution.claim(id,"checkpoint",System.currentTimeMillis()))return;
+  for(int id:due) {
+   var session=sessions.get(id);if(session==null || !execution.claim(id,"checkpoint",now))continue;
+   if(controlled) {
+    saveOne(controlled,schedule,interval,id,session);
+   } else if(!checkpointWork.submit(checkpointExecutor,()->saveOne(false,schedule,interval,id,session))) {
+    execution.complete(id);
+    break;
+   }
+  }
+ }
+ private void saveOne(boolean controlled,PlayerBotCheckpointSchedule schedule,long interval,int id,PlayerBotSession session) {
+  long nextInterval=interval;
   try {
    if(controlled==session.autonomous())return;
-   if(session.closing()) {if(sessions.get(id)==session)dismiss(session);}
-   else synchronized(session){if(!shuttingDown && sessions.get(id)==session && !session.closing())PlayerBotPersistence.save(session.bot(),checkpoint(session));}
+   if(session.closing()) {if(sessions.get(id)==session)dismiss(session);return;}
+   // Capture an immutable save DTO under the session monitor, then execute JDBC off-monitor under per-bot saveLock.
+   // Controlled companions with dirty inventory keep the session monitor so concurrent owner equip() cannot race.
+   PlayerBotPersistence.PeriodicSnapshot offMonitor=null;
+   synchronized(session) {
+    if(shuttingDown || sessions.get(id)!=session || session.closing())return;
+    if(session.dormant())nextInterval=Math.max(interval,600_000L);
+    var snapshot=PlayerBotPersistence.capturePeriodic(session.bot(),checkpoint(session));
+    if(snapshot==null)return;
+    if(controlled && snapshot.hasInventoryOrStones) {
+     PlayerBotPersistence.commitPeriodic(snapshot,()->!shuttingDown && sessions.get(id)==session && !session.closing());
+     return;
+    }
+    offMonitor=snapshot;
+   }
+   PlayerBotPersistence.commitPeriodic(offMonitor,()->!shuttingDown && sessions.get(id)==session && !session.closing());
   }catch(Exception e){log.error("Companion periodic save failed for {}",session.bot().getName(),e);}
-  finally{schedule.complete(id,System.currentTimeMillis(),interval);execution.complete(id);}
+  finally{schedule.complete(id,System.currentTimeMillis(),nextInterval);execution.complete(id);}
  }
 
 	public void dismissAll(Player owner) { companions(owner).forEach(this::dismiss); }
@@ -1791,6 +2016,7 @@ public final class PlayerBotService {
 	/** Resolve current state at effect application too, so an area attack cannot hit a newly arrived player. */
 	public static boolean allowsTarget(Player bot, com.aionemu.gameserver.model.gameobjects.Creature target) {
 		if (!bot.isPlayerBot()) return true;
+		if (target == null) return false;
 		if (target instanceof com.aionemu.gameserver.model.gameobjects.Npc npc
 			&& (npc.isFlag() || !PlayerBotTargetEligibility.visible(bot,npc))) return false;
 		PlayerBotSession active=getInstance().session(bot.getObjectId());
@@ -1907,7 +2133,9 @@ public final class PlayerBotService {
 				}
 				bot.getLifeStats().cancelAllTasks();
 				bot.getEffectController().removeNonStorableEffectsForLogout();
+				populationManager.flushBeforeSave(bot);
 				PlayerBotPersistence.save(bot, checkpoint(session));
+				PlayerBotPersistence.forgetSaved(bot.getObjectId());
 				com.aionemu.gameserver.services.AetherfallBoonService.onLogout(bot);
 				PlayerBotCollectionRenown.close(bot);
 				com.aionemu.gameserver.services.SeasonPassService.releaseCompanion(bot);
@@ -1918,8 +2146,8 @@ public final class PlayerBotService {
 				bot.getEffectController().removeAllEffects(true);
 				World.getInstance().removeObject(bot);
 				bot.getCommonData().setOnline(false);
-				sessions.remove(bot.getObjectId()); controlledSessions.remove(bot.getObjectId(),session); homes.remove(bot.getObjectId()); nextPlacementAttempt.remove(bot.getObjectId());
-				decisions.forget(bot.getObjectId());
+				sessions.remove(bot.getObjectId()); controlledSessions.remove(bot.getObjectId(),session); awakeSessions.remove(bot.getObjectId()); sleepingSessions.remove(bot.getObjectId()); homes.remove(bot.getObjectId()); nextPlacementAttempt.remove(bot.getObjectId()); nextPresenceReuse.remove(bot.getObjectId());
+				decisions.forget(bot.getObjectId()); suspendedActors.remove(bot.getObjectId());
 				session.lease().close();
 				if (session.owner().isOnline()) {
 					if (!session.generated() && !session.world()) {
@@ -1959,12 +2187,13 @@ public final class PlayerBotService {
 
 	public void shutdown() {
 		synchronized(this) {
-			shuttingDown = true; backgroundWork.close();loginWork.close();controlledWork.close();activeWorldWork.close();worldOverflowWork.close();autonomousWork.close();maintenanceWork.close();checkpointWork.close();companionCheckpointWork.close();teamWork.close();
+			shuttingDown = true; backgroundWork.close();loginWork.close();controlledWork.close();activeWorldWork.close();worldOverflowWork.close();autonomousWork.close();if(dormantWork!=null)dormantWork.close();maintenanceWork.close();checkpointWork.close();companionCheckpointWork.close();teamWork.close();
 			if (task != null) task.cancel(false);
 			if (saveTask != null) saveTask.cancel(false);
 			if (companionTask != null) companionTask.cancel(false);
 			if (companionSaveTask != null) companionSaveTask.cancel(false);
 			companionClock.shutdown();companionWorker.shutdown();
+			if (companionShards != null) for(var shard:companionShards)if(shard!=null)shard.shutdown();
 		}
 		log.info("Playerbot shutdown started: closing Find Group and draining bot work");
 		PlayerBotFindGroup.shutdown();
@@ -1973,10 +2202,14 @@ public final class PlayerBotService {
 		boolean interrupted = false;
 		if (backgroundWork.busy() || loginWork.running() > 0) log.info("Waiting for pending playerbot creation/load cleanup before shutdown");
 		for (;;) {
-			try { controlledWork.awaitCompletion();activeWorldWork.awaitCompletion();worldOverflowWork.awaitCompletion();autonomousWork.awaitCompletion();maintenanceWork.awaitCompletion();checkpointWork.awaitCompletion();companionCheckpointWork.awaitCompletion();backgroundWork.awaitCompletion();loginWork.awaitCompletion();teamWork.awaitCompletion(); break; }
+			try { controlledWork.awaitCompletion();activeWorldWork.awaitCompletion();worldOverflowWork.awaitCompletion();autonomousWork.awaitCompletion();if(dormantWork!=null)dormantWork.awaitCompletion();maintenanceWork.awaitCompletion();checkpointWork.awaitCompletion();companionCheckpointWork.awaitCompletion();backgroundWork.awaitCompletion();loginWork.awaitCompletion();teamWork.awaitCompletion(); break; }
 			catch (InterruptedException e) { interrupted = true; }
 		}
-		worldOverflowWorker.shutdown();
+		if (activeWorldExecutor != null) activeWorldExecutor.shutdown();
+		if (autonomousExecutor != null) autonomousExecutor.shutdown();
+		if (dormantExecutor != null) dormantExecutor.shutdown();
+		if (worldOverflowWorker != null) worldOverflowWorker.shutdown();
+		if (checkpointExecutor != null) checkpointExecutor.shutdown();
 		if (loginExecutor != null) loginExecutor.shutdown(); // Drained above; queued logins were discarded by close().
 		int count = sessions.size();
   focusJobId=0;focusJobThread=null; // A queued focus callback may have been cancelled by close(); draining is complete.

@@ -110,7 +110,7 @@ final class CentralMarketBrowse {
     private static Index index(List<ItemTemplate> source) {
         Index found=cached; if(found!=null && found.source()==source) return found;
         List<Entry> entries=new ArrayList<>();
-        for(var t:source) {String type=type(t);entries.add(new Entry(t,browseCategory(t,type),type,slot(t),t.getItemQuality()==null?"COMMON":t.getItemQuality().name(),t.getName().toLowerCase(Locale.ROOT)));}
+        for(var t:source) {String type=type(t);entries.add(new Entry(t,browseCategory(t,type),type,slot(t),t.getItemQuality()==null?"COMMON":t.getItemQuality().name(),LocalizedSearchNames.searchText(t.getName(),t.getL10nId())));}
         List<Map<String,Object>> tree=new ArrayList<>();
         for(String category:CATEGORIES) {
             var counts=entries.stream().filter(e->e.category().equals(category)).collect(Collectors.groupingBy(Entry::type,TreeMap::new,Collectors.counting()));

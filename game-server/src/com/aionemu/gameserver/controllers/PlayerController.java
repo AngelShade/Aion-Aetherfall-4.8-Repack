@@ -94,23 +94,29 @@ public class PlayerController extends CreatureController<Player> {
 	@Override
 	public void see(VisibleObject object) {
 		super.see(object);
+		boolean online = getOwner().isOnline();
 		if (object instanceof Creature creature) {
 			if (creature instanceof Npc npc) {
-				PacketSendUtility.sendPacket(getOwner(), new SM_NPC_INFO(npc, getOwner()));
+				if (online)
+					PacketSendUtility.sendPacket(getOwner(), new SM_NPC_INFO(npc, getOwner()));
 				if (npc instanceof Kisk) {
-					if (getOwner().getRace() == ((Kisk) npc).getOwnerRace())
+					if (online && getOwner().getRace() == ((Kisk) npc).getOwnerRace())
 						PacketSendUtility.sendPacket(getOwner(), new SM_KISK_UPDATE((Kisk) npc));
 				} else {
 					QuestEngine.getInstance().onAtDistance(new QuestEnv(npc, getOwner(), 0));
 				}
 				DropService.getInstance().see(getOwner(), npc);
 			} else if (creature instanceof Player player) {
-				sendPlayerInfoPackets(player);
+				if (online)
+					sendPlayerInfoPackets(player);
 			} else if (creature instanceof Summon) {
-				PacketSendUtility.sendPacket(getOwner(), new SM_NPC_INFO((Summon) creature, getOwner()));
+				if (online)
+					PacketSendUtility.sendPacket(getOwner(), new SM_NPC_INFO((Summon) creature, getOwner()));
 			}
-			if (!creature.getEffectController().isEmpty())
+			if (online && !creature.getEffectController().isEmpty())
 				PacketSendUtility.sendPacket(getOwner(), new SM_ABNORMAL_EFFECT(creature));
+		} else if (!online) {
+			return;
 		} else if (object instanceof Gatherable || object instanceof StaticObject) {
 			PacketSendUtility.sendPacket(getOwner(), new SM_GATHERABLE_INFO(object));
 		} else if (object instanceof Pet pet) {
@@ -136,7 +142,7 @@ public class PlayerController extends CreatureController<Player> {
 	@Override
 	public void notSee(VisibleObject object, ObjectDeleteAnimation animation) {
 		super.notSee(object, animation);
-		if (!getOwner().isSpawned()) // player is teleporting, no need to send deletion packets
+		if (!getOwner().isSpawned() || !getOwner().isOnline()) // player is teleporting or headless bot, no need to construct deletion packets
 			return;
 		if (object instanceof Pet) {
 			PacketSendUtility.sendPacket(getOwner(), new SM_PET(object.getObjectId(), animation));
@@ -154,8 +160,12 @@ public class PlayerController extends CreatureController<Player> {
 	@Override
 	public void onTargetChanged(VisibleObject oldTarget, VisibleObject newTarget) {
 		super.onTargetChanged(oldTarget, newTarget);
-		PacketSendUtility.sendPacket(getOwner(), new SM_TARGET_SELECTED(newTarget));
-		PacketSendUtility.broadcastToSightedPlayers(getOwner(), new SM_TARGET_UPDATE(getOwner()));
+		if (getOwner().isOnline()) {
+			PacketSendUtility.sendPacket(getOwner(), new SM_TARGET_SELECTED(newTarget));
+			PacketSendUtility.broadcastToSightedPlayers(getOwner(), new SM_TARGET_UPDATE(getOwner()));
+		} else if (getOwner().getKnownList().findObject(ko -> ko.isVisible() && ko.get() instanceof Player p && p.isOnline()) != null) {
+			PacketSendUtility.broadcastToSightedPlayers(getOwner(), new SM_TARGET_UPDATE(getOwner()));
+		}
 	}
 
 	@Override
@@ -173,6 +183,8 @@ public class PlayerController extends CreatureController<Player> {
 	}
 
 	public void updateNearbyQuests() {
+		if (!getOwner().isOnline())
+			return;
 		Map<Integer, Integer> nearbyQuestList = new HashMap<>();
 		for (int questId : getOwner().getPosition().getMapRegion().getParent().getQuestIds()) {
 			if (QuestService.checkStartConditions(getOwner(), questId, false, 2, false, false, false))
@@ -182,6 +194,8 @@ public class PlayerController extends CreatureController<Player> {
 	}
 
 	public void updateRepeatableQuests() {
+		if (!getOwner().isOnline())
+			return;
 		List<Integer> reapeatQuestList = new ArrayList<>();
 		for (int questId : getOwner().getPosition().getMapRegion().getParent().getQuestIds()) {
 			QuestTemplate template = DataManager.QUEST_DATA.getQuestById(questId);
@@ -310,7 +324,7 @@ public class PlayerController extends CreatureController<Player> {
 
 		scheduleShowResurrectionOptions();
 
-		if (player.getPosition().getWorldMapInstance().getInstanceHandler().onDie(player, lastAttacker))
+		if (player.getPosition().getWorldMapInstance().getInstanceHandler().onDie(player, master != null ? master : lastAttacker))
 			return;
 
 		MapRegion mapRegion = player.getPosition().getMapRegion();
@@ -499,6 +513,8 @@ public class PlayerController extends CreatureController<Player> {
 	public void onStopMove() {
 		super.onStopMove();
 		PlayerMoveTaskManager.getInstance().removePlayer(getOwner());
+		if (getOwner().getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController botMove)
+			botMove.onExternalStopMove();
 		cancelCurrentSkill(null);
 		updateZone();
 	}

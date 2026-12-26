@@ -75,6 +75,15 @@ public class RatesConfig {
 	@Property(key = "gameserver.rates.dp.pvp", defaultValue = "1.0, 2.0")
 	public static float[] DP_PVP_RATES;
 
+	@Property(key = "gameserver.dp.pve.in_combat", defaultValue = "false")
+	public static boolean DP_PVE_IN_COMBAT;
+
+	@Property(key = "gameserver.dp.pve.in_combat.multiplier", defaultValue = "1.0")
+	public static float DP_PVE_IN_COMBAT_MULTIPLIER;
+
+	@Property(key = "gameserver.dp.pve.in_combat.boss_multiplier", defaultValue = "1.0")
+	public static float DP_PVE_IN_COMBAT_BOSS_MULTIPLIER;
+
 	@Property(key = "gameserver.rates.kinah.quest", defaultValue = "1.0, 2.0")
 	public static float[] QUEST_KINAH_RATES;
 

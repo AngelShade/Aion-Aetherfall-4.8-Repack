@@ -32,6 +32,12 @@ public final class CentralMarketHttpService {
 	private record Form(Player player,Object connection,long expires) {}
 	private CentralMarketHttpService() {}
 
+	static String marketPage(String page, String query) {
+		return Aion2WebAppearance.enabled(query)
+			? Aion2WebAppearance.decorate(page, "/market/media/market-aion2.css?v=1", "<body>", "<body class=\"aion2-market\">")
+			: page;
+	}
+
 	public static void handle(HttpExchange x) throws IOException {
 		try {
 			x.getResponseHeaders().set("Cache-Control","no-store");
@@ -39,16 +45,36 @@ public final class CentralMarketHttpService {
 			x.getResponseHeaders().set("Referrer-Policy","same-origin");
 			String path=x.getRequestURI().getPath(), method=x.getRequestMethod();
 			if (!method.equals("GET")&&!method.equals("POST")){send(x,405,"application/json","{\"error\":\"Method not allowed.\"}");return;}
-			if (method.equals("GET") && path.equals("/market")) { send(x,200,"text/html",Files.readString(MEDIA.resolve("market.html")));return; }
+			if (method.equals("GET") && path.equals("/market")) {
+				String page = Files.readString(MEDIA.resolve("market.html"));
+				send(x, 200, "text/html", marketPage(page, x.getRequestURI().getRawQuery()));
+				return;
+			}
 			if (method.equals("GET") && path.startsWith("/market/media/")) {
 				String file=path.substring("/market/media/".length());
 				// Item image URLs are fulfilled inside the patched client from Items.pak.
-				if(!file.matches("market\\.(css|js)|(?:quantity|af-i18n)\\.js")){send(x,404,"text/plain","Native client icon bridge required");return;}
+				if(!file.matches("market\\.(css|js)|market-aion2\\.css|(?:quantity|af-i18n)\\.js")){send(x,404,"text/plain","Native client icon bridge required");return;}
 				Path asset=MEDIA.resolve(file); if(!Files.isRegularFile(asset)){send(x,404,"text/plain","Not found");return;}
 				byte[] data=Files.readAllBytes(asset);if(file.endsWith(".css"))data=WindowTextScale.css(data);x.getResponseHeaders().set("Content-Type",file.endsWith(".js")?"application/javascript; charset=utf-8":"text/css; charset=utf-8");
 				x.sendResponseHeaders(200,data.length);x.getResponseBody().write(data);return;
 			}
+			if (method.equals("GET") && path.equals("/market/tooltip")) {
+				Map<String,String> q=parse(x.getRequestURI().getRawQuery());
+				Player p=MarketplaceService.findPlayer(q.getOrDefault("session_id",q.getOrDefault("token","")));
+				if(p==null||!p.isOnline()||p.isPlayerBot()){send(x,403,"text/plain","");return;}
+				int itemId=parseInt(q.get("item"),0), enchant=parseInt(q.get("enchant"),0), temper=parseInt(q.get("temper"),0);
+				if (!com.aionemu.gameserver.configs.main.CentralMarketSimulationConfig.MARKET_ENABLED) {
+					send(x, 200, "text/plain", "tradable=0\n" + WeaponPlusAura.tooltipFields(itemId, enchant));
+					return;
+				}
+				send(x,200,"text/plain",CentralMarketService.tooltipQuote(itemId,enchant,temper));
+				return;
+			}
 			if (!path.equals("/market/state") && !path.equals("/market/action")){send(x,404,"application/json","{\"error\":\"Not found.\"}");return;}
+			if (!com.aionemu.gameserver.configs.main.CentralMarketSimulationConfig.MARKET_ENABLED) {
+				send(x, 403, "application/json", "{\"error\":\"Central Market is disabled on this server.\"}");
+				return;
+			}
 			Map<String,String> args=parse(method.equals("POST")?new String(x.getRequestBody().readNBytes(16385),StandardCharsets.UTF_8):x.getRequestURI().getRawQuery());
 			Player p=MarketplaceService.findPlayer(args.getOrDefault("session_id",args.getOrDefault("token","")));
 			if(p==null||!p.isOnline()){send(x,403,"application/json","{\"error\":\"Log in, then reopen Warehouse.\"}");return;}
@@ -73,6 +99,10 @@ public final class CentralMarketHttpService {
 		} catch(IllegalArgumentException e){send(x,400,"application/json",Json.write(Map.of("error",e.getMessage())));}
 		catch(Exception e){log.error("Central Market request failed",e);send(x,503,"application/json","{\"error\":\"Central Market is unavailable. Refresh before trying again.\"}");}
 		finally{x.close();}
+	}
+	private static int parseInt(String value,int fallback) {
+		if(value==null||value.isBlank())return fallback;
+		try{return Integer.parseInt(value.trim());}catch(NumberFormatException e){return fallback;}
 	}
 	private static Map<String,String> parse(String text) {
 		if(text==null)return new HashMap<>();if(text.length()>16384)throw new IllegalArgumentException("Request is too large.");

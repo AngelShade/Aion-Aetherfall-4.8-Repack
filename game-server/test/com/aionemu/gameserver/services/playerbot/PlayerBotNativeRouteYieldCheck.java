@@ -95,9 +95,15 @@ public final class PlayerBotNativeRouteYieldCheck {
   }finally{nav.stop();credit.setDouble(budget,saved);}
  }
  private static void moslanPortal(Path folder,Map<String,Node> models)throws Exception {
-  Point portal=new Point(1599.4166f,1262.1667f,268.24976f),destination=new Point(1754.08f,1805.14f,255.917f);
-  Point[] starts={new Point(1600.8796f,1262.147f,268.61902f),new Point(1600.3125f,1262.4375f,268.42188f),new Point(1600.7515f,1262.2126f,268.57446f)};
-  var terrain=map(folder,models,new Case("captured Moslan portal",220030000,starts[0],portal));
+  Point portal=new Point(1590.5f,1267.5f,265.1875f),destination=new Point(1754.08f,1805.14f,255.917f);
+  var terrain=map(folder,models,new Case("captured Moslan portal",220030000,new Point(1591.7f,1267.5f,265.4125f),portal));
+  // Historical (1599.42, 1262.17) was a 37.8 deg diagonal hillside falsely rejected before Terrain's true 45 deg check.
+  check(Float.isFinite(terrain.getPlayerBotGroundZ(1599.4166f,1262.1667f,270.25f,264.25f,1)),"Historical 37.8 deg diagonal Moslan slope is now recognized as native standing floor");
+  Point[] starts={
+   new Point(1591.7f,1267.5f,terrain.getPlayerBotGroundZ(1591.7f,1267.5f,268,262,1)),
+   new Point(1591.5f,1267.5f,terrain.getPlayerBotGroundZ(1591.5f,1267.5f,268,262,1)),
+   new Point(1592.0f,1267.5f,terrain.getPlayerBotGroundZ(1592.0f,1267.5f,268,262,1))
+  };
   check(!Float.isFinite(terrain.getPlayerBotGroundZ(portal.x(),portal.y(),portal.z()+2,portal.z()-4,1)),"Captured exact coarse portal has no native standing floor");
   var nativeGround=ground(terrain,portal);
   for(Point start:starts){
