@@ -154,32 +154,29 @@ class Packaging(unittest.TestCase):
                   b'<Dialog name="AFUIMovers" frame="0,0,10,10"/>\n</Screen>')
         expected_owner = before.split(b'<Dialog name="OwnerWindow"')[1].split(b'</Dialog>')[0]
         result = prepare.update_options_xml(before)
-        self.assertEqual(result.count(b'name="AFUIOptions"'), 1)
+        self.assertNotIn(b'name="AFUIOptions"', result)
         self.assertNotIn(b'name="Old"', result)
-        self.assertLess(result.index(b'name="AFUIOptions"'), result.index(b'name="AFUIMovers"'))
         self.assertIn(expected_owner, result)
         self.assertIn(b'<Dialog name="AFUIMovers" frame="0,0,10,10"/>', result)
         self.assertIn(b'<!-- owner spacing -->', result)
         self.assertEqual(prepare.update_options_xml(result), result)
         root = ET.fromstring(result)
         self.assertEqual(int(root.attrib['widget_cnt']), sum(1 for n in root.iter() if n.tag in ('Dialog', 'Widget')))
-        absent = before.replace(b'<Dialog name="AFUIOptions" frame="0,0,1,1"><Widget type="static" name="Old"/></Dialog>\n', b'')
-        installed = prepare.update_options_xml(absent)
-        self.assertLess(installed.index(b'name="AFUIOptions"'), installed.index(b'name="AFUIMovers"'))
-        with self.assertRaises(ValueError):
-            prepare.update_options_xml(before.replace(b'</Screen>', b'<Dialog name="AFUIOptions"/></Screen>'))
         eager, lazy = ET.fromstring(prepare.hud_xml()), ET.fromstring(prepare.lazy_xml())
-        # A dialog created after startup is drawn but never receives input in this client.
-        self.assertIn('AFUIOptions', [node.attrib['name'] for node in eager])
-        self.assertIn('AFUIMovers', [node.attrib['name'] for node in eager])
-        self.assertEqual([node.attrib['name'] for node in lazy], [])
-        self.assertNotIn(b"{'AFUIOptions',", prepare.lazy_lua())
+        # AFUIOptions and AFUIMovers are lazy-loaded on demand via core/DialogPool.lua (Core 1.3.110+).
+        self.assertNotIn('AFUIOptions', [node.attrib['name'] for node in eager])
+        self.assertNotIn('AFUIMovers', [node.attrib['name'] for node in eager])
+        self.assertEqual([node.attrib['name'] for node in lazy], ['AFUIOptions', 'AFUIMovers'])
+        lazy_src = prepare.lazy_lua()
+        self.assertIn(b"{'AFUIOptions',", lazy_src)
+        self.assertIn(b"{'AFUIMovers',", lazy_src)
         members = [member for _, member in load_order(HERE)]
         self.assertEqual(members.count('AetherfallLazy.lua'), 1)
         self.assertLess(members.index('AetherfallLazy.lua'), members.index('modules_OptionsWindow.lua'))
+        self.assertIn('core_DialogPool.lua', members)
 
     def test_options_xml_uses_only_proven_plugin_vocabulary(self):
-        root = next(d for d in ET.fromstring(prepare.hud_xml()) if d.attrib['name'] == 'AFUIOptions')
+        root = next(d for d in ET.fromstring(prepare.lazy_xml()) if d.attrib['name'] == 'AFUIOptions')
         widget_attrs = {'type','style','name','frame','preset','flag','text','font','tooltip','HAlign','scroll_type'}
         dialog_attrs = {'name','frame','text','preset','flag','title_height','title_offset',
                         'close_preset','close_offset','shadow_offset'}
@@ -228,9 +225,9 @@ class Packaging(unittest.TestCase):
         party = root.find("Widget[@name='AFHFParty']")
         self.assertEqual(party.attrib, dict(type='container', name='AFHFParty', frame='0,0,230,318',
                                           flag='transparent;not_active'))
-        # 45 pooled parts per frame (incl. HeaderTextLeft/Centre/Right), one native-model host per
-        # player/target/party frame, and the party container. AFHEvent and AFHInteract are standalone dialogs.
-        self.assertEqual(len(root), 3 * 45 + 2 + 1)
+        # 45 pooled parts per frame, one native-model host per player/target/party frame,
+        # the party container, plus AFHTargetDPFill absorbed from retired AFHTarget.
+        self.assertEqual(len(root), 3 * 45 + 2 + 1 + 1)
         self.assertEqual(len(party), 6 * 46)
         frames = ('Player', 'Target', 'TargetTarget') + tuple(f'Party{i}' for i in range(1, 7))
         parts = {'Backdrop', 'HealthBG', 'HealthFill', 'PowerBG', 'PowerFill', 'DPBG', 'DPFill',
@@ -255,7 +252,8 @@ class Packaging(unittest.TestCase):
             self.assertLess(order.index(stem + 'PortraitBG'), order.index(view.get('name')), 'the model draws over its background')
             self.assertLess(order.index(view.get('name')), order.index(stem + 'PortraitBorder'), 'the border draws over the model')
             owner.remove(view)
-        loose = [node for node in root if node is not party]
+        loose = [node for node in root if node is not party and node.get('name') != 'AFHTargetDPFill']
+        self.assertEqual({node.get('name') for node in root if node.get('name') == 'AFHTargetDPFill'}, {'AFHTargetDPFill'})
         self.assertEqual({node.get('name') for node in loose}, {'AFHF' + frame + part for frame in frames[:3] for part in parts})
         self.assertEqual({node.get('name') for node in party}, {'AFHF' + frame + part for frame in frames[3:] for part in parts})
         for node in [*loose, *party]:
@@ -278,7 +276,7 @@ class Packaging(unittest.TestCase):
         self.assertIn('not_active', by_name['AFHChat'].get('flag', '').split(';'))
         self.assertTrue({'AFHTopSlot1', 'AFHTopSlot2', 'AFHTopSlot3'} <= {n.get('name') for n in by_name['AFHTop'] if n.tag == 'Widget'})
         self.assertIn('AFHMapBtn', {n.get('name') for n in by_name['AFHMap'] if n.tag == 'Widget'})
-        self.assertEqual(prepare.BUDGET, 8)
+        self.assertEqual(prepare.BUDGET, 6)
         self.assertEqual(len(eager), prepare.BUDGET)
 
     def test_unitframes_retained_migrations_are_idempotent_and_preserve_other_dialog_bytes(self):
@@ -293,7 +291,7 @@ class Packaging(unittest.TestCase):
                 with self.subTest(options=options, movers=movers):
                     result = prepare.update_retained_ui_xml(before, options=options, movers=movers)
                     self.assertIn(owner, result)
-                    self.assertIn(target, result)
+                    self.assertNotIn(b'name="AFHTarget"', result)
                     self.assertIn(b'<!-- owner spacing -->', result)
                     self.assertEqual(result.count(b'name="AFHFrames"'), 1)
                     self.assertEqual(prepare.update_retained_ui_xml(result, options=options, movers=movers), result)
@@ -302,8 +300,12 @@ class Packaging(unittest.TestCase):
                                      sum(1 for node in root.iter() if node.tag in ('Dialog', 'Widget')))
                     if not options:
                         self.assertIn(b'<Dialog name="AFUIOptions" frame="0,0,1,1"><Widget type="static" name="OldOptions"/></Dialog>', result)
+                    else:
+                        self.assertNotIn(b'name="AFUIOptions"', result)
                     if not movers:
                         self.assertIn(b'<Dialog name="AFUIMovers" frame="0,0,1,1"><Widget type="image" name="AFUIEditorPanel"/></Dialog>', result)
+                    else:
+                        self.assertNotIn(b'name="AFUIMovers"', result)
         stale = before.replace(b'</Screen>', b'<Dialog name="AFHFrames"><Widget name="OldFrame"/></Dialog></Screen>')
         repaired = unitframes.update_xml(stale)
         self.assertNotIn(b'OldFrame', repaired)
@@ -372,6 +374,39 @@ class Packaging(unittest.TestCase):
                     self.assertIsNone(new.testzip())
                     self.assertEqual(new.read(HUD_XML), changed)
                     self.assertEqual(prepare.update_retained_ui_xml(new.read(HUD_XML)), changed)
+
+    def test_dialog_consolidation_helpers_and_inline_wardrobe_confirm(self):
+        spec = importlib.util.spec_from_file_location('w_layout', HERE.parent / 'transmog-menu/native_wardrobe_layout.py')
+        w_layout = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(w_layout)
+        w_root = ET.fromstring(w_layout.build())
+        self.assertEqual([d.get('name') for d in w_root if d.tag == 'Dialog'], ['PrivateWardrobe'])
+        self.assertIsNotNone(w_root.find(".//Widget[@name='WardrobeConfirmShade']"))
+        modal = w_root.find(".//Widget[@type='container'][@name='WardrobeConfirm']")
+        self.assertIsNotNone(modal)
+        self.assertIsNotNone(modal.find("Widget[@name='WardrobeConfirmAccept']"))
+        menus = (b'function PrivateAccount_Open()\r\n    PrivateAccount:Show();\r\nend\r\n'
+                 b'function PrivateCompanions_Open()\r\n    PrivateCompanions:Show();\r\n'
+                 b'    PrivateCompanionsBrowser:LoadUrlWithWebAuth(PRIVATE_PLAYERBOTS_URL);\r\nend\r\n'
+                 b'function PrivateMenus_Register()\r\n    SlashCmdList["X"]=PrivateAccount_Open;\r\nend\r\n')
+        merged = prepare.consolidate_private_menus(menus)
+        self.assertIn(b'PRIVATE_COMPANIONS_ACTIVE_URL', merged)
+        self.assertIn(b'PRIVATE_MENUS_REGISTERED', merged)
+        self.assertIn(b'PrivateCompanions_Open(PRIVATE_ACCOUNT_URL', merged)
+        self.assertEqual(prepare.consolidate_private_menus(merged), merged)
+        relic = (b'function RelicCalc_SlashCommand(arg)\r\n\tif RelicCalc:IsVisible()==1 then\r\n'
+                 b'\tRelicCalc:Hide();\r\n\tend\r\nend\r\n'
+                 b'RegisterMenu(GetAionStr("STR_RELICCALC_TITLE"), lastCommand, "v5_start_menu_relic_up");\r\n')
+        boot = prepare.bootstrap_reliccalc_lua(relic)
+        self.assertIn(b'function RelicCalc_Bootstrap()', boot)
+        self.assertIn(b'AFDialog_Ensure("RelicCalc"', boot)
+        self.assertIn(b'AFDialog_Closed("RelicCalc")', boot)
+        self.assertEqual(prepare.bootstrap_reliccalc_lua(boot), boot)
+        self.assertEqual(prepare.LAZY_TOC_REMOVED,
+                         frozenset(('wardrobe.xml', 'seasonpass.xml', 'reliccalc.xml', 'account.xml', 'brokerswap.xml')))
+        extra_lazy = prepare.lazy_lua([('PrivateWardrobe', w_layout.build()), ('RelicCalc', '<Screen><Dialog name="RelicCalc"/></Screen>')])
+        for label in (b"{'AFUIOptions',", b"{'AFUIMovers',", b"{'PrivateWardrobe',", b"{'RelicCalc',"):
+            self.assertIn(label, extra_lazy)
 
 
 if __name__ == '__main__':

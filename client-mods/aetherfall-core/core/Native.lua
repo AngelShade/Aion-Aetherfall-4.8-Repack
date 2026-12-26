@@ -34,11 +34,11 @@ function N:Resource(name)
 end
 function N.IsPluginSlot(id)
     if AFCore and AFCore.IsPluginSlot then return AFCore.IsPluginSlot(id) end
-    return type(id)=='number' and ((id>=0x20e and id<=0x221) or (id>=0x1bc and id<=0x1e8))
+    return type(id)=='number' and id>=0x206 and id<=0x221
 end
 local FALLBACK_PLUGIN_SLOTS={}
 for id=0x20e,0x221 do FALLBACK_PLUGIN_SLOTS[#FALLBACK_PLUGIN_SLOTS+1]=id end
-for id=0x1bc,0x1e8 do FALLBACK_PLUGIN_SLOTS[#FALLBACK_PLUGIN_SLOTS+1]=id end
+for id=0x206,0x20d do FALLBACK_PLUGIN_SLOTS[#FALLBACK_PLUGIN_SLOTS+1]=id end
 function N.PluginSlots() return (AFCore and AFCore.PLUGIN_SLOTS) or FALLBACK_PLUGIN_SLOTS end
 function N.Panel(name)
     for _,id in ipairs(N.PluginSlots()) do

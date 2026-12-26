@@ -31,7 +31,7 @@ unsigned (*icon_side)(unsigned) = nullptr;
 inline Ptr find_dialog() {
     auto g = game();
     if (!g) return nullptr;
-    for (int id = 0x1bc; id <= 0x221; ++id) {
+    for (int id = 0x206; id <= 0x221; ++id) {
         if (!is_plugin_slot(id)) continue;
         Ptr p = *reinterpret_cast<Ptr*>(g + 0x13875c0 + id * 8);
         if (!p) continue;
@@ -256,22 +256,31 @@ Result request(unsigned epoch, unsigned sequence, bool post, std::string params,
     return result;
 }
 
+inline void reset_active_state() {
+    active = nullptr;
+    active_visible = false;
+    ++generation;
+    previous_meta.clear();
+    response_body.clear();
+    response_offset = 0;
+    icon_widgets.clear();
+    bound_tooltips.clear();
+    tooltips_logged = false;
+    tooltip_abi_logged = false;
+    visual_poll = 0;
+}
+
+inline void on_destroy(Ptr widget) {
+    if (widget && widget == active) reset_active_state();
+}
+
 void tick() {
     auto g = game();
     if (!g) return;
     Ptr dialog = find_dialog();
     if (dialog != active) {
+        reset_active_state();
         active = dialog;
-        active_visible = false;
-        ++generation;
-        previous_meta.clear();
-        response_body.clear();
-        response_offset = 0;
-        icon_widgets.clear();
-        bound_tooltips.clear();
-        tooltips_logged = false;
-        tooltip_abi_logged = false;
-        visual_poll = 0;
     }
     if (pending.valid() && pending.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
         auto result = pending.get();

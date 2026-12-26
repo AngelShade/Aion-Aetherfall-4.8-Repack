@@ -9,6 +9,17 @@ local FIT = {{'PrivateWarehouse', 'PrivateWarehouseBrowser', 25}, {'PrivateCashS
              {'PrivateSeasonPass', nil, 25}}
 local CUSTOM_WINDOWS = {PrivateCompanions = 'PrivateCompanions_Open', PrivateAccount = 'PrivateAccount_Open',
                         PrivateCashShop = 'PrivateCashShop_Open'}
+local SHARED_HOST = {PrivateAccount = 'PrivateCompanions'}
+local function hostName(name)
+    if SHARED_HOST[name] and not _G[name] then return SHARED_HOST[name] end
+    return name
+end
+local function storageKey(name)
+    if name == 'PrivateCompanions' and _G.PRIVATE_COMPANIONS_MODE == 'account' and not _G.PrivateAccount then
+        return 'PrivateAccount'
+    end
+    return name
+end
 local CUSTOM_TITLES = {PrivateCompanions = 'Player Companions', PrivateAccount = 'Aetherfall Account',
                        PrivateCashShop = 'Black Cloud Marketplace', PrivateJourney = 'Choose Your Journey',
                        PrivateWardrobe = 'Wardrobe', PrivateSeasonPass = 'Aetherfall Season Pass'}
@@ -18,7 +29,7 @@ local function localizeTitle(name)
     local title = AFCore.Translate(source)
     if title == source then return end
     g_AddonName = 'RelicCalc'
-    local win = _G[name]
+    local win = _G[hostName(name)]
     if win and win:IsVisible() == 1 then win:SetText(title) end
 end
 local function ownsWindowSize(f)
@@ -69,21 +80,25 @@ local function customDialog(name)
 end
 local function placeCustom(name, c, d)
     local s = scale()
-    _G[name]:SetRect(c.x / s, c.y / s, d.w / s, d.h / s)
+    _G[hostName(name)]:SetRect(c.x / s, c.y / s, d.w / s, d.h / s)
 end
 local function customOpened(name)
-    local c = custom[name]
-    if not AF:Call('Lifecycle', 'IsReady') or c.entered == AF:Call('Lifecycle', 'Entry') then return end
-    local d = customDialog(name)
+    local host = hostName(name)
+    local key = host == name and storageKey(name) or name
+    local c = custom[host]
+    if not AF:Call('Lifecycle', 'IsReady') then return end
+    if c.entered == AF:Call('Lifecycle', 'Entry') and c.activeKey == key then return end
+    local d = customDialog(host)
     if not d or d.w <= 0 or d.h <= 0 then return end
     c.entered = AF:Call('Lifecycle', 'Entry')
-    local sw, sh = screen(); local p = AF.DB:GetWindow(name)
+    c.activeKey = key
+    local sw, sh = screen(); local p = AF.DB:GetWindow(key)
     local x, y = (sw - d.w) / 2, (sh - d.h) / 2
     if p then x, y = p[1] * sw, p[2] * sh end
     c.x, c.y = math.floor(math.max(0, math.min(sw - d.w, x))), math.floor(math.max(0, math.min(sh - d.h, y)))
     c.hold = AF:Call('Lifecycle', 'Ticks') + CUSTOM_HOLD
     g_AddonName = 'RelicCalc'
-    placeCustom(name, c, d)
+    placeCustom(host, c, d)
 end
 
 local function customWindowsTick()
@@ -98,7 +113,7 @@ local function customWindowsTick()
                 c.press = {d.x, d.y}
             elseif not down and c.press then
                 if not AF:Call('Lifecycle', 'IsUnlocked') and (math.abs(d.x - c.press[1]) > 1 or math.abs(d.y - c.press[2]) > 1) then
-                    AF.DB:SetWindow(name, {d.x / sw, d.y / sh}); AF.DB:Dirty()
+                    AF.DB:SetWindow(c.activeKey or storageKey(name), {d.x / sw, d.y / sh}); AF.DB:Dirty()
                 end
                 c.press = nil
             end

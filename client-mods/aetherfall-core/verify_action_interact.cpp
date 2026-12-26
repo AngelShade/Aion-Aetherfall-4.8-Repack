@@ -252,6 +252,21 @@ int main(int argc, char** argv) {
         assert(std::strcmp(buf, "0123456789abcde") == 0);
         sanitize_log_message(nullptr, 10, buf, sizeof buf);
         assert(buf[0] == 0);
+
+        // 1.3.111 addon->dialogs span validation, exact name match, and reload swap disp math.
+        size_t cnt = 99;
+        assert(!valid_dialog_span(0, 0x100, cnt) && cnt == 0);
+        assert(!valid_dialog_span(0x200, 0x200, cnt) && cnt == 0);
+        assert(!valid_dialog_span(0x200, 0x1f8, cnt) && cnt == 0);
+        assert(!valid_dialog_span(0x200, 0x204, cnt) && cnt == 0);
+        assert(!valid_dialog_span(0x200, 0x10208, cnt) && cnt == 0);
+        assert(valid_dialog_span(0x200, 0x218, cnt) && cnt == 3);
+        assert(exact_name_match("RelicCalc", 9, "RelicCalc", 9));
+        assert(!exact_name_match("RelicCalc", 9, "reliccalc", 9));
+        assert(!exact_name_match("RelicCalc", 9, "Relic", 5));
+        assert(!exact_name_match(nullptr, 0, "", 0));
+        assert(rel32_disp(RVA_RELOAD_DESTROY_CALL + 5, RVA_STOP_WORKER_FN) == -0x5e29);
+        assert(rel32_disp(RVA_RELOAD_STOP_CALL + 5, RVA_DESTROY_ALL_DLGS_ENTRY) == -0x4881);
     }
 
     // 4c. 1.3.70 Mouse-move / idle WM_INPUT zero-overhead subclass filtering (Proton/Linux & high-Hz mouse fix).
@@ -598,12 +613,57 @@ int main(int argc, char** argv) {
             assert(VirtualFree(alloc_base, 0, MEM_RELEASE) != 0);
         }
 
-        // Verify plugin_dialogs & native_keymap pure logic.
-        assert(plugin_dialogs::TOTAL_SLOTS == 65);
+        // Verify plugin_dialogs & native_keymap pure logic + live Game.dll UIMessageBox pool guards.
+        assert(plugin_dialogs::TOTAL_SLOTS == 28);
         assert(plugin_dialogs::is_plugin_slot(0x20e) && plugin_dialogs::is_plugin_slot(0x221));
-        assert(plugin_dialogs::is_plugin_slot(0x1bc) && plugin_dialogs::is_plugin_slot(0x1e8));
-        assert(!plugin_dialogs::is_plugin_slot(0x1bb) && !plugin_dialogs::is_plugin_slot(0x1e9));
-        assert(!plugin_dialogs::is_plugin_slot(0x20d) && !plugin_dialogs::is_plugin_slot(0x222));
+        assert(plugin_dialogs::is_plugin_slot(0x206) && plugin_dialogs::is_plugin_slot(0x20d));
+        assert(!plugin_dialogs::is_plugin_slot(0x205) && !plugin_dialogs::is_plugin_slot(0x222));
+        // 1.3.110 DestroyDialog pure-logic name/protection & live Game.dll teardown byte guards.
+        assert(plugin_dialogs::is_valid_dialog_name("AFUIOptions"));
+        assert(plugin_dialogs::is_valid_dialog_name("PlayerBotPull"));
+        assert(!plugin_dialogs::is_valid_dialog_name(nullptr));
+        assert(!plugin_dialogs::is_valid_dialog_name(""));
+        assert(!plugin_dialogs::is_valid_dialog_name("bad-name"));
+        assert(!plugin_dialogs::is_valid_dialog_name("bad/name"));
+        assert(plugin_dialogs::is_protected_dialog("AFHTop"));
+        assert(plugin_dialogs::is_protected_dialog("AFHFrames"));
+        assert(plugin_dialogs::is_protected_dialog("PlayerBotBar"));
+        assert(plugin_dialogs::is_protected_dialog("PrivateWarehouse"));
+        assert(plugin_dialogs::is_protected_dialog("PrivateCashShop"));
+        assert(plugin_dialogs::is_protected_dialog("PrivateJourney"));
+        assert(plugin_dialogs::is_protected_dialog("PrivateCompanions"));
+        assert(!plugin_dialogs::is_protected_dialog("AFUIOptions"));
+        assert(!plugin_dialogs::is_protected_dialog("AFUIMovers"));
+        assert(!plugin_dialogs::is_protected_dialog("PrivateWardrobe"));
+        assert(!plugin_dialogs::is_protected_dialog("PrivateSeasonPass"));
+        assert(!plugin_dialogs::is_protected_dialog("RelicCalc"));
+        assert(!plugin_dialogs::is_protected_dialog("PlayerBotPull"));
+        assert(check_pe_bytes(pe, plugin_dialogs::REMOVE_WIDGET_RVA,
+                              plugin_dialogs::EXPECTED_REMOVE_WIDGET,
+                              sizeof plugin_dialogs::EXPECTED_REMOVE_WIDGET));
+        assert(check_pe_bytes(pe, plugin_dialogs::ADDON_DLG_DEL_DTOR_RVA,
+                              plugin_dialogs::EXPECTED_ADDON_DLG_DEL_DTOR,
+                              sizeof plugin_dialogs::EXPECTED_ADDON_DLG_DEL_DTOR));
+        assert(check_pe_bytes(pe, plugin_dialogs::ADDON_DLG_DTOR_RVA,
+                              plugin_dialogs::EXPECTED_ADDON_DLG_DTOR,
+                              sizeof plugin_dialogs::EXPECTED_ADDON_DLG_DTOR));
+        // 0x1bc..0x1e8 is stock UIMessageBox/dynamic prompt pool (0x9542f0 / 0x52c72e) and 0x1e9..0x1eb is 0x536020:
+        // plugin_dialogs must NEVER allocate inside 0x1bc..0x1eb!
+        for (int reserved = 0x1bc; reserved <= 0x1eb; ++reserved) {
+            assert(!plugin_dialogs::is_plugin_slot(reserved));
+        }
+        {
+            const unsigned char msgbox_lo[] = {0x3d, 0xbc, 0x01, 0x00, 0x00}; // 0x52c72e: cmp eax, 0x1bc
+            const unsigned char msgbox_hi[] = {0x3d, 0xe8, 0x01, 0x00, 0x00}; // 0x52c742: cmp eax, 0x1e8
+            const unsigned char dyn3_lim[]  = {0x83, 0xfa, 0x03};             // 0x536024: cmp edx, 3
+            const unsigned char dyn3_base[] = {0x8d, 0xba, 0xe9, 0x01, 0x00, 0x00}; // 0x53605c: lea edi, [rdx+0x1e9]
+            const unsigned char tp_msgbox[] = {0xba, 0xbc, 0x01, 0x00, 0x00}; // 0x95ef4a: mov edx, 0x1bc
+            assert(check_pe_bytes(pe, 0x52c72e, msgbox_lo, sizeof msgbox_lo));
+            assert(check_pe_bytes(pe, 0x52c742, msgbox_hi, sizeof msgbox_hi));
+            assert(check_pe_bytes(pe, 0x536024, dyn3_lim,  sizeof dyn3_lim));
+            assert(check_pe_bytes(pe, 0x53605c, dyn3_base, sizeof dyn3_base));
+            assert(check_pe_bytes(pe, 0x95ef4a, tp_msgbox, sizeof tp_msgbox));
+        }
         {
             native_keymap::logic::Bindings b = native_keymap::logic::defaults();
             assert(native_keymap::logic::match_bot_cmd(b, VK_F5, 0) == -1);
@@ -629,6 +689,18 @@ int main(int argc, char** argv) {
             assert(check_pe_bytes(pe, RVA_TICK_TIMER_CALL,     EXPECTED_TICK_TIMER,    sizeof EXPECTED_TICK_TIMER));
             assert(check_pe_bytes(pe, RVA_CHAT_PUSH_CALL,      EXPECTED_CHAT_PUSH,     sizeof EXPECTED_CHAT_PUSH));
             assert(check_pe_bytes(pe, RVA_ADDON_LOG_ENTRY,     EXPECTED_ADDON_LOG,     sizeof EXPECTED_ADDON_LOG));
+
+            // 1.3.111 addon->dialogs cross-thread sync & reload-order swap live Game.dll guards.
+            assert(check_pe_bytes(pe, RVA_WORKER_DISPATCH_CALL,   EXPECTED_WORKER_DISPATCH_CALL, sizeof EXPECTED_WORKER_DISPATCH_CALL));
+            assert(check_pe_bytes(pe, RVA_DISPATCH_EVT21_LOOP,    EXPECTED_DISPATCH_EVT21,       sizeof EXPECTED_DISPATCH_EVT21));
+            assert(check_pe_bytes(pe, RVA_DISPATCH_DEFAULT_LOOP,  EXPECTED_DISPATCH_DEFAULT,     sizeof EXPECTED_DISPATCH_DEFAULT));
+            assert(check_pe_bytes(pe, RVA_CREATE_DLG_APPEND,      EXPECTED_CREATE_DLG_APPEND,    sizeof EXPECTED_CREATE_DLG_APPEND));
+            assert(check_pe_bytes(pe, RVA_LOADXML_DUP_SCAN,       EXPECTED_LOADXML_DUP,          sizeof EXPECTED_LOADXML_DUP));
+            assert(check_pe_bytes(pe, RVA_FIND_DIALOG_ENTRY,      EXPECTED_FIND_DIALOG_ENTRY,    sizeof EXPECTED_FIND_DIALOG_ENTRY));
+            assert(check_pe_bytes(pe, RVA_FIND_ACTIVE_DLG_ENTRY,  EXPECTED_FIND_ACTIVE_DLG,      sizeof EXPECTED_FIND_ACTIVE_DLG));
+            assert(check_pe_bytes(pe, RVA_RELOAD_DESTROY_CALL - 3, EXPECTED_RELOAD_ORDER,        sizeof EXPECTED_RELOAD_ORDER));
+            assert(check_pe_bytes(pe, RVA_DESTROY_ALL_DLGS_ENTRY, EXPECTED_DESTROY_ALL_DLGS,     sizeof EXPECTED_DESTROY_ALL_DLGS));
+            assert(check_pe_bytes(pe, RVA_DESTROY_WIDGETS_TAIL,   EXPECTED_DESTROY_WIDGETS_TAIL, sizeof EXPECTED_DESTROY_WIDGETS_TAIL));
         }
 
         // 1.3.66 Asmodian 5.x skin hue + back mane/tail gate guards & live x64 stub execution tests.

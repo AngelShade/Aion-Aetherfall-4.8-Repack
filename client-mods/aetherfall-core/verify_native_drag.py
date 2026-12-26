@@ -63,7 +63,7 @@ def drag(path):
     g.aion2 = False
     lua.execute('''
         AF = {
-            Native = { IsPluginSlot = function(id) return id >= 0x20e or (id >= 0x1bc and id <= 0x1e8) end },
+            Native = { IsPluginSlot = function(id) return id >= 0x206 and id <= 0x221 end },
             Call = function(_, mod, method)
                 if mod == 'Lifecycle' and method == 'IsSettled' then return true end
                 if mod == 'Lifecycle' and method == 'IsUnlocked' then return false end

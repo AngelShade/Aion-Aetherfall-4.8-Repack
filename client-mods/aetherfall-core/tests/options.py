@@ -48,12 +48,11 @@ def assert_modules(t):
 
 def scenarios(t):
     t.mark('options-cold-load-has-the-window-but-no-evaluated-trees')
-    assert 'AFUIOptions' in t.widgets, 'the options dialog must be created with the plugin to receive input'
+    assert 'AFUIOptions' not in t.widgets, 'AFUIOptions must be lazy-loaded on first /afui request'
     assert t.g.TRACE_OPTIONS_FACTORY_EVAL == 0, 'option factories ran during plugin load'
     t.character = 'OptionsCharacter'
     t.event('PLAYER_ENTERING_WORLD'); t.ticks(45)
-    # The dialog is created with the plugin (a later one gets no input in game); only its option trees are lazy.
-    assert 'AFUIOptions' in t.widgets, 'the options dialog must exist from plugin load'
+    assert 'AFUIOptions' not in t.widgets, 'login must not mount lazy AFUIOptions before /afui'
     assert t.g.TRACE_OPTIONS_FACTORY_EVAL == 0, 'login evaluated option trees'
     t.mark('options-first-request-opens-the-loaded-dialog')
     t.slash('/afui'); t.ticks(5)

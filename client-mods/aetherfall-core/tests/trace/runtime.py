@@ -82,6 +82,7 @@ class Runtime:
         self.slots={}
         self.files = {'state.json': '{"Desired":"layout","Applied":"layout"}', 'manifest.json': '{}'}
         self.dialogs, self.widgets, self.pins, self.widget_pins, self.backdrops, self.labels = {}, {}, {}, {}, {}, {}
+        self.destroyed_dialogs = 0
         # Core 1.3.28 stock rects: widgets under a size or off-screen pin, and a dialog's size before its first size pin.
         self.stock_pins, self.stock_size = set(), {}
         self.aion2_atlas = None
@@ -232,13 +233,13 @@ class Runtime:
                 if d['name'] == name: d['shown'] = values[0] == 1 or values[0] is True
         elif api == 'GetWidgetVisible': result = state['visible']
         elif api == 'SetWidgetRect':
-            state['rect'] = [v * self.scale for v in values]
+            state['rect'] = [float(v) * self.scale for v in values]
             for d in self.dialogs.values():
                 if d['name'] == name: d.update(zip(('x','y','w','h'), state['rect']))
         elif api == 'GetWidgetRect': result = tuple(state['rect'])
         elif api in ('SetWidgetPos', 'SetWidgetPosForced'):
-            state['rect'][:2] = [v * self.scale for v in values[:2]]
-        elif api == 'SetWidgetSize': state['rect'][2:] = [v * self.scale for v in values[:2]]
+            state['rect'][:2] = [float(v) * self.scale for v in values[:2]]
+        elif api == 'SetWidgetSize': state['rect'][2:] = [float(v) * self.scale for v in values[:2]]
         elif api == 'SetWidgetAttr': state['attr'][values[0]] = values[1]
         elif api == 'SetWidgetValue': state['value'] = values[0]
         elif api == 'GetWidgetValue': result = state.get('value', 0)
@@ -282,7 +283,7 @@ class Runtime:
             assert ident not in self.dialogs, 'fixture slot collision: ' + name
         else:
             reserved = {0x20e+i for i in range(len(original_order))} if self.stable_plugin_slots else set()
-            all_slots = [*range(0x20e, 0x222), *range(0x1bc, 0x1e9)]
+            all_slots = [*range(0x20e, 0x222), *range(0x206, 0x20e)]
             ident = next(i for i in all_slots if i not in self.dialogs and i not in reserved)
         self.dialogs[ident] = dict(name=name,x=0,y=0,w=640,h=460,shown=False,flags=8,instance=100000+ident,cls=4096+ident,nodes={})
 
@@ -492,7 +493,21 @@ class Runtime:
             self.action_interact[key] = bool(a[1]); return True
         if command == 'interactprompt': return self.interact_prompt
         if command == 'botbinds': return self.bot_binds
-        if command == 'pluginslots': return 65, 1
+        if command == 'pluginslots': return 28, 1
+        if command == 'pluginslotstats':
+            used = sum(1 for ident in self.dialogs if 0x206 <= ident <= 0x221)
+            return used, 28, max(0, 28 - used), self.destroyed_dialogs
+        if command == 'destroydialog':
+            wanted = str(a[0]) if a else ''
+            found = next((ident for ident, row in self.dialogs.items()
+                          if 0x206 <= ident <= 0x221 and row['name'] == wanted), None)
+            if found is None or wanted in ('AFHTop', 'AFHChat', 'AFHMap', 'AFHFrames', 'AFHEvent', 'AFHInteract', 'PlayerBotBar'):
+                return False
+            self.dialogs.pop(found)
+            for k in [k for k in self.widgets if k == wanted or k.startswith(wanted)]:
+                self.widgets.pop(k, None)
+            self.destroyed_dialogs += 1
+            return True
         if command == 'wheel':
             delta, self.wheel_delta = self.wheel_delta, 0
             return delta

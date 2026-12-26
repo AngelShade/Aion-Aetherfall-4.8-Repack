@@ -319,6 +319,11 @@ local function signature(frame,value,identity,x,y,width,height,screen)
     end
     return table.concat(result,'\31')
 end
+local function hideCanvas(canvas)
+    local dp = N.Widget('H', 'TargetDPFill')
+    if dp and dp.IsVisible and dp:IsVisible() == 1 then return end
+    if canvas then K.Hide(canvas) end
+end
 local bind -- defined below, after the elements' helpers
 function M:Refresh()
     if not S.active or M.db.ufEnabled~=1 then return end
@@ -331,7 +336,7 @@ function M:Refresh()
     -- alt-tab, a loading screen or a zone change) owned frames keep drawing; hiding them left
     -- the spot empty because the native bars stay hidden.
     if not AF:Call('Lifecycle','IsReady') or N.PlayerIdentity()~=AF:Call('Lifecycle','Identity') then
-        K.Hide(canvas);return
+        hideCanvas(canvas);return
     end
     local settled=AF:Call('Lifecycle','IsSettled')
     local useAion2=AF:Call('Appearance','UseAion2Layout')
@@ -432,7 +437,7 @@ function M:Refresh()
         end
         local party=S.frames.party1
         if party and party.owned and not S.dumpedParty then S.dumpedParty=true;pcall(dump,'afui-frames-party.cfg') end
-    else K.Hide(canvas) end
+    else hideCanvas(canvas) end
 end
 local function stop()
     if S.timer then AF.Events:Cancel(S.timer);S.timer=nil end
@@ -442,7 +447,7 @@ local function stop()
     restoreGeometry()
     if S.geo then S.geo.DetachParty() end
     AF:Send('MarkPinsDirty')
-    K.Hide(N.Widget('H','Frames'))
+    hideCanvas(N.Widget('H','Frames'))
 end
 local function timedRefresh()
     local tick=AF:Call('Lifecycle','Ticks');if S.lastRefreshTick~=tick then S.lastRefreshTick=tick;M:Refresh() end end
@@ -514,7 +519,7 @@ bind=function()
         -- Start hidden explicitly, as the HUD does with its own widgets at load.
         hide(frame)
     end
-    K.Hide(canvas)
+    hideCanvas(canvas)
     S.bound=true
     return true
 end

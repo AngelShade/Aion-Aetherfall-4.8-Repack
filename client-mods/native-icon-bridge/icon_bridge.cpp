@@ -537,7 +537,15 @@ bool setup(const std::filesystem::path& root){
     return true;
 }
 }
-extern "C" __declspec(dllexport) void __cdecl AionWardrobeVisibility(Ptr widget,int event){wardrobe::visible(widget,event);}
+extern "C" __declspec(dllexport) void __cdecl AionWardrobeVisibility(Ptr widget,int event){
+    if(event==-1){
+        wardrobe::native_ui::on_destroy(widget);
+        season_pass_native::on_destroy(widget);
+    }else if(event==0 && wardrobe::ui_thread==GetCurrentThreadId() && widget && widget==wardrobe::native_ui::active && wardrobe::native_ui::is_live_plugin_ptr(widget)){
+        wardrobe::native_ui::tooltip(widget,"");
+    }
+    wardrobe::visible(widget,event);
+}
 extern "C" __declspec(dllexport) int __cdecl AionWebConnection(const char* expected,wchar_t* origin,size_t capacity,char* error,size_t error_capacity,int* scale,int* flags){
     aetherfall_web::Endpoint out;bool ready=false;
     {

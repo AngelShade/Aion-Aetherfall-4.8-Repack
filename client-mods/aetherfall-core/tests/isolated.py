@@ -142,6 +142,47 @@ def core_contract(client, core):
         A:Listen('boom',function() ran=ran+1 end)
         E:Send('boom'); assert(ran==1,'failure stopped later subscribers')
     ''')
+    runtime, _ = fresh(client, core)
+    runtime.lua.execute('''
+        local P = AF.DialogPool
+        P:Reset()
+        local resets = {}
+        local destroyed = {}
+        local freeSlots = 5
+        local prevStats, prevDestroy = AFCore.PluginSlotStats, AFCore.DestroyDialog
+        AFCore.PluginSlotStats = function() return 28 - freeSlots, 28, freeSlots, #destroyed end
+        AFCore.DestroyDialog = function(name)
+            destroyed[#destroyed + 1] = name
+            return true -- simulates async UI-thread queue: freeSlots stays unchanged until flush
+        end
+        P:Register('LazyA', '<Dialog name="LazyA"/>', {isBrowser = false, onReset = function() resets.A = (resets.A or 0) + 1 end})
+        P:Register('LazyB', '<Dialog name="LazyB"/>', {isBrowser = false, onReset = function() resets.B = (resets.B or 0) + 1 end})
+        P:Register('LazyC', '<Dialog name="LazyC"/>', {isBrowser = false, onReset = function() resets.C = (resets.C or 0) + 1 end})
+        P:Register('LazyD', '<Dialog name="LazyD"/>', {isBrowser = false, onReset = function() resets.D = (resets.D or 0) + 1 end})
+        P:Register('WebHost', '<Dialog name="WebHost"/>', {isBrowser = true})
+        P:Register('HudKeep', '<Dialog name="HudKeep"/>', {alwaysMounted = true})
+        -- Ensure A, D, and B; hide & close A then D so A is oldest LRU, keep B open.
+        local ready, built = P:Ensure('LazyA'); assert(not ready and built and _G.LazyA ~= nil)
+        _G.LazyA:Hide(); P:MarkClosed('LazyA')
+        ready, built = P:Ensure('LazyD'); assert(not ready and built and _G.LazyD ~= nil)
+        _G.LazyD:Hide(); P:MarkClosed('LazyD')
+        ready, built = P:Ensure('LazyB'); assert(not ready and built and _G.LazyB ~= nil)
+        _G.WebHost = {IsVisible = function() return 0 end}
+        _G.HudKeep = {IsVisible = function() return 0 end}
+        -- Verify visible dialog is NOT evicted even if marked closed.
+        P:Register('LazyVis', '<Dialog name="LazyVis"/>', {isBrowser = false})
+        freeSlots = 2
+        ready, built = P:Ensure('LazyC')
+        assert(not ready and built and _G.LazyC ~= nil)
+        assert(#destroyed == 1 and destroyed[1] == 'LazyA' and _G.LazyA == nil and resets.A == 1, 'async LRU must evict exactly 1 oldest closed non-Browser dialog')
+        assert(_G.LazyD ~= nil, 'must not drain second closed dialog while async destroy is queued')
+        assert(P:CoolingDown('LazyA') and not select(2, P:Ensure('LazyA')), 'must honor 2-tick destroy cooldown')
+        P:Tick(); P:Tick(); assert(not P:CoolingDown('LazyA'))
+        assert(_G.LazyB ~= nil and _G.WebHost ~= nil and _G.HudKeep ~= nil, 'must never evict open/browser/alwaysMounted dialog')
+        assert(not P:Destroy('WebHost', false), 'must refuse destroying browser host without force')
+        assert(not P:Destroy('HudKeep', true), 'must refuse destroying alwaysMounted HUD dialog')
+        AFCore.PluginSlotStats, AFCore.DestroyDialog = prevStats, prevDestroy
+    ''')
 
 
 def exercise(client, owner, specs, module_order, core, elements):

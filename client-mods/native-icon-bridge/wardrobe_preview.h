@@ -85,10 +85,10 @@ void move(Ptr widget,Ptr parent){
     if(parent)method<void(__cdecl*)(Ptr,Ptr,int)>(parent,0x2f8)(parent,widget,0);
 }
 #include "wardrobe_mouse.h"
-inline bool is_plugin_slot(int id){return (id>=0x20e && id<=0x221) || (id>=0x1bc && id<=0x1e8);}
+inline bool is_plugin_slot(int id){return id>=0x206 && id<=0x221;}
 Ptr find_host(){
     auto g=game();if(!g)return nullptr;
-    for(int id=0x1bc;id<=0x221;++id){
+    for(int id=0x206;id<=0x221;++id){
         if(!is_plugin_slot(id))continue;
         Ptr p=*reinterpret_cast<Ptr*>(g+0x13875c0+id*8);
         if(!p || !(field<uint64_t>(p,0x30)&1))continue;
@@ -176,7 +176,7 @@ bool journey_view(Ptr view){
 }
 Ptr journey_dialog(){
     auto g=game();if(!g)return nullptr;
-    for(int id=0x1bc;id<=0x221;++id){
+    for(int id=0x206;id<=0x221;++id){
         if(!is_plugin_slot(id))continue;
         Ptr p=*reinterpret_cast<Ptr*>(g+0x13875c0+id*8);if(!p)continue;
         const char* n=method<const char*(__cdecl*)(Ptr)>(p,0xa8)(p);
@@ -255,7 +255,7 @@ Ptr direct(Ptr parent,const char* name){
 Ptr find(){
     auto g=game();if(!g)return nullptr;
     Ptr companions=nullptr;
-    for(int id=0x1bc;id<=0x221;++id){
+    for(int id=0x206;id<=0x221;++id){
         if(!is_plugin_slot(id))continue;
         Ptr p=*reinterpret_cast<Ptr*>(g+0x13875c0+id*8);if(!p)continue;
         const char* n=method<const char*(__cdecl*)(Ptr)>(p,0xa8)(p);

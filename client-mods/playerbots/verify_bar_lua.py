@@ -94,6 +94,7 @@ def main():
         tick=lambda n=1:[g.PlayerBotBar_OnEvent('ADDON_TIMER') for _ in range(n)]
         if a.pull_only:
             widgets['PlayerBotBarMeta']['text']='1280|960|0|1';tick(120)
+            assert 'PlayerBotPull' not in widgets, 'PlayerBotPull must stay unmounted until /companionpull'
             widgets['PlayerBotBarTx']['text']='attack'
         else:
             assert widgets['PlayerBotBar']['visible']==0
@@ -135,7 +136,8 @@ def main():
             assert widgets['PlayerBotBarIcon']['visible']==1
             # Hire Details now belongs to the existing native Find Group owner.
             # Test its real Lua handoff, not the deleted duplicate Lua dialog.
-            tick(120)  # Admit the lazily built recruitment dialog through the real timer.
+            tick(120)  # Hire details ticks run without eagerly building PlayerBotPull.
+            assert 'PlayerBotPull' not in widgets, 'PlayerBotPull must not be built before /companionpull'
             before=sum(c[0]=='hireterms' for c in calls);tick(10)
             assert not g.PlayerBotBarState.hireFailed and sum(c[0]=='hireterms' for c in calls)==before+2
             assert 'PlayerBotHireTerms' not in widgets
@@ -145,6 +147,9 @@ def main():
         timings={1:(38,33),2:(44,33),3:(56,36),4:(70,38)}
         def start(gear,rank):
             g.DoSlashCmd('/companionpull GUNNER '+gear+' '+rank+' Gailola')
+            waited=0
+            while g.PlayerBotBarState.pull is None and waited<6:
+                tick(1);waited+=1
             assert g.PlayerBotBarState.pull is not None
         def image(part):return str(widgets['PlayerBotPull'+part].get('images',{}).get(0,''))
         def stopped():

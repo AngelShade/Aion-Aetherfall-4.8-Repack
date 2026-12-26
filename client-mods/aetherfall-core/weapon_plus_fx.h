@@ -1483,7 +1483,7 @@ inline void write_diag_snapshot() {
     char buf[7680]{};
     int n = std::snprintf(
         buf, sizeof(buf),
-        "ver=1.3.108\nstate=%llu\nenabled=%llu\nmat_api=%d\nc3d_mat_api=%d\nmat_en=%d\n"
+        "ver=1.3.111\nstate=%llu\nenabled=%llu\nmat_api=%d\nc3d_mat_api=%d\nmat_en=%d\n"
         "spine_hook=%d\nspine_en=%d\nspine_hits=%llu\n"
         "dark_fade=drawn:%d,p:%d,in:%llu,out:%llu,clr:%llu\n"
         "dark_dbg=tk:%llu,lob:%d(0x%x),self:%d,mod:%d,er:%d,w:0x%llx,sk:%u,pr:0x%x,t:%u,he:%d,hf:%d,sp:%.3f,ds:%.3f,ctx:%d,why:%d,onfx:%d/%d\n"

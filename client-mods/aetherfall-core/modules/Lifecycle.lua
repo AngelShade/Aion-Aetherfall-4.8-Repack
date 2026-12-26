@@ -41,9 +41,20 @@ function M:Enter()
     AF:Send('ApplyCamera')
     AF:Enable()
 end
+function M:ResumeTimer()
+    g_AddonName='RelicCalc'
+    local top=N.Widget('H','Top')
+    if top and top.ResetTimer and top.SetTimer then
+        top:ResetTimer(); top:SetTimer(.05)
+        S.timerResumes=(S.timerResumes or 0)+1
+    end
+end
+function M:TimerStatus() return S.ticks or 0, S.timerResumes or 0, S.timerError end
 function M:OnEvent(event,...)
     g_AddonName='RelicCalc'
     if event=='ADDON_TIMER' then
+        local top=N.Widget('H','Top')
+        if top and top.SetTimer then top:SetTimer(.05) end
         S.ticks=S.ticks+1;AF.DB:Clock(S.ticks)
         if S.ticks%20==1 then AF:Send('BindCommands');AFCore.PublishSlashCommands() end
         local current=playerIdentity()
@@ -105,6 +116,7 @@ function M:OnEvent(event,...)
         if S.ready and S.connected and S.settled and not S.suspended and playerIdentity()==S.identity
             and AFCore.Cursor()~=nil and S.hudOn then AF:Send('QueueVisibleSettings',event) end
     elseif event=='PLAYER_ENTERING_WORLD' then
+        self:ResumeTimer()
         local previous=S.identity
         self:Enter();if playerIdentity() then S.connected=true end
         local zone=N.Call('GetZoneText');S.zone=(zone and zone~='') and zone or nil
@@ -116,7 +128,10 @@ end
 function M:OnLoad()
     g_AddonName='RelicCalc'
     local top=N.Widget('H','Top')
-    if top then for _,event in ipairs({'ADDON_EXIT','USER_CHANGED_TARGET','GAME_UI_DIALOG_VISIBLE_CHANGED'}) do top:RegisterEvent(event) end end
+    if top then
+        for _,event in ipairs({'ADDON_EXIT','ADDON_TIMER','PLAYER_ENTERING_WORLD','USER_CHANGED_TARGET','GAME_UI_DIALOG_VISIBLE_CHANGED'}) do top:RegisterEvent(event) end
+        self:ResumeTimer()
+    end
     AF:Send('BindCommands')
 end
 function M:Diagnostics() return AF.Copy(S) end

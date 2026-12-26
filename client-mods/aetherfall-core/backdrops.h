@@ -58,6 +58,22 @@ void prune_backdrops(){
 void clear_backdrops(){
     backdrop_count=0;active_opening_count=0;opening_prune_needed=false;index_backdrops();
 }
+void purge_dialog_slot(int id){
+    if(id<=0)return;
+    int kept_openings=0;
+    for(int i=0;i<active_opening_count;++i){
+        if(active_openings[i].id!=id)active_openings[kept_openings++]=active_openings[i];
+    }
+    active_opening_count=kept_openings;
+    int kept=0;
+    for(int i=0;i<backdrop_count;++i){
+        if(backdrops[i].id!=id)backdrops[kept++]=backdrops[i];
+    }
+    if(kept!=backdrop_count){
+        backdrop_count=kept;
+        index_backdrops();
+    }
+}
 
 // Runs for every selected skin draw, every frame. backdrop_live's full path
 // resolution runs when selections are made and pruned; a draw needs only the

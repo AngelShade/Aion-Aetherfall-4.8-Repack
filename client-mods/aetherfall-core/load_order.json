@@ -9,6 +9,7 @@
   "core/DBProfiles.lua",
   "core/ProfileCodec.lua",
   "core/Native.lua",
+  "core/DialogPool.lua",
   "core/Movers.lua",
   "core/Config.lua",
   "core/Skin.lua",

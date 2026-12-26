@@ -37,6 +37,8 @@ Interactive controls across the HUD, options window, MoveUI, World Event tracker
 - Improved Infinity Shard bots to clear guards and resonators before Hyperion while honoring active Ide shields.
 - Improved Illuminary Obelisk bots to protect and charge Shield Generators safely, prioritize healers, and dodge line attacks.
 - Improved Sauro Supply Base bots to clear drones and Sheba adds first, respect Ahuradim's shield, and hug Moriata.
+- Reduced startup interface load by ~88% by loading Options, MoveUI, Season Pass, Wardrobe, RelicCalc, and Companion Pull only on first open.
+- Closed on-demand windows now unload automatically when dialog slots run low, so other windows keep opening reliably.
 
 ### Fixed
 
@@ -81,6 +83,9 @@ Interactive controls across the HUD, options window, MoveUI, World Event tracker
 - Fixed PvP Arenas: stopped entry score overflow and double-teleports, replaced Harmony Training spawns with working rings, and fixed refunds, ties, and Glory medals.
 - Fixed shared battleground and arena scoring, queueing, and bots: PvP-only penalties, balanced arena demand, in-match revival, pre-gate buffs, hazard dodging, and objective filters.
 - Fixed road-duty Merchant/Warden bots and PvP-leaning bots stopping idle inside battlegrounds and arenas.
+- Fixed a client crash when opening teleport or confirmation popups caused by an expanded interface window overlapping the confirmation pool.
+- Fixed random crashes during window loading, event updates, and UI reloads (including under Wine/Proton) from concurrent access and teardown order.
+- Moved Wardrobe confirmation popups inside the Wardrobe window and combined Account with Companions, keeping separate saved positions and existing slash commands.
 
 ## 0.98.23 - Weapon Enhancement Auras, Hub Controls, Dungeon XP, German Voices & Fixes (24 December 2026)
 

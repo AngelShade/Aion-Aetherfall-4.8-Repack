@@ -71,6 +71,9 @@ def dialog():
             E.SubElement(parent, 'Widget', type='static', name=prefix + part,
                          frame='0,0,1,1', font='ui_default', HAlign=align,
                          flag='not_active;not_visible;truncate;not_multiline;not_wordwrap')
+    # Passive target DP bar (formerly standalone AFHTarget dialog).
+    E.SubElement(root, 'Widget', type='image', name='AFHTargetDPFill',
+                 frame='0,0,1,1', flag='not_active;not_visible')
     return root
 
 

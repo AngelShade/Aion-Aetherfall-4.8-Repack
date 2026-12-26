@@ -51,7 +51,7 @@
 // remain native and unchanged.
 namespace {
 using Ptr=void*;
-constexpr char CORE_VERSION[]="1.3.108";  // Fix CStatObjInstance 3D preview weapon +X FX, targetless [F] RMB+LMB/talk-grace dialogue closes, and update diag version.
+constexpr char CORE_VERSION[]="1.3.111";  // Fix Game.dll+0x623BA8 addon->dialogs cross-thread race & 0x627ee4 reload order inversion.
 constexpr uintptr_t PREFERRED=0x10000000;  // Game.dll has no relocations.
 unsigned char* image=nullptr;
 unsigned char* game(){return image;}
@@ -69,7 +69,7 @@ constexpr size_t REPOSE_CURRENT=0x1318f38, REPOSE_MAX=0x1318f40;
 constexpr size_t INFO=0x1319618, PLAYER_AURAS=0x17ad30, TARGET_RECORD=0x17bd80, TARGET_TARGET_RECORD=0x17c4c0;
 constexpr size_t SKILL_TEMPLATE=0xa65020, STRINGS_BEGIN=0xed13f0, STRINGS_END=0xed13f8;
 constexpr size_t DIALOGS=0x13875c0, DIALOG_LIMIT=0x224, SYSTEM=0x1311088, PLUGIN_LAST=0x221;
-inline bool is_plugin_dialog_slot(int id){return (id>=0x20e && id<=0x221) || (id>=0x1bc && id<=0x1e8);}
+inline bool is_plugin_dialog_slot(int id){return id>=0x206 && id<=0x221;}
 constexpr size_t CHAT_COMMAND=0x628270;  // runs one plugin slash command (market-shortcut buttons)
 // The chat box's own submit (Game.dll 0x680ab0: chat input dialog, wide text), as typing a line and
 // pressing Enter: built-in commands such as /say (the server's ".broker"), then plugin slash commands.
@@ -772,13 +772,14 @@ void record_start_click(const char* name,const char* command,int rc){
     const size_t n=list?list->names.size():0;
     const int known=(list && expect && expect[0]=='/')?(slash_names::known(*list,expect)?1:0):-1;
     const auto snap=addon_lifecycle::capture_snapshot();
-    char buf[640]{};
+    char buf[768]{};
     const int len=std::snprintf(buf,sizeof buf,
         "ver=%s\nbtn=%s\ncmd=%s\nrc=%d\naddons=%d\nslash=inst:%llu,list:%llu,stock:%llu,n:%zu,known:%d\n"
         "td=%llu,%llu,%llu,%llu\n"
         "gstate=%d\nchat_push=%d\ndrops=%llu\n"
         "addon=name:%s,lua:%d,q:%llu,tmr:%llu,dlgs:%llu,thr:0x%x,uiq:%llu,subs:%llu\n"
         "lc=%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu\n"
+        "dlgsync=%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu\n"
         "last_err=%s\n",
         CORE_VERSION,name,expect?expect:"none",rc,snap.active_addons,
         static_cast<unsigned long long>(AetherfallSlashDiagnostics[0]),
@@ -801,6 +802,14 @@ void record_start_click(const char* name,const char* command,int rc){
         static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[5]),
         static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[6]),
         static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonLifecycleDiagnostics[7]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonDialogsDiagnostics[0]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonDialogsDiagnostics[1]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonDialogsDiagnostics[2]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonDialogsDiagnostics[3]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonDialogsDiagnostics[4]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonDialogsDiagnostics[5]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonDialogsDiagnostics[6]),
+        static_cast<unsigned long long>(addon_lifecycle::AetherfallAddonDialogsDiagnostics[7]),
         snap.last_err[0]?snap.last_err:"none");
     if(len>0)save_file("afui-start-diag.cfg",buf,size_t(std::min<int>(len,int(sizeof buf-1))));
 }
@@ -1024,7 +1033,7 @@ bool set_party_overlay(bool on,bool refresh=false){
     void* current=table && table->ready?table->original[PARTY_RECT_CHANGED/8]:
         (*static_cast<void***>(party))[PARTY_RECT_CHANGED/8];
     if(current!=game()+PARTY_NATIVE_LAYOUT)return false;
-    for(int id=0x1bc;id<=int(PLUGIN_LAST);++id){
+    for(int id=0x206;id<=int(PLUGIN_LAST);++id){
         if(!is_plugin_dialog_slot(id))continue;
         Ptr canvas=dialog(id);
         const char* name=canvas?method<const char*(*)(Ptr)>(canvas,0xa8)(canvas):nullptr;
@@ -1221,6 +1230,21 @@ bool save_file(const char* name,const char* data,size_t n){
 #include "mixed_race_ack.h"
 #include "weapon_plus_fx.h"
 
+void purge_plugin_slot(int slot,const char*){
+    if(slot<=0 || slot>int(DIALOG_LIMIT))return;
+    gaps[slot]=false;
+    for(int i=0;i<pin_count;){
+        if(pins[i].id==slot)unpin(i);
+        else ++i;
+    }
+    for(int i=0;i<stock_count;){
+        if(stocks[i].key.id==slot)stocks[i]=stocks[--stock_count];
+        else ++i;
+    }
+    purge_dialog_slot(slot);
+    quest_dialog::clear_ui_latches();
+}
+
 int dispatch(Ptr L){
     const char* cmd=text(L,1);
     if(cmd && !std::strcmp(cmd,"codex"))return codex::ui(L);
@@ -1257,6 +1281,17 @@ int dispatch(Ptr L){
         push(L,double(plugin_dialogs::TOTAL_SLOTS));
         push(L,double(plugin_dialogs::installed?1:0));
         return 2;
+    }
+    if(is(cmd,"pluginslotstats")){
+        const auto s=plugin_dialogs::slot_stats();
+        push(L,double(s.used));
+        push(L,double(s.total));
+        push(L,double(s.free));
+        push(L,double(s.destroyed));
+        return 4;
+    }
+    if(is(cmd,"destroydialog")){
+        return boolean(L,plugin_dialogs::queue_destroy(text(L,2)));
     }
     if(is(cmd,"camerasetting") || is(cmd,"setcamerasetting")){
         auto setting=camera_setting(text(L,2));
@@ -1840,6 +1875,7 @@ bool try_install(){
     install_market_tooltip();
     install_teardown_guard();
     action_interact::load_preference();
+    plugin_dialogs::set_destroy_cleanup(&purge_plugin_slot);
     plugin_dialogs::install();
     native_keymap::install();
     quest_dialog::install();
@@ -1879,6 +1915,7 @@ extern "C" __declspec(dllexport) bool AetherfallUseAion2Layout(){
 // Called by AionIconBridge's browser event pump, which already runs on the native UI thread.
 extern "C" __declspec(dllexport) void AetherfallCodexTick(){
     if(!image)return;
+    plugin_dialogs::flush_pending_destroys();
     camera_turn_fix::tick();
     action_interact::tick();
     quest_dialog::tick();

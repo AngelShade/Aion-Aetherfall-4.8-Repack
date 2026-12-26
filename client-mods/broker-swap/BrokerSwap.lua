@@ -41,7 +41,9 @@ end
 
 function BrokerSwap_OnLoad()
     g_AddonName = 'RelicCalc'
-    BrokerSwapTimer:RegisterEvent('ADDON_TIMER')
+    if BrokerSwapTimer and BrokerSwapTimer.RegisterEvent then
+        BrokerSwapTimer:RegisterEvent('ADDON_TIMER')
+    end
 end
 
 function BrokerSwap_OnEvent(event)

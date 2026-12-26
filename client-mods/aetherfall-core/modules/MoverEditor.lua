@@ -146,7 +146,7 @@ function M:EndEdit(save, quiet, defer)
     S.edit, S.unlocked, S.drag, S.panelDrag, S.selected, S.wasRDown, S.editorOpenedAt = nil, false, nil, nil, nil, true, nil
     AF.DB:EndDraft();AF:Send('EditorStateChanged',false)
     S.hiddenMovers, S.editorStatus, S.resetConfirm, S.refreshMovers = {}, nil, nil, nil
-    showPanel('Movers', false); S.movers = {}
+    showPanel('Movers', false); S.movers = {}; AF.DialogPool:MarkClosed('AFUIMovers')
     if not defer then AF:Send('ApplySettings',true) end
     AF:Send('EditorLocked')
     if not quiet then DisplayChatMessage(0, save and 'Aetherfall layout saved and locked.' or 'Aetherfall layout changes cancelled.', .56, .89, .93) end
@@ -326,6 +326,7 @@ function M:Unlock(arg)
     S.unlocks = (S.unlocks or 0) + 1
     if not AF:Call('Lifecycle','IsReady') then AF:Call('Lifecycle','Enter') end
     if not AF:Call('Lifecycle','IsReady') or not _G.AFUIMovers then
+        if not _G.AFUIMovers and AF:Call('Lifecycle','IsReady') then AF:Send('RequestLazyMove',arg); return end
         DisplayChatMessage(0, 'Aetherfall Interface: movers unavailable. Type /afcore for details.', 0.91, 0.63, 0.56)
         return
     end
@@ -340,7 +341,7 @@ function M:Unlock(arg)
         S.editorOpenedAt = ticks()
         S.unlocked, S.drag, S.wasDown, S.wasRDown = true, nil, true, true; AF:Send('EditorStateChanged',true)  -- a press must start on a box
         if AFCore.KeyPoll then AFCore.KeyPoll() end
-        layoutMovers()
+        layoutMovers(); AF.DialogPool:MarkOpen('AFUIMovers')
         DisplayChatMessage(0, 'Aetherfall MoveUI: drag boxes, then Save / Lock. Esc or Cancel restores your layout. R-click: Setup, Shift+R: reset.', 0.56, 0.89, 0.93)
     else
         if not M:EndEdit(true) then return end
@@ -380,12 +381,12 @@ function M:Recover(keepEditor)
     self:ClearDrag()
     if not keepEditor then
         if S.unlocked and w('Movers') then w('Movers'):Hide() end
-        S.unlocked,S.movers=false,{};AF:Send('EditorStateChanged',false)
+        S.unlocked,S.movers=false,{};AF.DialogPool:MarkClosed('AFUIMovers');AF:Send('EditorStateChanged',false)
     else S.refreshMovers=S.unlocked end
 end
 function M:Disconnect()
     S.drag,S.wasDown=nil,true
-    S.unlocked,S.movers=false,{};AF:Send('EditorStateChanged',false)
+    S.unlocked,S.movers=false,{};AF.DialogPool:MarkClosed('AFUIMovers');AF:Send('EditorStateChanged',false)
     if w('Movers') then w('Movers'):Hide() end
 end
 function M:PrepareRecover(keepEditor)

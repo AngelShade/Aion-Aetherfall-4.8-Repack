@@ -19,11 +19,12 @@ from lua_package import (GENERATED, HUD_XML, REGISTRY, load_order, lua_payloads,
                          reconcile_toc, remove_members, retired_members)
 
 HERE = Path(__file__).resolve().parent
-NATIVE_VERSION = '1.3.108'  # Fix CStatObjInstance 3D preview weapon +X FX, targetless [F] RMB+LMB/talk-grace dialogue closes, and update diag version.
+NATIVE_VERSION = '1.3.111'  # Fix Game.dll+0x623BA8 addon->dialogs race & reload order inversion (SRWLOCK + leaf CS).
 PAK = 'Plugin/RelicCalc/RelicCalc.pak'
 PLUGIN_COHORT = [PAK, PAK + '.sig', 'Addon.key', 'bin32/bin32.pak.sig', 'Data/func_pet/func_pet.pak.sig']
-VERSION = '1.4.39'  # Add debuff & buff HP bar coloring (debuff priority) on player, target, target of target, and party unit frames.
+VERSION = '1.4.41'  # Phase 1 consolidation + Phase 2 lazy on-demand panel pool & LRU eviction (11 always-mounted slots).
 LUA = 'AetherfallCore.lua'
+LAZY_TOC_REMOVED = frozenset(('wardrobe.xml', 'seasonpass.xml', 'reliccalc.xml', 'account.xml', 'brokerswap.xml'))
 # Native HUD dialog type ids for the design layout (Game.dll dialog table).
 DESIGN_IDS = {'basic_status_dialog': 0x0a, 'quickbar_dialog': 0x10, 'quickbar_dialog_ctrl': 0x12, 'quickbar_dialog_alt': 0x13,
               'exp_bar_dialog': 0x14, 'radar_dialog': 0x0e, 'start_dialog': 0x11, 'target_dialog': 0x0b,
@@ -39,8 +40,9 @@ SECOND_SEP = 0x18
 # so this layout keeps its load cost small (measure_calls.py).
 POOL = 0     # aura timer labels: none (see BUDGET)
 MOVERS = 64  # mover boxes: child widgets of one overlay window (frames, tooltip, start-menu buttons)
-# plugin_dialogs.h expands plugin dialog capacity from 20 to 65 slots (0x20e..0x221 + 0x1bc..0x1e8).
-BUDGET = 8   # generated startup dialogs (AFHTop, AFHChat, AFHMap, AFUIOptions, AFUIMovers, AFHFrames, AFHEvent, AFHInteract)
+# plugin_dialogs.h expands plugin dialog capacity from 20 to 28 slots (0x20e..0x221 + 0x206..0x20d).
+# Startup HUD dialogs only (AFUIOptions and AFUIMovers are lazy-loaded via DialogPool).
+BUDGET = 6   # AFHTop, AFHChat, AFHMap, AFHFrames (incl. AFHTargetDPFill), AFHEvent, AFHInteract
 
 
 def layout_lua(client, mods):
@@ -148,55 +150,43 @@ def screens():
     for i in range(1, POOL + 1):
         label(dialog(f'AFHT{i}', '0,0,40,12'), f'AFHT{i}Text', '0,0,40,12', 'center')
 
-    # The options dialog is created with the plugin, like every plugin window whose buttons
-    # work. A dialog created after startup (1.3.0 built it on the first /afui) is drawn but
-    # gets no plugin dialog slot, so the client never routes clicks or keys to it. Only its
-    # option trees stay lazy.
+    # Options and Movers are lazy-loaded on first use via core/DialogPool.lua
+    # (Core 1.3.110+ supports safe post-startup creation + UI-thread DestroyDialog LRU eviction).
     from layout.options_window import dialog as options_dialog
-    root.append(options_dialog(VERSION))
+    lazy.append(options_dialog(VERSION))
 
-    # Keep the editor generator shared with retained-layout updates.
     from mover_editor import dialog as mover_dialog
-    root.append(mover_dialog(MOVERS))
+    lazy.append(mover_dialog(MOVERS))
     from layout.unitframes import dialog as unitframes_dialog
     from layout.event_assistant import dialog as event_assistant_dialog
     from layout.action_interact import dialog as action_interact_dialog
     root.append(unitframes_dialog())
     root.append(event_assistant_dialog())
     root.append(action_interact_dialog())
-    count = sum(1 for r in (root, lazy) for d in r if d.tag == 'Dialog')
-    assert count <= BUDGET, f'{count} plugin dialogs exceed the {BUDGET} Aetherfall may use'
+    count = sum(1 for d in root if d.tag == 'Dialog')
+    assert count <= BUDGET, f'{count} startup plugin dialogs exceed the {BUDGET} Aetherfall may use'
     for r in (root, lazy):
         r.set('widget_cnt', str(sum(1 for n in r.iter() if n.tag in ('Dialog', 'Widget'))))
         E.indent(r, '  ')
     return root, lazy
 
 
-def update_options_xml(xml):
-    """Install the current /afui options dialog; keep every other installed dialog byte."""
+def strip_dialog_xml(xml, name):
+    """Remove one dialog from startup XML while preserving all other bytes and updating widget_cnt."""
     import re
     import xml.etree.ElementTree as E
-    parsed = E.fromstring(xml)
-    count = sum(1 for node in parsed.iter('Dialog') if node.get('name') == 'AFUIOptions')
-    pattern = rb'<Dialog\s+[^>]*name=["\']AFUIOptions["\'][^>]*?(?:/\s*>|>.*?</Dialog>)'
-    matches = re.findall(pattern, xml, re.S)
-    if count != len(matches):
-        raise ValueError('Unexpected installed AFUIOptions dialog encoding')
-    if count > 1:
-        raise ValueError('Duplicate installed AFUIOptions dialog')
-    fresh = next(d for d in screens()[0] if d.get('name') == 'AFUIOptions')
-    fresh.tail = None
-    replacement = E.tostring(fresh, encoding='utf-8')
-    if matches:
-        updated = re.sub(pattern, lambda _: replacement, xml, count=1, flags=re.S)
-    else:
-        # Below the mover overlay in draw order, as it always was; else last.
-        movers = re.search(rb'<Dialog\s+[^>]*name=["\']AFUIMovers["\']', xml)
-        at = movers.start() if movers else xml.rindex(b'</Screen>')
-        updated = xml[:at] + replacement + b'\n' + xml[at:]
-    count = sum(1 for n in E.fromstring(updated).iter() if n.tag in ('Dialog', 'Widget'))
-    return re.sub(rb'(<Screen\b[^>]*\bwidget_cnt=)["\']\d+["\']',
-                  lambda m: m[1] + b'"' + str(count).encode() + b'"', updated, count=1)
+    pattern = rb'<Dialog\s+[^>]*\bname=["\']' + name.encode() + rb'["\'][^>]*?(?:/\s*>|>.*?</Dialog>)\s*'
+    updated, count = re.subn(pattern, b'', xml, flags=re.S)
+    if count:
+        total = sum(1 for n in E.fromstring(updated).iter() if n.tag in ('Dialog', 'Widget'))
+        updated = re.sub(rb'(<Screen\b[^>]*\bwidget_cnt=)["\']\d+["\']',
+                         lambda m: m[1] + b'"' + str(total).encode() + b'"', updated, count=1)
+    return updated
+
+
+def update_options_xml(xml):
+    """Keep /afui options in AetherfallLazy.lua; remove any stale startup AFUIOptions copy."""
+    return strip_dialog_xml(xml, 'AFUIOptions')
 
 
 def update_hud_bars_xml(payload):
@@ -225,17 +215,13 @@ def update_hud_bars_xml(payload):
 
 
 def update_retained_ui_xml(payload, *, options=False, movers=False):
-    """Update requested editor shells and reconcile the startup HUD/overlay dialogs.
-
-    Each generator changes only its own dialog and Screen.widget_cnt. This is
-    also used for ordinary --update --plugin-only retained-layout migrations.
-    """
+    """Reconcile startup HUD/overlay dialogs and move lazy/redundant dialogs out of startup XML."""
     payload = update_hud_bars_xml(payload)
     if movers:
-        from mover_editor import update_xml
-        payload = update_xml(payload)
+        payload = strip_dialog_xml(payload, 'AFUIMovers')
     if options:
-        payload = update_options_xml(payload)
+        payload = strip_dialog_xml(payload, 'AFUIOptions')
+    payload = strip_dialog_xml(payload, 'AFHTarget')
     from layout.unitframes import update_xml
     from layout.event_assistant import update_xml as event_assistant_update_xml
     from layout.action_interact import update_xml as action_interact_update_xml
@@ -279,17 +265,111 @@ def lazy_xml():
     return E.tostring(screens()[1], encoding='utf-8', xml_declaration=True)
 
 
-def lazy_lua():
-    """AetherfallLazy.lua: each on-demand dialog's XML, built in game with the client's own
-    loader (lxp.lom.parse + LoadXMLWidget) from the addon timer, a few per tick."""
+def lazy_lua(extra=()):
+    """AetherfallLazy.lua: on-demand XML strings for DialogPool (lxp.lom.parse + LoadXMLWidget)."""
     import xml.etree.ElementTree as E
     rows = []
     for d in screens()[1]:
-        text = E.tostring(d, encoding='unicode')
+        text = E.tostring(d, encoding='unicode').replace('\r', '').replace('\n', '')
         assert ']==]' not in text
         rows.append(f"    {{'{d.get('name')}', [==[{text}]==]}},")
-    return ('-- Generated by prepare.py: options window and movers, built on first use (see AetherfallOptions.lua).\n'
+    for name, raw in extra:
+        text = raw.decode('utf-16') if isinstance(raw, bytes) and raw.startswith((b'\xff\xfe', b'\xfe\xff')) else (raw.decode('utf-8-sig') if isinstance(raw, bytes) else str(raw))
+        parsed = E.fromstring(text)
+        dialogs = [parsed] if parsed.tag == 'Dialog' else [n for n in parsed if n.tag == 'Dialog']
+        for d in dialogs:
+            if d.get('name') != name:
+                continue
+            body = E.tostring(d, encoding='unicode').replace('\r', '').replace('\n', '')
+            assert ']==]' not in body
+            rows.append(f"    {{'{name}', [==[{body}]==]}},")
+    return ('-- Generated by prepare.py: lazy on-demand plugin dialogs for core/DialogPool.lua.\n'
             "AFUI_LAZY = {version='" + VERSION + "',\n" + '\n'.join(rows) + '\n}\n').encode('utf-8')
+
+
+def consolidate_private_menus(data):
+    """Route PrivateAccount through the shared windowed PrivateCompanions host and make register idempotent."""
+    line_end = b'\r\n' if b'\r\n' in data else b'\n'
+    data = re.sub(
+        rb'(?m)^function PrivateAccount_Open\(\)\r?\n.*?^end',
+        (b'function PrivateAccount_Open()' + line_end +
+         b'    PRIVATE_COMPANIONS_MODE = "account";' + line_end +
+         b'    PrivateCompanions_Open(PRIVATE_ACCOUNT_URL, "Aetherfall Account", "account");' + line_end +
+         b'end'),
+        data, count=1, flags=re.S,
+    )
+    if b'PRIVATE_COMPANIONS_ACTIVE_URL' not in data:
+        data = data.replace(
+            b'PrivateCompanionsBrowser:LoadUrlWithWebAuth(PRIVATE_PLAYERBOTS_URL);',
+            b'PrivateCompanionsBrowser:LoadUrlWithWebAuth(PRIVATE_COMPANIONS_ACTIVE_URL or PRIVATE_PLAYERBOTS_URL);',
+        )
+        data = re.sub(
+            rb'(?m)^function PrivateCompanions_Open\(\)\r?\n',
+            (b'function PrivateCompanions_Open(url, title, mode)' + line_end +
+             b'    PRIVATE_COMPANIONS_MODE = mode or "companions";' + line_end +
+             b'    PRIVATE_COMPANIONS_ACTIVE_URL = url or PRIVATE_PLAYERBOTS_URL;' + line_end),
+            data, count=1,
+        )
+        data = re.sub(
+            rb'(?m)(PrivateCompanions:Show\(\);)',
+            rb'\1 PrivateCompanions:SetText(privateMenuText(title or "Player Companions"));',
+            data, count=1,
+        )
+    if b'PRIVATE_MENUS_REGISTERED' not in data:
+        data = re.sub(
+            rb'(?m)^function PrivateMenus_Register\(\)\r?\n',
+            (b'function PrivateMenus_Register()' + line_end +
+             b'    if PRIVATE_MENUS_REGISTERED then return end' + line_end +
+             b'    PRIVATE_MENUS_REGISTERED = true;' + line_end),
+            data, count=1,
+        )
+    return data
+
+
+def bootstrap_reliccalc_lua(data):
+    """Make RelicCalc lazily constructible on /reliccalc while keeping slash/menu bootstrap at startup."""
+    line_end = b'\r\n' if b'\r\n' in data else b'\n'
+    data = re.sub(
+        rb'(?m)^function RelicCalc_SlashCommand\(arg\)\r?\n',
+        (b'function RelicCalc_SlashCommand(arg)' + line_end +
+         b'    if not _G.RelicCalc then' + line_end +
+         b'        if AFDialog_Ensure then AFDialog_Ensure("RelicCalc", function() RelicCalc_SlashCommand(arg) end) end' + line_end +
+         b'        return' + line_end +
+         b'    end' + line_end),
+        data, count=1,
+    ) if b'if not _G.RelicCalc then' not in data else data
+    if b'AFDialog_Closed("RelicCalc")' not in data:
+        data = re.sub(
+            rb'(?m)^([ \t]*RelicCalc:Hide\(\);)',
+            rb'\1 if AFDialog_Closed then AFDialog_Closed("RelicCalc") end',
+            data,
+        )
+    if b'function RelicCalc_Bootstrap()' not in data:
+        helper = (
+            b'function RelicCalc_Bootstrap()' + line_end +
+            b'    if RELICCALC_BOOTSTRAPPED then return end' + line_end +
+            b'    RELICCALC_BOOTSTRAPPED = true;' + line_end +
+            b'    SlashCmdList["RELICCALC"] = RelicCalc_SlashCommand;' + line_end +
+            b'    local commandList = GetAionStr("STR_CMD_RELICCALC") or "/reliccalc";' + line_end +
+            b'    local cCount, i, j, lastCommand = 1, 0, 0, "/reliccalc";' + line_end +
+            b'    while true do' + line_end +
+            b'        i, j = string.find(commandList, "/[^/]+", i + 1);' + line_end +
+            b'        if i == nil then break end' + line_end +
+            b'        local com = string.sub(commandList, i, j);' + line_end +
+            b'        if string.byte(com, string.len(com)) == 44 then com = string.sub(com, 1, string.len(com) - 1) end' + line_end +
+            b'        _G["SLASH_RELICCALC" .. tostring(cCount)] = com; lastCommand = com; cCount = cCount + 1;' + line_end +
+            b'    end' + line_end +
+            b'    if PrivateMenus_Register then PrivateMenus_Register() end' + line_end +
+            b'    RegisterMenu(GetAionStr("STR_RELICCALC_TITLE"), lastCommand, "v5_start_menu_relic_up");' + line_end +
+            b'end' + line_end
+        )
+        data = data + line_end + helper
+        data = data.replace(
+            b'RegisterMenu(GetAionStr("STR_RELICCALC_TITLE"), lastCommand, "v5_start_menu_relic_up");',
+            b'if not RELICCALC_BOOTSTRAPPED then RegisterMenu(GetAionStr("STR_RELICCALC_TITLE"), lastCommand, "v5_start_menu_relic_up") end;',
+            1,
+        )
+    return data
 
 
 def sha(data):
@@ -681,17 +761,28 @@ def main():
     order = load_order(HERE)
     lua_members = [member for _, member in order]
     addon = lua_payloads(HERE, order)
-    if args.shared_timer_update or args.mod_text_update or args.aion2_native_ui or args.aion2_refresh_update or args.wardrobe_update:
+    # 1.4.41 consolidation & lazy pool always refreshes these affected controllers/XMLs on --update --retain-layout.
+    refresh_pool = args.retain_layout or args.shared_timer_update or args.mod_text_update or args.aion2_native_ui or args.aion2_refresh_update or args.wardrobe_update
+    if refresh_pool:
         addon['WardrobeNative.lua'] = (mods / 'transmog-menu/WardrobeNative.lua').read_bytes()
         addon['WardrobeTheme.lua'] = (mods / 'transmog-menu/WardrobeTheme.lua').read_bytes()
-    if args.wardrobe_update:
+    if args.wardrobe_update or args.retain_layout:
         spec = importlib.util.spec_from_file_location('native_wardrobe_layout', mods / 'transmog-menu/native_wardrobe_layout.py')
         w_layout = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(w_layout)
         w_xml = w_layout.build()
         addon['Wardrobe.xml'] = w_xml.replace("encoding='utf-8'", "encoding='utf-16'").encode('utf-16')
-    if args.hud_repair_update or args.companion_bar_update or args.mod_text_update:
+    if args.retain_layout or args.season_pass_native_update:
+        spec = importlib.util.spec_from_file_location('season_pass_xml', mods / 'season-pass/generate_xml.py')
+        sp_xml = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sp_xml)
+        addon['SeasonPassTheme.lua'] = (mods / 'season-pass/SeasonPassTheme.lua').read_bytes()
+        addon['SeasonPassNative.lua'] = (mods / 'season-pass/SeasonPassNative.lua').read_bytes()
+        addon['SeasonPass.xml'] = sp_xml.build_xml()
+    if args.retain_layout or args.hud_repair_update or args.companion_bar_update or args.mod_text_update:
         addon['PlayerBotBar.lua'] = (mods / 'playerbots/PlayerBotBar.lua').read_bytes()
+    if args.retain_layout and (mods / 'broker-swap/BrokerSwap.lua').is_file():
+        addon['BrokerSwap.lua'] = (mods / 'broker-swap/BrokerSwap.lua').read_bytes()
     if not (args.plugin_only or args.retain_layout):
         addon['AetherfallLayout.lua'] = layout_lua(client, mods)
         addon['AetherfallLazy.lua'] = lazy_lua()
@@ -702,41 +793,37 @@ def main():
         toc = old.read('RelicCalc.toc').decode('utf-8-sig').replace('\r', '').splitlines()
         removals = retired_members(old.namelist())
         changes = dict(addon)
+        def lazy_extras():
+            rows = []
+            for dname, zname in (('PrivateSeasonPass', 'SeasonPass.xml'), ('PrivateWardrobe', 'Wardrobe.xml'), ('RelicCalc', 'RelicCalc.xml')):
+                raw = changes.get(zname)
+                if raw is None and zname in old.namelist():
+                    raw = old.read(zname)
+                if raw is not None:
+                    rows.append((dname, raw))
+            return rows
+        if not (args.plugin_only or args.retain_layout):
+            changes['AetherfallLazy.lua'] = lazy_lua(lazy_extras())
         if args.plugin_only or args.retain_layout:
             # Generated layouts remain authoritative; the maintained manifest
             # owns code and load order, including migration from the monolith.
             if any(name not in old.namelist() or name not in toc for name in GENERATED):
                 raise ValueError('Retained-layout update requires the installed generated Lua layouts')
-            auxiliary = set(addon) - set(lua_members)
+            auxiliary = {name for name in addon if name.lower().endswith('.lua')} - set(lua_members)
             if any(name not in old.namelist() or name not in toc for name in auxiliary):
                 raise ValueError('Retained-layout update requires its installed auxiliary Lua controllers')
             changes.update(lua_payloads(HERE, order, installed=old, retain=args.retain_installed_lua))
             changes = {name: data for name, data in changes.items()
                        if name not in old.namelist() or old.read(name) != data}
-            # Retain all installed geometry and widgets. Only replace this
-            # controller's verified event script so nested native events cannot
-            # swallow its timer between the two Lua controllers.
             xml = old.read('AetherfallHUD.xml')
-            if not args.options_window_update and b'name="AFUIOptionsBackdrop"' not in xml:
-                raise ValueError('This Lua version requires --options-window-update to install its options dialog')
-            if b'name="AFUIEditorPanel"' not in xml and not args.mover_editor_update:
-                raise ValueError('This Lua version requires --mover-editor-update for the installed older MoveUI layout')
             previous = b'AFHUD_OnEvent(event); AFUI_OnEvent(event);'
             if xml.count(previous) == 1:
                 changes['AetherfallHUD.xml'] = xml.replace(previous, b'AFHUD_Dispatch(event);')
             elif b'AFHUD_Dispatch(event);' not in xml and b'AFHUD_Dispatch(event, ...);' not in xml:
                 raise ValueError('Unexpected Aetherfall HUD event dispatcher')
             changes['AetherfallHUD.xml'] = update_retained_ui_xml(
-                changes.get('AetherfallHUD.xml', xml), options=args.options_window_update,
-                movers=args.mover_editor_update)
-            if args.options_window_update:
-                changes['AetherfallLazy.lua'] = lazy_lua()
-            else:
-                lazy = old.read('AetherfallLazy.lua')
-                version = f"AFUI_LAZY = {{version='{VERSION}',".encode()
-                changes['AetherfallLazy.lua'], count = re.subn(rb"(?m)^AFUI_LAZY = \{version='[^'\r\n]+',", version, lazy)
-                if count != 1:
-                    raise ValueError('Unexpected installed AFUI layout version')
+                changes.get('AetherfallHUD.xml', xml), options=True, movers=True)
+            changes['AetherfallLazy.lua'] = lazy_lua(lazy_extras())
             current_xml = changes.get('AetherfallHUD.xml', xml)
             forwarded = current_xml.replace(b'AFHUD_Dispatch(event);', b'AFHUD_Dispatch(event, ...);')
             if forwarded != current_xml:
@@ -786,18 +873,26 @@ def main():
                 changes['SeasonPassTheme.lua'] = (mods / 'season-pass/SeasonPassTheme.lua').read_bytes()
                 changes['SeasonPassNative.lua'] = (mods / 'season-pass/SeasonPassNative.lua').read_bytes()
                 changes['SeasonPass.xml'] = sp_xml.build_xml()
-                sp_entries = ['SeasonPassTheme.lua', 'SeasonPassNative.lua', 'SeasonPass.xml']
-                toc = [line for line in toc if line.strip() not in sp_entries]
-                anchor = toc.index('Wardrobe.xml') + 1 if 'Wardrobe.xml' in toc else toc.index('PrivateMenus.lua')
+                sp_entries = ['SeasonPassTheme.lua', 'SeasonPassNative.lua']
+                toc = [line for line in toc if line.strip() not in (*sp_entries, 'SeasonPass.xml')]
+                anchor = toc.index('WardrobeNative.lua') + 1 if 'WardrobeNative.lua' in toc else toc.index('PrivateMenus.lua')
                 for offset, entry in enumerate(sp_entries):
                     toc.insert(anchor + offset, entry)
                 changes['PrivateMenus.lua'] = patch_native_season_pass_menus(
                     changes.get('PrivateMenus.lua', old.read('PrivateMenus.lua')))
+            # Refresh AetherfallLazy.lua with any updated SeasonPass.xml / Wardrobe.xml bytes.
+            changes['AetherfallLazy.lua'] = lazy_lua(lazy_extras())
+        if 'PrivateMenus.lua' in old.namelist() or 'PrivateMenus.lua' in changes:
+            changes['PrivateMenus.lua'] = consolidate_private_menus(
+                changes.get('PrivateMenus.lua', old.read('PrivateMenus.lua')))
+        if 'RelicCalc.lua' in old.namelist():
+            changes['RelicCalc.lua'] = bootstrap_reliccalc_lua(
+                changes.get('RelicCalc.lua', old.read('RelicCalc.lua')))
         if args.marketplace_window_update:
             spec = importlib.util.spec_from_file_location('marketplace_prepare', mods / 'market-shortcut/prepare_window.py')
             market = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(market)
-            changes['PrivateMenus.lua'] = market.menus(old.read('PrivateMenus.lua'), update=True)
+            changes['PrivateMenus.lua'] = market.menus(changes.get('PrivateMenus.lua', old.read('PrivateMenus.lua')), update=True)
         if args.help_requests_update:
             spec = importlib.util.spec_from_file_location('help_requests_prepare', mods / 'playerbots/prepare_hire_terms.py')
             help_requests = importlib.util.module_from_spec(spec)
@@ -821,6 +916,7 @@ def main():
         elif args.aion2_native_ui or args.ui_registry_update or (REGISTRY in old.namelist() and not bar_only and not args.options_window_update):
             from ui_registry import generate
             changes['AetherfallRegistry.lua'] = generate(client, output, changes)
+        toc = [line for line in toc if line.strip().casefold() not in LAZY_TOC_REMOVED]
         toc = reconcile_toc(toc, lua_members, registry=REGISTRY in changes)
         changes['RelicCalc.toc'] = ('\r\n'.join(toc) + '\r\n').encode('utf-8')
         # Retained-layout transformations can return identical XML. Keep its

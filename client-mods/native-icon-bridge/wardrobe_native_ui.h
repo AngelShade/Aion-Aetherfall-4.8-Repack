@@ -136,13 +136,29 @@ Result request(unsigned epoch,unsigned sequence,bool post,std::string params,std
         if(!body.empty())result.body=std::move(body);
     }catch(...){/* A failed request stays an error result, never a UI exception. */}return result;
 }
+inline bool is_live_plugin_ptr(Ptr target){
+    if(!target)return false;
+    auto g=game();if(!g)return false;
+    for(int id=0x206;id<=0x221;++id){
+        if(!is_plugin_slot(id))continue;
+        if(*reinterpret_cast<Ptr*>(g+0x13875c0+id*8)==target)return true;
+    }
+    return false;
+}
+inline void reset_active_state(){
+    active=nullptr;++generation;preview_sequence=0;preview_ready=false;previous_meta.clear();response_body.clear();response_offset=0;
+    icon_widgets.clear();hover_widgets.clear();hover_name.clear();visual_poll=0;scroll=nullptr;
+}
+inline void on_destroy(Ptr widget){
+    if(widget && widget==active)reset_active_state();
+}
 void tick(){
     Ptr dialog=find_host();if(dialog && !lookup(dialog,"WardrobeNativeTx",0x200b))dialog=nullptr;
     if(dialog!=active){
         const Ptr previous=active;
-        if(active)tooltip(active,"");
-        active=dialog;++generation;preview_sequence=0;preview_ready=false;previous_meta.clear();response_body.clear();response_offset=0;
-        icon_widgets.clear();hover_widgets.clear();hover_name.clear();visual_poll=0;scroll=nullptr;
+        if(active && is_live_plugin_ptr(active))tooltip(active,"");
+        reset_active_state();
+        active=dialog;
         if(dialog){
             scroll=lookup(dialog,"WardrobeScroll",0x201d);
             for(auto mask:slot_masks){auto name="WardrobeSlot"+std::to_string(mask);auto p=lookup(dialog,name.c_str(),0x2001);if(p)hover_widgets.push_back({p,name,false});}
@@ -211,20 +227,26 @@ void tick(){
     const double width=*reinterpret_cast<double*>(game()+0x1378ea8),height=*reinterpret_cast<double*>(game()+0x1378eb0);
     if(std::isfinite(width) && std::isfinite(height) && width>=640 && height>=480 && width<=16384 && height<=16384){
         const Rect r{0,0,width,height};auto old=rect(active);if(old.x || old.y || old.w!=width || old.h!=height)rect(active,r);
-        // Addon dialogs otherwise center in a scaled 1280x960 reference area.
-        // Match the physical-pixel host and keep the confirmation on screen.
+        // Prefer inline WardrobeConfirm container inside PrivateWardrobe (1.4.41+);
+        // keep standalone plugin-dialog fallback for older layouts.
         bool modal_visible=false;
-        Ptr confirmation=nullptr;
-        for(int id=0x1bc;id<=0x221;++id){
-            if(!is_plugin_slot(id))continue;
-            Ptr modal=*reinterpret_cast<Ptr*>(game()+0x13875c0+id*8);if(!modal)continue;
-            const char* name=method<const char*(__cdecl*)(Ptr)>(modal,0xa8)(modal);
-            if(name && std::strcmp(name,"WardrobeConfirm")==0){
-                confirmation=modal;
-                modal_visible=(field<uint64_t>(modal,0x30)&1)!=0;
-                const Rect desired{(width-460)/2,(height-300)/2,460,300};auto current=rect(modal);
-                if(current.x!=desired.x || current.y!=desired.y || current.w!=desired.w || current.h!=desired.h)rect(modal,desired);
-                break;
+        Ptr confirmation=lookup(active,"WardrobeConfirm",0x2008);
+        if(confirmation){
+            modal_visible=(field<uint64_t>(confirmation,0x30)&1)!=0;
+            Ptr shade=field<Ptr>(confirmation,0x290);
+            if(modal_visible && shade && shade!=active)modal_visible=(field<uint64_t>(shade,0x30)&1)!=0;
+        }else{
+            for(int id=0x206;id<=0x221;++id){
+                if(!is_plugin_slot(id))continue;
+                Ptr modal=*reinterpret_cast<Ptr*>(game()+0x13875c0+id*8);if(!modal)continue;
+                const char* name=method<const char*(__cdecl*)(Ptr)>(modal,0xa8)(modal);
+                if(name && std::strcmp(name,"WardrobeConfirm")==0){
+                    confirmation=modal;
+                    modal_visible=(field<uint64_t>(modal,0x30)&1)!=0;
+                    const Rect desired{(width-460)/2,(height-300)/2,460,300};auto current=rect(modal);
+                    if(current.x!=desired.x || current.y!=desired.y || current.w!=desired.w || current.h!=desired.h)rect(modal,desired);
+                    break;
+                }
             }
         }
         if(now>=visual_poll){

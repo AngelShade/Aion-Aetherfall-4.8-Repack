@@ -5,6 +5,42 @@
 AF.Native:SetResources(AFUI_DESIGN, AFUI_MENU, AFUI_LAZY)
 AF:Start()
 
+local LAZY_RESETS = {
+    AFUIOptions = function() AF:Call('OptionsWindow', 'ResetDialog', 'AFUIOptions') end,
+    AFUIMovers = function() AF:Call('OptionsWindow', 'ResetDialog', 'AFUIMovers') end,
+    PrivateWardrobe = function() if WardrobeNative_ResetDialog then WardrobeNative_ResetDialog() end end,
+    PrivateSeasonPass = function() if SeasonPassNative_ResetDialog then SeasonPassNative_ResetDialog() end end,
+    RelicCalc = function() _G.RelicCalc = nil end,
+    PlayerBotPull = function() if PlayerBotBarState then PlayerBotBarState.pullBuilt = false end end,
+}
+for _, row in ipairs(AFUI_LAZY or {}) do
+    local name, xml = row[1], row[2]
+    if type(name) == 'string' and type(xml) == 'string' then
+        AF.DialogPool:Register(name, xml, {isBrowser = false, onReset = LAZY_RESETS[name]})
+    end
+end
+if type(PlayerBotPull_GetXML) == 'function' then
+    AF.DialogPool:Register('PlayerBotPull', PlayerBotPull_GetXML, {isBrowser = false, onReset = LAZY_RESETS.PlayerBotPull})
+end
+local pendingOpens = {}
+function AFDialog_Ensure(name, onReady)
+    local ready, built = AF.DialogPool:Ensure(name)
+    if ready then
+        if type(onReady) == 'function' then onReady() end
+        return true
+    end
+    if built and type(onReady) == 'function' then
+        pendingOpens[name] = {wait = 2, fn = onReady}
+    elseif AF.DialogPool:CoolingDown(name) and type(onReady) == 'function' then
+        pendingOpens[name] = {wait = 2, retry = true, fn = onReady}
+    end
+    return false
+end
+function AFDialog_Opened(name) AF.DialogPool:MarkOpen(name) end
+function AFDialog_Closed(name) AF.DialogPool:MarkClosed(name) end
+function AF_ResumeTimer() return AF:Call('Lifecycle', 'ResumeTimer') end
+function AF_TimerStatus() return AF:Call('Lifecycle', 'TimerStatus') end
+
 local function call(module, method) return function(...) return AF:Call(module, method, ...) end end
 local function diagnostics(module, field)
     return function() local state = AF:Call(module, 'Diagnostics'); return state and state[field] end
@@ -88,6 +124,21 @@ AFUI_InteractClick = call('ActionInteract', 'Click')
 -- Keep the event in a function argument: native widget calls can synchronously
 -- dispatch another event and replace the XML script's global `event`.
 function AFHUD_Dispatch(event, ...)
+    if event == 'ADDON_TIMER' then
+        AF.DialogPool:Tick()
+        for name, item in pairs(pendingOpens) do
+            item.wait = item.wait - 1
+            if item.wait <= 0 then
+                pendingOpens[name] = nil
+                if item.retry then AFDialog_Ensure(name, item.fn)
+                elseif type(item.fn) == 'function' then pcall(item.fn) end
+            end
+        end
+        if BrokerSwap and type(BrokerSwap.Tick) == 'function' then
+            local ok, why = pcall(BrokerSwap.Tick)
+            if not ok then BrokerSwap.error = tostring(why) end
+        end
+    end
     if AFCodex then
         local ok, why = pcall(AFCodex.OnEvent, event, ...)
         if not ok then
@@ -102,7 +153,11 @@ function AFUI_OnEvent(event) AF:Call('Lifecycle', 'OnEvent', event) end
 function AFHUD_OnEvent(event) AF:Call('HUD', 'OnEvent', event) end
 -- Called from the data bar's OnLoad (AFHTop): 'AFHUD_OnLoad(); AFUI_OnLoad();'.
 function AFHUD_OnLoad() AF:Call('HUD', 'OnLoad') end
-function AFUI_OnLoad() AF:Call('Lifecycle', 'OnLoad') end
+function AFUI_OnLoad()
+    AF:Call('Lifecycle', 'OnLoad')
+    if type(PrivateMenus_Register) == 'function' then pcall(PrivateMenus_Register) end
+    if type(RelicCalc_Bootstrap) == 'function' then pcall(RelicCalc_Bootstrap) end
+end
 
 -- Global functions of other plugin files that the interface wraps. The policy is
 -- in the owning module; only the replacement of the global happens here.

@@ -194,11 +194,18 @@ local function showPullResult(P)
         end
     end
 end
+function PlayerBotPull_GetXML() return PULL_XML end
 function PlayerBotPull_Finish()
     g_AddonName='RelicCalc'
-    B.pull=nil;if _G.PlayerBotPull then PlayerBotPull:Hide() end
+    B.pull=nil
+    if _G.PlayerBotPull then PlayerBotPull:Hide() end
     if _G.PlayerBotPullFlourish then
         for _,part in ipairs({'Sparks','Flourish','PanelFx','GearStamp','RankStamp'}) do pullVisible(part,false) end
+    end
+    if B.pullBuilt and not (B.pullBuildWait and B.pullBuildWait>0) and AFCore and AFCore.DestroyDialog then
+        if AFCore.DestroyDialog('PlayerBotPull')==true then
+            B.pullBuilt=false;_G.PlayerBotPull=nil;B.pullDestroyWait=2
+        end
     end
 end
 local function pullLayout()
@@ -263,7 +270,16 @@ end
 local function pullStart(argument)
     g_AddonName='RelicCalc'
     local class,gear,rank,name=tostring(argument or ''):match('^(%S+) (%S+) (%S+) (.+)$')
-    if not class or not _G.PlayerBotPull then return end
+    if not class then return end
+    if not _G.PlayerBotPull or (B.pullDestroyWait and B.pullDestroyWait>0) then
+        B.pendingPull=argument
+        if not _G.PlayerBotPull and not B.pullBuilt and not (B.pullDestroyWait and B.pullDestroyWait>0) then
+            B.pullBuilt=true;B.pullBuildWait=2
+            if AFDialog_Ensure then AFDialog_Ensure('PlayerBotPull') else LoadXMLWidget(lxp.lom.parse(PULL_XML)) end
+        end
+        return
+    end
+    B.pendingPull=nil
     local tier=math.max(PULL_VALUE[gear] or 1,PULL_VALUE[rank] or 1)
     B.pull={clip='charge',frame=0,warmup=2,fade=0,tier=tier,gear=gear,rank=rank,captions={},
         timing=PULL_TIERS[tier],double=gear=='EXCELLENT' and rank=='EXCELLENT'}
@@ -287,12 +303,17 @@ local function pullStart(argument)
     pullImage(PlayerBotPullStage,pullFrame('charge',0));PlayerBotPull:SetAlpha(0,true)
 end
 local function pullTick()
-    B.pullWait=(B.pullWait or 0)+1
-    if not B.pullBuilt then
-        if B.pullWait<60 then return end
-        B.pullBuilt=true;LoadXMLWidget(lxp.lom.parse(PULL_XML));return
+    if B.pullDestroyWait and B.pullDestroyWait>0 then
+        B.pullDestroyWait=B.pullDestroyWait-1
+        if B.pullDestroyWait==0 and B.pendingPull then local arg=B.pendingPull;B.pendingPull=nil;pullStart(arg) end
+        return
     end
-    local P=B.pull;if not P then return end
+    if B.pullBuildWait and B.pullBuildWait>0 then
+        B.pullBuildWait=B.pullBuildWait-1
+        if B.pullBuildWait==0 and B.pendingPull then local arg=B.pendingPull;B.pendingPull=nil;pullStart(arg) end
+        return
+    end
+    local P=B.pull;if not P or not _G.PlayerBotPull then return end
     if not B.ready or (AFUI and not AFUI.connected) then PlayerBotPull_Finish();return end
     if P.warmup then
         P.warmup=P.warmup-1

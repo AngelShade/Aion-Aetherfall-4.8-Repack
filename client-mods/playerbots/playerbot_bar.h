@@ -31,7 +31,7 @@ void tick() {
     auto now=GetTickCount64();if(now<next_poll)return;next_poll=now+100;
     Ptr bar=nullptr;
     // Resolve on each tick; addon dialogs can be destroyed/recreated at logout.
-    for(int id=0x1bc;id<=0x221;++id){
+    for(int id=0x206;id<=0x221;++id){
         if(!is_plugin_slot(id))continue;
         Ptr candidate=*reinterpret_cast<Ptr*>(g+0x13875c0+id*8);if(!candidate)continue;
         const char* name=method<const char*(__cdecl*)(Ptr)>(candidate,0xa8)(candidate);

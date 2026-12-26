@@ -70,11 +70,9 @@ def build():
         widget('image','WardrobeSelected'+str(i),preset='v5_slot_over',parent=content,flags='not_active;not_visible')
         widget('static','WardrobeName'+str(i),parent=content,flags='not_active;truncate;not_multiline;not_wordwrap')
         widget('static','WardrobeState'+str(i),parent=content,flags='not_active;truncate;not_multiline;not_wordwrap')
-    modal=E.SubElement(root,'Dialog',name='WardrobeConfirm',frame='420,260,440,280',text='Wardrobe',
-      preset='v5_dialog',flag='title;not_visible',title_height='25',title_offset='0,5')
-    modal_scripts=E.SubElement(modal,'Scripts')
-    E.SubElement(modal_scripts,'OnLoad').text='WardrobeNative_ConfirmOnLoad();'
-    E.SubElement(modal_scripts,'OnEvent').text='WardrobeNative_ConfirmOnEvent(event, ...);'
+    # Inline confirmation modal overlay (replaces standalone WardrobeConfirm dialog slot).
+    widget('image','WardrobeConfirmShade',preset='v5_staticbox',flags='not_visible')
+    modal=widget('container','WardrobeConfirm',preset='v5_dialog',flags='not_visible')
     widget('htmlview','WardrobeConfirmText',parent=modal,preset='v5_staticbox',flags='vscroll')
     widget('static','WardrobeConfirmError',parent=modal)
     widget('editbox','WardrobeOutfitName',parent=modal,preset='v5_editbox')

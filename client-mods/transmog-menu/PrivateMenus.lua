@@ -35,11 +35,20 @@ function PrivateSeasonPass_Open()
     if SeasonPassNative_Open then SeasonPassNative_Open() end
 end
 
-function PrivateCompanions_Open()
-    PrivateWarehouse:Show();
-    PrivateWarehouse:SetText(privateMenuText("Player Companions"));
-    PrivateWarehouse:SetRect(0, 0, 1280, 960);
-    PrivateWarehouseBrowser:LoadUrlWithWebAuth(PRIVATE_PLAYERBOTS_URL);
+function PrivateAccount_Open()
+    PRIVATE_COMPANIONS_MODE = "account";
+    PrivateCompanions_Open(PRIVATE_ACCOUNT_URL, "Aetherfall Account", "account");
+end
+function PrivateCompanions_Open(url, title, mode)
+    PRIVATE_COMPANIONS_MODE = mode or "companions";
+    PRIVATE_COMPANIONS_ACTIVE_URL = url or PRIVATE_PLAYERBOTS_URL;
+    local target = _G.PrivateCompanions or _G.PrivateWarehouse;
+    local browser = _G.PrivateCompanionsBrowser or _G.PrivateWarehouseBrowser;
+    if not target or not browser then return end
+    target:Show();
+    target:SetText(privateMenuText(title or "Player Companions"));
+    if target == _G.PrivateWarehouse then target:SetRect(0, 0, 1280, 960); end
+    browser:LoadUrlWithWebAuth(PRIVATE_COMPANIONS_ACTIVE_URL);
 end
 
 function PrivateHelpRequests_Open()
@@ -90,6 +99,11 @@ function PrivateJourney_Open()
 end
 
 function PrivateMenus_Register()
+    if PRIVATE_MENUS_REGISTERED then return end
+    PRIVATE_MENUS_REGISTERED = true;
+    SlashCmdList["PRIVATEACCOUNT"] = PrivateAccount_Open;
+    SLASH_PRIVATEACCOUNT1 = "/account";
+    SLASH_PRIVATEACCOUNT2 = "/boons";
     SlashCmdList["PRIVATECOMPANIONS"] = PrivateCompanions_Open;
     SLASH_PRIVATECOMPANIONS1 = "/companions";
     SlashCmdList["PRIVATEHELPREQUESTS"] = PrivateHelpRequests_Open;

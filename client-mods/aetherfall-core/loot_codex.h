@@ -180,14 +180,20 @@ void clear_browser_marks(){
     ++epoch;queuedQuery.clear();state.events.clear();
     if(state.open)state.events.push_back("clear-markers");
 }
-bool linked_market(){return state.marketId && dialog(state.marketId)==state.market;}
+bool linked_market(){
+    if(!state.marketId || !state.market)return false;
+    Ptr d=dialog(state.marketId);
+    if(d!=state.market || !readable(d,0x298))return false;
+    const char* name=method<const char*(*)(Ptr)>(d,0xa8)(d);
+    return name && readable(name,1) && !std::strcmp(name,"PrivateWarehouse");
+}
 // UI-thread handoff. Hiding the host retains its browser document, history,
 // applied filters and unsubmitted fields. No URL/session is copied or persisted.
 bool browse(int kind,int id,int world){
     if(kind==3){if(state.owner && dialog(MAP)==state.owner)clear_browser_marks();return true;}
     if(kind<0 || kind>2 || (kind==1 && (id<=0 || id>=100000000)) || (kind==2 && (id<100000000 || id>=200000000)))return false;
     Ptr market=nullptr;int marketId=0;
-    for(int i=0x1bc;i<=0x221;++i){
+    for(int i=0x206;i<=0x221;++i){
         if(!is_plugin_dialog_slot(i))continue;
         Ptr d=dialog(i);const char* name=d?method<const char*(*)(Ptr)>(d,0xa8)(d):nullptr;
         if(name && !std::strcmp(name,"PrivateWarehouse")){market=d;marketId=i;break;}
@@ -339,7 +345,7 @@ void action(int command,int map,float x,float y,float z){
 // so the World Map appears on top and keeps its "Market Codex" return handoff.
 bool show_location(int map,float x,float y,float z){
     Ptr market=nullptr;int marketId=0;
-    for(int i=0x1bc;i<=0x221;++i){
+    for(int i=0x206;i<=0x221;++i){
         if(!is_plugin_dialog_slot(i))continue;
         Ptr w=dialog(i);const char* name=w?method<const char*(*)(Ptr)>(w,0xa8)(w):nullptr;
         if(name && !std::strcmp(name,"PrivateWarehouse") && shown(w)){market=w;marketId=i;break;}

@@ -276,7 +276,7 @@ function M:Hide()
     cells:CloseDrop()
     if w('') then w(''):Hide() end
     S.open,S.drag,S.hoverNote,S.resetConfirm,S.resetPageConfirm=false,nil,nil,nil,nil
-    cells:StopDrag(); cells:ResetConfirmation()
+    cells:StopDrag(); cells:ResetConfirmation(); AF.DialogPool:MarkClosed('AFUIOptions')
 end
 function M:Open(target,tab)
     g_AddonName='RelicCalc'
@@ -294,7 +294,7 @@ function M:Open(target,tab)
     -- The client draws its own corner button on a plugin dialog (the up/down arrows beside the
     -- version); it does nothing here, so it is kept off the window.
     if not S.cornerMoved then S.cornerMoved=true; pcall(function() w(''):SetCloseOffset(4000,4000) end) end
-    S.open=true; S.opened=(S.opened or 0)+1; S.wasDown=true
+    S.open=true; S.opened=(S.opened or 0)+1; S.wasDown=true; AF.DialogPool:MarkOpen('AFUIOptions')
     S.inspectAt=life('Ticks')+10
     if target and target~='' then self:Select(target,tab) else
         local _,page=selected(); if page then S.expanded[page.category]=true end
@@ -560,16 +560,19 @@ function M:BindCommands()
 end
 local function build(lazy,index)
     if not lazy[index] or S.built[index] then return end
-    g_AddonName='RelicCalc'
-    local document=lxp.lom.parse(lazy[index][2]); assert(type(document)=='table','could not parse '..lazy[index][1])
-    LoadXMLWidget(document); S.built[index]=life('Ticks')
+    local ready,built=AF.DialogPool:Ensure(lazy[index][1])
+    if ready or built then S.built[index]=ready and -2 or life('Ticks') end
+end
+function M:ResetDialog(name)
+    for i,row in ipairs(N:Resource('lazy') or {}) do if row[1]==name then S.built[i]=nil end end
+    if name=='AFUIOptions' then S.open,S.dialogId,S.cancelKeyRegistered,S.cornerMoved=false,nil,nil,nil end
 end
 function M:Built(what)
     local lazy=N:Resource('lazy'); if not lazy or #lazy==0 then return true end
-    local first,last=1,1; if what=='move' then first,last=2,#lazy end
-    local budget,done=what=='move' and 4 or 1,true
+    local first,last=1,1; if what=='move' then first,last=2,math.min(2,#lazy) end
+    local done=true
     for i=first,last do
-        if not S.built[i] then done=false; if budget>0 then build(lazy,i); budget=budget-1 end
+        if not S.built[i] then done=false; build(lazy,i)
         elseif life('Ticks')-S.built[i]<2 then done=false end
     end
     return done
@@ -578,18 +581,15 @@ local function runPending()
     local what=S.pending; if not what then return end
     local ok,ready=pcall(M.Built,M,what); if ok and not ready then return end
     local arg,tab=S.pendingArg,S.pendingTab; S.pending,S.pendingArg,S.pendingTab=nil,nil,nil
-    if not ok then
-        S.slashError=LABELS[what]..' (building): '..tostring(ready)
-        DisplayChatMessage(0,'Aetherfall Interface '..S.slashError,.91,.63,.56); return
-    end
+    if not ok then S.slashError=LABELS[what]..' (building): '..tostring(ready); DisplayChatMessage(0,'Aetherfall Interface '..S.slashError,.91,.63,.56); return end
     if what=='open' then M:Open(arg,tab) else AF:Call('MoverEditor','Unlock',arg) end
 end
 function M:SlashHandlers() return slashOpen,slashMove end
 function M:Diagnostics() return AF.Copy(S) end
 M:Listen('OpenOptions',M.Open); M:Listen('HideOptions',M.Hide)
 M:Listen('RefreshOptions',M.RefreshFor); M:Listen('AppearanceChanged',M.Refresh)
-M:Listen('BindCommands',M.BindCommands)
-M:Listen('ClearEditorDrag',function(self, resized)
+M:Listen('BindCommands',M.BindCommands); M:Listen('RequestLazyMove',function(self,arg) self:Request('move',arg) end)
+M:Listen('ClearEditorDrag',function(self,resized)
     self:EndDrag()
     if resized and S.open then
         dimensions(); S.x,S.y=AF:Call('CustomWindows','Restore','AFUIOptions',S.width,S.height)

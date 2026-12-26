@@ -190,7 +190,8 @@ function WardrobeNative_Layout(width,height)
     rect('SaveOutfit',rx+10,h-81,170,29);rect('DeleteOutfit',rx+190,h-81,130,29)
     rect('DyeAll',rx+10,h-81,1,29);rect('Palette',rx+right-200,128,190,27)
     rect('Status',rx+10,h-41,right-20,27)
-    setrect(WardrobeConfirm,(width-460)/2,(height-300)/2,460,300)
+    if _G.WardrobeConfirmShade then rect('ConfirmShade',0,0,width,h) end
+    setrect(WardrobeConfirm,(width-460)/2,(h-300)/2,460,300)
     rect('ConfirmText',14,30,432,142);rect('ConfirmError',14,178,432,32)
     rect('OutfitName',18,139,422,28);rect('UnlockSource',18,140,422,28)
     rect('ConfirmCancel',234,237,95,30);rect('ConfirmAccept',337,237,105,30)
@@ -369,13 +370,17 @@ function WardrobeNative_Render()
 end
 function WardrobeNative_CloseConfirm(fromCancelKey)
     if fromCancelKey then W.confirmClosedTick=W.timerTicks or 0 end
-    WardrobeConfirm:Hide();W.confirm=nil;W.overwrite=false;W.lastOutfitName=nil;control('input',1)
+    if _G.WardrobeConfirmShade then show('ConfirmShade',false) end
+    if _G.WardrobeConfirm then WardrobeConfirm:Hide() end
+    W.confirm=nil;W.overwrite=false;W.lastOutfitName=nil;control('input',1)
 end
 local function confirm(title,body,action)
-    if W.busy then return end
+    if W.busy or not _G.WardrobeConfirm then return end
     local accent=(WardrobeTheme and WardrobeTheme.accent) or '#a6d9ff'
     W.confirm=action;write('ConfirmText','<font color="'..accent..'">'..esc(L(title))..'</font><br><br>'..L(body));text('ConfirmError','')
-    show('OutfitName',false);show('UnlockSource',false);enable('ConfirmAccept',true);WardrobeConfirm:Show();control('input',0)
+    show('OutfitName',false);show('UnlockSource',false);enable('ConfirmAccept',true)
+    if _G.WardrobeConfirmShade then show('ConfirmShade',true) end
+    WardrobeConfirm:Show();control('input',0)
 end
 -- A draft holds a skin change, a dye change, or both. Dropping both removes it.
 local function draft(item,skin,color)
@@ -639,29 +644,38 @@ local function wardrobeEvent(event,...)
             if W.searchAt and now()>=W.searchAt then W.searchAt=nil;W.query.q=widget('Search'):GetText();W.query.page=1;W.localPage=1;if W.view=='collection' then WardrobeNative_Fetch() else WardrobeNative_Render() end end
             if W.releaseAt and now()>=W.releaseAt then control(W.releaseControl,0);W.releaseAt=nil end
         else
-            if W.opened then W.opened=false;W.started=false;W.pending=nil;W.busy=false;WardrobeNative_CloseConfirm() end
+            if W.opened then
+                W.opened=false;W.started=false;W.pending=nil;W.busy=false;WardrobeNative_CloseConfirm()
+                if AFDialog_Closed then AFDialog_Closed('PrivateWardrobe') end
+            end
         end
     end
 end
--- RelicCalc's timer is one-shot and shared by Wardrobe, the bot bar and the
--- Aetherfall controls. Re-establish exactly one chain after a world transition,
--- including when the native world load discarded the outstanding timer.
+-- Timer ownership lives on AFHTop (Lifecycle.lua); keep these global wrappers for Compat/diagnostics.
 function WardrobeNative_ResumeTimer()
     g_AddonName='RelicCalc'
-    PrivateWardrobe:ResetTimer()
-    PrivateWardrobe:SetTimer(.05)
+    if AF_ResumeTimer then AF_ResumeTimer()
+    elseif _G.PrivateWardrobe and PrivateWardrobe.ResetTimer then PrivateWardrobe:ResetTimer();PrivateWardrobe:SetTimer(.05) end
     W.timerResumes=(W.timerResumes or 0)+1
 end
 function WardrobeNative_TimerStatus()
+    if AF_TimerStatus then
+        local ticks,resumes,why=AF_TimerStatus()
+        return ticks or W.timerTicks or 0,resumes or W.timerResumes or 0,why or W.timerError
+    end
     return W.timerTicks or 0,W.timerResumes or 0,W.timerError
+end
+function WardrobeNative_ResetDialog()
+    W.opened=false;W.started=false;W.pending=nil;W.busy=false;W.confirm=nil;W.overwrite=false
+    W.lastOutfitName=nil;W.lastFilter=0;W.lastSearch='';W.lastRowClick=nil;W.lastTryOn=nil
+    W.searchAt=nil;W.releaseAt=nil;W.releaseControl=nil;W.pendingOpen=nil
 end
 function WardrobeNative_OnEvent(event,...)
     g_AddonName='RelicCalc'
+    if not _G.PrivateWardrobe then return end
     if event=='PLAYER_ENTERING_WORLD' then WardrobeNative_ResumeTimer();return end
     if event~='ADDON_TIMER' then return wardrobeEvent(event,...) end
-    -- Arm before processing: a transient widget/response failure must not kill
-    -- the shared timer or prevent other registered dialogs receiving this tick.
-    PrivateWardrobe:SetTimer(.05)
+    -- AFHTop re-arms the single shared 0.05s timer; never create a second chain here.
     W.timerTicks=(W.timerTicks or 0)+1
     local ok,why=pcall(wardrobeEvent,event,...)
     if not ok then
@@ -687,7 +701,7 @@ local SLOT_TOOLTIPS={
 }
 local function localizeWardrobeLabels()
     local title=L('Wardrobe')
-    if title~='Wardrobe' then PrivateWardrobe:SetText(title);WardrobeConfirm:SetText(title) end
+    if title~='Wardrobe' then PrivateWardrobe:SetText(title) end
     for name,source in pairs(STATIC_LABELS) do
         local caption=L(source)
         if caption~=source then write(name,caption) end
@@ -708,7 +722,10 @@ function WardrobeNative_OnLoad()
     for index=1,7 do widget('NativeRx'..index):SetMaxLength(1023) end
     widget('Search'):SetMaxLength(60);widget('OutfitName'):SetMaxLength(32)
     widget('Filter'):ClearItem();for _,label in ipairs({'Unlocked','Ready to Unlock','All Appearances','Locked'}) do widget('Filter'):AddItem(L(label)) end
-    widget('Filter'):SetValue(0);W.lastFilter=0;W.lastSearch='';PrivateWardrobe:RegisterHandleCancelKey();PrivateWardrobe:Hide();WardrobeConfirm:Hide();WardrobeNative_ResumeTimer()
+    widget('Filter'):SetValue(0);W.lastFilter=0;W.lastSearch='';PrivateWardrobe:RegisterHandleCancelKey();PrivateWardrobe:Hide()
+    if _G.WardrobeConfirmShade then show('ConfirmShade',false) end
+    if _G.WardrobeConfirm then WardrobeConfirm:Hide() end
+    WardrobeNative_ResumeTimer()
     WardrobeNative_Layout(1280,960)
     WardrobeTheme_Apply()
     for i=1,36 do for _,name in ipairs({'Row','Icon','Selected','Name','State'}) do show(name..i,false) end end
@@ -720,20 +737,29 @@ function WardrobeNative_OnLoad()
 end
 function WardrobeNative_ConfirmOnLoad()
     g_AddonName='RelicCalc'
-    WardrobeConfirm:RegisterEvent('GAME_UI_CANCEL_KEY_PRESSED')
-    WardrobeConfirm:RegisterHandleCancelKey()
+    if _G.WardrobeConfirm and WardrobeConfirm.RegisterHandleCancelKey then
+        WardrobeConfirm:RegisterEvent('GAME_UI_CANCEL_KEY_PRESSED')
+        WardrobeConfirm:RegisterHandleCancelKey()
+    end
 end
 function WardrobeNative_ConfirmOnEvent(event,...)
     g_AddonName='RelicCalc'
-    if event=='GAME_UI_CANCEL_KEY_PRESSED' and WardrobeConfirm:IsVisible()==1 then
+    if event=='GAME_UI_CANCEL_KEY_PRESSED' and _G.WardrobeConfirm and WardrobeConfirm:IsVisible()==1 then
         WardrobeNative_CloseConfirm(true)
     end
 end
 function WardrobeNative_Open()
     g_AddonName='RelicCalc'
+    if not _G.PrivateWardrobe then
+        W.pendingOpen=true
+        if AFDialog_Ensure then AFDialog_Ensure('PrivateWardrobe',WardrobeNative_Open) end
+        return
+    end
+    W.pendingOpen=nil
+    if AFDialog_Opened then AFDialog_Opened('PrivateWardrobe') end
     W.searchAt=nil;W.releaseAt=nil;W.releaseControl=nil
     local title=L('Wardrobe')
-    if title~='Wardrobe' then PrivateWardrobe:SetText(title);WardrobeConfirm:SetText(title) end
+    if title~='Wardrobe' then PrivateWardrobe:SetText(title) end
     if PrivateWardrobe:IsVisible()==1 then
         W.opened=true
         if WardrobeTheme_Sync then WardrobeTheme_Sync() end

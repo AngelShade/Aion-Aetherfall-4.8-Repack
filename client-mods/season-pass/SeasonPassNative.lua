@@ -1352,9 +1352,15 @@ end
 
 function SeasonPassNative_Close()
     g_AddonName = 'RelicCalc'
+    SP.opened = false
     SP.modal = nil
     SP.lastTooltipPayload = nil
-    PrivateSeasonPass:Hide()
+    if _G.PrivateSeasonPass then PrivateSeasonPass:Hide() end
+    if AFDialog_Closed then AFDialog_Closed('PrivateSeasonPass') end
+end
+function SeasonPassNative_ResetDialog()
+    SP.opened = false; SP.modal = nil; SP.busy = false; SP.pending = nil
+    SP.lastIconPayload = nil; SP.lastTooltipPayload = nil; SP.pendingOpen = nil
 end
 
 local function handleResponse(seq, body)
@@ -1501,6 +1507,7 @@ end
 
 function SeasonPassNative_OnEvent(event, ...)
     g_AddonName = 'RelicCalc'
+    if not _G.PrivateSeasonPass then return end
     if event == 'PLAYER_ENTERING_WORLD' then
         SP.prefetched = false
         SP.prefetchAt = (SP.clock or 0) + 2.0
@@ -1632,6 +1639,13 @@ end
 
 function SeasonPassNative_Open()
     g_AddonName = 'RelicCalc'
+    if not _G.PrivateSeasonPass then
+        SP.pendingOpen = true
+        if AFDialog_Ensure then AFDialog_Ensure('PrivateSeasonPass', SeasonPassNative_Open) end
+        return
+    end
+    SP.pendingOpen = nil
+    if AFDialog_Opened then AFDialog_Opened('PrivateSeasonPass') end
     SP.opened = true
     SP.modal = nil
     SP.lastIconPayload = nil

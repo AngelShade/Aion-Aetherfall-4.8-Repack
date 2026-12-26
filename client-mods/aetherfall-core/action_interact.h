@@ -542,7 +542,7 @@ bool is_text_input_focused() {
 }
 
 bool addon_modal_open() {
-    for (int id = 0x1bc; id <= int(PLUGIN_LAST); ++id) {
+    for (int id = 0x206; id <= int(PLUGIN_LAST); ++id) {
         if (!is_plugin_dialog_slot(id)) continue;
         Ptr d = dialog(id);
         if (!d || !readable(d, 0x298) || !shown(d)) continue;
@@ -553,6 +553,9 @@ bool addon_modal_open() {
             || !std::strcmp(name, "PrivateJourney")
             || !std::strcmp(name, "PrivateSeasonPass")
             || !std::strcmp(name, "PrivateWarehouse")
+            || !std::strcmp(name, "PrivateAccount")
+            || !std::strcmp(name, "PrivateCashShop")
+            || !std::strcmp(name, "PrivateCompanions")
             || !std::strcmp(name, "AFUIOptions")
             || !std::strcmp(name, "AFUIMovers")) {
             return true;
