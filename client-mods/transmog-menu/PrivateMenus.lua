@@ -40,6 +40,9 @@ function PrivateAccount_Open()
     PrivateCompanions_Open(PRIVATE_ACCOUNT_URL, "Aetherfall Account", "account");
 end
 function PrivateCompanions_Open(url, title, mode)
+    if type(url) ~= "string" or not url:match("^https?://") then url = nil end
+    if type(title) ~= "string" or title == "" then title = nil end
+    if type(mode) ~= "string" or mode == "" then mode = nil end
     PRIVATE_COMPANIONS_MODE = mode or "companions";
     PRIVATE_COMPANIONS_ACTIVE_URL = url or PRIVATE_PLAYERBOTS_URL;
     local target = _G.PrivateCompanions or _G.PrivateWarehouse;

@@ -542,7 +542,7 @@ bool is_text_input_focused() {
 }
 
 bool addon_modal_open() {
-    for (int id = 0x206; id <= int(PLUGIN_LAST); ++id) {
+    for (int id = 0x20e; id <= int(PLUGIN_LAST); ++id) {
         if (!is_plugin_dialog_slot(id)) continue;
         Ptr d = dialog(id);
         if (!d || !readable(d, 0x298) || !shown(d)) continue;

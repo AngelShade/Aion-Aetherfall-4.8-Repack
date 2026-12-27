@@ -66,12 +66,11 @@ function AFCore.SetCameraDragFix(on) if core then return core('setcameradragfix'
 -- Toggleable Aion 2 forward auto-target, nearby F interact, and BDO NPC dialogue hotkeys.
 function AFCore.ActionInteract() if core then return core('actioninteract') end end
 function AFCore.SetActionInteract(key, on) if core then return core('setactioninteract', key, on and true or false) end end
--- All 28 plugin dialog slots (20 stock 0x20e..0x221 + 8 expanded 0x206..0x20d via plugin_dialogs.h).
+-- All 20 stock plugin dialog slots (0x20e..0x221).
 AFCore.PLUGIN_SLOTS = {}
 for id = 0x20e, 0x221 do AFCore.PLUGIN_SLOTS[#AFCore.PLUGIN_SLOTS + 1] = id end
-for id = 0x206, 0x20d do AFCore.PLUGIN_SLOTS[#AFCore.PLUGIN_SLOTS + 1] = id end
 function AFCore.IsPluginSlot(id)
-    return type(id) == 'number' and id >= 0x206 and id <= 0x221
+    return type(id) == 'number' and id >= 0x20e and id <= 0x221
 end
 -- Live bound companion command keys ("Attack=F5|Follow=F6|...") from native Options -> Key Mapping.
 function AFCore.BotBinds() if core then return core('botbinds') end end
@@ -79,8 +78,16 @@ function AFCore.BotBinds() if core then return core('botbinds') end end
 function AFCore.PluginSlots() if core then return core('pluginslots') end end
 -- UI-thread-safe teardown of one non-HUD plugin dialog (Core 1.3.110+); returns true when queued/destroyed.
 function AFCore.DestroyDialog(name) if core then return core('destroydialog', name) end end
--- Live plugin slot counters: used, total (28), free, destroyed_count (Core 1.3.110+).
+-- Live plugin slot counters: used, total (20), free, destroyed_count (Core 1.3.110+).
 function AFCore.PluginSlotStats() if core then return core('pluginslotstats') end end
+-- UI-thread-safe AddonDialog::Init (0x6352e0) for lazy LoadXMLWidget dialogs (Core 1.3.113+).
+-- Returns true once m_strAddonName is populated; false while queued on the UI thread.
+function AFCore.InitAddonDialog(name)
+    if not core then return true end
+    local res = core('initaddon', name)
+    if res == nil then return true end
+    return res == '1' or res == true or res == 1
+end
 -- Nearby interactable prompt: active, verb, name, distance, actionCode, objectId.
 function AFCore.InteractPrompt() if core then return core('interactprompt') end end
 -- unit: "player", "target", "targettarget"
@@ -411,7 +418,7 @@ function AFCore.Report(arg)
                 local c = 0; for _ in pairs(AFUI.built or {}) do c = c + 1 end
                 return c .. '/' .. tostring(AFUI_LAZY and #AFUI_LAZY) end)())
     end
-    -- All plugins share 28 window slots (0x20e..0x221 + expanded 0x206..0x20d).
+    -- All plugins share 20 stock window slots (0x20e..0x221).
     local used, names = 0, {}
     for _, id in ipairs(AFCore.PLUGIN_SLOTS) do
         local name = AFCore.Dialog(id)

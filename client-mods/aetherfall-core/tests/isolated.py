@@ -150,7 +150,7 @@ def core_contract(client, core):
         local destroyed = {}
         local freeSlots = 5
         local prevStats, prevDestroy = AFCore.PluginSlotStats, AFCore.DestroyDialog
-        AFCore.PluginSlotStats = function() return 28 - freeSlots, 28, freeSlots, #destroyed end
+        AFCore.PluginSlotStats = function() return 20 - freeSlots, 20, freeSlots, #destroyed end
         AFCore.DestroyDialog = function(name)
             destroyed[#destroyed + 1] = name
             return true -- simulates async UI-thread queue: freeSlots stays unchanged until flush
@@ -181,8 +181,186 @@ def core_contract(client, core):
         assert(_G.LazyB ~= nil and _G.WebHost ~= nil and _G.HudKeep ~= nil, 'must never evict open/browser/alwaysMounted dialog')
         assert(not P:Destroy('WebHost', false), 'must refuse destroying browser host without force')
         assert(not P:Destroy('HudKeep', true), 'must refuse destroying alwaysMounted HUD dialog')
+        assert(not AF.Native.IsPluginSlot(0x206) and not AF.Native.IsPluginSlot(0x20d), '0x206..0x20d are stock Character Creation dialogs')
+        assert(AF.Native.IsPluginSlot(0x20e) and AF.Native.IsPluginSlot(0x221), '0x20e..0x221 are stock plugin slots')
+        assert(#AF.Native.PluginSlots() == 20, 'plugin slot pool must be pure stock 20 slots')
+        local used, total = P:SlotStats()
+        assert(total == 20 and used == 20 - freeSlots)
         AFCore.PluginSlotStats, AFCore.DestroyDialog = prevStats, prevDestroy
     ''')
+
+
+def lazy_dialog_regression(client, core):
+    runtime, _ = fresh(client, core)
+    runtime.load('modules/Appearance.lua', (SOURCE / 'modules/Appearance.lua').read_bytes())
+    runtime.load('WardrobeTheme.lua', (SOURCE.parent / 'transmog-menu/WardrobeTheme.lua').read_bytes())
+    runtime.load('SeasonPassTheme.lua', (SOURCE.parent / 'season-pass/SeasonPassTheme.lua').read_bytes())
+    runtime.load('WardrobeNative.lua', (SOURCE.parent / 'transmog-menu/WardrobeNative.lua').read_bytes())
+    runtime.load('SeasonPassNative.lua', (SOURCE.parent / 'season-pass/SeasonPassNative.lua').read_bytes())
+    runtime.lua.execute('''
+        local events = 0
+        local probe = AF:NewModule('AppearanceProbe', {needs = {'Appearance'}})
+        probe:Listen('AppearanceChanged', function() events = events + 1 end)
+        PrivateWardrobe, WardrobeConfirm, PrivateSeasonPass = nil, nil, nil
+        assert(WardrobeTheme_Sync(true) == true)
+        assert(WardrobeTheme.aion2 == true and next(WardrobeTheme.images) == nil)
+        assert(WardrobeTheme_Sync(false) == true)
+        assert(WardrobeTheme.aion2 == false)
+        WardrobeTheme_Apply()
+        SeasonPassTheme_Apply()
+        assert(WardrobeTheme_Image(nil, 0, 'window') == nil)
+        assert(WardrobeTheme_Button(nil, false, false) == nil)
+        AF:Start()
+        AF.DB:Set('Appearance', 'aion2Options', 1)
+        AF:Enable()
+        assert(not AF:IsFailed('Appearance') and not AF:Error('Appearance'), 'Appearance failed with nil PrivateWardrobe: ' .. tostring(AF:Error('Appearance')))
+        assert(events >= 1, 'AppearanceChanged must fire even when PrivateWardrobe is unmounted')
+        WardrobeNative.iconPaths = {SlotIcon1 = 'stale'}
+        WardrobeNative_ResetDialog()
+        assert(next(WardrobeNative.iconPaths) == nil, 'WardrobeNative_ResetDialog must clear iconPaths')
+        SeasonPassNative.iconPaths = {SPCellIcon1 = 'stale'}
+        SeasonPassNative.lastIconPayload = 'stale'
+        SeasonPassNative_ResetDialog()
+        assert(next(SeasonPassNative.iconPaths) == nil and SeasonPassNative.lastIconPayload == nil, 'SeasonPassNative_ResetDialog must clear icon caches')
+    ''')
+    import prepare
+    consolidated = prepare.consolidate_private_menus((SOURCE.parent / 'transmog-menu/PrivateMenus.lua').read_bytes())
+    runtime.load('PrivateMenus.lua', consolidated)
+    runtime.lua.execute('''
+        local loaded, helpCalls = {}, 0
+        local prevCore = AetherfallCore
+        AetherfallCore = function(cmd, ...)
+            if cmd == 'helpview' then helpCalls = helpCalls + 1; return true end
+            return prevCore(cmd, ...)
+        end
+        PRIVATE_PLAYERBOTS_URL = 'http://127.0.0.1:8091/market/companions'
+        PRIVATE_ACCOUNT_URL = 'http://127.0.0.1:8091/market/account'
+        PrivateCompanions = {Show = function() end, SetText = function() end}
+        PrivateCompanionsBrowser = {LoadUrlWithWebAuth = function(_, u) loaded[#loaded + 1] = u end}
+        PrivateCompanions_Open('')
+        PrivateCompanions_Open()
+        PrivateAccount_Open()
+        PrivateHelpRequests_Open()
+        AetherfallCore = prevCore
+        assert(loaded[1] == PRIVATE_PLAYERBOTS_URL, 'empty slash arg loaded blank URL: ' .. tostring(loaded[1]))
+        assert(loaded[2] == PRIVATE_PLAYERBOTS_URL, 'nil URL failed: ' .. tostring(loaded[2]))
+        assert(loaded[3] == PRIVATE_ACCOUNT_URL, 'account URL failed: ' .. tostring(loaded[3]))
+        assert(loaded[4] == PRIVATE_PLAYERBOTS_URL and helpCalls == 1, 'help requests URL failed: ' .. tostring(loaded[4]))
+    ''')
+
+
+def lazy_init_addon_dialog_regression(client, core):
+    """Prove all 6 lazy dialogs drop OnClick before UI-thread initaddon and succeed after."""
+    import re
+    import xml.etree.ElementTree as ET
+    runtime, _ = fresh(client, core)
+    # fresh() loads frozen AetherfallCore.lua; load current AetherfallCore.lua to test InitAddonDialog.
+    runtime.load('AetherfallCore.lua', (SOURCE / 'AetherfallCore.lua').read_bytes())
+    # runtime.py omits SimpleHTML.lua (used by WardrobeDetails htmlview) from its minimal widget list.
+    runtime.lua.execute('if not CreateSimpleHTML then function CreateSimpleHTML() return Widget:new() end end')
+    import prepare
+    lazy_sources = {}
+    for d in prepare.screens()[1]:
+        lazy_sources[d.get('name')] = ET.tostring(d, encoding='unicode')
+    import importlib.util
+    for mod_name, path, builder in (
+        ('sp_layout', SOURCE.parent / 'season-pass/generate_xml.py', 'build_xml'),
+        ('w_layout', SOURCE.parent / 'transmog-menu/native_wardrobe_layout.py', 'build'),
+    ):
+        spec = importlib.util.spec_from_file_location(mod_name, path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        raw = getattr(mod, builder)()
+        if isinstance(raw, bytes):
+            raw = raw.decode('utf-8-sig')
+        for node in ET.fromstring(raw):
+            if node.tag == 'Dialog':
+                lazy_sources[node.get('name')] = ET.tostring(node, encoding='unicode')
+    rc_xml = (SOURCE.parent / 'transmog-menu/RelicCalc.xml')
+    if not rc_xml.is_file():
+        from codec import read_pak
+        with read_pak(client / 'Plugin/RelicCalc/RelicCalc.pak') as z:
+            lazy_src = z.read('AetherfallLazy.lua').decode('utf-8', 'replace')
+        m = re.search(r"\{'RelicCalc',\s*\[==\[(.*?)\]==\]\}", lazy_src, re.S)
+        assert m, 'missing RelicCalc XML in RelicCalc.pak'
+        lazy_sources['RelicCalc'] = m.group(1)
+    else:
+        for node in ET.fromstring(rc_xml.read_text(encoding='utf-8-sig')):
+            if node.tag == 'Dialog':
+                lazy_sources['RelicCalc'] = ET.tostring(node, encoding='unicode')
+    pb_src = (SOURCE.parent / 'playerbots/PlayerBotBar.lua').read_text(encoding='utf-8-sig')
+    m_pull = re.search(r'local PULL_XML=\[==\[(.*?)\]==\]', pb_src, re.S)
+    assert m_pull, 'missing PULL_XML in PlayerBotBar.lua'
+    lazy_sources['PlayerBotPull'] = m_pull.group(1)
+    cases = [
+        ('AFUIOptions', 'AFUIOptionsAnchors', 'AFUI', 'Click'),
+        ('AFUIMovers', 'AFUIEditorSave', 'AFUI', 'Editor'),
+        ('PrivateWardrobe', 'WardrobeRefresh', None, 'WardrobeNative_Click'),
+        ('PrivateSeasonPass', 'SPCloseBtn', None, 'SeasonPassNative_Close'),
+        ('RelicCalc', 'Close_Button', None, 'Close_Button_OnClick'),
+        ('PlayerBotPull', 'PlayerBotPullSkip', None, 'PlayerBotPull_Finish'),
+    ]
+    # Verify all 6 lazy XML sources are present and clear any pre-seeded dialog stub.
+    runtime.g.AF.DialogPool.Reset(runtime.g.AF.DialogPool)
+    for dlg, btn, obj, fn in cases:
+        assert dlg in lazy_sources, 'missing lazy XML source for ' + dlg
+        for ident in [k for k, v in runtime.dialogs.items() if v['name'] == dlg]:
+            runtime.dialogs.pop(ident)
+        runtime.widgets.pop(dlg, None)
+        runtime.g[dlg] = None
+        runtime.init_pending.discard(dlg)
+        runtime.g.LAZY_TEST_XML = lazy_sources[dlg]
+        runtime.lua.execute(f'''
+            TRACE_LAZY_CLICKS = TRACE_LAZY_CLICKS or {{}}
+            TRACE_LAZY_LOADS = TRACE_LAZY_LOADS or {{}}
+            local key = '{dlg}'
+            if '{obj or ""}' ~= '' then
+                _G['{obj}'] = _G['{obj}'] or {{}}
+                _G['{obj}']['{fn}'] = function() TRACE_LAZY_CLICKS[key] = (TRACE_LAZY_CLICKS[key] or 0) + 1 end
+            else
+                _G['{fn}'] = function() TRACE_LAZY_CLICKS[key] = (TRACE_LAZY_CLICKS[key] or 0) + 1 end
+            end
+            AF.DialogPool:Register(key, LAZY_TEST_XML, {{isBrowser = false}})
+            local ready, built = AF.DialogPool:Ensure(key)
+            assert(not ready and built, key .. ' did not mount lazily')
+            assert(_G[key] ~= nil and _G['{btn}'] ~= nil, key .. ' missing root or button')
+            _G[key]:SetScript('OnLoad', function() TRACE_LAZY_LOADS[key] = (TRACE_LAZY_LOADS[key] or 0) + 1 end)
+            -- Real OnClick before initaddon must be dropped silently (empty m_strAddonName).
+            Widget_TriggerScript('{btn}', 'OnClick')
+            assert((TRACE_LAZY_CLICKS[key] or 0) == 0, key .. ' OnClick fired before initaddon!')
+            -- First RunOnLoad queues initaddon and returns false without firing OnLoad.
+            assert(AF.DialogPool:RunOnLoad(key) == false, key .. ' RunOnLoad must wait for initaddon')
+            assert((TRACE_LAZY_LOADS[key] or 0) == 0, key .. ' OnLoad fired before initaddon!')
+            -- Still blocked before UI thread flushes initaddon.
+            Widget_TriggerScript('{btn}', 'OnClick')
+            assert((TRACE_LAZY_CLICKS[key] or 0) == 0, key .. ' OnClick fired while initaddon still pending!')
+        ''')
+        runtime.flush_init_queue()
+        runtime.lua.execute(f'''
+            local key = '{dlg}'
+            assert(AF.DialogPool:RunOnLoad(key) == true, key .. ' RunOnLoad must succeed after UI-thread initaddon')
+            assert((TRACE_LAZY_LOADS[key] or 0) == 1, key .. ' OnLoad must run exactly once')
+            assert(AF.DialogPool:RunOnLoad(key) == true and TRACE_LAZY_LOADS[key] == 1, key .. ' RunOnLoad must be idempotent')
+            Widget_TriggerScript('{btn}', 'OnClick')
+            assert(TRACE_LAZY_CLICKS[key] == 1, key .. ' OnClick failed after initaddon completed!')
+        ''')
+    # Verify bounded 60-tick cap when initaddon never flushes and nil fallback on older core DLLs.
+    runtime.lua.execute('''
+        local stuckLoads = 0
+        AF.DialogPool:Register('StuckDlg', '<Dialog name="StuckDlg"/>', {isBrowser = false})
+        AF.DialogPool:Ensure('StuckDlg')
+        StuckDlg:SetScript('OnLoad', function() stuckLoads = stuckLoads + 1 end)
+        for i = 1, 59 do
+            assert(AF.DialogPool:RunOnLoad('StuckDlg') == false and stuckLoads == 0)
+        end
+        assert(AF.DialogPool:RunOnLoad('StuckDlg') == true and stuckLoads == 1, '60-tick safety cap did not release')
+    ''')
+    prev_core = runtime.g.AetherfallCore
+    runtime.g.AetherfallCore = lambda cmd, *a: None
+    runtime.load('AetherfallCore.lua', (SOURCE / 'AetherfallCore.lua').read_bytes())
+    runtime.lua.execute("assert(AFCore.InitAddonDialog('AnyDlg') == true, 'nil initaddon return must degrade gracefully')")
+    runtime.g.AetherfallCore = prev_core
+    runtime.load('AetherfallCore.lua', (SOURCE / 'AetherfallCore.lua').read_bytes())
 
 
 def exercise(client, owner, specs, module_order, core, elements):
@@ -252,6 +430,18 @@ def main():
     except Exception as error:
         failures.append('Core')
         print('FAIL: Core:', error)
+    try:
+        lazy_dialog_regression(args.client, core)
+        print('PASS: Nil lazy dialogs (WardrobeTheme, SeasonPassTheme, Appearance, PrivateCompanions empty slash URL)')
+    except Exception as error:
+        failures.append('LazyDialogs')
+        print('FAIL: LazyDialogs:', error)
+    try:
+        lazy_init_addon_dialog_regression(args.client, core)
+        print('PASS: All 6 lazy dialogs drop OnClick before initaddon and succeed after UI-thread init')
+    except Exception as error:
+        failures.append('LazyInitAddon')
+        print('FAIL: LazyInitAddon:', error)
     for owner in module_order:
         try:
             count, calls = exercise(args.client, owner, specs, module_order, core, elements)

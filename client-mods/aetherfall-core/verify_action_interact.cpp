@@ -20,6 +20,7 @@
 #define ASMODIAN_CUSTOM_LOGIC_ONLY
 #define BUST_PHYSICS_LOGIC_ONLY
 #define BUST_SLIDER_LOGIC_ONLY
+#define LOGIN_BGM_LOGIC_ONLY
 #define QUEST_DIALOG_TEST_HARNESS
 #define CAMERA_TURN_LOGIC_ONLY
 #include "plugin_dialogs.h"
@@ -31,6 +32,7 @@
 #include "asmodian_custom.h"
 #include "bust_physics.h"
 #include "bust_slider.h"
+#include "login_bgm.h"
 
 namespace {
 
@@ -252,6 +254,32 @@ int main(int argc, char** argv) {
         assert(std::strcmp(buf, "0123456789abcde") == 0);
         sanitize_log_message(nullptr, 10, buf, sizeof buf);
         assert(buf[0] == 0);
+
+        // 1.3.113 AddonDialog::Init lazy-dialog pending queue state transitions (dedup, destroy cancel, epoch drop).
+        {
+            using namespace plugin_dialogs;
+            logic::PendingQueues q{};
+            assert(q.enqueue_init("AFUIOptions", 1));
+            assert(q.enqueue_init("AFUIOptions", 1)); // dedup
+            assert(q.inits.size() == 1 && q.has_init("AFUIOptions", 1));
+            assert(!q.has_init("AFUIOptions", 2));
+            assert(q.enqueue_destroy("AFUIOptions", 1)); // cancels pending init
+            assert(!q.has_init("AFUIOptions", 1) && q.has_destroy("AFUIOptions", 1));
+            assert(!q.enqueue_init("AFUIOptions", 1)); // blocked while destroy pending
+            auto db = q.take_destroys();
+            assert(db.size() == 1 && db[0].name == "AFUIOptions" && q.destroys.empty());
+            assert(q.enqueue_init("AFUIOptions", 1, 3)); // allowed again after destroy drained
+            auto ib = q.take_inits();
+            assert(ib.size() == 1 && ib[0].tries == 3 && q.inits.empty());
+            // Bounded capacity guard (32 entries).
+            for (int i = 0; i < int(MAX_PENDING_INITS); ++i) {
+                char nm[32]{};
+                std::snprintf(nm, sizeof nm, "Lazy%d", i);
+                assert(q.enqueue_init(nm, 1));
+            }
+            assert(!q.enqueue_init("LazyOverflow", 1));
+            assert(q.inits.size() == MAX_PENDING_INITS);
+        }
 
         // 1.3.111 addon->dialogs span validation, exact name match, and reload swap disp math.
         size_t cnt = 99;
@@ -503,16 +531,22 @@ int main(int argc, char** argv) {
         const unsigned char p_bdev_tip[] = {0x48, 0x83, 0xec, 0x28, 0x48, 0x8b, 0x4a, 0x20, 0x44, 0x8b, 0x41, 0x08};
         assert(check_pe_bytes(pe, 0x65c590, p_bdev_tip, sizeof p_bdev_tip));
 
-        // 1.3.62 Plugin dialog pool expansion (20->65) guard at AddonDialog::Create (0x635085, 36 bytes).
-        const unsigned char p_dlg_loop[36] = {
-            0x48, 0x8d, 0x05, 0xa4, 0x35, 0xd5, 0x00,
-            0x48, 0x8d, 0x0d, 0x35, 0x36, 0xd5, 0x00,
-            0xbe, 0x0e, 0x02, 0x00, 0x00,
-            0x48, 0x39, 0x28, 0x74, 0x5d,
-            0x48, 0x83, 0xc0, 0x08, 0x83, 0xc6, 0x01,
-            0x48, 0x3b, 0xc1, 0x7e, 0xef,
-        };
-        assert(check_pe_bytes(pe, 0x635085, p_dlg_loop, sizeof p_dlg_loop));
+        // Stock 20-slot plugin dialog pool (0x20e..0x221) byte guard at AddonDialog::Create (0x635085, 36 bytes).
+        assert(check_pe_bytes(pe, plugin_dialogs::CREATE_LOOP_RVA,
+                              plugin_dialogs::EXPECTED_CREATE_LOOP,
+                              sizeof plugin_dialogs::EXPECTED_CREATE_LOOP));
+
+        // 1.3.113 Lazy LoadXMLWidget AddonDialog::Init / m_strAddonName / OnWidgetCommand byte guards.
+        {
+            using namespace plugin_dialogs;
+            assert(check_pe_bytes(pe, ADDON_DLG_INIT_RVA,        EXPECTED_ADDON_DLG_INIT,        sizeof EXPECTED_ADDON_DLG_INIT));
+            assert(check_pe_bytes(pe, ADDON_DLG_INIT_NAME_RVA,   EXPECTED_ADDON_DLG_INIT_NAME,   sizeof EXPECTED_ADDON_DLG_INIT_NAME));
+            assert(check_pe_bytes(pe, ADDON_DLG_INIT_ASSIGN_RVA, EXPECTED_ADDON_DLG_INIT_ASSIGN, sizeof EXPECTED_ADDON_DLG_INIT_ASSIGN));
+            assert(check_pe_bytes(pe, ADDON_BTN_INIT_RVA,        EXPECTED_ADDON_BTN_INIT,        sizeof EXPECTED_ADDON_BTN_INIT));
+            assert(check_pe_bytes(pe, WIDGET_SEND_CMD_NAME_RVA,  EXPECTED_WIDGET_SEND_CMD_NAME,  sizeof EXPECTED_WIDGET_SEND_CMD_NAME));
+            assert(check_pe_bytes(pe, ON_WIDGET_CMD_RVA,         EXPECTED_ON_WIDGET_CMD,         sizeof EXPECTED_ON_WIDGET_CMD));
+            assert(check_pe_bytes(pe, UI_CALL_INIT_DLGS_RVA,     EXPECTED_UI_CALL_INIT_DLGS,     sizeof EXPECTED_UI_CALL_INIT_DLGS));
+        }
 
         // 1.3.62 Keymap Trigger table expansion (235->384) guards: all 34 LEA sites + all 26 count/blob sites.
         struct LeaCheck { size_t rva; unsigned char b[7]; };
@@ -613,10 +647,12 @@ int main(int argc, char** argv) {
             assert(VirtualFree(alloc_base, 0, MEM_RELEASE) != 0);
         }
 
-        // Verify plugin_dialogs & native_keymap pure logic + live Game.dll UIMessageBox pool guards.
-        assert(plugin_dialogs::TOTAL_SLOTS == 28);
+        // Verify plugin_dialogs pure logic (pure stock 20-slot 0x20e..0x221 pool) + live Game.dll guards.
+        assert(plugin_dialogs::TOTAL_SLOTS == 20);
         assert(plugin_dialogs::is_plugin_slot(0x20e) && plugin_dialogs::is_plugin_slot(0x221));
-        assert(plugin_dialogs::is_plugin_slot(0x206) && plugin_dialogs::is_plugin_slot(0x20d));
+        for (int cc = 0x206; cc <= 0x20d; ++cc) {
+            assert(!plugin_dialogs::is_plugin_slot(cc)); // stock create_char_*_dialog slots
+        }
         assert(!plugin_dialogs::is_plugin_slot(0x205) && !plugin_dialogs::is_plugin_slot(0x222));
         // 1.3.110 DestroyDialog pure-logic name/protection & live Game.dll teardown byte guards.
         assert(plugin_dialogs::is_valid_dialog_name("AFUIOptions"));
@@ -653,15 +689,19 @@ int main(int argc, char** argv) {
             assert(!plugin_dialogs::is_plugin_slot(reserved));
         }
         {
-            const unsigned char msgbox_lo[] = {0x3d, 0xbc, 0x01, 0x00, 0x00}; // 0x52c72e: cmp eax, 0x1bc
-            const unsigned char msgbox_hi[] = {0x3d, 0xe8, 0x01, 0x00, 0x00}; // 0x52c742: cmp eax, 0x1e8
-            const unsigned char dyn3_lim[]  = {0x83, 0xfa, 0x03};             // 0x536024: cmp edx, 3
-            const unsigned char dyn3_base[] = {0x8d, 0xba, 0xe9, 0x01, 0x00, 0x00}; // 0x53605c: lea edi, [rdx+0x1e9]
             const unsigned char tp_msgbox[] = {0xba, 0xbc, 0x01, 0x00, 0x00}; // 0x95ef4a: mov edx, 0x1bc
-            assert(check_pe_bytes(pe, 0x52c72e, msgbox_lo, sizeof msgbox_lo));
-            assert(check_pe_bytes(pe, 0x52c742, msgbox_hi, sizeof msgbox_hi));
-            assert(check_pe_bytes(pe, 0x536024, dyn3_lim,  sizeof dyn3_lim));
-            assert(check_pe_bytes(pe, 0x53605c, dyn3_base, sizeof dyn3_base));
+            assert(check_pe_bytes(pe, plugin_dialogs::MSGBOX_LO_RVA,
+                                  plugin_dialogs::EXPECTED_MSGBOX_LO,
+                                  sizeof plugin_dialogs::EXPECTED_MSGBOX_LO));
+            assert(check_pe_bytes(pe, plugin_dialogs::MSGBOX_HI_RVA,
+                                  plugin_dialogs::EXPECTED_MSGBOX_HI,
+                                  sizeof plugin_dialogs::EXPECTED_MSGBOX_HI));
+            assert(check_pe_bytes(pe, plugin_dialogs::DYN3_LIM_RVA,
+                                  plugin_dialogs::EXPECTED_DYN3_LIM,
+                                  sizeof plugin_dialogs::EXPECTED_DYN3_LIM));
+            assert(check_pe_bytes(pe, plugin_dialogs::DYN3_BASE_RVA,
+                                  plugin_dialogs::EXPECTED_DYN3_BASE,
+                                  sizeof plugin_dialogs::EXPECTED_DYN3_BASE));
             assert(check_pe_bytes(pe, 0x95ef4a, tp_msgbox, sizeof tp_msgbox));
         }
         {
@@ -701,6 +741,33 @@ int main(int argc, char** argv) {
             assert(check_pe_bytes(pe, RVA_RELOAD_DESTROY_CALL - 3, EXPECTED_RELOAD_ORDER,        sizeof EXPECTED_RELOAD_ORDER));
             assert(check_pe_bytes(pe, RVA_DESTROY_ALL_DLGS_ENTRY, EXPECTED_DESTROY_ALL_DLGS,     sizeof EXPECTED_DESTROY_ALL_DLGS));
             assert(check_pe_bytes(pe, RVA_DESTROY_WIDGETS_TAIL,   EXPECTED_DESTROY_WIDGETS_TAIL, sizeof EXPECTED_DESTROY_WIDGETS_TAIL));
+        }
+
+        // 1.3.112 login_bgm.h live Game.dll table & code-anchor guards.
+        {
+            using namespace login_bgm::logic;
+            assert(check_pe_bytes(pe, RVA_BGM_LOAD_LEA_TABLE,  SIG_LEA_TABLE.data(),  SIG_LEA_TABLE.size()));
+            assert(check_pe_bytes(pe, RVA_BGM_LOAD_LEA_PREFIX, SIG_LEA_PREFIX.data(), SIG_LEA_PREFIX.size()));
+            assert(RVA_BGM_LOAD_LEA_TABLE  + 7 + 0xe83f97u == RVA_LOGIN_BGM_TABLE);
+            assert(RVA_BGM_LOAD_LEA_PREFIX + 7 + 0xbef510u == RVA_SOUNDS_MUSIC_PREFIX);
+            assert(check_pe_bytes(pe, RVA_LOGIN_BGM_MAIN_STR,  reinterpret_cast<const unsigned char*>(STOCK_LOGIN_BGM), sizeof STOCK_LOGIN_BGM));
+            assert(check_pe_bytes(pe, RVA_SOUNDS_MUSIC_PREFIX, reinterpret_cast<const unsigned char*>(SOUNDS_MUSIC_PREFIX), sizeof SOUNDS_MUSIC_PREFIX));
+
+            auto check_ptr64 = [&](size_t rva, uint64_t expected_va) -> bool {
+                unsigned char b[8]{};
+                std::memcpy(b, &expected_va, 8);
+                return check_pe_bytes(pe, rva, b, 8);
+            };
+            const uint64_t main_va  = 0x10000000ull + RVA_LOGIN_BGM_MAIN_STR;
+            const uint64_t light_va = 0x10000000ull + RVA_LOGIN_BGM_LIGHT_STR;
+            const uint64_t dark_va  = 0x10000000ull + RVA_LOGIN_BGM_DARK_STR;
+            for (size_t i = 0; i < SPAN_A_COUNT; ++i) assert(check_ptr64(RVA_SPAN_A_START + i * 8, main_va));
+            for (size_t i = 0; i < SPAN_B_COUNT; ++i) assert(check_ptr64(RVA_SPAN_B_START + i * 8, main_va));
+            // Verify race-specific character-creation entries remain outside patched spans.
+            assert(check_ptr64(0xea9580, light_va));
+            assert(check_ptr64(0xea9588, dark_va));
+            assert(check_ptr64(0xea95a0, light_va));
+            assert(check_ptr64(0xea95a8, dark_va));
         }
 
         // 1.3.66 Asmodian 5.x skin hue + back mane/tail gate guards & live x64 stub execution tests.

@@ -83,6 +83,8 @@ class Runtime:
         self.files = {'state.json': '{"Desired":"layout","Applied":"layout"}', 'manifest.json': '{}'}
         self.dialogs, self.widgets, self.pins, self.widget_pins, self.backdrops, self.labels = {}, {}, {}, {}, {}, {}
         self.destroyed_dialogs = 0
+        self.init_pending = set()
+        self.startup_done = False
         # Core 1.3.28 stock rects: widgets under a size or off-screen pin, and a dialog's size before its first size pin.
         self.stock_pins, self.stock_size = set(), {}
         self.aion2_atlas = None
@@ -153,6 +155,15 @@ class Runtime:
         for node in ET.fromstring(xml):
             self.g.LoadXMLWidget(self.table(node))
         self.drain_widgets()
+        self.startup_done = True
+        self.g.TRACE_TRIGGER_GATE = lambda name, trigger, event: self._trigger_gate(name, trigger, event)
+        self.lua.execute('''
+            local _orig_trigger = Widget_TriggerScript
+            function Widget_TriggerScript(WidgetName, triggerType, eventType, ...)
+                if not TRACE_TRIGGER_GATE(WidgetName, triggerType, eventType) then return end
+                return _orig_trigger(WidgetName, triggerType, eventType, ...)
+            end
+        ''')
         self.load('AetherfallLayout.lua', frozen('AetherfallLayout.lua'))
         self.load('AetherfallLazy.lua', lazy)
         # Every public AFCore call is recorded in addition to the raw bridge.
@@ -225,6 +236,8 @@ class Runtime:
             # All top-level plugin dialogs receive deterministic session slots.
             if len(args) > 2 and args[1] in ('Dialog', 'dialog'):
                 self.plugin_dialog(name)
+        elif api == 'AddWidgetChildWidget' and len(args) > 2:
+            self.widgets.setdefault(str(args[2]), {'text':'', 'visible':1, 'rect':[0,0,1,1], 'attr':{}})['parent'] = str(args[1])
         elif api == 'SetWidgetText': state['text'] = str(values[0])
         elif api == 'GetWidgetText': result = state['text']
         elif api == 'SetWidgetVisible':
@@ -283,9 +296,55 @@ class Runtime:
             assert ident not in self.dialogs, 'fixture slot collision: ' + name
         else:
             reserved = {0x20e+i for i in range(len(original_order))} if self.stable_plugin_slots else set()
-            all_slots = [*range(0x20e, 0x222), *range(0x206, 0x20e)]
+            all_slots = range(0x20e, 0x222)
             ident = next(i for i in all_slots if i not in self.dialogs and i not in reserved)
-        self.dialogs[ident] = dict(name=name,x=0,y=0,w=640,h=460,shown=False,flags=8,instance=100000+ident,cls=4096+ident,nodes={})
+        self.dialogs[ident] = dict(
+            name=name, x=0, y=0, w=640, h=460, shown=False, flags=8,
+            instance=100000+ident, cls=4096+ident, nodes={},
+            addon_name='RelicCalc' if not self.startup_done else '',
+            wrapper_loaded=not self.startup_done,
+        )
+
+    def flush_init_queue(self):
+        if not self.init_pending:
+            return
+        pending = list(self.init_pending)
+        self.init_pending.clear()
+        for name in pending:
+            for row in self.dialogs.values():
+                if row['name'] == name:
+                    row['addon_name'] = 'RelicCalc'
+                    row['wrapper_loaded'] = True
+                    break
+
+    def _owning_dialog(self, widget_name):
+        cur = str(widget_name or '')
+        seen = set()
+        while cur and cur not in seen:
+            seen.add(cur)
+            for row in self.dialogs.values():
+                if row['name'] == cur:
+                    return row
+            w = self.widgets.get(cur)
+            cur = w.get('parent') if w else None
+        name = str(widget_name or '')
+        best = None
+        for row in self.dialogs.values():
+            dn = row['name']
+            if name == dn or name.startswith(dn):
+                if best is None or len(dn) > len(best['name']):
+                    best = row
+        return best
+
+    def _trigger_gate(self, widget_name, trigger_type, event_type):
+        if str(trigger_type or '') == 'OnEvent' and str(event_type or '') == 'ADDON_TIMER':
+            self.flush_init_queue()
+            return True
+        if str(trigger_type or '') == 'OnClick':
+            owner = self._owning_dialog(widget_name)
+            if owner is not None and not owner.get('addon_name'):
+                return False
+        return True
 
     def seed_custom(self):
         for name in ('PrivateCompanions','PrivateAccount','PrivateCashShop','PrivateWarehouse','PrivateJourney','PrivateWardrobe'):
@@ -493,16 +552,27 @@ class Runtime:
             self.action_interact[key] = bool(a[1]); return True
         if command == 'interactprompt': return self.interact_prompt
         if command == 'botbinds': return self.bot_binds
-        if command == 'pluginslots': return 28, 1
+        if command == 'pluginslots': return 20, 0
         if command == 'pluginslotstats':
-            used = sum(1 for ident in self.dialogs if 0x206 <= ident <= 0x221)
-            return used, 28, max(0, 28 - used), self.destroyed_dialogs
+            used = sum(1 for ident in self.dialogs if 0x20e <= ident <= 0x221)
+            return used, 20, max(0, 20 - used), self.destroyed_dialogs
+        if command == 'initaddon':
+            wanted = str(a[0]) if a else ''
+            found = next((row for ident, row in self.dialogs.items()
+                          if 0x20e <= ident <= 0x221 and row['name'] == wanted), None)
+            if found is None:
+                return '0'
+            if found.get('addon_name') and found.get('wrapper_loaded'):
+                return '1'
+            self.init_pending.add(wanted)
+            return '0'
         if command == 'destroydialog':
             wanted = str(a[0]) if a else ''
             found = next((ident for ident, row in self.dialogs.items()
-                          if 0x206 <= ident <= 0x221 and row['name'] == wanted), None)
+                          if 0x20e <= ident <= 0x221 and row['name'] == wanted), None)
             if found is None or wanted in ('AFHTop', 'AFHChat', 'AFHMap', 'AFHFrames', 'AFHEvent', 'AFHInteract', 'PlayerBotBar'):
                 return False
+            self.init_pending.discard(wanted)
             self.dialogs.pop(found)
             for k in [k for k in self.widgets if k == wanted or k.startswith(wanted)]:
                 self.widgets.pop(k, None)
@@ -551,6 +621,8 @@ class Runtime:
         print('scenario: '+name,flush=True)
 
     def event(self, event):
+        if event == 'ADDON_TIMER':
+            self.flush_init_queue()
         self.r.write('input','event',(event,))
         self.g.AFHUD_Dispatch(event)
 
@@ -571,6 +643,9 @@ class Runtime:
 
     def option_click(self, what):
         self.r.write('input','option-click',(what,))
+        owner = self._owning_dialog('AFUIOptions')
+        if owner is not None and not owner.get('addon_name'):
+            return None
         return self.g.AF.Call(self.g.AF,'OptionsWindow','Click',what)
 
     def option_event(self, event, widget, *args):

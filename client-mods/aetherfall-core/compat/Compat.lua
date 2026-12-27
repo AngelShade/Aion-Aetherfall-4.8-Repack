@@ -26,8 +26,14 @@ local pendingOpens = {}
 function AFDialog_Ensure(name, onReady)
     local ready, built = AF.DialogPool:Ensure(name)
     if ready then
-        if type(onReady) == 'function' then onReady() end
-        return true
+        if AF.DialogPool:RunOnLoad(name) then
+            if type(onReady) == 'function' then onReady() end
+            return true
+        end
+        if type(onReady) == 'function' then
+            pendingOpens[name] = {wait = 1, fn = onReady}
+        end
+        return false
     end
     if built and type(onReady) == 'function' then
         pendingOpens[name] = {wait = 2, fn = onReady}
@@ -129,9 +135,15 @@ function AFHUD_Dispatch(event, ...)
         for name, item in pairs(pendingOpens) do
             item.wait = item.wait - 1
             if item.wait <= 0 then
-                pendingOpens[name] = nil
-                if item.retry then AFDialog_Ensure(name, item.fn)
-                elseif type(item.fn) == 'function' then pcall(item.fn) end
+                if item.retry then
+                    pendingOpens[name] = nil
+                    AFDialog_Ensure(name, item.fn)
+                elseif AF.DialogPool:RunOnLoad(name) then
+                    pendingOpens[name] = nil
+                    if type(item.fn) == 'function' then pcall(item.fn) end
+                else
+                    item.wait = 1
+                end
             end
         end
         if BrokerSwap and type(BrokerSwap.Tick) == 'function' then

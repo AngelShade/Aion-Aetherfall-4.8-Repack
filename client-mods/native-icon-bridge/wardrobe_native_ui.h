@@ -139,7 +139,7 @@ Result request(unsigned epoch,unsigned sequence,bool post,std::string params,std
 inline bool is_live_plugin_ptr(Ptr target){
     if(!target)return false;
     auto g=game();if(!g)return false;
-    for(int id=0x206;id<=0x221;++id){
+    for(int id=0x20e;id<=0x221;++id){
         if(!is_plugin_slot(id))continue;
         if(*reinterpret_cast<Ptr*>(g+0x13875c0+id*8)==target)return true;
     }
@@ -236,7 +236,7 @@ void tick(){
             Ptr shade=field<Ptr>(confirmation,0x290);
             if(modal_visible && shade && shade!=active)modal_visible=(field<uint64_t>(shade,0x30)&1)!=0;
         }else{
-            for(int id=0x206;id<=0x221;++id){
+            for(int id=0x20e;id<=0x221;++id){
                 if(!is_plugin_slot(id))continue;
                 Ptr modal=*reinterpret_cast<Ptr*>(game()+0x13875c0+id*8);if(!modal)continue;
                 const char* name=method<const char*(__cdecl*)(Ptr)>(modal,0xa8)(modal);

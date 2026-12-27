@@ -573,7 +573,8 @@ function M:Built(what)
     local done=true
     for i=first,last do
         if not S.built[i] then done=false; build(lazy,i)
-        elseif life('Ticks')-S.built[i]<2 then done=false end
+        elseif life('Ticks')-S.built[i]<2 then done=false
+        elseif not AF.DialogPool:RunOnLoad(lazy[i][1]) then done=false end
     end
     return done
 end
@@ -591,7 +592,7 @@ M:Listen('RefreshOptions',M.RefreshFor); M:Listen('AppearanceChanged',M.Refresh)
 M:Listen('BindCommands',M.BindCommands); M:Listen('RequestLazyMove',function(self,arg) self:Request('move',arg) end)
 M:Listen('ClearEditorDrag',function(self,resized)
     self:EndDrag()
-    if resized and S.open then
+    if resized and S.open and w('') then
         dimensions(); S.x,S.y=AF:Call('CustomWindows','Restore','AFUIOptions',S.width,S.height)
         w(''):SetRect(S.x or 0,S.y or 0,S.width,S.height); self:Refresh()
     end

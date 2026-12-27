@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<Screen widget_cnt="280">
+<Screen widget_cnt="281">
   <Dialog name="PrivateWardrobe" frame="0,0,1280,960" text="Wardrobe" close_offset="4,1" close_preset="v5_close" flag="close;title;not_visible;not_movable;fittoscreenwidth;fittoscreenheight" preset="v5_dialog2" title_height="25" title_offset="0,5">
     <Scripts>
       <OnLoad>WardrobeNative_OnLoad();</OnLoad>
@@ -595,25 +595,22 @@
         <Widget type="static" name="WardrobeState36" frame="0,0,1,1" font="ui_default" flag="not_active;truncate;not_multiline;not_wordwrap" />
       </Widget>
     </Widget>
-  </Dialog>
-  <Dialog name="WardrobeConfirm" frame="420,260,440,280" text="Wardrobe" preset="v5_dialog" flag="title;not_visible" title_height="25" title_offset="0,5">
-    <Scripts>
-      <OnLoad>WardrobeNative_ConfirmOnLoad();</OnLoad>
-      <OnEvent>WardrobeNative_ConfirmOnEvent(event, ...);</OnEvent>
-    </Scripts>
-    <Widget type="htmlview" name="WardrobeConfirmText" frame="0,0,1,1" preset="v5_staticbox" flag="vscroll" />
-    <Widget type="static" name="WardrobeConfirmError" frame="0,0,1,1" font="ui_default" />
-    <Widget type="editbox" name="WardrobeOutfitName" frame="0,0,1,1" font="ui_default" preset="v5_editbox" />
-    <Widget type="combobox" name="WardrobeUnlockSource" frame="0,0,1,1" font="ui_default" preset="v5_staticbox3" />
-    <Widget type="button" name="WardrobeConfirmCancel" frame="0,0,1,1" font="ui_default" text="Cancel" preset="v5_button" style="pushbutton">
-      <Scripts>
-        <OnClick>WardrobeNative_Click(this.name);</OnClick>
-      </Scripts>
-    </Widget>
-    <Widget type="button" name="WardrobeConfirmAccept" frame="0,0,1,1" font="ui_default" text="Confirm" preset="v5_button" style="pushbutton">
-      <Scripts>
-        <OnClick>WardrobeNative_Click(this.name);</OnClick>
-      </Scripts>
+    <Widget type="image" name="WardrobeConfirmShade" frame="0,0,1,1" preset="v5_staticbox" flag="not_visible" />
+    <Widget type="container" name="WardrobeConfirm" frame="0,0,1,1" preset="v5_dialog" flag="not_visible">
+      <Widget type="htmlview" name="WardrobeConfirmText" frame="0,0,1,1" preset="v5_staticbox" flag="vscroll" />
+      <Widget type="static" name="WardrobeConfirmError" frame="0,0,1,1" font="ui_default" />
+      <Widget type="editbox" name="WardrobeOutfitName" frame="0,0,1,1" font="ui_default" preset="v5_editbox" />
+      <Widget type="combobox" name="WardrobeUnlockSource" frame="0,0,1,1" font="ui_default" preset="v5_staticbox3" />
+      <Widget type="button" name="WardrobeConfirmCancel" frame="0,0,1,1" font="ui_default" text="Cancel" preset="v5_button" style="pushbutton">
+        <Scripts>
+          <OnClick>WardrobeNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
+      <Widget type="button" name="WardrobeConfirmAccept" frame="0,0,1,1" font="ui_default" text="Confirm" preset="v5_button" style="pushbutton">
+        <Scripts>
+          <OnClick>WardrobeNative_Click(this.name);</OnClick>
+        </Scripts>
+      </Widget>
     </Widget>
   </Dialog>
 </Screen>

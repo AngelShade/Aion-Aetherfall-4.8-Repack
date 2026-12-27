@@ -7,7 +7,7 @@ local registry, state, lru, cooldowns = {}, {}, {}, {}
 local serial, evictions = 0, 0
 local EVICT_THRESHOLD = 2
 local DESTROY_COOLDOWN = 2
-local DEFAULT_TOTAL = 28
+local DEFAULT_TOTAL = 20
 
 local function dialogByName(name)
     if type(name) ~= 'string' then return nil end
@@ -25,7 +25,7 @@ local function touch(name)
     serial = serial + 1
     local entry = state[name]
     if not entry then
-        entry = {mounted = dialogByName(name) ~= nil, open = false, touched = serial, closedAt = serial}
+        entry = {mounted = dialogByName(name) ~= nil, loaded = false, initTries = 0, open = false, touched = serial, closedAt = serial}
         state[name] = entry
     else
         entry.touched = serial
@@ -60,6 +60,8 @@ function P:Register(name, source, opts)
     }
     state[name] = state[name] or {
         mounted = dialogByName(name) ~= nil,
+        loaded = dialogByName(name) ~= nil,
+        initTries = 0,
         open = false,
         touched = 0,
         closedAt = 0,
@@ -107,6 +109,8 @@ end
 
 local function resetEntry(name, spec, entry)
     entry.mounted = false
+    entry.loaded = false
+    entry.initTries = 0
     entry.open = false
     entry.closedAt = nil
     for i = #lru, 1, -1 do
@@ -181,9 +185,37 @@ function P:Ensure(name)
     LoadXMLWidget(document)
     local entry = touch(name)
     entry.mounted = dialogByName(name) ~= nil
+    entry.loaded = false
+    entry.initTries = 0
     entry.open = true
     entry.closedAt = nil
     return false, true
+end
+
+function P:RunOnLoad(name)
+    local d = dialogByName(name)
+    if not d then return false end
+    local entry = state[name] or touch(name)
+    entry.mounted = true
+    if entry.loaded then return true end
+    -- Ensure Game.dll runs AddonDialog::Init (0x6352e0 -> [UIDialog+0x460] m_strAddonName)
+    -- on the UI thread before OnLoad or showing, retrying up to ~3s (60 ticks) while queued.
+    if AFCore and type(AFCore.InitAddonDialog) == 'function' then
+        local ok, ready = pcall(AFCore.InitAddonDialog, name)
+        if ok and ready == false then
+            entry.initTries = (entry.initTries or 0) + 1
+            if entry.initTries < 60 then return false end
+        end
+    end
+    entry.loaded = true
+    entry.initTries = 0
+    g_AddonName = 'RelicCalc'
+    if type(Widget_TriggerScript) == 'function' then
+        pcall(Widget_TriggerScript, name, 'OnLoad')
+    elseif type(d.TriggerScript) == 'function' then
+        pcall(d.TriggerScript, d, 'OnLoad')
+    end
+    return true
 end
 
 function P:Diagnostics()

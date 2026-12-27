@@ -1751,7 +1751,7 @@ bool in_ui_rect(double ux, double uy, const Rect& r) {
 
 Ptr find_visible_plugin_dialog(const char* wanted) {
     if (!image || !wanted) return nullptr;
-    for (int id = 0x206; id <= int(PLUGIN_LAST); ++id) {
+    for (int id = 0x20e; id <= int(PLUGIN_LAST); ++id) {
         if (!is_plugin_dialog_slot(id)) continue;
         Ptr d = dialog(id);
         if (!d || !readable(d, 0x298) || !safe_effectively_shown(d)) continue;

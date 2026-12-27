@@ -19,10 +19,10 @@ from lua_package import (GENERATED, HUD_XML, REGISTRY, load_order, lua_payloads,
                          reconcile_toc, remove_members, retired_members)
 
 HERE = Path(__file__).resolve().parent
-NATIVE_VERSION = '1.3.111'  # Fix Game.dll+0x623BA8 addon->dialogs race & reload order inversion (SRWLOCK + leaf CS).
+NATIVE_VERSION = '1.3.113'  # UI-thread AddonDialog::Init (0x6352e0) via AFCore.InitAddonDialog for lazy LoadXMLWidget dialogs.
 PAK = 'Plugin/RelicCalc/RelicCalc.pak'
 PLUGIN_COHORT = [PAK, PAK + '.sig', 'Addon.key', 'bin32/bin32.pak.sig', 'Data/func_pet/func_pet.pak.sig']
-VERSION = '1.4.41'  # Phase 1 consolidation + Phase 2 lazy on-demand panel pool & LRU eviction (11 always-mounted slots).
+VERSION = '1.4.45'  # Remove redundant WardrobeClose button and restore original Refresh/Counts header layout (keeps native X + Esc).
 LUA = 'AetherfallCore.lua'
 LAZY_TOC_REMOVED = frozenset(('wardrobe.xml', 'seasonpass.xml', 'reliccalc.xml', 'account.xml', 'brokerswap.xml'))
 # Native HUD dialog type ids for the design layout (Game.dll dialog table).
@@ -40,7 +40,7 @@ SECOND_SEP = 0x18
 # so this layout keeps its load cost small (measure_calls.py).
 POOL = 0     # aura timer labels: none (see BUDGET)
 MOVERS = 64  # mover boxes: child widgets of one overlay window (frames, tooltip, start-menu buttons)
-# plugin_dialogs.h expands plugin dialog capacity from 20 to 28 slots (0x20e..0x221 + 0x206..0x20d).
+# Stock Aion plugin dialog pool has 20 slots (0x20e..0x221); 0x206..0x20d are Character Creation dialogs.
 # Startup HUD dialogs only (AFUIOptions and AFUIMovers are lazy-loaded via DialogPool).
 BUDGET = 6   # AFHTop, AFHChat, AFHMap, AFHFrames (incl. AFHTargetDPFill), AFHEvent, AFHInteract
 
@@ -315,6 +315,16 @@ def consolidate_private_menus(data):
             rb'\1 PrivateCompanions:SetText(privateMenuText(title or "Player Companions"));',
             data, count=1,
         )
+    # Aion passes "" (truthy in Lua) to slash handlers invoked without arguments (e.g. /companions).
+    if b'not url:match("^https?://")' not in data:
+        data = re.sub(
+            rb'(?m)^function PrivateCompanions_Open\(url, title, mode\)\r?\n',
+            (b'function PrivateCompanions_Open(url, title, mode)' + line_end +
+             b'    if type(url) ~= "string" or not url:match("^https?://") then url = nil end' + line_end +
+             b'    if type(title) ~= "string" or title == "" then title = nil end' + line_end +
+             b'    if type(mode) ~= "string" or mode == "" then mode = nil end' + line_end),
+            data, count=1,
+        )
     if b'PRIVATE_MENUS_REGISTERED' not in data:
         data = re.sub(
             rb'(?m)^function PrivateMenus_Register\(\)\r?\n',
@@ -423,6 +433,7 @@ def main():
     parser.add_argument('--update', action='store_true', help='bridge and plugin only, for a client whose Game.dll already imports the bridge')
     parser.add_argument('--dll-only', action='store_true', help='rebuild only bin64/AetherfallCore.dll for a client that already imports it')
     parser.add_argument('--event-assets', action='store_true', help='with --dll-only, also stage any new or updated World Event map/tracker DDS assets')
+    parser.add_argument('--login-bgm-asset', action='store_true', help='with --dll-only, also stage Sounds/music/aetherfall_login_bgm.ogg')
     parser.add_argument('--plugin-only', action='store_true', help='build only the maintained Lua and its signed plugin cohort; retain installed generated layout and native bridge')
     parser.add_argument('--retain-layout', action='store_true', help='with --update, build bridge/Lua while retaining installed generated layouts')
     parser.add_argument('--retain-installed-lua', action='append', default=[], metavar='SOURCE',
@@ -640,6 +651,12 @@ def main():
         for relative, payload in action_interact_assets().items():
             if original(relative) != payload:
                 stage(relative, payload)
+    if args.login_bgm_asset or not args.dll_only:
+        login_bgm_src = mods / 'login-branding/assets/aetherfall_login_bgm.ogg'
+        if login_bgm_src.is_file():
+            login_bgm_payload = login_bgm_src.read_bytes()
+            if original('Sounds/music/aetherfall_login_bgm.ogg') != login_bgm_payload:
+                stage('Sounds/music/aetherfall_login_bgm.ogg', login_bgm_payload)
 
     if args.aion2_native_ui:
         sys.path.insert(0, str(mods / 'dxvk'))
@@ -1097,6 +1114,12 @@ def write_manifest(output, client, info, files, before, extra_sources=None, vers
             inventory['features']['AetherfallCamera'] = [
                 dict(path=rel, installedSha256=sha(files[rel]), bytes=len(files[rel]))
                 for rel in ('bin64/AetherfallCore.dll', PAK)]
+            files[relative] = json.dumps(inventory, indent=2).encode()
+        if 'Sounds/music/aetherfall_login_bgm.ogg' in files:
+            inventory = json.loads(files[relative])
+            inventory['features']['LoginTheme'] = [
+                dict(path=rel, installedSha256=sha(files[rel]), bytes=len(files[rel]))
+                for rel in ('bin64/AetherfallCore.dll', 'Sounds/music/aetherfall_login_bgm.ogg')]
             files[relative] = json.dumps(inventory, indent=2).encode()
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)

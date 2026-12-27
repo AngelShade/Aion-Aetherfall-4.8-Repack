@@ -27,17 +27,17 @@
             <div>
                 <span class="eyebrow">✦ Latest published release · {{ config('aetherfall_content.release.published_on') }}</span>
                 <h3>Aetherpack {{ config('aetherfall_content.release.version') }}</h3>
-                <p>Interactive controls across the HUD, options window, MoveUI, World Event tracker, and Unit Frames, plus Dredgion, battleground, arena, and Lv 65 dungeon bot fixes.</p>
+                <p>Restored the original Aion 1.x title screen theme, fixed Aion 2 login styling, fixed blank Companions openings, restored stock window slots, and fixed on-demand window controls.</p>
                 <ul class="af-chip-row af-chip-row-gold" aria-label="Release highlights">
-                    <li>Interactive HUD &amp; UI</li>
-                    <li>Lazy Window Pool</li>
-                    <li>Lv 65 Dungeon Bots</li>
-                    <li>Battleground &amp; Arena AI</li>
-                    <li>Dredgion &amp; Crash Fixes</li>
+                    <li>1.x Title Theme</li>
+                    <li>Aion 2 Login Fix</li>
+                    <li>Stock Window Slots</li>
+                    <li>On-Demand Windows</li>
+                    <li>Companions &amp; Wardrobe</li>
                 </ul>
             </div>
             <div class="info-release-actions">
-                @if ($aionFeatures['news'] ?? false)<a class="btn" href="{{ route('news.show', 'aetherfall-0-98-24') }}">WHAT'S NEW <span aria-hidden="true">↗</span></a>@endif
+                @if ($aionFeatures['news'] ?? false)<a class="btn" href="{{ route('news.show', 'aetherfall-0-98-25') }}">WHAT'S NEW <span aria-hidden="true">↗</span></a>@endif
                 @if ($aionFeatures['download'] ?? false)<a class="btn btn-outline" href="{{ route('download') }}">GET 0.98.14 FULL REPACK</a>@endif
                 <a class="info-text-link" href="{{ config('aetherfall_content.release.url') }}" target="_blank" rel="noopener noreferrer">Official release notes ↗</a>
             </div>

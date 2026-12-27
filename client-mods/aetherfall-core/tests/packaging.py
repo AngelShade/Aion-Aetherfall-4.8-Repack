@@ -393,7 +393,21 @@ class Packaging(unittest.TestCase):
         self.assertIn(b'PRIVATE_COMPANIONS_ACTIVE_URL', merged)
         self.assertIn(b'PRIVATE_MENUS_REGISTERED', merged)
         self.assertIn(b'PrivateCompanions_Open(PRIVATE_ACCOUNT_URL', merged)
+        self.assertIn(b'not url:match("^https?://")', merged)
         self.assertEqual(prepare.consolidate_private_menus(merged), merged)
+        # Already-consolidated PrivateMenus.lua must also receive the empty slash URL guard idempotently.
+        legacy_merged = (b'function PrivateAccount_Open()\r\n    PRIVATE_COMPANIONS_MODE = "account";\r\n'
+                         b'    PrivateCompanions_Open(PRIVATE_ACCOUNT_URL, "Aetherfall Account", "account");\r\nend\r\n'
+                         b'function PrivateCompanions_Open(url, title, mode)\r\n'
+                         b'    PRIVATE_COMPANIONS_MODE = mode or "companions";\r\n'
+                         b'    PRIVATE_COMPANIONS_ACTIVE_URL = url or PRIVATE_PLAYERBOTS_URL;\r\nend\r\n'
+                         b'function PrivateMenus_Register()\r\n    if PRIVATE_MENUS_REGISTERED then return end\r\nend\r\n')
+        upgraded = prepare.consolidate_private_menus(legacy_merged)
+        self.assertIn(b'not url:match("^https?://")', upgraded)
+        self.assertEqual(prepare.consolidate_private_menus(upgraded), upgraded)
+        self.assertEqual(prepare.VERSION, '1.4.45')
+        self.assertNotIn('name="WardrobeClose"', w_layout.build())
+        self.assertEqual(prepare.BUDGET, 6)
         relic = (b'function RelicCalc_SlashCommand(arg)\r\n\tif RelicCalc:IsVisible()==1 then\r\n'
                  b'\tRelicCalc:Hide();\r\n\tend\r\nend\r\n'
                  b'RegisterMenu(GetAionStr("STR_RELICCALC_TITLE"), lastCommand, "v5_start_menu_relic_up");\r\n')

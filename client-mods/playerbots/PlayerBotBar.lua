@@ -279,6 +279,9 @@ local function pullStart(argument)
         end
         return
     end
+    if AF and AF.DialogPool and AF.DialogPool.RunOnLoad and not AF.DialogPool:RunOnLoad('PlayerBotPull') then
+        B.pendingPull=argument;B.pullBuildWait=1;return
+    end
     B.pendingPull=nil
     local tier=math.max(PULL_VALUE[gear] or 1,PULL_VALUE[rank] or 1)
     B.pull={clip='charge',frame=0,warmup=2,fade=0,tier=tier,gear=gear,rank=rank,captions={},

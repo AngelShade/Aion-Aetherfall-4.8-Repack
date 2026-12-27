@@ -148,6 +148,7 @@ function WardrobeNative_Layout(width,height)
     W.scale=GetUIScale and GetUIScale() or 1
     if type(W.scale)~='number' or W.scale<=0 then W.scale=1 end
     setrect(PrivateWardrobe,0,0,width,height)
+    if PrivateWardrobe.SetCloseOffset then pcall(PrivateWardrobe.SetCloseOffset,PrivateWardrobe,4,1) end
     W.width,W.height=width,height;W.left=math.max(300,math.min(620,math.floor(width*.38)))
     -- Children are placed below the dialog's title band, so lay out in the
     -- client area (h) and keep the header row directly under the title.
@@ -669,6 +670,8 @@ function WardrobeNative_ResetDialog()
     W.opened=false;W.started=false;W.pending=nil;W.busy=false;W.confirm=nil;W.overwrite=false
     W.lastOutfitName=nil;W.lastFilter=0;W.lastSearch='';W.lastRowClick=nil;W.lastTryOn=nil
     W.searchAt=nil;W.releaseAt=nil;W.releaseControl=nil;W.pendingOpen=nil
+    W.iconPaths={};W.hoverQuery=nil;W.width=nil;W.height=nil;W.scale=nil
+    if WardrobeTheme then WardrobeTheme.images={} end
 end
 function WardrobeNative_OnEvent(event,...)
     g_AddonName='RelicCalc'

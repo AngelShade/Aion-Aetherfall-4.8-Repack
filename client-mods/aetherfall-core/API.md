@@ -82,9 +82,9 @@ ones (`basic_status`, `target`, `target_assist`, `party`, `radar`, `start`,
 | `AFCore.ActionInteract()` / `SetActionInteract(key, on)` | Query (`autoTarget`, `nearbyInteract`, `dialogKeys`) or toggle Aion 2 forward auto-target, nearby `[F]` interact, and BDO NPC dialogue hotkeys. |
 | `AFCore.InteractPrompt()` | Nearby interactable prompt state (`active`, `verb`, `name`, `distance`, `actionCode`, `objectId`). |
 | `AFCore.BotBinds()` | Pipe-delimited live Companion Command keybinds from native `Options -> Key Mapping`. |
-| `AFCore.PluginSlots()` | Active plugin dialog slot capacity (`28` with `plugin_dialogs.h`) and expansion flag (`1`/`0`). |
-| `AFCore.DestroyDialog(name)` | Core 1.3.110+: queues/runs UI-thread-safe teardown of a non-HUD plugin dialog (`0x206..0x221`); returns `true` if queued/destroyed, `false` otherwise. |
-| `AFCore.PluginSlotStats()` | Core 1.3.110+: live slot counters `used, total, free, destroyed_count` (`total == 28`). |
+| `AFCore.PluginSlots()` | Active stock plugin dialog slot capacity (`20`, `0x20e..0x221`) and expansion flag (`0`). |
+| `AFCore.DestroyDialog(name)` | Core 1.3.110+: queues/runs UI-thread-safe teardown of a non-HUD plugin dialog (`0x20e..0x221`); returns `true` if queued/destroyed, `false` otherwise. |
+| `AFCore.PluginSlotStats()` | Core 1.3.110+: live slot counters `used, total, free, destroyed_count` (`total == 20`). |
 | `AFCore.SaveFile(name, text)` | writes `Mods/AetherfallUI/<name>` (`[A-Za-z0-9_.-]`, ending `.cfg`, at most 32 KiB); true when written |
 
 Plugin Lua dialogs use pixels divided by `GetUIScale()`. To place your frame on a
@@ -92,10 +92,10 @@ native widget, call `AFCore.Rect` and divide each value by `GetUIScale()`.
 The shown results of `Rect`, `Slot` and `Gauge` include the owning dialog and all
 parent containers, so locally shown content under a hidden bar/container is false.
 
-## Window budget: 28 for all plugins (`plugin_dialogs.h`)
+## Window budget: 20 stock slots for all plugins (`plugin_dialogs.h`)
 
-Stock Aion gave every plugin together 20 windows (`0x20e..0x221`); `AetherfallCore` (`plugin_dialogs.h`, 1.3.109+) expands plugin dialog capacity to **28 slots** (`0x20e..0x221` plus 8 verified-unused slots `0x206..0x20d` inside `g_Dialogs[0..0x224]`, checked via `AFCore.IsPluginSlot(id)` and `AFCore.PluginSlots()`). Slots `0x1bc..0x1e8` are reserved by stock `UIMessageBox` (`0x9542f0`/`0x52c72e`) and `0x1e9..0x1eb` by `0x536020`.
-The Interface uses **6 always-mounted startup HUD dialogs** (`AFHTop`, `AFHChat`, `AFHMap`, `AFHFrames` incl. `AFHTargetDPFill`, standalone interactive `AFHEvent`, and standalone interactive `AFHInteract`) plus `PlayerBotBar` and 4 shared/auto-probe WebView hosts (`PrivateWarehouse`, `PrivateCashShop`, `PrivateJourney`, `PrivateCompanions` incl. Account mode) = **11 permanent slots** (476 startup widgets, `-88%` vs 3,979). Rarely-opened dialogs (`AFUIOptions`, `AFUIMovers`, `PrivateSeasonPass`, `PrivateWardrobe` with inline `WardrobeConfirm`, `RelicCalc`, `PlayerBotPull`) live in `core/DialogPool.lua` (`AetherfallLazy.lua` / `PlayerBotBar.lua`), load on demand, and undergo slot-budget LRU eviction via `AFCore.DestroyDialog(name)` when `free <= 2` (`AFCore.PluginSlotStats()`). `AFHTop` (`modules/Lifecycle.lua`) owns RelicCalc's single shared `0.05s` `ADDON_TIMER`, `PrivateMenus_Register()`, and `BrokerSwap.Tick()`.
+Stock Aion gives every plugin together **20 window slots** (`0x20e..0x221` inside `g_Dialogs[0..0x224]`, checked via `AFCore.IsPluginSlot(id)` and `AFCore.PluginSlots()`). Slots `0x206..0x20d` are stock Character Creation dialogs (`create_char_preset_dialog`..`create_char_edit_dialog`), `0x1bc..0x1e8` are reserved by stock `UIMessageBox` (`0x9542f0`/`0x52c72e`), and `0x1e9..0x1eb` by `0x536020`.
+The Interface uses **6 always-mounted startup HUD dialogs** (`AFHTop`, `AFHChat`, `AFHMap`, `AFHFrames` incl. `AFHTargetDPFill`, standalone interactive `AFHEvent`, and standalone interactive `AFHInteract`) plus `PlayerBotBar` and 4 shared/auto-probe WebView hosts (`PrivateWarehouse`, `PrivateCashShop`, `PrivateJourney`, `PrivateCompanions` incl. Account mode) = **11 permanent slots** (leaving **9 free stock slots** for lazy panels; 476 startup widgets, `-88%` vs 3,979). Rarely-opened dialogs (`AFUIOptions`, `AFUIMovers`, `PrivateSeasonPass`, `PrivateWardrobe` with inline `WardrobeConfirm`, `RelicCalc`, `PlayerBotPull`) live in `core/DialogPool.lua` (`AetherfallLazy.lua` / `PlayerBotBar.lua`), load on demand, and undergo slot-budget LRU eviction via `AFCore.DestroyDialog(name)` when `free <= 2` (`AFCore.PluginSlotStats()`). `AFHTop` (`modules/Lifecycle.lua`) owns RelicCalc's single shared `0.05s` `ADDON_TIMER`, `PrivateMenus_Register()`, and `BrokerSwap.Tick()`.
 Still group repetitive frames (movers, unit-frame parts, option cells) inside one window as child widgets instead of one window per frame, and drag them with `AFCore.Cursor()`.
 `/afcore` lists the slots in use.
 

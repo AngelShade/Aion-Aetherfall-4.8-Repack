@@ -139,6 +139,13 @@ def asset_records(client):
         build = run_path(str(CLIENT_MODS / 'native-icon-bridge/prepare_ui_art.py'))['build']
         data, _ = build(client)
         records.append(dict(path=companion_art, bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+    login_bgm = 'Sounds/music/aetherfall_login_bgm.ogg'
+    if (client / login_bgm).is_file() or 'LoginTheme' in inventory.get('features', {}):
+        source_bgm = CLIENT_MODS / 'login-branding/assets/aetherfall_login_bgm.ogg'
+        if not source_bgm.is_file():
+            raise ValueError('Maintained login BGM asset is missing: ' + str(source_bgm))
+        data = source_bgm.read_bytes()
+        records.append(dict(path=login_bgm, bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
     armor_state = client / 'Mods/ArmorClippingFixes/installed.json'
     if armor_state.is_file():
         armor = read(armor_state)

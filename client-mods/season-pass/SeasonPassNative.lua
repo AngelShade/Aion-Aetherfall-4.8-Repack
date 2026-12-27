@@ -1360,7 +1360,8 @@ function SeasonPassNative_Close()
 end
 function SeasonPassNative_ResetDialog()
     SP.opened = false; SP.modal = nil; SP.busy = false; SP.pending = nil
-    SP.lastIconPayload = nil; SP.lastTooltipPayload = nil; SP.pendingOpen = nil
+    SP.iconPaths = {}; SP.lastIconPayload = nil; SP.lastTooltipPayload = nil; SP.pendingOpen = nil
+    SP.width = nil; SP.height = nil; SP.scale = nil
 end
 
 local function handleResponse(seq, body)
@@ -1614,6 +1615,7 @@ function SeasonPassNative_OnEvent(event, ...)
             SP.opened = false
             SP.modal = nil
             SP.lastTooltipPayload = nil
+            if AFDialog_Closed then AFDialog_Closed('PrivateSeasonPass') end
         end
     end
 end

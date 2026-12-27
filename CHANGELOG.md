@@ -8,6 +8,24 @@
 
 ### Fixed
 
+## 0.98.25 - Original 1.x title screen theme, stock window slots, and on-demand window fixes (27 December 2026)
+
+Restored the original Aion 1.x title screen theme, fixed Aion 2 login styling, fixed blank Companions openings, restored stock window slots, and fixed on-demand window controls.
+
+### Improved
+
+- Restored the original Aion 1.x Title Screen Theme on login and character-selection screens, falling back to the stock theme if missing.
+
+### Fixed
+
+- Fixed Aion 2 window styling and layout updates failing at login before Wardrobe or Season Pass opened.
+- Fixed Companions opening to a blank dark window when launched without arguments.
+- Restored the 20 stock plugin window slots so Character Creation windows are never overwritten.
+- Reset Wardrobe and Season Pass icons, layouts, and close tracking cleanly after on-demand windows unload.
+- Fixed Options window drag-resize cleanup when the dialog is not currently open.
+- Restored clicks, tabs, checkboxes, sliders, dropdowns, Escape, and X close buttons across Options, MoveUI, Wardrobe, Season Pass, RelicCalc, and Companion Pull.
+- Restored Wardrobe Filter and 3D preview initialization when Wardrobe opens on demand.
+
 ## 0.98.24 - Interactive controls across the HUD, options window, MoveUI, World Event tracker, and Unit Frames, plus Dredgion, battleground, arena, and Lv 65 dungeon bot fixes (26 December 2026)
 
 Interactive controls across the HUD, options window, MoveUI, World Event tracker, and Unit Frames, plus Dredgion, battleground, arena, and Lv 65 dungeon bot fixes.

@@ -24,10 +24,12 @@ local function useAion2()
     return AF and AF.Call and AF:Call('Appearance','UseAion2Layout')==true or false
 end
 function WardrobeTheme_Image(object,state,name)
+    if not object then return end
     local key=object.name..':'..tostring(state)
     if T.images[key]~=name then object:SetUIImage(state,root..name);T.images[key]=name end
 end
 function WardrobeTheme_Button(object,selected,primary,card)
+    if not object then return end
     local normal=card and (selected and 'card_selected' or 'card') or selected and 'button_selected' or primary and 'primary' or 'button'
     local over=card and 'card_over' or primary and 'primary_over' or 'button_over'
     local down=card and 'card_selected' or primary and 'primary_down' or 'button_down'
@@ -39,6 +41,7 @@ function WardrobeTheme_Apply()
     local style=aion2 and AION2 or CLASSIC
     root=style.root;T.text=style.text;T.muted=style.muted;T.accent=style.accent
     T.images={}
+    if not PrivateWardrobe then return end
     for name,object in pairs(_G) do
         if type(name)=='string' and name:match('^Wardrobe') and not name:match('Icon') and not name:match('Selected') and not name:match('Native') and not name:match('^WardrobeRow%d+$') and type(object)=='table' and object.SetAttr and object.name==name then
             object:SetAttr('textColor',T.text)
@@ -48,14 +51,14 @@ function WardrobeTheme_Apply()
         end
     end
     PrivateWardrobe:SetAlpha(1,false);PrivateWardrobe:SetAttr('textColor',T.text)
-    WardrobeConfirm:SetAlpha(1,false)
-    WardrobeTheme_Image(PrivateWardrobe,0,'window');WardrobeTheme_Image(WardrobeConfirm,0,'window')
+    WardrobeTheme_Image(PrivateWardrobe,0,'window')
+    if _G.WardrobeConfirm then WardrobeConfirm:SetAlpha(1,false);WardrobeTheme_Image(WardrobeConfirm,0,'window') end
     for _,name in ipairs({'LeftPanel','RightPanel','Details','Scroll','ConfirmText'}) do WardrobeTheme_Image(_G['Wardrobe'..name],0,name=='LeftPanel' and 'preview' or 'panel') end
     for _,name in ipairs({'Search','Filter','OutfitName','UnlockSource'}) do WardrobeTheme_Image(_G['Wardrobe'..name],0,'field') end
     for _,name in ipairs({'Counts','MouseHint','Results','Page','Empty'}) do
         local object=_G['Wardrobe'..name];if object then object:SetAttr('textColor',T.muted) end
     end
-    WardrobeConfirmError:SetAttr('textColor','1,0.64,0.58,1')
+    if _G.WardrobeConfirmError then WardrobeConfirmError:SetAttr('textColor','1,0.64,0.58,1') end
     for _,name in ipairs({'Refresh','Collection','Outfits','Inventory','Dyes','Clear','Previous','Next','TryOn','DyeAll','Unlock','UnlockAll','Restore','Reset','Mane','RemoveLocked','Apply','SaveOutfit','DeleteOutfit','ClearTarget','Palette','Left','Right','Zoom','Helmet','Combat','Wings','ConfirmCancel','ConfirmAccept'}) do
         WardrobeTheme_Button(_G['Wardrobe'..name],false,name=='Apply' or name=='ConfirmAccept' or name=='Unlock' or name=='UnlockAll' or name=='Palette')
     end
@@ -63,7 +66,7 @@ function WardrobeTheme_Apply()
     for i=1,36 do
         WardrobeTheme_Button(_G['WardrobeRow'..i],false,false,true)
         WardrobeTheme_Image(_G['WardrobeSelected'..i],0,'selection')
-        _G['WardrobeState'..i]:SetAttr('textColor',T.muted)
+        local st=_G['WardrobeState'..i];if st then st:SetAttr('textColor',T.muted) end
     end
     for _,mask in ipairs({1,2,4,2048,8,16,4096,32768,32}) do
         WardrobeTheme_Button(_G['WardrobeSlot'..mask],false,false)

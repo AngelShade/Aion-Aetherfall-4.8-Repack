@@ -31,7 +31,7 @@ unsigned (*icon_side)(unsigned) = nullptr;
 inline Ptr find_dialog() {
     auto g = game();
     if (!g) return nullptr;
-    for (int id = 0x206; id <= 0x221; ++id) {
+    for (int id = 0x20e; id <= 0x221; ++id) {
         if (!is_plugin_slot(id)) continue;
         Ptr p = *reinterpret_cast<Ptr*>(g + 0x13875c0 + id * 8);
         if (!p) continue;

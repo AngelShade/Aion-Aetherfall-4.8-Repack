@@ -116,6 +116,7 @@ end
 
 function SeasonPassTheme_Apply()
     T.images = {}
+    if not PrivateSeasonPass then return end
     PrivateSeasonPass:SetAlpha(1, false)
     PrivateSeasonPass:SetAttr('textColor', T.TEXT)
     SeasonPassTheme_Image(PrivateSeasonPass, 0, 'window')
