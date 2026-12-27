@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.23)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.24)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,18 +18,18 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.23
+## ✨ What's new in 0.98.24
 
-Enhancement auras for weapons and shields, new Aetherfall Hub controls for dungeon XP, inventory slots, housing rent, and admin access, an optional German voice pack, per-tier scaling, and gameplay fixes.
+Interactive controls across the HUD, options window, MoveUI, World Event tracker, and Unit Frames, plus Dredgion, battleground, arena, and Lv 65 dungeon bot fixes.
 
-- Added a Dungeon XP Multiplier in Aetherfall Hub to raise, lower, or disable XP earned inside instances, excluding personal studios.
-- Added Aetherfall Hub sliders for starting and maximum inventory cube slots, with extra Kinah expander tiers and non-destructive downsizing on login.
-- Added a Remove Admin button beside Make Admin in Aetherfall Hub to return an admin account to normal player status.
-- Added an Aetherfall Hub toggle to enable or disable +X weapon and shield enhancement visual auras.
-- Added Aetherfall Hub housing rent controls for weekly, monthly, or off billing with overdue grace days and four-month monthly prepaying.
-- Added +3 to +20+ weapon and shield enhancement auras with glowing blades, flowing energy coils, swing trails, and tooltip details.
+- Added mouse-wheel scrolling in Season Pass pages, Wardrobe lists (outside 3D preview zoom), and Loot Codex.
+- Added Enter-key submit or search in Wardrobe, Loot Codex, Companions, and Central Market.
+- Added slash search focus and Escape shortcuts in Cash Shop, Central Market, and Choose Your Journey.
+- Added a Dismiss button for active companions, a clear button on Companions search, and Cancel on Help Request abandon prompts.
+- Added keyboard tab navigation (R to refresh, arrows, Home, End) in Account.
+- Added clickable data bar and minimap coordinates with tooltips to open the World Map, Inventory, Skills, Profile, Legion, Find Group, Instance Info, or active event.
 
-**[See everything in 0.98.23](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.23)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.24](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.24)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
