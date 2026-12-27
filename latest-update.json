@@ -1,28 +1,22 @@
 {
   "schema": 1,
   "product": "Aion Aetherfall Repack",
-  "version": "0.98.23",
-  "patchFile": "Aetherfall-Patch-0.98.23.json",
-  "patchBytes": 150028992,
-  "patchSha256": "1aec7e7c2632fd681a9ad700b7a9f0f68a861d1f8b1982ee84ec79cc16539e13",
-  "patchUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.23/Aetherfall-Patch-0.98.23.json",
+  "version": "0.98.24",
+  "patchFile": "Aetherfall-Patch-0.98.24.json",
+  "patchBytes": 834449,
+  "patchSha256": "e4a07520db1eb717393c40eb3042679f67ddb7b2921f61c792413a226da6df77",
+  "patchUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.24/Aetherfall-Patch-0.98.24.json",
   "patchFormat": "chunked-v1",
-  "downloadBytes": 4705815271,
-  "assetCount": 524,
-  "filesChanged": 196580,
-  "filesRemoved": 190085,
-  "setupExeUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.23/Aetherfall-Setup.exe",
-  "setupExeBytes": 5837312,
-  "setupExeSha256": "f7d32a9aff28d78fa6eb92700a5027670454a02759d77797e9504dddc6c5c17c",
-  "setupVersion": "0.90.1224.1",
-  "languageAssets": [
-    {
-      "file": "Aetherfall-Language-deu-voice-0.98.23.zip",
-      "bytes": 574177428,
-      "sha256": "4bf5c6836224eb59c3d7849ce143c4d5f3c908aaaf32750f0434abf23cbe09c0"
-    }
-  ],
-  "downloaderUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.23/Aetherfall-Downloader.zip",
-  "downloaderBytes": 8743365,
-  "downloaderSha256": "ea7bbd21a4ef765d94b28cf89a4a08f5b5e7474f6bc01dd9ee1092fddced7a3f"
+  "downloadBytes": 2506522652,
+  "assetCount": 267,
+  "filesChanged": 1353,
+  "filesRemoved": 317,
+  "setupExeUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.24/Aetherfall-Setup.exe",
+  "setupExeBytes": 5838336,
+  "setupExeSha256": "6d7621c719e85a4044f37a1066f3f03fdbd86ed1937d48055876bd51f92c39d3",
+  "setupVersion": "0.90.1225.1",
+  "languageAssets": [],
+  "downloaderUrl": "https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/download/v0.98.24/Aetherfall-Downloader.zip",
+  "downloaderBytes": 8753243,
+  "downloaderSha256": "90059a77b4cd8334dc1360aa67d88df343b016d0d4551a34419f5430c2b95c69"
 }
