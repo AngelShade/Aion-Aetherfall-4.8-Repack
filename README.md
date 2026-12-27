@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.24)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.25)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,18 +18,18 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.24
+## ✨ What's new in 0.98.25
 
-Interactive controls across the HUD, options window, MoveUI, World Event tracker, and Unit Frames, plus Dredgion, battleground, arena, and Lv 65 dungeon bot fixes.
+Restored the original Aion 1.x title screen theme, fixed Aion 2 login styling, fixed blank Companions openings, restored stock window slots, and fixed on-demand window controls.
 
-- Added mouse-wheel scrolling in Season Pass pages, Wardrobe lists (outside 3D preview zoom), and Loot Codex.
-- Added Enter-key submit or search in Wardrobe, Loot Codex, Companions, and Central Market.
-- Added slash search focus and Escape shortcuts in Cash Shop, Central Market, and Choose Your Journey.
-- Added a Dismiss button for active companions, a clear button on Companions search, and Cancel on Help Request abandon prompts.
-- Added keyboard tab navigation (R to refresh, arrows, Home, End) in Account.
-- Added clickable data bar and minimap coordinates with tooltips to open the World Map, Inventory, Skills, Profile, Legion, Find Group, Instance Info, or active event.
+- Restored the original Aion 1.x Title Screen Theme on login and character-selection screens, falling back to the stock theme if missing.
+- Fixed Aion 2 window styling and layout updates failing at login before Wardrobe or Season Pass opened.
+- Fixed Companions opening to a blank dark window when launched without arguments.
+- Restored the 20 stock plugin window slots so Character Creation windows are never overwritten.
+- Reset Wardrobe and Season Pass icons, layouts, and close tracking cleanly after on-demand windows unload.
+- Fixed Options window drag-resize cleanup when the dialog is not currently open.
 
-**[See everything in 0.98.24](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.24)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.25](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.25)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
