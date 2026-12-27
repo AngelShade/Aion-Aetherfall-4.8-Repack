@@ -29,11 +29,11 @@
                 <h3>Aetherpack {{ config('aetherfall_content.release.version') }}</h3>
                 <p>Interactive controls across the HUD, options window, MoveUI, World Event tracker, and Unit Frames, plus Dredgion, battleground, arena, and Lv 65 dungeon bot fixes.</p>
                 <ul class="af-chip-row af-chip-row-gold" aria-label="Release highlights">
-                    <li>Weapon +X Auras</li>
-                    <li>Dungeon XP &amp; Cubes</li>
-                    <li>German Voices</li>
-                    <li>110 Hub Controls</li>
-                    <li>48v48 Sieges</li>
+                    <li>Interactive HUD &amp; UI</li>
+                    <li>Lazy Window Pool</li>
+                    <li>Lv 65 Dungeon Bots</li>
+                    <li>Battleground &amp; Arena AI</li>
+                    <li>Dredgion &amp; Crash Fixes</li>
                 </ul>
             </div>
             <div class="info-release-actions">
