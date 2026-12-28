@@ -34,7 +34,7 @@ Restored the original Aion 1.x title screen theme, fixed Aion 2 login styling, f
 ---
 <!-- whats-new:end -->
 
-## 💬 Join Beyond emulator Discord thats where my residence is ;)
+## 💬 Join Aetherfall Discord thats where my residence is ;)
 
 Have questions, want to share your party screenshots, report bugs, or get notified the moment new updates drop?
 
