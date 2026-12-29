@@ -20,7 +20,7 @@ import com.aionemu.gameserver.utils.PositionUtil;
  * does not hold. Ordinary bots never pick a fight with base guards. Non-combat base flags/springs are never targeted.
  */
 final class PlayerBotBases {
- static final float RANGE=45,ARRIVED=50,TRAVEL_LIMIT=1500;
+ static final float RANGE=45,ARRIVED=45,TRAVEL_LIMIT=1500;
  static final long RETRY_MS=60000,GIVE_UP_MS=240000;
  static final AtomicLong TARGETED=new AtomicLong(),TRIPS_STARTED=new AtomicLong(),ARRIVALS=new AtomicLong(),SQUAD_JOINS=new AtomicLong();
  private record Trip(int base,float x,float y,float z,long started) {}
@@ -68,17 +68,26 @@ final class PlayerBotBases {
   return best;
  }
  static long restMs(){return Math.max(1,PlayerBotConfig.PVP_BASE_TRIP_MINUTES)*60000L;}
+ static boolean onContestedBaseMap(Player bot) {
+  if(!enabled() || bot==null || !PlayerBotLeanings.pvp(bot) || bot.isInInstance())return false;
+  var own=BaseOccupier.findBy(bot.getRace());
+  boolean belusSiege=SiegeService.getInstance().isSiegeInProgress(10111);
+  for(var loc:BaseService.getInstance().getBaseLocations()) {
+   if(loc.getWorldId()==bot.getWorldId() && BaseService.getInstance().isActive(loc.getId()) && contested(loc.getOccupier(),own)
+    && baseTypeAllowed(loc.getType(),loc.getOccupier(),belusSiege))return true;
+  }
+  return false;
+ }
  /** Now and then (pvp.bases.trip_minutes per bot) a PVP-leaning bot walks to the nearest base its faction does not hold. */
  static boolean travel(PlayerBotSession session,PlayerBotNavigation navigation,long now) {
   Player bot=session.bot();int id=bot.getObjectId();
-  if(!enabled() || !session.autonomous() || !PlayerBotLeanings.pvp(bot)){TRIPS.remove(id);return false;}
+  if(!enabled() || !session.autonomous() || !PlayerBotLeanings.pvp(bot) || session.riftInProgress() || PlayerBotSieges.activeParticipant(bot)){TRIPS.remove(id);return false;}
   if(bot.isInInstance() || bot.getCurrentTeam()!=null || !PlayerBotWorldActivity.occupied(bot)){TRIPS.remove(id);return false;}
   var trip=TRIPS.get(id);
   if(trip!=null && now-trip.started()>GIVE_UP_MS){leaveSquad(id,trip.base());TRIPS.remove(id);navigation.stop();return false;}
   if(trip==null) {
    SQUADS.entrySet().removeIf(e->now>=e.getValue().expiresAt() || !BaseService.getInstance().isActive(e.getKey()));
    if(now<REST.getOrDefault(id,0L))return false;
-   REST.put(id,now+restMs());
    var own=BaseOccupier.findBy(bot.getRace());
    boolean belusSiege=SiegeService.getInstance().isSiegeInProgress(10111);
    // Join an active friendly squad push on the same map first so PvP bots converge instead of trickling solo.
@@ -97,19 +106,29 @@ final class PlayerBotBases {
     trip=new Trip(join.base(),join.x(),join.y(),join.z(),now);
     SQUAD_JOINS.incrementAndGet();
    } else {
-    float[] best=null;int bestBase=0;double closest=TRAVEL_LIMIT;
+    float[] best=null;int bestBase=0;double closest=Double.MAX_VALUE;boolean bestHold=false;
     for(var loc:BaseService.getInstance().getBaseLocations()) {
      if(loc.getWorldId()!=bot.getWorldId() || !BaseService.getInstance().isActive(loc.getId()) || !contested(loc.getOccupier(),own)
       || !baseTypeAllowed(loc.getType(),loc.getOccupier(),belusSiege))continue;
+     var existing=SQUADS.get(loc.getId());
+     if(existing!=null && now<existing.expiresAt() && !squadHasRoom(existing.members().size(),squadCap))continue;
      var spot=nearest(spots(loc.getId()),bot.getX(),bot.getY(),bot.getZ(),TRAVEL_LIMIT);
      if(spot==null)continue;
-     double d=PositionUtil.getDistance(bot,spot[0],spot[1],spot[2]);if(d<closest){closest=d;best=spot;bestBase=loc.getId();}
+     boolean hold=com.aionemu.gameserver.services.siege.DynamicFortressSiegeService.getInstance().isActiveHoldBase(loc.getId());
+     double d=PositionUtil.getDistance(bot,spot[0],spot[1],spot[2]);
+     if(best==null || (hold && !bestHold) || (hold==bestHold && d<closest)){closest=d;best=spot;bestBase=loc.getId();bestHold=hold;}
     }
-    if(best==null)return false;
+    if(best==null){REST.put(id,now+RETRY_MS);return false;}
     trip=new Trip(bestBase,best[0],best[1],best[2],now);
     var members=ConcurrentHashMap.<Integer>newKeySet();members.add(id);
-    SQUADS.put(bestBase,new SquadPush(bestBase,bot.getWorldId(),best[0],best[1],best[2],now+GIVE_UP_MS,members));
+    var created=new SquadPush(bestBase,bot.getWorldId(),best[0],best[1],best[2],now+GIVE_UP_MS,members);
+    var prior=SQUADS.putIfAbsent(bestBase,created);
+    if(prior!=null) {
+     if(now>=prior.expiresAt())SQUADS.replace(bestBase,prior,created);
+     else if(squadHasRoom(prior.members().size(),squadCap)){prior.members().add(id);trip=new Trip(prior.base(),prior.x(),prior.y(),prior.z(),now);SQUAD_JOINS.incrementAndGet();}
+    }
    }
+   REST.put(id,now+restMs());
    TRIPS.put(id,trip);TRIPS_STARTED.incrementAndGet();
    PlayerBotWorldActivities.close(bot);PlayerBotQuestRoutes.close(bot);
   }
@@ -121,6 +140,7 @@ final class PlayerBotBases {
   var sq=SQUADS.get(baseId);
   if(sq!=null){sq.members().remove(botId);if(sq.members().isEmpty())SQUADS.remove(baseId,sq);}
  }
+ static boolean hasActiveTrip(int botId){return TRIPS.containsKey(botId);}
  static void forget(int bot){var t=TRIPS.remove(bot);if(t!=null)leaveSquad(bot,t.base());REST.remove(bot);}
  static String stats(){return "enabled="+enabled()+", base targets="+TARGETED.get()+", trips to enemy bases="+TRIPS_STARTED.get()+" arrived="+ARRIVALS.get()+" squadJoins="+SQUAD_JOINS.get()+" activeSquads="+SQUADS.size();}
  private PlayerBotBases(){}

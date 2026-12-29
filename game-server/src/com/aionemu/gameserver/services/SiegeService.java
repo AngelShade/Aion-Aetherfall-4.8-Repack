@@ -123,8 +123,18 @@ public class SiegeService {
 		// initialize siege schedule
 		SiegeSchedules siegeSchedules = SiegeSchedules.load();
 
-		// Schedule fortresses sieges protector spawn
+		// Schedule fortresses sieges protector spawn (optional daily override for non-Panesterra fortresses).
+		List<Integer> dailyHours = SiegeConfig.SIEGE_DAILY_ENABLE ? parseDailyHours(SiegeConfig.SIEGE_DAILY_HOURS) : List.of();
 		for (SiegeSchedules.Fortress f : siegeSchedules.getFortresses()) {
+			if (!dailyHours.isEmpty() && f.getId() < 10000) {
+				for (int hour : dailyHours) {
+					String siegeTime = "0 0 " + hour + " ? * *";
+					String preparationCron = getPreparationCronString(siegeTime, f.getId());
+					CronService.getInstance().schedule(new SiegeStartRunnable(f.getId()), preparationCron);
+					log.info("Scheduled daily siege of fortressID {} at hour {} (prep cron: {})", f.getId(), hour, preparationCron);
+				}
+				continue;
+			}
 			for (String siegeTime : f.getSiegeTimes()) {
 				String preparationCron = getPreparationCronString(siegeTime, f.getId());
 				CronService.getInstance().schedule(new SiegeStartRunnable(f.getId()), preparationCron);
@@ -169,6 +179,21 @@ public class SiegeService {
 			});
 		}, SIEGE_LOCATION_STATUS_BROADCAST_SCHEDULE);
 		log.debug("Broadcasting Siege Location status based on expression: {}", SIEGE_LOCATION_STATUS_BROADCAST_SCHEDULE);
+		DynamicFortressSiegeService.getInstance().start();
+	}
+
+	private static List<Integer> parseDailyHours(String raw) {
+		List<Integer> hours = new ArrayList<>();
+		if (raw == null || raw.isBlank())
+			return hours;
+		for (String part : raw.split(",")) {
+			try {
+				int h = Integer.parseInt(part.trim());
+				if (h >= 0 && h <= 23 && !hours.contains(h))
+					hours.add(h);
+			} catch (NumberFormatException ignored) {}
+		}
+		return hours;
 	}
 
 	public void checkSiegeStart(final int locationId) {

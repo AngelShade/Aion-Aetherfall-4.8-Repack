@@ -76,17 +76,22 @@ public final class QuestService {
 	 * Finishes the quest and rewards the player.
 	 */
 	public static boolean finishQuest(QuestEnv env) {
-		return finishQuest(env, null, null);
+		return finishQuest(env, null, null, false);
 	}
 
 	/** Party completion sharing: normal rewards, with independent bot-selected item choices. */
 	public static boolean finishPlayerBotQuest(QuestEnv env, int choice, int extendedChoice) {
-		if (!env.getPlayer().isPlayerBot() || choice < -1 || extendedChoice < -1)
-			throw new IllegalArgumentException("Automatic quest rewards require a headless companion");
-		return finishQuest(env, choice, extendedChoice);
+		return finishPlayerBotQuest(env, choice, extendedChoice, false);
 	}
 
-	private static boolean finishQuest(QuestEnv env, Integer choice, Integer extendedChoice) {
+	/** Party completion sharing with optional quest-XP suppression while level matching owns the alt's XP. */
+	public static boolean finishPlayerBotQuest(QuestEnv env, int choice, int extendedChoice, boolean suppressExp) {
+		if (!env.getPlayer().isPlayerBot() || choice < -1 || extendedChoice < -1)
+			throw new IllegalArgumentException("Automatic quest rewards require a headless companion");
+		return finishQuest(env, choice, extendedChoice, suppressExp);
+	}
+
+	private static boolean finishQuest(QuestEnv env, Integer choice, Integer extendedChoice, boolean suppressExp) {
 		Player player = env.getPlayer();
 		int id = env.getQuestId();
 		QuestState qs = player.getQuestStateList().getQuestState(id);
@@ -125,8 +130,8 @@ public final class QuestService {
 		for (QuestItems qi : questItems)
 			ItemService.addItem(player, qi.getItemId(), qi.getCount(), true);
 		int ancientCubeQuestExpands = id == 1127 ? player.getQuestExpands() : 0;
-		giveReward(env, rewards);
-		giveReward(env, extendedRewards);
+		giveReward(env, rewards, suppressExp);
+		giveReward(env, extendedRewards, suppressExp);
 		if (template.getCategory() == QuestCategory.CHALLENGE_TASK)
 			ChallengeTaskService.getInstance().onChallengeQuestFinish(player, id);
 		// Sharing waives objectives; it must not consume the alt's existing items.
@@ -264,18 +269,18 @@ public final class QuestService {
 		return dialogActionId >= SELECTED_QUEST_REWARD1 && dialogActionId <= SELECTED_QUEST_REWARD15 ? dialogActionId - SELECTED_QUEST_REWARD1 : -1;
 	}
 
-	private static void giveReward(QuestEnv env, Rewards rewards) {
+	private static void giveReward(QuestEnv env, Rewards rewards, boolean suppressExp) {
 		Player player = env.getPlayer();
 		if(env.getQuestId()==com.aionemu.gameserver.services.playerbot.PlayerBotRoadBounty.QUEST) {
 			long gold=com.aionemu.gameserver.services.playerbot.PlayerBotRoadBounty.reward(rewards.getKinah(),false);
 			long xp=com.aionemu.gameserver.services.playerbot.PlayerBotRoadBounty.reward(rewards.getExp(),true);
 			if(gold>0)player.getInventory().increaseKinah(Rates.QUEST_KINAH.calcResult(player,gold),ItemUpdateType.INC_KINAH_QUEST);
-			if(xp>0)player.getCommonData().addExp(xp,Rates.XP_QUEST,null);
+			if(!suppressExp && xp>0)player.getCommonData().addExp(xp,Rates.XP_QUEST,null);
 			return;
 		}
 		if (rewards.getKinah() != 0)
 			player.getInventory().increaseKinah(Rates.QUEST_KINAH.calcResult(player, rewards.getKinah()), ItemUpdateType.INC_KINAH_QUEST);
-		if (rewards.getExp() != 0) {
+		if (!suppressExp && rewards.getExp() != 0) {
 			NpcTemplate npcTemplate = DataManager.NPC_DATA.getNpcTemplate(env.getTargetId());
 			player.getCommonData().addExp(rewards.getExp(), Rates.XP_QUEST, npcTemplate != null ? npcTemplate.getL10n() : null);
 		}

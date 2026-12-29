@@ -47,6 +47,9 @@ public final class PlayerBotPvpTacticsCheck {
   check(PlayerBotPvpTactics.defense(3,60,true,true)==ENCOUNTER+5,"An incoming burst is met early");
   check(PlayerBotPvpTactics.defense(0,55,false,false)==ENCOUNTER,"A poor bot panics early, pressure or not");
   check(PlayerBotPvpTactics.defense(4,0,true,true)==0,"A dead bot defends nothing");
+  check(PlayerBotPvpTactics.burstPressure(false,false,2) && !PlayerBotPvpTactics.burstPressure(false,false,1)
+   && PlayerBotPvpTactics.burstPressure(true,false,0) && PlayerBotPvpTactics.burstPressure(false,true,1),
+   "Two or more enemy players targeting the bot count as burst pressure alongside incoming casts and stronger opponents");
  }
  static void control() {
   check(PlayerBotPvpTactics.control(2,38,true,false,false,true,false,false,false,false,false)==0,"No stun on a stunned target");
@@ -100,6 +103,9 @@ public final class PlayerBotPvpTacticsCheck {
   check(s.contains("()->strafe(target,wits,now)),PlayerBotPvpTactics.STRAFE_PRIORITY));"),"Skilled melee circle");
   check(s.contains("if(tactic != null) PlayerBotPvpStats.tactic(tactic);".replace("if(","if (")),"Tactics used are counted");
   check(Files.readString(src.resolve("PlayerBotPvpStats.java")).contains(", tactics=\"+tactics();"),"And reported");
+  var tactics=Files.readString(src.resolve("PlayerBotPvpTactics.java"));
+  check(tactics.contains("hasAnyEffect(HEAL,HEALINSTANT,CASEHEAL,RESURRECT)"),"Enemy resurrection casts open the interrupt and burst window");
+  check(tactics.contains("burstPressure(pressure[1],outmatched && pressure[0],enemyPlayerAttackers[0])"),"Multi-enemy focus pressure feeds defensive burst timing");
  }
  private PlayerBotPvpTacticsCheck(){}
 }

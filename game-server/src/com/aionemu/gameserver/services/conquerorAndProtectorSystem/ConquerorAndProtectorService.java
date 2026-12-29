@@ -35,6 +35,9 @@ public class ConquerorAndProtectorService {
 	private final Map<Integer, CPInfo> protectors = new ConcurrentHashMap<>();
 	private final Map<Integer, Long> intruderScanCooldowns = new ConcurrentHashMap<>();
 	private final Map<Integer, Race> handledWorlds = new HashMap<>();
+	private final java.util.Set<Integer> markedDefenders = ConcurrentHashMap.newKeySet();
+	private final Map<Integer, Boolean> markedDefenderTypes = new ConcurrentHashMap<>();
+	private final Map<Integer, Long> lastBountyChatAt = new ConcurrentHashMap<>();
 
 	private ConquerorAndProtectorService() {
 	}
@@ -61,6 +64,111 @@ public class ConquerorAndProtectorService {
 					addVictims(null, info, -CustomConfig.CONQUEROR_AND_PROTECTOR_KILLS_DECREASE_COUNT);
 			});
 		}, CustomConfig.CONQUEROR_AND_PROTECTOR_KILLS_DECREASE_INTERVAL * 60000, CustomConfig.CONQUEROR_AND_PROTECTOR_KILLS_DECREASE_INTERVAL * 60000); // kills remove timer
+
+		long refreshMs = Math.max(5, com.aionemu.gameserver.configs.main.PlayerBotConfig.CP_BOUNTY_MAP_REFRESH_SECONDS) * 1000L;
+		ThreadPoolManager.getInstance().scheduleAtFixedRate(this::broadcastBountyMarks, refreshMs, refreshMs);
+	}
+
+	private void broadcastBountyMarks() {
+		if (!CustomConfig.CONQUEROR_AND_PROTECTOR_SYSTEM_ENABLED || !com.aionemu.gameserver.configs.main.PlayerBotConfig.CP_BOUNTY_ENABLE) {
+			clearAllMarkedDefenders();
+			lastBountyChatAt.clear();
+			return;
+		}
+		long now = System.currentTimeMillis();
+		int minRank = Math.max(1, com.aionemu.gameserver.configs.main.PlayerBotConfig.CP_BOUNTY_MIN_RANK);
+		Map<Integer, List<Player>> byWorld = new HashMap<>();
+		java.util.Set<Integer> activeConquerors = new java.util.HashSet<>();
+		for (CPInfo info : conquerors.values()) {
+			if (info.getRank() < minRank)
+				continue;
+			Player intruder = World.getInstance().getPlayer(info.getPlayerId());
+			if (intruder == null || intruder.isDead() || !intruder.isSpawned())
+				continue;
+			Race homeRace = handledWorlds.get(intruder.getWorldId());
+			if (homeRace == null || homeRace == intruder.getRace())
+				continue;
+			activeConquerors.add(intruder.getObjectId());
+			byWorld.computeIfAbsent(intruder.getWorldId(), k -> new ArrayList<>()).add(intruder);
+		}
+		lastBountyChatAt.keySet().removeIf(id -> !activeConquerors.contains(id));
+		for (Map.Entry<Integer, Race> entry : handledWorlds.entrySet()) {
+			int worldId = entry.getKey();
+			Race defenderRace = entry.getValue();
+			List<Player> list = byWorld.getOrDefault(worldId, List.of());
+			var map = World.getInstance().getWorldMap(worldId);
+			if (map == null || map.getMainWorldMapInstance() == null)
+				continue;
+			List<Player> chatAlerts = new ArrayList<>();
+			for (Player intruder : list) {
+				Long last = lastBountyChatAt.get(intruder.getObjectId());
+				if (last == null || now - last >= 60_000L) {
+					lastBountyChatAt.put(intruder.getObjectId(), now);
+					chatAlerts.add(intruder);
+				}
+			}
+			for (Player p : map.getMainWorldMapInstance().getPlayersInside()) {
+				if (p.getRace() != defenderRace || p.isPlayerBot())
+					continue;
+				CPInfo defenderInfo = protectors.get(p.getObjectId());
+				boolean inDominion = defenderInfo != null && defenderInfo.getLDRank() > 0;
+				boolean displayCd = !inDominion; // Game.dll renders type=5 (flags|=1) outside Legion Dominion; type=4 only inside.
+				if (!list.isEmpty()) {
+					markedDefenders.add(p.getObjectId());
+					markedDefenderTypes.put(p.getObjectId(), displayCd);
+					PacketSendUtility.sendPacket(p, new SM_CONQUEROR_PROTECTOR(list, displayCd));
+					for (Player intruder : chatAlerts) {
+						CPInfo info = conquerors.get(intruder.getObjectId());
+						int rank = info == null ? minRank : info.getRank();
+						PacketSendUtility.sendMessage(p, "[Rift-Slayer] Enemy Conqueror (Rank " + rank + ") "
+							+ intruder.getName() + " spotted at "
+							+ com.aionemu.gameserver.utils.ChatUtil.position(intruder.getName(), intruder.getPosition()) + "!");
+					}
+				} else if (markedDefenders.remove(p.getObjectId())) {
+					Boolean prevCd = markedDefenderTypes.remove(p.getObjectId());
+					PacketSendUtility.sendPacket(p, new SM_CONQUEROR_PROTECTOR(List.of(), prevCd == null || prevCd));
+				}
+			}
+		}
+		markedDefenders.removeIf(id -> {
+			if (World.getInstance().getPlayer(id) == null) {
+				markedDefenderTypes.remove(id);
+				return true;
+			}
+			return false;
+		});
+	}
+
+	private void clearAllMarkedDefenders() {
+		for (int id : markedDefenders) {
+			if (!markedDefenders.remove(id))
+				continue;
+			Boolean prevCd = markedDefenderTypes.remove(id);
+			Player p = World.getInstance().getPlayer(id);
+			if (p != null)
+				PacketSendUtility.sendPacket(p, new SM_CONQUEROR_PROTECTOR(List.of(), prevCd == null || prevCd));
+		}
+	}
+
+	public boolean isBountyTarget(Player player, int minRank) {
+		if (!CustomConfig.CONQUEROR_AND_PROTECTOR_SYSTEM_ENABLED || !com.aionemu.gameserver.configs.main.PlayerBotConfig.CP_BOUNTY_ENABLE
+			|| player == null || player.isDead() || !player.isSpawned())
+			return false;
+		CPInfo info = conquerors.get(player.getObjectId());
+		Race homeRace = handledWorlds.get(player.getWorldId());
+		return info != null && info.getRank() >= minRank && homeRace != null && homeRace != player.getRace();
+	}
+
+	public int bountyApBonus(Player winner, Player victim) {
+		if (!CustomConfig.CONQUEROR_AND_PROTECTOR_SYSTEM_ENABLED || !com.aionemu.gameserver.configs.main.PlayerBotConfig.CP_BOUNTY_ENABLE
+			|| winner == null || victim == null || victim.getAbyssRank() == null)
+			return 0;
+		CPInfo info = conquerors.get(victim.getObjectId());
+		int minRank = Math.max(1, com.aionemu.gameserver.configs.main.PlayerBotConfig.CP_BOUNTY_MIN_RANK);
+		if (info == null || info.getRank() < minRank)
+			return 0;
+		int percent = Math.max(0, com.aionemu.gameserver.configs.main.PlayerBotConfig.CP_BOUNTY_AP_BONUS_PERCENT);
+		return Math.round(victim.getAbyssRank().getRank().getPointsGained() * info.getRank() * (percent / 100f));
 	}
 
 	public CPInfo getCPInfoForCurrentMap(Player player) {
@@ -95,8 +203,15 @@ public class ConquerorAndProtectorService {
 
 	public void onLeaveMap(Player player) {
 		CPInfo info = getCPInfoForCurrentMap(player);
-		if (info != null)
+		if (info != null) {
 			info.getBuff().endEffect(player);
+			if (info.getType() == CPType.CONQUEROR)
+				lastBountyChatAt.remove(player.getObjectId());
+		}
+		if (markedDefenders.remove(player.getObjectId())) {
+			Boolean prevCd = markedDefenderTypes.remove(player.getObjectId());
+			PacketSendUtility.sendPacket(player, new SM_CONQUEROR_PROTECTOR(List.of(), prevCd == null || prevCd));
+		}
 	}
 
 	// for Legion Dominion Zones
@@ -175,8 +290,11 @@ public class ConquerorAndProtectorService {
 		int newRank = getRank(info.getVictims());
 		if (info.getRank() != newRank) {
 			info.setRank(newRank);
-			if (info.getRank() == 0 && info.getLDRank() == 0)
+			if (info.getRank() == 0 && info.getLDRank() == 0) {
 				(info.getType() == CPType.CONQUEROR ? conquerors : protectors).remove(info.getPlayerId());
+				if (info.getType() == CPType.CONQUEROR)
+					lastBountyChatAt.remove(info.getPlayerId());
+			}
 			if (player == null)
 				player = World.getInstance().getPlayer(info.getPlayerId());
 			if (player != null)

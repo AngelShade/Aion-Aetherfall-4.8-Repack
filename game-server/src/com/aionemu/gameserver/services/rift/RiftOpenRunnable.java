@@ -1,5 +1,6 @@
 package com.aionemu.gameserver.services.rift;
 
+import com.aionemu.gameserver.configs.main.CustomConfig;
 import com.aionemu.gameserver.services.RiftService;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 
@@ -19,9 +20,10 @@ public class RiftOpenRunnable implements Runnable {
 	@Override
 	public void run() {
 		RiftService.getInstance().prepareRiftOpening(worldId, guards);
-		// Scheduled rifts close
-		ThreadPoolManager.getInstance().schedule(() -> RiftService.getInstance().closeAutoCloseableRifts(worldId),
-			RiftService.getInstance().getDuration() * 3540 * 1000);
+		// Scheduled rifts close unless always_open keeps them up.
+		if (!CustomConfig.RIFT_ALWAYS_OPEN || guards)
+			ThreadPoolManager.getInstance().schedule(() -> RiftService.getInstance().closeAutoCloseableRifts(worldId),
+				RiftService.getInstance().getDuration() * 3540 * 1000);
 		// Broadcast rift spawn on map
 		RiftInformer.sendRiftsInfo(worldId);
 	}

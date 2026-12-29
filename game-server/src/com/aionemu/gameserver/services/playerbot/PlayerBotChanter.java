@@ -188,10 +188,33 @@ final class PlayerBotChanter {
   return bestDrop;
  }
  static double support(Player bot,PlayerBotSkills.Entry entry,Creature recipient,List<Player> party,boolean combat) {
-  if(!applies(bot.getPlayerClass()) || entry.kind()!=SkillKind.BUFF || recipient!=bot || !mantra(entry.template()))return Double.NaN;
+  if(!applies(bot.getPlayerClass()) || entry.kind()!=SkillKind.BUFF)return Double.NaN;
+  var t=entry.template();
+  if(!mantra(t)) {
+   if(!combat || t==null || t.getEffects()==null)return Double.NaN;
+   // Non-mantra Chanter combat buffs (DP gating stays enforced by PlayerBotChanter.dpBuffAllowed in PlayerBotSession).
+   if(requiresDp(t))return PlayerBotEngine.HIGH+12;
+   var tgt=bot.getTarget();
+   boolean pvp=tgt instanceof Player tp && bot.isEnemy(tp);
+   boolean defensive=t.hasAnyEffect(EffectType.PROTECT,EffectType.SHIELD,EffectType.LIMITEDREDUCEDAMAGE)
+    || improves(t,Set.of(StatEnum.PHYSICAL_DEFENSE,StatEnum.MAGICAL_RESIST,StatEnum.BLOCK,StatEnum.PARRY,
+     StatEnum.PHYSICAL_CRITICAL_RESIST,StatEnum.MAGICAL_CRITICAL_RESIST));
+   if(defensive) {
+    boolean pressured=pvp || party.stream().anyMatch(p->!p.isDead() && (PlayerBotHealing.health(p)<75 || p.getAggroList()!=null && p.getAggroList().stream().findAny().isPresent()));
+    return pressured ? PlayerBotEngine.HIGH+11 : 0;
+   }
+   boolean offensive=improves(t,Set.of(StatEnum.PHYSICAL_ATTACK,StatEnum.BOOST_MAGICAL_SKILL,StatEnum.ATTACK_SPEED,
+    StatEnum.PHYSICAL_CRITICAL,StatEnum.MAGICAL_CRITICAL));
+   if(offensive) {
+    if(tgt instanceof Creature enemy && !enemy.isDead() && bot.isEnemy(enemy) && !(enemy instanceof Player) && PlayerBotDefense.health(enemy)<35)return 0;
+    return PlayerBotEngine.HIGH+9;
+   }
+   return Double.NaN;
+  }
+  if(recipient!=bot)return Double.NaN;
   if(DataManager.SKILL_DATA==null)return 0;
   double best=0;
-  for(var effect:entry.template().getEffects().getEffects())if(effect instanceof AuraEffect aura) {
+  for(var effect:t.getEffects().getEffects())if(effect instanceof AuraEffect aura) {
    var nativeBuff=DataManager.SKILL_DATA.getSkillTemplate(aura.getSkillId());
    if(nativeBuff==null || nativeBuff.getEffects()==null)continue;
    var recipients=recipients(bot,aura,party);

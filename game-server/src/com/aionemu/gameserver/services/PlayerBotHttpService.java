@@ -331,6 +331,7 @@ public final class PlayerBotHttpService {
 			case "role" -> service.find(owner, name).setRole(Role.valueOf(values.getOrDefault("role", "").toUpperCase(Locale.ROOT)));
 			case "mission" -> service.find(owner, name).mission(Integer.parseInt(values.getOrDefault("quest", "0")));
 			case "equip" -> service.find(owner, name).equip(Integer.parseInt(values.getOrDefault("item", "0")), com.aionemu.gameserver.model.items.ItemSlot.valueOf(values.getOrDefault("slot", "")));
+			case "switchweapons" -> { service.find(owner, name).switchWeapons(); return "Companion weapon set switched."; }
 			case "useitem" -> { return PlayerBotItemUse.manualUse(owner, name, Integer.parseInt(values.getOrDefault("item", "0"))); }
 			case "sellitem" -> { return PlayerBotBagCleanup.sellItem(owner, name, Integer.parseInt(values.getOrDefault("item", "0"))); }
 			case "selljunk" -> { return PlayerBotBagCleanup.sellJunk(owner, name); }

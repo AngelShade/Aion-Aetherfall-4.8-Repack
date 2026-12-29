@@ -6,6 +6,7 @@ import java.util.*;
 
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.Race;
+import com.aionemu.gameserver.model.autogroup.AutoGroupType;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.stats.calc.Stat2;
@@ -14,6 +15,7 @@ import com.aionemu.gameserver.model.stats.calc.functions.StatFunction;
 import com.aionemu.gameserver.model.stats.container.StatEnum;
 import com.aionemu.gameserver.model.templates.InstanceCooltime;
 import com.aionemu.gameserver.utils.stats.CalculationType;
+import com.aionemu.gameserver.world.WorldDropType;
 import com.aionemu.gameserver.world.WorldMapInstance;
 
 /**
@@ -23,6 +25,7 @@ public class InstanceScaler implements StatOwner {
 
 	private static final InstanceScaler INSTANCE = new InstanceScaler();
 	private static final Map<WorldMapInstance, Scaling> scalings = Collections.synchronizedMap(new WeakHashMap<>());
+	private static volatile Set<Integer> pvpInstanceMaps;
 
 	private InstanceScaler() {
 	}
@@ -80,11 +83,43 @@ public class InstanceScaler implements StatOwner {
 		return (scaling ? scaled : 1) * d;
 	}
 
+	public static boolean isOneDmgObjectAi(String aiName) {
+		return "surkana".equalsIgnoreCase(aiName) || "onedmg_passive".equalsIgnoreCase(aiName);
+	}
+
+	/** PvPvE battlegrounds and PvP arenas keep native monster stats rather than dungeon difficulty scaling. */
+	static boolean isPvpInstance(WorldMapInstance instance) {
+		if (instance == null || instance.getParent() == null)
+			return false;
+		if (instance.getParent().getWorldDropType() == WorldDropType.DREDGION_INSTANCE)
+			return true;
+		Set<Integer> maps = pvpInstanceMaps();
+		return maps.contains(instance.getMapId());
+	}
+
+	private static Set<Integer> pvpInstanceMaps() {
+		Set<Integer> cached = pvpInstanceMaps;
+		if (cached != null)
+			return cached;
+		if (DataManager.AUTO_GROUP == null)
+			return Set.of();
+		Set<Integer> ids = new HashSet<>();
+		for (AutoGroupType type : AutoGroupType.values()) {
+			if ((type.isPeriodicInstance() || type.isPvpArena()) && type.getTemplate() != null)
+				ids.add(type.getTemplate().getInstanceMapId());
+		}
+		cached = Set.copyOf(ids);
+		pvpInstanceMaps = cached;
+		return cached;
+	}
+
 	public static boolean canScale(WorldMapInstance instance) {
-		return (INSTANCE_SCALING_ENABLE || difficulty()) && instance.getMaxPlayers() > 1 && instance.getParent().isInstanceType() && !INSTANCE_SCALING_EXCLUDED_MAPS.contains(instance.getMapId());
+		return (INSTANCE_SCALING_ENABLE || difficulty()) && instance.getMaxPlayers() > 1 && instance.getParent().isInstanceType() && !INSTANCE_SCALING_EXCLUDED_MAPS.contains(instance.getMapId()) && !isPvpInstance(instance);
 	}
 
 	private static boolean shouldScale(Npc npc, WorldMapInstance instance) {
+		if (npc.getObjectTemplate() != null && isOneDmgObjectAi(npc.getObjectTemplate().getAiName()))
+			return false;
 		return npc.getRating().ordinal() >= INSTANCE_SCALING_NPC_MIN_RATING.ordinal() && !npc.isDead() && instance.getPlayersInside().stream().findFirst().map(npc::isEnemyFrom).orElse(false);
 	}
 

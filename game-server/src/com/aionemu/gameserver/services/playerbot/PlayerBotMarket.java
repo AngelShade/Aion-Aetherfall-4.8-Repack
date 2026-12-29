@@ -277,14 +277,18 @@ final class PlayerBotMarket {
  }
  private static Choice enhancedChoice(PlayerBotSession session,ItemTemplate template,long plainAsk,long allowance)throws SQLException {
   long replacement=plainAsk>0?plainAsk:Math.min(EconomyPrices.replacement(template),EconomyPrices.generatedFloor(template));Choice best=null;
+  if(replacement<=0 || allowance<=0)return null;
   double plainGain=Math.max(0,gearGain(session,template,0,0));
   int maxE=Math.min(template.getMaxEnchantLevel(),Math.max(0,com.aionemu.gameserver.configs.main.CentralMarketSimulationConfig.ENHANCED_MAX_ENCHANT));
   int maxT=Math.min(template.getMaxTampering(),Math.max(0,com.aionemu.gameserver.configs.main.CentralMarketSimulationConfig.ENHANCED_MAX_TEMPERING));
   for(int n=1;n<=maxE+maxT;n++) {
-   int e=n<=maxE?n:0,temp=n<=maxE?0:n-maxE;String key=template.getTemplateId()+":"+e+":"+temp;
+   int e=n<=maxE?n:0,temp=n<=maxE?0:n-maxE;
+   // Skip DB quote + simulation maintenance request when this enhanced variant is not even an upgrade.
+   double gain=gearGain(session,template,e,temp);if(gain<=0)continue;
+   String key=template.getTemplateId()+":"+e+":"+temp;
    var q=CentralMarketService.companionQuote(session.bot(),key);long anchor=EconomyPrices.enhanced(template,e,temp),value=fair(q,anchor);
    long price=purchasePrice(q,Math.min(allowance,Math.min(anchor,value+value*PlayerBotEconomyConfig.MARKET_OVERPAY_PERCENT/100)));
-   double gain=gearGain(session,template,e,temp);Player bot=session.bot();
+   Player bot=session.bot();
    long cost=EconomyPrices.enhancementCost(template,e,temp,com.aionemu.gameserver.model.gameobjects.player.Rates.get(bot,com.aionemu.gameserver.configs.main.RatesConfig.ENCHANTMENT_STONE_BASE_CHANCES),com.aionemu.gameserver.model.gameobjects.player.Rates.get(bot,com.aionemu.gameserver.configs.main.RatesConfig.ENCHANTMENT_STONE_AMPLIFIED_CHANCES),com.aionemu.gameserver.model.gameobjects.player.Rates.get(bot,com.aionemu.gameserver.configs.main.RatesConfig.TEMPERING_CHANCES));
    if(betterEnhanced(gain,price,plainGain,replacement,cost) && (best==null || gain/price>best.gain()/best.price()))best=new Choice(key,q,price,gain);
   }

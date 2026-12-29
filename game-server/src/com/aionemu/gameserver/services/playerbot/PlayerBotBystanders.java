@@ -57,7 +57,7 @@ public final class PlayerBotBystanders {
  }
  private static long helpersOf(Player human){return ANSWERS.values().stream().filter(a->a.human()==human).count();}
  private static boolean free(Player bot) {
-  return !bot.isDead() && PlayerBotPopulationManager.global(bot) && !bot.isInTeam() && !PlayerBotRoadDuty.onDuty(bot) && !PlayerBotFindGroup.committed(bot)
+  return !bot.isDead() && PlayerBotPopulationManager.global(bot) && !bot.isInTeam() && !PlayerBotRoadDuty.onDuty(bot) && !PlayerBotSieges.activeParticipant(bot) && !PlayerBotFindGroup.committed(bot)
    && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)==null
    && !bot.getController().isInCombat() && !bot.isTrading() && !bot.isFlying() && bot.getFlightPath()==null
    && bot.getLifeStats().getHpPercentage()>=MINIMUM_BOT_HEALTH;

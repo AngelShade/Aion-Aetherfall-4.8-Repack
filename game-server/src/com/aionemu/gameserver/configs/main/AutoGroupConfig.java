@@ -15,6 +15,9 @@ public class AutoGroupConfig {
 	@Property(key = "gameserver.startTime.enable", defaultValue = "true")
 	public static boolean START_TIME_ENABLE;
 
+	@Property(key = "gameserver.pvp.arenas.open_24_7", defaultValue = "true")
+	public static boolean ARENAS_OPEN_24_7;
+
 	@Property(key = "gameserver.dredgion.registration_period", defaultValue = "60")
 	public static long DREDGION_REGISTRATION_PERIOD;
 

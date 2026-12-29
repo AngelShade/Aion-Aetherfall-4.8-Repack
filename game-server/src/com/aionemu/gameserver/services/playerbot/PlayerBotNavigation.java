@@ -65,7 +65,7 @@ final class PlayerBotNavigation {
 	private static final java.util.concurrent.atomic.AtomicLong LEAP_LOG=new java.util.concurrent.atomic.AtomicLong(),NO_LANDING_LOG=new java.util.concurrent.atomic.AtomicLong(),PACING_LOG=new java.util.concurrent.atomic.AtomicLong();
 	static long pacingEvents(){return PACING_LOG.get();}
 	private final PlayerBotMotionWatch motionWatch=new PlayerBotMotionWatch();
-	private Point localOrigin,localGoal,localBest,approachTargetPoint,approachDestination,approachFallback;
+	private Point localOrigin,localGoal,localBest,approachTargetPoint,approachDestination,approachFallback,approachExhaustedPos;
 	private boolean approachFallbackNearSide;
 	private double approachFallbackDist;
 	private java.util.List<PlayerBotHazards.Area> localHazards;
@@ -367,7 +367,19 @@ final class PlayerBotNavigation {
 		return localCursor<localLimit && terrain.waiting(localSearchToken) || heightCursor<(localGoal.z()<bot.getZ()-.3f?HEIGHT_DIRECTIONS.length:ASCENDING_HEIGHT_DIRECTIONS)*HEIGHT_REACHES.length && terrain.waiting(heightSearchToken);
 	}
 	boolean escapeHazards() {
-		Point destination = PlayerBotHazards.escape(new Point(bot.getX(), bot.getY(), bot.getZ()), hazards, bot.getHeading());
+		var enemies = new java.util.ArrayList<Point>();
+		var allies = new java.util.ArrayList<Point>();
+		if (bot.getKnownList() != null) {
+			bot.getKnownList().forEachObject(o -> {
+				if (!(o instanceof com.aionemu.gameserver.model.gameobjects.Creature c) || c == bot || c.isDead() || !c.isSpawned()) return;
+				if (!com.aionemu.gameserver.utils.PositionUtil.isInRange(bot, c, 24)) return;
+				if (bot.isEnemy(c) && enemies.size() < 12) enemies.add(new Point(c.getX(), c.getY(), c.getZ()));
+				else if (c instanceof Player p && p.getRace() == bot.getRace() && allies.size() < 8
+					&& (!(bot instanceof Player bp) || !com.aionemu.gameserver.services.DuelService.getInstance().isDueling(bp)))
+					allies.add(new Point(p.getX(), p.getY(), p.getZ()));
+			});
+		}
+		Point destination = PlayerBotHazards.escape(new Point(bot.getX(), bot.getY(), bot.getZ()), hazards, bot.getHeading(), enemies, allies);
 		return destination != null && move(destination.x(), destination.y(), destination.z(),false,Intent.EVADE);
 	}
 
@@ -558,6 +570,13 @@ final class PlayerBotNavigation {
 		if(candNearSide!=currentNearSide)return candNearSide;
 		return candDist<currentDist;
 	}
+	static boolean shouldWalkDirectlyBeforePerimeter(boolean bulkheadTarget,float range,double distToTarget) {
+		return distToTarget>Math.max(25.0,range+8.0);
+	}
+	static boolean shouldRetryPerimeterProbe(boolean exhausted,boolean movedFromExhausted,long elapsedSinceSelectedMs) {
+		if(!exhausted)return false;
+		return movedFromExhausted && elapsedSinceSelectedMs>=4000 || elapsedSinceSelectedMs>=12000;
+	}
 
 	boolean approach(Creature target, float range) {
 		if(bot.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover && (mover.traversingHeight() || mover.ridingPlatform()))return true;
@@ -626,18 +645,25 @@ final class PlayerBotNavigation {
 			}
 			boolean perimeterProbe=solidObjective || perimeterTarget || range<8;
 			Point targetPoint=new Point(target.getX(),target.getY(),target.getZ());
+			double distToApproachTarget=PositionUtil.getDistance(bot,target);
+			if(shouldWalkDirectlyBeforePerimeter(bulkheadTarget,range,distToApproachTarget)) {
+				cancelTicket(approachSearchToken);approachTarget=null;approachDestination=null;approachFallback=null;approachExhaustedPos=null;
+				return move(chaseX,chaseY,chaseZ,true,Intent.TRAVEL);
+			}
 			long now=System.currentTimeMillis();
 			int candidates=bot.isFlying()?5:20;
 			// Scale retarget drift with distance so far-off patrolling targets (e.g. Terath Gravity guard 233369)
 			// don't reset meshJourney back to wp[0] every 0.5m while bots are still leaving the start cabin.
 			double targetDrift=approachTargetDrift(PositionUtil.getDistance(bot,target));
+			boolean movedFromExhausted=approachExhaustedPos==null
+				|| PositionUtil.getDistance(bot,approachExhaustedPos.x(),approachExhaustedPos.y(),approachExhaustedPos.z())>=1.5;
 			if(approachTarget!=target || approachRange!=range || approachTargetPoint==null
 				|| PositionUtil.getDistance(approachTargetPoint.x(),approachTargetPoint.y(),approachTargetPoint.z(),targetPoint.x(),targetPoint.y(),targetPoint.z())>targetDrift
-				|| perimeterProbe && approachDestination==null && approachCursor>=candidates && now-approachSelected>=4000
+				|| perimeterProbe && shouldRetryPerimeterProbe(approachDestination==null && approachCursor>=candidates,movedFromExhausted,now-approachSelected)
 				|| approachDestination!=null && now-approachSelected>=4000 && !progressing(now) && !bot.getMoveController().isInMove()
 					&& !planningRoute() && !waitingForTerrainWork()) {
 				cancelTicket(approachSearchToken);approachTarget=target;approachTargetPoint=targetPoint;approachRange=range;approachCursor=0;approachDestination=null;
-				approachFallback=null;approachFallbackNearSide=false;approachFallbackDist=Double.POSITIVE_INFINITY;
+				approachFallback=null;approachFallbackNearSide=false;approachFallbackDist=Double.POSITIVE_INFINITY;approachExhaustedPos=null;
 			}
 			// MovementActions checks an existing move before building a new path.
 			// The normal mover still checks floor/body/doors, hazards and progress;
@@ -654,7 +680,7 @@ final class PlayerBotNavigation {
 				if(direct!=null && Float.isFinite(direct.z) && Math.hypot(direct.x-point.x(),direct.y-point.y())<.3
 					&& (!bulkheadTarget || sameSideOfBulkhead(bot.getX(),target.getX(),direct.x))
 					&& firingSight(target,direct,range,perimeterProbe)) {
-					cancelTicket(approachSearchToken);approachDestination=new Point(direct.x,direct.y,direct.z);approachFallback=null;approachSelected=now;
+					cancelTicket(approachSearchToken);approachDestination=new Point(direct.x,direct.y,direct.z);approachFallback=null;approachExhaustedPos=null;approachSelected=now;
 					return move(approachDestination.x(),approachDestination.y(),approachDestination.z(),true);
 				}
 			}
@@ -709,12 +735,13 @@ final class PlayerBotNavigation {
 			if(approachDestination==null && approachCursor<candidates){terrain.request(approachSearchToken,terrainPriority(PositionUtil.getDistance(bot,target)));status="planning firing position";return true;}
 			if(approachDestination==null && approachFallback!=null){approachDestination=approachFallback;approachFallback=null;}
 			cancelTicket(approachSearchToken);approachSelected=now;
-			if(approachDestination==null && solidObjective){stopMovement();routeFailure=true;status="no reachable firing position for Dredgion objective";return false;}
-			if(approachDestination==null && perimeterProbe){stopMovement();routeFailure=true;status="no reachable melee stand-off position";return false;}
+			if(approachDestination==null && solidObjective){approachExhaustedPos=new Point(bot.getX(),bot.getY(),bot.getZ());stopMovement();routeFailure=true;status="no reachable firing position for Dredgion objective";return false;}
+			if(approachDestination==null && perimeterProbe){approachExhaustedPos=new Point(bot.getX(),bot.getY(),bot.getZ());stopMovement();routeFailure=true;status="no reachable melee stand-off position";return false;}
 			if(approachDestination==null)approachDestination=bot.isFlying()?point:targetPoint;
+			approachExhaustedPos=null;
 			return move(approachDestination.x(),approachDestination.y(),approachDestination.z(),true);
 		}
-		cancelTicket(approachSearchToken);approachTarget=null;approachDestination=null;approachFallback=null;
+		cancelTicket(approachSearchToken);approachTarget=null;approachDestination=null;approachFallback=null;approachExhaustedPos=null;
 		return move(point.x(),point.y(),point.z(),false,Intent.TRACK);
 	}
 
@@ -1407,27 +1434,45 @@ final class PlayerBotNavigation {
 				wholeRoute.close();wholeRoute=null;
 			}
 		}
-		clearLeapSearch();cancelTicket(waterSearchToken); if(bot instanceof Player player)leavePlatformQueue(player);transportCongested=false;cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);localOrigin=null;approachTarget=null;approachDestination=null;approachFallback=null;clearRoute();clearSearch();meshJourney.close();partialRoute=lookahead=routeFailure=groundRouteUnavailable=false;routeGoal=null;progressWaypoint=null;pausedAt=0;continuationFailures=0;nextContinuation=0;continuationUnavailable=false;stopMovement();status="ready";
+		clearLeapSearch();cancelTicket(waterSearchToken); if(bot instanceof Player player)leavePlatformQueue(player);transportCongested=false;cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);localOrigin=null;approachTarget=null;approachDestination=null;approachFallback=null;approachExhaustedPos=null;clearRoute();clearSearch();meshJourney.close();partialRoute=lookahead=routeFailure=groundRouteUnavailable=false;routeGoal=null;progressWaypoint=null;pausedAt=0;continuationFailures=0;nextContinuation=0;continuationUnavailable=false;stopMovement();status="ready";
 	}
 	/** A short rest/equipment/self-cast pause retains the same journey, not a new destination. */
 	void pause() {
 		if(PlayerBotConfig.NAVIGATION_WHOLE_ROUTE && wholeRoute!=null)wholeRoute.pause();
 		if(pausedAt==0)pausedAt=System.currentTimeMillis();
 		cancelTicket(searchToken);cancelTicket(heightSearchToken);cancelTicket(localSearchToken);cancelTicket(approachSearchToken);cancelTicket(roadSearchToken);
-		localOrigin=null;approachTarget=null;approachDestination=null;approachFallback=null;
+		localOrigin=null;approachTarget=null;approachDestination=null;approachFallback=null;approachExhaustedPos=null;
 		// Do not reserve shared query capacity during an arbitrarily long recovery.
 		if(routeSearch!=null && routeSearch.prepared()){clearSearch();lookahead=false;}
 		meshJourney.pause();
 		stopMovement();status="movement paused for native action";
 	}
 	static final float DREDGION_SAME_FLOOR_GAP=5f, DREDGION_MAX_SAME_FLOOR_DROP=4f;
+	static final float DREDGION_RAMP_MAX_XY=15f, DREDGION_RAMP_MAX_DZ=10f;
 	static boolean allowDredgionLedgeLeap(float botZ,float goalZ,float landZ) {
 		return Math.abs(botZ-goalZ)>DREDGION_SAME_FLOOR_GAP || botZ-landZ<=DREDGION_MAX_SAME_FLOOR_DROP;
+	}
+	static boolean onDredgionArmoryGravityRamp(Point at) {
+		boolean port=at.x()>=432f && at.x()<=446f;
+		boolean stbd=at.x()>=530f && at.x()<=544f;
+		return (port || stbd) && at.y()>=305f && at.y()<=324f && at.z()>=398f && at.z()<=415f;
+	}
+	static boolean suppressDredgionRampLedgeEscape(Point at,Point goal) {
+		if(Math.abs(goal.z()-at.z())>DREDGION_RAMP_MAX_DZ)return false;
+		if(onDredgionArmoryGravityRamp(at))return true;
+		double xy=Math.hypot(goal.x()-at.x(),goal.y()-at.y());
+		return xy<=DREDGION_RAMP_MAX_XY && at.y()>=240f && at.y()<=335f && at.z()>=398f && at.z()<=424f
+			&& Math.abs(goal.z()-at.z())>=0.5f;
 	}
 	/** Runs ahead of all planning, so it holds no matter which layer has the bot stuck. */
 	private boolean ledgeEscape(Point at,Point goal,double goalDistance,long now) {
 		if(!(bot instanceof Player player) || !(player.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover))return false;
 		boolean dredgion=PlayerBotBattlegroundPlay.aboardAny(player);
+		if(PlayerBotDredgion.aboard(player) && suppressDredgionRampLedgeEscape(at,goal)) {
+			clearLeapSearch();
+			ledgeStall.clear();
+			return false;
+		}
 		boolean wanted=goalDistance>3 && !waitingForTransport() && !player.isInGlidingState() && !player.isTrading() && !player.isLooting()
 			&& (dredgion || PlayerBotWater.safe(player,at.z()));
 		var tier=PlayerBotLedgeLeap.tier(ledgeStall.observe(now,player.getWorldId(),player.getInstanceId(),at.x(),at.y(),at.z(),wanted));

@@ -74,13 +74,19 @@ final class PlayerBotPvpTactics {
  /** A damage skill. */
  static double damage(int wits,double base,boolean interrupts,boolean casting,boolean answer,boolean window,boolean bigCooldown,
   boolean desperate,boolean warded,boolean castTime,boolean kited) {
+  return damage(wits,base,interrupts,casting,answer,window,bigCooldown,desperate,warded,false,castTime,kited);
+ }
+ static double damage(int wits,double base,boolean interrupts,boolean casting,boolean answer,boolean window,boolean bigCooldown,
+  boolean desperate,boolean warded,boolean hardReflectOrInvuln,boolean castTime,boolean kited) {
   if(base<=0)return base;
   double value=base;
   // An unread cast earns no interrupt bonus at any rank; a read one is answered.
   if(interrupts && casting)value=answer?Math.max(value,PlayerBotEngine.INTERRUPT+6):Math.min(value,PlayerBotEngine.HIGH+5);
-  // Hitting into Evasion/Parry/Block or a resist charge is wasted; the skilled read the buff.
-  if(warded)value*=wits>=3?.25:wits==2?.6:1;
-  if(window)value+=3*wits;
+  // Hold ALL pure direct-damage skills into Reflect/Invulnerable for skilled bots (don't suicide or whiff);
+  // allow only a read interrupt answer when it's needed to stop a cast.
+  if(hardReflectOrInvuln && wits>=2 && !(interrupts && answer))return 0;
+  if(!hardReflectOrInvuln && warded)value*=wits>=3?.25:wits==2?.6:1;
+  if(window && !hardReflectOrInvuln)value+=3*wits;
   else if(bigCooldown && wits>=3 && !desperate)value=Math.min(value,PlayerBotEngine.DEFAULT);
   // While a melee enemy is on top of a ranged bot, instants keep it moving; a cast plants its feet.
   if(castTime && kited && wits>=2)value*=.5;
@@ -106,10 +112,26 @@ final class PlayerBotPvpTactics {
 
  /** What the bot can see of this fight, once per decision. */
  record Read(int wits,double health,double targetHealth,boolean pressured,boolean burst,boolean casting,boolean answer,boolean healing,
-  boolean held,boolean rooted,boolean fleeing,boolean physicalWard,boolean magicalWard,boolean meleeClose,boolean facing) {
+  boolean held,boolean rooted,boolean fleeing,boolean physicalWard,boolean magicalWard,boolean meleeClose,boolean facing,
+  boolean hardReflectOrInvuln,boolean absorbShield,boolean silenced,boolean criticalCast) {
   boolean window(){return PlayerBotPvpTactics.window(targetHealth,held,healing);}
   boolean rescue(){return pressured && health<40;}
   boolean warded(SkillTemplate skill){return skill.getType()==SkillType.PHYSICAL?physicalWard:skill.getType()==SkillType.MAGICAL && magicalWard;}
+ }
+ /** Priority tier of a visible cast: 3=RESURRECT, 2=HEAL/CASEHEAL/FEAR/SLEEP, 1=other >=1000ms cast, 0=filler bolt. */
+ static int castTier(SkillTemplate cast,int castMs) {
+  if(cast==null || castMs<READABLE_CAST_MS)return 0;
+  if(cast.hasAnyEffect(RESURRECT))return 3;
+  if(cast.hasAnyEffect(HEAL,HEALINSTANT,CASEHEAL,FEAR,SLEEP))return 2;
+  return castMs>=1000?1:0;
+ }
+ /** Silence is wasted on an already-silenced target or a pure physical fighter (unless casting). */
+ static boolean silenceUseful(boolean isSilenceOnly,boolean targetSilenced,boolean targetCaster,boolean targetCasting) {
+  return !isSilenceOnly || (!targetSilenced && (targetCaster || targetCasting));
+ }
+ /** Two or more live enemy players targeting this bot simultaneously count as burst focus pressure in teamfights. */
+ static boolean burstPressure(boolean incomingCast,boolean outmatchedPressured,int enemyPlayerAttackers) {
+  return incomingCast || outmatchedPressured || enemyPlayerAttackers>=2;
  }
  static Read read(Player bot,Creature target,int wits,float meleeRange,boolean rangedRole,long now) {
   var effects=target.getEffectController();
@@ -119,26 +141,35 @@ final class PlayerBotPvpTactics {
   // Instants also set the casting skill for their animation; only a cast with a readable cast time counts.
   boolean casting=cast!=null && cast.getCastDuration()>=READABLE_CAST_MS;
   boolean answer=casting && interruptNow(wits,cast.getCastStartTime(),cast.getCastDuration(),now,bot.getObjectId(),target.getObjectId());
-  boolean healing=casting && cast.getSkillTemplate().hasAnyEffect(HEAL,HEALINSTANT,CASEHEAL);
+  // Treat enemy resurrection casts as high-priority interrupt/burst windows alongside healing casts.
+  boolean healing=casting && cast.getSkillTemplate()!=null && cast.getSkillTemplate().hasAnyEffect(HEAL,HEALINSTANT,CASEHEAL,RESURRECT);
   boolean[] pressure={false,false};
+  int[] enemyPlayerAttackers={0};
   bot.getKnownList().forEachObject(o->{
    if(!(o instanceof Creature c) || !PlayerBotPvp.playerOwned(c) || c.isDead() || !bot.isEnemy(c) || !PositionUtil.isInRange(bot,c,30))return;
-   if(c.getTarget()==bot)pressure[0]=true;
+   if(c.getTarget()==bot){pressure[0]=true;if(c instanceof Player)enemyPlayerAttackers[0]++;}
    var incoming=c.getCastingSkill();
-   if(incoming!=null && incoming.getFirstTarget()==bot && incoming.getSkillTemplate().getProperties()!=null
+   if(incoming!=null && incoming.getFirstTarget()==bot && incoming.getSkillTemplate()!=null
+    && incoming.getSkillTemplate().getProperties()!=null
     && incoming.getSkillTemplate().getProperties().getTargetRelation()==TargetRelationAttribute.ENEMY){pressure[0]=true;pressure[1]=true;}
   });
   // A visibly stronger opponent puts immediate pressure on defensive cooldowns instead of waiting for 30% HP.
   boolean outmatched=target instanceof Player enemy && PlayerBotPvp.power(enemy)>PlayerBotPvp.power(bot)*1.25;
-  if(outmatched && pressure[0])pressure[1]=true;
+  boolean burst=burstPressure(pressure[1],outmatched && pressure[0],enemyPlayerAttackers[0]);
   double distance=PositionUtil.getDistance(bot,target);
   boolean melee=target instanceof Player p && !PlayerBotCombatPosition.ranged(p.getPlayerClass(),PlayerBotRules.roleFor(p.getPlayerClass()));
   boolean meleeClose=rangedRole && (melee || target.getTarget()==bot) && distance<kiteDistance(wits);
   boolean fleeing=!rangedRole && target.getMoveController().isInMove() && target.getTarget()!=bot && distance>meleeRange+1.5;
   boolean physical=effects.hasAbnormalEffect(e->e.getSkillTemplate()!=null && e.getSkillTemplate().hasAnyEffect(ALWAYSDODGE,ALWAYSPARRY,ALWAYSBLOCK));
   boolean magical=effects.hasAbnormalEffect(e->e.getSkillTemplate()!=null && e.getSkillTemplate().hasAnyEffect(ALWAYSRESIST));
-  return new Read(wits,PlayerBotDefense.health(bot),PlayerBotDefense.health(target),pressure[0],pressure[1],casting,answer,healing,
-   held,effects.isAbnormalSet(AbnormalState.ROOT),fleeing,physical,magical,meleeClose,target.getTarget()==bot && !PositionUtil.isBehind(bot,target));
+  boolean hardReflectOrInvuln=PlayerBotPvp.hardReflectOrInvuln(target);
+  boolean absorbShield=effects.hasAbnormalEffect(e->e.getSkillTemplate()!=null
+   && e.getSkillTemplate().hasAnyEffect(SHIELD,MPSHIELD,LIMITEDREDUCEDAMAGE));
+  boolean silenced=effects.isAbnormalSet(AbnormalState.SILENCE);
+  int tier=cast==null?0:castTier(cast.getSkillTemplate(),cast.getCastDuration());
+  return new Read(wits,PlayerBotDefense.health(bot),PlayerBotDefense.health(target),pressure[0],burst,casting,answer,healing,
+   held,effects.isAbnormalSet(AbnormalState.ROOT),fleeing,physical,magical,meleeClose,target.getTarget()==bot && !PositionUtil.isBehind(bot,target),
+   hardReflectOrInvuln,absorbShield,silenced,tier>=2);
  }
  /** Whether a control skill only roots or snares (it cannot interrupt and does not stop the enemy acting). */
  static boolean rootOnly(SkillTemplate skill){return skill.hasAnyEffect(ROOT,SNARE) && !PlayerBotSkills.canInterrupt(skill);}

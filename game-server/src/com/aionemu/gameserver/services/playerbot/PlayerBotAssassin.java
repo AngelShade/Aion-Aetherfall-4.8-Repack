@@ -17,8 +17,8 @@ final class PlayerBotAssassin {
   return switch(PlayerBotSkillAdapters.family(entry.template())) {
    case HIDE,MOVEMENT -> fallback+2;
    case PROC -> "AS_BACKFOCUS".equals(entry.template().getGroup()) && !com.aionemu.gameserver.utils.PositionUtil.isBehind(bot,enemy) ? 0 : fallback+1;
-   // Eye of Wrath's critical penalty is worthwhile only with time to use its opening hit.
-   case ONETIME -> PlayerBotDefense.health(bot)>=50 && PlayerBotDefense.health(enemy)>=50 ? fallback+3 : 0;
+   // Eye of Wrath's critical penalty is worthwhile only with time to use its opening hit (or against a player).
+   case ONETIME -> PlayerBotDefense.health(bot)>=50 && (enemy instanceof com.aionemu.gameserver.model.gameobjects.player.Player || PlayerBotDefense.health(enemy)>=50) ? fallback+3 : 0;
    default -> Double.NaN;
   };
  }

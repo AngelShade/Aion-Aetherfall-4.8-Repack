@@ -152,25 +152,38 @@ final class PlayerBotQuestCompletionSharing {
   if (completed != null) {
    var template = DataManager.QUEST_DATA.getQuestById(completed.quest());
    var own = bot.getQuestStateList().getQuestState(completed.quest());
-   if (!PlayerBotTeams.same(owner, bot) || session.closing()) return;
+   if (template == null || !PlayerBotTeams.same(owner, bot) || session.closing()) return;
+   boolean addedQuest = false;
+   QuestStatus previousStatus = null;
+   Integer previousRewardGroup = null;
+   int previousFlags = 0;
    if (own == null) {
     own = new QuestState(completed.quest(), QuestStatus.REWARD);
     if (!bot.getQuestStateList().addQuest(completed.quest(), own)) return;
+    addedQuest = true;
+   } else {
+    previousStatus = own.getStatus();
+    previousRewardGroup = own.getRewardGroup();
+    previousFlags = own.getFlags();
    }
-   // The per-owner award target is saved atomically with native quest counts.
-   own.setStatus(QuestStatus.REWARD);
-   own.setRewardGroup(completed.reward());
-   own.setFlags(completed.flags());
-   QuestService.validateAndFixRewardGroup(own, completed.quest());
-   int reward = choice(session, choices(bot, template, own.getCompleteCount(), own.getRewardGroup()));
-   boolean extended = template.getExtendedRewards() != null && own.getCompleteCount() == template.getRewardRepeatCount() - 1;
-   int extra = extended ? choice(session, template.getExtendedRewards().getSelectableRewardItem()) : -1;
-   // If a native callback throws after a partial reward, checkpoint the blocker together
-   // with that inventory/progress. Never automatically grant a second partial reward.
-   state.blocked.add(completed.quest()); state.save(bot);
+   boolean completedOk = false;
    try {
-    if (!QuestService.finishPlayerBotQuest(new QuestEnv(null, bot, completed.quest()), reward, extra))
+    // The per-owner award target is saved atomically with native quest counts.
+    own.setStatus(QuestStatus.REWARD);
+    own.setRewardGroup(completed.reward());
+    own.setFlags(completed.flags());
+    QuestService.validateAndFixRewardGroup(own, completed.quest());
+    int reward = choice(session, choices(bot, template, own.getCompleteCount(), own.getRewardGroup()));
+    boolean extended = template.getExtendedRewards() != null && own.getCompleteCount() == template.getRewardRepeatCount() - 1;
+    int extra = extended ? choice(session, template.getExtendedRewards().getSelectableRewardItem()) : -1;
+    // If a native callback throws after a partial reward, checkpoint the blocker together
+    // with that inventory/progress. Never automatically grant a second partial reward.
+    state.blocked.add(completed.quest()); state.save(bot);
+    // While level matching owns this alt's XP, replay rewards without stacking quest XP on top.
+    boolean suppressExp = PlayerBotOwnedProgression.levelsWithOwner(session);
+    if (!QuestService.finishPlayerBotQuest(new QuestEnv(null, bot, completed.quest()), reward, extra, suppressExp))
      throw new IllegalStateException("Native quest completion was refused");
+    completedOk = true;
     state.blocked.remove(completed.quest()); state.save(bot);
     settings.prompts.remove(completed.quest());
     settings.managed.add(completed.quest());
@@ -183,6 +196,15 @@ final class PlayerBotQuestCompletionSharing {
      "Shared quest {} reward stopped for companion {}; partial rewards will not be retried", completed.quest(), bot.getObjectId(), error);
     PlayerBotQuestSync.notice(bot, "Quest " + completed.quest() + " could not finish rewarding me. Check the server log before retrying its rewards.",
      "shared-completion-failed:" + completed.quest(), 60000);
+   } finally {
+    if (!completedOk && own.getStatus() == QuestStatus.REWARD) {
+     if (addedQuest) bot.getQuestStateList().deleteQuest(completed.quest());
+     else {
+      own.setStatus(previousStatus);
+      own.setRewardGroup(previousRewardGroup);
+      own.setFlags(previousFlags);
+     }
+    }
    }
    return;
   }

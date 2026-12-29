@@ -13,20 +13,51 @@ final class PlayerBotGoalHunts {
  enum Fit { SOLO, NO_MONSTER_SOURCE, ONLY_INSTANCES, NO_WORLD_PLACE, ABOVE_SOLO_LEVEL, NO_XP, ELITE_ABOVE_LEVEL, NOT_HOSTILE, UNSUPPORTED }
  record Candidates(List<Integer> solo,List<Integer> help,Set<Fit> rejected) {}
  private record Key(int item,Race race) {}
- private static final Map<Key,List<Integer>> SOURCES=new ConcurrentHashMap<>();
+ private record SourceEntry(Object maps,Object spawns,Object npcsData,List<Integer> npcs,boolean hasWorldCandidate) {}
+ private static final Map<Key,SourceEntry> SOURCES=new ConcurrentHashMap<>();
 
  static Map<Integer,List<Integer>> sources(Collection<String> goals,Race race) {
   if(goals.isEmpty() || !LootCodexService.warm())return Map.of();
   var result=new LinkedHashMap<Integer,List<Integer>>();
   for(String goal:goals) {
    int item=Integer.parseInt(goal.substring(0,goal.indexOf(':')));
-   result.computeIfAbsent(item,id->SOURCES.computeIfAbsent(new Key(id,race),key->LootCodexService.acquisitions(key.item(),key.race()).stream()
-    .filter(source->source.kind().equals("npc")).map(LootCodexService.Acquisition::id).distinct().toList()));
+   result.computeIfAbsent(item,id->sourceEntry(id,race).npcs());
   }
   return result;
  }
 
- static Candidates candidates(Player bot) {return candidates(PlayerBotGearPolicy.goalSources(bot),id->fit(bot,id));}
+ private static SourceEntry sourceEntry(int item,Race race) {
+  var key=new Key(item,race);
+  var existing=SOURCES.get(key);
+  if(existing!=null && existing.maps()==DataManager.WORLD_MAPS_DATA && existing.spawns()==DataManager.SPAWNS_DATA
+   && existing.npcsData()==DataManager.NPC_DATA)return existing;
+  var npcs=LootCodexService.acquisitions(item,race).stream()
+   .filter(source->source.kind().equals("npc")).map(LootCodexService.Acquisition::id).distinct().toList();
+  boolean worldCandidate=false;
+  for(int npc:npcs) {
+   var target=DataManager.NPC_DATA==null?null:DataManager.NPC_DATA.getNpcTemplate(npc);
+   if(PlayerBotHunting.goalTemplate(target) && !PlayerBotWorldTravel.places(npc).isEmpty()){worldCandidate=true;break;}
+  }
+  var entry=new SourceEntry(DataManager.WORLD_MAPS_DATA,DataManager.SPAWNS_DATA,DataManager.NPC_DATA,npcs,worldCandidate);
+  SOURCES.put(key,entry);
+  return entry;
+ }
+
+ static Candidates candidates(Player bot) {
+  var sources=PlayerBotGearPolicy.goalSources(bot);
+  var cached=new LinkedHashMap<Integer,List<Integer>>();
+  for(var entry:sources.entrySet()) {
+   var meta=SOURCES.get(new Key(entry.getKey(),bot.getRace()));
+   if(meta!=null && meta.hasWorldCandidate())cached.put(entry.getKey(),entry.getValue());
+  }
+  if(!cached.isEmpty()) {
+   var fast=candidates(cached,id->fit(bot,id));
+   // Only return the world-spawned fast path when it actually yields a solo hunt; otherwise fall back to full
+   // classification so help requests and rejection diagnostics still see every saved goal item.
+   if(!fast.solo().isEmpty() || cached.size()==sources.size())return fast;
+  }
+  return candidates(sources,id->fit(bot,id));
+ }
  /** A hard source needs help only when that item has no source the bot can solo now. */
  static Candidates candidates(Map<Integer,List<Integer>> items,IntFunction<Fit> classify) {
   var solo=new LinkedHashSet<Integer>();var help=new LinkedHashSet<Integer>();var rejected=EnumSet.noneOf(Fit.class);

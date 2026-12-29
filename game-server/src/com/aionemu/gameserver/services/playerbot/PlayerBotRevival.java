@@ -12,10 +12,27 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 
 /** A headless companion must wait for death/rebirth animations like a real client. */
 public final class PlayerBotRevival {
- static final long DEATH_DELAY = 2500, REVIVE_DELAY = 2000;
+ static final long DEATH_DELAY = 2500, REVIVE_DELAY = 2000, INSTANCE_REZ_GRACE = 12_000;
  static final long WORLD_SELF_REZ_DELAY = 12_000, WORLD_RELEASE_DELAY = 35_000, COMPANION_RELEASE_DELAY = 180_000;
  static final class State { volatile long death, recovery; }
  private static final Map<Integer, State> STATES = new ConcurrentHashMap<>();
+
+ /** True while an alive same-team actor is actively casting a resurrect skill/stone on this corpse. */
+ private static boolean resurrectionInProgress(Player bot) {
+  var team = bot.getCurrentTeam();
+  if (team == null) return false;
+  for (Player member : team.getMembers()) {
+   if (member == bot || member.isDead() || !member.isSpawned() || member.getWorldMapInstance() != bot.getWorldMapInstance()) continue;
+   var cast = member.getCastingSkill();
+   if (cast != null && cast.getFirstTarget() == bot && cast.getSkillTemplate() != null && cast.getSkillTemplate().hasResurrectEffect())
+    return true;
+  }
+  return false;
+ }
+
+ static boolean shouldWaitForResurrect(long elapsedMs, boolean resurrectionInProgress) {
+  return resurrectionInProgress && elapsedMs < INSTANCE_REZ_GRACE;
+ }
 
  public static void beginRecovery(Player bot) {
   if (bot.isPlayerBot()) STATES.computeIfAbsent(bot.getObjectId(), id -> new State()).recovery = System.currentTimeMillis();
@@ -34,7 +51,10 @@ public final class PlayerBotRevival {
    else if (bot.canUseRebirthRevive()) PlayerReviveService.rebirthRevive(bot);
    else if (bot.isSpawned() && (PlayerBotDredgion.aboard(bot) && PlayerBotDredgion.started(bot)
      || PlayerBotBattlegroundPlay.aboard(bot) && PlayerBotBattlegroundPlay.started(bot))
-     && bot.getWorldMapInstance().getInstanceHandler().allowInstanceRevive()) PlayerReviveService.instanceRevive(bot);
+     && bot.getWorldMapInstance().getInstanceHandler().allowInstanceRevive()) {
+    if (shouldWaitForResurrect(now - state.death, resurrectionInProgress(bot))) return false;
+    PlayerReviveService.instanceRevive(bot);
+   }
    else if (bot.isSpawned() && !PlayerBotBattlegroundPlay.aboardAny(bot) && bot.getPosition() != null && bot.getWorldMapInstance() != null) {
     boolean autonomousWorld = bot.isWorldBot() && bot.getPlayerBotOwnerId() == 0;
     if (autonomousWorld) {

@@ -62,8 +62,18 @@ public final class PlayerBotSorcerer {
   if(periodic && !maintain && !PlayerBotOffense.instant(skill))return 0;
   boolean debuff=vulnerability(skill) && effects.stream().noneMatch(e->sameFamily(skill,e.skill()));
   // Native chain availability is checked again by the final CastAction.
-  return band(skill,PlayerBotSkills.followUp(entry) && PlayerBotSkills.chainAvailable(bot,entry),
+  double score=band(skill,PlayerBotSkills.followUp(entry) && PlayerBotSkills.chainAvailable(bot,entry),
    bot.getMoveController().isInMove(),health,maintain,debuff,fitness);
+  if(score>0 && score<18) {
+   if(bot.getEffectController()!=null
+    && bot.getEffectController().getAbnormalEffects().stream().anyMatch(e->e.getRemainingTimeMillis()>1000 && offensiveBoost(e.getSkillTemplate())))
+    score+=skill.getCooldown()>=100?1.5:0.5;
+   if(skill.getCooldown()>=100 && (health<35 || target.getEffectController()!=null
+    && (target.getEffectController().isInAnyAbnormalState(AbnormalState.CANT_ATTACK_STATE)
+     || target.getEffectController().isAbnormalSet(AbnormalState.SILENCE))))
+    score+=1.0;
+  }
+  return score;
  }
  /** NaN leaves every unrelated class/role/support action on the installed path. */
  static double support(Player bot,Role role,PlayerBotSkills.Entry entry,Creature recipient,boolean combat) {
@@ -73,6 +83,12 @@ public final class PlayerBotSorcerer {
    // so channel setup cannot outrank hazard escape/protection. Native <40% MP admission remains.
    return PlayerBotDefense.health(bot)<35 ? 21 : PlayerBotEngine.ENCOUNTER-1;
   if(entry.kind()!=SkillKind.BUFF || !offensiveBoost(entry.template()))return Double.NaN;
+  // Hold offensive bursts when the current PvE target is nearly dead or out of spell reach.
+  var tgt=bot.getTarget();
+  if(tgt instanceof Creature enemy && !enemy.isDead() && bot.isEnemy(enemy)) {
+   if(!(enemy instanceof Player) && PlayerBotDefense.health(enemy)<35)return 0;
+   if(!com.aionemu.gameserver.utils.PositionUtil.isInRange(bot,enemy,30,false))return 0;
+  }
   // Generic Fire/Frostfire boost ordering. Buff stacking, health/MP admission,
   // learned ranks, cooldowns and costs stay in the native recipient/cast gates.
   return entry.template().hasAnyEffect(EffectType.BOOSTSPELLATTACK)

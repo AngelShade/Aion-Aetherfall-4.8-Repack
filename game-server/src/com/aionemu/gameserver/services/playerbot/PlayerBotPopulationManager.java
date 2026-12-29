@@ -44,7 +44,7 @@ final class PlayerBotPopulationManager {
  private long nextQueueCensus,nextQueueAdmission;private volatile List<AutoGroupService.PopulationQueue> queues=List.of();
  private record QueueAttempt(int character,int mask) {}
  private final Map<QueueAttempt,Long> queueRetries=new HashMap<>();
- private record QueueReservation(int mask,Race race,long until) {}
+ private record QueueReservation(int mask,Race race,PlayerBotPopulationQueues.QueueRole role,long until) {}
  // In-flight factory work reserves a seat; its durable intent remains in native population metadata.
  private final Map<Integer,QueueReservation> queueReservations=new java.util.concurrent.ConcurrentHashMap<>();
  private volatile String queuePool="[]";
@@ -299,9 +299,26 @@ final class PlayerBotPopulationManager {
    int[] needed={queueNeed(queue,Race.ELYOS),queueNeed(queue,Race.ASMODIANS)};
    if(needed[0]==0 && needed[1]==0)continue;
    int[][] counts=new int[2][7];var candidates=new ArrayList<PlayerBotPopulationQueues.Candidate>();PlayerBotSession reservedReady=null;
+   var type=com.aionemu.gameserver.model.autogroup.AutoGroupType.getAGTByMaskId(queue.maskId());
+   boolean roleBalanced=type!=null && !type.isPvpArena();
+   PlayerBotPopulationQueues.RoleCounts[] roleCounts={PlayerBotPopulationQueues.RoleCounts.EMPTY,PlayerBotPopulationQueues.RoleCounts.EMPTY};
+   Set<Integer> countedRoles=roleBalanced?new HashSet<>():Set.of();
+   if(roleBalanced) {
+    for(var player:World.getInstance().getAllPlayers()) {
+     if(player==null || !player.isSpawned())continue;
+     if(!service.isSearching(player,queue.maskId()) && service.populationInvitationMask(player)!=queue.maskId()
+      && !(player.isInInstance() && player.getWorldId()==queue.mapId()))continue;
+     if(!countedRoles.add(player.getObjectId()))continue;
+     int side=player.getRace()==Race.ELYOS?0:1;
+     roleCounts[side]=roleCounts[side].add(PlayerBotPopulationQueues.roleOf(player.getPlayerClass()));
+    }
+   }
    for(var entry:queueReservations.entrySet())if(entry.getValue().mask()==queue.maskId()) {
     // Reserve through reload and transient casts; do not rebuild another actor for this same seat.
-    needed[entry.getValue().race()==Race.ELYOS?0:1]--;
+    int side=entry.getValue().race()==Race.ELYOS?0:1;
+    needed[side]--;
+    if(roleBalanced && !countedRoles.contains(entry.getKey()))
+     roleCounts[side]=roleCounts[side].add(entry.getValue().role());
    }
    for(var session:actors) {
     var bot=session.bot();int side=bot.getRace()==Race.ELYOS?0:1;var count=counts[side];count[0]++;
@@ -318,12 +335,14 @@ final class PlayerBotPopulationManager {
     if(reservation!=null && reservation.mask()==queue.maskId() && safe && !queued && !retry && range
      && queueNeed(queue,bot.getRace())>0 && reservedReady==null)reservedReady=session;
     candidates.add(new PlayerBotPopulationQueues.Candidate(bot.getObjectId(),side==0,bot.getLevel(),safe && !queued && !retry
-     && reservation==null,rebuildable));
+     && reservation==null,rebuildable,PlayerBotPopulationQueues.roleOf(bot.getPlayerClass()),PlayerBotPopulationQueues.rolePreference(bot.getPlayerClass()),
+     roleBalanced ? PlayerBotPopulationQueues.qualityRank(PlayerBotGrowth.rarity(bot)) : 0));
    }
    diagnostics.add(queue.maskId()+":E"+Arrays.toString(counts[0])+"/A"+Arrays.toString(counts[1]));
    if(selected!=null)continue;
    if(reservedReady!=null){selected=new Work(reservedReady,0,false,"native queue population demand",Action.QUEUE_JOIN,queue.maskId());continue;}
-   var admission=PlayerBotPopulationQueues.plan(candidates,Math.max(queue.minimumLevel(),settings.minLevel()),Math.min(queue.maximumLevel(),settings.maxLevel()),needed[0],needed[1]);
+   var admission=PlayerBotPopulationQueues.plan(candidates,Math.max(queue.minimumLevel(),settings.minLevel()),Math.min(queue.maximumLevel(),settings.maxLevel()),
+    needed[0],needed[1],roleBalanced,roleCounts[0],roleCounts[1]);
    if(admission!=null)selected=new Work(present.get(admission.character()),admission.level(),admission.level()>0,
     admission.level()==0?"native queue population demand":"native queue level range",admission.level()==0?Action.QUEUE_JOIN:Action.REBUILD,queue.maskId());
   }
@@ -369,7 +388,7 @@ final class PlayerBotPopulationManager {
    || state.number("pendingLevel")>0 && (!state.values.getProperty("pendingReason","").equals("queue")
     || state.number("pendingMask")!=work.mask() || state.number("pendingLevel")!=work.level())))return false;
   if(state.number("pendingLevel")==0)state.values.setProperty("pendingReason",queue?"queue":bracket?"bracket":work.reason().startsWith("periodic")?"refresh":"reset");
-  if(queue){state.number("pendingMask",work.mask());queueReservations.put(bot.getObjectId(),new QueueReservation(work.mask(),bot.getRace(),now+120000));}
+  if(queue){state.number("pendingMask",work.mask());queueReservations.put(bot.getObjectId(),new QueueReservation(work.mask(),bot.getRace(),PlayerBotPopulationQueues.roleOf(bot.getPlayerClass()),now+120000));}
   else state.number("pendingMask",0);
   state.number("pendingLevel",work.level());state.values.setProperty("pendingFull",Boolean.toString(work.full()));queueMetadata(bot,state);return true;
  }
@@ -469,7 +488,7 @@ final class PlayerBotPopulationManager {
     || bracket && PlayerBotPopulationConfig.FRIENDS && friends.contains(bot.getObjectId()));
   if(cancelled){state.number("pendingLevel",0);state.number("pendingMask",0);state.values.setProperty("pendingReason","");state.values.setProperty("pendingField","false");queueReservations.remove(bot.getObjectId());queueMetadata(bot,state);return false;}
   if(bot.isDead()){queueMetadata(bot,state);return false;}
-  if(reason.equals("queue"))queueReservations.put(bot.getObjectId(),new QueueReservation((int)state.number("pendingMask"),bot.getRace(),System.currentTimeMillis()+120000));
+  if(reason.equals("queue"))queueReservations.put(bot.getObjectId(),new QueueReservation((int)state.number("pendingMask"),bot.getRace(),PlayerBotPopulationQueues.roleOf(bot.getPlayerClass()),System.currentTimeMillis()+120000));
   boolean full=Boolean.parseBoolean(state.values.getProperty("pendingFull","true"));
   var home=PlayerBotPersistence.Home.of(bot);
   boolean city=Boolean.parseBoolean(state.values.getProperty("pendingCity","false"));

@@ -262,7 +262,7 @@ public final class PlayerBotService {
 			account.setName(pool.name());account.setMembership(pool.membership());account.setCreationDate(pool.created());account.addPlayerAccountData(data);
 			account.setAccountWarehouse(new PlayerStorage(null,StorageType.ACCOUNT_WAREHOUSE));
 			generated=PlayerService.newPlayer(data,account);generated.setPlayerBotOwner(id);generated.setWorldBotController(0);
-			PlayerBotGenerationOptions.initialize(generated);PlayerBotTemporary.initialize(generated,PlayerBotRules.roleFor(chosen));
+			PlayerBotGenerationOptions.initialize(generated);if(global)PlayerBotGenerationOptions.seedWorldBotRank(generated);PlayerBotTemporary.initialize(generated,PlayerBotRules.roleFor(chosen));
    // Headless native character creation starts at its validated camp, before it is ever visible.
    if(destination!=null && !World.getInstance().setPosition(generated,destination.map(),1,destination.x(),destination.y(),destination.z(),(byte)0))throw new IllegalStateException("Initial population position refused");
 			if(!PlayerService.storeNewPlayer(generated,account.getName(),account.getId()))throw new java.sql.SQLException("World character creation failed");
@@ -896,6 +896,7 @@ public final class PlayerBotService {
   }))focusJobId=0;
  }
 	private void validateResidence(PlayerBotWorldRoster.Resident r) {
+		if(r==null)throw new IllegalArgumentException("World residence record is missing during release/unload.");
 		var map=World.getInstance().getWorldMap(r.map());
 		if(map==null || map.isInstanceType() || map.getMainWorldMapInstance().getRegion(r.x(),r.y(),r.z())==null)
 			throw new IllegalArgumentException("World residence must be a valid open-world position.");
@@ -1079,7 +1080,7 @@ public final class PlayerBotService {
      entryCamp=null; // The saved pre-factory level may belong to a different native camp.
    }
    queueReload=populationManager.queueReserved(r.character());
-			if(PlayerBotPopulationPolicy.serverAccount(r.account()))populationManager.loaded(bot);
+			if(PlayerBotPopulationPolicy.serverAccount(r.account())){populationManager.loaded(bot);PlayerBotGenerationOptions.seedWorldBotRank(bot);}
    }
 			com.aionemu.gameserver.services.StigmaService.onPlayerLogin(bot);
 			for(var learned:bot.getSkillList().getAllSkills()) {
@@ -1224,8 +1225,11 @@ public final class PlayerBotService {
 			synchronized(next) {
 				// Never leave a controller-less resident stranded in a private instance.
 				if(bot.isInInstance() || !bot.isSpawned()) {
-					var r=residents.get(bot.getObjectId());validateResidence(r);
-					com.aionemu.gameserver.services.teleport.TeleportService.teleportTo(bot,r.map(),1,r.x(),r.y(),r.z(),r.heading());
+					var r=residents.get(bot.getObjectId());
+					if(r!=null) {
+						validateResidence(r);
+						com.aionemu.gameserver.services.teleport.TeleportService.teleportTo(bot,r.map(),1,r.x(),r.y(),r.z(),r.heading());
+					}
 				}
 				// Publish and bind road duty only after the native return has placed the resident.
 				publishSession(next);
@@ -1509,6 +1513,7 @@ public final class PlayerBotService {
 			if (!registered) {
 				if(session!=null)PlayerBotQuestSync.close(session);
 				if (bot != null) {
+					PlayerBotRoadDuty.close(bot);
 					com.aionemu.gameserver.services.AetherfallBoonService.onLogout(bot);
 					PlayerBotCollectionRenown.close(bot);
 					com.aionemu.gameserver.services.SeasonPassService.releaseCompanion(bot);

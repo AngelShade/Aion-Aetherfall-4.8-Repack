@@ -101,6 +101,7 @@ public final class PlayerBotRoadDuty {
   return changed;
  }
  private static final Map<Integer,State> STATES=new ConcurrentHashMap<>();
+ private static final java.util.concurrent.atomic.AtomicLong NEXT_PRUNE=new java.util.concurrent.atomic.AtomicLong();
  // One reservation per identity covers loader admission, pending placement and duty.
  private static final Map<Integer,PlayerBotPatrolRoutes.Route> BEATS=new HashMap<>();
  static PlayerBotPatrolRoutes.Route route(String id,Career career) {
@@ -296,6 +297,9 @@ public final class PlayerBotRoadDuty {
  }
  static boolean maintenance(PlayerBotSession session) {
   var bot=session.bot();
+  long now=System.currentTimeMillis();
+  long prev=NEXT_PRUNE.get();
+  if(now>=prev && NEXT_PRUNE.compareAndSet(prev,now+30_000L))pruneClosed();
   boolean inMatch=matchSuspended(bot);
   if(bot.hasStore() && (!PlayerBotConfig.ROAD_DUTY || !PlayerBotMerchantConfig.ENABLED || !session.autonomous() || bot.isDead() || bot.getController().isInCombat() || inMatch))PlayerBotRoadMerchants.close(bot);
   initialize(session);var s=state(bot);if(!PlayerBotConfig.ROAD_DUTY || !session.autonomous() || s==null)return false;
@@ -646,7 +650,6 @@ public final class PlayerBotRoadDuty {
    PlayerBotWorldTravel.move(bot,new PlayerBotWorldTravel.Place(s.route.map(),s.route.npc(),point.x(),point.y(),point.z()),navigation);return true;
   }
   if(s.career==Career.MERCHANT && PlayerBotDynamicEvents.avoid(s,navigation,now))return true;
-  if(s.career==Career.MERCHANT && PlayerBotDynamicEvents.avoid(s,navigation,now))return true;
   // With town-square shops enabled, stocked merchants head to a verified flat stall in the central square.
   if(s.career==Career.MERCHANT && PlayerBotMerchantConfig.PREFER_TOWN_SQUARES && PlayerBotRoadMerchants.stocked(s)) {
    s.excludedSquares.entrySet().removeIf(e->e.getValue()<=now);
@@ -722,6 +725,7 @@ public final class PlayerBotRoadDuty {
  /** Native group invitation: a Warden starts or ends its escort, a merchant points to its shop. */
  static void invited(Player human,Player bot) {
   var s=state(bot);
+  if(s==null){PacketSendUtility.sendMessage(human,bot.getName()+" cannot help right now.");return;}
   if(s.career==Career.WARDEN && PlayerBotWardenConfig.ENABLED){PlayerBotWardens.invited(human,bot);return;}
   if(s.career==Career.MERCHANT){PacketSendUtility.sendMessage(human,bot.getName()+" is a travelling merchant. Walk up to them and right-click their shop to browse.");return;}
   synchronized(s.session) {
@@ -736,7 +740,22 @@ public final class PlayerBotRoadDuty {
    PacketSendUtility.sendMessage(human,escorting?bot.getName()+" returns to patrol.":bot.getName()+" will escort you along this road for two minutes. Invite them again to release them.");
   }
  }
- static void close(Player bot){gait(bot,false);PlayerBotWardens.close(bot);PlayerBotRoadMerchants.close(bot);STATES.remove(bot.getObjectId());releaseBeat(bot);}
+ private static void pruneClosed() {
+  var service=PlayerBotService.getInstance();
+  for(var entry:List.copyOf(STATES.entrySet())) {
+   int id=entry.getKey();var s=entry.getValue();
+   if(!service.current(s.session) && STATES.remove(id,s)) {
+    var bot=s.session.bot();
+    if(bot.isSpawned())gait(bot,false);
+    if(PlayerBotWardenConfig.ENABLED && s.career==Career.WARDEN && s.visitor!=0)PlayerBotWardens.releaseEscort(s,"Your Warden has returned to duty.");
+    if(STATES.get(id)==null)PlayerBotWardens.forgetClosed(id);
+    PlayerBotRoadMerchants.close(bot);PlayerBotRoadMerchants.forget(id);
+    if(STATES.get(id)==null)releaseBeat(bot);
+   }
+  }
+  PlayerBotWardens.pruneClosed(STATES.keySet());
+ }
+ static void close(Player bot){if(bot.isSpawned())gait(bot,false);PlayerBotWardens.close(bot);PlayerBotRoadMerchants.close(bot);PlayerBotRoadMerchants.forget(bot.getObjectId());STATES.remove(bot.getObjectId());releaseBeat(bot);}
  private static synchronized void releaseBeat(Player bot){BEATS.remove(bot.getObjectId());}
  private PlayerBotRoadDuty(){}
 }

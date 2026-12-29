@@ -14,7 +14,7 @@ using System.Windows.Media;
 
 namespace AetherfallSetup {
  public sealed partial class SetupApp {
-  enum ModFieldKind { Bool, GateZeroTen, GateZeroOne, Int, Decimal, Rate, Choice }
+  enum ModFieldKind { Bool, GateZeroTen, GateZeroOne, Int, Decimal, Rate, Choice, Dropdown, Text }
 
   sealed class ModFieldDef {
    public readonly string Category, Key, Label, Hint, DefaultValue, Unit, Group;
@@ -125,8 +125,12 @@ namespace AetherfallSetup {
    new ModFieldDef("Mods", "gameserver.playerbots.economy.enable", "Bot Autonomous Economy", "Market trading, crafting, and goals.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
    new ModFieldDef("Mods", "gameserver.playerbots.enhance.enabled", "Bot Auto-Enhance", "Bots enchant & socket own gear.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
    new ModFieldDef("Mods", "gameserver.playerbots.pvp.enable", "Bot PvP & Faction Fights", "Bots fight hostile players & bots.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
+   new ModFieldDef("Mods", "gameserver.playerbots.pvp.count_like_players", "Bots Count as Players in PvP", "Bots grant AP, DP, XP, bounties & quests.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
+   new ModFieldDef("Mods", "gameserver.playerbots.pvp.kill_quests", "Bot Kills Count for Kill Quests", "Count bot PvP kills toward kill quests.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
    new ModFieldDef("Mods", "gameserver.playerbots.pvp.rifts.enable", "Bot Rift Invasions", "Bots cross rifts into enemy zones.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
    new ModFieldDef("Mods", "gameserver.playerbots.pvp.duels.enable", "Bot Duels", "Bots answer and offer duels.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
+   new ModFieldDef("Mods", "gameserver.playerbots.pvp.level_ranks.enable", "Varied Bot Abyss Ranks", "Seed world bots across the human Abyss ladder.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
+   new ModFieldDef("Mods", "gameserver.playerbots.pvp.level_ranks.max_rank", "Max Seeded Bot Rank", "Highest Abyss rank seeded onto new world bots.", ModFieldKind.Dropdown, "SUPREME_COMMANDER", group: "Bot Careers & PvP", fullWidth: true, choices: new[] { "GRADE1_SOLDIER", "STAR1_OFFICER", "STAR2_OFFICER", "STAR3_OFFICER", "STAR4_OFFICER", "STAR5_OFFICER", "GENERAL", "GREAT_GENERAL", "COMMANDER", "SUPREME_COMMANDER" }),
 
    new ModFieldDef("Mods", "gameserver.dynamicevents.enable", "Dynamic World Events", "Road Warden event chains across Atreia.", ModFieldKind.Bool, "true", group: "World Events & Season Pass"),
    new ModFieldDef("Mods", "gameserver.dynamicevents.meta.enable", "Zone World Boss Metas", "Zone assaults ending in World Bosses.", ModFieldKind.Bool, "true", group: "World Events & Season Pass"),
@@ -184,7 +188,28 @@ namespace AetherfallSetup {
 
    new ModFieldDef("World", "gameserver.dynamicevents.trigger_chance_percent", "Event Trigger Chance %", "Road Warden start chance (0-100).", ModFieldKind.Int, "60", "%", 0, 100, "Dynamic Events & Rifts", 0, 100, 1),
    new ModFieldDef("World", "gameserver.dynamicevents.ambient_interval_minutes", "Ambient Event Minutes", "Minutes per map (0 = off; max 1440).", ModFieldKind.Int, "6", "min", 0, 1440, "Dynamic Events & Rifts", 0, 120, 1),
-   new ModFieldDef("World", "gameserver.rift.enable", "Faction Rifts", "Enable cross-faction invasion rifts.", ModFieldKind.Bool, "true", group: "Dynamic Events & Rifts", fullWidth: true),
+   new ModFieldDef("World", "gameserver.pvp.arenas.open_24_7", "PvP Arenas 24/7", "Keep Solo/Chaos/Harmony/Glory arenas open 24/7 (Dredgion/BGs unchanged).", ModFieldKind.Bool, "true", group: "Dynamic Events & Rifts", fullWidth: true),
+   new ModFieldDef("World", "gameserver.rift.enable", "Faction Rifts", "Enable cross-faction invasion rifts.", ModFieldKind.Bool, "true", group: "Dynamic Events & Rifts"),
+   new ModFieldDef("World", "gameserver.rift.always_open", "Rifts Always Open (24/7)", "Open rifts on boot & keep non-guard rifts open.", ModFieldKind.Bool, "true", group: "Dynamic Events & Rifts"),
+   new ModFieldDef("World", "gameserver.rift.unlimited_entries", "Unlimited Rift Entries", "Remove per-rift player capacity cap.", ModFieldKind.Bool, "false", group: "Dynamic Events & Rifts", fullWidth: true),
+   new ModFieldDef("World", "gameserver.rift.duration", "Rift Duration (h)", "Scheduled rift duration multiplier (hours).", ModFieldKind.Int, "1", "h", 1, 24, "Dynamic Events & Rifts", 1, 12, 1),
+   new ModFieldDef("World", "gameserver.rift.max_open_per_map", "Max Open Rifts / Map", "0 = open all rifts; 1-10 caps per map.", ModFieldKind.Int, "0", "", 0, 10, "Dynamic Events & Rifts", 0, 10, 1),
+   new ModFieldDef("World", "gameserver.rift.reopen_minutes", "Rift Reopen Check (min)", "Interval to replace depleted 24/7 rifts.", ModFieldKind.Int, "5", "min", 1, 120, "Dynamic Events & Rifts", 1, 60, 1, fullWidth: true),
+
+   new ModFieldDef("World", "gameserver.siege.enable", "Fortress & Artifact Sieges", "Master toggle for fortress and artifact sieges.", ModFieldKind.Bool, "true", group: "Sieges & Fortresses", fullWidth: true),
+   new ModFieldDef("World", "gameserver.siege.daily.enable", "Daily Fortress Schedule", "Override non-Panesterra fortress crons daily.", ModFieldKind.Bool, "false", group: "Sieges & Fortresses"),
+   new ModFieldDef("World", "gameserver.siege.daily.hours", "Daily Fortress Hours", "Comma-separated hours 0-23 (e.g. 19 or 12,19).", ModFieldKind.Text, "19", group: "Sieges & Fortresses"),
+   new ModFieldDef("World", "gameserver.siege.dynamic.enable", "Dynamic GW2-Style Fortresses", "Unlock fortresses by holding linked camps/artifacts.", ModFieldKind.Bool, "false", group: "Sieges & Fortresses", fullWidth: true),
+   new ModFieldDef("World", "gameserver.siege.dynamic.hold_minutes", "Dynamic Hold Time (min)", "Minutes linked camps must be held to unlock.", ModFieldKind.Int, "30", "min", 1, 240, "Sieges & Fortresses", 1, 120, 1),
+   new ModFieldDef("World", "gameserver.siege.dynamic.cooldown_minutes", "Dynamic Unlock Cooldown (min)", "Cooldown between dynamic fortress unlocks.", ModFieldKind.Int, "120", "min", 1, 720, "Sieges & Fortresses", 10, 360, 5),
+   new ModFieldDef("World", "gameserver.siege.dynamic.min_camp_ratio_percent", "Dynamic Required Camps %", "Linked artifacts/bases needed to start hold timer.", ModFieldKind.Int, "100", "%", 1, 100, "Sieges & Fortresses", 1, 100, 1, fullWidth: true),
+
+   new ModFieldDef("World", "gameserver.cp.bounty.enable", "Rift-Slayer Bounty Marks", "Mark active Conquerors on maps with AP bounties.", ModFieldKind.Bool, "true", group: "Rift-Slayer Bounty", fullWidth: true),
+   new ModFieldDef("World", "gameserver.cp.bounty.min_rank", "Min Bounty Conqueror Rank", "Minimum Conqueror rank (1-3) for marks & bonus.", ModFieldKind.Int, "1", "rk", 1, 3, "Rift-Slayer Bounty", 1, 3, 1),
+   new ModFieldDef("World", "gameserver.cp.bounty.map_refresh_seconds", "Bounty Map Refresh (s)", "Map mark period; <=8s keeps 10s icons lit (restart to apply).", ModFieldKind.Int, "8", "s", 5, 300, "Rift-Slayer Bounty", 5, 60, 1),
+   new ModFieldDef("World", "gameserver.cp.bounty.bot_alert_radius", "Bounty Bot Alert Radius (m)", "Distance homeland bots seek marked Conquerors.", ModFieldKind.Int, "1500", "m", 100, 5000, "Rift-Slayer Bounty", 100, 3000, 100),
+   new ModFieldDef("World", "gameserver.cp.bounty.bot_max_hunters", "Max Bounty Bot Hunters", "Max bots hunting a marked Conqueror at once.", ModFieldKind.Int, "4", "", 0, 24, "Rift-Slayer Bounty", 0, 12, 1),
+   new ModFieldDef("World", "gameserver.cp.bounty.ap_bonus_percent", "Bounty AP Bonus %", "Extra AP % for killing a marked Conqueror.", ModFieldKind.Int, "100", "%", 0, 500, "Rift-Slayer Bounty", 0, 300, 10, fullWidth: true),
 
    // SOLO & QOL
    new ModFieldDef("QoL", CubeUnifiedKey, "Unified Inventory", "Single scrolling cube (on: 288 max · off: Legacy 126 max).", ModFieldKind.Bool, "true", group: "Cube & Inventory", fullWidth: true),
@@ -1316,6 +1341,84 @@ namespace AetherfallSetup {
     Grid.SetColumn(input, 1);
     rowGrid.Children.Add(input);
     outer.Children.Add(rowGrid);
+   } else if (def.Kind == ModFieldKind.Dropdown && def.Choices != null && def.Choices.Length > 0) {
+    string selectedChoice = (current ?? def.DefaultValue).Trim();
+    var capturedDef = def;
+    var pickBtn = new Button {
+     Content = FormatChoiceLabel(selectedChoice) + "  ▾",
+     MinWidth = 165,
+     Height = 23,
+     Padding = new Thickness(9, 1, 9, 1),
+     FontSize = 10.5,
+     Background = Brush("#070D16"),
+     BorderBrush = Brush("#36546D"),
+     Foreground = Brush("#EEF4F5"),
+     Cursor = Cursors.Hand,
+     HorizontalContentAlignment = HorizontalAlignment.Center,
+     IsEnabled = available
+    };
+    var menu = new ContextMenu {
+     Background = Brush("#0E1629"),
+     BorderBrush = Brush("#8C7A58"),
+     BorderThickness = new Thickness(1)
+    };
+    foreach (string opt in def.Choices) {
+     string choiceVal = opt;
+     var mi = new MenuItem {
+      Header = FormatChoiceLabel(choiceVal),
+      Foreground = Brush(String.Equals(choiceVal, selectedChoice, StringComparison.OrdinalIgnoreCase) ? "#E8CB91" : "#EEF4F5"),
+      Background = Brush("#0E1629"),
+      FontWeight = String.Equals(choiceVal, selectedChoice, StringComparison.OrdinalIgnoreCase) ? FontWeights.SemiBold : FontWeights.Normal
+     };
+     mi.Click += delegate {
+      modWorkingValues[capturedDef.Key] = choiceVal;
+      modFieldsDirty = true;
+      pickBtn.Content = FormatChoiceLabel(choiceVal) + "  ▾";
+      foreach (MenuItem item in menu.Items) {
+       bool active = String.Equals(Convert.ToString(item.Tag), choiceVal, StringComparison.OrdinalIgnoreCase);
+       item.Foreground = Brush(active ? "#E8CB91" : "#EEF4F5");
+       item.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal;
+      }
+      UpdateCardOverrideStyle(capturedDef.Key);
+      UpdateModsConfigStatus(null);
+     };
+     mi.Tag = choiceVal;
+     menu.Items.Add(mi);
+    }
+    pickBtn.Click += delegate {
+     menu.PlacementTarget = pickBtn;
+     menu.Placement = PlacementMode.Bottom;
+     menu.IsOpen = true;
+    };
+    input = pickBtn;
+    Grid.SetColumn(input, 1);
+    rowGrid.Children.Add(input);
+    outer.Children.Add(rowGrid);
+   } else if (def.Kind == ModFieldKind.Text) {
+    var capturedDef = def;
+    var tb = new TextBox {
+     Text = current ?? def.DefaultValue,
+     Width = 110,
+     Height = 22,
+     Background = Brush("#070D16"),
+     Foreground = Brush("#EEF4F5"),
+     BorderBrush = Brush("#36546D"),
+     Padding = new Thickness(6, 1, 6, 1),
+     FontSize = 11.5,
+     HorizontalContentAlignment = HorizontalAlignment.Right,
+     VerticalContentAlignment = VerticalAlignment.Center,
+     IsEnabled = available
+    };
+    tb.TextChanged += delegate {
+     modWorkingValues[capturedDef.Key] = (tb.Text ?? "").Trim();
+     modFieldsDirty = true;
+     UpdateCardOverrideStyle(capturedDef.Key);
+     UpdateModsConfigStatus(null);
+    };
+    input = tb;
+    Grid.SetColumn(input, 1);
+    rowGrid.Children.Add(input);
+    outer.Children.Add(rowGrid);
    } else {
     var boxWrap = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
     var tb = new TextBox {
@@ -1467,13 +1570,22 @@ namespace AetherfallSetup {
   static string FormatChoiceLabel(string raw) {
    string v = (raw ?? "").Trim();
    if (v.Length == 0) return v;
+   if (v.IndexOf('_') >= 0) {
+    var words = v.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)
+     .Select(w => Char.ToUpperInvariant(w[0]) + (w.Length > 1 ? w.Substring(1).ToLowerInvariant() : ""));
+    return String.Join(" ", words).Replace("Grade1", "Grade 1").Replace("Star", "Star ");
+   }
    return Char.ToUpperInvariant(v[0]) + (v.Length > 1 ? v.Substring(1).ToLowerInvariant() : "");
   }
 
   static string NormalizeValue(ModFieldDef def, string raw) {
    string v = (raw ?? "").Trim();
    if (def.Kind == ModFieldKind.Bool) return String.Equals(v, "true", StringComparison.OrdinalIgnoreCase) ? "true" : "false";
-   if (def.Kind == ModFieldKind.Choice) return v.ToUpperInvariant();
+   if (def.Kind == ModFieldKind.Choice || def.Kind == ModFieldKind.Dropdown) return v.ToUpperInvariant();
+   if (def.Kind == ModFieldKind.Text) {
+    var items = v.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).Where(p => p.Length > 0);
+    return String.Join(",", items);
+   }
    if (def.Kind == ModFieldKind.GateZeroOne || def.Kind == ModFieldKind.GateZeroTen) {
     int n;
     if (Int32.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) return n.ToString(CultureInfo.InvariantCulture);
@@ -1571,9 +1683,19 @@ namespace AetherfallSetup {
      double d;
      if (!Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out d) || Double.IsNaN(d) || Double.IsInfinity(d) || d < def.Min || d > def.Max)
       return def.Label + " must be a number between " + def.Min.ToString(CultureInfo.InvariantCulture) + " and " + def.Max.ToString(CultureInfo.InvariantCulture) + ".";
-    } else if (def.Kind == ModFieldKind.Choice && def.Choices != null && def.Choices.Length > 0) {
+    } else if ((def.Kind == ModFieldKind.Choice || def.Kind == ModFieldKind.Dropdown) && def.Choices != null && def.Choices.Length > 0) {
      if (!def.Choices.Any(c => String.Equals(c, raw, StringComparison.OrdinalIgnoreCase)))
       return def.Label + " must be one of: " + String.Join(", ", def.Choices) + ".";
+    } else if (def.Kind == ModFieldKind.Text) {
+     if (String.Equals(def.Key, "gameserver.siege.daily.hours", StringComparison.OrdinalIgnoreCase)) {
+      var parts = raw.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).ToList();
+      if (parts.Count == 0) return def.Label + " requires at least one hour (0-23, e.g. 19 or 12,19).";
+      foreach (string p in parts) {
+       int hr;
+       if (!Int32.TryParse(p, NumberStyles.Integer, CultureInfo.InvariantCulture, out hr) || hr < 0 || hr > 23)
+        return def.Label + " values must be whole hours between 0 and 23 (comma-separated).";
+      }
+     }
     } else if (def.Kind == ModFieldKind.Rate) {
      var parts = raw.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).ToList();
      if (parts.Count == 0) return def.Label + " requires at least one number (e.g. 1.0 or 1.0, 2.0).";

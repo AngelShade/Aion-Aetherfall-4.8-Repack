@@ -3,11 +3,13 @@ package com.aionemu.gameserver.services.playerbot;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.skillengine.effect.EffectType;
 import com.aionemu.gameserver.skillengine.properties.TargetRelationAttribute;
 import com.aionemu.gameserver.utils.PositionUtil;
 
@@ -78,6 +80,70 @@ final class PlayerBotDredgionParty {
   return nearest;
  }
 
+ /** Verified Dredgion Balaur healing spirits/servants (Servant objects whose master is their NPC creator). */
+ static final Set<Integer> BALAUR_HEALING_SPIRITS=Set.of(282988,281345,281621,281839);
+ /** Verified Dredgion Balaur healer NPCs (medics, priests, curatus, fleshmender, bloodbinder; excludes ship captains). */
+ static final Set<Integer> BALAUR_HEALERS=Set.of(
+  214810,214812,214814,214822,215427,
+  216859,216869,216874,216876,216877,
+  233351,233359);
+ static final double BALAUR_HEALING_SPIRIT_BONUS=60.0;
+ static final double BALAUR_HEALER_BONUS=35.0;
+
+ static boolean isBalaurHealingSpirit(int npcId,String aiName) {
+  return BALAUR_HEALING_SPIRITS.contains(npcId) || "drakanhealingservant".equals(aiName);
+ }
+ static boolean isBalaurHealingSpirit(Npc npc) {
+  if(npc==null || npc.getMaster() instanceof Player)return false;
+  String ai=npc.getObjectTemplate()==null?null:npc.getObjectTemplate().getAiName();
+  return isBalaurHealingSpirit(npc.getNpcId(),ai);
+ }
+ static boolean isBalaurHealer(int npcId,String aiName) {
+  return BALAUR_HEALERS.contains(npcId) || "xdrakanpriest".equals(aiName) || "drakanmedic".equals(aiName);
+ }
+ static boolean isBalaurHealer(Npc npc) {
+  if(npc==null || npc.getMaster() instanceof Player)return false;
+  String ai=npc.getObjectTemplate()==null?null:npc.getObjectTemplate().getAiName();
+  return isBalaurHealer(npc.getNpcId(),ai);
+ }
+ static double balaurHealerPriorityBonus(int npcId,String aiName) {
+  if(isBalaurHealingSpirit(npcId,aiName))return BALAUR_HEALING_SPIRIT_BONUS;
+  if(isBalaurHealer(npcId,aiName))return BALAUR_HEALER_BONUS;
+  return 0;
+ }
+ static double pvpPriorityBonus(boolean isHealer,boolean castingResurrect,boolean attackingOwnHealer,double targetHpPercent) {
+  double bonus=0;
+  if(castingResurrect)bonus+=200;
+  if(attackingOwnHealer)bonus+=90;
+  if(isHealer)bonus+=45;
+  if(Double.isFinite(targetHpPercent) && targetHpPercent>=0 && targetHpPercent<=35)bonus+=(35-targetHpPercent)*1.2;
+  return bonus;
+ }
+ private static double creaturePriorityBonus(Creature target,List<Player> members,long now) {
+  if(target==null)return 0;
+  boolean isHealer=target instanceof Player p && PlayerBotRules.roleFor(p.getPlayerClass())==PlayerBotRules.Role.HEALER;
+  var cast=target.getCastingSkill();
+  boolean castingRez=cast!=null && cast.getSkillTemplate()!=null && cast.getSkillTemplate().hasAnyEffect(EffectType.RESURRECT);
+  boolean hittingOwnHealer=false;
+  for(Player member:members) {
+   if(member==null || member.isDead() || PlayerBotRules.roleFor(member.getPlayerClass())!=PlayerBotRules.Role.HEALER)continue;
+   if(target.getTarget()==member || member.getAggroList().stream().anyMatch(info->info.getHate()>0
+    && now-info.getLastInteractionTime()<ATTACK_SIGNAL_MS
+    && info.getAttacker()!=null && info.getAttacker().getMaster()==target.getMaster())) {
+    hittingOwnHealer=true;break;
+   }
+  }
+  double hp=PlayerBotDefense.health(target);
+  double bonus=pvpPriorityBonus(isHealer,castingRez,hittingOwnHealer,hp);
+  if(target instanceof Npc npc && !(npc.getMaster() instanceof Player)) {
+   var ship=PlayerBotDredgion.ship(npc.getWorldId());
+   if(ship==null || npc.getNpcId()!=ship.captain()) {
+    String ai=npc.getObjectTemplate()==null?null:npc.getObjectTemplate().getAiName();
+    bonus+=balaurHealerPriorityBonus(npc.getNpcId(),ai);
+   }
+  }
+  return bonus;
+ }
  static PvpFocus pvpFocus(Player bot,List<Creature> visible,long now,boolean shareBotTargets) {
   var team=bot.getCurrentTeam();
   if(team==null || visible.isEmpty())return new PvpFocus(null,false);
@@ -88,7 +154,18 @@ final class PlayerBotDredgionParty {
   Creature human=attackedTarget(bot,team.getLeaderObject(),members,eligible,false,now);
   if(human!=null)return new PvpFocus(human,true);
   Creature shared=shareBotTargets?attackedTarget(bot,team.getLeaderObject(),members,eligible,true,now):null;
-  return new PvpFocus(shared,false);
+  if(shared!=null)return new PvpFocus(shared,false);
+  if(!shareBotTargets)return new PvpFocus(null,false);
+  // Converge on tick 1 when a live enemy healer, rezzer, or healer-attacker is visible before bot votes accumulate.
+  Creature best=null;double bestScore=0;
+  for(Creature target:visible) {
+   if(!eligible.test(target))continue;
+   double score=creaturePriorityBonus(target,members,now);
+   if(score>=45 && (score>bestScore || score==bestScore && best!=null && target.getObjectId()<best.getObjectId())) {
+    bestScore=score;best=target;
+   }
+  }
+  return new PvpFocus(best,false);
  }
 
  private static Creature attackedTarget(Player bot,Player leader,List<Player> members,Predicate<Creature> eligible,boolean bots,long now) {
@@ -101,12 +178,13 @@ final class PlayerBotDredgionParty {
    votes.merge(target,1,Integer::sum);
   }
   Creature best=null;
-  int count=0;
+  double bestRank=Double.NEGATIVE_INFINITY;
   for(var vote:votes.entrySet()) {
    Creature target=vote.getKey();
-   if(best==null || vote.getValue()>count || vote.getValue()==count && target.getObjectId()<best.getObjectId()) {
+   double rank=vote.getValue()*30.0+(bots?creaturePriorityBonus(target,members,now):0);
+   if(best==null || rank>bestRank || rank==bestRank && target.getObjectId()<best.getObjectId()) {
     best=target;
-    count=vote.getValue();
+    bestRank=rank;
    }
   }
   return best;

@@ -2,11 +2,38 @@
 
 ## Next update
 
+Upgraded bot PvP squad tactics, all-11-classes combat and healing mastery, open-world siege/base/rift behavior, and Road Merchant handling while preserving community rules.
+
 ### New
+
+- Added 24/7 PvP Arenas (Solo, Chaos, Harmony, Glory) by default while keeping human entry tickets and Dredgion/Battleground schedules, toggleable in Aetherfall Hub.
+- Added an independent Aetherfall Hub toggle for bot kills counting toward PvP kill quests, with same-account cross-faction anti-farm protection.
+- Added varied Abyss ranks for independent world bots across Soldier through top ladder ranks with matching AP/GP; owned alts and companions stay untouched.
+- Added always-open 24/7 faction rifts by default, with Aetherfall Hub controls for duration, max per map, reopen interval, and unlimited entries.
+- Added optional daily fortress schedules and GW2-style camp-hold fortress unlocks (both off by default) with world alerts and bot recapture rallies.
+- Added Rift-Slayer Conqueror bounty alerts with Defender map markers, clickable zone map-pin links, bot hunters, and bonus bounty AP.
+- Added a Switch weapon set button in Companions and matching bot chat shortcuts to swap main and off-hand weapons in combat.
 
 ### Improved
 
+- Improved group and world PvP bots to focus-fire together, hunt enemy healers, purge buffs, and hold attacks or swap targets off Reflect and Invulnerability.
+- Improved team crowd-control and interrupt coordination during PvP without breaking Sleep or Zzz targets, while keeping obstacle-safe kiting and outnumbered retreats toward allies outside duels.
+- Improved bots in combat to drink Greater Healing Potions immediately when Silenced, Diseased, or controlled, and to restore their combat target after self-buffs or heals.
+- Improved healer and support triage to prioritize Disease anti-heal and role-aware cleanses, focus-fire pre-healing, and Tank- or Healer-first safe resurrection casts.
+- Improved Chanter bots to cover emergency off-heals when the main Cleric struggles, and Cleric bots to use proactive shields and Penance for MP.
+- Improved proactive defensive cooldowns across Gladiator, Chanter, Spiritmaster, Cleric, Gunner, Songweaver, and Aethertech bots, separating Remove Shock from five-minute survival cooldowns.
+- Improved ranged bots to peel attackers within 10 metres and melee or Assassin bots to flank behind targets, preserving community class rules.
+- Improved Assassin Rune Burst to interrupt enemy heal or resurrection casts from one rune, Songweavers to restore low-MP allies, and Tanks to peel healers first.
+- Improved Earth Spirit bots to keep using defensive heal, cleanse, and shield orders during threat holds without breaking the hold with offensive orders.
+- Improved open-world siege bots with a global artifact cap prioritizing Fortresses, Agents, and Outposts to reduce dogpiles and cross-map pulling.
+- Improved open-world questing, goal-hunt targeting, crafting preparation, and travel selection while keeping all existing companion commands, duel isolation, and Spiritmaster, Ranger, and Chanter rules.
+
 ### Fixed
+
+- Fixed open-world siege pillar defenders idling instead of switching targets or handling flight elevation properly.
+- Fixed faction rift bot entry failing on portal geometry checks and prevented idle reward collection from pulling bots away from active rift portals.
+- Fixed Kaldor base bot target discovery and squad coordination while keeping dormant hub and camp bots safely parked out of aggro range.
+- Fixed Road Merchant shop status checks, stock snapshots, asynchronous price handling, and cleanup when bots unload.
 
 ## 0.98.26 - Dredgion bot teams, crash fixes, /1000 quest cap, open-world bots, and Launcher updates (29 December 2026)
 

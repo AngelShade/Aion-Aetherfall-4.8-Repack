@@ -132,31 +132,50 @@ final class PlayerBotMeshJourney implements AutoCloseable {
             if(failurePosition==null)failurePosition=physical;
             else if(distance(physical,failurePosition)>4){int map=world;Point goal=finalGoal;close();bind(map,goal);}
         }
-        if(waypoints!=null)while(cursor<waypoints.size()-1 && !rides.containsKey(cursor) && !jumps.containsKey(cursor) && distance(physical,waypoints.get(cursor))<.75)cursor++;
+        if(waypoints!=null)cursor=advancePast(cursor,physical);
+    }
+    private int advancePast(int at,Point p){
+        while(at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && distance(p,waypoints.get(at))<.75)at++;
+        // Scan contiguous baked non-transition edges so a replan/rebind midway along a baked road
+        // (e.g. Baranath [wp[3],wp[4]]) resumes ahead instead of yanking back to wp[0].
+        // Stops immediately at any ride, jump, or unbaked edge (preserving coarse portals).
+        for(int k=at;k<waypoints.size()-1 && !rides.containsKey(k) && !jumps.containsKey(k) && preparedEdges.get(k+1);k++){
+            if(distance(p,waypoints.get(k))<.75 || alreadyAlongSegment(p,waypoints.get(k),waypoints.get(k+1))){
+                at=k+1;
+                while(at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && distance(p,waypoints.get(at))<.75)at++;
+                break;
+            }
+        }
+        return at;
+    }
+    /** True when {@code p} is already >=0.75 m forward along and within 0.75 m of the 3D baked segment {@code [a, b]}. */
+    static boolean alreadyAlongSegment(Point p,Point a,Point b){
+        double dx=b.x()-a.x(),dy=b.y()-a.y(),dz=b.z()-a.z(),lenSq=dx*dx+dy*dy+dz*dz;
+        if(lenSq<1.0)return false;
+        double dot=(p.x()-a.x())*dx+(p.y()-a.y())*dy+(p.z()-a.z())*dz;
+        double t=dot/lenSq,len=Math.sqrt(lenSq);
+        if(t<=0.0 || t>1.0 || t*len<.75)return false;
+        return distance(p,new Point((float)(a.x()+dx*t),(float)(a.y()+dy*t),(float)(a.z()+dz*t)))<=.75;
     }
     Point target(Point plannedOrigin){
         if(waypoints==null)return finalGoal;
-        int at=frontier!=null && distance(plannedOrigin,frontier)<.25?Math.max(cursor,frontierCursor):cursor;
-        while(at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && distance(plannedOrigin,waypoints.get(at))<.75)at++;
+        int at=advancePast(frontier!=null && distance(plannedOrigin,frontier)<.25?Math.max(cursor,frontierCursor):cursor,plannedOrigin);
         return waypoints.get(at);
     }
     boolean walkingTarget(Point plannedOrigin,Point target){
         if(waypoints==null)return false;
-        int at=frontier!=null && distance(plannedOrigin,frontier)<.25?Math.max(cursor,frontierCursor):cursor;
-        while(at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && distance(plannedOrigin,waypoints.get(at))<.75)at++;
+        int at=advancePast(frontier!=null && distance(plannedOrigin,frontier)<.25?Math.max(cursor,frontierCursor):cursor,plannedOrigin);
         return at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && waypoints.get(at).equals(target);
     }
     /** True when the planned origin has already reached a ride or jump waypoint that owns the next transition. */
     boolean awaitsTransition(Point plannedOrigin){
         if(waypoints==null || plannedOrigin==null)return false;
-        int at=frontier!=null && distance(plannedOrigin,frontier)<.25?Math.max(cursor,frontierCursor):cursor;
-        while(at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && distance(plannedOrigin,waypoints.get(at))<.75)at++;
+        int at=advancePast(frontier!=null && distance(plannedOrigin,frontier)<.25?Math.max(cursor,frontierCursor):cursor,plannedOrigin);
         return (rides.containsKey(at) || jumps.containsKey(at)) && distance(plannedOrigin,waypoints.get(at))<=.75;
     }
     void provedSegment(Point origin,Point endpoint,Point target){
         if(waypoints==null)return;
-        int at=frontier!=null && distance(origin,frontier)<.25?Math.max(cursor,frontierCursor):cursor;
-        while(at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && distance(origin,waypoints.get(at))<.75)at++;
+        int at=advancePast(frontier!=null && distance(origin,frontier)<.25?Math.max(cursor,frontierCursor):cursor,origin);
         if(!waypoints.get(at).equals(target))return;
         if(at<waypoints.size()-1 && !rides.containsKey(at) && !jumps.containsKey(at) && distance(endpoint,target)<.75)at++;
         frontier=endpoint;frontierCursor=at; // Earned prefetch only; does not advance physical cursor.

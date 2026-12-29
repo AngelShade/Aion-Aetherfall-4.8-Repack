@@ -253,11 +253,7 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		// tick-free walk reaches the corner XY, scale Z slack with edge length while keeping
 		// short edges strict (2 m) and capping long ones (4.5 m) to reject separate storeys.
 		double edgeLen=Math.hypot(next.x()-owner.getX(),next.y()-owner.getY());
-		double zTolerance=Math.max(2,Math.min(4.5,edgeLen*.25));
-		// On long flat-deck edges (e.g. Sanctum bridge 1864,2079,517.9 -> 1866.8,2103,522.7), a baked
-		// overhead arch/deck mesh vertex can sit ~4.8 m above the continuous ground floor; allow up to
-		// 5.5 m drift only when the walk stayed flat on the actor's own deck and reached exact corner XY.
-		if(!horizontalBlocked && edgeLen>=12.0 && Math.abs(ground.z-owner.getZ())<=1.0)zTolerance=Math.max(zTolerance,5.5);
+		double zTolerance=cornerZTolerance(edgeLen,horizontalBlocked,ground!=null?ground.z:Float.NaN,owner.getZ());
 		if(horizontalBlocked || Math.abs(ground.z-next.z())>zTolerance){
 			if(walkLearnsObstructions && ground!=null && Float.isFinite(ground.x) && Float.isFinite(ground.y) && Float.isFinite(ground.z)){
 				com.aionemu.gameserver.services.playerbot.PlayerBotRouteMemory.obstructed(owner.getWorldId(),
@@ -271,6 +267,15 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		walkCurrent=next;walkUntil=now+WALK_LEASE_MS;walkDirection(new WalkPoint(next.index(),next.x(),next.y(),ground.z));setAndSendStartMove(owner);
 		if(traced())trace("next corner "+next.index());
 		return true;
+	}
+	private static double cornerZTolerance(double edgeLen,boolean horizontalBlocked,float groundZ,float ownerZ){
+		double zTolerance=Math.max(2,Math.min(4.5,edgeLen*.25));
+		// On long flat-deck edges (e.g. Sanctum bridge 1864,2079,517.9 -> 1866.8,2103,522.7), a baked
+		// overhead arch/deck mesh vertex can sit ~4.8 m above the continuous ground floor; allow up to
+		// 5.5 m drift only when the walk stayed flat on the actor's own deck and reached exact corner XY.
+		if(!horizontalBlocked && edgeLen>=12.0 && Float.isFinite(groundZ) && Math.abs(groundZ-ownerZ)<=1.0)
+			zTolerance=Math.max(zTolerance,5.5);
+		return zTolerance;
 	}
 	/** Pre-broadcasts the next intermediate corner slightly before physical arrival so clients blend smoothly instead of stopping/snapping.
 	 * Never marks the corridor blocked if cutting slightly early would clip a tight doorway; normal arrival still handles the exact corner. */
@@ -286,7 +291,7 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 		if(ground==null || !Float.isFinite(ground.x) || !Float.isFinite(ground.y) || !Float.isFinite(ground.z)
 			|| Math.hypot(ground.x-next.x(),ground.y-next.y())>.15)return false;
 		double edgeLen=Math.hypot(next.x()-owner.getX(),next.y()-owner.getY());
-		double zTolerance=Math.max(2,Math.min(4.5,edgeLen*.25));
+		double zTolerance=cornerZTolerance(edgeLen,false,ground.z,owner.getZ());
 		if(Math.abs(ground.z-next.z())>zTolerance)return false;
 		if(walkCurrent!=null)walkReached=walkCurrent.index();
 		walkAhead.removeFirst();

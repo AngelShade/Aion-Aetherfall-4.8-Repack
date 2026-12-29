@@ -28,8 +28,15 @@ public final class PlayerBotTank {
   return (!victimIsTank || ownHate<otherHate*1.25 || ownHate==0) ? 30+Math.min(20,Math.log1p(nativeThreat)*2) : Math.min(8,Math.log1p(nativeThreat));
  }
  static double priority(Player bot,PlayerBotSkills.Entry entry,Creature target,List<Player> party) {
-  if(!(target instanceof Npc npc))return 0;int other=party.stream().filter(p->p!=bot).mapToInt(p->npc.getAggroList().getHate(p)+(p.getSummon()==null ? 0 : npc.getAggroList().getHate(p.getSummon()))).max().orElse(0);
-  return priority(enmity(PlayerBotSkills.actualTemplate(bot,entry),entry.level()),entry.kind()==SkillKind.TAUNT,npc.getTarget()==bot,npc.getAggroList().getHate(bot),other);
+  if(!(target instanceof Npc npc))return 0;
+  int other=party.stream().filter(p->p!=bot).mapToInt(p->npc.getAggroList().getHate(p)+(p.getSummon()==null ? 0 : npc.getAggroList().getHate(p.getSummon()))).max().orElse(0);
+  double base=priority(enmity(PlayerBotSkills.actualTemplate(bot,entry),entry.level()),entry.kind()==SkillKind.TAUNT,npc.getTarget()==bot,npc.getAggroList().getHate(bot),other);
+  if(base>0 && npc.getTarget() instanceof Player victim && victim!=bot && party.contains(victim)) {
+   // Peel hierarchy: Healer attacker > low-HP ally attacker > ordinary DPS attacker.
+   if(roleFor(victim.getPlayerClass())==Role.HEALER)base+=8;
+   else if(PlayerBotDefense.health(victim)<55)base+=5;
+  }
+  return base;
  }
  /** Area threat (Thunder Clap purpose) scales with the loose enemies it can gather. */
  static double areaBonus(SkillTemplate skill,int level,int loose) {

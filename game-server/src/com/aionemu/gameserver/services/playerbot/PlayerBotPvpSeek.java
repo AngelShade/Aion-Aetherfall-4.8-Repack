@@ -67,17 +67,28 @@ final class PlayerBotPvpSeek {
  private boolean arena,home;
  private Player pick(Player bot,long now) {
   visited.values().removeIf(at->now-at>=VISITED_MS);
-  Player best=null;double nearest=PlayerBotConfig.PVP_SEEK_DISTANCE;
+  Player best=null,bestBounty=null;
+  double nearest=PlayerBotConfig.PVP_SEEK_DISTANCE;
+  double nearestBounty=Math.max(100,PlayerBotConfig.CP_BOUNTY_BOT_ALERT_RADIUS);
+  var cp=com.aionemu.gameserver.services.conquerorAndProtectorSystem.ConquerorAndProtectorService.getInstance();
+  int bountyMin=Math.max(1,PlayerBotConfig.CP_BOUNTY_MIN_RANK);
+  int bountyMax=Math.max(1,PlayerBotConfig.CP_BOUNTY_BOT_MAX_HUNTERS);
   for(var p:World.getInstance().getAllPlayers()) {
    // In an arena the same opponent may be the only one, so nobody is set aside after a meeting.
    if(p.getWorldId()!=bot.getWorldId() || p.getInstanceId()!=bot.getInstanceId() || !arena && visited.containsKey(p.getObjectId()))continue;
    int claims=seekers(SEEKERS.get(p.getObjectId()),now);
-   if(arena?!arenaCandidate(bot,p,claims):!candidate(bot.getRace(),bot.getLevel(),p,claims))continue;
    double d=PositionUtil.getDistance(bot,p);
+   if(!arena && home && cp.isBountyTarget(p,bountyMin) && claims<bountyMax && d<nearestBounty
+    && p.isSpawned() && !p.isDead() && !p.isFlying() && p.getRace()!=bot.getRace() && p.isInsidePvPZone()
+    && !guarded(bot.getRace(),p.getWorldId(),p.getX(),p.getY(),p.getZ())) {
+    nearestBounty=d;bestBounty=p;
+    continue;
+   }
+   if(arena?!arenaCandidate(bot,p,claims):!candidate(bot.getRace(),bot.getLevel(),p,claims))continue;
    // Guards and objectives are part of a battleground, so nobody is avoided there.
    if(d<nearest && (arena || !guarded(bot.getRace(),p.getWorldId(),p.getX(),p.getY(),p.getZ()))){nearest=d;best=p;}
   }
-  return best;
+  return bestBounty!=null?bestBounty:best;
  }
  boolean tick(PlayerBotSession session,PlayerBotNavigation navigation,long now) {
   Player bot=session.bot();
@@ -95,7 +106,8 @@ final class PlayerBotPvpSeek {
  private boolean hunt(PlayerBotSession session,PlayerBotNavigation navigation,Player bot,long now) {
   Player chosen=target==0?null:World.getInstance().getPlayer(target);
   if(chosen!=null && (!chosen.isSpawned() || chosen.isDead() || chosen.getWorldId()!=bot.getWorldId() || chosen.getInstanceId()!=bot.getInstanceId()
-   || PositionUtil.getDistance(bot,chosen)>PlayerBotConfig.PVP_SEEK_DISTANCE*1.5))chosen=null;
+   || PositionUtil.getDistance(bot,chosen)>Math.max(PlayerBotConfig.PVP_SEEK_DISTANCE,PlayerBotConfig.CP_BOUNTY_BOT_ALERT_RADIUS)*1.5
+   || !arena && (!chosen.isInsidePvPZone() || chosen.isFlying() || guarded(bot.getRace(),chosen.getWorldId(),chosen.getX(),chosen.getY(),chosen.getZ()))))chosen=null;
   if(target!=0 && (chosen==null || now-started>GIVE_UP_MS)){if(chosen!=null)visited.put(target,now);release();navigation.stop();restUntil=now+REST_MS;return false;}
   if(target==0) {
    if(now<restUntil)return false;

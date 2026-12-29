@@ -31,8 +31,9 @@ public final class PlayerBotTargetValues {
    var victim=npc.getTarget() instanceof Creature c ? c : null;
    var master=victim!=null && victim.getMaster() instanceof Player p ? p : null;
    boolean otherTank=master!=null && master!=bot && party.contains(master) && PlayerBotService.getInstance().combatRole(master)==Role.TANK;
+   boolean healerVictim=master!=null && master!=bot && party.contains(master) && PlayerBotService.getInstance().combatRole(master)==Role.HEALER;
    double rescue=master!=null && master!=bot && party.contains(master) && !otherTank
-    ? 100.0*master.getLifeStats().getCurrentHp()/Math.max(1,master.getLifeStats().getMaxHp()) : Double.POSITIVE_INFINITY;
+    ? (healerVictim ? 0.0 : 100.0)+100.0*master.getLifeStats().getCurrentHp()/Math.max(1,master.getLifeStats().getMaxHp()) : Double.POSITIVE_INFINITY;
    int interval=otherTank ? -1 : victim!=bot ? 2 : PositionUtil.isInAttackRange(bot,npc,Math.max(1.5f,bot.getGameStats().getAttackRange().getCurrent()/1000f)) ? 1 : 0;
    candidates.add(new Candidate(npc.getObjectId(),npc.getObjectId()==commanded,owner.getTarget()==npc,inRange,interval,
     npc.getAggroList().getHate(bot),npc.getLifeStats().getCurrentHp(),PositionUtil.getDistance(bot,npc),rescue,bot.getTarget()==npc));byId.put(npc.getObjectId(),npc);

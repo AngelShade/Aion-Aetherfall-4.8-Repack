@@ -130,6 +130,10 @@ final class PlayerBotHazards {
 	}
 	private static boolean finite(PlayerBotNavigation.Point p) { return Float.isFinite(p.x()) && Float.isFinite(p.y()) && Float.isFinite(p.z()); }
 	static PlayerBotNavigation.Point escape(PlayerBotNavigation.Point start, List<Area> areas, byte heading) {
+		return escape(start, areas, heading, List.of(), List.of());
+	}
+	static PlayerBotNavigation.Point escape(PlayerBotNavigation.Point start, List<Area> areas, byte heading,
+		List<PlayerBotNavigation.Point> enemies, List<PlayerBotNavigation.Point> allies) {
 		double initial = risk(start, areas);
 		if (initial == 0) return null;
 		PlayerBotNavigation.Point best = null; double bestScore = Double.POSITIVE_INFINITY;
@@ -139,6 +143,13 @@ final class PlayerBotHazards {
 				start.y() + (float) Math.sin(angle) * distance, start.z());
 			if (!safePath(start, candidate, areas)) continue;
 			double danger = risk(candidate, areas), score = danger * 100 + distance;
+			for (var e : enemies) {
+				double d = Math.hypot(candidate.x() - e.x(), candidate.y() - e.y());
+				if (d < 8) score += (8 - d) * 0.75;
+			}
+			double nearestAlly = Double.POSITIVE_INFINITY;
+			for (var a : allies) nearestAlly = Math.min(nearestAlly, Math.hypot(candidate.x() - a.x(), candidate.y() - a.y()));
+			if (Double.isFinite(nearestAlly)) score += Math.min(20, nearestAlly) * 0.25;
 			if (danger < initial && score < bestScore) { best = candidate; bestScore = score; }
 		}
 		return best;

@@ -92,7 +92,7 @@ TESTS['PlayerBotDetailTierCheck']=60
 TESTS['PlayerBotSmoothTravelCheck']=78
 TESTS['PlayerBotActivityChatCheck']=969
 TESTS['PlayerBotMarketUpgradesCheck']=33
-TESTS['PlayerBotPvpCheck']=57
+TESTS['PlayerBotPvpCheck']=66
 TESTS['PlayerBotHelpTrackingCheck']=25
 TESTS['PlayerBotSleepMotionCheck']=12
 TESTS['PlayerBotLeaningsCheck']=15
@@ -102,16 +102,16 @@ TESTS['PlayerBotSiegesCheck']=59
 TESTS['PlayerBotBasesCheck']=14
 TESTS['PlayerBotBattlegroundObjectivesCheck']=8
 TESTS['PlayerBotRunBriefingCheck']=14
-TESTS['InstanceDifficultyCheck']=7
+TESTS['InstanceDifficultyCheck']=9
 TESTS['PlayerBotHelpJournalCheck']=31
 TESTS['PlayerBotHelpKickCheck']=41
-TESTS['PlayerBotDredgionCheck']=141
+TESTS['PlayerBotDredgionCheck']=205
 TESTS['PlayerBotHelpSlotsCheck']=32
 TESTS['PlayerBotBattlegroundMapsCheck']=144
 TESTS['PlayerBotArenasCheck']=62
 TESTS['PlayerBotPartyRewardsCheck']=12
 TESTS['PlayerBotFindGroupLoopholesCheck']=57
-TESTS['PlayerBotPvpTacticsCheck']=55
+TESTS['PlayerBotPvpTacticsCheck']=58
 TESTS['PlayerBotWardenVillagesCheck']=17
 TESTS['CentralMarketFeedbackCheck']=401
 TESTS['BrokerRetirementCheck']=52
@@ -170,11 +170,11 @@ TESTS['PlayerBotWardenDeathCheck']=18
 TESTS.update({'PlayerBotAppearanceCheck':16,'PlayerBotCombatQuestCheck':24,'PlayerBotCompanionCheck':1386,'PlayerBotCreationMetadataCheck':11,
  'PlayerBotFormationLayoutCheck':1202,'PlayerBotGearSettingsCheck':35,'PlayerBotGenerationCheck':5,'PlayerBotHeapGuardCheck':14,
  'PlayerBotInventoryCheck':303,'PlayerBotMetadataPreferencesCheck':31,'PlayerBotPanelCheck':28,'PlayerBotBagCleanupCheck':34,'PlayerBotPlanningCheck':47,
- 'PlayerBotPopulationQueueCheck':123,'PlayerBotRecruitmentCheck':10,'PlayerBotRevivalCheck':16,'PlayerBotRoadDutyCheck':385,
+ 'PlayerBotPopulationQueueCheck':125,'PlayerBotRecruitmentCheck':10,'PlayerBotRevivalCheck':16,'PlayerBotRoadDutyCheck':385,
  'PlayerBotRoadLaneCheck':2006,'PlayerBotRoadNavigationCheck':14,'PlayerBotSettingsFilesCheck':15,'PlayerBotSteelRakeCaptainTacticsCheck':16,
  'PlayerBotSteelRakeCheck':28,'PlayerBotTankCheck':8,'PlayerBotTankPositionCheck':22,'PlayerBotTargetStrategiesCheck':19,
  'PlayerBotTargetValuesCheck':18,'PlayerBotTemporaryCheck':200,'PlayerBotDefenseCheck':34,'PlayerBotEncounterCheck':35,'PlayerBotEndgameEncountersCheck':86,
- 'PlayerBotEnemyUtilityCheck':27,'PlayerBotHealingCheck':34,'PlayerBotOffenseCheck':978,'PlayerBotSkillsCheck':868,
+ 'PlayerBotEnemyUtilityCheck':27,'PlayerBotHealingCheck':34,'PlayerBotOffenseCheck':978,'PlayerBotSkillsCheck':874,
  'PlayerBotHelpObjectiveCheck':54,'PlayerBotQuestLearningCheck':24,'PlayerBotVisionCheck':3740,'PlayerBotSuppliesCatalogCheck':45,
  'PlayerBotWardenExpansionCheck':379,'PlayerBotPositionCheck':38,'PlayerBotSpacingCheck':35,'PlayerBotPartyBehaviorCheck':52,
  'PlayerBotQuestSyncCheck':12,'PlayerBotPresetsCheck':24,'PlayerBotRosterRemovalCheck':16})

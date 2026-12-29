@@ -84,7 +84,8 @@ public final class PlayerBotSiegesCheck {
   check(sieges.contains("LeagueService.createLeague(") && sieges.contains("LeagueService.addAlliance(") && sieges.contains("LeagueService.disband(force.league)")
    && sieges.contains("tryReshantaFlight(") && sieges.contains("tryFriendlyGatePass("),
    "Multi-alliance native Leagues, Reshanta autonomous flight, and friendly gate transit are wired");
-  check(pvp.contains("PlayerBotSieges.inActiveSiegeCombat(bot)") && pvp.contains("strengthAllowed(invader,bg||siege,"),
+  check(pvp.contains("PlayerBotSieges.inActiveSiegeCombat(bot)")
+   && (pvp.contains("strengthAllowed(invader,bg||siege,") || pvp.contains("strengthAllowed(invader,bg||siege||dredgionActive,")),
    "Siege mass-PvP profile bypasses cowardice veto and relaxes stall/attacker caps");
   check(nativeSiege.contains("PVP_SIEGE_HUMANS_FIRST_REWARDS") && counter.contains("PVP_SIEGE_BOT_LEGION_CAPTURE") && counter.contains("leadAlliance == null"),
    "Human-first reward ordering, bot legion ownership toggle, and null-safe League counter are wired");

@@ -227,6 +227,24 @@ public final class PlayerBotConfig {
  public static int PVP_BASE_TRIP_MINUTES = 30;
  @Property(key = "gameserver.playerbots.pvp.bases.squad_size", defaultValue = "6")
  public static int PVP_BASE_SQUAD_SIZE = 6;
+ @Property(key = "gameserver.playerbots.pvp.kill_quests", defaultValue = "true")
+ public static boolean PVP_KILL_QUESTS = true;
+ @Property(key = "gameserver.playerbots.pvp.level_ranks.enable", defaultValue = "true")
+ public static boolean PVP_LEVEL_RANKS = true;
+ @Property(key = "gameserver.playerbots.pvp.level_ranks.max_rank", defaultValue = "SUPREME_COMMANDER")
+ public static String PVP_LEVEL_RANKS_MAX = "SUPREME_COMMANDER";
+ @Property(key = "gameserver.cp.bounty.enable", defaultValue = "true")
+ public static boolean CP_BOUNTY_ENABLE = true;
+ @Property(key = "gameserver.cp.bounty.min_rank", defaultValue = "1")
+ public static int CP_BOUNTY_MIN_RANK = 1;
+ @Property(key = "gameserver.cp.bounty.map_refresh_seconds", defaultValue = "8")
+ public static int CP_BOUNTY_MAP_REFRESH_SECONDS = 8;
+ @Property(key = "gameserver.cp.bounty.bot_alert_radius", defaultValue = "1500")
+ public static int CP_BOUNTY_BOT_ALERT_RADIUS = 1500;
+ @Property(key = "gameserver.cp.bounty.bot_max_hunters", defaultValue = "4")
+ public static int CP_BOUNTY_BOT_MAX_HUNTERS = 4;
+ @Property(key = "gameserver.cp.bounty.ap_bonus_percent", defaultValue = "100")
+ public static int CP_BOUNTY_AP_BONUS_PERCENT = 100;
  @Property(key = "gameserver.playerbots.population.faction_home_spawns", defaultValue = "true")
  public static boolean POPULATION_FACTION_HOME = true;
  @Property(key = "gameserver.playerbots.population.unseen_spawn_distance", defaultValue = "200")

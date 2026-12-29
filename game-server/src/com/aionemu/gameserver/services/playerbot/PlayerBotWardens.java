@@ -27,7 +27,7 @@ public final class PlayerBotWardens {
  private static final Set<Integer> DISTRESS_PENDING=ConcurrentHashMap.newKeySet();
  private static final Effect.ForceType WARD=Effect.ForceType.getInstance("ROAD_WARDEN");
  static final long VILLAGE_GRACE_MS=30_000L;
- static final class Aid {int human,corpse;long next,arrived,villageSince;boolean warning,fairWarning;}
+ static final class Aid {int human,corpse;long next,arrived,corpseSince,villageSince;boolean warning,fairWarning;}
  static boolean villageExpired(boolean inField,long villageSince,long now){return !inField && villageSince>0 && now-villageSince>=VILLAGE_GRACE_MS;}
  private static boolean villageGraceExpired(Aid aid,Player h,long now) {
   synchronized(aid) {
@@ -43,7 +43,7 @@ public final class PlayerBotWardens {
   }
  }
  static void responseEnded(Aid aid){aid.human=0;}
- static void clearAid(Player bot){if(bot==null)return;var aid=AID.get(bot.getObjectId());if(aid!=null){aid.human=0;aid.corpse=0;aid.arrived=0;aid.villageSince=0;}}
+ static void clearAid(Player bot){if(bot==null)return;var aid=AID.get(bot.getObjectId());if(aid!=null){aid.human=0;aid.corpse=0;aid.arrived=0;aid.corpseSince=0;aid.villageSince=0;}}
  static void restored(PlayerBotRoadDuty.State s) {
   if(s.career!=PlayerBotRoadDuty.Career.WARDEN)return;var aid=AID.computeIfAbsent(s.session.bot().getObjectId(),k->new Aid());
   aid.warning=Boolean.parseBoolean(s.values.getProperty("escortWarned","false"));aid.fairWarning=Boolean.parseBoolean(s.values.getProperty("fairWarned","false"));
@@ -125,7 +125,7 @@ public final class PlayerBotWardens {
    PlayerBotDynamicEvents.wardenSees(state,human,now);
    if(human.getTarget()==bot && PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.INVITE_RANGE))report(state,human,now);
    if(fighting)continue;
-   if(human.isDead() && !human.getResStatus() && now>=RESCUE_WAIT.getOrDefault(human.getObjectId(),0L) && PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.RESCUE_RANGE) && DEATHS.getOrDefault(human.getObjectId(),0L)>0 && state.visitor==0 && aid.corpse==0)aid.corpse=human.getObjectId();
+   if(human.isDead() && !human.getResStatus() && now>=RESCUE_WAIT.getOrDefault(human.getObjectId(),0L) && PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.RESCUE_RANGE) && DEATHS.getOrDefault(human.getObjectId(),0L)>0 && state.visitor==0 && aid.corpse==0){aid.corpse=human.getObjectId();aid.corpseSince=now;aid.arrived=0;}
    var team=PlayerBotTeams.members(human);
    boolean[] elite={false},monsterFight={false};int[] attackers={0};
    human.getKnownList().forEachNpc(n->{
@@ -205,12 +205,16 @@ public final class PlayerBotWardens {
   }
   if(aid.corpse!=0) {
    var human=World.getInstance().getPlayer(aid.corpse);
-   if(human==null || !human.isDead() || human.getWorldId()!=bot.getWorldId() || human.getInstanceId()!=bot.getInstanceId() || !PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.RESCUE_RANGE)){aid.corpse=0;aid.arrived=0;return false;}
-   if(!PositionUtil.isInRange(bot,human,4)){navigation.approach(human,3);return true;}navigation.stop();if(aid.arrived==0)aid.arrived=now;
+   if(aid.corpseSince==0)aid.corpseSince=now;
+   if(human==null || !human.isDead() || now-aid.corpseSince>30_000L || human.getWorldId()!=bot.getWorldId() || human.getInstanceId()!=bot.getInstanceId() || !PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.RESCUE_RANGE)){aid.corpse=0;aid.arrived=0;aid.corpseSince=0;return false;}
+   if(!PositionUtil.isInRange(bot,human,4)){
+    if(!navigation.approach(human,3) && navigation.routeFailed()){aid.corpse=0;aid.arrived=0;aid.corpseSince=0;return false;}
+    return true;
+   }navigation.stop();if(aid.arrived==0)aid.arrived=now;
    boolean[] hostile={false},monsters={false};human.getKnownList().forEachPlayer(p->{if(!p.isDead() && p.getRace()!=human.getRace() && PositionUtil.isInRange(p,human,PlayerBotWardenConfig.RESCUE_HOSTILE_RANGE))hostile[0]=true;});
    human.getKnownList().forEachNpc(n->{if(!n.isDead() && human.isEnemy(n) && PositionUtil.isInRange(n,human,PlayerBotWardenConfig.RESCUE_HOSTILE_RANGE))monsters[0]=true;});
    if(rescue(true,true,hostile[0],monsters[0],PositionUtil.getDistance(bot,human),now,aid.arrived)) {
-    aid.corpse=0;aid.arrived=0;ThreadPoolManager.getInstance().execute(()->offerRescue(bot,human));
+    aid.corpse=0;aid.arrived=0;aid.corpseSince=0;ThreadPoolManager.getInstance().execute(()->offerRescue(bot,human));
    }
    return true;
   }
@@ -280,6 +284,14 @@ public final class PlayerBotWardens {
    && PlayerBotRoadDuty.recipient(bot,p)).toList();
  }
  public static boolean supportMember(Player bot,Creature target){return target instanceof Player p && supportMembers(bot).contains(p);}
+ private static boolean liveEscort(int humanId,long now) {
+  Integer wardenId=ESCORTS.get(humanId);
+  if(wardenId==null)return false;
+  Player warden=World.getInstance().getPlayer(wardenId);
+  var s=PlayerBotRoadDuty.state(warden);
+  if(s==null || warden==null || warden.isDead() || s.visitor!=humanId || s.escortUntil<=now){ESCORTS.remove(humanId,wardenId);return false;}
+  return true;
+ }
  static void invited(Player human,Player bot) {
   var s=PlayerBotRoadDuty.state(bot);if(s==null)return;
   synchronized(s.session) {
@@ -290,7 +302,7 @@ public final class PlayerBotWardens {
    if(human.getWorldId()!=bot.getWorldId() || human.getInstanceId()!=bot.getInstanceId() || !PositionUtil.isInRange(bot,human,PlayerBotWardenConfig.INVITE_RANGE)) {PacketSendUtility.sendMessage(human,"Move closer to "+bot.getName()+" and invite them again.");return;}
    if(!PlayerBotWardenBeats.field(human.getWorldId(),human.getX(),human.getY(),human.getZ())) {PacketSendUtility.sendMessage(human,"Wardens only serve on the road. Leave the settlement and invite again.");return;}
    if(bot.getController().isInCombat()){PacketSendUtility.sendMessage(human,bot.getName()+" is fighting; ask again when the road is clear.");return;}
-   if(s.visitor!=0 || ESCORTS.containsKey(human.getObjectId())){PacketSendUtility.sendMessage(human,"A Warden can escort one traveller, and you can have one escort at a time.");return;}
+   if(s.visitor!=0 || liveEscort(human.getObjectId(),System.currentTimeMillis())){PacketSendUtility.sendMessage(human,"A Warden can escort one traveller, and you can have one escort at a time.");return;}
    if(ASKING.containsKey(human.getObjectId())){PacketSendUtility.sendMessage(human,"Answer your pending Road Bounty question, or invite again after it expires.");return;}
    if(!PlayerBotRoadBounty.available(human)){start(human,bot,false);return;}
    var response=new RequestResponseHandler<Creature>(bot) {
@@ -351,6 +363,12 @@ public final class PlayerBotWardens {
   var aid=id==null?null:AID.get(id);
   if(aid!=null)synchronized(aid){if(!aid.fairWarning){aid.fairWarning=true;var bot=World.getInstance().getPlayer(id);var s=PlayerBotRoadDuty.state(bot);if(s!=null){s.values.setProperty("fairWarned","true");s.save();}PacketSendUtility.sendMessage(human,"Your team must deal at least "+PlayerBotWardenConfig.FAIR_DAMAGE+"% of the combined damage to earn XP or Road Bounty credit with a Warden.");}}
  }
- static void close(Player bot){var s=PlayerBotRoadDuty.state(bot);if(PlayerBotWardenConfig.ENABLED && s!=null && s.career==PlayerBotRoadDuty.Career.WARDEN && s.visitor!=0)end(s,"Your Warden has returned to duty.");AID.remove(bot.getObjectId());}
+ static void pruneClosed(Set<Integer> liveStateIds) {
+  AID.keySet().removeIf(id->!liveStateIds.contains(id));
+  ESCORTS.entrySet().removeIf(e->!liveStateIds.contains(e.getValue()));
+  RESCUES.entrySet().removeIf(e->!liveStateIds.contains(e.getValue().bot()) || e.getValue().until()<=System.currentTimeMillis());
+ }
+ static void forgetClosed(int id){AID.remove(id);ESCORTS.values().removeIf(v->v==id);RESCUES.values().removeIf(r->r.bot()==id);}
+ static void close(Player bot){int id=bot.getObjectId();var s=PlayerBotRoadDuty.state(bot);if(PlayerBotWardenConfig.ENABLED && s!=null && s.career==PlayerBotRoadDuty.Career.WARDEN && s.visitor!=0)end(s,"Your Warden has returned to duty.");forgetClosed(id);}
  private PlayerBotWardens(){}
 }

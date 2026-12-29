@@ -82,8 +82,8 @@ final class PlayerBotClassRotations {
   boolean moving=bot.getMoveController().isInMove();
   // 1. Available native follow-up (WoW procs and combo follow-ups) before anything else.
   if(PlayerBotSkills.followUp(entry) && PlayerBotSkills.chainAvailable(bot,entry))return 24+tie/7;
-  // 2. Ranged classes stop a melee attacker that has reached them (Concussive Shot / Wing Clip).
-  if(ranged(pc) && control(skill) && target.getTarget()==bot && PositionUtil.isInRange(bot,target,6)
+  // 2. Ranged classes stop a melee attacker that has closed within 10 m (Concussive Shot / Wing Clip / Root; Ranger <= 6 m melee kicks stay guarded above).
+  if(ranged(pc) && control(skill) && target.getTarget()==bot && PositionUtil.isInRange(bot,target,10)
    && !active(skill,effects) && health>15)return 22+tie/7;
   // 3. Keep one weakening debuff up on a healthy target (Hunter's Mark / Sunder Armor).
   if(weakening(skill) && !active(skill,effects) && health>30)return 19+tie/7;
@@ -96,8 +96,12 @@ final class PlayerBotClassRotations {
   // 5. Gunner charged shots (Aimed Shot purpose) only on a healthy target while standing.
   if(skill.getSkillChargeCondition()!=null)return pc==PlayerClass.GUNNER && !moving && health>40 ? 16+tie/7 : 0;
   if(!PlayerBotOffense.instant(skill))return 0;
-  // 6. Fillers: strongest learned damage; instant shots while moving, finishers when low.
+  // 6. Fillers: strongest learned damage; boost burst skills during offensive boosts, CC windows, or execute range.
   double filler=10+tie;
+  if(hasActiveOffensiveBoost(bot))filler+=skill.getCooldown()>=100?2.5:1.0;
+  if(skill.getCooldown()>=100 && (health<35 || target.getEffectController()!=null
+   && (target.getEffectController().isInAnyAbnormalState(AbnormalState.CANT_ATTACK_STATE)
+    || target.getEffectController().isAbnormalSet(AbnormalState.SILENCE))))filler+=2.0;
   if(moving && skill.getDuration()>0)filler-=4;
   if(health<25 && skill.getDuration()==0)filler+=1;
   // Aethertech drains MP to fuel its mech: prefer MP-returning strikes when low.
@@ -105,13 +109,31 @@ final class PlayerBotClassRotations {
    && 100.0*bot.getLifeStats().getCurrentMp()/Math.max(1,bot.getLifeStats().getMaxMp())<40)filler+=3;
   return filler;
  }
+ private static boolean hasActiveOffensiveBoost(Player bot) {
+  if(bot.getEffectController()==null)return false;
+  return bot.getEffectController().getAbnormalEffects().stream()
+   .anyMatch(e->e.getRemainingTimeMillis()>1000 && offensiveBoost(e.getSkillTemplate()));
+ }
 
- /** In-combat self offensive cooldowns (Rapid Fire / Recklessness purpose). NaN = unchanged. */
+ /** In-combat self offensive cooldowns (Rapid Fire / Recklessness) and Songweaver ally MP restoration. NaN = unchanged. */
  static double support(Player bot,Role role,PlayerBotSkills.Entry entry,Creature recipient,boolean combat) {
-  if(!applies(bot.getPlayerClass()) || !combat || recipient!=bot || entry.kind()!=SkillKind.BUFF)return Double.NaN;
-  if(!offensiveBoost(entry.template()))return Double.NaN;
+  if(!applies(bot.getPlayerClass()) || !combat)return Double.NaN;
+  // Songweaver proactively tops up allied healers/casters below 40% MP.
+  if(bot.getPlayerClass()==PlayerClass.BARD && entry.kind()==SkillKind.MANA && recipient instanceof Player ally
+   && !ally.isDead() && PlayerBotDefense.mana(ally)<40) {
+   var allyRole=roleFor(ally.getPlayerClass());
+   if(allyRole==Role.HEALER)return PlayerBotEngine.DISPEL+6;
+   if(allyRole==Role.RANGED && ally.getPlayerClass()!=PlayerClass.RANGER || allyRole==Role.SUPPORT)return PlayerBotEngine.HIGH+4;
+  }
+  if(recipient!=bot || entry.kind()!=SkillKind.BUFF || !offensiveBoost(entry.template()))return Double.NaN;
   // Songweaver keeps healing first: its offensive songs wait while the party needs care.
   if(bot.getPlayerClass()==PlayerClass.BARD && role==Role.HEALER)return Double.NaN;
+  // Don't blow long offensive cooldowns on a nearly dead PvE mob or while out of target reach.
+  var tgt=bot.getTarget();
+  if(tgt instanceof Creature enemy && !enemy.isDead() && bot.isEnemy(enemy)) {
+   if(!(enemy instanceof Player) && PlayerBotDefense.health(enemy)<35)return 0;
+   if(!PositionUtil.isInRange(bot,enemy,bot.getPlayerClass()==PlayerClass.RIDER?15:30,false))return 0;
+  }
   return 18;
  }
  private PlayerBotClassRotations() {}

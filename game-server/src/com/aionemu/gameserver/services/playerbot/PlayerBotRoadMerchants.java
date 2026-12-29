@@ -126,8 +126,11 @@ public final class PlayerBotRoadMerchants {
   return Math.min(limit,low+random.nextInt(high-low+1));
  }
  private record CachedMarketPrice(long price,long expiresAt) {}
+ private record StockEntry(int map,Race race,Set<Integer> items) {}
  private static final long MARKET_PRICE_TTL_MS=300_000L;
  private static final Map<Integer,CachedMarketPrice> MARKET_PRICE_CACHE=new ConcurrentHashMap<>();
+ private static final Map<Integer,StockEntry> STOCK_SNAPSHOT=new ConcurrentHashMap<>();
+ private static final java.util.concurrent.atomic.AtomicBoolean PRICE_REFRESH_BUSY=new java.util.concurrent.atomic.AtomicBoolean();
  private static final String[] REGIONAL_SIGNS={
   "Fresh dungeon drops, fair prices",
   "Selling leftover loot after farming",
@@ -197,17 +200,23 @@ public final class PlayerBotRoadMerchants {
  }
  private static Set<Integer> peerStockItems(PlayerBotRoadDuty.State self) {
   if(!PlayerBotMerchantConfig.PREFER_UNIQUE_STOCK || self.route==null)return Set.of();
+  int selfId=self.session.bot().getObjectId(),map=self.route.map();Race race=self.route.race();
   var out=new HashSet<Integer>();
-  for(var other:PlayerBotRoadDuty.all()) {
-   if(other==self || other.career!=PlayerBotRoadDuty.Career.MERCHANT || other.route==null)continue;
-   if(other.route.map()!=self.route.map() || other.route.race()!=self.route.race())continue;
-   var bot=other.session.bot();
-   for(String key:other.values.stringPropertyNames())if(key.startsWith("stock.")) {
-    var item=bot.getInventory().getItemByObjId(Integer.parseInt(key.substring(6)));
-    if(item!=null)out.add(item.getItemId());
-   }
+  for(var entry:STOCK_SNAPSHOT.entrySet()) {
+   if(entry.getKey()==selfId)continue;
+   var snap=entry.getValue();
+   if(snap.map()==map && snap.race()==race)out.addAll(snap.items());
   }
   return out;
+ }
+ private static void recordStockSnapshot(PlayerBotRoadDuty.State s) {
+  if(s.route==null){STOCK_SNAPSHOT.remove(s.session.bot().getObjectId());return;}
+  var bot=s.session.bot();var ids=new HashSet<Integer>();
+  for(String key:s.values.stringPropertyNames())if(key.startsWith("stock.")) {
+   var item=bot.getInventory().getItemByObjId(Integer.parseInt(key.substring(6)));
+   if(item!=null)ids.add(item.getItemId());
+  }
+  STOCK_SNAPSHOT.put(bot.getObjectId(),new StockEntry(s.route.map(),s.route.race(),Set.copyOf(ids)));
  }
  private static void refreshMarketPrices(List<Item> goods) {
   long now=System.currentTimeMillis();
@@ -216,17 +225,26 @@ public final class PlayerBotRoadMerchants {
    var cached=MARKET_PRICE_CACHE.get(item.getItemId());
    if(cached==null || cached.expiresAt()<=now)stale.add(item);
   }
-  if(stale.isEmpty())return;
+  if(stale.isEmpty() || !PRICE_REFRESH_BUSY.compareAndSet(false,true))return;
   if(MARKET_PRICE_CACHE.size()>4096)MARKET_PRICE_CACHE.entrySet().removeIf(e->e.getValue().expiresAt()<=now);
+  var batch=List.copyOf(stale);
   try {
-   var quoted=CentralMarketService.liveUnitPrices(stale);
-   long exp=now+MARKET_PRICE_TTL_MS;
-   for(var item:stale) {
-    long live=quoted.getOrDefault(item.getObjectId(),0L);
-    MARKET_PRICE_CACHE.put(item.getItemId(),new CachedMarketPrice(live>0?live:0L,exp));
-   }
-  } catch(RuntimeException ignored) {
-   // Central Market unavailable (e.g. offline checks or disabled): fall back cleanly to appraisal prices.
+   com.aionemu.gameserver.utils.ThreadPoolManager.getInstance().execute(()->{
+    try {
+     var quoted=CentralMarketService.liveUnitPrices(batch);
+     long exp=System.currentTimeMillis()+MARKET_PRICE_TTL_MS;
+     for(var item:batch) {
+      long live=quoted.getOrDefault(item.getObjectId(),0L);
+      MARKET_PRICE_CACHE.put(item.getItemId(),new CachedMarketPrice(live>0?live:0L,exp));
+     }
+    } catch(RuntimeException ignored) {
+     // Central Market unavailable (e.g. offline checks or disabled): fall back cleanly to appraisal prices.
+    } finally {
+     PRICE_REFRESH_BUSY.set(false);
+    }
+   });
+  } catch(RuntimeException error) {
+   PRICE_REFRESH_BUSY.set(false);
   }
  }
  /** Price of one unit; a stack sells at this price for each unit taken. */
@@ -265,8 +283,8 @@ public final class PlayerBotRoadMerchants {
     pruned=true;
    }
   }
-  if(now<restock && !grown && !pruned)return;
-  if(choices.isEmpty()){s.values.setProperty("restockAt",Long.toString(now+3600000));s.save();return;}
+  if(now<restock && !grown && !pruned){recordStockSnapshot(s);return;}
+  if(choices.isEmpty()){recordStockSnapshot(s);s.values.setProperty("restockAt",Long.toString(now+3600000));s.save();return;}
   // An offline/restarted actor replays the same cycle instead of fishing for a different rare roll.
   long cycle=restock==0?0:restock/3600000;
   var random=new Random(((long)bot.getObjectId()<<32)^cycle^0x52b9ad4cL);
@@ -303,6 +321,7 @@ public final class PlayerBotRoadMerchants {
    s.values.setProperty("restockAt",Long.toString(now+PlayerBotMerchantConfig.RESTOCK_HOURS*3600000L));
    s.values.setProperty("stockCapacity",Integer.toString(capacity));
   }
+  recordStockSnapshot(s);
   s.save();
  }
  private static List<Item> stock(PlayerBotRoadDuty.State s) {
@@ -340,6 +359,7 @@ public final class PlayerBotRoadMerchants {
   PrivateStoreService.openPlayerBotStore(bot,store,sign(s));
  }
  static void close(Player bot){if(bot.hasStore())PrivateStoreService.closePrivateStore(bot);}
+ static void forget(int botId){STOCK_SNAPSHOT.remove(botId);SERVING.remove(botId);}
  /** Out of combat, a merchant with its shop open or a traveller in front of it keeps still: no skills, no mech, no drawn weapon. */
  static boolean serving(Player bot) {
   if(!bot.hasStore()) {

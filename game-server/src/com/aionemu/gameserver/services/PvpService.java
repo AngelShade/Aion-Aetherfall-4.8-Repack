@@ -134,9 +134,13 @@ public class PvpService {
 			}
 			updateKillQuests(killers, victim);
 			if (killers.contains(winner)) { // rewards for winner only (group members are ignored)
+				int bountyAp = sameAccount(winner, victim) ? 0
+					: ConquerorAndProtectorService.getInstance().bountyApBonus(winner, victim);
 				ConquerorAndProtectorService.getInstance().onKill(winner, victim);
 				EventService.getInstance().onPvpKill(winner, victim);
 				SeasonPassService.onPvpKill(winner, victim);
+				if (bountyAp > 0)
+					AbyssPointsService.addAp(winner, victim, bountyAp);
 			}
 		}
 
@@ -313,9 +317,18 @@ public class PvpService {
 		return xpRewards;
 	}
 
+	private static boolean sameAccount(Player a, Player b) {
+		return a != null && b != null && a.getAccount() != null && b.getAccount() != null
+			&& a.getAccount().getId() == b.getAccount().getId();
+	}
+
 	private void updateKillQuests(List<Player> killers, Player victim) {
+		if (victim.isPlayerBot() && !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_KILL_QUESTS)
+			return;
 		List<ZoneInstance> zones = victim.findZones();
 		for (Player p : killers) {
+			if (sameAccount(p, victim) || p.isPlayerBot() && !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_KILL_QUESTS)
+				continue;
 			for (ZoneInstance zone : zones)
 				QuestEngine.getInstance().onKillInZone(new QuestEnv(victim, p, 0), zone);
 			QuestEngine.getInstance().onKillInWorld(new QuestEnv(victim, p, 0), victim.getWorldId());

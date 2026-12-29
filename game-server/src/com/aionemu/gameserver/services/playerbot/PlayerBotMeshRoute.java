@@ -170,6 +170,18 @@ final class PlayerBotMeshRoute implements AutoCloseable {
         var cell=LEARNED.get(learnedCell(world,spot[0],spot[1]));
         if(cell!=null && cell.remove(spot)){
             LEARNED_COUNT.updateAndGet(n->Math.max(0,n-1));
+            var order=LEARNED_ORDER.get(world);
+            if(order!=null){
+                synchronized(order){
+                    int idx=order.indexOf(spot);
+                    if(idx>=0){
+                        order.remove(idx);
+                        synchronized(TAGGED){
+                            for(var done:TAGGED.values())done.updateAndGet(v->v>idx?v-1:v);
+                        }
+                    }
+                }
+            }
             LEARNED_DIRTY_COMPACT.set(true);
             count("note: self-healed false-positive learned spot");
         }
@@ -199,7 +211,7 @@ final class PlayerBotMeshRoute implements AutoCloseable {
     static final int LEARNED_AREA=1;
     // Spots per map in learning order; each loaded mesh remembers how many it has tagged.
     private static final java.util.concurrent.ConcurrentHashMap<Integer,List<float[]>> LEARNED_ORDER=new java.util.concurrent.ConcurrentHashMap<>();
-    private static final Map<NavMesh,int[]> TAGGED=java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final Map<NavMesh,java.util.concurrent.atomic.AtomicInteger> TAGGED=java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     /**
      * Detour area marking (WoW/Recast dtPoly area): polygons touching a learned
      * spot carry LEARNED_AREA, so route cost only does the exact spot lookup on
@@ -209,10 +221,10 @@ final class PlayerBotMeshRoute implements AutoCloseable {
     private static void tagLearned(int world,NavMesh mesh,NavMeshQuery query){
         if(!PlayerBotConfig.NAVMESH_LEARN_BLOCKS)return;
         var order=LEARNED_ORDER.get(world);if(order==null)return;
-        int[] done=TAGGED.computeIfAbsent(mesh,k->new int[1]);
+        var done=TAGGED.computeIfAbsent(mesh,k->new java.util.concurrent.atomic.AtomicInteger());
         List<float[]> fresh;
         synchronized(done){
-            synchronized(order){if(done[0]>=order.size())return;fresh=new ArrayList<>(order.subList(done[0],order.size()));done[0]=order.size();}
+            synchronized(order){int cur=done.get();if(cur>=order.size())return;fresh=new ArrayList<>(order.subList(cur,order.size()));done.set(order.size());}
             var all=new DefaultQueryFilter();float[] extents={1.5f,2,1.5f};
             for(float[] p:fresh)query.queryPolygons(new float[]{p[0],p[2],p[1]},extents,all,(tile,poly,ref)->poly.setArea(LEARNED_AREA));
         }

@@ -17,7 +17,7 @@ import com.aionemu.gameserver.utils.time.ServerTime;
 public class PvPArenaService {
 
 	public static boolean isPvPArenaAvailable(Player player, AutoGroupType agt) {
-		if (AutoGroupConfig.START_TIME_ENABLE && !checkTime(agt)) {
+		if (!AutoGroupConfig.ARENAS_OPEN_24_7 && AutoGroupConfig.START_TIME_ENABLE && !checkTime(agt)) {
 			PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_MSG_INSTANCE_CLOSED_TIME(agt.getTemplate().getInstanceMapId()));
 			return false;
 		}

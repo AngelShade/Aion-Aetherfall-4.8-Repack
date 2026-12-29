@@ -3,6 +3,7 @@ package com.aionemu.gameserver.controllers;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.aionemu.gameserver.configs.main.CustomConfig;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.gameobjects.player.RequestResponseHandler;
@@ -165,7 +166,7 @@ public class RVController extends NpcController {
 			return false;
 		}
 
-		if (isVortex && getUsedEntries() >= getMaxEntries()) {
+		if (isVortex && !CustomConfig.RIFT_UNLIMITED_ENTRIES && getUsedEntries() >= getMaxEntries()) {
 			return false;
 		}
 
@@ -175,17 +176,18 @@ public class RVController extends NpcController {
 	/** AI uses the same ordinary-rift admission and entry accounting as a client acceptance. */
 	public synchronized boolean canPlayerBotEnter(Player player) {
 		return player.isWorldBot() && isMaster && !isVortex && slave!=null && slave.isSpawned()
-			&& player.getOppositeRace()==riftTemplate.getDestination() && usedEntries<maxEntries
+			&& player.getOppositeRace()==riftTemplate.getDestination() && (CustomConfig.RIFT_UNLIMITED_ENTRIES || usedEntries<maxEntries)
 			&& player.getWorldId()==getOwner().getWorldId() && player.getInstanceId()==getOwner().getInstanceId()
 			&& player.getLevel()>=minLevel && player.getLevel()<=maxLevel && isAccepting && getOwner().isSpawned();
 	}
 
 	public synchronized boolean enterPlayerBot(Player player) {
+		// Match human onDialogRequest/onAccept: rift portal meshes frequently fail GeoService.canSee() even at <5 m.
 		if (!canPlayerBotEnter(player) || player.isDead() || player.getController().isInCombat()
 			|| !player.canPerformMove() || player.isCasting() || player.isTrading()
 			|| !player.getKnownList().sees(getOwner()) || !player.canSee(getOwner())
 			|| !com.aionemu.gameserver.utils.PositionUtil.isInRange(player,getOwner(),5)
-			|| !com.aionemu.gameserver.world.geo.GeoService.getInstance().canSee(player,getOwner()) || !onAccept(player)) return false;
+			|| !onAccept(player)) return false;
 		TeleportService.teleportTo(player,slaveSpawnTemplate.getWorldId(),slaveSpawnTemplate.getX(),slaveSpawnTemplate.getY(),slaveSpawnTemplate.getZ());
 		if (!player.isSpawned() || player.getWorldId()!=slaveSpawnTemplate.getWorldId()
 			|| com.aionemu.gameserver.utils.PositionUtil.getDistance(player,slaveSpawnTemplate.getX(),slaveSpawnTemplate.getY(),slaveSpawnTemplate.getZ())>5) return false;
@@ -251,6 +253,8 @@ public class RVController extends NpcController {
 	}
 
 	public int getRemainTime() {
+		if (!isVortex && CustomConfig.RIFT_ALWAYS_OPEN)
+			return 3600;
 		return deSpawnedTime - (int) (System.currentTimeMillis() / 1000);
 	}
 

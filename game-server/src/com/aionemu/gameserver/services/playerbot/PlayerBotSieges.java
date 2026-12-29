@@ -116,8 +116,9 @@ public final class PlayerBotSieges {
   if (loc instanceof AgentLocation) return PlayerBotConfig.PVP_SIEGE_AGENTS;
   if (loc instanceof OutpostLocation) return PlayerBotConfig.PVP_SIEGE_OUTPOSTS;
   if (loc instanceof ArtifactLocation) {
-   return PlayerBotConfig.PVP_SIEGE_ARTIFACT_ASSAULTS && PlayerBotConfig.PVP_SIEGE_ARTIFACT_SQUAD > 0
-    && BalaurAssaultService.getInstance().isArtifactAssaultActive(loc.getLocationId());
+   return (PlayerBotConfig.PVP_SIEGE_ARTIFACT_ASSAULTS && PlayerBotConfig.PVP_SIEGE_ARTIFACT_SQUAD > 0
+     && BalaurAssaultService.getInstance().isArtifactAssaultActive(loc.getLocationId()))
+    || com.aionemu.gameserver.services.siege.DynamicFortressSiegeService.getInstance().isActiveHoldArtifact(loc.getLocationId());
   }
   return false;
  }
@@ -162,6 +163,10 @@ public final class PlayerBotSieges {
     if (art != null && service.isSiegeInProgress(id)) out.add(art);
    }
   }
+  for (int id : com.aionemu.gameserver.services.siege.DynamicFortressSiegeService.getInstance().activeHoldArtifactIds()) {
+   var art = service.getArtifacts().get(id);
+   if (art != null && service.isSiegeInProgress(id) && !out.contains(art)) out.add(art);
+  }
   return out;
  }
  static boolean inSiegeTeam(Player bot) { return bot != null && SIEGE_MEMBERS.containsKey(bot.getObjectId()); }
@@ -185,6 +190,25 @@ public final class PlayerBotSieges {
  }
  static boolean activeForFortress(Player bot, int siegeId) {
   return bot != null && bot.isWorldBot() && assignedSiege(bot) == siegeId;
+ }
+ static int artifactAssignedTotal(Race race) {
+  int count = 0;
+  var service = SiegeService.getInstance();
+  for (var e : ASSIGNED.entrySet()) {
+   if (!(service.getSiegeLocation(e.getValue()) instanceof ArtifactLocation)) continue;
+   Player p = World.getInstance().getPlayer(e.getKey());
+   if (p != null && p.getRace() == race) count++;
+  }
+  return count;
+ }
+ private static int assignedCount(int siegeId, Race race) {
+  int count = 0;
+  for (var e : ASSIGNED.entrySet()) {
+   if (e.getValue() != siegeId) continue;
+   Player p = World.getInstance().getPlayer(e.getKey());
+   if (p != null && p.getRace() == race) count++;
+  }
+  return count;
  }
  static void assign(Player bot, int siegeId) {
   if (bot == null || siegeId <= 0) return;
@@ -366,6 +390,11 @@ public final class PlayerBotSieges {
    if (!isUnreachable(bot, n, now)) reachable.add(n);
   }
   if (!reachable.isEmpty()) pool = reachable;
+  var sameElev = new ArrayList<Npc>(pool.size());
+  for (var n : pool) {
+   if (Math.abs(n.getZ() - bot.getZ()) <= 12f) sameElev.add(n);
+  }
+  if (!sameElev.isEmpty()) pool = sameElev;
   int bestPrio = Integer.MAX_VALUE;
   var focused = new ArrayList<Npc>();
   for (var n : pool) {
@@ -458,17 +487,38 @@ public final class PlayerBotSieges {
   }
   return false;
  }
- /** Land flying siege bots when engaged near real ground objectives (never onto the fortress shield dome). */
+ /** Land flying siege bots when engaged near real ground objectives, or take off in Reshanta for vertical LOS-blocked targets. */
  static boolean landForCombat(Player bot, Creature target) {
-  if (!enabled() || bot == null || !bot.isFlying() || bot.isDead() || bot.isCasting() || !activeParticipant(bot)) return false;
+  if (!enabled() || bot == null || bot.isDead() || bot.isCasting() || !activeParticipant(bot)) return false;
   var geo = GeoService.getInstance();
+  if (!bot.isFlying()) {
+   // Mode A fix: grounded bot below an elevated pillar/ledge defender (e.g. +21..24m overhead, LOS blocked):
+   // fly up in Reshanta if allowed, otherwise mark unreachable so combat switches to a reachable enemy.
+   if (target != null && PositionUtil.isInRange(bot, target, RANGE)
+    && Math.abs(target.getZ() - bot.getZ()) > 18f && !geo.canSee(bot, target)) {
+    long now = System.currentTimeMillis();
+    if (bot.getWorldId() == RESHANTA_MAP && bot.getFlyReuseTime() <= now
+     && bot.getLifeStats().getCurrentFp() * 100 / Math.max(1, bot.getLifeStats().getMaxFp()) >= 30
+     && bot.getFlyController().startFly(true, false)) {
+     IgnoreProperties ignore = flightIgnore(bot);
+     if (steerFlight(bot, target.getX(), target.getY(), target.getZ() + 2f, target.getZ(), ignore)) {
+      STUCK_FLIGHT.remove(bot.getObjectId());
+      FLIGHTS.incrementAndGet();
+      return true;
+     }
+     bot.getFlyController().endFly(true);
+    }
+    markUnreachable(bot, target, now);
+   }
+   return false;
+  }
   float groundHere = realGroundBelow(geo, bot.getWorldId(), bot.getX(), bot.getY(), bot.getZ(), 30f);
   boolean safeGround = Float.isFinite(groundHere) && Math.abs(bot.getZ() - groundHere) <= 25f
    && geo.isPlayerBotLanding(bot.getWorldId(), 1, bot.getX(), bot.getY(), groundHere);
   boolean canLandHere = safeGround;
   if (canLandHere && target != null) {
    if (!PositionUtil.isInRange(bot, target, RANGE)) canLandHere = false;
-   else if (Math.abs(target.getZ() - groundHere) > 18f) canLandHere = false;
+   else if (Math.abs(target.getZ() - groundHere) > 18f || !geo.canSee(bot, target)) canLandHere = false;
   } else if (canLandHere) {
    int siegeId = assignedSiege(bot);
    var center = anchor(siegeId);
@@ -999,6 +1049,10 @@ public final class PlayerBotSieges {
   var rallies = rallySpots(siegeId, bot.getRace(), loc.getWorldId(), center[0], center[1], center[2]);
   if (rallies.isEmpty()) return false;
   var chosen = rallies.get(Math.floorMod(bot.getObjectId(), rallies.size()));
+  for (int i = 0; i < rallies.size(); i++) {
+   var cand = rallies.get(Math.floorMod(bot.getObjectId() + i, rallies.size()));
+   if (!PlayerBotWorldPlacement.nearHuman(cand.map(), cand.x(), cand.y(), cand.z())) { chosen = cand; break; }
+  }
   bot.getMoveController().abortMove();
   bot.getFlyController().endFly(true);
   bot.getLifeStats().triggerFpRestore();
@@ -1039,7 +1093,8 @@ public final class PlayerBotSieges {
    TRIPS.remove(id); return false;
   }
   boolean mapActive = detached() && fortressFight || PlayerBotWorldActivity.occupied(bot);
-  if (bot.isInInstance() || (bot.getCurrentTeam() != null && !inSiegeTeam(bot)) || !mapActive) {
+  if (bot.isInInstance() || (bot.getCurrentTeam() != null && !inSiegeTeam(bot)) || !mapActive
+   || PlayerBotBases.hasActiveTrip(id) && !assigned) {
    TRIPS.remove(id); return false;
   }
   var trip = TRIPS.get(id);
@@ -1060,9 +1115,14 @@ public final class PlayerBotSieges {
      trip = new Trip(forced, spot[0], spot[1], spot[2], now);
     }
    } else {
-    for (var loc : activeLocations()) {
+    var locs = new ArrayList<>(activeLocations());
+    locs.sort(Comparator.comparingInt(l -> l instanceof ArtifactLocation ? 1 : 0));
+    for (var loc : locs) {
      if (loc.getWorldId() != bot.getWorldId()) continue;
      int locId = loc.getLocationId();
+     int cap = capFor(loc);
+     if (cap <= 0 || assignedCount(locId, bot.getRace()) >= cap) continue;
+     if (loc instanceof ArtifactLocation && artifactAssignedTotal(bot.getRace()) >= cap) continue;
      boolean isFortress = loc instanceof FortressLocation;
      boolean isAgent = loc instanceof AgentLocation;
      if (!pvpLeaning && !isAgent && !(isFortress && PlayerBotConfig.PVP_SIEGE_FORTRESS_ALL)) continue;
@@ -1251,7 +1311,7 @@ public final class PlayerBotSieges {
    }
   }
   SIEGE_MEMBERS.entrySet().removeIf(e -> {
-   if (!service.isSiegeInProgress(e.getValue())) return true;
+   if (!isLocationActive(e.getValue())) return true;
    var p = World.getInstance().getPlayer(e.getKey());
    return p == null || !p.isInAlliance();
   });
@@ -1298,9 +1358,12 @@ public final class PlayerBotSieges {
    if (!s.autonomous() || s.closing() || !bot.isSpawned() || bot.isDead() || bot.getRace() != race
     || bot.getWorldId() != worldId || bot.getInstanceId() != 1 || bot.isInInstance() || bot.isInTeam()
     || !levelEligible(bot.getLevel(), bossLvl) || PlayerBotFindGroup.committed(bot) || PlayerBotRoadDuty.assigned(bot)
+    || PlayerBotBases.hasActiveTrip(bot.getObjectId()) || s.worldExcursion() && assignedSiege(bot) != siegeId
     || DynamicEventService.eventOf(bot) != null || DuelService.getInstance().isDueling(bot)) continue;
    if (assignedSiege(bot) == siegeId || PositionUtil.getDistance(bot, center[0], center[1], center[2]) <= GROUP_RADIUS) {
     if (assignedSiege(bot) == 0 && PositionUtil.getDistance(bot, center[0], center[1], center[2]) <= GROUP_RADIUS) {
+     var loc = SiegeService.getInstance().getSiegeLocation(siegeId);
+     if (loc instanceof ArtifactLocation && (!PlayerBotLeanings.pvp(bot) || artifactAssignedTotal(race) >= cap)) continue;
      if (currentForceSize(force) + free.size() < cap) assign(bot, siegeId);
      else continue;
     }

@@ -334,14 +334,26 @@ final class PlayerBotWorldActivities {
   var alternatives=upgrade?PlayerBotUpgradeHunts.candidates(bot):new PlayerBotUpgradeHunts.Candidates(List.of(),Set.of());
   var hunts=alternatives.hunts().stream().filter(h->GOAL_CLAIMS.getOrDefault(h.npc(),s)==s).toList();
   // Goals are refreshed after a bot first decides, so having none yet costs a short wait, not the whole interval.
-  HUNT_CHECKS.incrementAndGet();
-  for(var reason:candidates.rejected())HUNT_REJECTIONS.get(reason).incrementAndGet();
-  for(var reason:alternatives.rejected())if(!candidates.rejected().contains(reason))HUNT_REJECTIONS.get(reason).incrementAndGet();
+  // When the near-term upgrade search was deferred (or its index is still warming), don't log a false failure yet.
+  boolean upgradePending=upgrade && !PlayerBotUpgradeHunts.warm();
+  if(!deferred && !upgradePending) {
+   HUNT_CHECKS.incrementAndGet();
+   // Only count rejections when neither a saved solo hunt nor a near-term upgrade hunt was available.
+   if(npcs.isEmpty() && hunts.isEmpty()) {
+    for(var reason:candidates.rejected())HUNT_REJECTIONS.get(reason).incrementAndGet();
+    for(var reason:alternatives.rejected())if(!candidates.rejected().contains(reason))HUNT_REJECTIONS.get(reason).incrementAndGet();
+   }
+  }
   if(npcs.size()<solo.size() || hunts.size()<alternatives.hunts().size())HUNT_CLAIMED.incrementAndGet();
   // Preserve the existing saved-goal help nomination independently of the near-term fallback.
   if(!candidates.help().isEmpty() && candidates.solo().stream().noneMatch(npc->GOAL_CLAIMS.getOrDefault(npc,s)==s))PlayerBotFindGroup.requestGoalHelp(bot);
   if(npcs.isEmpty() && hunts.isEmpty()){
-   s.goalHunt=null;s.nextGoalHunt=now+60000;return null;
+   // Back off 5 min after a full empty upgrade check, or 10 min when saved goals are static non-world/instance-only misses.
+   long backoff=upgrade && !upgradePending?300000L:60000L;
+   if(upgrade && !upgradePending && candidates.solo().isEmpty() && candidates.help().isEmpty() && !candidates.rejected().isEmpty()
+    && candidates.rejected().stream().allMatch(r->r==PlayerBotGoalHunts.Fit.NO_MONSTER_SOURCE
+     || r==PlayerBotGoalHunts.Fit.ONLY_INSTANCES || r==PlayerBotGoalHunts.Fit.NO_WORLD_PLACE))backoff=600000L;
+   s.goalHunt=null;s.nextGoalHunt=now+backoff;return null;
   }
   // Phase 4: hunters hunt more often, questers less; the next quest step still follows when no hunt is due.
   s.nextGoalHunt=now+(long)(Math.max(60,com.aionemu.gameserver.configs.main.PlayerBotEconomyConfig.WORLD_GOALS_HUNT_INTERVAL_SECONDS)*1000L*PlayerBotLeanings.pace(bot,PlayerBotLeanings.Activity.HUNT));
@@ -436,7 +448,7 @@ final class PlayerBotWorldActivities {
   return template.canInteract() && (npc.getRace()==bot.getRace() || npc.getRace()==com.aionemu.gameserver.model.Race.PC_ALL);
  }
  private static Goal rpg(Player bot,State s,long now) {
-  var choices=new ArrayList<Goal>();var hosts=new HashMap<Goal,Npc>();var shops=new ArrayList<Player>();var peers=new ArrayList<Player>();s.rpgArea=false;
+  var choices=new ArrayList<Goal>();var townChoices=new ArrayList<Goal>();var hosts=new HashMap<Goal,Npc>();var shops=new ArrayList<Player>();var peers=new ArrayList<Player>();s.rpgArea=false;
   var claims=rpgClaims(bot,s);int visitors=Math.max(1,com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_VISITORS_PER_NPC);
   boolean enabled=com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_ENABLED;
   bot.getKnownList().forEachNpc(n->{
@@ -444,12 +456,15 @@ final class PlayerBotWorldActivities {
    boolean service=serviceNpc(bot,n);
    if(service && distance<=100)s.rpgArea=true;
    if(!enabled || distance>RPG_TOWN_RANGE || Math.abs(n.getZ()-bot.getZ())>RPG_TOWN_Z_BAND)return;
-   if(!service && !(s.rpgArea && townNpc(bot,n)))return;
+   boolean town=!service && townNpc(bot,n);
+   if(!service && !town)return;
    var p=new PlayerBotWorldTravel.Place(n.getWorldId(),n.getNpcId(),n.getX(),n.getY(),n.getZ());
    var candidate=new Goal(0,PlayerBotQuestRoutes.Kind.CONVERSATION,p,distance);
    if(s.excluded.getOrDefault(key(candidate),0L)<=now && s.excluded.getOrDefault(rpgKey(p),0L)<=now
-    && rpgVisitors(claims,p)<visitors){choices.add(candidate);hosts.put(candidate,n);}
+    && rpgVisitors(claims,p)<visitors){(service?choices:townChoices).add(candidate);hosts.put(candidate,n);}
   });
+  // Include town NPCs encountered before the first service NPC within 100 m.
+  if(s.rpgArea)choices.addAll(townChoices);
   if(enabled && s.rpgArea) {
    bot.getKnownList().forEachPlayer(p->{
     if(p==bot || p.isDead() || !p.isSpawned()
@@ -457,12 +472,12 @@ final class PlayerBotWorldActivities {
     if(Math.abs(p.getZ()-bot.getZ())>RPG_TOWN_Z_BAND || PositionUtil.getDistance(bot,p)>RPG_TOWN_RANGE)return;
     if(p.isPlayerBot() && p.hasStore()) {
      if(s.excluded.getOrDefault("shop:"+p.getObjectId(),0L)<=now
-      && rpgVisitors(claims,new PlayerBotWorldTravel.Place(p.getWorldId(),p.getObjectId(),p.getX(),p.getY(),p.getZ()))<visitors)shops.add(p);
+      && rpgVisitors(claims,new PlayerBotWorldTravel.Place(p.getWorldId(),p.getObjectId(),p.getX(),p.getY(),p.getZ()),true)<visitors)shops.add(p);
     } else if(!p.hasStore() && !p.getController().isInCombat() && !p.getMoveController().isInMove()
      && (!p.isPlayerBot() && p.isOnline() || p.isPlayerBot())
      && PositionUtil.getDistance(bot,p)>=3.5 && PositionUtil.getDistance(bot,p)<=45
      && s.excluded.getOrDefault("social:"+p.getObjectId(),0L)<=now
-     && rpgVisitors(claims,new PlayerBotWorldTravel.Place(p.getWorldId(),p.getObjectId(),p.getX(),p.getY(),p.getZ()))<Math.min(2,visitors)) {
+     && rpgVisitors(claims,new PlayerBotWorldTravel.Place(p.getWorldId(),p.getObjectId(),p.getX(),p.getY(),p.getZ()),true)<Math.min(2,visitors)) {
      peers.add(p);
     }
    });
@@ -540,7 +555,9 @@ final class PlayerBotWorldActivities {
   * Pinned MovementAction::MoveNear offsets its target by GetFollowAngle(), which is 0 for every ungrouped bot, so
   * upstream stacks them as well. Spots facing the NPC come first; each must be clear of standing players and of
   * spots other visitors hold, on native ground within 1 m of the NPC's floor and in native sight of the NPC. */
- record RpgClaim(PlayerBotWorldTravel.Place npc,PlayerBotWorldTravel.Place spot) {}
+ record RpgClaim(PlayerBotWorldTravel.Place npc,PlayerBotWorldTravel.Place spot,boolean player) {
+  RpgClaim(PlayerBotWorldTravel.Place npc,PlayerBotWorldTravel.Place spot){this(npc,spot,false);}
+ }
  static final int RPG_SLOTS=8;
  /** Visitors keep at least this far apart, centre to centre, in metres. */
  static final float RPG_SPACING=1.6f;
@@ -560,13 +577,16 @@ final class PlayerBotWorldActivities {
   for(var o:STATES.values()){
    var npc=o.rpgNpc;var g=o.goal;
    if(o==self || npc==null || g==null || npc.map()!=bot.getWorldId() || PositionUtil.getDistance(bot,npc.x(),npc.y(),npc.z())>130)continue;
-   claims.add(new RpgClaim(npc,g.place()));
+   claims.add(new RpgClaim(npc,g.place(),o.rpgShopPlayer!=0 || o.rpgSocialPlayer!=0));
   }
   return claims;
  }
  static int rpgVisitors(List<RpgClaim> claims,PlayerBotWorldTravel.Place npc){
+  return rpgVisitors(claims,npc,false);
+ }
+ static int rpgVisitors(List<RpgClaim> claims,PlayerBotWorldTravel.Place npc,boolean player){
   int count=0;
-  for(var c:claims)if(c.npc().npc()==npc.npc() && Math.hypot(c.npc().x()-npc.x(),c.npc().y()-npc.y())<1)count++;
+  for(var c:claims)if(c.player()==player && c.npc().npc()==npc.npc() && Math.hypot(c.npc().x()-npc.x(),c.npc().y()-npc.y())<1)count++;
   return count;
  }
  /** Cooldown key for one service NPC spawn, whichever spot beside it the visit used. */
@@ -680,6 +700,18 @@ final class PlayerBotWorldActivities {
    else if(visited!=null)s.excluded.put(rpgKey(visited),now+Math.max(30000L,com.aionemu.gameserver.configs.main.PlayerBotConfig.WORLD_RPG_REVISIT_MS));
    s.excluded.put(key(s.goal),now+30000);goal(s,null);s.nextScan=0;navigation.stop();return;
   }
+  if(s.goal!=null && s.goal==s.rpg && (s.rpgShopPlayer!=0 || s.rpgSocialPlayer!=0) && s.rpgUntil==0) {
+   int targetId=s.rpgShopPlayer!=0?s.rpgShopPlayer:s.rpgSocialPlayer;
+   var spot=s.goal.place();
+   boolean[] stillValid={false};
+   bot.getKnownList().forEachPlayer(p->{
+    if(!stillValid[0] && p.getObjectId()==targetId && p.isSpawned() && !p.isDead()
+     && (s.rpgShopPlayer==0 || p.hasStore()) && PositionUtil.getDistance(p,spot.x(),spot.y(),spot.z())<=8)stillValid[0]=true;
+   });
+   if(!stillValid[0]){
+    s.excluded.put((s.rpgShopPlayer!=0?"shop:":"social:")+targetId,now+30000);goal(s,null);s.nextScan=0;navigation.stop();
+   }
+  }
   if(s.goal!=null && s.goal.quest()!=0 && !PlayerBotQuestRoutes.ids(bot,bot,s.goal.quest(),s.goal.kind()).contains(s.goal.place().npc())){goal(s,null);s.nextScan=0;}
    var point=s.goal==null?null:new PlayerBotNavigation.Point(s.goal.place().x(),s.goal.place().y(),s.goal.place().z());
    boolean routeEnd=point!=null && bot.getWorldId()==s.goal.place().map() && navigation.atWholeRouteEnd(point);
@@ -714,7 +746,7 @@ final class PlayerBotWorldActivities {
    if(navigation.transportCongested()){s.excluded.put(key(s.goal),now+45000);goal(s,null);s.nextScan=0;navigation.stop();return;}
    boolean waiting=navigation.waitingForTerrainWork() || navigation.waitingForTransport();
    if(!waiting && navigation.progressing(now)){s.lastProgress=now;s.noActivitySince=0;s.failedTravel=false;s.travelClock.reset();}
-   if(s.travelClock.stalled(now,s.lastProgress,waiting)){s.failedTravel=true;s.excluded.put(key(s.goal),now+120000);if(s.goal==s.rpg && s.rpgNpc!=null)s.excluded.put(rpgKey(s.rpgNpc),now+120000);goal(s,null);s.nextScan=0;navigation.stop();}
+   if(s.travelClock.stalled(now,s.lastProgress,waiting)){s.failedTravel=true;s.excluded.put(key(s.goal),now+120000);if(s.goal==s.rpg){excludeRpgTarget(s,now+120000);}goal(s,null);s.nextScan=0;navigation.stop();}
   }
    if(s.goal==null && now>=s.nextScan && !lostHold(now,s.lostSince,s.lostSince>0 && PlayerBotWorldPlacement.nearHuman(bot.getWorldId(),bot.getX(),bot.getY(),bot.getZ()))){s.nextScan=now+5000;goal(s,choose(bot,s,now));s.best=Double.POSITIVE_INFINITY;s.lastProgress=now;
     if(s.goal==null)s.why=s.unsuitableMap?"no reachable quest or XP target: map has no level-appropriate camp; awaiting field placement"
@@ -741,6 +773,11 @@ final class PlayerBotWorldActivities {
  private static boolean liveHostile(Player bot,Creature enemy) {
   return enemy!=null && !enemy.isDead() && enemy.isSpawned() && enemy.getWorldId()==bot.getWorldId()
    && enemy.getInstanceId()==bot.getInstanceId() && bot.getKnownList().sees(enemy) && bot.isEnemy(enemy);
+ }
+ private static void excludeRpgTarget(State s,long until){
+  if(s.rpgShopPlayer!=0)s.excluded.put("shop:"+s.rpgShopPlayer,until);
+  else if(s.rpgSocialPlayer!=0)s.excluded.put("social:"+s.rpgSocialPlayer,until);
+  else if(s.rpgNpc!=null)s.excluded.put(rpgKey(s.rpgNpc),until);
  }
  static boolean travel(PlayerBotSession session,PlayerBotNavigation navigation) {
   Player bot=session.bot();if(!session.autonomous() || bot.isDead() || bot.isTrading() || bot.isCasting() || bot.isLooting())return false;
@@ -769,8 +806,8 @@ final class PlayerBotWorldActivities {
    long failedAt=System.currentTimeMillis();
    if(navigation.takeGoalLost())rememberLostGoal(bot,s,key(selected),failedAt+LOST_GOAL_MS);
    else s.excluded.put(key(selected),failedAt+120000);
-   // An unreachable visitor spot rests its whole service NPC, as the NPC itself rested before visitors had spots.
-   if(selected==s.rpg && s.rpgNpc!=null)s.excluded.put(rpgKey(s.rpgNpc),s.excluded.getOrDefault(key(selected),failedAt+120000));
+   // An unreachable visitor spot rests its whole service NPC (or shop/social player), matching arrival cooldown keys.
+   if(selected==s.rpg)excludeRpgTarget(s,s.excluded.getOrDefault(key(selected),failedAt+120000));
    boolean lost=navigation.takeLost();if(lost)s.lostSince=failedAt;
    goal(s,null);s.nextScan=0;navigation.stop();
    // Set after the release, which writes its own "awaiting selection" text over any earlier reason.

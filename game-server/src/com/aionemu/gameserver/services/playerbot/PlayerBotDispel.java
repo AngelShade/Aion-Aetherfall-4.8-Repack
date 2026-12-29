@@ -58,19 +58,53 @@ final class PlayerBotDispel {
 	}
 	static double score(PlayerBotSkills.Entry entry, Creature target) {
 		double best = 0;
+		com.aionemu.gameserver.model.PlayerClass pc = target instanceof com.aionemu.gameserver.model.gameobjects.player.Player p ? p.getPlayerClass() : null;
 		for (var effect : target.getEffectController().getAbnormalEffects()) {
 			if (effect.getRemainingTimeMillis() <= 500 || entry.template().getEffects() == null) continue;
 			boolean removable = entry.template().getEffects().getEffects().stream().filter(e -> e instanceof AbstractDispelEffect)
 				.map(e -> (AbstractDispelEffect) e).anyMatch(e -> e.canDispelDebuff(effect, entry.level()));
-			if (removable) best = Math.max(best, severity(effect.getSkillTemplate(), target.getLifeStats().getHpPercentage()));
+			if (removable) best = Math.max(best, severity(effect.getSkillTemplate(), target.getLifeStats().getHpPercentage(), pc));
 		}
 		return Math.max(best,urgency(urgent(entry,target)));
 	}
 	static double severity(SkillTemplate debuff, double health) {
+		return severity(debuff, health, null);
+	}
+	/** Role-aware severity: DISEASE (anti-heal) always outranks healing; SILENCE/CC hurts healers/casters most; BIND/BLIND hurts physical/ranged attackers. */
+	static double severity(SkillTemplate debuff, double health, com.aionemu.gameserver.model.PlayerClass pc) {
 		if (debuff == null) return 0;
-		double result = debuff.hasAnyEffect(PARALYZE, FEAR, SLEEP, STUN, STUMBLE, STAGGER) ? 30
-			: debuff.hasAnyEffect(SILENCE) ? 25 : debuff.hasAnyEffect(ROOT, SNARE) ? 18
-			: debuff.hasAnyEffect(BLEED, POISON, SPELLATTACK) ? 12 : 5;
+		double result;
+		if (debuff.hasAnyEffect(DISEASE)) {
+			result = 35;
+		} else if (debuff.hasAnyEffect(PARALYZE, FEAR, SLEEP, STUN, STUMBLE, STAGGER)) {
+			result = 30;
+			if (pc != null) {
+				var role = PlayerBotRules.roleFor(pc);
+				if (role == PlayerBotRules.Role.HEALER) result += 6;
+				else if (role == PlayerBotRules.Role.RANGED && pc != com.aionemu.gameserver.model.PlayerClass.RANGER) result += 3;
+			}
+		} else if (debuff.hasAnyEffect(SILENCE)) {
+			result = 25;
+			if (pc != null) {
+				var role = PlayerBotRules.roleFor(pc);
+				if (role == PlayerBotRules.Role.HEALER) result += 9;
+				else if (role == PlayerBotRules.Role.RANGED && pc != com.aionemu.gameserver.model.PlayerClass.RANGER) result += 5;
+			}
+		} else if (debuff.hasAnyEffect(BIND, BLIND)) {
+			result = 22;
+			if (pc != null && (pc == com.aionemu.gameserver.model.PlayerClass.ASSASSIN || pc == com.aionemu.gameserver.model.PlayerClass.GLADIATOR
+				|| pc == com.aionemu.gameserver.model.PlayerClass.TEMPLAR || pc == com.aionemu.gameserver.model.PlayerClass.RANGER
+				|| pc == com.aionemu.gameserver.model.PlayerClass.GUNNER)) {
+				result += 6;
+			}
+		} else if (debuff.hasAnyEffect(ROOT, SNARE)) {
+			result = 18;
+			if (pc != null && PlayerBotRules.roleFor(pc) == PlayerBotRules.Role.MELEE) result += 5;
+		} else if (debuff.hasAnyEffect(BLEED, POISON, SPELLATTACK)) {
+			result = 12;
+		} else {
+			result = 5;
+		}
 		return result + Math.clamp((100 - health) / 10, 0, 10);
 	}
 	private PlayerBotDispel() {}

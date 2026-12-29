@@ -146,7 +146,7 @@ public final class PlayerBotProfessions {
    if(selected==null){s.reason="No useful native recipe; retaining trade and ordinary activity";return;}
    s.recipe=selected.getId();var intent=recipePlan(b,0,selected);
    // Nothing this bot can do right now advances this recipe, so it must not hold every later plan.
-   if(intent.stage()==Stage.BLOCKED || intent.stage()==Stage.NONE || intent.stage()==Stage.TRAIN){s.recipe=0;s.reason="Recipe out of reach for now: "+intent.reason();return;}
+   if(intent.stage()==Stage.BLOCKED || intent.stage()==Stage.NONE || intent.stage()==Stage.TRAIN){s.recipe=0;s.marketWait=0;s.reason="Recipe out of reach for now: "+intent.reason();return;}
    s.plan=intent;
    var missing=new TreeMap<Integer,Long>();intent.missing().forEach((id,count)->{long bank=Math.max(0,held(b,id)-b.getInventory().getItemCountByItemId(id));if(count>bank)missing.put(id,count-bank);});
    s.inputs=Map.copyOf(missing);s.reason=gear?"Crafting a real equipment goal":s.style+": "+intent.reason();
@@ -157,7 +157,7 @@ public final class PlayerBotProfessions {
  }
  private static boolean qualificationPlan(PlayerBotSession session,State s,long now){var q=s.qualification;s.reason=q.reason();
   if(!q.readable())return true;var absent=PlayerBotProfessionQualification.missing(s.bot,q);
-  if(absent.isEmpty())return q.kinah()<=allowance(session,true);
+  if(absent.isEmpty()){s.marketWait=0;return q.kinah()<=allowance(session,true);}
   s.plan=new Plan(Stage.MATERIALS,q.quest(),0,s.primary,0,q.items(),absent,q.reason());var inputs=new TreeMap<Integer,Long>(absent);
   int checked=0;for(var e:new TreeMap<>(absent).entrySet()){
    if(++checked>PlayerBotEconomyConfig.PROFESSIONS_NEEDS_PER_PLAN)break;
@@ -292,7 +292,7 @@ public final class PlayerBotProfessions {
   if(PlayerBotWarehouse.profession(session))return true;
   if(s.plan!=null && s.plan.stage()==Stage.TRAIN && train(session,s.plan.skillId()))return true;
   if(s.plan!=null && s.plan.stage()==Stage.LEARN_RECIPE){int design=designItem(s.bot,s.plan.recipeId());if(learnRecipe(s.bot,s.plan.recipeId())){DESIGNS.increment();invalidate(s.bot);learned(session);setupDone(s);return true;}
-   if(design>0)return shop(session,design,1);return false;}
+   if(design>0 && shop(session,design,1))return true;s.recipe=0;s.marketWait=0;invalidate(s.bot);return false;}
   if(s.plan!=null && s.plan.stage()==Stage.CRAFT)return craft(session,s.plan,now);
   if(dormant && !s.gather.isEmpty())return gather(session,now);
   if(s.plan!=null && s.plan.stage()==Stage.MATERIALS && fallback(s,now))for(var e:s.inputs.entrySet())if(shop(session,e.getKey(),e.getValue()))return true;

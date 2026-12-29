@@ -122,10 +122,14 @@ final class PlayerBotHealing {
 	}
  static double priority(Player bot,PlayerBotSkills.Entry e,Creature anchor,List<Player> party,boolean combat) {
   double urgency=0,fit=0;int players=0,pets=0;
+  boolean chanterBackup=combat && bot.getPlayerClass()==com.aionemu.gameserver.model.PlayerClass.CHANTER && primaryHealerStruggling(bot,party);
   for(var target:targets(bot,e,anchor,party))if(heals(e) && needs(bot,e,target,party,combat)) {
    boolean pet=target instanceof Summon;double hp=health(target);
-   double candidate=healPriority(pet && e.template().getProperties().getFirstTarget()!=FirstTargetAttribute.MYPET ? Math.min(84,hp+30) : hp,target.getAggroList().stream().findAny().isPresent());
+   int focusAttackers=combat && !pet?countDirectAttackers(target,party):0;
+   double candidate=healPriority(pet && e.template().getProperties().getFirstTarget()!=FirstTargetAttribute.MYPET ? Math.min(84,hp+30) : hp,target.getAggroList().stream().findAny().isPresent() || focusAttackers>0);
    if(candidate<=0)continue;
+   if(focusAttackers>=2 && !pet)candidate+=Math.min(12,focusAttackers*3.0);
+   if(chanterBackup && !pet && hp<70)candidate=Math.max(candidate,Math.min(PlayerBotEngine.EMERGENCY+4,candidate+10));
    var recovery=PlayerBotCleric.recovery(bot,e,target,candidate);
    if(recovery!=null) {
     candidate=recovery.urgency();if(candidate<=0)continue;fit+=recovery.fit();
@@ -136,7 +140,12 @@ final class PlayerBotHealing {
   double healing=urgency==0 ? 0 : urgency+fit/Math.max(1,players+pets)+groupBonus(players,pets);
   double dispel=0;int cleanses=0;
   if(e.kind()==SkillKind.CLEANSE)for(var target:targets(bot,e,anchor,party))if(cleanseAvailable(bot,e,target,party)) {
-   double value=PlayerBotDispel.score(e,target);if(value>0){dispel=Math.max(dispel,value);cleanses++;}
+   double value=PlayerBotDispel.score(e,target);
+   if(value>0) {
+    // Anti-heal DISEASE blocks HealInstant completely; cleanse ahead of futile raw heals on hurt allies.
+    if(target.getEffectController().isAbnormalSet(AbnormalState.DISEASE) && health(target)<55)value+=15;
+    dispel=Math.max(dispel,value);cleanses++;
+   }
   }
   double existing=Math.max(healing,cleanses==0 ? 0 : PlayerBotEngine.DISPEL+dispel+Math.min(4,cleanses-1));
   // Iron Skin and similar native Templar skills remain CLEANSE actions, but
@@ -144,6 +153,25 @@ final class PlayerBotHealing {
   if(PlayerBotTemplar.managed(bot,e) && e.kind()==SkillKind.CLEANSE)
    return Math.max(existing,PlayerBotDefense.priority(bot,e,anchor,true,party));
   return Math.max(existing,PlayerBotAethertech.recoveryPriority(bot,e,anchor));
+ }
+ private static boolean primaryHealerStruggling(Player bot,List<Player> party) {
+  for(var ally:party) {
+   if(ally==null || ally==bot || roleFor(ally.getPlayerClass())!=Role.HEALER)continue;
+   if(ally.isDead() || health(ally)<50)return true;
+   var ec=ally.getEffectController();
+   if(ec!=null && (ec.isInAnyAbnormalState(AbnormalState.CANT_ATTACK_STATE)
+    || ec.isAbnormalSet(AbnormalState.SILENCE) || ec.isAbnormalSet(AbnormalState.FEAR)
+    || ec.isAbnormalSet(AbnormalState.SLEEP) || ec.isAbnormalSet(AbnormalState.PARALYZE)))return true;
+  }
+  return false;
+ }
+ private static int countDirectAttackers(Creature target,List<Player> party) {
+  int[] count={0};
+  if(target.getKnownList()!=null)target.getKnownList().forEachObject(o->{
+   if(count[0]<6 && o instanceof Creature c && !c.isDead() && c.isSpawned() && c.getTarget()==target && target.isEnemy(c)
+    && PositionUtil.isInRange(target,c,30,false))count[0]++;
+  });
+  return count[0];
  }
  static Creature recipient(Player bot,PlayerBotSkills.Entry e,List<Player> party,boolean combat) {
   var props=e.template().getProperties();List<Creature> candidates=props.getFirstTarget()==FirstTargetAttribute.ME ? List.of(bot) : members(party);
@@ -179,13 +207,23 @@ final class PlayerBotHealing {
    && (!combat || target instanceof Player player && PlayerBotTeams.same(bot,player));
  }
  static Creature resurrection(Player bot,PlayerBotSkills.Entry e,List<Player> party,boolean combat) {
-  // Public aid must yield to the current fight. Native restrictions still decide
-  // whether a learned resurrection can bring an actual teammate back in combat.
+  // Don't begin a slow cast-time rez while low HP or actively targeted in combat (prevents futile interrupted rez loops).
+  if(combat && e.template().getDuration()>0 && (health(bot)<55 || countDirectAttackers(bot,party)>0))return null;
+  // Public aid must yield to the current fight. Prioritize TANK -> HEALER -> DPS, then same-team, then distance.
   return PlayerBotSupport.allowed(bot,e,party,p->p.isDead() && !p.getResStatus()
    && resurrectionAllowed(bot,p,combat)
    && !PlayerBotService.getInstance().isReserved(bot,p,SkillKind.RESURRECT)).stream()
    .min(Comparator.<Player>comparingInt(p->PlayerBotTeams.same(bot,p)?0:1)
+    .thenComparingInt(p->rezRoleRank(roleFor(p.getPlayerClass())))
     .thenComparingDouble(p->PositionUtil.getDistance(bot,p))).orElse(null);
+ }
+ private static int rezRoleRank(Role role) {
+  return switch(role) {
+   case TANK -> 0;
+   case HEALER -> 1;
+   case SUPPORT -> 2;
+   default -> 3;
+  };
  }
  private PlayerBotHealing(){}
 }

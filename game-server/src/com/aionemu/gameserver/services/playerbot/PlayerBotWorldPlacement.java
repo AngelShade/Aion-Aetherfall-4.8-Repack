@@ -399,31 +399,45 @@ final class PlayerBotWorldPlacement {
    }
   };
  }
- /** Nearest landing on the bot's own map that strong aggressive monsters cannot reach, for a bot about to sleep or just revived. */
- static Location nearestSafe(Player bot,int level) {
-  var map=DataManager.WORLD_MAPS_DATA.getTemplate(bot.getWorldId());if(map==null)return null;
-  long now=System.currentTimeMillis();long deadline=System.nanoTime()+20_000_000;
-  boolean fieldOnly=PlayerBotRoadDuty.wardenCareer(bot);
-  var positions=new ArrayList<PlayerBotCampDistribution.Position>();
-  for(var p:World.getInstance().getAllPlayers())if(p.isPlayerBot() && p.isSpawned() && p!=bot && p.getWorldId()==bot.getWorldId() && p.getInstanceId()==1)
-   positions.add(new PlayerBotCampDistribution.Position(p.getWorldId(),p.getX(),p.getY(),p.getZ()));
-  var distribution=new PlayerBotCampDistribution(positions);
-  var own=locations().stream().filter(p->p.map()==bot.getWorldId() && suitable(p,bot.getRace(),level,Set.of()))
-   .filter(p->!fieldOnly || !p.hub() && !p.city() && PlayerBotWardenBeats.field(p.map(),p.x(),p.y(),p.z()))
-   .sorted(Comparator.comparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).limit(24)
-   .sorted(Comparator.comparingInt((Location p)->distribution.nearby(p.map(),p.x(),p.y(),p.z()))
-    .thenComparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).toList();
-  for(var p:own) {
-   if(System.nanoTime()>=deadline)break;
-   float z=GeoService.getInstance().getZ(p.map(),p.x(),p.y(),p.z()+2,p.z()-4,1);
-   var guard=landingGround(map,p,bot.getRace(),null,null,fieldOnly);
-   if(Float.isFinite(z) && guard.valid(p.x(),p.y(),z) && !PlayerBotCampSafety.unsafe(p.map(),p.x(),p.y(),z,bot.getRace(),level,now))
-    return new Location(p.race(),p.map(),p.x(),p.y(),z,p.minimum(),p.maximum(),p.city(),p.hub());
-   var standoff=PlayerBotCampSafety.standoff(p.map(),p.x(),p.y(),Float.isFinite(z)?z:p.z(),bot.getRace(),level,guard,now);
-   if(standoff!=null)return new Location(p.race(),p.map(),standoff.x(),standoff.y(),standoff.z(),p.minimum(),p.maximum(),p.city(),p.hub());
-  }
-  return null;
- }
+	/** Nearest landing on the bot's own map that strong aggressive monsters cannot reach, for a bot about to sleep or just revived. */
+	static Location nearestSafe(Player bot,int level) {
+		var map=DataManager.WORLD_MAPS_DATA.getTemplate(bot.getWorldId());if(map==null)return null;
+		long now=System.currentTimeMillis();long deadline=System.nanoTime()+20_000_000;
+		boolean fieldOnly=PlayerBotRoadDuty.wardenCareer(bot);
+		var positions=new ArrayList<PlayerBotCampDistribution.Position>();
+		for(var p:World.getInstance().getAllPlayers())if(p.isPlayerBot() && p.isSpawned() && p!=bot && p.getWorldId()==bot.getWorldId() && p.getInstanceId()==1)
+			positions.add(new PlayerBotCampDistribution.Position(p.getWorldId(),p.getX(),p.getY(),p.getZ()));
+		var distribution=new PlayerBotCampDistribution(positions);
+		var own=locations().stream().filter(p->p.map()==bot.getWorldId() && suitable(p,bot.getRace(),level,Set.of()))
+			.filter(p->!fieldOnly || !p.hub() && !p.city() && PlayerBotWardenBeats.field(p.map(),p.x(),p.y(),p.z()))
+			.sorted(Comparator.comparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).limit(24)
+			.sorted(Comparator.comparingInt((Location p)->distribution.nearby(p.map(),p.x(),p.y(),p.z()))
+				.thenComparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).toList();
+		// If this bot's level has no matching band on its current map (e.g. lv9 on Verteron/Altgard), still move off aggressive mobs to any own-faction spot.
+		if(own.isEmpty())own=locations().stream().filter(p->p.map()==bot.getWorldId() && p.race()==bot.getRace())
+			.filter(p->!fieldOnly || !p.hub() && !p.city() && PlayerBotWardenBeats.field(p.map(),p.x(),p.y(),p.z()))
+			.sorted(Comparator.comparingInt((Location p)->(!fieldOnly && p.hub())?0:1)
+				.thenComparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).limit(24).toList();
+		Location fallback=null;
+		for(var p:own) {
+			if(System.nanoTime()>=deadline)break;
+			float z=GeoService.getInstance().getZ(p.map(),p.x(),p.y(),p.z()+2,p.z()-4,1);
+			var guard=landingGround(map,p,bot.getRace(),null,null,fieldOnly);
+			if(Float.isFinite(z) && guard.valid(p.x(),p.y(),z)) {
+				if(!PlayerBotCampSafety.unsafeToSleep(p.map(),p.x(),p.y(),z,bot.getRace(),level,now))
+					return new Location(p.race(),p.map(),p.x(),p.y(),z,p.minimum(),p.maximum(),p.city(),p.hub());
+				if(fallback==null && !PlayerBotCampSafety.unsafe(p.map(),p.x(),p.y(),z,bot.getRace(),level,now))
+					fallback=new Location(p.race(),p.map(),p.x(),p.y(),z,p.minimum(),p.maximum(),p.city(),p.hub());
+			}
+			var standoff=PlayerBotCampSafety.standoff(p.map(),p.x(),p.y(),Float.isFinite(z)?z:p.z(),bot.getRace(),level,guard,now);
+			if(standoff!=null) {
+				if(!PlayerBotCampSafety.unsafeToSleep(p.map(),standoff.x(),standoff.y(),standoff.z(),bot.getRace(),level,now))
+					return new Location(p.race(),p.map(),standoff.x(),standoff.y(),standoff.z(),p.minimum(),p.maximum(),p.city(),p.hub());
+				if(fallback==null)fallback=new Location(p.race(),p.map(),standoff.x(),standoff.y(),standoff.z(),p.minimum(),p.maximum(),p.city(),p.hub());
+			}
+		}
+		return fallback;
+	}
  /** Own-faction service points per map (vendor, warehouse, teleporter camps); the camp list is an immutable startup cache. */
  private static final Map<String,List<Location>> HUBS=new java.util.concurrent.ConcurrentHashMap<>();
  static final float HUB_PARK_RADIUS=15;
@@ -476,20 +490,29 @@ final class PlayerBotWorldPlacement {
    liveBots.add(new PlayerBotCampDistribution.Position(p.getWorldId(),p.getX(),p.getY(),p.getZ()));
   var nearest=hubs(bot.getRace(),bot.getWorldId()).stream().sorted(Comparator.comparingDouble(p->PositionUtil.getDistance(bot,p.x(),p.y(),p.z()))).limit(36).toList();
   var near=orderHubsForParking(nearest,liveBots,HUB_PARK_RADIUS,HUB_PARK_CAP);
+  boolean overflow=near.isEmpty() && !nearest.isEmpty();
+  // When every service hub on the map already holds HUB_PARK_CAP bots, park at the least-crowded hub instead of falling back to monster camps.
+  if(overflow)near=orderHubsForParking(nearest,liveBots,HUB_PARK_RADIUS,Integer.MAX_VALUE);
   int startStep=Math.floorMod(bot.getObjectId(),8);
-  long deadline=System.nanoTime()+20_000_000;
+  long now=System.currentTimeMillis();long deadline=System.nanoTime()+20_000_000;
+  float spacing=overflow?1.5f:HUB_PARK_SPACING;
+  Location mobFallback=null;
   for(var p:near) {
    var guard=landingGround(map,p,bot.getRace(),null,null,false);
    for(float ring:HUB_RINGS)for(int s=0;s<8;s++) {
     int step=(startStep+s)&7;
-    if(System.nanoTime()>=deadline)return null;
+    if(System.nanoTime()>=deadline)return mobFallback;
     float x=p.x()+(float)(Math.cos(step*Math.PI/4)*ring),y=p.y()+(float)(Math.sin(step*Math.PI/4)*ring);
     float z=GeoService.getInstance().getZ(p.map(),x,y,p.z()+2,p.z()-4,1);
-    if(Float.isFinite(z) && Math.abs(z-p.z())<=1.5f && guard.valid(x,y,z) && !occupiedLanding(p.map(),x,y,z) && hubSpotSpaced(liveBots,p.map(),x,y,z,HUB_PARK_SPACING))
-     return new Location(p.race(),p.map(),x,y,z,p.minimum(),p.maximum(),p.city(),true);
+    if(Float.isFinite(z) && Math.abs(z-p.z())<=1.5f && guard.valid(x,y,z) && !occupiedLanding(p.map(),x,y,z) && hubSpotSpaced(liveBots,p.map(),x,y,z,spacing)) {
+     if(!PlayerBotCampSafety.unsafeToSleep(p.map(),x,y,z,bot.getRace(),bot.getLevel(),now))
+      return new Location(p.race(),p.map(),x,y,z,p.minimum(),p.maximum(),p.city(),true);
+     if(mobFallback==null && !PlayerBotCampSafety.unsafe(p.map(),x,y,z,bot.getRace(),bot.getLevel(),now))
+      mobFallback=new Location(p.race(),p.map(),x,y,z,p.minimum(),p.maximum(),p.city(),true);
+    }
    }
   }
-  return null;
+  return mobFallback;
  }
  static boolean current(Location p){
   var map=DataManager.WORLD_MAPS_DATA.getTemplate(p.map());var world=World.getInstance().getWorldMap(p.map());

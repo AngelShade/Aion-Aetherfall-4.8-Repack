@@ -21,6 +21,7 @@ import com.aionemu.gameserver.services.rift.RiftInformer;
 import com.aionemu.gameserver.services.rift.RiftManager;
 import com.aionemu.gameserver.services.rift.RiftOpenRunnable;
 import com.aionemu.gameserver.spawnengine.SpawnEngine;
+import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.World;
 
 /**
@@ -45,8 +46,71 @@ public class RiftService {
 			schedule = RiftSchedule.load();
 			for (RiftSchedule.Rift rift : schedule.getRiftsList())
 				for (OpenRift open : rift.getRift())
-					CronService.getInstance().schedule(new RiftOpenRunnable(rift.getWorldId(), open.spawnGuards()), open.getSchedule());
+					if (!CustomConfig.RIFT_ALWAYS_OPEN || open.spawnGuards())
+						CronService.getInstance().schedule(new RiftOpenRunnable(rift.getWorldId(), open.spawnGuards()), open.getSchedule());
+			if (CustomConfig.RIFT_ALWAYS_OPEN) {
+				reopenAlwaysOpenRifts();
+				long intervalMs = Math.max(1, CustomConfig.RIFT_REOPEN_MINUTES) * 60_000L;
+				ThreadPoolManager.getInstance().scheduleAtFixedRate(this::reopenAlwaysOpenRifts, intervalMs, intervalMs);
+			}
 		}
+	}
+
+	/** Keeps non-guard auto-closeable rifts permanently open (and replaces depleted ones) when always_open=true. */
+	public void reopenAlwaysOpenRifts() {
+		if (!CustomConfig.RIFT_ENABLED || !CustomConfig.RIFT_ALWAYS_OPEN || locations == null)
+			return;
+		List<Integer> worlds = new ArrayList<>();
+		for (RiftLocation loc : locations.values()) {
+			if (!loc.hasSpawns() && loc.isAutoCloseable() && !worlds.contains(loc.getWorldId()))
+				worlds.add(loc.getWorldId());
+		}
+		for (int worldId : worlds) {
+			boolean changed = false;
+			if (!CustomConfig.RIFT_UNLIMITED_ENTRIES) {
+				for (RiftLocation rift : activeRifts.values()) {
+					if (rift.getWorldId() == worldId && !rift.hasSpawns() && rift.isAutoCloseable() && isDepleted(rift)) {
+						closeRift(rift);
+						changed = true;
+					}
+				}
+			}
+			int opened = openMissingAlwaysOpen(worldId);
+			if (changed || opened > 0)
+				RiftInformer.sendRiftsInfo(worldId);
+		}
+	}
+
+	private boolean isDepleted(RiftLocation rift) {
+		for (int objId : rift.getSpawned().keySet()) {
+			VisibleObject vo = World.getInstance().findVisibleObject(objId);
+			if (vo != null && vo.getController() instanceof com.aionemu.gameserver.controllers.RVController rv
+				&& rv.isMaster() && rv.getUsedEntries() >= rv.getMaxEntries())
+				return true;
+		}
+		return false;
+	}
+
+	private int openMissingAlwaysOpen(int worldId) {
+		int openNow = 0;
+		List<RiftLocation> closed = new ArrayList<>();
+		for (RiftLocation loc : locations.values()) {
+			if (loc.getWorldId() != worldId || loc.hasSpawns() || !loc.isAutoCloseable())
+				continue;
+			if (activeRifts.containsKey(loc.getId()))
+				openNow++;
+			else
+				closed.add(loc);
+		}
+		int maxAllowed = CustomConfig.RIFT_MAX_OPEN_PER_MAP > 0 ? Math.min(10, CustomConfig.RIFT_MAX_OPEN_PER_MAP) : openNow + closed.size();
+		int need = Math.max(0, maxAllowed - openNow);
+		int opened = 0;
+		while (opened < need && !closed.isEmpty()) {
+			RiftLocation loc = closed.remove(Rnd.get(0, closed.size() - 1));
+			openRifts(loc, false);
+			opened++;
+		}
+		return opened;
 	}
 
 	public boolean isValidId(int id) {
@@ -122,11 +186,12 @@ public class RiftService {
 	 *          better use map IDs
 	 */
 	public void prepareRiftOpening(int id, boolean guards) {
-		if (id != 210070000 && id != 220080000) {
+		if (!CustomConfig.RIFT_ALWAYS_OPEN && id != 210070000 && id != 220080000) {
 			if (!guards && Rnd.nextBoolean())
 				return;
 		}
 		List<RiftLocation> possibleLocs = new ArrayList<>();
+		int alreadyOpen = 0;
 		for (RiftLocation loc : locations.values()) {
 			if (loc.getWorldId() == id) {
 				if (guards) {
@@ -134,24 +199,36 @@ public class RiftService {
 						possibleLocs.add(loc);
 					continue;
 				}
-				if (!loc.hasSpawns() && loc.isAutoCloseable())
-					possibleLocs.add(loc);
+				if (!loc.hasSpawns() && loc.isAutoCloseable()) {
+					if (activeRifts.containsKey(loc.getId()))
+						alreadyOpen++;
+					else
+						possibleLocs.add(loc);
+				}
 			}
 		}
 
 		int maxCount = 1;
 		if (!guards) {
-			switch (id) {
-				case 210050000:
-				case 220070000:
-					maxCount = 3;
-					break;
-				default:
-					maxCount = 4;
+			if (CustomConfig.RIFT_ALWAYS_OPEN) {
+				maxCount = CustomConfig.RIFT_MAX_OPEN_PER_MAP > 0
+					? Math.max(0, Math.min(10, CustomConfig.RIFT_MAX_OPEN_PER_MAP) - alreadyOpen)
+					: possibleLocs.size();
+			} else {
+				switch (id) {
+					case 210050000:
+					case 220070000:
+						maxCount = 3;
+						break;
+					default:
+						maxCount = 4;
+				}
 			}
 		}
+		if (maxCount <= 0 || possibleLocs.isEmpty())
+			return;
 
-		int count = Rnd.get(1, maxCount);
+		int count = CustomConfig.RIFT_ALWAYS_OPEN && !guards ? Math.min(maxCount, possibleLocs.size()) : Rnd.get(1, maxCount);
 		while (possibleLocs.size() > count)
 			possibleLocs.remove(Rnd.get(0, possibleLocs.size() - 1));
 
@@ -207,6 +284,8 @@ public class RiftService {
 
 	public void closeAutoCloseableRifts(int worldId) {
 		for (RiftLocation rift : activeRifts.values()) {
+			if (CustomConfig.RIFT_ALWAYS_OPEN && !rift.hasSpawns())
+				continue;
 			if (rift.isAutoCloseable() && rift.getWorldId() == worldId) {
 				closeRift(rift);
 			}

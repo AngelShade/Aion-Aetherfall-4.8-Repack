@@ -64,7 +64,18 @@ final class PlayerBotCleric {
   // This is ordering only: a slower learned heal remains available as fallback.
   if (hp < 55) fit += Math.clamp((hp < 30 ? 6 : 3) - impact.delayMillis() / 500.0, -6, 6);
   else if (hp >= 70 && impact.periodic()) fit += 1;
+  if (hp < 65 && impact.delayMillis() <= 300) fit += 2;
   return new Recovery(urgency, fit);
+ }
+ /** Proactive Cleric MP recovery (Penance < 35% MP) and healing-boost/rebirth buffs under party pressure. NaN = unchanged. */
+ static double support(Player bot, PlayerBotSkills.Entry entry, Creature recipient, java.util.List<Player> party, boolean combat) {
+  if (!applies(bot.getPlayerClass()) || !combat || recipient != bot || entry.template() == null) return Double.NaN;
+  if (entry.kind() == PlayerBotRules.SkillKind.MANA && PlayerBotDefense.mana(bot) < 35) return PlayerBotEngine.MOVE + 8;
+  if (entry.kind() == PlayerBotRules.SkillKind.BUFF
+   && entry.template().hasAnyEffect(EffectType.BOOSTHEAL, EffectType.REBIRTH)
+   && party.stream().anyMatch(p -> !p.isDead() && PlayerBotHealing.health(p) < 75))
+   return PlayerBotEngine.HIGH + 10;
+  return Double.NaN;
  }
  private PlayerBotCleric() {}
 }

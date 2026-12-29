@@ -77,6 +77,27 @@ public final class PlayerBotPopulationQueueCheck {
    check(e>=0 && a>=0,"Larger native capacity never overfills either faction");large.remove(selected);
   }
   check(e==0 && a==0 && large.size()==2 && plan(large,e,a)==null,"Full larger-capacity match leaves surplus actors in the world");
+  // Non-arena 6v6 role balancing prefers stronger growth rarity within the same role tier without starving fallbacks.
+  var gearedPool=List.of(
+   new PlayerBotPopulationQueues.Candidate(201,true,48,true,false,PlayerBotPopulationQueues.QueueRole.HEALER,0,
+    PlayerBotPopulationQueues.qualityRank(PlayerBotGrowth.GearRarity.POOR)),
+   new PlayerBotPopulationQueues.Candidate(202,true,48,true,false,PlayerBotPopulationQueues.QueueRole.HEALER,0,
+    PlayerBotPopulationQueues.qualityRank(PlayerBotGrowth.GearRarity.GREAT)),
+   new PlayerBotPopulationQueues.Candidate(203,true,48,true,false,PlayerBotPopulationQueues.QueueRole.HEALER,0,
+    PlayerBotPopulationQueues.qualityRank(PlayerBotGrowth.GearRarity.GOOD)));
+  var gearedPick=PlayerBotPopulationQueues.plan(gearedPool,46,50,1,0,true,
+   PlayerBotPopulationQueues.RoleCounts.EMPTY,PlayerBotPopulationQueues.RoleCounts.EMPTY);
+  check(gearedPick!=null && gearedPick.character()==202 && gearedPick.level()==0,
+   "Role-balanced queue prefers higher growth rarity (GREAT over GOOD/POOR) inside the same role tier");
+  var rebuildPool=List.of(
+   new PlayerBotPopulationQueues.Candidate(211,true,45,true,true,PlayerBotPopulationQueues.QueueRole.HEALER,0,
+    PlayerBotPopulationQueues.qualityRank(PlayerBotGrowth.GearRarity.POOR)),
+   new PlayerBotPopulationQueues.Candidate(212,true,43,true,true,PlayerBotPopulationQueues.QueueRole.HEALER,0,
+    PlayerBotPopulationQueues.qualityRank(PlayerBotGrowth.GearRarity.EXCELLENT)));
+  var rebuildPick=PlayerBotPopulationQueues.plan(rebuildPool,46,50,1,0,true,
+   PlayerBotPopulationQueues.RoleCounts.EMPTY,PlayerBotPopulationQueues.RoleCounts.EMPTY);
+  check(rebuildPick!=null && rebuildPick.character()==212 && rebuildPick.level()==46,
+   "Role-balanced rebuild prefers stronger rarity over closer POOR bot inside the same role tier");
   System.out.println("OK: "+checks+" population queue checks");
  }
 }

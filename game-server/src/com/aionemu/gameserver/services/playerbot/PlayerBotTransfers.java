@@ -66,12 +66,15 @@ public final class PlayerBotTransfers {
   if(owner.isInInstance())owner.getWorldMapInstance().register(bot.getObjectId());
   World.getInstance().spawn(bot);bot.getController().updateZone();
   if(retainedPet!=null) {
+   boolean ownerFlying=owner.isFlying();
    double radian=Math.toRadians(com.aionemu.gameserver.utils.PositionUtil.convertHeadingToAngle(owner.getHeading()));
    var petPos=com.aionemu.gameserver.world.geo.GeoService.getInstance().getClosestCollision(bot,
-    x+(float)(Math.cos(radian)*2),y+(float)(Math.sin(radian)*2),z,true,
+    x+(float)(Math.cos(radian)*2),y+(float)(Math.sin(radian)*2),z,!ownerFlying,
     com.aionemu.gameserver.geoEngine.collision.CollisionIntention.DEFAULT_COLLISIONS.getId(),
     com.aionemu.gameserver.geoEngine.collision.IgnoreProperties.of(bot.getRace()));
    float px=petPos!=null && Float.isFinite(petPos.x)?petPos.x:x,py=petPos!=null && Float.isFinite(petPos.y)?petPos.y:y,pz=petPos!=null && Float.isFinite(petPos.z)?petPos.z:z;
+   if(ownerFlying)retainedPet.setState(com.aionemu.gameserver.model.gameobjects.state.CreatureState.FLYING);
+   else retainedPet.unsetState(com.aionemu.gameserver.model.gameobjects.state.CreatureState.FLYING);
    if(World.getInstance().setPosition(retainedPet,owner.getWorldId(),owner.getInstanceId(),px,py,pz,owner.getHeading())) {
     World.getInstance().spawn(retainedPet);retainedPet.getKnownList().update();
    } else {

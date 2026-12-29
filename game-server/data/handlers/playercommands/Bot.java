@@ -45,6 +45,7 @@ public final class Bot extends PlayerCommand {
             bank <name> [list [page]|deposit <object-id>|withdraw <object-id>] - Own companion's private warehouse; both characters must be near its keeper and idle.
 			gearpolicy <name> <EARNED|STARTER|GENERATED> <AUTO|TANK|HEALER|DAMAGE|SUPPORT> <quality> <level|0> <ratio> <weapon|AUTO> <vendors:true|false> <PASS|UPGRADES|ALL> - Equipment acquisition and choices.
 			equip <name> <item-object-id> <slot> - Equip a cube item using normal character rules.
+			weapon_switch <name> (or .bot <name> Weapon_Switch) - Swap main and off-hand weapon sets.
 			quests <name> - Show the companion's active quest progress.
 			mission <name> <quest-id|0> - Walk to supported same-map objectives and turn-in NPCs; 0 cancels.
 			share <quest-id> [name|all] - Share one of your eligible quests with companions.
@@ -154,6 +155,11 @@ public final class Bot extends PlayerCommand {
 					service.find(owner, params[1]).equip(Integer.parseInt(params[2]), com.aionemu.gameserver.model.items.ItemSlot.valueOf(params[3].toUpperCase(Locale.ROOT)));
 					sendInfo(owner, "Companion equipment updated.");
 				}
+				case "weapon_switch", "weaponswitch", "swapweapon" -> {
+					require(params, 2);
+					service.find(owner, params[1]).switchWeapons();
+					sendInfo(owner, "Companion weapon set switched.");
+				}
 				case "aoe", "supplies", "gear", "loot", "questing", "enchant", "salvage", "partysync", "questcombat" -> {
 					if (params.length < 2 || params.length > 3) throw new IllegalArgumentException("Use .bot " + params[0] + " on|off [name|all].");
 					if (!params[1].equalsIgnoreCase("on") && !params[1].equalsIgnoreCase("off")) throw new IllegalArgumentException("Use .bot " + params[0] + " on|off [name|all].");
@@ -169,7 +175,15 @@ public final class Bot extends PlayerCommand {
 					}
 					sendInfo(owner, "Companion " + params[0] + ": " + params[1] + ".");
 				}
-				default -> sendInfo(owner);
+				default -> {
+					if (params.length == 2 && (params[1].equalsIgnoreCase("weapon_switch")
+						|| params[1].equalsIgnoreCase("weaponswitch") || params[1].equalsIgnoreCase("swapweapon"))) {
+						service.find(owner, params[0]).switchWeapons();
+						sendInfo(owner, "Companion weapon set switched.");
+						return;
+					}
+					sendInfo(owner);
+				}
 			}
 		} catch (IllegalArgumentException e) { sendInfo(owner, e.getMessage() + " Use .bot help."); }
 		catch (IllegalStateException e) {

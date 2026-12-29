@@ -62,6 +62,8 @@ final class PlayerBotPvpPresence {
   var bot=s.bot();int id=bot.getObjectId();
   return s.autonomous() && !s.closing() && (allowAwake || s.dormant()) && PlayerBotPlayerPresence.global(bot) && bot.isSpawned() && !bot.isDead()
    && (!requirePvp || PlayerBotLeanings.pvp(bot)) && !INVITES.containsKey(id) && (allowAwake || now>=REST.getOrDefault(id,0L)) && !PlayerBotRoadDuty.assigned(bot)
+   && !PlayerBotBases.hasActiveTrip(id) && !s.worldExcursion()
+   && !(PlayerBotConfig.PVP_SIEGES && PlayerBotBases.onContestedBaseMap(bot))
    && !PlayerBotFindGroup.committed(bot) && !PlayerBotWorldAscension.pending(bot)
    && com.aionemu.gameserver.services.dynamicevents.DynamicEventService.eventOf(bot)==null && bot.getCurrentTeam()==null
    && PlayerBotSieges.assignedSiege(bot)==0;
@@ -88,7 +90,12 @@ final class PlayerBotPvpPresence {
   int map=human.getWorldId();float radius=PlayerBotConfig.PVP_SEEK_DISTANCE;
   long near=players.stream().filter(p->p.isWorldBot() && p.getRace()==foe && p.isSpawned() && !p.isDead() && p.getWorldId()==map && p.getInstanceId()==human.getInstanceId()
    && PositionUtil.isInRange(human,p,radius)).count();
-  long coming=INVITES.values().stream().filter(i->i.rift()==null && i.map()==map && PositionUtil.getDistance(human,i.x(),i.y(),i.z())<=radius).count();
+  long coming=INVITES.entrySet().stream().filter(e->{
+   var i=e.getValue();
+   if(i.rift()!=null || i.siege() || i.map()!=map || PositionUtil.getDistance(human,i.x(),i.y(),i.z())>radius)return false;
+   var p=World.getInstance().getPlayer(e.getKey());
+   return p!=null && p.getRace()==foe;
+  }).count();
   if(near+coming>=PlayerBotConfig.PVP_SHARED_ENEMIES)return;
   // The enemy's camps on this map, once; usually none lie near a human standing deep on their own side.
   var camps=PlayerBotWorldPlacement.locations().stream().filter(p->p.map()==map && p.race()==foe && !p.city()
@@ -129,21 +136,30 @@ final class PlayerBotPvpPresence {
    int siegeId=loc.getLocationId(),map=loc.getWorldId();
    boolean isAgent=loc instanceof com.aionemu.gameserver.model.siege.AgentLocation;
    boolean isFortress=loc instanceof com.aionemu.gameserver.model.siege.FortressLocation;
+   boolean isArtifact=loc instanceof com.aionemu.gameserver.model.siege.ArtifactLocation;
    if(!PlayerBotSieges.detached() && !PlayerBotWorldActivity.occupiedMap(map))continue;
    var center=PlayerBotSieges.anchor(siegeId);if(center==null)continue;
    int bossLvl=PlayerBotSieges.bossLevel(siegeId);
    for(var race:List.of(Race.ELYOS,Race.ASMODIANS)) {
+    if(isArtifact && PlayerBotSieges.artifactAssignedTotal(race)>=PlayerBotConfig.PVP_SIEGE_ARTIFACT_SQUAD)continue;
     long present=players.stream().filter(p->PlayerBotSieges.eligibleParticipant(p,siegeId,map,bossLvl) && p.getRace()==race).count();
     long coming=INVITES.entrySet().stream().filter(e->{
      if(e.getValue().siegeId()!=siegeId)return false;
      var p=World.getInstance().getPlayer(e.getKey());return p!=null && p.getRace()==race;
     }).count();
+    long artifactComing=isArtifact?INVITES.entrySet().stream().filter(e->{
+     if(!e.getValue().siege())return false;
+     var l=com.aionemu.gameserver.services.SiegeService.getInstance().getSiegeLocation(e.getValue().siegeId());
+     if(!(l instanceof com.aionemu.gameserver.model.siege.ArtifactLocation))return false;
+     var p=World.getInstance().getPlayer(e.getKey());return p!=null && p.getRace()==race;
+    }).count():0;
     int need=(int)Math.min(6,cap-(present+coming));
+    if(isArtifact)need=(int)Math.min(need,PlayerBotConfig.PVP_SIEGE_ARTIFACT_SQUAD-(PlayerBotSieges.artifactAssignedTotal(race)+artifactComing));
     if(need<=0)continue;
     var camps=PlayerBotSieges.rallySpots(siegeId,race,map,center[0],center[1],center[2]);
     if(camps.isEmpty())continue;
     var pool=new ArrayList<PlayerBotSession>();
-    boolean allLeanings=isAgent?PlayerBotConfig.PVP_SIEGE_AGENT_ALL:isFortress?PlayerBotConfig.PVP_SIEGE_FORTRESS_ALL:true;
+    boolean allLeanings=isAgent?PlayerBotConfig.PVP_SIEGE_AGENT_ALL:isFortress?PlayerBotConfig.PVP_SIEGE_FORTRESS_ALL:!isArtifact;
     // Prefer dormant free bots on other maps first (unseen), then free bots on any map when detached.
     for(boolean pvpOnly:allLeanings?new boolean[]{true,false}:new boolean[]{true}) {
      for(var s:sessions) {
@@ -160,12 +176,10 @@ final class PlayerBotPvpPresence {
      var camp=pickUnseenCamp(camps,bot.getObjectId());
      if(s.dormant()) {
       INVITES.put(bot.getObjectId(),new Invite(map,camp.x(),camp.y(),camp.z(),null,siegeId,now+INVITE_MS));
-      PlayerBotPvpStats.SHARED_INVITED.incrementAndGet();
      } else if(PlayerBotSieges.detached() && bot.getWorldId()!=map && !PlayerBotWorldPlacement.nearHuman(bot.getWorldId(),bot.getX(),bot.getY(),bot.getZ())
       && !PlayerBotWorldPlacement.nearHuman(camp.map(),camp.x(),camp.y(),camp.z())) {
       INVITES.put(bot.getObjectId(),new Invite(map,camp.x(),camp.y(),camp.z(),null,siegeId,now+INVITE_MS));
-      PlayerBotPvpStats.SHARED_INVITED.incrementAndGet();
-     } else if(PlayerBotSieges.detached() && bot.getWorldId()==map && bot.getInstanceId()==1) {
+     } else if(PlayerBotSieges.detached() && bot.getWorldId()==map && bot.getInstanceId()==1 && !bot.isDead() && !bot.isInTeam() && !PlayerBotRoadDuty.assigned(bot)) {
       PlayerBotSieges.assign(bot,siegeId);
      }
     }
@@ -192,6 +206,8 @@ final class PlayerBotPvpPresence {
   var bot=session.bot();var invite=INVITES.remove(bot.getObjectId());
   if(invite==null || now>=invite.until())return;
   if(!invite.siege() && (!session.dormant() || !PlayerBotLeanings.pvp(bot)))return;
+  // Re-check active excursions/base trips at consume time (a bot may have started a base/rift trip since plan() ran).
+  if(invite.siege() && (PlayerBotBases.hasActiveTrip(bot.getObjectId()) || PlayerBotBases.onContestedBaseMap(bot) || session.worldExcursion() || PlayerBotRoadDuty.assigned(bot) || bot.isDead() || bot.getCurrentTeam()!=null))return;
   if(!invite.siege())REST.put(bot.getObjectId(),now+REST_MS);
   if(invite.rift()==null) {
    if(invite.siege() && !PlayerBotSieges.isLocationActive(invite.siegeId()))return;
@@ -203,7 +219,7 @@ final class PlayerBotPvpPresence {
     onSite=true;
    } else if(PlayerBotWorldPlacement.placeAt(session,landing)){
     PlayerBotSupplies.provision(bot);
-    PlayerBotPvpStats.SHARED_PLACED.incrementAndGet();
+    if(!invite.siege())PlayerBotPvpStats.SHARED_PLACED.incrementAndGet();
     onSite=true;
    }
    // Assign only once the bot is physically on the siege map, so failed placements never park wrong-map bots on siege duty.

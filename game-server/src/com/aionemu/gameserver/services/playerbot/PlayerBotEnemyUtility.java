@@ -42,7 +42,7 @@ final class PlayerBotEnemyUtility {
   catch(ReflectiveOperationException failure){throw new IllegalStateException("Native dispel eligibility unavailable",failure);}
  }
  static double severity(SkillTemplate buff) {
-  return buff.hasAnyEffect(SHIELD,MPSHIELD,LIMITEDREDUCEDAMAGE,ALWAYSDODGE,ALWAYSPARRY,ALWAYSBLOCK,ALWAYSRESIST) ? 8
+  return buff.hasAnyEffect(SHIELD,MPSHIELD,LIMITEDREDUCEDAMAGE,INVULNERABLEWING,ALWAYSDODGE,ALWAYSPARRY,ALWAYSBLOCK,ALWAYSRESIST) ? 8
    : buff.hasAnyEffect(HEAL,HEALINSTANT,CASEHEAL,REFLECTOR,BOOSTSPELLATTACK,ONETIMEBOOSTSKILLATTACK) ? 6
    : buff.hasAnyEffect(STATUP,STATBOOST,WEAPONSTATUP,WEAPONSTATBOOST) ? 4 : 1;
  }

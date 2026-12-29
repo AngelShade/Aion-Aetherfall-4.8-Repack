@@ -74,6 +74,7 @@ final class PlayerBotQuests {
 			&& npc.getWorldId() == bot.getWorldId() && npc.getInstanceId() == bot.getInstanceId() && bot.getKnownList().sees(npc)
 			&& PositionUtil.isInRange(owner, npc, PlayerBotMission.range()) && DialogService.isInteractionAllowed(bot, npc);
 		if ((!mission && !offscreen && !PlayerBotQuestObjectives.job(bot,job)) || (!missionReward && !nearby(owner, bot, npc)) || !PositionUtil.isInTalkRange(bot, npc) || !GeoService.getInstance().canSee(bot, npc)) return false;
+		boolean unresolvable = false;
 		// A handler can open a custom page instead; do not guess subsequent story-dialog actions.
 		try (var dialog = PlayerBotQuestDialog.open(bot.getObjectId(), npc.getObjectId(), job.quest())) {
 			if (!job.turnIn()) {
@@ -106,7 +107,7 @@ final class PlayerBotQuests {
 			int action=extended && extra>=0 ? DialogAction.SELECTED_QUEST_NOREWARD : choice<0 ? DialogAction.SELECTED_QUEST_NOREWARD : DialogAction.SELECTED_QUEST_REWARD1+choice;
 			if(PlayerBotQuestExchange.exchange(job.quest()))action=DialogAction.SELECTED_QUEST_NOREWARD;
 			int extraIndex=extra>=0 ? 8+extra : 0;
-			if(action==DialogAction.SELECTED_QUEST_NOREWARD && choice>=0 && extra>=0 && choice!=extra)return false; // native shared index cannot express two different choices
+			if(action==DialogAction.SELECTED_QUEST_NOREWARD && choice>=0 && extra>=0 && choice!=extra){unresolvable=true;return false;} // native shared index cannot express two different choices
 			npc.getController().onDialogSelect(action, page, bot, job.quest(), extraIndex);
 			boolean completed = state.getStatus() == QuestStatus.COMPLETE;
 			if (completed) PlayerBotQuestSync.accepted(owner, bot, job.quest(), true);
@@ -114,7 +115,7 @@ final class PlayerBotQuests {
 		} finally {
 			if(!mission && job.turnIn())PlayerBotQuestObjectives.rewardAttempted(bot,job.quest());
 			pending = null;
-			retryAfter.put(key(npc, job.quest()), System.currentTimeMillis() + 30000);
+			retryAfter.put(key(npc, job.quest()), System.currentTimeMillis() + (unresolvable ? 1800000L : 30000L));
 			DialogService.onCloseDialog(bot, npc);
 		}
 	}

@@ -1,15 +1,19 @@
 package com.aionemu.gameserver.services.playerbot;
 
 import com.aionemu.gameserver.dataholders.DataManager;
+import com.aionemu.gameserver.model.EmotionType;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Summon;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.model.gameobjects.state.CreatureState;
 import com.aionemu.gameserver.model.summons.SummonMode;
 import com.aionemu.gameserver.model.summons.UnsummonType;
+import com.aionemu.gameserver.network.aion.serverpackets.SM_EMOTION;
 import com.aionemu.gameserver.services.summons.SummonsService;
 import com.aionemu.gameserver.skillengine.properties.FirstTargetAttribute;
 import com.aionemu.gameserver.skillengine.properties.TargetRelationAttribute;
+import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.PositionUtil;
 import com.aionemu.gameserver.world.geo.GeoService;
 
@@ -50,7 +54,24 @@ final class PlayerBotPets {
 		}
 		if (!pet.getController().checkMasterRange()) { if(navigation!=null)navigation.stop(); return null; }
 		if (pet.getWorldId() != master.getWorldId() || pet.getInstanceId() != master.getInstanceId()) { release(master); return null; }
+		syncFlight(master, pet);
 		return pet;
+	}
+	private static void syncFlight(Player master, Summon pet) {
+		if (!pet.isPet() || !master.isPlayerBot()) return;
+		if (master.isFlying()) {
+			if (!pet.isInState(CreatureState.FLYING)) {
+				pet.setState(CreatureState.FLYING);
+				PacketSendUtility.broadcastToSightedPlayers(pet, new SM_EMOTION(pet, EmotionType.FLY), true);
+			}
+		} else if (pet.isInState(CreatureState.FLYING)) {
+			float ground = GeoService.getInstance().getZ(pet.getWorldId(), pet.getX(), pet.getY(), pet.getZ(), pet.getInstanceId());
+			if (!Float.isFinite(ground) || Math.abs(pet.getZ() - ground) <= 1.5f
+				|| Math.abs(pet.getZ() - master.getZ()) <= 2.0f && PositionUtil.isInRange(pet, master, 5f)) {
+				pet.unsetState(CreatureState.FLYING);
+				PacketSendUtility.broadcastToSightedPlayers(pet, new SM_EMOTION(pet, EmotionType.LAND), true);
+			}
+		}
 	}
 	/** Guard following stays alive even while the master's combat/activity loop returns early. */
 	boolean follow(Player master,boolean mayMove) {
@@ -130,15 +151,26 @@ final class PlayerBotPets {
 		var order = pet.getNextSkillOrder();
 		if (order != null) {
 			var template = DataManager.SKILL_DATA.getSkillTemplate(order.getSkillId());
+			boolean defensiveOrder = template != null
+				&& template.getProperties() != null
+				&& template.getProperties().getTargetRelation() != TargetRelationAttribute.ENEMY
+				&& template.hasAnyEffect(
+					com.aionemu.gameserver.skillengine.effect.EffectType.HEAL,
+					com.aionemu.gameserver.skillengine.effect.EffectType.HEALINSTANT,
+					com.aionemu.gameserver.skillengine.effect.EffectType.CASEHEAL,
+					com.aionemu.gameserver.skillengine.effect.EffectType.DISPELDEBUFF,
+					com.aionemu.gameserver.skillengine.effect.EffectType.DISPELDEBUFFMENTAL,
+					com.aionemu.gameserver.skillengine.effect.EffectType.DISPELDEBUFFPHYSICAL,
+					com.aionemu.gameserver.skillengine.effect.EffectType.SHIELD);
 			if (template == null || !order.getTarget().isSpawned() || order.getTarget().isDead()
 				|| order.getTarget() instanceof Npc held && PlayerBotMarks.nativeCcMarked(master,held)
-				|| withholdDamage && pet.isEnemy(order.getTarget()) && !(order.getTarget().isCasting() && PlayerBotSkills.canInterrupt(template))
+				|| !defensiveOrder && withholdDamage && pet.isEnemy(order.getTarget()) && !(order.getTarget().isCasting() && PlayerBotSkills.canInterrupt(template))
 				|| !PlayerBotService.allowsTarget(master, order.getTarget())
 				|| order.getTarget() instanceof Npc npc && !PlayerBotEncounters.allowsAttack(pet, npc)) { pet.retrieveNextSkillOrder(); return; }
 			var props = template.getProperties();
 			boolean selfCenteredEnemyArea = props != null && props.getFirstTarget() == FirstTargetAttribute.ME
 				&& props.getTargetRelation() == TargetRelationAttribute.ENEMY;
-			if (selfCenteredEnemyArea && withholdDamage && (enemy == null || !(enemy.isCasting() && PlayerBotSkills.canInterrupt(template)))) {
+			if (!defensiveOrder && selfCenteredEnemyArea && withholdDamage && (enemy == null || !(enemy.isCasting() && PlayerBotSkills.canInterrupt(template)))) {
 				pet.retrieveNextSkillOrder(); return;
 			}
 			Creature approachTarget = selfCenteredEnemyArea && enemy != null ? enemy : order.getTarget();
@@ -195,11 +227,20 @@ final class PlayerBotPets {
 			pet.clearSkillOrders();
 			pet.getController().cancelCurrentSkill(null);
 			SummonsService.guardMode(pet); pet.setTarget(null);
+			if (pet.isPet() && master.isPlayerBot() && pet.isInState(CreatureState.FLYING) && !master.isFlying()) {
+				pet.unsetState(CreatureState.FLYING);
+				PacketSendUtility.broadcastToSightedPlayers(pet, new SM_EMOTION(pet, EmotionType.LAND), true);
+			}
 		}
 	}
 	void release(Player master) {
 		stop(master);
-		if (master.getSummon() != null) SummonsService.release(master.getSummon(), UnsummonType.LOGOUT);
+		Summon pet = master.getSummon();
+		if (pet != null) {
+			if (pet.isPet() && master.isPlayerBot() && pet.isInState(CreatureState.FLYING))
+				pet.unsetState(CreatureState.FLYING);
+			SummonsService.release(pet, UnsummonType.LOGOUT);
+		}
 		current = null; navigation = null; returning=false; progressAnchor=null;
 	}
 }

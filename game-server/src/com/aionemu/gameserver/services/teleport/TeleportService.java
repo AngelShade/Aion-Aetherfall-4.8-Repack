@@ -14,6 +14,7 @@ import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.TaskId;
 import com.aionemu.gameserver.model.actions.PlayerMode;
 import com.aionemu.gameserver.model.animations.ArrivalAnimation;
+import com.aionemu.gameserver.model.animations.ObjectDeleteAnimation;
 import com.aionemu.gameserver.model.animations.TeleportAnimation;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
@@ -189,6 +190,8 @@ public class TeleportService {
 		if(player.isPlayerBot())World.getInstance().createPosition(worldId,x,y,z,h,instanceId); // fail before despawning a headless actor
 		abortPlayerActions(player);
 		player.unblockQuitting();
+		if (player.getWorldId() == worldId && player.getInstanceId() == instanceId)
+			clearVisibleObjectsOnSameMap(player);
 		// despawn from world and send animation to others (also ends flying)
 		World.getInstance().despawn(player, animation.getDefaultObjectDeleteAnimation());
 
@@ -210,12 +213,27 @@ public class TeleportService {
 			PrivateStoreService.closePrivateStore(player);
 		RecallService.getInstance().cancel(player, CancelReason.CANCELLED);
 		player.getController().cancelCurrentSkill(null);
+		boolean hadTarget = player.getTarget() != null;
 		player.setTarget(null);
+		if (!hadTarget && player.isOnline() && player.isSpawned())
+			PacketSendUtility.sendPacket(player, new SM_TARGET_SELECTED(null));
 		player.unsetPlayerMode(PlayerMode.RIDE);
 		if (player.isUsingFlightTransporterOrWindstream()) {
 			player.setFlightPath(null);
 			player.getFlyController().endFly(false);
 		}
+	}
+
+	private static void clearVisibleObjectsOnSameMap(Player player) {
+		if (!player.isOnline() || !player.isSpawned())
+			return;
+		// World.despawn() clears isSpawned before clearKnownlist(), so PlayerController.notSee()
+		// suppresses delete packets. Same-map teleports skip SM_PLAYER_SPAWN, so remove old
+		// client entities explicitly before clearing the server knownlist.
+		player.getKnownList().forEach(known -> {
+			if (known.isVisible())
+				player.getController().notSee(known.get(), ObjectDeleteAnimation.NONE);
+		});
 	}
 
 	private static void spawnOnSameMap(Player player) {
@@ -235,6 +253,7 @@ public class TeleportService {
 		if (player.getWorldId() == pos.getMapId()) {
 			abortPlayerActions(player);
 			World.getInstance().setPosition(player.getPet(), pos.getMapId(), pos.getInstanceId(), pos.getX(), pos.getY(), pos.getZ(), pos.getHeading());
+			clearVisibleObjectsOnSameMap(player);
 			World.getInstance().setPosition(player, pos.getMapId(), pos.getInstanceId(), pos.getX(), pos.getY(), pos.getZ(), pos.getHeading());
 			spawnOnSameMap(player);
 		} else if (player.isDead()) {

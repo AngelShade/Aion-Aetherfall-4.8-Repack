@@ -154,6 +154,15 @@ public final class PlayerBotSkills {
 		return id == null ? null : DataManager.SKILL_DATA.getSkillTemplate(id);
 	}
 
+	/** True for shock-break skills (Remove Shock) as opposed to long-CD invulnerability survival CDs. */
+	static boolean isRemoveShock(SkillTemplate template) {
+		return template != null && !template.hasAnyEffect(INVULNERABLEWING)
+			&& (template.hasEvadeEffect() || template.hasAnyEffect(DISPEL) && template.getCooldown() <= 900);
+	}
+	/** Long survival immunity CDs (e.g. Invulnerable Wing) are saved for real HP danger, not routine staggers. */
+	static boolean isMajorSurvival(SkillTemplate template) {
+		return template != null && template.hasAnyEffect(INVULNERABLEWING);
+	}
 	public static boolean canInterrupt(SkillTemplate template) {
 		return template.hasAnyEffect(SILENCE, STUN, SLEEP, FEAR, PARALYZE, STUMBLE, STAGGER);
 	}

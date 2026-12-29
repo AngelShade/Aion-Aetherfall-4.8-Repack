@@ -7,6 +7,7 @@ import com.aionemu.gameserver.configs.main.PlayerBotConfig;
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.ChatType;
 import com.aionemu.gameserver.model.CreatureType;
+import com.aionemu.gameserver.model.PlayerClass;
 import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
@@ -55,20 +56,34 @@ final class PlayerBotDredgion {
  static final List<Ship> SHIPS=List.of(BARANATH,CHANTRA,TERATH);
  /** A hatch or deck officer is worth this much to a bot: below most Surkanas, so the near rooms go first. */
  static final int OPENER_VALUE=300,CAPTAIN_VALUE=2000;
- static final float RANGE=45,MOB_RANGE=24;
+ static final float RANGE=45,MOB_RANGE=24,TRANSIT_OBJECTIVE_DIST=18f,BLOCKING_MOB_DIST=10f;
  private static final int CAPTAIN_POINTS=1000;
  private static final int OPENING_WINDOW_MS=240_000,OPENING_GRACE_MS=25_000;
- private static final long CONTEST_OBSERVATION_MS=8000,REGROUP_MAX_WAIT_MS=10_000,PORTAL_CONFIRM_MS=2500,PORTAL_RETRY_SKIP_MS=5000;
- private static final long PACK_HOLD_MAX_MS=8_000,PACK_HOLD_COOLDOWN_MS=6_000;
- private static final float GUARD_RADIUS=25, FLOOR_GAP=5, PORTAL_MARGIN=8, START_CABIN_Y=205f, CABIN_INTERIOR_Y=183.5f, CAPTAIN_CABIN_Y=795f;
- static final int ROOM_GUARD_MAX_HP=250_000, ROOM_GUARD_MAX_HP_GAUGE=14, ROOM_GUARD_SQUAD_READY=3;
+ private static final long CONTEST_OBSERVATION_MS=8000,CABIN_RALLY_MAX_WAIT_MS=12_000,PORTAL_CONFIRM_MS=2500,PORTAL_RETRY_SKIP_MS=5000;
+ static final long PACK_HOLD_MAX_MS=6_000,PACK_HOLD_COOLDOWN_MS=5_000,PACK_TICK_GAP_MS=4_500,FIRING_PLAN_STUCK_MS=4_000;
+ private static final float GUARD_RADIUS=25, FLOOR_GAP=5, BARRIER_Z_GAP=12f, BARRIER_NEAR_RANGE=35f, CABIN_ENEMY_NPC_RANGE=25f, PORTAL_MARGIN=8, START_CABIN_Y=205f, CABIN_INTERIOR_Y=183.5f, CAPTAIN_CABIN_Y=795f;
+ static final float ENEMY_MID_OR_CABIN_Y=480f, ENEMY_SIGHTING_CLEAR_RANGE=25f, CONTEST_OBJECTIVE_LOCK_RANGE=80f, CONTEST_MAX_DISTANCE=75f;
+ private static final float OPENING_HOLD_ELAPSED_MS=15_000f;
+ static final float ANCHOR_SPRINT_START_DIST=32f,ANCHOR_SPRINT_STOP_DIST=16f;
+ static final long ANCHOR_STALL_MS=12_000L;
+ static final float CAPTAIN_PUSH_Y=490f;
+ private static final float TANK_LEAD_MIN_DIST=20f,TANK_LEAD_MAX_DIST=40f;
+ private static final float TANK_HOLD_GAP=10f;
+ private static final Set<Integer> CHANTRA_CABIN_OPENERS=Set.of(216882);
+ private static final Set<Integer> TERATH_CABIN_OPENERS=Set.of(233378);
+ private static final Set<Integer> CHANTRA_PORT_RETURN_OPENERS=Set.of(730349);
+ private static final Set<Integer> CHANTRA_STBD_RETURN_OPENERS=Set.of(730350);
+ private static final Set<Integer> TERATH_PORT_RETURN_OPENERS=Set.of(730570);
+ private static final Set<Integer> TERATH_STBD_RETURN_OPENERS=Set.of(730571);
+ static final int ROOM_GUARD_MAX_HP=250_000, ROOM_GUARD_MAX_HP_GAUGE=14, ROOM_GUARD_SQUAD_READY=2;
  static final float ROOM_GUARD_SQUAD_RANGE=28f;
  private static final float PACK_HEALER_GAP=22f,PACK_CENTROID_GAP=26f,PACK_RELEASE_HEALER=14f,PACK_RELEASE_CENTROID=18f,PACK_NEAR_RADIUS=100f;
  static final float ISOLATED_MOB_RADIUS=25f;
  static final float READY_HP=55,READY_MP=25,RECOVERED_HP=75,RECOVERED_MP=50;
  static final long MAX_TRIP_MS=180000;
  static final int ROUTE_FAIL_ABORT_THRESHOLD=3;
- private static final long UNREACHABLE_MS=20000,CALL_MS=60000,STALL_MS=12000,REFRESH_MS=1500;
+ private static final long UNREACHABLE_MS=20000,CALL_MS=60000,STALL_MS=12000;
+ static final long REFRESH_MS=4000;
  static final AtomicLong TARGETED=new AtomicLong(),PICKS=new AtomicLong(),ARRIVALS=new AtomicLong(),UNREACHABLE=new AtomicLong(),CALLS=new AtomicLong(),
   SURKANAS=new AtomicLong(),CAPTAINS=new AtomicLong();
  private static final AtomicLong ARMORY_OPENINGS=new AtomicLong(),GRAVITY_OPENINGS=new AtomicLong(),SHIELD_OPENINGS=new AtomicLong(),
@@ -89,7 +104,9 @@ final class PlayerBotDredgion {
  static final PlayerBotNavigation.Point GRAVITY_PORT_DROP=new PlayerBotNavigation.Point(413f,488f,393.56f);
  static final PlayerBotNavigation.Point GRAVITY_STBD_DROP=new PlayerBotNavigation.Point(556f,488f,393.54f);
  static final PlayerBotNavigation.Point GRAVITY_MID=new PlayerBotNavigation.Point(485f,493f,397.27f);
+ private static final Set<Integer> TIMED_BOSSES=Set.of(216941,233377);
  private record TeamKey(WorldMapInstance instance, Race race) {}
+ private record EnemySighting(int id, float x, float y, float z, long at) {}
  private record Assignment(Npc objective, Npc guard, boolean human) {
   Npc focus(){return guard==null ? objective : guard;}
  }
@@ -99,9 +116,13 @@ final class PlayerBotDredgion {
   final Map<Integer,Npc> blocked=new HashMap<>();
   List<Npc> portals=List.of();
   volatile Assignment assignment;
+  volatile PlayerBotDredgionTactics.Phase phase=PlayerBotDredgionTactics.Phase.OPENING_ARMORY;
+  volatile EnemySighting lastSeenEnemy;
   volatile long refreshAt;
   volatile long bypassUntil;
   volatile long regroupSince;
+  volatile long matchStartAt;
+  volatile boolean armoryAlive=true;
   long portalsAt;
   boolean openingChosen, closing;
   int deficit;
@@ -111,10 +132,10 @@ final class PlayerBotDredgion {
   final TeamKey key;
   final TeamPlan team;
   final Map<Integer,Long> skipped=new HashMap<>();
-  Npc focus, waypoint, portalPending, bypassObjective;
-  long pickedAt,progressAt,lastTravel,tryRouteAt,bulkheadCheckAt,portalPendingAt,scoutHoldUntil,packHoldSince,packHoldCooldownUntil;
-  float x,y,z,px,py,pz,lastObservedY;
-  int bypassStage,bypassRouteFails,waypointRouteFails;
+  Npc focus, waypoint, portalPending, bypassObjective, directMoveTarget;
+  long pickedAt,progressAt,lastTravel,tryRouteAt,bulkheadCheckAt,portalPendingAt,scoutHoldUntil,packHoldSince,packHoldCooldownUntil,lastPackCheckAt,firingPlanSince;
+  float x,y,z,px,py,pz,lastObservedY,firingPlanX,firingPlanY,firingPlanZ;
+  int bypassStage,bypassRouteFails,waypointRouteFails,anchorSprintTargetId;
   boolean bypassAborted;
 
   Plan(TeamKey key,TeamPlan team){this.key=key;this.team=team;}
@@ -158,12 +179,90 @@ final class PlayerBotDredgion {
  static boolean packHoldNeeded(boolean inCabin,boolean inCombat,boolean enemyNear,boolean hasHumanGuide,
                                double healerBehindDist,double centroidBehindDist,boolean alreadyHolding,
                                long holdSince,long cooldownUntil,long now) {
-  if(inCabin || inCombat || enemyNear || hasHumanGuide)return false;
+  return packHoldNeeded(inCabin,inCombat,enemyNear,hasHumanGuide,healerBehindDist,centroidBehindDist,
+   alreadyHolding,holdSince,cooldownUntil,now,false);
+ }
+ static boolean packHoldNeeded(boolean inCabin,boolean inCombat,boolean enemyNear,boolean hasHumanGuide,
+                               double healerBehindDist,double centroidBehindDist,boolean alreadyHolding,
+                               long holdSince,long cooldownUntil,long now,boolean defendingCaptain) {
+  if(inCabin || inCombat || enemyNear || hasHumanGuide || defendingCaptain)return false;
   boolean tooFar=healerBehindDist>(alreadyHolding?PACK_RELEASE_HEALER:PACK_HEALER_GAP)
    || centroidBehindDist>(alreadyHolding?PACK_RELEASE_CENTROID:PACK_CENTROID_GAP);
   if(!tooFar)return false;
   if(alreadyHolding)return now-holdSince<PACK_HOLD_MAX_MS;
   return now>=cooldownUntil;
+ }
+ static boolean contestInterceptAllowed(boolean enemyMidOrCabin,boolean enemyNearCaptain,double distToSighting) {
+  return enemyMidOrCabin || enemyNearCaptain || Double.isFinite(distToSighting) && distToSighting<=CONTEST_MAX_DISTANCE;
+ }
+ static boolean shouldHoldForTankLead(boolean isTank,boolean inCabin,boolean inCombat,boolean enemyNear,
+                                      boolean tankAliveOutside,double botDistToObj,double tankDistToObj,
+                                      boolean teamAheadOfTank,float objY) {
+  return shouldHoldForTankLead(isTank,inCabin,inCombat,enemyNear,tankAliveOutside,botDistToObj,tankDistToObj,teamAheadOfTank,objY,0,0);
+ }
+ static boolean shouldHoldForTankLead(boolean isTank,boolean inCabin,boolean inCombat,boolean enemyNear,
+                                      boolean tankAliveOutside,double botDistToObj,double tankDistToObj,
+                                      boolean teamAheadOfTank,float objY,long cooldownUntil,long now) {
+  if(isTank || inCabin || inCombat || enemyNear || !tankAliveOutside || !Double.isFinite(botDistToObj) || !Double.isFinite(tankDistToObj))
+   return false;
+  if(now<cooldownUntil)return false;
+  if(objY<250f || objY>320f)return false;
+  return tankDistToObj>TANK_LEAD_MIN_DIST && tankDistToObj<=TANK_LEAD_MAX_DIST
+   && botDistToObj+TANK_HOLD_GAP<tankDistToObj && teamAheadOfTank;
+ }
+ static boolean anchorEligibleForSprint(boolean anchorHolding,boolean anchorInCombat,long anchorProgressAt,long now) {
+  if(anchorHolding)return false;
+  return anchorInCombat || anchorProgressAt==0 || now-anchorProgressAt<ANCHOR_STALL_MS;
+ }
+ static boolean shouldAnchorSprint(boolean currentlySprinting,double distToAnchor) {
+  if(!Double.isFinite(distToAnchor) || distToAnchor>120.0)return false;
+  return currentlySprinting ? distToAnchor>ANCHOR_SPRINT_STOP_DIST : distToAnchor>ANCHOR_SPRINT_START_DIST;
+ }
+ static boolean shouldPushCaptain(boolean killerWins,boolean captainAlive,boolean armoryAlive,boolean gravityAlive,
+                                  int readyCount,boolean enemyNearCaptain,float teamMaxY,boolean cabinSurkanaAlive) {
+  if(!killerWins)return false;
+  if(captainAlive && (readyCount>=3 || enemyNearCaptain || teamMaxY>=CAPTAIN_PUSH_Y))return true;
+  return !armoryAlive && !gravityAlive && cabinSurkanaAlive && teamMaxY>=550f && readyCount>=4;
+ }
+ static int squadAnchorRank(PlayerBotRules.Role role,PlayerClass playerClass) {
+  if(role==PlayerBotRules.Role.TANK || playerClass==PlayerClass.TEMPLAR)return 0;
+  if(role==PlayerBotRules.Role.SUPPORT || playerClass==PlayerClass.CHANTER || playerClass==PlayerClass.GLADIATOR)return 1;
+  if(role==PlayerBotRules.Role.HEALER || playerClass==PlayerClass.CLERIC)return 2;
+  return 3;
+ }
+ static boolean isPortalOpener(Ship ship,int npcId) {
+  return ship==CHANTRA && (CHANTRA_CABIN_OPENERS.contains(npcId) || CHANTRA_PORT_RETURN_OPENERS.contains(npcId) || CHANTRA_STBD_RETURN_OPENERS.contains(npcId))
+   || ship==TERATH && (TERATH_CABIN_OPENERS.contains(npcId) || TERATH_PORT_RETURN_OPENERS.contains(npcId) || TERATH_STBD_RETURN_OPENERS.contains(npcId));
+ }
+ static boolean isCabinPortalOpener(Ship ship,int npcId) {
+  return ship==CHANTRA && CHANTRA_CABIN_OPENERS.contains(npcId) || ship==TERATH && TERATH_CABIN_OPENERS.contains(npcId);
+ }
+ static boolean isOwnReturnPortalOpener(Ship ship,int npcId,boolean east) {
+  if(ship==CHANTRA)return east ? CHANTRA_STBD_RETURN_OPENERS.contains(npcId) : CHANTRA_PORT_RETURN_OPENERS.contains(npcId);
+  if(ship==TERATH)return east ? TERATH_STBD_RETURN_OPENERS.contains(npcId) : TERATH_PORT_RETURN_OPENERS.contains(npcId);
+  return false;
+ }
+ static boolean portalOpenerBoostWanted(Ship ship,int npcId,boolean east,boolean armoryAlive,boolean gravityAlive,
+                                        boolean captainPortalSpawned,float botY) {
+  if(armoryAlive || gravityAlive && botY<480f)return false;
+  if(isCabinPortalOpener(ship,npcId))return !captainPortalSpawned;
+  return isOwnReturnPortalOpener(ship,npcId,east);
+ }
+ static double objectiveScore(int value,double distance,float botX,float botY,float npcX,float npcY,
+                              boolean isArmory,boolean isGravity,boolean eastLane,boolean openerBoost) {
+  if(value<=0)return 0;
+  double s=score(value,distance);
+  if(!isArmory && !isGravity && npcY>=botY-20f)s*=1.4;
+  boolean sameLane=eastLane ? npcX>=MIDLINE_X : npcX<MIDLINE_X;
+  if(sameLane)s*=1.15;
+  if(openerBoost)s=Math.max(s,score(1200,distance)*1.25);
+  return s;
+ }
+ static boolean shouldClearEnemySighting(double distanceToSighting,boolean visibleEnemyPlayer) {
+  return distanceToSighting<=ENEMY_SIGHTING_CLEAR_RANGE && !visibleEnemyPlayer;
+ }
+ static boolean isEnemyMidOrCabin(float sightingY) {
+  return sightingY>=ENEMY_MID_OR_CABIN_Y;
  }
  static Npc routingFocus(Npc objective,Npc guard,double distToObjective) {
   if(guard!=null && !isBlockingBarrier(guard.getNpcId()) && distToObjective>ROOM_GUARD_DEFER_RANGE)
@@ -234,6 +333,31 @@ final class PlayerBotDredgion {
   return assigned!=null && sideBulkheadBypassable(bot,ship(bot.getWorldId()),assigned.objective(),bulkhead);
  }
  static boolean cabinTarget(Ship ship,int npcId){return ship!=null && (npcId==ship.captain() || npcId==ship.cabinSurkana());}
+ static int ownCaptainPortalId(Ship ship,Race race) {
+  if(ship==CHANTRA)return race==Race.ASMODIANS ? 730358 : race==Race.ELYOS ? 730357 : 0;
+  if(ship==TERATH)return race==Race.ASMODIANS ? 730563 : race==Race.ELYOS ? 730562 : 0;
+  return 0;
+ }
+ static int cabinOpenerId(Ship ship) {
+  return ship==CHANTRA ? 216882 : ship==TERATH ? 233378 : 0;
+ }
+ static boolean isBridgeTarget(Ship ship,int npcId) {
+  return ship==CHANTRA && (npcId==700850 || npcId==216885)
+   || ship==TERATH && (npcId==701453 || npcId==233370);
+ }
+ static boolean insideUpperCaptainCabin(float x,float y,float z) {
+  return y>=CAPTAIN_CABIN_Y && y<=860f && x>458f && x<511f && z>=412f;
+ }
+ static boolean isLockedUpperApproachForTarget(Ship ship,int npcId,float botX,float botY,float botZ,boolean ownPortalSpawned) {
+  if(ship==null || ship==BARANATH || ownPortalSpawned || insideUpperCaptainCabin(botX,botY,botZ))return false;
+  return cabinTarget(ship,npcId) || isBridgeTarget(ship,npcId) && botY>=720f && botZ>=411f;
+ }
+ static boolean ownCaptainPortalSpawned(Player bot,Ship ship) {
+  int id=ownCaptainPortalId(ship,bot.getRace());
+  if(id==0 || bot.getWorldMapInstance()==null)return false;
+  for(Npc existing:bot.getWorldMapInstance().getNpcs(id))if(alive(existing))return true;
+  return false;
+ }
  static boolean oneDmgAiName(String ai){return "surkana".equals(ai) || "onedmg_passive".equals(ai);}
  static boolean oneDmgObject(Creature target) {
   return target instanceof Npc npc && npc.getObjectTemplate()!=null && oneDmgAiName(npc.getObjectTemplate().getAiName());
@@ -274,7 +398,7 @@ final class PlayerBotDredgion {
   if(npc==null || isFriendlyShield(bot,npc))return 0;
   return value(ship,npc.getNpcId(),captainWins);
  }
- static double score(int value,double distance){return value<=0?0:value/(Math.max(0,distance)+20);}
+ static double score(int value,double distance){return value<=0?0:value/(Math.max(0,distance)+12);}
  /** A room's Surkana: a 700xxx/701xxx device worth 400+ (the 100-point items and named officers are not). */
  /** Lane of a defense shield generator: 0 = port, 1 = starboard, -1 = not a shield generator. */
  static int shieldGeneratorLane(Ship ship,int npcId,float x) {
@@ -328,42 +452,82 @@ final class PlayerBotDredgion {
   Plan plan=PLANS.get(bot.getObjectId());
   return plan!=null && plan.key.instance()==bot.getWorldMapInstance() && now<plan.team.bypassUntil;
  }
- /** Admit the assigned objective/room guard, or a nearby scoring Balaur monster along the way. */
+ /** Admit the assigned objective/room guard, a nearby scoring Balaur monster, or a Balaur healing spirit summoned by an NPC. */
  static boolean scoringMob(Player bot,Ship ship,Npc npc) {
-  if(ship==null || npc==null || npc.getMaster()!=npc || !alive(npc))return false;
+  if(ship==null || npc==null || !alive(npc))return false;
+  boolean healingSpirit=PlayerBotDredgionParty.isBalaurHealingSpirit(npc);
+  if(!healingSpirit && npc.getMaster()!=npc || healingSpirit && npc.getMaster() instanceof Player)return false;
   int id=npc.getNpcId();
   if(id==ship.captain() || surkana(ship,id) || portal(ship,id) || SHIELDS.contains(id) || BULKHEADS.contains(id) || ship.openers().contains(id))return false;
-  return canSelect(bot,ship,npc,false) && (npc.getRace()==Race.DRAKAN || npc.getType(bot)==CreatureType.AGGRESSIVE);
+  return canSelect(bot,ship,npc,false) && (healingSpirit || npc.getRace()==Race.DRAKAN || npc.getType(bot)==CreatureType.AGGRESSIVE);
+ }
+ /** O(1) shared enemy sighting hook called from PlayerBotPvp.choose() so the whole Dredgion team can intercept. */
+ static void recordEnemySighting(Player observer, Player enemy) {
+  if(!enabled() || observer==null || enemy==null || !observer.isPlayerBot() || !aboard(observer) || !started(observer)
+   || enemy.isDead() || !enemy.isSpawned() || observer.getWorldMapInstance()!=enemy.getWorldMapInstance()
+   || !observer.isEnemy(enemy))return;
+  Plan plan=PLANS.get(observer.getObjectId());
+  TeamPlan team=plan!=null && plan.key.instance()==observer.getWorldMapInstance() && plan.key.race()==observer.getRace()
+   ? plan.team : TEAMS.get(new TeamKey(observer.getWorldMapInstance(),observer.getRace()));
+  if(team==null)return;
+  long now=System.currentTimeMillis();
+  EnemySighting prev=team.lastSeenEnemy;
+  if(prev==null || now-prev.at()>=3000 || now-prev.at()>PlayerBotDredgionTactics.ENEMY_SIGHTING_TTL_MS
+   || enemy.getY()>=prev.y()-10f || enemy.getObjectId()==prev.id()) {
+   team.lastSeenEnemy=new EnemySighting(enemy.getObjectId(),enemy.getX(),enemy.getY(),enemy.getZ(),now);
+  }
+ }
+ static boolean optionalMobAllowed(boolean hasObjective,double distToObjective,boolean mobAttackingParty,double mobDistFromObjective) {
+  if(mobAttackingParty || !hasObjective)return true;
+  return distToObjective<=TRANSIT_OBJECTIVE_DIST && mobDistFromObjective<=BLOCKING_MOB_DIST;
+ }
+ private static boolean hatingParty(Player bot,Npc npc,List<Player> party) {
+  if(npc==null)return false;
+  if(npc.getAggroList().isHating(bot) || npc.getTarget()==bot)return true;
+  if(party!=null)for(Player member:party)if(member!=null && (npc.getAggroList().isHating(member) || npc.getTarget()==member))return true;
+  return false;
  }
  static boolean blockingBulkheadCandidate(float botX,float botY,float botZ,float objX,float objY,float bhX,float bhY,float bhZ) {
-  if(Math.abs(botZ-bhZ)>FLOOR_GAP)return false;
+  if(Math.abs(botZ-bhZ)>BARRIER_Z_GAP)return false;
   double distBh=Math.hypot(botX-bhX,botY-bhY);
   if(distBh>30)return false;
   double dx=objX-botX,dy=objY-botY,lenSq=dx*dx+dy*dy;
   if(lenSq<1)return false;
   // Bulkheads (and Baranath cabin doors) are thin north-south barriers (~13-16m along Y) separating X-side lanes
   // from the room beyond. Detect any crossing of the barrier X-plane inside its corridor Y window, even when
-  // approaching near the south end where center-based dot products turn negative.
+  // approaching near the south end where center-based dot products turn negative or from the Armory balcony (+7.3m Z).
   boolean crossesX=botX<=bhX && objX>bhX || botX>=bhX && objX<bhX;
   if(!crossesX)return false;
   double t=(bhX-botX)/dx;
   if(t<0 || t>1)return false;
   double crossY=botY+dy*t;
-  return Math.abs(crossY-bhY)<=12;
+  // South side extends ~18m to the 700508/Gravity divider wall; the open bypass corridor begins >12m north.
+  double dyCross=crossY-bhY;
+  return dyCross>=-18 && dyCross<=12;
  }
  private static Npc blockingBulkhead(Player bot,Ship ship,TeamPlan team,Npc focus,boolean forceNear) {
   if(ship==null || focus==null)return null;
+  double focusDist=PositionUtil.getDistance(bot,focus);
   Npc best=null;double nearest=Double.POSITIVE_INFINITY;
   for(Npc npc:bot.getWorldMapInstance().getNpcs()) {
    if(npc==focus || !isBlockingBarrier(npc.getNpcId()) || !alive(npc) || team!=null && team.skipped.containsKey(npc.getObjectId()))continue;
    if(!canSelect(bot,ship,npc,false))continue;
    double d=PositionUtil.getDistance(bot,npc);
    boolean match=forceNear
-    ? d<=22 && Math.abs(bot.getZ()-npc.getZ())<=FLOOR_GAP
+    ? d<=BARRIER_NEAR_RANGE && d<focusDist && Math.abs(bot.getZ()-npc.getZ())<=BARRIER_Z_GAP
     : blockingBulkheadCandidate(bot.getX(),bot.getY(),bot.getZ(),focus.getX(),focus.getY(),npc.getX(),npc.getY(),npc.getZ());
    if(match && (d<nearest || d==nearest && best!=null && npc.getObjectId()<best.getObjectId())){nearest=d;best=npc;}
   }
   return best;
+ }
+ private static boolean blockedByBarrier(Player bot,Ship ship,TeamPlan team,float targetX,float targetY) {
+  if(ship==null || bot.getWorldMapInstance()==null)return false;
+  for(Npc npc:bot.getWorldMapInstance().getNpcs()) {
+   if(!isBlockingBarrier(npc.getNpcId()) || !alive(npc) || team!=null && team.skipped.containsKey(npc.getObjectId()))continue;
+   if(!canSelect(bot,ship,npc,false))continue;
+   if(blockingBulkheadCandidate(bot.getX(),bot.getY(),bot.getZ(),targetX,targetY,npc.getX(),npc.getY(),npc.getZ()))return true;
+  }
+  return false;
  }
  private static boolean isolatedForOptionalMob(Player bot) {
   var party=bot.getCurrentTeam();
@@ -384,12 +548,24 @@ final class PlayerBotDredgion {
    || PlayerBotMarks.nativeCcMarked(bot,npc) || isFriendlyShield(bot,npc)
    || !ready(bot))return false;
   var assigned=assignment(bot);
+  Npc objective=assigned==null ? null : assigned.objective();
   boolean primary=assigned!=null && npc==assigned.focus() && PositionUtil.isInRange(bot,npc,RANGE);
-  boolean bulkhead=isBlockingBarrier(npc.getNpcId()) && PositionUtil.isInRange(bot,npc,22) && canSelect(bot,ship(bot.getWorldId()),npc,false) && !bypassingBulkhead(bot,npc);
+  boolean bulkhead=isBlockingBarrier(npc.getNpcId()) && PositionUtil.isInRange(bot,npc,22)
+   && Math.abs(bot.getZ()-npc.getZ())<=BARRIER_Z_GAP && canSelect(bot,ship(bot.getWorldId()),npc,false) && !bypassingBulkhead(bot,npc);
+  boolean hasObjective=objective!=null && alive(objective);
+  double distToObj=hasObjective ? PositionUtil.getDistance(bot,objective) : Double.POSITIVE_INFINITY;
+  double mobDistFromObj=hasObjective ? PositionUtil.getDistance(npc,objective) : 0;
+  boolean healingSpirit=PlayerBotDredgionParty.isBalaurHealingSpirit(npc);
+  boolean attackingParty=hatingParty(bot,npc,party)
+   || healingSpirit && npc.getMaster() instanceof Npc creator && hatingParty(bot,creator,party);
   boolean mob=!primary && !bulkhead && !hasHumanObjective(bot) && PositionUtil.isInRange(bot,npc,MOB_RANGE)
-   && scoringMob(bot,ship(bot.getWorldId()),npc) && !isolatedForOptionalMob(bot);
+   && scoringMob(bot,ship(bot.getWorldId()),npc)
+   && optionalMobAllowed(hasObjective,distToObj,attackingParty,mobDistFromObj)
+   && !isolatedForOptionalMob(bot);
   if(!primary && !bulkhead && !mob)return false;
-  boolean yes=visibleHere(bot,npc);
+  boolean yes=bulkhead
+   ? npc.getWorldMapInstance()==bot.getWorldMapInstance() && PlayerBotTargetEligibility.visible(bot,npc) && GeoService.getInstance().canSee(bot,npc)
+   : visibleHere(bot,npc);
   if(yes && SEEN.add(npc.getObjectId())){TARGETED.incrementAndGet();if(SEEN.size()>20000)SEEN.clear();}
   return yes;
  }
@@ -404,10 +580,38 @@ final class PlayerBotDredgion {
   if(!ownerNearObjective && !ownerAttacking)return false;
   return PositionUtil.isInRange(bot,npc,RANGE) && visibleHere(bot,npc);
  }
+ static boolean shouldOverrideForBalaurHealer(boolean humanAssigned,boolean assignedOneDmg,boolean assignedBarrier,
+                                              boolean assignedCaptain,boolean candidateIsSpirit,boolean candidateIsHealer) {
+  if(humanAssigned || assignedOneDmg || assignedBarrier)return false;
+  if(candidateIsSpirit)return true;
+  return candidateIsHealer && !assignedCaptain;
+ }
  static Npc objectiveFocus(Player bot,List<Npc> enemies) {
   if(!enabled() || !aboard(bot))return null;
   var assigned=assignment(bot);
-  return assigned!=null && enemies.contains(assigned.focus()) && captainAttackAllowed(bot,assigned.focus()) ? assigned.focus() : null;
+  Npc assignedFocus=assigned!=null && enemies.contains(assigned.focus()) && captainAttackAllowed(bot,assigned.focus()) ? assigned.focus() : null;
+  Ship ship=ship(bot.getWorldId());
+  boolean humanAssigned=assigned!=null && assigned.human();
+  boolean assignedOneDmg=assignedFocus!=null && oneDmgObject(assignedFocus);
+  boolean assignedBarrier=assignedFocus!=null && isBlockingBarrier(assignedFocus.getNpcId());
+  boolean assignedCaptain=assignedFocus!=null && ship!=null && assignedFocus.getNpcId()==ship.captain();
+  if(humanAssigned || assignedOneDmg || assignedBarrier || enemies.isEmpty())return assignedFocus;
+  Npc best=null;double bestBonus=0,bestDist=Double.POSITIVE_INFINITY;
+  for(Npc npc:enemies) {
+   if(npc==null || npc.getMaster() instanceof Player || isFriendlyShield(bot,npc) || !captainAttackAllowed(bot,npc))continue;
+   if(ship!=null && npc.getNpcId()==ship.captain())continue;
+   if(oneDmgObject(npc) || isBlockingBarrier(npc.getNpcId()))continue;
+   if(!PositionUtil.isInRange(bot,npc,MOB_RANGE) || !visibleHere(bot,npc))continue;
+   boolean spirit=PlayerBotDredgionParty.isBalaurHealingSpirit(npc);
+   boolean healer=!spirit && PlayerBotDredgionParty.isBalaurHealer(npc);
+   if(!shouldOverrideForBalaurHealer(false,false,false,assignedCaptain,spirit,healer))continue;
+   double bonus=spirit ? PlayerBotDredgionParty.BALAUR_HEALING_SPIRIT_BONUS : PlayerBotDredgionParty.BALAUR_HEALER_BONUS;
+   double dist=PositionUtil.getDistance(bot,npc);
+   if(best==null || bonus>bestBonus || bonus==bestBonus && (dist<bestDist || dist==bestDist && npc.getObjectId()<best.getObjectId())) {
+    best=npc;bestBonus=bonus;bestDist=dist;
+   }
+  }
+  return best!=null ? best : assignedFocus;
  }
  static Npc companionObjectiveFocus(Player owner,Player bot,List<Npc> enemies) {
   if(!enabled() || !aboard(bot) || owner==null || enemies.isEmpty())return null;
@@ -482,7 +686,7 @@ final class PlayerBotDredgion {
   for(var portal:portals(ship,plan,now)) {
    if(!alive(portal) || plan.skipped.containsKey(portal.getObjectId()))continue;
    if(!portalAllowedFrom(ship,portal.getNpcId(),bot.getY()))continue;
-   if(CAPTAIN_PORTALS.contains(portal.getNpcId()) && !cabinTarget(ship,focus.getNpcId()))continue;
+   if(CAPTAIN_PORTALS.contains(portal.getNpcId()) && (!cabinTarget(ship,focus.getNpcId()) || portal.getNpcId()!=ownCaptainPortalId(ship,bot.getRace())))continue;
    var landing=destination(bot,ship,portal);
    if(landing==null)continue;
    double toPortal=PositionUtil.getDistance(bot,portal);
@@ -513,14 +717,19 @@ final class PlayerBotDredgion {
    && (npc.getNpcId()!=ship.captain() || canFinish) && !PlayerBotMarks.nativeCcMarked(bot,npc)
    && npc.getObjectTemplate().isClientVisible() && bot.isEnemy(npc);
  }
- private static Npc pick(Player bot,Ship ship,TeamPlan team,boolean canFinish,int deficit,int remaining) {
+ private static Npc pick(Player bot,Ship ship,TeamPlan team,boolean canFinish,int deficit,int remaining,boolean east) {
   Npc best=null,lateBest=null,fallbackMob=null;double top=0,lateTop=0,nearestMob=Double.POSITIVE_INFINITY;
   boolean late=PlayerBotDredgionTactics.late(remaining);
   float speed=late?Math.max(.1f,bot.getGameStats().getMovementSpeedFloat()):1;
+  boolean armoryAlive=team.armoryAlive;
+  boolean gravityAlive=available(bot,ship,team,ship.gravity(),canFinish)!=null;
+  boolean captainPortalSpawned=ship==BARANATH || ownCaptainPortalSpawned(bot,ship);
+  int ownArmoryId=ship.lane(east).armory();
   for(var npc:bot.getWorldMapInstance().getNpcs()) {
    int npcId=npc.getNpcId();
    if(isShieldGenerator(ship,npc))continue;
    if(team.skipped.containsKey(npc.getObjectId()))continue;
+   if(isLockedUpperApproachForTarget(ship,npcId,bot.getX(),bot.getY(),bot.getZ(),captainPortalSpawned))continue;
    int value=value(bot,ship,npc,canFinish);
    if(value<=0) {
     if(scoringMob(bot,ship,npc)) {
@@ -531,7 +740,11 @@ final class PlayerBotDredgion {
    }
    if(!canSelect(bot,ship,npc,canFinish))continue;
    double distance=PositionUtil.getDistance(bot,npc);
-   double s=score(value,distance);
+   boolean openerBoost=portalOpenerBoostWanted(ship,npcId,east,armoryAlive,gravityAlive,captainPortalSpawned,bot.getY());
+   double s=objectiveScore(value,distance,bot.getX(),bot.getY(),npc.getX(),npc.getY(),
+    npcId==ownArmoryId,npcId==ship.gravity(),east,openerBoost);
+   if(team.phase==PlayerBotDredgionTactics.Phase.GRAVITY_RACE && npcId==ship.gravity())s*=1.8;
+   if(TIMED_BOSSES.contains(npcId) && PlayerBotDredgionTactics.bonusBossWanted(ship.map(),deficit,remaining))s*=1.6;
    if(distance<=RANGE && visibleHere(bot,npc))s*=3;
    if(s>top || s==top && best!=null && npc.getObjectId()<best.getObjectId()){top=s;best=npc;}
    if(late) {
@@ -581,29 +794,34 @@ final class PlayerBotDredgion {
  private static Npc openingTarget(Player bot,Ship ship,TeamPlan team,TemporaryPlayerTeam<?> party,
                                   DredgionInstanceScore match,int remaining,boolean canFinish) {
   if(match==null || remaining<DredgionInstanceScore.MATCH_MS-OPENING_WINDOW_MS)return null;
-  if(team.openingGenerator!=null && !alive(team.openingGenerator)) {
-   team.openingGenerator=null;
-   return available(bot,ship,team,ship.gravity(),canFinish);
+  boolean east=match.starboard(bot.getRace());
+  // Never skip the team's own 15m 500-pt Armory Surkana for a 100m cross-ship BLOCK_OPPONENT walk.
+  Npc armory=available(bot,ship,team,ship.lane(east).armory(),canFinish);
+  if(armory!=null) {
+   ARMORY_OPENINGS.incrementAndGet();
+   return armory;
+  }
+  if(team.openingGenerator!=null) {
+   if(!alive(team.openingGenerator) || team.skipped.containsKey(team.openingGenerator.getObjectId())) {
+    team.openingGenerator=null;
+    return available(bot,ship,team,ship.gravity(),canFinish);
+   }
+   return team.openingGenerator;
   }
   if(team.openingChosen || match.isOpeningChosen(bot.getRace()))return null;
-  boolean east=match.starboard(bot.getRace());
-  Npc armory=available(bot,ship,team,ship.lane(east).armory(),canFinish);
   Npc gravity=available(bot,ship,team,ship.gravity(),canFinish);
-  Npc generator=availableShieldGenerator(bot,ship,team,!east,canFinish);
+  Npc generator=ship==BARANATH ? null : availableShieldGenerator(bot,ship,team,!east,canFinish);
   var ready=readyParty(bot,party);
   int expected=party==null?Math.max(1,team.members.size()):(int)party.getOnlineMembers().stream()
    .filter(m->m.isSpawned() && m.getWorldMapInstance()==bot.getWorldMapInstance()).count();
-  // Don't permanently lock CLEAR_LANE on tick 1 before teammates finish loading/buffing.
-  if(!openingLockReady(ready.count(),expected,remaining))return armory;
+  // Don't permanently lock opening choice on tick 1 before teammates finish loading/buffing.
+  if(!openingLockReady(ready.count(),expected,remaining))return gravity;
   team.openingChosen=true;
   match.markOpeningChosen(bot.getRace());
   var opening=PlayerBotDredgionTactics.opening(match.openingDraw(bot.getRace()),gravity!=null && ready.count()>=3,
    generator!=null && ready.count()>=4 && ready.tank() && ready.healer());
   return switch(opening) {
-   case CLEAR_LANE -> {
-    if(armory!=null)ARMORY_OPENINGS.incrementAndGet();
-    yield armory;
-   }
+   case CLEAR_LANE -> gravity;
    case RUSH_GRAVITY -> {
     if(gravity!=null)GRAVITY_OPENINGS.incrementAndGet();
     yield gravity;
@@ -665,9 +883,12 @@ final class PlayerBotDredgion {
  static boolean shouldSkipRoomGuardForSquad(int readyTeammatesNear,boolean teammateInCombatNear) {
   return readyTeammatesNear>=ROOM_GUARD_SQUAD_READY || teammateInCombatNear;
  }
+ static boolean shouldSkipRoomGuard(int readyTeammatesNear,boolean teammateInCombatNear,PlayerBotDredgionTactics.Phase phase) {
+  return phase!=PlayerBotDredgionTactics.Phase.LANE_PUSH || shouldSkipRoomGuardForSquad(readyTeammatesNear,teammateInCombatNear);
+ }
  private static Npc roomGuard(Player bot,Ship ship,TeamPlan team,Npc objective,Npc previousGuard) {
-  // SurkanaAI calls all nearby NPCs on attack. Clear ordinary guards when alone/small group,
-  // but burst the 50-HP Surkana first once a squad arrives, combat starts nearby, or the guard is Hero/boss-grade.
+  // SurkanaAI calls all nearby NPCs on attack. Skip guards on 50-HP Surkanas while racing, contesting, behind,
+  // or once >=2 ready teammates are nearby / combat has started.
   if(!surkana(ship,objective.getNpcId()) || objective.getAggroList().stream().findAny().isPresent())return null;
   var party=bot.getCurrentTeam();
   var allies=party==null?List.of(bot):party.getOnlineMembers();
@@ -679,7 +900,7 @@ final class PlayerBotDredgion {
    if(ready(member))readyNear++;
    if(member.getController().isInCombat())inCombatNear=true;
   }
-  if(shouldSkipRoomGuardForSquad(readyNear,inCombatNear))return null;
+  if(shouldSkipRoomGuard(readyNear,inCombatNear,team.phase))return null;
   if(guardEligible(bot,ship,team,objective,previousGuard))return previousGuard;
   var nearby=new ArrayList<Npc>();
   objective.getKnownList().forEachNpc(nearby::add);
@@ -708,12 +929,16 @@ final class PlayerBotDredgion {
  }
  /** Establish or refresh one shared assignment. Unchanged objectives never rescan the ship. */
  static void prepare(Player bot,long now) {
-  if(!enabled() || !aboard(bot) || !started(bot) || bot.isDead()){forget(bot.getObjectId());return;}
+  if(!enabled() || !aboard(bot) || !started(bot) || bot.isDead()) {
+   forget(bot.getObjectId());
+   return;
+  }
   var party=bot.getCurrentTeam();
   var key=new TeamKey(bot.getWorldMapInstance(),bot.getRace());
   var plan=PLANS.get(bot.getObjectId());
   if(plan==null || !plan.key.equals(key))plan=attach(bot.getObjectId(),key);
   TeamPlan team=plan.team;
+  if(team.matchStartAt==0)team.matchStartAt=now;
   if(bot.isSpawned())team.members.add(bot.getObjectId());
   Ship ship=ship(bot.getWorldId());
   if(!refreshDue(bot,ship,team,now))return;
@@ -729,6 +954,24 @@ final class PlayerBotDredgion {
    int remaining=match==null?0:match.timeRemaining(now);
    boolean closing=PlayerBotDredgionTactics.late(remaining);
    int deficit=deficit(bot,match);
+   boolean east=match!=null && match.starboard(bot.getRace());
+   EnemySighting sighting=team.lastSeenEnemy;
+   boolean enemySpotted=sighting!=null && now-sighting.at()<=PlayerBotDredgionTactics.ENEMY_SIGHTING_TTL_MS;
+   boolean enemyMidOrCabin=enemySpotted && isEnemyMidOrCabin(sighting.y());
+   boolean enemyNearCaptain=enemySpotted && sighting.y()>=760f;
+   boolean canInterceptSighting=enemySpotted && contestInterceptAllowed(enemyMidOrCabin,enemyNearCaptain,
+    PositionUtil.getDistance(bot,sighting.x(),sighting.y(),sighting.z()));
+   boolean armoryAlive=match!=null && available(bot,ship,team,ship.lane(east).armory(),canFinish)!=null;
+   team.armoryAlive=armoryAlive;
+   Npc liveGravity=available(bot,ship,team,ship.gravity(),canFinish);
+   boolean gravityAlive=liveGravity!=null;
+   boolean liveObjectiveNear=gravityAlive && PositionUtil.isInRange(bot,liveGravity,CONTEST_OBJECTIVE_LOCK_RANGE)
+    || !gravityAlive && objective!=null && surkana(ship,objective.getNpcId()) && alive(objective)
+     && PositionUtil.isInRange(bot,objective,CONTEST_OBJECTIVE_LOCK_RANGE);
+   Npc liveCaptain=available(bot,ship,team,ship.captain(),canFinish);
+   var readyNow=readyParty(bot,party);
+   team.phase=PlayerBotDredgionTactics.phase(remaining,deficit,armoryAlive,gravityAlive,liveCaptain!=null,
+    ship.killerWins(),canFinish,canInterceptSighting,enemyMidOrCabin,enemyNearCaptain,readyNow.count()>=3,liveObjectiveNear);
    boolean engaged=attacking(bot,objective,now);
    boolean reconsider=closing && (!team.closing || team.deficit!=deficit) && !engaged;
    team.closing=closing;
@@ -751,12 +994,34 @@ final class PlayerBotDredgion {
      plan.scoutHoldUntil=now+4000;
     }
    }
+   boolean wantCaptainPush=ship.killerWins() && liveCaptain!=null && (readyNow.count()>=3 || enemyNearCaptain || bot.getY()>=CAPTAIN_PUSH_Y)
+    || ship.killerWins() && !armoryAlive && !gravityAlive && bot.getY()>=550f && readyNow.count()>=4;
+   if(next==null && (team.phase==PlayerBotDredgionTactics.Phase.CAPTAIN_FINISH || wantCaptainPush)) {
+    if(liveCaptain!=null)next=liveCaptain;
+    else if(ship.killerWins()) {
+     Npc cabinSurkana=available(bot,ship,team,ship.cabinSurkana(),canFinish);
+     if(cabinSurkana!=null)next=cabinSurkana;
+    }
+   }
+   if(next==null && ship.killerWins() && liveCaptain!=null && readyNow.count()>=3)next=liveCaptain;
+   boolean ownPortal=ship==BARANATH || ownCaptainPortalSpawned(bot,ship);
+   Npc cabinOpener=ship==BARANATH ? null : available(bot,ship,team,cabinOpenerId(ship),canFinish);
+   if(next!=null && next!=human && isLockedUpperApproachForTarget(ship,next.getNpcId(),bot.getX(),bot.getY(),bot.getZ(),ownPortal))
+    next=cabinOpener;
    if(next==null && !reconsider && objective!=null && !team.skipped.containsKey(objective.getObjectId())
+    && !isLockedUpperApproachForTarget(ship,objective.getNpcId(),bot.getX(),bot.getY(),bot.getZ(),ownPortal)
     && canSelect(bot,ship,objective,canFinish) && value(bot,ship,objective,canFinish)>0)next=objective;
+   if(next!=null && ship.killerWins() && liveCaptain!=null && next!=liveCaptain && next!=human
+    && shouldPushCaptain(true,true,armoryAlive,gravityAlive,readyNow.count(),enemyNearCaptain,bot.getY(),false)
+    && !team.skipped.containsKey(liveCaptain.getObjectId()))next=liveCaptain;
    if(next==null)next=openingTarget(bot,ship,team,party,match,remaining,canFinish);
-   if(next==null)next=pick(bot,ship,team,canFinish,deficit,remaining);
+   if(next==null)next=pick(bot,ship,team,canFinish,deficit,remaining,east);
+   if(next!=null && next!=human && isLockedUpperApproachForTarget(ship,next.getNpcId(),bot.getX(),bot.getY(),bot.getZ(),ownPortal))
+    next=cabinOpener;
    if(next!=null && next.getNpcId()==ship.captain() && !(human!=null && PlayerBotDredgionParty.humanAttacking(bot,next))) {
-    Npc cabinSurkana=available(bot,ship,team,ship.cabinSurkana(),canFinish);
+    // On Baranath (killerWins=true), kill an already-spawned Captain directly when >=3 ready or enemy threatens Captain.
+    boolean skipCabinSurkana=ship.killerWins() && (readyNow.count()>=3 || enemyNearCaptain);
+    Npc cabinSurkana=skipCabinSurkana ? null : available(bot,ship,team,ship.cabinSurkana(),canFinish);
     if(captainPrerequisite(ship,next.getNpcId(),cabinSurkana!=null))next=cabinSurkana;
    }
    if(next!=null && next.getNpcId()==BARANATH_CABIN_DOOR)next=nearestCabinDoor(bot,ship,team,next);
@@ -776,7 +1041,7 @@ final class PlayerBotDredgion {
    }
    if(next==null){team.assignment=null;return;}
    Npc guard=roomGuard(bot,ship,team,next,objective==next && previous!=null ? previous.guard() : null);
-   // Bypass intact 2,000-HP Gravity bulkheads via the open outer corridor unless a human is breaking them, HP < 100, or a shield seals that lane.
+   // 120-HP bulkheads (bypass disabled below BULKHEAD_BYPASS_MIN_HP=500; teams breach directly).
    Npc bulkheadForObjective=blockingBulkhead(bot,ship,team,next,false);
    if(sideBulkheadBypassable(bot,ship,next,bulkheadForObjective))bulkheadForObjective=null;
    Npc bulkheadForGuard=bulkheadForObjective==null && guard!=null ? blockingBulkhead(bot,ship,team,guard,false) : null;
@@ -824,31 +1089,63 @@ final class PlayerBotDredgion {
  static boolean blockedQuorum(int blockedCount,int activeMembers) {
   return blockedCount>0 && blockedCount>=Math.max(1,Math.min(3,(activeMembers+1)/2));
  }
- static boolean cabinRallyHold(boolean inCabin,int readyNear,int waitingTeammates,boolean enemyNear,long regroupSince,long now) {
-  if(!inCabin || enemyNear || readyNear>=3 || waitingTeammates<=0)return false;
-  return regroupSince==0 || now-regroupSince<REGROUP_MAX_WAIT_MS;
+ static boolean cabinRallyHold(boolean inCabin,int readyNear,int waitingTeammates,boolean enemyNear,
+                               int totalAliveOnTeam,boolean openingHold,long regroupSince,long now) {
+  if(!inCabin || enemyNear || waitingTeammates<=0)return false;
+  int target=Math.min(openingHold ? 5 : 4,Math.max(1,totalAliveOnTeam));
+  if(readyNear>=target)return false;
+  return regroupSince==0 || now-regroupSince<CABIN_RALLY_MAX_WAIT_MS;
+ }
+ private static boolean hasVisibleEnemyPlayer(Player bot,WorldMapInstance inst) {
+  for(Player p:inst.getPlayersInside()) {
+   if(p==bot || !p.isSpawned() || p.isDead() || !bot.isEnemy(p))continue;
+   if(PlayerBotTargetEligibility.visible(bot,p) && GeoService.getInstance().canSee(bot,p))return true;
+  }
+  return false;
  }
  private static boolean regroupStep(Player bot,Plan plan,PlayerBotNavigation navigation,long now) {
+  // Clear stale packHoldSince whenever travel() paused >2s (combat, loot, revive, portal channel).
+  if(plan.lastPackCheckAt!=0 && now-plan.lastPackCheckAt>PACK_TICK_GAP_MS)plan.packHoldSince=0;
+  plan.lastPackCheckAt=now;
   var party=bot.getCurrentTeam();
-  if(party==null || bot.getController().isInCombat()){plan.packHoldSince=0;return false;}
+  if(party==null || bot.getController().isInCombat()){plan.packHoldSince=0;plan.anchorSprintTargetId=0;return false;}
   // Never rally-stall when a human is actively guiding the team.
-  if(PlayerBotDredgionParty.guide(bot)!=null){plan.packHoldSince=0;return false;}
+  if(PlayerBotDredgionParty.guide(bot)!=null){plan.packHoldSince=0;plan.anchorSprintTargetId=0;return false;}
   boolean inCabin=bot.getY()<=CABIN_INTERIOR_Y;
   var inst=bot.getWorldMapInstance();
-  Npc obj=plan.team.assignment==null ? null : plan.team.assignment.objective();
+  TeamPlan team=plan.team;
+  Ship ship=ship(bot.getWorldId());
+  Npc obj=team.assignment==null ? null : team.assignment.objective();
   double botToObj=obj==null ? Double.NaN : PositionUtil.getDistance(bot,obj);
-  int readyNear=0,waiting=0,outsideCount=0,behindCount=0;
+  int readyNear=0,cabinReadyNear=ready(bot)?1:0,waiting=0,totalAlive=1,outsideAlive=0,outsideCount=0,behindCount=0;
   double cx=0,cy=0,cz=0;
-  Player closestAhead=null,nearestHealer=null;double closestDist=Double.POSITIVE_INFINITY,nearestHealerDist=Double.POSITIVE_INFINITY;
+  Player closestAhead=null,nearestHealer=null,anchor=null,tankOutside=null;
+  double closestDist=Double.POSITIVE_INFINITY,nearestHealerDist=Double.POSITIVE_INFINITY,anchorDist=Double.POSITIVE_INFINITY,tankDistToObj=Double.POSITIVE_INFINITY;
+  int anchorRank=Integer.MAX_VALUE;
   boolean nearestHealerBehind=false;
   for(Player member:party.getOnlineMembers()) {
    if(member==bot || member.getRace()!=bot.getRace() || member.getWorldMapInstance()!=inst)continue;
    if(member.isDead()){waiting++;continue;}
    if(!member.isSpawned())continue;
+   totalAlive++;
    double d=PositionUtil.getDistance(bot,member);
-   if(member.getY()<=CABIN_INTERIOR_Y){waiting++;continue;}
-   if(d<=20 && ready(member))readyNear++;
-   if(member.getY()>START_CABIN_Y && ready(member) && d<closestDist){closestDist=d;closestAhead=member;}
+   boolean memberReady=ready(member);
+   if(inCabin && d<=20 && memberReady)cabinReadyNear++;
+   if(member.getY()<=CABIN_INTERIOR_Y){if(!inCabin || !memberReady)waiting++;continue;}
+   outsideAlive++;
+   if(d<=20 && memberReady)readyNear++;
+   if(member.getY()>START_CABIN_Y && memberReady && d<closestDist){closestDist=d;closestAhead=member;}
+   if(member.getY()>START_CABIN_Y && memberReady) {
+    var mRole=PlayerBotService.getInstance().combatRole(member);
+    if(mRole==PlayerBotRules.Role.TANK && obj!=null) {
+     double td=PositionUtil.getDistance(member,obj);
+     if(td<tankDistToObj){tankOutside=member;tankDistToObj=td;}
+    }
+    int rank=squadAnchorRank(mRole,member.getPlayerClass());
+    if(rank<anchorRank || rank==anchorRank && (anchor==null || member.getObjectId()<anchor.getObjectId())) {
+     anchor=member;anchorRank=rank;anchorDist=d;
+    }
+   }
    if(d<=PACK_NEAR_RADIUS) {
     outsideCount++;
     cx+=member.getX();cy+=member.getY();cz+=member.getZ();
@@ -867,26 +1164,45 @@ final class PlayerBotDredgion {
     if(PositionUtil.isInRange(bot,p,20)){packEnemyNear=true;break;}
    }
   }
-  TeamPlan team=plan.team;
+  if(inCabin && !enemyNear) {
+   for(Npc npc:inst.getNpcs()) {
+    if(!alive(npc) || !bot.isEnemy(npc) || isBlockingBarrier(npc.getNpcId())
+     || surkana(ship,npc.getNpcId()) || portal(ship,npc.getNpcId()) || isFriendlyShield(bot,npc))continue;
+    if((npc.getRace()==Race.DRAKAN || npc.getType(bot)==CreatureType.AGGRESSIVE || hatingParty(bot,npc,party.getOnlineMembers()))
+     && PositionUtil.isInRange(bot,npc,CABIN_ENEMY_NPC_RANGE) && Math.abs(bot.getZ()-npc.getZ())<=BARRIER_Z_GAP) {
+     enemyNear=true;break;
+    }
+   }
+  }
+  EnemySighting sighting=team.lastSeenEnemy;
+  boolean defendingCaptain=team.phase==PlayerBotDredgionTactics.Phase.CAPTAIN_FINISH
+   || sighting!=null && now-sighting.at()<=PlayerBotDredgionTactics.ENEMY_SIGHTING_TTL_MS && sighting.y()>=760f;
   if(inCabin) {
    plan.packHoldSince=0;
-   if(waiting==0 || readyNear>=3 || enemyNear) {
+   plan.anchorSprintTargetId=0;
+   boolean openingHold=team.matchStartAt!=0 && now-team.matchStartAt<OPENING_HOLD_ELAPSED_MS;
+   int target=Math.min(openingHold ? 5 : 4,Math.max(1,totalAlive));
+   // Let a single late respawner catch up when >=4 healthy teammates are already pushing together outside.
+   boolean soloCatchup=!openingHold && waiting==1 && outsideAlive>=4 && cabinReadyNear==1;
+   if(waiting==0 || enemyNear || defendingCaptain || soloCatchup || cabinReadyNear>=target) {
     team.regroupSince=0;
     return false;
    }
    long since=team.regroupSince;
-   if(cabinRallyHold(true,readyNear,waiting,false,since,now)) {
+   if(cabinRallyHold(true,cabinReadyNear,waiting,false,totalAlive,openingHold,since,now)) {
     if(since==0)team.regroupSince=now;
     navigation.stop();
     return true;
    }
-   // Keep regroupSince set while waiting > 0 so the 10s cap actually releases the squad
-   // instead of resetting to 0 and restarting a fresh 10s hold on the next tick.
+   // Keep regroupSince set while waiting > 0 so the rally cap actually releases the squad
+   // instead of resetting to 0 and restarting a fresh hold on the next tick.
    return false;
   }
   if(waiting==0)team.regroupSince=0;
-  if(now<plan.scoutHoldUntil && closestAhead!=null && closestDist>10 && closestDist<=120) {
+  if(now<plan.scoutHoldUntil && closestAhead!=null && closestDist>10 && closestDist<=120
+   && Math.abs(bot.getZ()-closestAhead.getZ())<=BARRIER_Z_GAP && !blockedByBarrier(bot,ship,team,closestAhead.getX(),closestAhead.getY())) {
    plan.packHoldSince=0;
+   plan.anchorSprintTargetId=0;
    return navigation.approach(closestAhead,8);
   }
   double healerBehindDist=nearestHealer!=null && nearestHealerBehind ? nearestHealerDist : 0;
@@ -898,9 +1214,20 @@ final class PlayerBotDredgion {
     : my+3.0<bot.getY();
    if(aheadOfCentroid)centroidBehindDist=PositionUtil.getDistance(bot,mx,my,mz);
   }
+  // Keep non-tank squishies from racing >10m ahead of a live Tank during Armory approach (250..320m Y).
+  boolean isTank=PlayerBotService.getInstance().combatRole(bot)==PlayerBotRules.Role.TANK;
+  if(obj!=null && !isTank && tankOutside!=null && !tankOutside.isDead()
+   && shouldHoldForTankLead(false,false,false,packEnemyNear,true,botToObj,tankDistToObj,botToObj+TANK_HOLD_GAP<tankDistToObj,obj.getY(),plan.packHoldCooldownUntil,now)) {
+   plan.anchorSprintTargetId=0;
+   if(plan.packHoldSince==0)plan.packHoldSince=now;
+   if(now-plan.packHoldSince<PACK_HOLD_MAX_MS){navigation.stop();return true;}
+   plan.packHoldCooldownUntil=now+PACK_HOLD_COOLDOWN_MS;
+   plan.packHoldSince=0;
+  }
   boolean alreadyHolding=plan.packHoldSince!=0;
   if(packHoldNeeded(false,false,packEnemyNear,false,healerBehindDist,centroidBehindDist,
-   alreadyHolding,plan.packHoldSince,plan.packHoldCooldownUntil,now)) {
+   alreadyHolding,plan.packHoldSince,plan.packHoldCooldownUntil,now,defendingCaptain)) {
+   plan.anchorSprintTargetId=0;
    if(!alreadyHolding)plan.packHoldSince=now;
    navigation.stop();
    return true;
@@ -909,7 +1236,22 @@ final class PlayerBotDredgion {
    if(!packEnemyNear && now-plan.packHoldSince>=PACK_HOLD_MAX_MS)plan.packHoldCooldownUntil=now+PACK_HOLD_COOLDOWN_MS;
    plan.packHoldSince=0;
   }
-  if(closestAhead!=null && closestDist>30 && closestDist<=120 && readyNear==0 && !enemyNear)
+  // Sprint trailing bots toward a progressing live team anchor with 32m->16m hysteresis (never toward a holding/stalled anchor).
+  Plan anchorPlan=anchor==null ? null : PLANS.get(anchor.getObjectId());
+  boolean anchorEligible=anchor!=null && (anchorPlan==null || anchorPlan.key.instance()!=inst
+   || anchorEligibleForSprint(anchorPlan.packHoldSince!=0,anchor.getController().isInCombat(),anchorPlan.progressAt,now));
+  boolean sprintingThisAnchor=anchor!=null && plan.anchorSprintTargetId==anchor.getObjectId();
+  if(anchorEligible && shouldAnchorSprint(sprintingThisAnchor,anchorDist) && !enemyNear
+   && Math.abs(bot.getZ()-anchor.getZ())<=BARRIER_Z_GAP
+   && (obj==null || PositionUtil.getDistance(anchor,obj)<botToObj-3.0)
+   && !blockedByBarrier(bot,ship,team,anchor.getX(),anchor.getY())) {
+   plan.anchorSprintTargetId=anchor.getObjectId();
+   return navigation.approach(anchor,8);
+  }
+  plan.anchorSprintTargetId=0;
+  if(closestAhead!=null && closestDist>30 && closestDist<=120 && readyNear==0 && !enemyNear
+   && Math.abs(bot.getZ()-closestAhead.getZ())<=BARRIER_Z_GAP
+   && !blockedByBarrier(bot,ship,team,closestAhead.getX(),closestAhead.getY()))
    return navigation.approach(closestAhead,10);
   return false;
  }
@@ -948,6 +1290,25 @@ final class PlayerBotDredgion {
   if(regroupStep(bot,plan,navigation,now))return true;
   var assigned=plan.team.assignment;
   Npc objective=assigned==null ? null : assigned.objective();
+  // Active team intercept toward the last-seen enemy squad on the same deck without walking into intact barriers/portals.
+  EnemySighting sighting=plan.team.lastSeenEnemy;
+  if(sighting!=null && shouldClearEnemySighting(PositionUtil.getDistance(bot,sighting.x(),sighting.y(),sighting.z()),
+   hasVisibleEnemyPlayer(bot,bot.getWorldMapInstance())) && plan.team.lastSeenEnemy==sighting) {
+   plan.team.lastSeenEnemy=null;
+   sighting=null;
+  }
+  if((plan.team.phase==PlayerBotDredgionTactics.Phase.CONTEST_INTERCEPT || plan.team.phase==PlayerBotDredgionTactics.Phase.DEFEND_LEAD)
+   && sighting!=null && now-sighting.at()<=PlayerBotDredgionTactics.ENEMY_SIGHTING_TTL_MS && sighting.y()>START_CABIN_Y
+   && contestInterceptAllowed(isEnemyMidOrCabin(sighting.y()),sighting.y()>=760f,
+    PositionUtil.getDistance(bot,sighting.x(),sighting.y(),sighting.z()))
+   && (plan.waypoint==null || !isBlockingBarrier(plan.waypoint.getNpcId()))
+   && Math.abs(bot.getZ()-sighting.z())<=BARRIER_Z_GAP
+   && (objective==null || PositionUtil.getDistance(bot,objective)>30)
+   && !PositionUtil.isInRange(bot,sighting.x(),sighting.y(),sighting.z(),20)
+   && !blockedByBarrier(bot,ship,plan.team,sighting.x(),sighting.y())) {
+   boolean movedIntercept=navigation.move(sighting.x(),sighting.y(),sighting.z());
+   if(movedIntercept)return true;
+  }
   if(objective!=plan.bypassObjective) {
    plan.bypassObjective=objective;
    plan.bypassStage=BYPASS_NONE;
@@ -967,6 +1328,8 @@ final class PlayerBotDredgion {
    if(plan.waypoint!=null)navigation.stop();
    plan.focus=focus;
    plan.waypoint=null;
+   plan.directMoveTarget=null;
+   plan.firingPlanSince=0;
    plan.waypointRouteFails=0;
    plan.tryRouteAt=now;
   }
@@ -974,6 +1337,8 @@ final class PlayerBotDredgion {
   if(plan.waypoint!=null && !alive(plan.waypoint)) {
    navigation.stop();
    plan.waypoint=null;
+   plan.directMoveTarget=null;
+   plan.firingPlanSince=0;
    plan.waypointRouteFails=0;
   }
   // Prefer an active midship teleporter over the 600 m outer-corridor walk when one has spawned.
@@ -1029,8 +1394,11 @@ final class PlayerBotDredgion {
    plan.skipped.values().removeIf(until->now>=until);
    Npc bulkhead=blockingBulkhead(bot,ship,plan.team,focus,false);
    if(!plan.bypassAborted && sideBulkheadBypassable(bot,ship,objective,bulkhead))bulkhead=null;
-   plan.waypoint=bulkhead!=null && !plan.skipped.containsKey(bulkhead.getObjectId())
+   // Never route straight onto Gravity through an intact bulkhead just because this bot skipped it transiently.
+   plan.waypoint=bulkhead!=null && (!plan.skipped.containsKey(bulkhead.getObjectId()) || focus.getNpcId()==ship.gravity())
     ? bulkhead : portalWp;
+   plan.directMoveTarget=null;
+   plan.firingPlanSince=0;
    plan.waypointRouteFails=0;
    if(plan.waypoint==null){blocked(bot,plan,assigned,now);return false;}
    synchronized(plan.team){plan.team.blocked.remove(id);}
@@ -1045,6 +1413,8 @@ final class PlayerBotDredgion {
    if(bulkhead!=null && !plan.skipped.containsKey(bulkhead.getObjectId())) {
     navigation.stop();
     plan.waypoint=bulkhead;
+    plan.directMoveTarget=null;
+    plan.firingPlanSince=0;
     plan.waypointRouteFails=0;
     plan.pickedAt=now;
     plan.progress(bot,now);
@@ -1060,13 +1430,63 @@ final class PlayerBotDredgion {
    plan.portalPending=npc;plan.portalPendingAt=now;
    plan.px=bot.getX();plan.py=bot.getY();plan.pz=bot.getZ();
    plan.waypoint=null;
+   plan.directMoveTarget=null;
+   plan.firingPlanSince=0;
    plan.waypointRouteFails=0;
    npc.getController().onDialogRequest(bot);
    return true;
   }
+  if(!use && plan.directMoveTarget==npc) {
+   if(PositionUtil.getDistance(bot,npc)>12) {
+    boolean movedDirect=navigation.move(npc.getX(),npc.getY(),npc.getZ());
+    boolean directFailed=!movedDirect && navigation.routeFailed();
+    if(directFailed)plan.waypointRouteFails++;
+    else if(movedDirect)plan.waypointRouteFails=0;
+    if(!shouldSkipWaypoint(bot.getY(),now-plan.progressAt>=STALL_MS,now-plan.pickedAt>=MAX_TRIP_MS,directFailed,plan.waypointRouteFails))
+     return true;
+    navigation.stop();
+    Npc nearBulkhead=blockingBulkhead(bot,ship,plan.team,focus,true);
+    if(nearBulkhead!=null && nearBulkhead!=npc && !plan.skipped.containsKey(nearBulkhead.getObjectId())) {
+     plan.waypoint=nearBulkhead;plan.directMoveTarget=null;plan.firingPlanSince=0;plan.waypointRouteFails=0;plan.pickedAt=now;plan.progress(bot,now);
+     return navigation.approach(nearBulkhead,3);
+    }
+    long skipMs=isBlockingBarrier(npc.getNpcId()) ? PORTAL_RETRY_SKIP_MS : UNREACHABLE_MS;
+    plan.skipped.put(npc.getObjectId(),now+skipMs);
+    plan.waypoint=null;plan.directMoveTarget=null;plan.firingPlanSince=0;plan.waypointRouteFails=0;
+    blocked(bot,plan,assigned,now);
+    UNREACHABLE.incrementAndGet();
+    return false;
+   }
+   plan.directMoveTarget=null;
+  }
   boolean farWalk=!use && PositionUtil.getDistance(bot,npc)>RANGE;
   boolean moved=farWalk ? navigation.move(npc.getX(),npc.getY(),npc.getZ()) : navigation.approach(npc,use?portalApproachRange(npc):3);
   boolean routeFailed=!moved && navigation.routeFailed();
+  boolean planningFiring=!use && "planning firing position".equals(navigation.status());
+  if(planningFiring) {
+   if(plan.firingPlanSince==0 || PositionUtil.getDistance(bot,plan.firingPlanX,plan.firingPlanY,plan.firingPlanZ)>=1.25) {
+    plan.firingPlanSince=now;plan.firingPlanX=bot.getX();plan.firingPlanY=bot.getY();plan.firingPlanZ=bot.getZ();
+   }
+  } else {
+   plan.firingPlanSince=0;
+  }
+  boolean firingPlanFailed=!use && routeFailed && "no reachable firing position for Dredgion objective".equals(navigation.status());
+  boolean firingPlanStuck=planningFiring && plan.firingPlanSince!=0 && now-plan.firingPlanSince>=FIRING_PLAN_STUCK_MS;
+  // After <=1 failed or stuck firing-position plan, pivot onto an intact lane bulkhead or move directly past the ramp.
+  if(firingPlanFailed || firingPlanStuck) {
+   plan.firingPlanSince=0;
+   if(!isBlockingBarrier(npc.getNpcId())) {
+    Npc intactBarrier=blockingBulkhead(bot,ship,plan.team,focus,true);
+    if(intactBarrier!=null && intactBarrier!=npc && !plan.skipped.containsKey(intactBarrier.getObjectId())) {
+     plan.waypoint=intactBarrier;plan.directMoveTarget=null;plan.waypointRouteFails=0;plan.pickedAt=now;plan.progress(bot,now);
+     return navigation.approach(intactBarrier,3);
+    }
+   }
+   if(PositionUtil.getDistance(bot,npc)>12) {
+    plan.directMoveTarget=npc;plan.waypointRouteFails=0;plan.pickedAt=now;plan.progress(bot,now);
+    return navigation.move(npc.getX(),npc.getY(),npc.getZ());
+   }
+  }
   if(routeFailed)plan.waypointRouteFails++;
   else if(moved)plan.waypointRouteFails=0;
   if(!farWalk && arrivedWithoutCombat(use,npc==focus,moved,routeFailed,PositionUtil.isInRange(bot,npc,3,false),GeoService.getInstance().canSee(bot,npc)))
@@ -1078,7 +1498,8 @@ final class PlayerBotDredgion {
     plan.waypoint=nearBulkhead;plan.waypointRouteFails=0;plan.pickedAt=now;plan.progress(bot,now);
     return navigation.approach(nearBulkhead,3);
    }
-   plan.skipped.put(npc.getObjectId(),now+UNREACHABLE_MS);
+   long skipMs=isBlockingBarrier(npc.getNpcId()) ? PORTAL_RETRY_SKIP_MS : UNREACHABLE_MS;
+   plan.skipped.put(npc.getObjectId(),now+skipMs);
    plan.waypoint=null;
    plan.waypointRouteFails=0;
    blocked(bot,plan,assigned,now);

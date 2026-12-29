@@ -427,6 +427,15 @@
     if (chosen) { renderItem(details,bot,chosen); skinSelects(details); }
     else details.appendChild(node('p',tr('Nothing equipped yet. Equip items from the Inventory section.'),'empty-state'));
     layout.appendChild(doll); layout.appendChild(details); parent.appendChild(layout);
+    if (!bot.world) {
+      var hasOffhand = items.some(function (item) {
+        return (item.equippedSlots || []).some(function (slot) { return slot === 'MAIN_OFF_HAND' || slot === 'SUB_OFF_HAND'; });
+      });
+      var swapRow = rawNode('div', null, 'button-row');
+      button(swapRow, tr('Switch weapon set'), { action: 'switchweapons', name: bot.name }, bot.closing || bot.dead || !hasOffhand);
+      if (!hasOffhand) swapRow.appendChild(node('span', tr('Equip a secondary weapon set in the off-hand slots to swap.'), 'hint'));
+      parent.appendChild(swapRow);
+    }
     var other = items.filter(function (item) {
       return !(item.equippedSlots || []).some(function (slot) {
         return DOLL.some(function (position) { return position[0] === slot; });

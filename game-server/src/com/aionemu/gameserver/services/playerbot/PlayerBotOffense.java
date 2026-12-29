@@ -62,6 +62,10 @@ final class PlayerBotOffense {
   return 0;
  }
  static double finisher(int runes,double targetHealth,long remaining,long commitment,boolean builderAvailable) {
+  return finisher(runes,targetHealth,remaining,commitment,builderAvailable,false);
+ }
+ static double finisher(int runes,double targetHealth,long remaining,long commitment,boolean builderAvailable,boolean criticalInterrupt) {
+  if(criticalInterrupt && runes>=1)return 26;
   // Native signet_data_templates defines a small nonzero multiplier at level zero.
   // Prefer building, but retain the legal reduced-damage fallback for builds without an available builder.
   if(runes<=0)return builderAvailable ? 0 : 8;
@@ -96,8 +100,11 @@ final class PlayerBotOffense {
   if(!Double.isNaN(classRotation))return classRotation;
   double counter=PlayerBotGladiator.counter(bot,entry,fitness);
   if(!Double.isNaN(counter))return counter;
-  if(actual.hasAnyEffect(EffectType.SIGNETBURST))
-   return finisher(runes(actual,effects),health,runeTime(actual,effects),actual.getDuration()+750L,builderAvailable(bot,skills,target));
+  if(actual.hasAnyEffect(EffectType.SIGNETBURST)) {
+   var cast=target.getCastingSkill();
+   boolean criticalInterrupt=target.isCasting() && cast!=null && cast.getSkillTemplate().hasAnyEffect(EffectType.HEAL,EffectType.HEALINSTANT,EffectType.CASEHEAL,EffectType.RESURRECT);
+   return finisher(runes(actual,effects),health,runeTime(actual,effects),actual.getDuration()+750L,builderAvailable(bot,skills,target),criticalInterrupt);
+  }
   if(periodic(actual)) {
    boolean wanted=refresh(actual,entry.level(),effects,health);
    if(!wanted && !instant(actual))return 0;

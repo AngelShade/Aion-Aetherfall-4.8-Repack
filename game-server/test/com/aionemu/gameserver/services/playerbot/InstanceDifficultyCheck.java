@@ -20,6 +20,13 @@ public final class InstanceDifficultyCheck {
   var scaler=Files.readString(root.resolve("src/com/aionemu/gameserver/services/instance/InstanceScaler.java"));
   var config=Files.readString(root.resolve("config/main/instance.properties"));
   check(scaler.contains("return (INSTANCE_SCALING_ENABLE || difficulty()) && instance.getMaxPlayers() > 1"),"Difficulty works for group dungeons even with party scaling off");
+  check(scaler.contains("!isPvpInstance(instance)") && scaler.contains("WorldDropType.DREDGION_INSTANCE")
+   && scaler.contains("type.isPeriodicInstance() || type.isPvpArena()"),
+   "PvPvE battlegrounds, Dredgions, and PvP arenas are excluded from dungeon difficulty scaling");
+  check(InstanceScaler.isOneDmgObjectAi("surkana") && InstanceScaler.isOneDmgObjectAi("onedmg_passive")
+   && InstanceScaler.isOneDmgObjectAi("SURKANA") && !InstanceScaler.isOneDmgObjectAi("aggressive")
+   && !InstanceScaler.isOneDmgObjectAi(null) && scaler.contains("isOneDmgObjectAi("),
+   "1-damage Surkana/bulkhead AI names are unconditionally excluded from instance scaling");
   check(scaler.contains("multiplier(INSTANCE_SCALING_ENABLE, calculateMultiplier(instance, INSTANCE_SCALING_HP_FLOOR") && scaler.contains("multiplier(INSTANCE_SCALING_ENABLE, calculateMultiplier(instance, INSTANCE_SCALING_DMG_FLOOR"),
    "HP and attack both carry the difficulty, and the run reward demand follows");
   check(config.contains("gameserver.instance.difficulty.hp_multiplier = ") && config.contains("gameserver.instance.difficulty.damage_multiplier = "),"Both settings are documented");

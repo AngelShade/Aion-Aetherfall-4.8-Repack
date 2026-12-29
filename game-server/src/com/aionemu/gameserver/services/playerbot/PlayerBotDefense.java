@@ -28,19 +28,29 @@ final class PlayerBotDefense {
    .anyMatch(e->e instanceof ShieldEffect && e.getDuration2()+(long)e.getDuration1()*level>=60000);
  }
  static double policy(PlayerClass pc,SkillTemplate skill,int level,double health,double mana,boolean combat,boolean pressure,boolean incomingMagic) {
+  return policy(pc,skill,level,health,mana,combat,pressure,incomingMagic,0);
+ }
+ static double policy(PlayerClass pc,SkillTemplate skill,int level,double health,double mana,boolean combat,boolean pressure,boolean incomingMagic,int attackerCount) {
   if(!Double.isFinite(health) || health<=0 || !Double.isFinite(mana))return 0;
   // Aion's resistance charges cannot remove existing debuffs like WoW Cloak.
-  // Spend them for an incoming hostile magical cast, not a melee-only attacker.
-  if(resistOnly(skill))return combat && incomingMagic && health<(pc==PlayerClass.ASSASSIN ? 25 : 35)
-   ? pc==PlayerClass.ASSASSIN ? 27 : PlayerBotEngine.EMERGENCY+1 : 0;
+  // Spend them for an incoming hostile magical cast; 8-arg legacy policy keeps critical threshold (attackerCount==0).
+  if(resistOnly(skill)) {
+   if(!combat || !incomingMagic)return 0;
+   if(health<(pc==PlayerClass.ASSASSIN ? 25 : 35))return pc==PlayerClass.ASSASSIN ? 27 : PlayerBotEngine.EMERGENCY+1;
+   return attackerCount>=1 && (health<(pc==PlayerClass.ASSASSIN ? 75 : 55) || attackerCount>=2) ? 34 : 0;
+  }
   // Preserve the installed native panic behavior for previously supported defenses.
   if(health<35)return PlayerBotEngine.EMERGENCY+1;
   if(!combat)return 0;
+  boolean multiFocus=attackerCount>=2;
   return switch(pc) {
    case MAGE,SORCERER -> skill.hasAnyEffect(MPSHIELD) && health<45 && mana>0 ? 85
     : barrier(skill,level) && (health<65 || pressure) ? 29 : 0;
-   case RANGER -> health<45 ? 35 : 0;
-   case ASSASSIN -> health<45 && skill.hasAnyEffect(ALWAYSDODGE,ALWAYSPARRY,ALWAYSBLOCK) ? 29 : 0;
+   case RANGER -> health<45 || multiFocus && health<75 ? 35 : 0;
+   case ASSASSIN -> (health<45 || incomingMagic && health<75 || multiFocus && health<70) && skill.hasAnyEffect(ALWAYSDODGE,ALWAYSPARRY,ALWAYSBLOCK) ? 29 : 0;
+   case GLADIATOR,CLERIC,CHANTER,SPIRIT_MASTER,GUNNER,BARD,RIDER ->
+    (multiFocus && health<80 || pressure && health<65 || incomingMagic && health<70)
+     && skill.hasAnyEffect(SHIELD,MPSHIELD,PROTECT,LIMITEDREDUCEDAMAGE,ALWAYSDODGE,ALWAYSPARRY,ALWAYSBLOCK) ? 32 : 0;
    default -> 0;
   };
  }
@@ -64,7 +74,7 @@ final class PlayerBotDefense {
   double result=0;
   for(var target:PlayerBotHealing.targets(bot,entry,anchor,party)) {
    if(!addable(bot,entry,target))continue;var attackers=attackers(bot,target);
-   double existing=entry.kind()==SkillKind.DEFENSE ? policy(bot.getPlayerClass(),entry.template(),entry.level(),health(target),mana(target),combat,!attackers.isEmpty(),magical(attackers,target)) : 0;
+   double existing=entry.kind()==SkillKind.DEFENSE ? policy(bot.getPlayerClass(),entry.template(),entry.level(),health(target),mana(target),combat,!attackers.isEmpty(),magical(attackers,target),attackers.size()) : 0;
    result=Math.max(result,Math.max(existing,PlayerBotTemplar.priority(bot,entry,target,combat,attackers)));
   }return result;
  }
@@ -80,13 +90,18 @@ final class PlayerBotDefense {
   return switch(pc) {
    case MAGE,SORCERER -> skill.hasAnyEffect(ROOT) && distance<=5 ? 50 : 0;
    case RANGER -> skill.hasAnyEffect(ROOT) && distance<=5 ? 21 : skill.hasAnyEffect(SNARE) && !snared ? 20 : 0;
+   // All other ranged/support casters self-peel pursuers at <= 10 m so melee gap-closers don't trap them unpeeled.
+   case SPIRIT_MASTER,GUNNER,BARD,CLERIC,CHANTER -> skill.hasAnyEffect(ROOT) && distance<=10 ? 34 : skill.hasAnyEffect(SNARE) && !snared && distance<=10 ? 22 : 0;
    default -> 0;
   };
  }
  static double peelPriority(Player bot,Role role,PlayerBotSkills.Entry entry,Creature target) {
   if(!entry.template().hasAnyEffect(ROOT,SNARE) || role==Role.TANK || role==Role.MELEE
-   || bot.getPlayerClass()!=PlayerClass.MAGE && bot.getPlayerClass()!=PlayerClass.SORCERER && bot.getPlayerClass()!=PlayerClass.RANGER
    || target==null || entry.template().isCharge())return 0;
+  var pc=bot.getPlayerClass();
+  if(pc!=PlayerClass.MAGE && pc!=PlayerClass.SORCERER && pc!=PlayerClass.RANGER
+   && pc!=PlayerClass.SPIRIT_MASTER && pc!=PlayerClass.GUNNER && pc!=PlayerClass.BARD
+   && pc!=PlayerClass.CLERIC && pc!=PlayerClass.CHANTER)return 0;
   double priority=peelPolicy(bot.getPlayerClass(),role,entry.template(),PositionUtil.getDistance(bot,target),target.getTarget()==bot,
    target.getEffectController().isInAnyAbnormalState(AbnormalState.CANT_MOVE_STATE),target.getEffectController().isAbnormalSet(AbnormalState.SNARE));
   // Prove an action has benefit before spending native sight/cast admission.

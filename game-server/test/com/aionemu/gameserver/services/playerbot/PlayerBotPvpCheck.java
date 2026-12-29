@@ -16,6 +16,7 @@ public final class PlayerBotPvpCheck {
  public static void main(String[] args) throws Exception {
   leanings();
   seeking();
+  dredgionTeamfight();
   landings();
   wiring(args.length>0?Path.of(args[0]):Path.of("."));
   System.out.println("OK: "+checks+" PvP checks; no World/SQL/tasks");
@@ -67,6 +68,28 @@ public final class PlayerBotPvpCheck {
   check(strongPower>basePower*1.5 && PlayerBotPvp.power(32,100,1.8,1.0)>basePower,"Visible gear and max HP raise estimated PvP power above level alone");
  }
 
+ static void dredgionTeamfight() {
+  check(PlayerBotPvp.dredgionOutnumbered(true,1,4) && PlayerBotPvp.dredgionOutnumbered(true,2,6),"Solo or duo vs 4+ enemies in Dredgion triggers retreat");
+  check(!PlayerBotPvp.dredgionOutnumbered(true,3,6) && !PlayerBotPvp.dredgionOutnumbered(true,2,3) && !PlayerBotPvp.dredgionOutnumbered(false,1,6),
+   "Trio vs 6, duo vs 3, and non-Dredgion PvP do not trigger Dredgion outnumbered retreat");
+  double rez=PlayerBotPvp.dredgionTargetBonus(false,true,false,true,true,false,-1,90);
+  double heal=PlayerBotPvp.dredgionTargetBonus(false,false,true,true,true,false,-1,90);
+  double healer=PlayerBotPvp.dredgionTargetBonus(false,false,false,true,true,false,-1,90);
+  double peelLow=PlayerBotPvp.dredgionTargetBonus(false,false,false,false,false,true,40,90);
+  double peelHigh=PlayerBotPvp.dredgionTargetBonus(false,false,false,false,false,true,85,90);
+  double exec=PlayerBotPvp.dredgionTargetBonus(false,false,false,false,false,false,-1,15);
+  double focus=PlayerBotPvp.dredgionTargetBonus(true,false,false,false,false,false,-1,80);
+  check(rez>heal && heal>healer && healer>0,"Dredgion prioritizes interrupting rez > heal cast > enemy healer");
+  check(peelLow>peelHigh && peelHigh>0,"Peeling an attacker off a dying party healer outranks a healthy healer");
+  check(exec>PlayerBotPvp.dredgionTargetBonus(false,false,false,false,false,false,-1,30) && focus==30,"Low-HP execute scales sharply and shared focus adds +30");
+  var centroid=PlayerBotPvp.allyClusterCentroid(0,0,0,List.of(new float[]{0,-30,0},new float[]{4,-32,0},new float[]{-2,-28,0},new float[]{90,90,0}),25f);
+  check(centroid!=null && Math.abs(centroid[0]-0.667f)<0.1f && Math.abs(centroid[1]+30f)<0.1f,"Ally cluster centroid selects the largest teammate cluster");
+  check(PlayerBotPvp.allyClusterCentroid(0,0,0,List.of(),25f)==null,"No other alive allies returns null centroid");
+  var toward=PlayerBotPvp.retreatStep(0,0,0,(byte)0,0,10,centroid,6f);
+  var straightAway=PlayerBotPvp.retreatStep(0,0,0,(byte)0,0,10,new float[]{0,40,0},6f);
+  check(toward[1]<0 && straightAway[1]<0,"Retreat steps toward ally cluster behind bot and backs away rather than crossing an enemy in front");
+ }
+
  static PlayerBotWorldPlacement.Location camp(Race race,int map,float x,int min,int max,boolean city){return new PlayerBotWorldPlacement.Location(race,map,x,0,0,min,max,city,city);}
  static void landings() {
   check(PlayerBotPvpPresence.enemy(Race.ELYOS)==Race.ASMODIANS && PlayerBotPvpPresence.enemy(Race.ASMODIANS)==Race.ELYOS && PlayerBotPvpPresence.enemy(Race.NONE)==Race.NONE,"Each faction's enemy");
@@ -104,6 +127,7 @@ public final class PlayerBotPvpCheck {
   check(pvp.contains("(PlayerBotLeanings.pvp(bot) || session.autonomous() && PlayerBotConfig.PVP_BATTLEGROUNDS && PlayerBotPvpSeek.battleground(bot)?100:PlayerBotConfig.PVP_AGGRESSION)") && pvp.contains("PlayerBotPvpStats.engaged(bestAnswer);"),
    "A PVP bot that walked to a fight starts it; engagements are counted");
   check(pvp.contains("!invader && Math.floorMod(") && pvp.contains("inEnemyHomeland(bot)"),"Rift and homeland invaders bypass passive aggression and strength refusal");
+  check(pvp.contains("PlayerBotDredgion.recordEnemySighting(bot,sighted)"),"Dredgion PvP feeds visible enemy sightings into the team intercept tracker");
   var seek=Files.readString(src.resolve("PlayerBotPvpSeek.java"));
   check(seek.contains("GeoService.getInstance().canSee(bot,chosen)") && seek.contains("PlayerBotPvp.inEnemyHomeland(bot)"),"Seekers require line of sight before releasing at notice distance and keep hunting in enemy homelands");
   check(session.contains("|| PlayerBotPvpPresence.due(this);}") && session.contains("if(worldDormant)PlayerBotPvpPresence.turn(this,System.currentTimeMillis());"),"An invited sleeping bot wakes for its own turn");

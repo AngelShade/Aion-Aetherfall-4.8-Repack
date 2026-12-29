@@ -91,6 +91,7 @@ public class ArtifactSiege extends Siege<ArtifactLocation> {
 			// send update to players
 			World.getInstance().forEachPlayer(p -> PacketSendUtility.sendPacket(p, p.getRace().equals(wRace) ? wRacePacket : lRacePacket));
 		}
+		DynamicFortressSiegeService.getInstance().onArtifactCaptured(getSiegeLocationId());
 	}
 
 	@Override

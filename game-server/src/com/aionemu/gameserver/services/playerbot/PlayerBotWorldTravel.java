@@ -203,7 +203,10 @@ final class PlayerBotWorldTravel {
   if(cached!=null && cached.until()>now && cached.map()==bot.getWorldId() && cached.instance()==bot.getInstanceId()
    && cached.cellX()==cx && cached.cellY()==cy && cached.kinah()==kinah)return cached.value();
   var value=distances(bot,null,0);
-  if(DISTANCE_CACHE.size()>20000)DISTANCE_CACHE.clear();
+  if(DISTANCE_CACHE.size()>20000){
+   DISTANCE_CACHE.entrySet().removeIf(e->e.getValue().until()<=now);
+   if(DISTANCE_CACHE.size()>20000)DISTANCE_CACHE.clear();
+  }
   DISTANCE_CACHE.put(bot.getObjectId(),new CachedDistances(bot.getWorldId(),bot.getInstanceId(),cx,cy,kinah,now+8000,value));
   return value;
  }
@@ -354,6 +357,8 @@ final class PlayerBotWorldTravel {
   // Existing arrival/progress callers require actual same-map XYZ separation,
   // never the shorter transport-assisted planning estimate from Distances.
   if(bot.getWorldId()==place.map())return between(new Stop(bot.getWorldId(),bot.getX(),bot.getY(),bot.getZ()),stop(place));
+  var cached=distances(bot);
+  if(cached.spatial()!=null && !cached.spatial().capped())return cached.distance(place);
   return distances(bot,place,place.map()).distance(place);
  }
  static boolean move(Player bot,Place destination,PlayerBotNavigation navigation) {

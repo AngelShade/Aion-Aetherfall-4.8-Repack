@@ -40,7 +40,7 @@ public final class PlayerBotBasesCheck {
    && PlayerBotBases.baseTypeAllowed(com.aionemu.gameserver.model.base.BaseType.PANESTERRA_FACTION_CAMP,BaseOccupier.BALAUR,true),
    "Panesterra bases/camps only activate during Belus siege and skip PEACE occupiers");
   var basesSrc=Files.readString(src.resolve("PlayerBotBases.java"));
-  check(basesSrc.contains("PlayerBotSiegeTargets.attackable(npc)") && basesSrc.contains("SQUADS.put("),"Base targeting excludes non-combat NPCs and coordinates squads");
+  check(basesSrc.contains("PlayerBotSiegeTargets.attackable(npc)") && basesSrc.contains("SQUADS.putIfAbsent("),"Base targeting excludes non-combat NPCs and coordinates squads");
   check(com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_BASE_SQUAD_SIZE==6,"Default base squad size is 6");
   System.out.println("OK: "+checks+" base checks; no World/SQL/tasks");
  }

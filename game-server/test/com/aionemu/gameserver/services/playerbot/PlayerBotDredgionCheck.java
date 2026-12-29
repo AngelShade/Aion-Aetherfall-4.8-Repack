@@ -10,6 +10,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Element;
 
 import com.aionemu.gameserver.controllers.movement.PlayerBotMoveController;
+import com.aionemu.gameserver.model.PlayerClass;
 import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -236,8 +237,9 @@ public final class PlayerBotDredgionCheck {
    "All three Dredgions recognize their port/starboard bulkheads");
   check(PlayerBotDredgion.blockingBulkheadCandidate(440f,328f,402.5f,485f,293f,445.5f,322.5f,402.5f)
    && !PlayerBotDredgion.blockingBulkheadCandidate(440f,328f,402.5f,413f,491f,445.5f,322.5f,402.5f)
+   && PlayerBotDredgion.blockingBulkheadCandidate(539.0f,306.8f,409.7f,458.0f,310.1f,524.68f,322.537f,402.407f)
    && !PlayerBotDredgion.blockingBulkheadCandidate(440f,328f,415f,485f,293f,445.5f,322.5f,402.5f),
-   "Chantra port bulkhead blocks the approach to Gravity Control Room but not backward routes or other decks");
+   "Bulkhead check catches Armory-balcony (+7.3m) crossings toward cross-ship targets while rejecting backward routes and other decks (>12m)");
   check(PlayerBotDredgion.blockingBulkheadCandidate(445.0f,319.75f,403.94f,485.0f,292.94f,445.526f,322.475f,402.476f)
    && PlayerBotDredgion.blockingBulkheadCandidate(525.4f,319.75f,403.95f,485.0f,292.94f,524.68f,322.537f,402.407f)
    && PlayerBotDredgion.blockingBulkheadCandidate(534.0f,317.0f,403.5f,470.17f,311.20f,524.68f,322.537f,402.407f)
@@ -377,18 +379,37 @@ public final class PlayerBotDredgionCheck {
   check(PlayerBotDredgion.packHoldNeeded(false,false,false,false,23,0,false,0,0,10_000)
    && !PlayerBotDredgion.packHoldNeeded(false,false,false,false,22,0,false,0,0,10_000)
    && PlayerBotDredgion.packHoldNeeded(false,false,false,false,15,0,true,5_000,0,10_000)
+   && !PlayerBotDredgion.packHoldNeeded(false,false,false,false,15,0,true,4_000,0,10_000)
    && !PlayerBotDredgion.packHoldNeeded(false,false,false,false,14,0,true,5_000,0,10_000)
    && PlayerBotDredgion.packHoldNeeded(false,false,false,false,0,27,false,0,0,10_000)
    && !PlayerBotDredgion.packHoldNeeded(false,false,false,false,0,26,false,0,0,10_000)
    && PlayerBotDredgion.packHoldNeeded(false,false,false,false,0,19,true,5_000,0,10_000)
    && !PlayerBotDredgion.packHoldNeeded(false,false,false,false,0,18,true,5_000,0,10_000)
-   && !PlayerBotDredgion.packHoldNeeded(false,false,false,false,30,30,true,1_000,0,9_000)
+   && !PlayerBotDredgion.packHoldNeeded(false,false,false,false,30,30,true,1_000,0,7_000)
    && !PlayerBotDredgion.packHoldNeeded(false,false,false,false,30,30,false,0,15_000,10_000)
    && !PlayerBotDredgion.packHoldNeeded(true,false,false,false,30,30,false,0,0,10_000)
    && !PlayerBotDredgion.packHoldNeeded(false,true,false,false,30,30,false,0,0,10_000)
    && !PlayerBotDredgion.packHoldNeeded(false,false,true,false,30,30,false,0,0,10_000)
-   && !PlayerBotDredgion.packHoldNeeded(false,false,false,true,30,30,false,0,0,10_000),
-   "Forward pack cohesion holds up to 8s with cooldown for lagging healers/centroid outside combat, cabin, enemies, and human guides");
+   && !PlayerBotDredgion.packHoldNeeded(false,false,false,true,30,30,false,0,0,10_000)
+   && !PlayerBotDredgion.packHoldNeeded(false,false,false,false,30,30,false,0,0,10_000,true),
+   "Forward pack cohesion holds up to 6s with cooldown everywhere past Armory/while behind except combat, cabin, enemies, human guides, and Captain defense");
+  check(PlayerBotDredgion.squadAnchorRank(PlayerBotRules.Role.TANK,PlayerClass.TEMPLAR)<PlayerBotDredgion.squadAnchorRank(PlayerBotRules.Role.SUPPORT,PlayerClass.CHANTER)
+   && PlayerBotDredgion.squadAnchorRank(PlayerBotRules.Role.SUPPORT,PlayerClass.CHANTER)==PlayerBotDredgion.squadAnchorRank(PlayerBotRules.Role.MELEE,PlayerClass.GLADIATOR)
+   && PlayerBotDredgion.squadAnchorRank(PlayerBotRules.Role.MELEE,PlayerClass.GLADIATOR)<PlayerBotDredgion.squadAnchorRank(PlayerBotRules.Role.HEALER,PlayerClass.CLERIC)
+   && PlayerBotDredgion.squadAnchorRank(PlayerBotRules.Role.HEALER,PlayerClass.CLERIC)<PlayerBotDredgion.squadAnchorRank(PlayerBotRules.Role.RANGED,PlayerClass.SORCERER),
+   "Squad anchor prioritizes TEMPLAR -> CHANTER/GLADIATOR -> CLERIC -> DPS");
+  check(PlayerBotDredgion.shouldHoldForTankLead(false,false,false,false,true,15,26,true,282f)
+   && !PlayerBotDredgion.shouldHoldForTankLead(true,false,false,false,true,15,26,true,282f)
+   && !PlayerBotDredgion.shouldHoldForTankLead(false,false,false,false,true,15,20,true,282f)
+   && !PlayerBotDredgion.shouldHoldForTankLead(false,false,false,false,true,15,45,true,282f)
+   && !PlayerBotDredgion.shouldHoldForTankLead(false,false,false,false,true,18,26,true,282f)
+   && !PlayerBotDredgion.shouldHoldForTankLead(false,false,false,false,true,15,26,true,415f)
+   && !PlayerBotDredgion.shouldHoldForTankLead(false,false,true,false,true,15,26,true,282f)
+   && PlayerBotDredgion.shouldPushCaptain(true,true,false,false,2,false,490f,false)
+   && PlayerBotDredgion.shouldPushCaptain(true,true,false,false,3,false,300f,false)
+   && PlayerBotDredgion.shouldPushCaptain(true,false,false,false,4,false,550f,true)
+   && !PlayerBotDredgion.shouldPushCaptain(false,true,false,false,6,true,600f,false),
+   "Armory tank-lead hold prevents squishies racing ahead of live Tank, and Baranath pivots onto spawned Captain Adhati at >=3 ready or y>=490");
   check(PlayerBotDredgion.nextGravityBypassStage(PlayerBotDredgion.BYPASS_OUTER,566.6f,343.0f,402.8f)==PlayerBotDredgion.BYPASS_OUTER
    && PlayerBotDredgion.nextGravityBypassStage(PlayerBotDredgion.BYPASS_OUTER,402.1f,343.6f,402.9f)==PlayerBotDredgion.BYPASS_OUTER,
    "Outer Gravity bypass no longer turns back toward the bulkhead prematurely at y=343");
@@ -444,12 +465,36 @@ public final class PlayerBotDredgionCheck {
   check(!PlayerBotDredgion.blockedQuorum(1,6) && PlayerBotDredgion.blockedQuorum(3,6)
    && PlayerBotDredgion.blockedQuorum(2,4) && PlayerBotDredgion.blockedQuorum(1,2) && PlayerBotDredgion.blockedQuorum(1,1),
    "Blocked objective rotates at quorum instead of deadlocking until 100% of members block");
-  check(PlayerBotDredgion.cabinRallyHold(true,1,2,false,0,1000)
-   && !PlayerBotDredgion.cabinRallyHold(true,1,2,false,1000,12000)
-   && !PlayerBotDredgion.cabinRallyHold(true,3,1,false,0,1000)
-   && !PlayerBotDredgion.cabinRallyHold(true,1,2,true,0,1000)
-   && !PlayerBotDredgion.cabinRallyHold(false,1,2,false,0,1000),
-   "Respawn cabin rally waits up to 10s for teammates and breaks immediately for enemies or full squads");
+  check(PlayerBotDredgion.cabinRallyHold(true,2,2,false,6,false,0,1000)
+   && PlayerBotDredgion.cabinRallyHold(true,3,2,false,6,false,1000,12999)
+   && !PlayerBotDredgion.cabinRallyHold(true,3,2,false,6,false,1000,13000)
+   && !PlayerBotDredgion.cabinRallyHold(true,4,2,false,6,false,0,1000)
+   && PlayerBotDredgion.cabinRallyHold(true,4,1,false,6,true,0,1000)
+   && !PlayerBotDredgion.cabinRallyHold(true,5,1,false,6,true,0,1000)
+   && !PlayerBotDredgion.cabinRallyHold(true,2,0,false,6,false,0,1000)
+   && !PlayerBotDredgion.cabinRallyHold(true,2,2,true,6,false,0,1000)
+   && !PlayerBotDredgion.cabinRallyHold(false,2,2,false,6,false,0,1000),
+   "Respawn cabin rally waits up to 12s for a 4-stack (5-stack on opening) and breaks for enemies or ready squads");
+  check(PlayerBotDredgion.contestInterceptAllowed(true,false,250.0)
+   && PlayerBotDredgion.contestInterceptAllowed(false,true,400.0)
+   && PlayerBotDredgion.contestInterceptAllowed(false,false,75.0)
+   && !PlayerBotDredgion.contestInterceptAllowed(false,false,75.1),
+   "CONTEST_INTERCEPT caps off-midship chases at 75m so stale Armory sightings never yank teams backward");
+  check(PlayerBotDredgion.objectiveScore(800,85,550f,410f,556f,491f,false,false,true,false)
+    > PlayerBotDredgion.objectiveScore(1080,280,550f,410f,346f,415f,false,false,true,false)
+   && PlayerBotDredgion.objectiveScore(600,76,556f,491f,580f,567f,false,false,true,false)
+    > PlayerBotDredgion.objectiveScore(1080,260,556f,491f,346f,415f,false,false,true,false)
+   && !PlayerBotDredgion.portalOpenerBoostWanted(c,216882,true,true,true,false,280f)
+   && !PlayerBotDredgion.portalOpenerBoostWanted(c,216882,true,false,true,false,410f)
+   && PlayerBotDredgion.portalOpenerBoostWanted(c,216882,true,false,false,false,550f)
+   && !PlayerBotDredgion.portalOpenerBoostWanted(c,216882,true,false,false,true,550f)
+   && PlayerBotDredgion.portalOpenerBoostWanted(PlayerBotDredgion.TERATH,233378,false,false,true,false,490f)
+   && PlayerBotDredgion.portalOpenerBoostWanted(c,730350,true,false,false,true,550f)
+   && !PlayerBotDredgion.portalOpenerBoostWanted(c,730349,true,false,false,true,550f)
+   && PlayerBotDredgion.portalOpenerBoostWanted(PlayerBotDredgion.TERATH,730570,false,false,false,true,550f)
+   && PlayerBotDredgion.objectiveScore(300,10,466f,607f,467f,610f,false,false,false,true)
+    > PlayerBotDredgion.objectiveScore(1000,120,466f,607f,346f,415f,false,false,false,false),
+   "Midship forward scoring beats opposite-hull Nuclear Control and boosts Chantra/Terath cabin & own-lane return portal openers");
   check(!PlayerBotDredgion.openingLockReady(1,6,DredgionInstanceScore.MATCH_MS)
    && PlayerBotDredgion.openingLockReady(4,6,DredgionInstanceScore.MATCH_MS)
    && PlayerBotDredgion.openingLockReady(1,6,DredgionInstanceScore.MATCH_MS-25_000),
@@ -487,11 +532,144 @@ public final class PlayerBotDredgionCheck {
    && !PlayerBotDredgion.isBossGuard(249_999,13)
    && !PlayerBotDredgion.isBossGuard(24_053,5),
    "roomGuard skips Hero/boss-grade Dredgion mini-bosses (>=250k HP or hpGauge >=14) so teams burst 50-HP Surkanas");
-  check(PlayerBotDredgion.shouldSkipRoomGuardForSquad(3,false)
+  check(PlayerBotDredgion.shouldSkipRoomGuardForSquad(2,false)
    && PlayerBotDredgion.shouldSkipRoomGuardForSquad(1,true)
    && PlayerBotDredgion.shouldSkipRoomGuardForSquad(0,true)
-   && !PlayerBotDredgion.shouldSkipRoomGuardForSquad(2,false),
-   "roomGuard yields to 50-HP Surkana burst once >=3 ready teammates are within 28m or combat starts in the room");
+   && !PlayerBotDredgion.shouldSkipRoomGuardForSquad(1,false)
+   && PlayerBotDredgion.shouldSkipRoomGuard(0,false,PlayerBotDredgionTactics.Phase.GRAVITY_RACE)
+   && PlayerBotDredgion.shouldSkipRoomGuard(0,false,PlayerBotDredgionTactics.Phase.CONTEST_INTERCEPT)
+   && !PlayerBotDredgion.shouldSkipRoomGuard(1,false,PlayerBotDredgionTactics.Phase.LANE_PUSH),
+   "roomGuard yields to 50-HP Surkana burst with >=2 ready teammates, combat started, or any non-LANE_PUSH racing/contest phase");
+  check(PlayerBotDredgion.optionalMobAllowed(true,40.0,true,30.0)
+   && PlayerBotDredgion.optionalMobAllowed(false,Double.POSITIVE_INFINITY,false,0.0)
+   && PlayerBotDredgion.optionalMobAllowed(true,18.0,false,10.0)
+   && !PlayerBotDredgion.optionalMobAllowed(true,18.1,false,10.0)
+   && !PlayerBotDredgion.optionalMobAllowed(true,15.0,false,10.1),
+   "Transit skips optional corridor elites unless hating party, blocking within 10m of objective (<=18m), or fallback");
+  check(PlayerBotDredgionParty.pvpPriorityBonus(false,true,false,100)>=200
+   && PlayerBotDredgionParty.pvpPriorityBonus(false,false,true,100)>PlayerBotDredgionParty.pvpPriorityBonus(true,false,false,100)
+   && PlayerBotDredgionParty.pvpPriorityBonus(true,false,false,100)>PlayerBotDredgionParty.pvpPriorityBonus(false,false,false,100)
+   && PlayerBotDredgionParty.pvpPriorityBonus(false,false,false,15)>PlayerBotDredgionParty.pvpPriorityBonus(false,false,false,80),
+   "Dredgion PvP focus prioritizes casting rez > healer peel > enemy healer > low-HP execute");
+  check(PlayerBotDredgionParty.isBalaurHealingSpirit(282988,"drakanhealingservant")
+   && PlayerBotDredgionParty.isBalaurHealingSpirit(281345,"servant")
+   && PlayerBotDredgionParty.isBalaurHealingSpirit(281621,"enemyservant")
+   && PlayerBotDredgionParty.isBalaurHealingSpirit(281839,"enemyservant")
+   && PlayerBotDredgionParty.isBalaurHealingSpirit(999999,"drakanhealingservant")
+   && !PlayerBotDredgionParty.isBalaurHealingSpirit(214810,"aggressive")
+   && PlayerBotDredgionParty.isBalaurHealer(214810,"aggressive")
+   && PlayerBotDredgionParty.isBalaurHealer(214822,"xdrakanpriest")
+   && PlayerBotDredgionParty.isBalaurHealer(216859,"aggressive")
+   && PlayerBotDredgionParty.isBalaurHealer(216874,"xdrakanpriest")
+   && PlayerBotDredgionParty.isBalaurHealer(233351,"aggressive")
+   && PlayerBotDredgionParty.isBalaurHealer(233359,"aggressive")
+   && PlayerBotDredgionParty.isBalaurHealer(999999,"drakanmedic")
+   && !PlayerBotDredgionParty.isBalaurHealer(214818,"aggressive")
+   && PlayerBotDredgionParty.balaurHealerPriorityBonus(282988,"drakanhealingservant")>PlayerBotDredgionParty.balaurHealerPriorityBonus(214810,"aggressive")
+   && PlayerBotDredgionParty.balaurHealerPriorityBonus(282988,"drakanhealingservant")<PlayerBotDredgionParty.pvpPriorityBonus(false,false,true,100)
+   && PlayerBotDredgionParty.balaurHealerPriorityBonus(282988,"drakanhealingservant")<PlayerBotDredgionParty.pvpPriorityBonus(false,true,false,100)
+   && PlayerBotDredgionParty.balaurHealerPriorityBonus(214810,"aggressive")>0
+   && PlayerBotDredgionParty.balaurHealerPriorityBonus(214818,"aggressive")==0
+   && !PlayerBotDredgion.shouldOverrideForBalaurHealer(true,false,false,false,true,false)
+   && !PlayerBotDredgion.shouldOverrideForBalaurHealer(false,true,false,false,true,false)
+   && !PlayerBotDredgion.shouldOverrideForBalaurHealer(false,false,true,false,true,false)
+   && PlayerBotDredgion.shouldOverrideForBalaurHealer(false,false,false,true,true,false)
+   && !PlayerBotDredgion.shouldOverrideForBalaurHealer(false,false,false,true,false,true)
+   && PlayerBotDredgion.shouldOverrideForBalaurHealer(false,false,false,false,false,true)
+   && PlayerBotDredgion.shouldOverrideForBalaurHealer(false,false,false,false,true,false),
+   "Dredgion prioritizes Balaur healing spirits > Balaur healers below PvP rez/peel without overriding human calls, Surkanas, bulkheads, or Captain (except spirits)");
+  check(PlayerBotDredgion.PACK_TICK_GAP_MS>3000 && PlayerBotDredgion.REFRESH_MS>3000
+   && !PlayerBotDredgion.shouldHoldForTankLead(false,false,false,false,true,18.0,32.0,true,275f,10_000L,9_999L)
+   && PlayerBotDredgion.shouldHoldForTankLead(false,false,false,false,true,18.0,32.0,true,275f,10_000L,10_000L)
+   && !PlayerBotDredgion.anchorEligibleForSprint(true,false,10_000L,10_000L)
+   && !PlayerBotDredgion.anchorEligibleForSprint(false,false,10_000L,22_000L)
+   && PlayerBotDredgion.anchorEligibleForSprint(false,false,10_000L,21_999L)
+   && PlayerBotDredgion.anchorEligibleForSprint(false,true,10_000L,30_000L)
+   && PlayerBotDredgion.anchorEligibleForSprint(false,false,0L,30_000L)
+   && !PlayerBotDredgion.shouldAnchorSprint(false,32.0)
+   && PlayerBotDredgion.shouldAnchorSprint(false,32.1)
+   && PlayerBotDredgion.shouldAnchorSprint(true,16.1)
+   && !PlayerBotDredgion.shouldAnchorSprint(true,16.0)
+   && !PlayerBotDredgion.shouldAnchorSprint(true,120.1),
+   "packHold/refresh gaps outlast 3s idle cadence, tank-lead honors cooldown, and ANCHOR_SPRINT excludes holding/stalled anchors with 32m->16m hysteresis");
+  check(PlayerBotDredgion.ownCaptainPortalId(PlayerBotDredgion.CHANTRA,Race.ELYOS)==730357
+   && PlayerBotDredgion.ownCaptainPortalId(PlayerBotDredgion.CHANTRA,Race.ASMODIANS)==730358
+   && PlayerBotDredgion.ownCaptainPortalId(PlayerBotDredgion.TERATH,Race.ELYOS)==730562
+   && PlayerBotDredgion.ownCaptainPortalId(PlayerBotDredgion.TERATH,Race.ASMODIANS)==730563
+   && PlayerBotDredgion.ownCaptainPortalId(PlayerBotDredgion.BARANATH,Race.ELYOS)==0
+   && PlayerBotDredgion.cabinOpenerId(PlayerBotDredgion.CHANTRA)==216882
+   && PlayerBotDredgion.cabinOpenerId(PlayerBotDredgion.TERATH)==233378
+   && PlayerBotDredgion.cabinOpenerId(PlayerBotDredgion.BARANATH)==0
+   && PlayerBotDredgion.insideUpperCaptainCabin(485.3f,817.6f,416.7f)
+   && !PlayerBotDredgion.insideUpperCaptainCabin(456.3f,810.5f,416.8f)
+   && !PlayerBotDredgion.insideUpperCaptainCabin(485.0f,751.0f,388.7f)
+   && PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.CHANTRA,700851,413.5f,787.8f,413.3f,false)
+   && PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.CHANTRA,216886,413.5f,787.8f,413.3f,false)
+   && PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.TERATH,701454,413.5f,787.8f,413.3f,false)
+   && PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.TERATH,233371,413.5f,787.8f,413.3f,false)
+   && !PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.CHANTRA,700851,413.5f,787.8f,413.3f,true)
+   && !PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.CHANTRA,700851,485.3f,817.6f,416.7f,false)
+   && !PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.BARANATH,700498,413.5f,787.8f,413.3f,false)
+   && PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.CHANTRA,700850,413.5f,787.8f,413.3f,false)
+   && !PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.CHANTRA,700850,485.0f,751.0f,388.7f,false)
+   && PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.TERATH,701453,413.5f,787.8f,413.3f,false)
+   && !PlayerBotDredgion.isLockedUpperApproachForTarget(PlayerBotDredgion.TERATH,701453,485.0f,751.0f,388.7f,false),
+   "Chantra/Terath enforce race-specific cabin portals and block upper-balcony approaches to locked cabin/bridge targets without own portal");
+  check(!PlayerBotDredgion.isEnemyMidOrCabin(340f)
+   && !PlayerBotDredgion.isEnemyMidOrCabin(479.9f)
+   && PlayerBotDredgion.isEnemyMidOrCabin(480f)
+   && PlayerBotDredgion.isEnemyMidOrCabin(780f)
+   && PlayerBotDredgion.shouldClearEnemySighting(25.0,false)
+   && !PlayerBotDredgion.shouldClearEnemySighting(25.1,false)
+   && !PlayerBotDredgion.shouldClearEnemySighting(10.0,true),
+   "CONTEST_INTERCEPT midship trigger starts at y>=480f and clears sighting on arrival within 25m without visible enemies");
+  check(PlayerBotDredgionTactics.phase(2_400_000,0,true,true,false,true,true,false,false,false,true)==PlayerBotDredgionTactics.Phase.OPENING_ARMORY
+   && PlayerBotDredgionTactics.phase(2_000_000,0,false,true,true,true,true,false,false,false,true)==PlayerBotDredgionTactics.Phase.CAPTAIN_FINISH
+   && PlayerBotDredgionTactics.phase(2_000_000,0,true,true,true,true,true,true,true,true,false)==PlayerBotDredgionTactics.Phase.CAPTAIN_FINISH
+   && PlayerBotDredgionTactics.phase(2_000_000,-500,false,false,true,false,false,false,false,false,true)==PlayerBotDredgionTactics.Phase.DECK_SWEEP
+   && PlayerBotDredgionTactics.phase(2_000_000,-500,false,true,true,false,false,false,false,false,true)==PlayerBotDredgionTactics.Phase.GRAVITY_RACE
+   && PlayerBotDredgionTactics.phase(2_000_000,600,false,true,false,false,false,true,false,false,true)==PlayerBotDredgionTactics.Phase.CONTEST_INTERCEPT
+   && PlayerBotDredgionTactics.phase(2_000_000,600,false,true,false,false,false,true,true,false,true,true)==PlayerBotDredgionTactics.Phase.GRAVITY_RACE
+   && PlayerBotDredgionTactics.phase(2_000_000,600,false,false,false,true,true,true,true,false,true,true)==PlayerBotDredgionTactics.Phase.CABIN_PUSH
+   && PlayerBotDredgionTactics.phase(2_000_000,600,false,true,false,false,false,true,true,true,true,true)==PlayerBotDredgionTactics.Phase.CONTEST_INTERCEPT
+   && PlayerBotDredgionTactics.phase(2_000_000,0,false,true,false,false,false,false,false,false,true)==PlayerBotDredgionTactics.Phase.GRAVITY_RACE
+   && PlayerBotDredgionTactics.phase(200_000,-1200,false,false,false,false,false,false,false,false,true)==PlayerBotDredgionTactics.Phase.DEFEND_LEAD
+   && PlayerBotDredgionTactics.phase(1_200_000,0,false,false,false,true,true,false,false,false,true)==PlayerBotDredgionTactics.Phase.CABIN_PUSH,
+   "Dredgion phase director covers opening armory, Baranath direct Captain finish, deck sweep, contest intercept suppression within 80m, gravity race, cabin push, and defend lead");
+  // Role-balanced 6v6 queue filler: 1 HEALER -> 1 TANK (TEMPLAR before GLADIATOR) -> 1 SUPPORT -> 3 DPS -> fallback
+  var rolePool=new java.util.ArrayList<>(List.of(
+   new PlayerBotPopulationQueues.Candidate(1,true,48,true,false,PlayerBotPopulationQueues.roleOf(PlayerClass.SORCERER),PlayerBotPopulationQueues.rolePreference(PlayerClass.SORCERER)),
+   new PlayerBotPopulationQueues.Candidate(2,true,48,true,false,PlayerBotPopulationQueues.roleOf(PlayerClass.GLADIATOR),PlayerBotPopulationQueues.rolePreference(PlayerClass.GLADIATOR)),
+   new PlayerBotPopulationQueues.Candidate(3,true,48,true,false,PlayerBotPopulationQueues.roleOf(PlayerClass.CHANTER),PlayerBotPopulationQueues.rolePreference(PlayerClass.CHANTER)),
+   new PlayerBotPopulationQueues.Candidate(4,true,48,true,false,PlayerBotPopulationQueues.roleOf(PlayerClass.RANGER),PlayerBotPopulationQueues.rolePreference(PlayerClass.RANGER)),
+   new PlayerBotPopulationQueues.Candidate(5,true,48,true,false,PlayerBotPopulationQueues.roleOf(PlayerClass.TEMPLAR),PlayerBotPopulationQueues.rolePreference(PlayerClass.TEMPLAR)),
+   new PlayerBotPopulationQueues.Candidate(6,true,48,true,false,PlayerBotPopulationQueues.roleOf(PlayerClass.CLERIC),PlayerBotPopulationQueues.rolePreference(PlayerClass.CLERIC)),
+   new PlayerBotPopulationQueues.Candidate(7,true,48,true,false,PlayerBotPopulationQueues.roleOf(PlayerClass.ASSASSIN),PlayerBotPopulationQueues.rolePreference(PlayerClass.ASSASSIN))));
+  var rc=PlayerBotPopulationQueues.RoleCounts.EMPTY;
+  var pickedIds=new java.util.ArrayList<Integer>();
+  for(int i=0;i<6;i++) {
+   var pick=PlayerBotPopulationQueues.plan(rolePool,46,50,6-i,0,true,rc,PlayerBotPopulationQueues.RoleCounts.EMPTY);
+   check(pick!=null && pick.level()==0,"Role-balanced queue pick "+i+" returns an in-range ready bot");
+   pickedIds.add(pick.character());
+   var chosen=rolePool.stream().filter(cand->cand.character()==pick.character()).findFirst().orElseThrow();
+   rc=rc.add(chosen.role());
+   rolePool.remove(chosen);
+  }
+  check(pickedIds.equals(List.of(6,5,3,1,4,7)),
+   "Role-balanced 6v6 fills 1 CLERIC -> 1 TEMPLAR (ahead of GLADIATOR) -> 1 SUPPORT -> 3 DPS, got "+pickedIds);
+  var fallbackPool=List.of(
+   new PlayerBotPopulationQueues.Candidate(10,true,48,true,false,PlayerBotPopulationQueues.roleOf(PlayerClass.GUNNER),0));
+  var fallbackPick=PlayerBotPopulationQueues.plan(fallbackPool,46,50,1,0,true,PlayerBotPopulationQueues.RoleCounts.EMPTY,PlayerBotPopulationQueues.RoleCounts.EMPTY);
+  check(fallbackPick!=null && fallbackPick.character()==10 && fallbackPick.level()==0,
+   "Role-balanced queue falls back cleanly to any ready bot when preferred role is absent");
+  check(PlayerBotDredgionTactics.bonusBossWanted(300210000,0,600_000)
+   && PlayerBotDredgionTactics.bonusBossWanted(300440000,800,600_000)
+   && !PlayerBotDredgionTactics.bonusBossWanted(300210000,-600,600_000)
+   && PlayerBotDredgionTactics.bonusBossWanted(300210000,-600,60_000)
+   && !PlayerBotDredgionTactics.bonusBossWanted(300110000,800,60_000),
+   "Timed bonus bosses prioritized on Chantra/Terath when close, behind, or late");
+  // Static check: recordEnemySighting contract and stale packHold reset exist
+  PlayerBotDredgion.recordEnemySighting(null,null);
   check(PlayerBotRouteSearch.allowBoundedNativeFallback(300110000,"prepared corridor blocked by current native terrain")
    && PlayerBotRouteSearch.allowBoundedNativeFallback(300210000,"prepared corridor blocked by current native terrain")
    && PlayerBotRouteSearch.allowBoundedNativeFallback(300440000,"prepared corridor blocked by current native terrain")

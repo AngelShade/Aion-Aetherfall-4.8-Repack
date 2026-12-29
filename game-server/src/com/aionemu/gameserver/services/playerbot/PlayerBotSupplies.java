@@ -21,6 +21,17 @@ import com.aionemu.gameserver.skillengine.properties.FirstTargetAttribute;
 public final class PlayerBotSupplies {
  static final int RESURRECT_OTHER_STONE = 164000010, SELF_REZ_STONE = 161000003;
  private static final Map<Integer,Long> NEXT=new ConcurrentHashMap<>();
+ private static final Set<Integer> DREDGION_PROVISIONED=ConcurrentHashMap.newKeySet();
+ static boolean hasStat(SkillTemplate skill,StatEnum stat) {
+  return skill!=null && skill.getEffects()!=null && skill.getEffects().getEffects().stream()
+   .filter(StatupEffect.class::isInstance)
+   .anyMatch(e->e.getChange()!=null && e.getChange().stream().anyMatch(c->c.getStat()==stat));
+ }
+ static int dredgionBuffRank(Player bot,SkillTemplate skill) {
+  if(hasStat(skill,StatEnum.SPEED))return 0;
+  if(hasStat(skill,physical(bot)?StatEnum.ATTACK_SPEED:StatEnum.BOOST_CASTING_TIME))return 1;
+  return 2;
+ }
  static SkillTemplate skill(ItemTemplate item) {
   var actions=item.getActions();if(actions==null || actions.getItemActions().size()!=1 || actions.getSkillUseAction()==null)return null;
   return DataManager.SKILL_DATA.getSkillTemplate(actions.getSkillUseAction().getSkillId());
@@ -39,10 +50,11 @@ public final class PlayerBotSupplies {
    : Set.of("WARRIOR","GLADIATOR","TEMPLAR","SCOUT","ASSASSIN","RANGER","CHANTER").contains(bot.getPlayerClass().name());
  }
  static double buffScore(Player bot,SkillTemplate skill) {
-  if(!safe(skill))return 0;var role=PlayerBotService.getInstance().combatRole(bot);boolean physical=physical(bot);double score=0;
+  if(!safe(skill))return 0;var role=PlayerBotService.getInstance().combatRole(bot);boolean physical=physical(bot),inDredgion=PlayerBotDredgion.aboard(bot);double score=0;
   for(var e:skill.getEffects().getEffects())if(e instanceof StatupEffect)for(var c:e.getChange()) {
    String stat=c.getStat().name();int value=c.getValue()+c.getDelta()*skill.getLvl();if(!beneficial(c.getStat(),value))continue;
    double weight=Set.of("MAXHP","MAXMP","REGEN_HP","REGEN_MP","SPEED","PHYSICAL_DEFENSE","MAGICAL_DEFEND","MAGICAL_RESIST","PHYSICAL_CRITICAL_RESIST","MAGICAL_CRITICAL_RESIST","FIRE_RESISTANCE","WATER_RESISTANCE","WIND_RESISTANCE","EARTH_RESISTANCE").contains(stat) ? 1 : 0;
+   if(inDredgion && "SPEED".equals(stat))weight=4;
    if(physical && Set.of("PHYSICAL_ATTACK","PHYSICAL_CRITICAL","PHYSICAL_ACCURACY","ATTACK_SPEED").contains(stat))weight=3;
    if(!physical && Set.of("BOOST_MAGICAL_SKILL","MAGICAL_CRITICAL","MAGICAL_ACCURACY","BOOST_CASTING_TIME").contains(stat))weight=3;
    if((role==PlayerBotRules.Role.HEALER || role==PlayerBotRules.Role.SUPPORT) && Set.of("HEAL_BOOST","MAXMP","REGEN_MP","BOOST_CASTING_TIME").contains(stat))weight=4;
@@ -87,6 +99,31 @@ public final class PlayerBotSupplies {
   if(restoresMp && mp<15)return PlayerBotEngine.EMERGENCY+2;
   if(restoresMp && combat && mp<40)return PlayerBotEngine.MOVE+9;
   return PlayerBotEngine.HIGH+4;
+ }
+ /** Returns the highest urgency boost for a recovery/cure potion that can actually remove an active urgent debuff. */
+ static double urgentSelfCleanse(Player bot,Item item) {
+  if(bot==null || item==null || bot.getEffectController()==null)return 0;
+  var s=skill(item.getItemTemplate());
+  if(s==null || s.getEffects()==null || !s.hasAnyEffect(EffectType.DISPELDEBUFF,EffectType.DISPELDEBUFFMENTAL,EffectType.DISPELDEBUFFPHYSICAL))return 0;
+  var action=item.getItemTemplate().getActions()!=null ? item.getItemTemplate().getActions().getSkillUseAction() : null;
+  int level=action!=null ? action.getLevel() : s.getLvl();
+  double best=0;
+  for(var effect:bot.getEffectController().getAbnormalEffects()) {
+   if(effect.getRemainingTimeMillis()<=500)continue;
+   var debuff=effect.getSkillTemplate();if(debuff==null || debuff.getTargetSlot()!=SkillTargetSlot.DEBUFF)continue;
+   boolean removable=s.getEffects().getEffects().stream().filter(AbstractDispelEffect.class::isInstance)
+    .map(AbstractDispelEffect.class::cast).anyMatch(d->d.canDispelDebuff(effect,level));
+   if(!removable)continue;
+   if(debuff.hasAnyEffect(EffectType.SILENCE,EffectType.DISEASE,EffectType.FEAR,EffectType.SLEEP,EffectType.PARALYZE))
+    best=Math.max(best,PlayerBotEngine.EMERGENCY+3);
+   else if(debuff.hasAnyEffect(EffectType.BLIND,EffectType.BIND,EffectType.ROOT,EffectType.SNARE))
+    best=Math.max(best,PlayerBotEngine.MOVE+9);
+  }
+  return best;
+ }
+ static double triggerPriority(Player bot,Item item,boolean combat,double hp,double mp) {
+  double base=triggerPriority(combat,hp,mp,restoresHp(item),restoresMp(item));
+  return combat ? Math.max(base,urgentSelfCleanse(bot,item)) : base;
  }
  static int categoryTier(String category) {
   return switch(category) {
@@ -148,8 +185,11 @@ public final class PlayerBotSupplies {
    && t.getActions().getSkillUseAction()!=null && t.getActions().getSkillUseAction().getMapId()==0 && safe(skill(t))).toList();
  }
  static void provision(Player bot) {
+  boolean inDredgion=PlayerBotDredgion.aboard(bot);
+  if(!inDredgion)DREDGION_PROVISIONED.remove(bot.getObjectId());
   if(!(PlayerBotTemporary.managed(bot) || PlayerBotPopulationManager.global(bot)) || bot.isDead() || bot.isCasting() || bot.getController().isInCombat())return;
-  long now=System.currentTimeMillis();if(now<NEXT.getOrDefault(bot.getObjectId(),0L))return;NEXT.put(bot.getObjectId(),now+60000);
+  boolean firstDredgionProvision=inDredgion && DREDGION_PROVISIONED.add(bot.getObjectId());
+  long now=System.currentTimeMillis();if(!firstDredgionProvision && now<NEXT.getOrDefault(bot.getObjectId(),0L))return;NEXT.put(bot.getObjectId(),now+60000);
   provisionReagents(bot);
   provisionResurrectionStones(bot);
   var best=new TreeMap<String,ItemTemplate>();
@@ -162,8 +202,10 @@ public final class PlayerBotSupplies {
   int buffs=0;
   var plan=new ArrayList<>(best.entrySet());
   // Provision core HP/MP recovery before buffs so buffs or raw HP values cannot starve MP potions.
+  // Inside Dredgion, prioritize run-speed and role-matched attack/cast-speed scrolls ahead of other buffs.
   plan.sort(Comparator.<Map.Entry<String,ItemTemplate>>comparingInt(e->categoryTier(e.getKey()))
    .thenComparing(e->e.getKey().equals("mp")||e.getKey().equals("mp-regen")?0:1)
+   .thenComparingInt(e->inDredgion && e.getKey().startsWith("buff:")?dredgionBuffRank(bot,skill(e.getValue())):0)
    .thenComparing(Comparator.<Map.Entry<String,ItemTemplate>>comparingDouble(e->potency(bot,e.getValue())).reversed())
    .thenComparing(Map.Entry::getKey));
   // Pass 1: secure a small essential recovery floor across MP/HP before filling full stacks or buffs.
@@ -341,6 +383,6 @@ public final class PlayerBotSupplies {
  static double potency(Player bot,ItemTemplate t) {
   var s=skill(t);double value=buffScore(bot,s);for(var e:s.getEffects().getEffects())value+=Math.max(0,e.getValue()+e.getDelta()*s.getLvl());return value+t.getLevel()*.01;
  }
- static void close(Player bot){NEXT.remove(bot.getObjectId());}
+ static void close(Player bot){NEXT.remove(bot.getObjectId());DREDGION_PROVISIONED.remove(bot.getObjectId());}
  private PlayerBotSupplies() {}
 }

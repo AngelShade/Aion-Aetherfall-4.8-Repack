@@ -38,8 +38,11 @@ public final class PlayerBotOwnedProgression {
    try{state.save();}catch(RuntimeException error){state.levelTogether=previous;throw error;}
   }
  }
+ static boolean levelsWithOwner(PlayerBotSession session) {
+  return owned(session) && PlayerBotQuestSync.state(session).levelTogether;
+ }
  static void tick(PlayerBotSession session) {
-  if(!owned(session) || !PlayerBotQuestSync.state(session).levelTogether)return;
+  if(!levelsWithOwner(session))return;
   var state=PlayerBotQuestSync.state(session);long now=System.currentTimeMillis();
   if(now<state.nextLevelMatch)return;state.nextLevelMatch=now+2000;
   var bot=session.bot();var owner=session.owner();

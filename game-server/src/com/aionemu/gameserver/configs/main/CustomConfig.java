@@ -365,6 +365,14 @@ public class CustomConfig {
 	public static boolean RIFT_ENABLED;
 	@Property(key = "gameserver.rift.duration", defaultValue = "1")
 	public static int RIFT_DURATION;
+	@Property(key = "gameserver.rift.always_open", defaultValue = "true")
+	public static boolean RIFT_ALWAYS_OPEN;
+	@Property(key = "gameserver.rift.max_open_per_map", defaultValue = "0")
+	public static int RIFT_MAX_OPEN_PER_MAP;
+	@Property(key = "gameserver.rift.reopen_minutes", defaultValue = "5")
+	public static int RIFT_REOPEN_MINUTES;
+	@Property(key = "gameserver.rift.unlimited_entries", defaultValue = "false")
+	public static boolean RIFT_UNLIMITED_ENTRIES;
 
 	@Property(key = "gameserver.vortex.enable", defaultValue = "true")
 	public static boolean VORTEX_ENABLED;

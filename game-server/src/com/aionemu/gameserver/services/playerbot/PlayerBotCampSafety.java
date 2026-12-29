@@ -160,10 +160,18 @@ final class PlayerBotCampSafety {
 
 	/** True when a native aggressive spawn strong enough to matter would aggro a bot standing here. */
 	static boolean dangerous(int map, float x, float y, float z, Race race, int level) {
+		return dangerousWithFloor(map, x, y, z, race, level - Math.max(0, PlayerBotPopulationConfig.CAMP_SAFETY_LEVEL_BELOW));
+	}
+
+	/** True when any aggressive spawn regardless of level would interrupt a sleeping bot (which does not fight back). */
+	static boolean dangerousAnyLevel(int map, float x, float y, float z, Race race) {
+		return dangerousWithFloor(map, x, y, z, race, 1);
+	}
+
+	private static boolean dangerousWithFloor(int map, float x, float y, float z, Race race, int floor) {
 		if (!enabled())
 			return false;
 		var index = index(map, race);
-		int floor = level - Math.max(0, PlayerBotPopulationConfig.CAMP_SAFETY_LEVEL_BELOW);
 		int gx = Math.floorDiv((int) x, GRID), gy = Math.floorDiv((int) y, GRID);
 		for (int dx = -1; dx <= 1; dx++)
 			for (int dy = -1; dy <= 1; dy++) {
@@ -174,6 +182,10 @@ final class PlayerBotCampSafety {
 							return true;
 			}
 		return false;
+	}
+
+	static boolean unsafeToSleep(int map, float x, float y, float z, Race race, int level, long now) {
+		return avoided(map, x, y, level, now) || dangerousAnyLevel(map, x, y, z, race);
 	}
 
 	/** Live check at the bot's own position, which also catches walkers and monsters the static data places elsewhere. */

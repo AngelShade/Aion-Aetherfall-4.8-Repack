@@ -123,6 +123,7 @@ public class BaseService {
 
 		if (loc instanceof StainedBaseLocation coloredLoc)
 			handleStainedFeatures(coloredLoc.getColor(), newOccupier);
+		com.aionemu.gameserver.services.siege.DynamicFortressSiegeService.getInstance().onBaseCaptured(id);
 	}
 
 	private void handleStainedFeatures(BaseColorType colorType, BaseOccupier newOccupier) {

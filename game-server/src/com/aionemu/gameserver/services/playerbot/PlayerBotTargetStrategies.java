@@ -45,8 +45,8 @@ final class PlayerBotTargetStrategies {
   if(!combo && !caster(bot.getPlayerClass(),role))return null;
   var nearby=party.stream().filter(p->!p.isDead() && p.isSpawned() && p.getWorldId()==bot.getWorldId()
    && p.getInstanceId()==bot.getInstanceId() && PositionUtil.isInRange(bot,p,45)).toList();
-  // Original source activates these strategies only with more than three nearby group members.
-  if(nearby.size()<=3)return null;
+  // Enable smart caster/combo focus even in small 2-3 player skirmishes.
+  if(nearby.size()<2)return null;
   double dps=nearby.stream().mapToDouble(PlayerBotTargetStrategies::estimatedDps).sum();
   float range=Math.max(1.5f,bot.getGameStats().getAttackRange().getCurrent()/1000f);
   if(!combo)range=Math.max(range,skills.stream().filter(e->e.kind()==SkillKind.DAMAGE).map(PlayerBotSkills.Entry::range).max(Float::compare).orElse(range));
