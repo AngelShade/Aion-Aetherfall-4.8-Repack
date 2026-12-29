@@ -2,7 +2,15 @@
 
 ## Next update
 
-Upgraded bot PvP squad tactics, all-11-classes combat and healing mastery, open-world siege/base/rift behavior, and Road Merchant handling while preserving community rules.
+### New
+
+### Improved
+
+### Fixed
+
+## 0.98.27 - 24/7 Arenas, Abyss ranks, rifts, bounties, weapon switching, and bot PvP mastery (29 December 2026)
+
+Added 24/7 Arenas, Abyss ranks, always-open rifts, Rift-Slayer bounties, optional siege modes, and companion weapon switching alongside major bot PvP, class, and open-world upgrades.
 
 ### New
 

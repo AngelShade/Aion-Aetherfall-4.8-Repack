@@ -27,17 +27,17 @@
             <div>
                 <span class="eyebrow">✦ Latest published release · {{ config('aetherfall_content.release.published_on') }}</span>
                 <h3>Aetherpack {{ config('aetherfall_content.release.version') }}</h3>
-                <p>Fixed top-bar and Return crashes, raised the Quest log total display to /1000, upgraded Dredgion and open-world bot teams, enabled flying Spiritmaster spirits, sped up Brusthonin quest respawns, and updated Launcher and Hub.</p>
+                <p>Added 24/7 Arenas, Abyss ranks, always-open rifts, Rift-Slayer bounties, optional siege modes, and companion weapon switching alongside major bot PvP, class, and open-world upgrades.</p>
                 <ul class="af-chip-row af-chip-row-gold" aria-label="Release highlights">
-                    <li>Dredgion Bot Teams</li>
-                    <li>Open-World Bots</li>
-                    <li>/1000 Quest Cap</li>
-                    <li>Crash Fixes</li>
-                    <li>Launcher &amp; Hub</li>
+                    <li>24/7 Arenas &amp; Rifts</li>
+                    <li>Abyss Ranks</li>
+                    <li>Rift-Slayer Bounties</li>
+                    <li>Bot PvP Mastery</li>
+                    <li>Weapon Set Switch</li>
                 </ul>
             </div>
             <div class="info-release-actions">
-                @if ($aionFeatures['news'] ?? false)<a class="btn" href="{{ route('news.show', 'aetherfall-0-98-26') }}">WHAT'S NEW <span aria-hidden="true">↗</span></a>@endif
+                @if ($aionFeatures['news'] ?? false)<a class="btn" href="{{ route('news.show', 'aetherfall-0-98-27') }}">WHAT'S NEW <span aria-hidden="true">↗</span></a>@endif
                 @if ($aionFeatures['download'] ?? false)<a class="btn btn-outline" href="{{ route('download') }}">GET 0.98.14 FULL REPACK</a>@endif
                 <a class="info-text-link" href="{{ config('aetherfall_content.release.url') }}" target="_blank" rel="noopener noreferrer">Official release notes ↗</a>
             </div>
