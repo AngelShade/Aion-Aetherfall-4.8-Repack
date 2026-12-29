@@ -516,4 +516,24 @@
 	<portal_loc world_id="301400000" loc_id="3014000" x="542.9366" y="299.9885" z="401" h="22"/>
 	<portal_loc world_id="110010000" loc_id="3014001" x="1450" y="1511" z="574" h="118"/>
 	<portal_loc world_id="120010000" loc_id="3014002" x="1612" y="1400" z="194" h="60"/>
+	<portal_loc world_id="600020000" loc_id="6000200" x="1511.9075" y="1559.2152" z="1359.1228" h="9"/> <!-- Ship Asmodian -->
+	<portal_loc world_id="600020000" loc_id="6000201" x="1219.1166" y="1361.548" z="1358.9019" h="10"/> <!-- Ship Elyos -->
+	<portal_loc world_id="600020000" loc_id="6000202" x="1401.5563" y="291.92883" z="626.2866" h="10"/> <!-- Exit Elementis Forest and Argent Manor -->
+	<portal_loc world_id="600020000" loc_id="6000203" x="1528.491" y="1569.512" z="611.9866" h="10"/> <!-- Exit Ship Asmodian -->
+	<portal_loc world_id="600020000" loc_id="6000204" x="1212.4625" y="1355.4341" z="612.4769" h="70"/> <!-- Exit Ship Elyos -->
+	<portal_loc world_id="600020000" loc_id="6000205" x="1450.0873" y="1393.8665" z="600.1926" h="12"/> <!-- Entrance Garnon's Office -->
+	<portal_loc world_id="600020000" loc_id="6000206" x="1446.4891" y="1391.568" z="600.1927" h="72"/> <!-- Exit Garnon's Office -->
+	<portal_loc world_id="600020000" loc_id="6000207" x="2782.614" y="1377.3672" z="207.125" h="76"/> <!-- Entrance Twisted Land -->
+	<portal_loc world_id="600020000" loc_id="6000208" x="2188.931" y="1589.8826" z="399.36636" h="49"/> <!-- Exit Garnon's Office -->
+	<portal_loc world_id="600020000" loc_id="6000209" x="2733.3938" y="2422.6194" z="601.65533" h="90"/> <!-- Exit Raksang -->
+	<portal_loc world_id="600020000" loc_id="6000210" x="1282" y="1616" z="586" h="59"/> <!-- Kamar Fortress -->
+	<portal_loc world_id="600020000" loc_id="6000211" x="538.3228" y="1050.5643" z="657.125" h="60"/> <!-- Aturam Sky Fortress Exit -->
+	<portal_loc world_id="600020000" loc_id="6000212" x="2329.652" y="2367.9143" z="541.6087" h="36"/> <!-- Muada's Trencher Exit-->
+	<portal_loc world_id="600020000" loc_id="6000213" x="648.9753" y="1186.955" z="641.375" h="116"/> <!-- Isphrael's Tract Exit -->
+	<portal_loc world_id="600020000" loc_id="6000214" x="2652.199" y="1100.5045" z="200.46848" h="88"/> <!-- Protector's Realm Exit -->
+	<portal_loc world_id="600020000" loc_id="6000215" x="2598.405" y="542.151" z="646.7917" h="90"/> <!-- Hero's Discus Teleporter -->
+	<portal_loc world_id="600020000" loc_id="6000216" x="2566.1833" y="478.5331" z="645.33624"/> <!-- Hero's Discus Teleporter -->
+	<portal_loc world_id="600020000" loc_id="6000217" x="1607.0" y="1614.0" z="1361.3801" h="30"/> <!-- Extradimensional Void (Asmo) -->
+	<portal_loc world_id="600020000" loc_id="6000218" x="1131.9065" y="1311.1476" z="1360.9861" h="70"/> <!-- Extradimensional Void (Elyos) -->
+	<portal_loc world_id="600020000" loc_id="6000219" x="536.24817" y="1051.4098" z="657.125" h="64"/> <!-- Balaurea Invasion Portal -->
 </portal_locs>

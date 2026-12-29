@@ -1126,6 +1126,12 @@
 
 	<!-- STEEL RAKE -->
 	<!-- Steel Rake (Elyos) -->
+	<portal_use npc_id="730490">
+		<portal_path loc_id="6000205"/>
+	</portal_use>
+	<portal_use npc_id="730491">
+		<portal_path loc_id="6000206"/>
+	</portal_use>
 	<portal_dialog npc_id="798378">
 		<portal_path dialog="1012" loc_id="3001000" race="ELYOS" err_group="1182" />
 	</portal_dialog>
@@ -2003,6 +2009,67 @@
 
 	<!-- ############### PORTAL SCROLL ############### -->
 	<!-- SCROLL TELEPORTS ELYOS -->
+	<portal_dialog npc_id="799531">
+		<portal_path dialog="10000" loc_id="3002400" min_level="55"/>
+	</portal_dialog>
+	<portal_dialog npc_id="730535">
+		<portal_path dialog="10000" loc_id="1100103" race="ELYOS" kinah="13240"/>
+		<portal_path dialog="10001" loc_id="2100500" race="ELYOS" kinah="6400"/>
+		<portal_path dialog="10002" loc_id="7000100" race="ELYOS" kinah="17200"/>
+	</portal_dialog>
+	<portal_dialog npc_id="730536">
+		<portal_path dialog="10000" loc_id="1200105" race="ASMODIANS" kinah="13240"/>
+		<portal_path dialog="10001" loc_id="2200700" race="ASMODIANS" kinah="6400"/>
+		<portal_path dialog="10002" loc_id="7100101" race="ASMODIANS" kinah="17200"/>
+	</portal_dialog>
+	<portal_dialog npc_id="730542">
+		<portal_path dialog="10000" loc_id="6000203" race="ASMODIANS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="730540">
+		<portal_path dialog="10000" loc_id="6000204" race="ELYOS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="730541">
+		<portal_path dialog="10000" loc_id="6000200" race="ASMODIANS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="730539">
+		<portal_path dialog="10000" loc_id="6000201" race="ELYOS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="800115">
+		<portal_path dialog="10000" loc_id="6000200" race="ASMODIANS"/>
+		<portal_path dialog="10000" loc_id="6000201" race="ELYOS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="800116">
+		<portal_path dialog="10000" loc_id="6000200" race="ASMODIANS"/>
+		<portal_path dialog="10000" loc_id="6000201" race="ELYOS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="800120">
+		<portal_path dialog="10000" loc_id="6000200" race="ASMODIANS"/>
+		<portal_path dialog="10000" loc_id="6000201" race="ELYOS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="800114">
+		<portal_path dialog="10000" loc_id="6000200" race="ASMODIANS"/>
+		<portal_path dialog="10000" loc_id="6000201" race="ELYOS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="800117">
+		<portal_path dialog="10000" loc_id="6000200" race="ASMODIANS"/>
+		<portal_path dialog="10000" loc_id="6000201" race="ELYOS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="800113">
+		<portal_path dialog="10000" loc_id="6000200" race="ASMODIANS"/>
+		<portal_path dialog="10000" loc_id="6000201" race="ELYOS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="800118">
+		<portal_path dialog="10000" loc_id="6000207"/>
+	</portal_dialog>
+	<portal_dialog npc_id="800119">
+		<portal_path dialog="10000" loc_id="6000208"/>
+	</portal_dialog>
+	<portal_dialog npc_id="730544">
+		<portal_path dialog="10000" loc_id="6000215" race="ASMODIANS"/>
+	</portal_dialog>
+	<portal_dialog npc_id="730543">
+		<portal_path dialog="10000" loc_id="6000216" race="ELYOS"/>
+	</portal_dialog>
 	<portal_scroll name="LC1_RETURN_AREA_1">
 		<portal_path loc_id="1100100" race="ELYOS" />
 	</portal_scroll>

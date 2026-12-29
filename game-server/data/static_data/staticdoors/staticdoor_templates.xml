@@ -1015,4 +1015,9 @@
 	<world world="900200000">
 		<staticdoor id="1" x="95.06283" y="74.55054" z="20.82549" state="2"/>
 	</world>
+	<world world="600020000">
+		<staticdoor id="146" x="166.534851" y="2239.22754" z="536.613647" state="4"/>
+		<staticdoor keyid="1" id="480" x="654.064148" y="2892.81421" z="405.788818" state="4"/>
+		<staticdoor keyid="1" id="860" x="664.278564" y="2921.14941" z="416.936249" state="4"/>
+	</world>
 </staticdoor_templates>

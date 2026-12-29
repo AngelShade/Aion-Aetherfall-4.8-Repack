@@ -68,4 +68,15 @@
 			<location id="162" state="1" fly_path="WIND_PATH"/>
 		</locations>
 	</windstream>
+	<windstream mapid="600020000">
+		<locations>
+			<location id="1" state="1" fly_path="WIND_BOX"/>
+			<location id="2" state="1" fly_path="WIND_BOX"/>
+			<location id="3" state="1" fly_path="WIND_BOX"/>
+			<location id="4" state="1" fly_path="WIND_BOX"/>
+			<location id="5" state="1" fly_path="WIND_BOX"/>
+			<location id="6" state="1" fly_path="WIND_BOX"/>
+			<location id="163" state="0" fly_path="WIND_PATH"/>
+		</locations>
+	</windstream>
 </windstreams>

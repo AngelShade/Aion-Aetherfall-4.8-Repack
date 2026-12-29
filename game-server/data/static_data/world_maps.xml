@@ -145,6 +145,7 @@
 	<map id="510010000" cName="LF_Prison" prison="true" water_level="16" world_size="512" drop_type="NONE" flags="BIND RECALL PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="520010000" cName="DF_Prison" prison="true" water_level="16" world_size="512" drop_type="NONE" flags="RECALL PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="600010000" cName="Underpass" name="Silentera Canyon" name_id="401437" water_level="16" world_type="BALAUREA" world_size="1536" drop_type="BALAUREA" flags="GLIDE RIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE" pve_attack_ratio="150" pve_defend_ratio="50"/>
+	<map id="600020000" cName="LDF4a" name="Sarpan" name_id="403991" twin_count="2" beginner_twin_count="2" max_user="200" water_level="200" world_type="BALAUREA" world_size="3072" drop_type="BALAUREA" flags="BIND RECALL GLIDE FLY RIDE DUEL_SAME_RACE DUEL_OTHER_RACE"/>
 	<map id="600080000" cName="IDIU" name="Live Party Concert Hall" name_id="403943" water_level="16" world_size="3072" drop_type="NONE" flags="RECALL GLIDE RIDE DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="600090000" cName="LDF5_Fortress" name="Kaldor" name_id="404064" water_level="1" world_type="BALAUREA" world_size="1536" drop_type="BALAUREA_HIGH" flags="BIND RECALL GLIDE RIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="600100000" cName="LDF4_Advance" name="Levinshor" name_id="404076" max_user="200" water_level="225" world_type="BALAUREA" world_size="2048" drop_type="BALAUREA_HIGH" flags="BIND RECALL GLIDE RIDE PVP DUEL_SAME_RACE"/>

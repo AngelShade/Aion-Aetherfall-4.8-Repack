@@ -204,7 +204,10 @@ public enum WorldMapType {
 	HOUSING_LC_LEGION(700020000, true),
 	HOUSING_DC_LEGION(710020000, true),
 	HOUSING_IDLF_PERSONAL(720010000, true),
-	HOUSING_IDDF_PERSONAL(730010000, true);
+	HOUSING_IDDF_PERSONAL(730010000, true),
+
+	// Maps removed in 4.8
+	SARPAN(600020000);
 
 	private final int worldId;
 	private final boolean isPersonal;

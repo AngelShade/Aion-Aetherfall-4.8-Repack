@@ -288,4 +288,17 @@
 	<teleloc_template loc_id="437" mapid="210070000" name="Howling Cauldron" name_id="404642" posX="132.85" posY="2736.049" posZ="212.254" heading="52" />
 	<!-- Aetherfall: two metres in front of the Protectors Hall statue -->
 	<teleloc_template loc_id="9001" mapid="110010000" name="Protectors Hall" name_id="990180002" posX="1874.365259" posY="1525.427322" posZ="811.08057" heading="71"/>
+	<teleloc_template loc_id="132" mapid="600020000" name="Kamar" name_id="402102"/><!-- flying -->
+	<teleloc_template loc_id="133" mapid="600020000" name="Western Guardian's Seal" name_id="402103"/><!-- flying -->
+	<teleloc_template loc_id="134" mapid="600020000" name="Eastern Guardian's Seal" name_id="402104"/><!-- flying -->
+	<teleloc_template loc_id="135" mapid="600020000" name="Hushblade Garrison" name_id="402105"/><!-- flying -->
+	<teleloc_template loc_id="136" mapid="600020000" name="Fatebound Garrison" name_id="402106"/><!-- flying -->
+	<teleloc_template loc_id="137" mapid="600020000" name="Griffoen" name_id="402107" posX="1219.1166" posY="1361.548" posZ="1358.9019" heading="10"/><!-- teleport -->
+	<teleloc_template loc_id="138" mapid="600020000" name="Habrok" name_id="402108" posX="1511.9075" posY="1559.2152" posZ="1359.1228" heading="70"/><!-- teleport -->
+	<teleloc_template loc_id="193" mapid="600020000" name="Nalotia's Cabin" name_id="403263"/><!-- flying -->
+	<teleloc_template loc_id="205" mapid="600020000" name="Garldar Village" name_id="403506"/><!-- flying -->
+	<teleloc_template loc_id="206" mapid="600020000" name="Elementis Forest Entrance" name_id="403507"/><!-- flying -->
+	<teleloc_template loc_id="207" mapid="600020000" name="Jotun Research Expedition" name_id="403508"/><!-- flying -->
+	<teleloc_template loc_id="208" mapid="600020000" name="Twisted Land Outpost" name_id="403509"/><!-- flying -->
+	<teleloc_template loc_id="315" mapid="600020000" name="Sarpan" name_id="403991" posX="1367.4615" posY="1464.0637" posZ="599.5006" heading="42"/><!-- new teleport 4.3 NA -->
 </teleport_location>

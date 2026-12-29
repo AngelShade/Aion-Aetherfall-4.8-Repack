@@ -158,4 +158,11 @@
         <table zone_id="1" rank="1" code="5" name="SNOW" state="SNOW" before="true"/>
         <table zone_id="1" rank="0" code="5" name="SNOW" state="SNOW" after="true"/>
     </map>
+    <map id="600020000" zone_count="2" weather_count="5">
+        <table zone_id="1" rank="2" code="1" name="RAIN" state="RAIN"/>
+        <table zone_id="1" rank="1" code="2" name="RAIN" before="true"/>
+        <table zone_id="1" rank="1" code="3" name="RAIN" state="RAIN" after="true"/>
+        <table zone_id="2" rank="2" code="4" name="SANDRAIN" state="WIND"/>
+        <table zone_id="2" rank="2" code="5" name="SANDRAIN" before="true"/>
+    </map>
 </weather>

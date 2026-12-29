@@ -208,4 +208,26 @@
 	<flypath_location id="297" sx="508.05" sy="1904.39" sz="468.13" sworld="210070000" ex="2171.52" ey="2905.67" ez="325.88" eworld="210070000" time="55.55"/>
 	<flypath_location id="298" sx="2170.41" sy="2904.33" sz="326.23" sworld="210070000" ex="2902.17" ey="798.95" ez="570.13" eworld="210070000" time="43.96"/>
 	<flypath_location id="299" sx="2171.31" sy="2907.36" sz="326.23" sworld="210070000" ex="508.13" ey="1904.32" ez="467.3" eworld="210070000" time="61.8"/>
+	<flypath_location id="163" sx="143" sy="2212" sz="566" sworld="600020000" ex="550" ey="2624" ez="666" eworld="600020000" time="25"/>
+	<flypath_location id="182" sx="1366.81" sy="1463.56" sz="599.86" sworld="600020000" ex="1931.77" ey="913.39" ez="569.61" eworld="600020000" time="68.3"/>
+	<flypath_location id="183" sx="1930.79" sy="917.14" sz="567.82" sworld="600020000" ex="1366.34" ey="1464.54" ez="600.03" eworld="600020000" time="68.3"/>
+	<flypath_location id="184" sx="1366.81" sy="1463.56" sz="599.86" sworld="600020000" ex="1415.25" ey="2445.43" ez="485.31" eworld="600020000" time="58.3"/>
+	<flypath_location id="185" sx="1422.84" sy="2447.18" sz="485.6" sworld="600020000" ex="1366.81" ey="1463.56" ez="599.86" eworld="600020000" time="58.3"/>
+	<flypath_location id="186" sx="1366.81" sy="1463.56" sz="599.86" sworld="600020000" ex="2801" ey="2048" ez="551.25" eworld="600020000" time="58.3"/>
+	<flypath_location id="187" sx="2801" sy="2048" sz="551.25" sworld="600020000" ex="1368.45" ey="1465.33" ez="600.25" eworld="600020000" time="58.3"/>
+	<flypath_location id="188" sx="1366.81" sy="1463.56" sz="599.86" sworld="600020000" ex="2879.6" ey="2283.07" ez="568.04" eworld="600020000" time="58.3"/>
+	<flypath_location id="189" sx="2879.04" sy="2284.81" sz="568.06" sworld="600020000" ex="1368.45" ey="1465.33" ez="600.25" eworld="600020000" time="58.3"/>
+	<flypath_location id="190" sx="1366.81" sy="1463.56" sz="599.86" sworld="600020000" ex="175.03" ey="293.23" ez="715.34" eworld="600020000" time="58.3"/>
+	<flypath_location id="191" sx="169.77" sy="292.88" sz="715.68" sworld="600020000" ex="1363.8" ey="1463.11" ez="600.09" eworld="600020000" time="58.3"/>
+	<flypath_location id="192" sx="1930.79" sy="917.14" sz="567.82" sworld="600020000" ex="1422.8" ey="2447.69" ez="485.55" eworld="600020000" time="58.3"/>
+	<flypath_location id="193" sx="1422.8" sy="2447.69" sz="485.55" sworld="600020000" ex="1930.79" ey="917.14" ez="567.82" eworld="600020000" time="58.3"/>
+	<flypath_location id="194" sx="796.26" sy="871.85" sz="675.39" sworld="600020000" ex="985" ey="693" ez="659.37" eworld="600020000" time="49.4"/>
+	<flypath_location id="195" sx="1366.81" sy="1463.56" sz="599.86" sworld="600020000" ex="587" ey="1093" ez="655" eworld="600020000" time="33"/>
+	<flypath_location id="196" sx="587" sy="1093" sz="655" sworld="600020000" ex="1363.8" ey="1463.11" ez="600.09" eworld="600020000" time="32"/>
+	<flypath_location id="197" sx="1366.81" sy="1463.56" sz="599.86" sworld="600020000" ex="930" ey="2208" ez="533" eworld="600020000" time="39.6"/>
+	<flypath_location id="198" sx="930" sy="2208" sz="533" sworld="600020000" ex="1363.8" ey="1463.56" ez="599.86" eworld="600020000" time="39"/>
+	<flypath_location id="199" sx="170.33" sy="293.49" sz="714.3" sworld="600020000" ex="1414.33" ey="288.49" ez="627.29" eworld="600020000" time="46"/>
+	<flypath_location id="200" sx="1415" sy="289" sz="626" sworld="600020000" ex="171" ey="294" ez="714" eworld="600020000" time="36.6"/>
+	<flypath_location id="201" sx="1366.81" sy="1463.56" sz="599.55" sworld="600020000" ex="2154" ey="1639" ez="398.38" eworld="600020000" time="23.8"/>
+	<flypath_location id="202" sx="2154" sy="1639" sz="398.38" sworld="600020000" ex="1371.13" ey="1463.12" ez="599.39" eworld="600020000" time="23.8"/>
 </flypath_template>
