@@ -1,6 +1,6 @@
 // Redirects Game.dll's main login / character-select BGM table slots from the
 // 4.8 vocal track ("Login_BGM-main.ogg" inside 336 MB Sounds/music/Pak_001.pak)
-// to the restored original 1.x Aion Title Screen Theme ("aetherfall_login_bgm.ogg"
+// to the restored original 1.x Aion login music ("aetherfall_login_bgm.ogg"
 // placed loosely under Sounds/music/aetherfall_login_bgm.ogg) — zero Game.dll
 // disk edits per ADR-0001 and zero 336 MB Pak_001.pak repack churn.
 //

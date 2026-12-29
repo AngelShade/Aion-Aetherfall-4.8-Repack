@@ -9,11 +9,15 @@
 #include <cstring>
 #include <cwchar>
 #include <fstream>
+#include <mutex>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 #define ACTION_INTERACT_LOGIC_ONLY
+#define AION2_SHORTCUTS_LOGIC_ONLY
+#define NAMEPLATE_SELF_GUARD_LOGIC_ONLY
 #define NATIVE_KEYMAP_LOGIC_ONLY
 #define PLUGIN_DIALOGS_LOGIC_ONLY
 #define ADDON_LIFECYCLE_LOGIC_ONLY
@@ -24,6 +28,8 @@
 #define QUEST_DIALOG_TEST_HARNESS
 #define CAMERA_TURN_LOGIC_ONLY
 #include "plugin_dialogs.h"
+#include "aion2_shortcuts.h"
+#include "nameplate_self_guard.h"
 #include "native_keymap.h"
 #include "action_interact.h"
 #include "quest_dialog.h"
@@ -281,6 +287,160 @@ int main(int argc, char** argv) {
             assert(q.inits.size() == MAX_PENDING_INITS);
         }
 
+        // 1.3.114 aion2_shortcuts UI-thread marshaling & pending-toggle queue checks.
+        {
+            using namespace aion2_shortcuts;
+            // Unknown UI thread ID (0) must NEVER take the inline fast path.
+            assert(!logic::should_run_inline(100, 0));
+            assert(!logic::should_run_inline(0, 0));
+            assert(!logic::should_run_inline(100, 200));
+            assert(logic::should_run_inline(200, 200));
+            assert(allowed_toggle_dialog(229) && allowed_toggle_dialog(27) && allowed_toggle_dialog(333));
+            assert(!allowed_toggle_dialog(0) && !allowed_toggle_dialog(999));
+
+            logic::PendingToggleQueue tq{};
+            assert(tq.empty() && tq.size() == 0);
+            assert(tq.enqueue(229));
+            assert(tq.enqueue(174));
+            assert(tq.enqueue(229)); // dedup preserves FIFO order
+            assert(tq.size() == 2);
+            auto batch = tq.take();
+            assert(tq.empty() && batch.size() == 2 && batch[0] == 229 && batch[1] == 174);
+            assert(tq.enqueue(229)); // allowed again after drain
+            // Bounded capacity check (16 distinct entries).
+            for (int i = 1; i < int(logic::MAX_PENDING_TOGGLES); ++i) {
+                assert(tq.enqueue(1000 + i));
+            }
+            assert(!tq.enqueue(2000));
+            assert(tq.size() == logic::MAX_PENDING_TOGGLES);
+
+            // Off-UI-thread enqueue vs UI-thread fast-path routing test (multi-threaded).
+            std::mutex mtx;
+            logic::PendingToggleQueue mtq{};
+            std::vector<int> fired;
+            const DWORD ui_tid = GetCurrentThreadId();
+            auto dispatch_sim = [&](int id, DWORD known_ui_tid) {
+                if (logic::should_run_inline(GetCurrentThreadId(), known_ui_tid)) {
+                    fired.push_back(id);
+                    return true;
+                }
+                std::lock_guard<std::mutex> lock(mtx);
+                return mtq.enqueue(id);
+            };
+            assert(dispatch_sim(229, 0)); // unknown ui_tid -> queued, NOT run inline
+            assert(fired.empty() && mtq.size() == 1);
+            std::thread worker([&]() {
+                assert(dispatch_sim(174, ui_tid)); // off-UI thread -> queued
+                assert(dispatch_sim(27, ui_tid));
+            });
+            worker.join();
+            assert(fired.empty() && mtq.size() == 3);
+            std::vector<int> drained;
+            {
+                std::lock_guard<std::mutex> lock(mtx);
+                drained = mtq.take();
+            }
+            for (int id : drained) fired.push_back(id);
+            assert(fired.size() == 3 && fired[0] == 229 && fired[1] == 174 && fired[2] == 27);
+            assert(dispatch_sim(30, ui_tid)); // on-UI thread -> runs inline immediately
+            assert(fired.size() == 4 && fired[3] == 30 && mtq.empty());
+        }
+
+        // 1.3.114 nameplate_self_guard rel32 bounds, patch bytes & live in-process stub execution.
+        {
+            using namespace nameplate_self_guard::logic;
+            assert(fits_rel32(0x100000000ULL, 0x100000000ULL));
+            assert(fits_rel32(0x100000000ULL, 0x100000000ULL + uint64_t(INT32_MAX)));
+            assert(fits_rel32(0x100000000ULL, 0x100000000ULL - uint64_t(int64_t(INT32_MAX) + 1)));
+            assert(!fits_rel32(0x100000000ULL, 0x100000000ULL + uint64_t(INT32_MAX) + 1));
+            assert(!fits_rel32(0x100000000ULL, 0x100000000ULL - uint64_t(int64_t(INT32_MAX) + 2)));
+
+            unsigned char patch[PATCH_LEN]{};
+            assert(!write_jmp_nop3(patch, 0x100000000ULL, 0x200000000ULL));
+            assert(write_jmp_nop3(patch, 0x100000000ULL, 0x100000040ULL));
+            assert(patch[0] == 0xe9 && patch[5] == 0x90 && patch[6] == 0x90 && patch[7] == 0x90);
+            int32_t disp = 0;
+            std::memcpy(&disp, patch + 1, 4);
+            assert(disp == 0x3b);
+
+            struct StubProbe {
+                uintptr_t hit_counter = 0;
+                uintptr_t branch = 0;
+                uintptr_t observed_rax = 0;
+                uintptr_t observed_rcx = 0;
+                uintptr_t observed_rsp = 0;
+                uintptr_t expected_rsp = 0;
+                uintptr_t observed_zf = 0;
+            } probe{};
+
+            auto* page = static_cast<unsigned char*>(
+                VirtualAlloc(nullptr, 0x1000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
+            assert(page != nullptr);
+            unsigned char* stub = page;
+            unsigned char* pad_resume = page + 0x100;
+            unsigned char* pad_epilogue = page + 0x180;
+            unsigned char* caller = page + 0x200;
+
+            const size_t stub_len = emit_stub(
+                stub,
+                reinterpret_cast<uintptr_t>(pad_resume),
+                reinterpret_cast<uintptr_t>(pad_epilogue),
+                reinterpret_cast<uintptr_t>(&probe.hit_counter));
+            assert(stub_len > 0 && stub_len <= 64);
+
+            auto write_u64 = [](unsigned char*& p, uintptr_t v) { std::memcpy(p, &v, 8); p += 8; };
+            auto write_bs = [](unsigned char*& p, std::initializer_list<unsigned char> bs) { for (auto b : bs) *p++ = b; };
+
+            // pad_resume: r11 holds &probe; record branch=1, rax, rcx, rsp, then pop rbx/r12 and ret.
+            {
+                unsigned char* p = pad_resume;
+                write_bs(p, {0x49, 0xc7, 0x43, 0x08, 0x01, 0x00, 0x00, 0x00}); // mov qword [r11+0x08], 1
+                write_bs(p, {0x49, 0x89, 0x43, 0x10});                         // mov [r11+0x10], rax
+                write_bs(p, {0x49, 0x89, 0x4b, 0x18});                         // mov [r11+0x18], rcx
+                write_bs(p, {0x49, 0x89, 0x63, 0x20});                         // mov [r11+0x20], rsp
+                write_bs(p, {0xc3});                                           // ret
+            }
+            // pad_epilogue: r11 holds &probe; record branch=2, ZF, rax, rsp, then ret.
+            {
+                unsigned char* p = pad_epilogue;
+                write_bs(p, {0x0f, 0x94, 0xc2, 0x0f, 0xb6, 0xd2});             // setz dl; movzx edx, dl
+                write_bs(p, {0x49, 0x89, 0x53, 0x30});                         // mov [r11+0x30], rdx
+                write_bs(p, {0x49, 0xc7, 0x43, 0x08, 0x02, 0x00, 0x00, 0x00}); // mov qword [r11+0x08], 2
+                write_bs(p, {0x49, 0x89, 0x43, 0x10});                         // mov [r11+0x10], rax
+                write_bs(p, {0x49, 0x89, 0x63, 0x20});                         // mov [r11+0x20], rsp
+                write_bs(p, {0xc3});                                           // ret
+            }
+            // caller(rcx=fake_rax, rdx=&probe): stores rsp in probe.expected_rsp, sets r11=rdx, rax=rcx,
+            // jumps to stub (so stub->pad returns directly back to caller's caller!).
+            {
+                unsigned char* p = caller;
+                write_bs(p, {0x49, 0x89, 0xd3});                               // mov r11, rdx
+                write_bs(p, {0x49, 0x89, 0x63, 0x28});                         // mov [r11+0x28], rsp
+                write_bs(p, {0x48, 0x89, 0xc8});                               // mov rax, rcx
+                write_bs(p, {0x48, 0xb9});                                     // mov rcx, stub
+                write_u64(p, reinterpret_cast<uintptr_t>(stub));
+                write_bs(p, {0xff, 0xe1});                                     // jmp rcx
+            }
+            DWORD prior = 0;
+            assert(VirtualProtect(page, 0x1000, PAGE_EXECUTE_READ, &prior) != 0);
+            FlushInstructionCache(GetCurrentProcess(), page, 0x1000);
+            using CallerFn = void(*)(uintptr_t, StubProbe*);
+            auto fn = reinterpret_cast<CallerFn>(caller);
+
+            fn(0, &probe);
+            assert(probe.branch == 2 && probe.hit_counter == 1 && probe.observed_rax == 0
+                   && probe.observed_zf == 1 && probe.observed_rsp == probe.expected_rsp);
+
+            uintptr_t sentinel = 0x123456789abcdef0ULL;
+            probe.branch = 0; probe.observed_rax = 0; probe.observed_rcx = 0;
+            probe.observed_rsp = 0; probe.expected_rsp = 0; probe.observed_zf = 0;
+            fn(sentinel, &probe);
+            assert(probe.branch == 1 && probe.hit_counter == 1 && probe.observed_rax == sentinel
+                   && probe.observed_rsp == probe.expected_rsp
+                   && probe.observed_rcx == probe.expected_rsp + 0x210);
+            assert(VirtualFree(page, 0, MEM_RELEASE) != 0);
+        }
+
         // 1.3.111 addon->dialogs span validation, exact name match, and reload swap disp math.
         size_t cnt = 99;
         assert(!valid_dialog_span(0, 0x100, cnt) && cnt == 0);
@@ -535,6 +695,45 @@ int main(int argc, char** argv) {
         assert(check_pe_bytes(pe, plugin_dialogs::CREATE_LOOP_RVA,
                               plugin_dialogs::EXPECTED_CREATE_LOOP,
                               sizeof plugin_dialogs::EXPECTED_CREATE_LOOP));
+
+        // 1.3.114 Nameplate self-guard (Game.dll + 0x96165e) live byte-guards & non-overlap check.
+        {
+            using namespace nameplate_self_guard::logic;
+            assert(check_pe_bytes(pe, CALL_SITE,     EXPECTED_CALL_SITE, sizeof EXPECTED_CALL_SITE));
+            assert(check_pe_bytes(pe, SITE,          EXPECTED_SITE,      sizeof EXPECTED_SITE));
+            assert(check_pe_bytes(pe, SKIP_EPILOGUE, EXPECTED_EPILOGUE,  sizeof EXPECTED_EPILOGUE));
+            // Confirm [0x96165e, 0x961666) does not overlap quest_targets 0x9633e5 or any other 0x96xxxx hook.
+            const size_t patch_end = SITE + PATCH_LEN;
+            assert(patch_end == RESUME_COPY);
+            assert(0x9633e5 >= patch_end || 0x9633e5 + 5 <= SITE);
+        }
+
+        // 1.3.114 DlgQuest quest_status denominator (Game.dll + 0x8526a5..0x8526c7, 40 -> 1000) & OnVisible slot guard.
+        {
+            const unsigned char quest_status_fmt[35] = {
+                0x4c, 0x8d, 0x05, 0xf4, 0x53, 0x44, 0x00,
+                0x48, 0x8d, 0x4c, 0x24, 0x50,
+                0x44, 0x8b, 0xcf,
+                0xba, 0x40, 0x00, 0x00, 0x00,
+                0xc7, 0x44, 0x24, 0x20, 0x28, 0x00, 0x00, 0x00,
+                0xe8, 0xda, 0x05, 0x97, 0xff,
+                0xeb, 0x19,
+            };
+            assert(check_pe_bytes(pe, 0x8526a5, quest_status_fmt, sizeof quest_status_fmt));
+            // Confirm 0x8526bd immediate is 0x28 (40) and range does not overlap quest_journal 0x855xxx/0x859xxx/0x85bxxx hooks.
+            size_t imm_off = 0;
+            assert(rva_to_file_offset(pe, 0x8526bd, imm_off));
+            uint32_t old_cap = 0;
+            std::memcpy(&old_cap, pe.data() + imm_off, 4);
+            assert(old_cap == 40u);
+            assert(0x8526a5 + sizeof quest_status_fmt <= 0x85526b);
+            // Verify DlgQuest vtable+0x468 points to 0x849b30 (OnVisible) and prologue matches.
+            size_t vt_off = 0;
+            assert(rva_to_file_offset(pe, 0xcd07b8 + 0x468, vt_off));
+            uint64_t vt_fn = 0;
+            std::memcpy(&vt_fn, pe.data() + vt_off, 8);
+            assert(vt_fn == 0x10000000ull + 0x849b30u);
+        }
 
         // 1.3.113 Lazy LoadXMLWidget AddonDialog::Init / m_strAddonName / OnWidgetCommand byte guards.
         {

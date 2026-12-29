@@ -19,7 +19,7 @@ from lua_package import (GENERATED, HUD_XML, REGISTRY, load_order, lua_payloads,
                          reconcile_toc, remove_members, retired_members)
 
 HERE = Path(__file__).resolve().parent
-NATIVE_VERSION = '1.3.113'  # UI-thread AddonDialog::Init (0x6352e0) via AFCore.InitAddonDialog for lazy LoadXMLWidget dialogs.
+NATIVE_VERSION = '1.3.114'  # Marshal AFCore ToggleDialog/ShowLocation/TriggerInteract onto UI thread; add Game.dll+0x96165e GetSelfPlayerChar null guard.
 PAK = 'Plugin/RelicCalc/RelicCalc.pak'
 PLUGIN_COHORT = [PAK, PAK + '.sig', 'Addon.key', 'bin32/bin32.pak.sig', 'Data/func_pet/func_pet.pak.sig']
 VERSION = '1.4.45'  # Remove redundant WardrobeClose button and restore original Refresh/Counts header layout (keeps native X + Esc).

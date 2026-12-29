@@ -51,7 +51,7 @@
 // remain native and unchanged.
 namespace {
 using Ptr=void*;
-constexpr char CORE_VERSION[]="1.3.113";  // UI-thread AddonDialog::Init (0x6352e0) via AFCore('initaddon') for lazy LoadXMLWidget dialogs.
+constexpr char CORE_VERSION[]="1.3.114";  // Marshal AFCore ToggleDialog/ShowLocation/TriggerInteract onto UI thread; add Game.dll+0x96165e GetSelfPlayerChar null guard.
 constexpr uintptr_t PREFERRED=0x10000000;  // Game.dll has no relocations.
 unsigned char* image=nullptr;
 unsigned char* game(){return image;}
@@ -116,11 +116,24 @@ bool readable(const void* p,size_t n){
     return static_cast<const unsigned char*>(p)+n<=static_cast<unsigned char*>(m.BaseAddress)+m.RegionSize;
 }
 
+namespace ui_thread {
+std::atomic<DWORD> g_id{0};
+inline void note(){
+    if(!g_id.load(std::memory_order_relaxed))
+        g_id.store(GetCurrentThreadId(),std::memory_order_release);
+}
+inline bool is_current(){
+    const DWORD id=g_id.load(std::memory_order_acquire);
+    return id!=0 && GetCurrentThreadId()==id;
+}
+}
+
 #include "quest_targets.h"
 #include "camera_settings.h"
 #include "slash_lookup.h"
 #include "membership_icon.h"
 #include "teardown_guard.h"
+#include "nameplate_self_guard.h"
 #include "addon_lifecycle.h"
 #include "aion2_skills_gate.h"
 
@@ -1750,7 +1763,7 @@ int dispatch(Ptr L){
            || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))return boolean(L,false);
         return boolean(L,codex::show_location(int(m),float(x),float(y),float(z)));
     }
-    if(is(cmd,"triggerinteract"))return boolean(L,action_interact::try_interact_key());
+    if(is(cmd,"triggerinteract"))return boolean(L,action_interact::request_interact_key());
     if(is(cmd,"toggledialog")){
         const double id=number(L,2,0);
         if(!std::isfinite(id) || id<=0 || id>DIALOG_LIMIT || id!=std::floor(id))return boolean(L,false);
@@ -1880,6 +1893,7 @@ bool try_install(){
     install_membership_icon();
     install_market_tooltip();
     install_teardown_guard();
+    nameplate_self_guard::install();
     action_interact::load_preference();
     plugin_dialogs::set_destroy_cleanup(&purge_plugin_slot);
     plugin_dialogs::install();
@@ -1921,8 +1935,11 @@ extern "C" __declspec(dllexport) bool AetherfallUseAion2Layout(){
 // Called by AionIconBridge's browser event pump, which already runs on the native UI thread.
 extern "C" __declspec(dllexport) void AetherfallCodexTick(){
     if(!image)return;
+    ui_thread::note();
     plugin_dialogs::flush_pending_destroys();
     plugin_dialogs::flush_pending_inits();
+    aion2_shortcuts::flush_pending_toggles();
+    action_interact::flush_pending_interact();
     camera_turn_fix::tick();
     action_interact::tick();
     quest_dialog::tick();
@@ -1936,6 +1953,7 @@ extern "C" __declspec(dllexport) void AetherfallCodexTick(){
     help_journal::tick();
     event_assistant::tick(codex::map_open());
     market_tooltip::tick();
+    codex::flush_pending_show();
     codex::tick();
 }
 extern "C" __declspec(dllexport) void AetherfallHelpRequestTrack(){

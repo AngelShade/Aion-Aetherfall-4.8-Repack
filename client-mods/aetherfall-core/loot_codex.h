@@ -343,7 +343,11 @@ void action(int command,int map,float x,float y,float z){
 }
 // One point from any page. Hides an open PrivateWarehouse host if locating from a browser page
 // so the World Map appears on top and keeps its "Market Codex" return handoff.
-bool show_location(int map,float x,float y,float z){
+// Calls arriving off the UI thread (or before the UI thread ID is known) marshal through
+// pending_show and drain inside AetherfallCodexTick().
+std::mutex pending_show_mutex;
+std::optional<Location> pending_show;
+bool show_location_ui_thread(int map,float x,float y,float z){
     Ptr market=nullptr;int marketId=0;
     for(int i=0x20e;i<=0x221;++i){
         if(!is_plugin_dialog_slot(i))continue;
@@ -357,6 +361,23 @@ bool show_location(int map,float x,float y,float z){
     state.location=Location{map,x,y,z};
     if(market)show(market,false);
     return true;
+}
+bool show_location(int map,float x,float y,float z){
+    if(ui_thread::is_current())return show_location_ui_thread(map,x,y,z);
+    std::lock_guard<std::mutex> lock(pending_show_mutex);
+    pending_show=Location{map,x,y,z};
+    return true;
+}
+void flush_pending_show(){
+    ui_thread::note();
+    std::optional<Location> req;
+    {
+        std::lock_guard<std::mutex> lock(pending_show_mutex);
+        if(!pending_show)return;
+        req=pending_show;
+        pending_show.reset();
+    }
+    show_location_ui_thread(req->map,req->x,req->y,req->z);
 }
 // Browser event pump tick (native UI thread). Change-driven: dialog pointers and
 // the map's pan/zoom/layer fields are compared; nothing is searched per tick.

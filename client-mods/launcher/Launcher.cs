@@ -137,7 +137,23 @@ namespace Aetherfall {
    Find<Image>("AionLogo").Source=new CroppedBitmap(LoadImage("aion-native-atlas.png"),new Int32Rect(0,272,624,162));
    Find<Image>("AetherfallLogo").Source=new CroppedBitmap(LoadImage("aetherfall-logo.png"),new Int32Rect(0,146,2048,460));
    double availableW=SystemParameters.WorkArea.Width-35, availableH=SystemParameters.WorkArea.Height-35;
-   double scale=Math.Min(1,Math.Min(availableW/1180,availableH/744)); window.Width=1180*scale; window.Height=744*scale;
+   double rawScale=Math.Min(1,Math.Min(availableW/1180,availableH/744));
+   double scale=(double.IsNaN(rawScale)||double.IsInfinity(rawScale)||rawScale<=0)?1:rawScale;
+   double targetW=1180*scale, targetH=744*scale;
+   window.MinWidth=window.MaxWidth=targetW; window.MinHeight=window.MaxHeight=targetH;
+   window.Width=targetW; window.Height=targetH;
+   bool restoringSize=false;
+   window.StateChanged+=delegate {
+    if(restoringSize||window.WindowState!=WindowState.Normal) return;
+    if(double.IsNaN(targetW)||double.IsNaN(targetH)||targetW<=0||targetH<=0) return;
+    if(Math.Abs(window.Width-targetW)<=0.5 && Math.Abs(window.Height-targetH)<=0.5 &&
+       Math.Abs(window.ActualWidth-targetW)<=0.5 && Math.Abs(window.ActualHeight-targetH)<=0.5) return;
+    restoringSize=true;
+    try {
+     window.MinWidth=window.MaxWidth=targetW; window.MinHeight=window.MaxHeight=targetH;
+     window.Width=targetW; window.Height=targetH;
+    } finally { restoringSize=false; }
+   };
    string preferencePath=System.IO.Path.Combine(support,"preferences.json");
    try { if(File.Exists(preferencePath)) preferences=new JavaScriptSerializer().Deserialize<Preferences>(File.ReadAllText(preferencePath))??new Preferences(); } catch { preferences=new Preferences(); }
    Find<CheckBox>("Animations").IsChecked=preferences.Animations; Find<CheckBox>("CloseAfter").IsChecked=preferences.CloseAfter;

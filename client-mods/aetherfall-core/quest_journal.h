@@ -10,9 +10,60 @@ struct Patch { size_t rva;std::vector<unsigned char> before,after; };
 unsigned char* memory=nullptr;
 bool installed=false;
 constexpr size_t JOURNAL_RECT_CHANGED=0xcd07b8+0x480;
+constexpr size_t JOURNAL_ON_VISIBLE=0xcd07b8+0x468;
+constexpr size_t QUEST_STATUS_FMT_RVA=0x8526a5;
+constexpr size_t QUEST_STATUS_LIMIT_IMM_OFF=0x18;  // 0x8526bd: mov dword ptr [rsp+0x20], 0x28 -> TRACKER_TAB_ROWS (1000)
+constexpr unsigned char EXPECTED_QUEST_STATUS_FMT[35]={
+    0x4c,0x8d,0x05,0xf4,0x53,0x44,0x00,
+    0x48,0x8d,0x4c,0x24,0x50,
+    0x44,0x8b,0xcf,
+    0xba,0x40,0x00,0x00,0x00,
+    0xc7,0x44,0x24,0x20,0x28,0x00,0x00,0x00,
+    0xe8,0xda,0x05,0x97,0xff,
+    0xeb,0x19,
+};
+// Widen quest_status (327,7,45,18 -> 298,7,76,18, right edge 374 < 380 scrollbar) and shrink the four
+// "Number" labels (201,7,123,18 -> 201,7,94,18) once per DlgQuest (0xb8) instance so "76/1000" and
+// "1000/1000" fit without modifying quest_dialog.xml / data.pak / game.pak / AetherfallUI hashes.
+void ensure_quest_status_layout(Ptr self){
+    static Ptr laid_out=nullptr;
+    if(!self || self!=dialog(0xb8) || self==laid_out || !readable(self,0x50+sizeof(Rect)))return;
+    const Rect dlg_rect=field<Rect>(self,0x50);
+    const double scale=dlg_rect.w/405.0;  // stock quest_dialog frame width is 405 px
+    if(!std::isfinite(scale) || scale<0.25 || scale>4.0)return;
+    Ptr status=resolve_widget(self,"quest_status",0);
+    if(!status || !readable(status,0x50+sizeof(Rect)))return;
+    const Rect st=field<Rect>(status,0x50);
+    if(!std::isfinite(st.w) || std::fabs(st.w-45.0*scale)>1.0*scale)return;
+    static constexpr const char* LABELS[]={
+        "working_text2","finished_text2","working_task_text2","finished_task_text2"
+    };
+    Ptr labels[4]{};
+    Rect label_rects[4]{};
+    for(size_t i=0;i<4;++i){
+        labels[i]=resolve_widget(self,LABELS[i],0);
+        if(!labels[i] || !readable(labels[i],0x50+sizeof(Rect)))return;
+        label_rects[i]=field<Rect>(labels[i],0x50);
+        if(!std::isfinite(label_rects[i].w) || std::fabs(label_rects[i].w-123.0*scale)>1.0*scale)return;
+        label_rects[i].w=94.0*scale;
+    }
+    Rect new_status=st;
+    new_status.x=st.x-29.0*scale;
+    new_status.w=76.0*scale;
+    method<uintptr_t(*)(Ptr,const Rect*)>(status,0x1a8)(status,&new_status);
+    for(size_t i=0;i<4;++i){
+        method<uintptr_t(*)(Ptr,const Rect*)>(labels[i],0x1a8)(labels[i],&label_rects[i]);
+    }
+    laid_out=self;
+}
+void on_visible(Ptr self,int visible){
+    native<void(*)(Ptr,int)>(0x849b30)(self,visible);
+    if(visible && self==dialog(0xb8))ensure_quest_status_layout(self);
+}
 void frame_changed(Ptr self,const Rect* previous){
     native<void(*)(Ptr,const Rect*)>(0x4ae130)(self,previous);
     if(!previous || self!=dialog(0xb8) || !shown(self))return;
+    ensure_quest_status_layout(self);
     const Rect current=field<Rect>(self,0x50);
     if(current.x==previous->x && current.y==previous->y && current.w==previous->w && current.h==previous->h)return;
     Ptr detail=dialog(0xb9);
@@ -100,13 +151,19 @@ bool install(){
     const unsigned char added[]={0xe8,0x06,0x63,0x46,0};
     const unsigned char row_added[]={0xe8,0x27,0x2b,0,0};
     uintptr_t frame_original=reinterpret_cast<uintptr_t>(game()+0x4ae130);
+    uintptr_t visible_original=reinterpret_cast<uintptr_t>(game()+0x849b30);
     if(std::memcmp(game()+0x3f7120,helper,sizeof helper) || std::memcmp(game()+0x3f616d,favorite1,6)
        || std::memcmp(game()+0x3f6394,favorite2,6) || std::memcmp(game()+0x63bf70,favorite3,6) || std::memcmp(game()+0x3f2db5,added,5)
        || std::memcmp(game()+0x85b608,rowText,6) || std::memcmp(game()+0x85b619,rowQuest,3)
        || std::memcmp(game()+0x85526b,trimChecked,6) || std::memcmp(game()+0x855468,limitChecked,11)
        || std::memcmp(game()+0x855499,trimHistory,6) || std::memcmp(game()+0x855688,limitHistory,11)
        || std::memcmp(game()+0x8591f4,row_added,5)
-       || std::memcmp(game()+JOURNAL_RECT_CHANGED,&frame_original,sizeof frame_original)){
+       || !readable(game()+JOURNAL_RECT_CHANGED,sizeof frame_original)
+       || std::memcmp(game()+JOURNAL_RECT_CHANGED,&frame_original,sizeof frame_original)
+       || !readable(game()+JOURNAL_ON_VISIBLE,sizeof visible_original)
+       || std::memcmp(game()+JOURNAL_ON_VISIBLE,&visible_original,sizeof visible_original)
+       || !readable(game()+QUEST_STATUS_FMT_RVA,sizeof EXPECTED_QUEST_STATUS_FMT)
+       || std::memcmp(game()+QUEST_STATUS_FMT_RVA,EXPECTED_QUEST_STATUS_FMT,sizeof EXPECTED_QUEST_STATUS_FMT)){
         AetherfallJournalDiagnostics[0]=2;return false;
     }
     auto block=allocate();if(!block){AetherfallJournalDiagnostics[0]=3;return false;}
@@ -118,6 +175,19 @@ bool install(){
     std::memcpy(frame_patch.before.data(),&frame_original,sizeof frame_original);
     std::memcpy(frame_patch.after.data(),&frame_replacement,sizeof frame_replacement);
     patches.push_back(std::move(frame_patch));
+    Patch visible_patch{JOURNAL_ON_VISIBLE,std::vector<unsigned char>(sizeof(uintptr_t)),std::vector<unsigned char>(sizeof(uintptr_t))};
+    uintptr_t visible_replacement=reinterpret_cast<uintptr_t>(&on_visible);
+    std::memcpy(visible_patch.before.data(),&visible_original,sizeof visible_original);
+    std::memcpy(visible_patch.after.data(),&visible_replacement,sizeof visible_replacement);
+    patches.push_back(std::move(visible_patch));
+    // Widen the DlgQuest quest_status denominator from hardcoded 40 (0x28) to TRACKER_TAB_ROWS (1000).
+    {
+        Patch status_cap{QUEST_STATUS_FMT_RVA+QUEST_STATUS_LIMIT_IMM_OFF,std::vector<unsigned char>(4),std::vector<unsigned char>(4)};
+        const int old_cap=0x28,new_cap=TRACKER_TAB_ROWS;
+        std::memcpy(status_cap.before.data(),&old_cap,4);
+        std::memcpy(status_cap.after.data(),&new_cap,4);
+        patches.push_back(std::move(status_cap));
+    }
     const unsigned char mapOption[]={0x75,0x4b},mapAge[]={0x0f,0x83,0x64,0x03,0,0},headOption[]={0x75,0x39},headAge[]={0x41,0x83,0xf8,0x07,0x8b,0xc6,0x0f,0x92,0xc0};
     // Both real marker entry points already have native/server acceptance masks. Remove only old-quest display suppression.
     const size_t markerSites[]={0x3fe4d5,0x3fe53e,0x400ce2,0x400d3e};

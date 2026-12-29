@@ -8,13 +8,43 @@
 
 ### Fixed
 
-## 0.98.25 - Original 1.x title screen theme, stock window slots, and on-demand window fixes (27 December 2026)
+## 0.98.26 - Dredgion bot teams, crash fixes, /1000 quest cap, open-world bots, and Launcher updates (29 December 2026)
 
-Restored the original Aion 1.x title screen theme, fixed Aion 2 login styling, fixed blank Companions openings, restored stock window slots, and fixed on-demand window controls.
+Fixed top-bar and Return crashes, raised the Quest log total display to /1000, upgraded Dredgion and open-world bot teams, enabled flying Spiritmaster spirits, sped up Brusthonin quest respawns, and updated Launcher and Hub.
 
 ### Improved
 
-- Restored the original Aion 1.x Title Screen Theme on login and character-selection screens, falling back to the stock theme if missing.
+- Raised the Quest log total display to /1000 instead of the old hardcoded /40 cap so quest counts match the server limit.
+- Sped up monster respawns to 90 seconds for Brusthonin quests Scarecrow's Request and Plague-spreading Porgus.
+- Added a graphics-card picker, faster cached startup checks, and updated language choices and Chinese text in Aetherfall Launcher.
+- Improved Dredgion bot teams to claim Armories first, coordinate bulkhead, Gravity, and Captain pushes, use speed scrolls, and focus, peel, or regroup in PvP.
+- Balanced Dredgion and battleground bot teams around healer, tank, support, and DPS roles, prioritizing Surkanas, cabin defense, and tighter midship intercepts.
+- Improved Dredgion bot squads to regroup in 4–6 player waves, advance past Nuclear Control toward Weapons Deck and Captain, and trigger Chantra/Terath cabin portals.
+- Preferred better-geared available bots within each role for 6v6 Dredgion and battleground teams, and smoothed long-range objective approach pathing.
+- Improved Dredgion bots to focus Balaur healing spirits and healers, let tanks lead Armory pulls, push spawned Baranath Captains, and walk ramps without backtracking.
+- Improved open-world siege, artifact, base, and rift bot squads with better flight handling, elevation checks, and faster gear-hunt checks.
+
+### Fixed
+
+- Fixed top-bar clicks crashing the client under Wine/Proton when opening windows or tracking locations.
+- Fixed a Return skill crash and stale nearby players, bots, or NPCs remaining visible after same-map Return teleports.
+- Fixed recruited alt characters overshooting your level from replayed quest XP when level matching is enabled, keeping non-XP rewards.
+- Fixed Spiritmaster bot spirits staying grounded instead of following their flying master or keeping altitude after mid-air resummons.
+- Kept Aetherfall Launcher and Aetherfall Hub at their fixed window size under Linux/Wine.
+- Fixed floating Baranath Magus (Weapons Deck) and Supervisor Lakhane (Barracks) spawns in Dredgion so they stand on the floor.
+- Fixed Dredgion bot teams stalling on mid-match looting or tank-threat checks against one-damage devices.
+- Fixed Dredgions, battlegrounds, and arenas inheriting PvE dungeon health and damage scaling; PvE dungeons keep their scaling.
+- Fixed Dredgion auto-respawn cutting off an active teammate resurrection cast, and removed an orphaned out-of-bounds spawn in Terath Dredgion.
+- Fixed Dredgion bot pack-hold freezes, backward ramp route snaps, and Chantra/Terath teams stalling outside locked Captain's Cabin doors without their portal.
+- Fixed road merchant stock lookups, Warden cleanup, and rift-entry timeouts, and stopped bots from sleeping near aggressive monsters.
+
+## 0.98.25 - Original 1.x login music, stock window slots, and on-demand window fixes (27 December 2026)
+
+Restored the original Aion 1.x login music, fixed Aion 2 login styling, fixed blank Companions openings, restored stock window slots, and fixed on-demand window controls.
+
+### Improved
+
+- Restored the original Aion 1.x login music on login and character-selection screens (audio only), falling back to the 4.8 music if missing.
 
 ### Fixed
 

@@ -3633,7 +3633,7 @@
 			<spot x="948.18" y="129.521" z="3.49257" h="71"/>
 		</spawn>
 		<!-- Hungry Porgus -->
-		<spawn npc_id="213866" respawn_time="295">
+		<spawn npc_id="213866" respawn_time="90">
 			<spot x="1800.05" y="2406.12" z="21.125" h="49"/>
 			<spot x="1806.12" y="2416.73" z="21.125" h="55"/>
 			<spot x="1835.42" y="2422.83" z="14.1675" h="68"/>
@@ -3642,7 +3642,7 @@
 			<spot x="1881.25" y="2487.83" z="16.2795" h="9"/>
 		</spawn>
 		<!-- Hungry Porgus -->
-		<spawn npc_id="213865" respawn_time="295">
+		<spawn npc_id="213865" respawn_time="90">
 			<spot x="2181.1" y="2127.94" z="44.9353" h="94"/>
 			<spot x="2187.01" y="2158.34" z="43" h="83"/>
 			<spot x="2191.28" y="2129.1" z="44.5" h="60"/>
@@ -4209,7 +4209,7 @@
 			<spot x="2963.08" y="2440.76" z="12.0679" h="73"/>
 		</spawn>
 		<!-- Laggardly Snuffler -->
-		<spawn npc_id="213847" respawn_time="295">
+		<spawn npc_id="213847" respawn_time="90">
 			<spot x="2837.53" y="1851.65" z="27.1758" h="85"/>
 			<spot x="2839.37" y="1865.04" z="26.5542" h="41"/>
 			<spot x="2846.69" y="1833.3" z="27" h="58"/>
@@ -4220,7 +4220,7 @@
 			<spot x="2872.28" y="1838.76" z="26.7722" h="109"/>
 		</spawn>
 		<!-- Laggardly Snuffler -->
-		<spawn npc_id="213848" respawn_time="295">
+		<spawn npc_id="213848" respawn_time="90">
 			<spot x="2365.36" y="2409.66" z="15.6886" h="33"/>
 			<spot x="2380.08" y="2387.99" z="16.1209" h="64" random_walk="6"/>
 			<spot x="2442.91" y="2348.66" z="16.8453" h="11" random_walk="9"/>

@@ -1122,6 +1122,24 @@ bool try_interact_key() {
     return true;
 }
 
+std::atomic<bool> pending_interact{false};
+
+// Worker-thread entry point for AFCore('triggerinteract'); quest_dialog::subclass_proc
+// continues calling try_interact_key() synchronously on the UI thread for WM_KEYDOWN 'F'.
+bool request_interact_key() {
+    if (ui_thread::is_current()) return try_interact_key();
+    if (!nearby_interact_enabled()) return false;
+    pending_interact.store(true, std::memory_order_release);
+    return true;
+}
+
+void flush_pending_interact() {
+    ui_thread::note();
+    if (pending_interact.exchange(false, std::memory_order_acq_rel)) {
+        try_interact_key();
+    }
+}
+
 int query_prompt(Ptr L) {
     char key_label[16]{};
     const native_keymap::logic::Bindings b = native_keymap::read_live();
