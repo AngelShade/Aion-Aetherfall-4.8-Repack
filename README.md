@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.25)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.26)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,18 +18,18 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.25
+## ✨ What's new in 0.98.26
 
-Restored the original Aion 1.x title screen theme, fixed Aion 2 login styling, fixed blank Companions openings, restored stock window slots, and fixed on-demand window controls.
+Fixed top-bar and Return crashes, raised the Quest log total display to /1000, upgraded Dredgion and open-world bot teams, enabled flying Spiritmaster spirits, sped up Brusthonin quest respawns, and updated Launcher and Hub.
 
-- Restored the original Aion 1.x Title Screen Theme on login and character-selection screens, falling back to the stock theme if missing.
-- Fixed Aion 2 window styling and layout updates failing at login before Wardrobe or Season Pass opened.
-- Fixed Companions opening to a blank dark window when launched without arguments.
-- Restored the 20 stock plugin window slots so Character Creation windows are never overwritten.
-- Reset Wardrobe and Season Pass icons, layouts, and close tracking cleanly after on-demand windows unload.
-- Fixed Options window drag-resize cleanup when the dialog is not currently open.
+- Raised the Quest log total display to /1000 instead of the old hardcoded /40 cap so quest counts match the server limit.
+- Sped up monster respawns to 90 seconds for Brusthonin quests Scarecrow's Request and Plague-spreading Porgus.
+- Added a graphics-card picker, faster cached startup checks, and updated language choices and Chinese text in Aetherfall Launcher.
+- Improved Dredgion bot teams to claim Armories first, coordinate bulkhead, Gravity, and Captain pushes, use speed scrolls, and focus, peel, or regroup in PvP.
+- Balanced Dredgion and battleground bot teams around healer, tank, support, and DPS roles, prioritizing Surkanas, cabin defense, and tighter midship intercepts.
+- Improved Dredgion bot squads to regroup in 4–6 player waves, advance past Nuclear Control toward Weapons Deck and Captain, and trigger Chantra/Terath cabin portals.
 
-**[See everything in 0.98.25](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.25)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.26](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.26)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
