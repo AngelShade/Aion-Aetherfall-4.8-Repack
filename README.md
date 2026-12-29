@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.26)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.27)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,18 +18,18 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.26
+## ✨ What's new in 0.98.27
 
-Fixed top-bar and Return crashes, raised the Quest log total display to /1000, upgraded Dredgion and open-world bot teams, enabled flying Spiritmaster spirits, sped up Brusthonin quest respawns, and updated Launcher and Hub.
+Added 24/7 Arenas, Abyss ranks, always-open rifts, Rift-Slayer bounties, optional siege modes, and companion weapon switching alongside major bot PvP, class, and open-world upgrades.
 
-- Raised the Quest log total display to /1000 instead of the old hardcoded /40 cap so quest counts match the server limit.
-- Sped up monster respawns to 90 seconds for Brusthonin quests Scarecrow's Request and Plague-spreading Porgus.
-- Added a graphics-card picker, faster cached startup checks, and updated language choices and Chinese text in Aetherfall Launcher.
-- Improved Dredgion bot teams to claim Armories first, coordinate bulkhead, Gravity, and Captain pushes, use speed scrolls, and focus, peel, or regroup in PvP.
-- Balanced Dredgion and battleground bot teams around healer, tank, support, and DPS roles, prioritizing Surkanas, cabin defense, and tighter midship intercepts.
-- Improved Dredgion bot squads to regroup in 4–6 player waves, advance past Nuclear Control toward Weapons Deck and Captain, and trigger Chantra/Terath cabin portals.
+- Added 24/7 PvP Arenas (Solo, Chaos, Harmony, Glory) by default while keeping human entry tickets and Dredgion/Battleground schedules, toggleable in Aetherfall Hub.
+- Added an independent Aetherfall Hub toggle for bot kills counting toward PvP kill quests, with same-account cross-faction anti-farm protection.
+- Added varied Abyss ranks for independent world bots across Soldier through top ladder ranks with matching AP/GP; owned alts and companions stay untouched.
+- Added always-open 24/7 faction rifts by default, with Aetherfall Hub controls for duration, max per map, reopen interval, and unlimited entries.
+- Added optional daily fortress schedules and GW2-style camp-hold fortress unlocks (both off by default) with world alerts and bot recapture rallies.
+- Added Rift-Slayer Conqueror bounty alerts with Defender map markers, clickable zone map-pin links, bot hunters, and bonus bounty AP.
 
-**[See everything in 0.98.26](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.26)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.27](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.27)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
