@@ -75,12 +75,13 @@
 
 ---
 
-## 5. Visual Overhauls, Textures & Character Art (5)
+## 5. Visual Overhauls, Textures & Character Art (6)
 
 | Directory | Status | Role & Primary Entry Points | Runtime Targets |
 | :--- | :--- | :--- | :--- |
 | **`armor-clipping-fixes`** | **Active** | CryEngine 1 (`.cgf`) geometry & bone-weight clipping fixes for female Courageous Greaves (`PL_V001_Leg`) and `[Event] Dynasty Heavy Armor` (`CL_Cash_L2HeavyArmor01_body`) across `LOD0`–`LOD2` (`cgf_repair.py`, `prepare.py`, `install.py`). | `objects/pc/{lf,df}/mesh/Mesh_Meshes_{028,030}.pak`, `Mods/ArmorClippingFixes/` |
 | **`visual-overhaul`** | **Active Optional** | Global visual & ReShade post-FX packages (`build_global_package.py`, `InstallGlobal.ps1`, `RestoreGlobal.ps1`, `VerifyGlobal.ps1`). | `Mods/GraphicsOverhaul/`, `Mods/VisualOverhaul/`, `Levels/`, `effects/`, `DXVK/` |
+| **`login-sky`** | **Active Optional** | Brings the moving clouds, and with 1.x sky files the original purple sky, back to the classic (1.x) login scene (`aion-login-sky.py apply`/`status`/`remove`). | `Levels/login_classic/Level.pak`, `Data/skybox/xml/login_classic.xml`, `Data/skybox/login_classic/` |
 | **`texture-upscale`** | **Active Optional** | Optional 2x HD world texture pack builder & switcher (offered via Hub **Mods & tools**). | `Mods/TextureUpscale/`, `Mods/GraphicsOverhaul/` |
 | **`realistic-skin`** | **In Progress** | Character skin/face/hair/armour overhaul (**read `project-notes/realistic-skin-handoff.md` before touching!**). | `Mods/RealisticSkin/` |
 | **`weapon-plus-fx`** | **Active** | Additive 7-tier +X weapon VFX (`af_plus.prt`, `af_plus.fxm`, 3 blade-length flowing CGFs, 29 procedural DDS textures, `generate_textures.py`, `generate_helix_cgfs.py`, `build_fx.py`, `verify_fx.py`): escalates `+3..+20+` with `BLEND_ALPHA` obsidian whole-weapon dark aura sheath, tight flowing energy/lightning coils, and `AionMaterial_Warp` refraction without modifying stock emitters. | `effects/effects_Meshes.pak`, `effects/effects_Textures.pak`, `effects/effects_Animations.pak` |
