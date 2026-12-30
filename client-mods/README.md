@@ -1,6 +1,6 @@
 # Client Mods Catalog (`client-mods/`)
 
-> **Complete classified index of all 50 directories under `client-mods/`.**
+> **Complete classified index of all 51 directories under `client-mods/`.**
 > Before modifying any client mod, read [Client Runtime & Hook Atlas](../docs/architecture/CLIENT_RUNTIME_AND_HOOKS.md) and [Client Assets & Guards Matrix](../docs/architecture/CLIENT_ASSETS_AND_GUARDS.md).
 > Kept in sync by `python tools/check-docs.py`.
 
@@ -53,7 +53,7 @@
 
 ---
 
-## 4. Client Data, Quests, Skills, Items & NPC Restoration PAKs (15)
+## 4. Client Data, Quests, Skills, Items & NPC Restoration PAKs (16)
 
 | Directory | Status | Role & Primary Entry Points | Runtime Targets |
 | :--- | :--- | :--- | :--- |
@@ -65,6 +65,7 @@
 | **`dynamic-events-loot`** | **Active** | Client item/string/UI definitions for Dynamic Events chests & rewards. | `L10N/enu/data/data.pak`, `Mods/CustomQuests/` |
 | **`legacy-eltnen`** | **Active** | Client data supporting restored legacy Eltnen campaign quests. | Client quest/string PAKs |
 | **`npc-restoration`** | **Active** | Protectorate merchants and Ceramium exchange client NPC strings/dialogs. | `L10N/enu/data/data.pak` |
+| **`sarpan-restoration`** | **Staging only** | Adds the Sarpan record (map 600020000) to the client map list (`prepare.py`). See [SARPAN_RESTORATION.md](../docs/SARPAN_RESTORATION.md). | `Data/World/World.pak` (`WorldId.xml`) |
 | **`protectors-hall-statue`** | **Active** | Protectors Hall teleport statue client strings & data (`prepare.py`, `statue.json`). | `L10N/enu/data/data.pak` |
 | **`quest-descriptions`** | **Active** | Restored/fixed quest journal description strings. | `L10N/enu/data/data.pak` |
 | **`quest-red-journal`** | **Active** | *The Unfinished Entry* (quest 3999) custom quest pack. | `Mods/CustomQuests/`, `L10N/enu/data/data.pak` |
