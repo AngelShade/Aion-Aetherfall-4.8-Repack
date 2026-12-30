@@ -1,6 +1,6 @@
 # Client Mods Catalog (`client-mods/`)
 
-> **Complete classified index of all 50 directories under `client-mods/`.**
+> **Complete classified index of all 51 directories under `client-mods/`.**
 > Before modifying any client mod, read [Client Runtime & Hook Atlas](../docs/architecture/CLIENT_RUNTIME_AND_HOOKS.md) and [Client Assets & Guards Matrix](../docs/architecture/CLIENT_ASSETS_AND_GUARDS.md).
 > Kept in sync by `python tools/check-docs.py`.
 
@@ -75,10 +75,11 @@
 
 ---
 
-## 5. Visual Overhauls, Textures & Character Art (5)
+## 5. Visual Overhauls, Textures & Character Art (6)
 
 | Directory | Status | Role & Primary Entry Points | Runtime Targets |
 | :--- | :--- | :--- | :--- |
+| **`ui-themes`** | **Active Optional** | Extra Full HUD colour themes for `Mods/AetherfallUI`: Pink & purple, Baby blue & pink, Minimal black (`aion-ui-theme.py apply`/`remove`/`status`). Recolours the installed skin, Wardrobe and Aion 2 art, then registers the themes in the launcher's own theme list. | `Mods/AetherfallUI/`; on Play: `Textures/ui/ui.pak`, `L10N/enu/data/data.pak`, `Data/ui/game/game.pak` |
 | **`armor-clipping-fixes`** | **Active** | CryEngine 1 (`.cgf`) geometry & bone-weight clipping fixes for female Courageous Greaves (`PL_V001_Leg`) and `[Event] Dynasty Heavy Armor` (`CL_Cash_L2HeavyArmor01_body`) across `LOD0`–`LOD2` (`cgf_repair.py`, `prepare.py`, `install.py`). | `objects/pc/{lf,df}/mesh/Mesh_Meshes_{028,030}.pak`, `Mods/ArmorClippingFixes/` |
 | **`visual-overhaul`** | **Active Optional** | Global visual & ReShade post-FX packages (`build_global_package.py`, `InstallGlobal.ps1`, `RestoreGlobal.ps1`, `VerifyGlobal.ps1`). | `Mods/GraphicsOverhaul/`, `Mods/VisualOverhaul/`, `Levels/`, `effects/`, `DXVK/` |
 | **`texture-upscale`** | **Active Optional** | Optional 2x HD world texture pack builder & switcher (offered via Hub **Mods & tools**). | `Mods/TextureUpscale/`, `Mods/GraphicsOverhaul/` |

@@ -20,7 +20,8 @@ namespace Aetherfall {
    {"layout","Skin plus the Aetherfall HUD: unit frames, action bars, square minimap and colour themes."}};
   // Swatches for the interface's colour themes; an unknown theme id shows a neutral swatch.
   static readonly Dictionary<string,string> ThemeSwatches=new Dictionary<string,string>{
-   {"aether","#5fb4d0"},{"ember","#c8784a"},{"gold","#c9a464"},{"ice","#c4d2dc"},{"jade","#6cc08a"}};
+   {"aether","#5fb4d0"},{"ember","#c8784a"},{"gold","#c9a464"},{"ice","#c4d2dc"},{"jade","#6cc08a"},
+   {"pinkpurple","#c46bb8"},{"babypastel","#a9cfe8"},{"black","#2a2a2a"}};
 
   public ModsPage(Window window,string root,Func<bool> busy,Func<bool> running) {
    this.window=window; this.root=root; this.busy=busy; this.running=running;
