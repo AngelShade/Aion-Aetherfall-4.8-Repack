@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.27)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.28)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,18 +18,17 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.27
+## ✨ What's new in 0.98.28
 
-Added 24/7 Arenas, Abyss ranks, always-open rifts, Rift-Slayer bounties, optional siege modes, and companion weapon switching alongside major bot PvP, class, and open-world upgrades.
+Added the Classic 1.x login theme switcher and upgraded class presets, restored six 4.7.5 Balaurea maps and all five Steel Rose decks, and fixed PvP, dungeon, Rentus, Beshmundir, and UI issues.
 
-- Added 24/7 PvP Arenas (Solo, Chaos, Harmony, Glory) by default while keeping human entry tickets and Dredgion/Battleground schedules, toggleable in Aetherfall Hub.
-- Added an independent Aetherfall Hub toggle for bot kills counting toward PvP kill quests, with same-account cross-faction anti-farm protection.
-- Added varied Abyss ranks for independent world bots across Soldier through top ladder ranks with matching AP/GP; owned alts and companions stay untouched.
-- Added always-open 24/7 faction rifts by default, with Aetherfall Hub controls for duration, max per map, reopen interval, and unlimited entries.
-- Added optional daily fortress schedules and GW2-style camp-hold fortress unlocks (both off by default) with world alerts and bot recapture rallies.
-- Added Rift-Slayer Conqueror bounty alerts with Defender map markers, clickable zone map-pin links, bot hunters, and bonus bounty AP.
+- Added the classic 1.x login scene, authentic selector and creator expanded for Technist and Muse, and original music, switchable live in Options.
+- Restored Sarpan, Tiamaranta, Tiamaranta's Eye, Katalam, Danaria, and Idian Depths with clickable World Map and Teleport map pins, minimaps, quests, bases, and sieges.
+- Restored Steel Rose Solo and Group dungeons (all five decks) with spawns, patrols, loot rules, geometry, portals, exits, and World Map entries.
+- Restored clean World Map and overlay subzone labels, NPC icons, 56 Hotspot Teleport statues, Siege/Base teleporters, and instance cooltimes across restored Balaurea maps.
+- Restored Windstreams across Katalam, Danaria, Tiamaranta, and Tiamaranta's Eye plus vertical updraft WindBoxes in Sarpan and Tiamaranta.
 
-**[See everything in 0.98.27](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.27)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.28](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.28)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
