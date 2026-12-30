@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.28)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.29)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,17 +18,17 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.28
+## ✨ What's new in 0.98.29
 
-Added the Classic 1.x login theme switcher and upgraded class presets, restored six 4.7.5 Balaurea maps and all five Steel Rose decks, and fixed PvP, dungeon, Rentus, Beshmundir, and UI issues.
+Updated the Classic 1.x login screen with drifting dusk clouds, cool wind, golden-hour sunlight, and a wider vista, and fixed Balaurea windstreams and Sarpan's activator.
 
-- Added the classic 1.x login scene, authentic selector and creator expanded for Technist and Muse, and original music, switchable live in Options.
-- Restored Sarpan, Tiamaranta, Tiamaranta's Eye, Katalam, Danaria, and Idian Depths with clickable World Map and Teleport map pins, minimaps, quests, bases, and sieges.
-- Restored Steel Rose Solo and Group dungeons (all five decks) with spawns, patrols, loot rules, geometry, portals, exits, and World Map entries.
-- Restored clean World Map and overlay subzone labels, NPC icons, 56 Hotspot Teleport statues, Siege/Base teleporters, and instance cooltimes across restored Balaurea maps.
-- Restored Windstreams across Katalam, Danaria, Tiamaranta, and Tiamaranta's Eye plus vertical updraft WindBoxes in Sarpan and Tiamaranta.
+- Enabled drifting dusk clouds, cool wind across grass, blossoms, and petals, and warm golden-hour sunlight on the Classic 1.x login screen.
+- Zoomed out the Classic 1.x login camera framing Sanctum's spires, cliffs, cherry blossoms, and waterfalls without changing Character Select or Class Select lighting.
+- Fixed windstreams across Sarpan, Tiamaranta, Tiamaranta's Eye, and Danaria so gliding follows curved glowing tunnels, including loops and vertical shafts.
+- Aligned Sarpan and Tiamaranta vertical WindBoxes to match stock zones so updraft lift matches expected zone layout.
+- Fixed Sarpan's Ancient Windstream Activator so defeating it opens its switch door and activates Sarpan's windstream without duplicate spawns.
 
-**[See everything in 0.98.28](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.28)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.29](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.29)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
