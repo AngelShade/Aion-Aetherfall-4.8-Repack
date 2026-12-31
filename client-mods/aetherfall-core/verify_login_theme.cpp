@@ -152,16 +152,16 @@ int main() {
     std::memcpy(&decoded, jmp_stub + 6, 8);
     check(decoded == fake_fn, "abs jmp target exact");
 
-    // 7. Native Options layout scaling (0.8x, 1.0x, 1.125x, 1.5x) inside 479x460 page_function
+    // 7. Native Options layout scaling (0.8x, 1.0x, 1.125x, 1.5x) inside 459x403 system_scrollable
     for (double scale : {0.8, 1.0, 1.125, 1.5}) {
-        const OptionLayout l = compute_option_layout(45.0 * scale, 105.0 * scale, 260.0 * scale, 19.0 * scale);
+        const OptionLayout l = compute_option_layout(45.0 * scale, 45.0 * scale, 220.0 * scale, 19.0 * scale);
         check(std::fabs(l.label_x - 45.0 * scale) < 1e-6, "label x aligned");
         check(l.cb_x > l.label_x + l.label_w, "combo strictly right of label");
-        check(l.cb_y >= (154.0 + 10.0) * scale, "combo clears in-game cb_pet_sound bottom (154)");
-        check(l.cb_x + l.cb_w <= 479.0 * scale, "combo fits inside page_function width");
+        check(l.cb_y >= (64.0 + 10.0) * scale, "combo clears cb_ncping bottom (64)");
+        check(l.cb_x + l.cb_w <= 459.0 * scale, "combo fits inside system_scrollable width");
         check(l.note_y > l.cb_y + l.cb_h, "note strictly below combo");
-        check(l.note_x + l.note_w <= 479.0 * scale, "note fits inside page_function width");
-        check(l.note_y + l.note_h <= 460.0 * scale, "note fits inside page_function height");
+        check(l.note_x + l.note_w <= 459.0 * scale, "note fits inside system_scrollable width");
+        check(l.note_y + l.note_h <= 403.0 * scale, "note fits inside system_scrollable height");
     }
 
     // 8. All 4 shared DlgGlobalOption dialog slots present
