@@ -1,6 +1,6 @@
 # Client Mods Catalog (`client-mods/`)
 
-> **Complete classified index of all 50 directories under `client-mods/`.**
+> **Complete classified index of all 51 directories under `client-mods/`.**
 > Before modifying any client mod, read [Client Runtime & Hook Atlas](../docs/architecture/CLIENT_RUNTIME_AND_HOOKS.md) and [Client Assets & Guards Matrix](../docs/architecture/CLIENT_ASSETS_AND_GUARDS.md).
 > Kept in sync by `python tools/check-docs.py`.
 
@@ -75,7 +75,7 @@
 
 ---
 
-## 5. Visual Overhauls, Textures & Character Art (5)
+## 5. Visual Overhauls, Textures & Character Art (6)
 
 | Directory | Status | Role & Primary Entry Points | Runtime Targets |
 | :--- | :--- | :--- | :--- |
@@ -84,6 +84,7 @@
 | **`texture-upscale`** | **Active Optional** | Optional 2x HD world texture pack builder & switcher (offered via Hub **Mods & tools**). | `Mods/TextureUpscale/`, `Mods/GraphicsOverhaul/` |
 | **`realistic-skin`** | **In Progress** | Character skin/face/hair/armour overhaul (**read `project-notes/realistic-skin-handoff.md` before touching!**). | `Mods/RealisticSkin/` |
 | **`weapon-plus-fx`** | **Active** | Additive 7-tier +X weapon VFX (`af_plus.prt`, `af_plus.fxm`, 3 blade-length flowing CGFs, 29 procedural DDS textures, `generate_textures.py`, `generate_helix_cgfs.py`, `build_fx.py`, `verify_fx.py`): escalates `+3..+20+` with `BLEND_ALPHA` obsidian whole-weapon dark aura sheath, tight flowing energy/lightning coils, and `AionMaterial_Warp` refraction without modifying stock emitters. | `effects/effects_Meshes.pak`, `effects/effects_Textures.pak`, `effects/effects_Animations.pak` |
+| **`hair-refresh`** | **Active Optional** | Replaces the 4.8 client's original hairstyles with Aion 7.7's rebuilt models and textures, read from the user's own 7.7 client (`aion-hair-refresh.py compare`/`apply`/`status`/`remove`). `add-old`/`drop-old` keep an old version as an extra creator style. | `objects/pc/*/mesh/`, `objects/Default_Equipment_Meshes.pak`, `objects/pc2/`; `add-old`: `L10N/enu/data/data.pak`, `Data/ui/ui.pak`, `Data/Preset/icons/` |
 
 ---
 
