@@ -20,7 +20,8 @@ namespace Aetherfall {
    {"layout","Skin plus the Aetherfall HUD: unit frames, action bars, square minimap and colour themes."}};
   // Swatches for the interface's colour themes; an unknown theme id shows a neutral swatch.
   static readonly Dictionary<string,string> ThemeSwatches=new Dictionary<string,string>{
-   {"aether","#5fb4d0"},{"ember","#c8784a"},{"gold","#c9a464"},{"ice","#c4d2dc"},{"jade","#6cc08a"}};
+   {"aether","#5fb4d0"},{"ember","#c8784a"},{"gold","#c9a464"},{"ice","#c4d2dc"},{"jade","#6cc08a"},
+   {"pinkpurple","#c46bb8"},{"babypastel","#a9cfe8"},{"black","#2a2a2a"}};
 
   public ModsPage(Window window,string root,Func<bool> busy,Func<bool> running) {
    this.window=window; this.root=root; this.busy=busy; this.running=running;
@@ -104,10 +105,10 @@ namespace Aetherfall {
   static bool Pending(ModEntry mod) {
    return mod.Applied!=null && (mod.Applied!=mod.Desired || (mod.Kind==ModKind.Interface && mod.Desired=="layout" && mod.AppliedTheme!=mod.Theme));
   }
-  FrameworkElement ThemePicker(ModEntry mod,TextBlock status,bool locked,out StackPanel options) {
+  FrameworkElement ThemePicker(ModEntry mod,TextBlock status,bool locked,out WrapPanel options) {
    StackPanel row=new StackPanel { HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,9,0,0) };
    row.Children.Add(new TextBlock { Text="FULL HUD THEME",FontSize=10,Foreground=Brush("#d6b878"),HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,0,0,5) });
-   options=new StackPanel { Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,IsEnabled=!locked&&mod.Desired=="layout" };
+   options=new WrapPanel { HorizontalAlignment=HorizontalAlignment.Right,IsEnabled=!locked&&mod.Desired=="layout" };
    foreach(InterfaceTheme theme in mod.Themes) {
     string id=theme.id, swatch;
     if(!ThemeSwatches.TryGetValue(id,out swatch))swatch="#93abbc";
@@ -115,7 +116,7 @@ namespace Aetherfall {
     label.Children.Add(new Border { Width=8,Height=8,CornerRadius=new CornerRadius(4),Background=Brush(swatch),VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,5,0) });
     label.Children.Add(new TextBlock { Text=ThemeName(mod,id),FontSize=11 });
     RadioButton option=new RadioButton { Content=label,GroupName="Theme-"+mod.Name,IsChecked=mod.Theme==id,ToolTip="Full HUD colour: "+ThemeName(mod,id),
-     Style=(Style)Find<FrameworkElement>("ModsOverlay").FindResource("ModTheme") };
+     Style=(Style)Find<FrameworkElement>("ModsOverlay").FindResource("ModTheme"),Margin=new Thickness(0,0,0,3) };
     option.Checked+=delegate { ChangeTheme(mod,id,status); };
     options.Children.Add(option);
    }
@@ -128,7 +129,7 @@ namespace Aetherfall {
     StackPanel panel=new StackPanel { VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Right };
     StackPanel segments=new StackPanel { Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right };
     TextBlock hint=new TextBlock { FontSize=11,Foreground=Brush("#6f889a"),TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Right,Margin=new Thickness(0,7,0,0),Width=250,HorizontalAlignment=HorizontalAlignment.Right,Text=InterfaceHints[mod.Desired] };
-    StackPanel themes=null;
+    WrapPanel themes=null;
     foreach(string state in InterfaceStates) {
      string value=state;
      RadioButton option=new RadioButton { Content=InterfaceNames[state],GroupName="Interface-"+mod.Name,IsChecked=mod.Desired==state,IsEnabled=!locked,Style=(Style)Find<FrameworkElement>("ModsOverlay").FindResource("ModSegment") };

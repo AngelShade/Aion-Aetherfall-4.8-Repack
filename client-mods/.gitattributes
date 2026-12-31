@@ -1,0 +1,3 @@
+# The staging tools verify these contributor scripts byte for byte.
+ui-themes/aion-ui-theme.py text eol=lf
+login-sky/aion-login-sky.py text eol=lf

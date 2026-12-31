@@ -218,23 +218,47 @@ for records in mods['features'].values():
         records[:] = [record for record in records if (client / record['path']) not in removed]
 writes[mods_path] = js(mods)
 inventory = json.loads(inventory_path.read_text(encoding='utf-8-sig'))
-if Path(inventory['clientRoot']).resolve() != client:
-    raise ValueError('The delivery inventory belongs to another client')
-inventory['clientFiles'] = [record for record in inventory['clientFiles'] if (client / record['path']) not in removed]
-by_path = {e['path'].casefold(): e for e in inventory['clientFiles']}
-for path, data in writes.items():
-    relative = path.relative_to(client).as_posix()
-    if relative.startswith('Mods/') and relative.endswith('/mod.json'):
-        continue  # Owner-editable descriptions are not protected native payloads.
-    record = by_path.get(relative.casefold())
-    if record is None:
-        record = dict(path=relative)
-        inventory['clientFiles'].append(record)
-    record['sha256'] = data_sha(data)
-inventory['clientReceipts'].append(str(backup / 'receipt.json'))
-inventory['lastIncrementalClientUpdate'] = dict(scope='Launcher text/voice language selection; original client only' if args.languages else 'Graphical Aetherfall launcher; original client only',
-    receipt=str(backup / 'receipt.json'), fullInventoryRerun=False)
-writes[inventory_path] = js(inventory)
+if 'clientRoot' not in inventory and args.launcher_only and not (args.languages or args.chinese_pack_stage):
+    # Current original installs mirror Mods/InstalledMods.json in docs. Bind the
+    # snapshot to the actual launcher before touching either copy.
+    exe = 'Aetherfall Launcher.exe'
+    if (inventory != json.loads(mods_path.read_bytes()) or removed
+            or not any(r['path'] == exe and r['installedSha256'] == sha(client / exe)
+                       for r in inventory['features']['Launcher'])):
+        raise ValueError('Refresh the original launcher inventory before installing')
+    build = json.loads((stage / 'launcher-build.json').read_bytes())
+    if (build['launcherSha256'] != data_sha(writes[client / exe])
+            or any(sha(root / name) != digest for name, digest in build['inputs'].items())):
+        raise ValueError('Launcher build or its source changed')
+    for records in inventory['features'].values():
+        if not isinstance(records, list):
+            continue
+        for record in records:
+            name = record['path']
+            if name in (exe, 'Mods/Launcher/README.md'):
+                data = writes[client / name]
+                record.update(installedSha256=data_sha(data), bytes=data_size(data))
+    writes = {path: writes[path] for path in (client / exe, client / 'Mods/Launcher/README.md')
+              if not path.exists() or sha(path) != data_sha(writes[path])}
+    writes[mods_path] = writes[inventory_path] = js(inventory)
+else:
+    if Path(inventory['clientRoot']).resolve() != client:
+        raise ValueError('The delivery inventory belongs to another client')
+    inventory['clientFiles'] = [record for record in inventory['clientFiles'] if (client / record['path']) not in removed]
+    by_path = {e['path'].casefold(): e for e in inventory['clientFiles']}
+    for path, data in writes.items():
+        relative = path.relative_to(client).as_posix()
+        if relative.startswith('Mods/') and relative.endswith('/mod.json'):
+            continue  # Owner-editable descriptions are not protected native payloads.
+        record = by_path.get(relative.casefold())
+        if record is None:
+            record = dict(path=relative)
+            inventory['clientFiles'].append(record)
+        record['sha256'] = data_sha(data)
+    inventory['clientReceipts'].append(str(backup / 'receipt.json'))
+    inventory['lastIncrementalClientUpdate'] = dict(scope='Launcher text/voice language selection; original client only' if args.languages else 'Graphical Aetherfall launcher; original client only',
+        receipt=str(backup / 'receipt.json'), fullInventoryRerun=False)
+    writes[inventory_path] = js(inventory)
 preserved = {relative: sha(client / relative) for relative in
     ['DXVK/renderer.ini', 'system.cfg', 'SystemOptionGraphics.cfg',
      'bin64/Game.dll', 'bin64/AionMarketShortcut.dll']}
@@ -254,13 +278,13 @@ if args.chinese_pack_stage:
     writes = {path: data for path, data in writes.items() if not path.exists() or sha(path) != data_sha(data)}
 
 
-def language_closed():
-    if not args.languages and not args.chinese_pack_stage:
+def client_closed():
+    if not args.launcher_only and not args.languages and not args.chinese_pack_stage:
         return
     command = "$ErrorActionPreference='Stop'; try { $p=@(Get-CimInstance Win32_Process -ErrorAction Stop | Where-Object { $_.Name -in @('aion.bin','aion.exe','Aetherfall Launcher.exe') }); if($p.Count){exit 2} } catch { exit 3 }"
     result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', command], capture_output=True)
     if result.returncode:
-        raise RuntimeError('Close Aion and the launcher normally before language installation' if result.returncode == 2
+        raise RuntimeError('Close Aion and the launcher normally before installation' if result.returncode == 2
                            else 'Cannot verify client/launcher closure; no installation is permitted')
 
 
@@ -270,7 +294,7 @@ if args.check_only:
                           voice=language_state['Voice'] if language_state else None,
                           runtimeChanged=False, closureRequiredBeforeInstall=True)))
     raise SystemExit(0)
-language_closed()
+client_closed()
 backup.mkdir(parents=True)
 records = []
 for path, data in removed.items():
@@ -287,7 +311,7 @@ for i, (path, data) in enumerate(writes.items()):
                         backup=str(saved) if before else None))
 written = []
 try:
-    language_closed()
+    client_closed()
     if any(sha(client / name) != digest for name, digest in pack_inputs.items()):
         raise ValueError('An original language input changed before the copy')
     for record in records:

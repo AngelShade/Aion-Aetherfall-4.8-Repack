@@ -6,6 +6,7 @@ Upcoming fixes and improvements in testing for the next release.
 
 ### New
 
+- In the launcher, open Mods → Aetherfall Interface → Full HUD to choose Pink & purple, Baby blue & pink, or Minimal black.
 - Added an opt-in Cross-Repack Online Central Market (off by default in Aetherfall Hub -> Stores -> Central Market) so players can buy and sell items directly with other opted-in repack servers inside the same Central Market order book, with separate non-overlapping **Online** and **Offline** rows, an **Offline / Online** selector when buying or selling, **Online / Offline** indicators in My Orders, Trade History, and Notifications, and a live read-only marketplace view on the website.
 
 ### Improved

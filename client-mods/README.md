@@ -1,6 +1,6 @@
 # Client Mods Catalog (`client-mods/`)
 
-> **Complete classified index of all 51 directories under `client-mods/`.**
+> **Complete classified index of all 53 directories under `client-mods/`.**
 > Before modifying any client mod, read [Client Runtime & Hook Atlas](../docs/architecture/CLIENT_RUNTIME_AND_HOOKS.md) and [Client Assets & Guards Matrix](../docs/architecture/CLIENT_ASSETS_AND_GUARDS.md).
 > Kept in sync by `python tools/check-docs.py`.
 
@@ -76,10 +76,11 @@
 
 ---
 
-## 5. Visual Overhauls, Textures & Character Art (6)
+## 5. Visual Overhauls, Textures & Character Art (7)
 
 | Directory | Status | Role & Primary Entry Points | Runtime Targets |
 | :--- | :--- | :--- | :--- |
+| **`ui-themes`** | **Active Optional** | Moonielite's three Full HUD colour themes (PR #9); `prepare.py` generates a guarded, additive stage from the current themed interface, preserving all stock themes and player selections. `aion-ui-theme.py` is the exact donor source. | `Mods/AetherfallUI/`, `Textures/ui/ui.pak`, `bin64/AionUiArt.index`; launcher swatches and existing interface switcher |
 | **`armor-clipping-fixes`** | **Active** | CryEngine 1 (`.cgf`) geometry & bone-weight clipping fixes for female Courageous Greaves (`PL_V001_Leg`) and `[Event] Dynasty Heavy Armor` (`CL_Cash_L2HeavyArmor01_body`) across `LOD0`–`LOD2` (`cgf_repair.py`, `prepare.py`, `install.py`). | `objects/pc/{lf,df}/mesh/Mesh_Meshes_{028,030}.pak`, `Mods/ArmorClippingFixes/` |
 | **`login-sky`** | **Prepared (not installed)** | Moonie PR #10 unchanged, applied to the verified Classic v8 scene via isolated `prepare.py`; original purple sky, camera and cloud composition. | `Levels/login_classic/Level.pak`, `Data/skybox/xml/login_classic.xml`, `Data/skybox/login_classic/*.dds` |
 | **`visual-overhaul`** | **Active Optional** | Global visual & ReShade post-FX packages (`build_global_package.py`, `InstallGlobal.ps1`, `RestoreGlobal.ps1`, `VerifyGlobal.ps1`). | `Mods/GraphicsOverhaul/`, `Mods/VisualOverhaul/`, `Levels/`, `effects/`, `DXVK/` |
