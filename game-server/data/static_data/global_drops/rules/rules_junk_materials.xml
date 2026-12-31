@@ -26,6 +26,7 @@
 			<gd_world wd_type="BALAUREA_HIGH_INSTANCE" />
 			<gd_world wd_type="BALAUREA_INSTANCE" />
 			<gd_world wd_type="ELYSEA" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_AGRINT_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -227,6 +228,7 @@
 			<gd_world wd_type="BALAUREA_INSTANCE" />
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_BONEDRAKE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -1260,6 +1262,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_DRAKE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -1370,6 +1373,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_ELEMENTALAIR_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -1427,6 +1431,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_ELEMENTALEARTH_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -1484,6 +1489,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_ELEMENTALFIRE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -1541,6 +1547,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_ELEMENTALWATER_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -1613,6 +1620,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_EVILEYE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -1757,6 +1765,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_FLYINGEYE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -1958,6 +1967,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_FUNGY_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -2026,6 +2036,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_GARGOYLE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -2113,6 +2124,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_GIANTDEER_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -2219,6 +2231,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_GRAVEKNIGHT_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -2629,6 +2642,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_LUPYLLINI_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -2697,6 +2711,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_MAIDENGOLEM_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -2898,6 +2913,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_MILLIPEDE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -3157,6 +3173,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_NEUTH_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -3208,6 +3225,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_NEUTL_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -3353,6 +3371,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_PRETOR_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -3440,6 +3459,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_ROTTENTREE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -3546,6 +3566,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_SAM_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -3652,6 +3673,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_SHADOWSTALKER_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -3796,6 +3818,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_SKELETON_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -3864,6 +3887,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_SOULEDSTONE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -4008,6 +4032,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_SPECTRE_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -4190,6 +4215,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_TAURIC_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -4315,6 +4341,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_TRICO_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -4364,6 +4391,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_TRICORN_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -4474,6 +4502,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_UNDEADDARK_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -4532,6 +4561,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_UNDEADLIGHT_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -4833,6 +4863,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_WATERWORM_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -4882,6 +4913,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_WORM_MATERIAL" chance="40" min_diff="-4" max_diff="5">
@@ -4931,6 +4963,7 @@
 			<gd_world wd_type="ELYSEA" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 		</gd_worlds>
 	</gd_rule>
 	<gd_rule rule_name="JUNK_A_XIPETO_MATERIAL" chance="40" min_diff="-4" max_diff="5">

@@ -125364,7 +125364,7 @@
 		</stats>
 		<bound_radius front="0.406" side="0.88199997" upper="1.4" />
 	</npc_template>
-	<npc_template npc_id="219165" level="1" name="ancient windstream activator" name_id="326009" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" ai="aggressive" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="219165" level="1" name="ancient windstream activator" name_id="326009" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" ai="ancient_windstream_activator" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="10" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 	</npc_template>
@@ -454789,32 +454789,32 @@
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730539" level="56" name="griffoen teleport statue" name_id="372184" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="ELYOS" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="730539" level="56" name="griffoen teleport statue" name_id="372184" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="ELYOS" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730540" level="56" name="kamar teleport statue" name_id="372185" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="ELYOS" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="730540" level="56" name="kamar teleport statue" name_id="372185" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="ELYOS" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730541" level="56" name="habrok teleport statue" name_id="372186" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="ASMODIANS" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="730541" level="56" name="habrok teleport statue" name_id="372186" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="ASMODIANS" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730542" level="56" name="kamar teleport statue" name_id="372187" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="ASMODIANS" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="730542" level="56" name="kamar teleport statue" name_id="372187" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="ASMODIANS" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730543" level="1" name="elyos hero's discus teleporter" name_id="372190" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="ELYOS" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="general" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="730543" level="1" name="elyos hero's discus teleporter" name_id="372190" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="ELYOS" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="portal_dialog" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="172" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730544" level="1" name="asmodian hero's discus teleporter" name_id="372191" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="ASMODIANS" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="general" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="730544" level="1" name="asmodian hero's discus teleporter" name_id="372191" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="ASMODIANS" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="portal_dialog" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="172" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
@@ -456328,22 +456328,22 @@
 		<bound_radius front="0.25" side="0.35" upper="1.8" />
 		<talk_info distance="5" is_dialog="true" subdialog_type="FORT_CAPTURE" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730856" level="65" name="katalam exit" name_id="463500" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_ALL" type="GENERAL" ai="aggressive" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="730856" level="65" name="katalam exit" name_id="463500" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_ALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="26116" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" is_dialog="true" subdialog_type="FORT_CAPTURE" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730857" level="65" name="katalam exit" name_id="463501" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_ALL" type="GENERAL" ai="aggressive" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="730857" level="65" name="katalam exit" name_id="463501" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_ALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="26116" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" is_dialog="true" subdialog_type="FORT_CAPTURE" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730858" level="65" name="danaria entrance" name_id="463502" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_ALL" type="GENERAL" ai="aggressive" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="730858" level="65" name="danaria entrance" name_id="463502" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_ALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="26116" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" is_dialog="true" subdialog_type="FORT_CAPTURE" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="730859" level="65" name="danaria entrance" name_id="463503" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_ALL" type="GENERAL" ai="aggressive" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="730859" level="65" name="danaria entrance" name_id="463503" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_ALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="26116" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" is_dialog="true" subdialog_type="FORT_CAPTURE" can_talk_invisible="false" />
@@ -479794,42 +479794,42 @@
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="8" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="800113" level="56" name="warship teleport statue" name_id="355943" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="800113" level="56" name="warship teleport statue" name_id="355943" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="800114" level="56" name="warship teleport statue" name_id="355944" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="800114" level="56" name="warship teleport statue" name_id="355944" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="800115" level="56" name="warship teleport statue" name_id="355945" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="800115" level="56" name="warship teleport statue" name_id="355945" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="800116" level="56" name="warship teleport statue" name_id="355946" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="800116" level="56" name="warship teleport statue" name_id="355946" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="800117" level="56" name="warship teleport statue" name_id="355947" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="800117" level="56" name="warship teleport statue" name_id="355947" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="800118" level="56" name="destroyed guardian's seal teleport statue" name_id="355948" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="800118" level="56" name="destroyed guardian's seal teleport statue" name_id="355948" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="800119" level="56" name="destroyed guardian's seal teleport statue" name_id="355949" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="800119" level="56" name="destroyed guardian's seal teleport statue" name_id="355949" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="800120" level="56" name="warship teleport statue" name_id="355950" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="general" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
+	<npc_template npc_id="800120" level="56" name="warship teleport statue" name_id="355950" height="2" group_drop="NONE" rank="NOVICE" rating="NORMAL" race="BROWNIE" tribe="USEALL" type="GENERAL" ai="portal_dialog" srange="20" sangle="300" attack_speed="2000" hpgauge="2">
 		<stats maxHp="12733" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
@@ -506380,14 +506380,14 @@
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" is_dialog="true" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="802451" level="65" name="tobrunerk" name_id="356839" height="1.375" title_id="463499" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="BROWNIE" tribe="GENERAL_DARK" type="GENERAL" ai="general" srange="20" arange="2" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="802451" level="65" name="tobrunerk" name_id="356839" height="1.375" title_id="463499" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="BROWNIE" tribe="GENERAL_DARK" type="GENERAL" ai="portal_dialog" srange="20" arange="2" attack_speed="2000" hpgauge="3">
 		<stats maxHp="26116">
 			<speeds walk="1.5" group_walk="1.5" run="4.23" run_fight="4.23" group_run_fight="4.23" />
 		</stats>
 		<bound_radius front="0.7" side="0.444" upper="1.375" />
 		<talk_info distance="5" is_dialog="true" func_dialogs="44" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="802452" level="65" name="midrunerk" name_id="356840" height="1.375" title_id="463499" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="BROWNIE" tribe="GENERAL" type="GENERAL" ai="general" srange="20" arange="2" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="802452" level="65" name="midrunerk" name_id="356840" height="1.375" title_id="463499" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" race="BROWNIE" tribe="GENERAL" type="GENERAL" ai="portal_dialog" srange="20" arange="2" attack_speed="2000" hpgauge="3">
 		<stats maxHp="26116">
 			<speeds walk="1.5" group_walk="1.5" run="4.23" run_fight="4.23" group_run_fight="4.23" />
 		</stats>

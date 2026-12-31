@@ -16,6 +16,7 @@ public class SM_RIFT_ANNOUNCE extends AionServerPacket {
 	private Map<Integer, Integer> rifts;
 	private int objectId;
 	private int gelkmaros, inggison;
+	private int cl, cr, tl, tr;
 
 	public SM_RIFT_ANNOUNCE(Map<Integer, Integer> rifts) {
 		this.actionId = 0;
@@ -36,6 +37,14 @@ public class SM_RIFT_ANNOUNCE extends AionServerPacket {
 	public SM_RIFT_ANNOUNCE(int objectId) {
 		this.objectId = objectId;
 		this.actionId = 4;
+	}
+
+	public SM_RIFT_ANNOUNCE(boolean cl, boolean cr, boolean tl, boolean tr) {
+		this.cl = cl ? 1 : 0;
+		this.cr = cr ? 1 : 0;
+		this.tl = tl ? 1 : 0;
+		this.tr = tr ? 1 : 0;
+		this.actionId = 5;
 	}
 
 	@Override
@@ -80,6 +89,14 @@ public class SM_RIFT_ANNOUNCE extends AionServerPacket {
 				writeH(5); // following byte length
 				writeC(actionId);
 				writeD(objectId);
+				break;
+			case 5: // tiamaranta eye portals
+				writeH(5); // following byte length
+				writeC(actionId);
+				writeC(cl);
+				writeC(cr);
+				writeC(tl);
+				writeC(tr);
 				break;
 		}
 	}

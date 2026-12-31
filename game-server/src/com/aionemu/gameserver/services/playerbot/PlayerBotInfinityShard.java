@@ -112,6 +112,10 @@ final class PlayerBotInfinityShard {
 		boolean encounterNpc = isResonator(id) || isGenerator(id) || isGeneratorGuard(id)
 			|| isMedicAdd(id) || isCombatAdd(id) || id == ANCIENT_TYRHUND || id == TURRET;
 		if (!encounterNpc) return false;
+		// Do not auto-pull unengaged generators or guards sitting on another platform across the abyss.
+		if ((isGenerator(id) || isGeneratorGuard(id)) && !engaged(npc, party)
+			&& party.stream().noneMatch(p -> Math.abs(p.getZ() - npc.getZ()) <= 8 && PositionUtil.isInRange(p, npc, 25)))
+			return false;
 		boolean[] active = { false };
 		bot.getKnownList().forEachNpc(other -> {
 			if (active[0] || other.isDead() || !other.isSpawned() || other.getWorldMapInstance() != bot.getWorldMapInstance()) return;
@@ -157,14 +161,20 @@ final class PlayerBotInfinityShard {
 			.orElse(null);
 	}
 
+	private static boolean holdsHyperion(Player bot, Npc npc) {
+		return npc.getNpcId() == HYPERION && !npc.isDead() && !sceneryId(npc.getNpcId())
+			&& (attackable(npc) || npc.getEffectController() != null && npc.getEffectController().hasAbnormalEffect(SHIELD_PHASE)
+				|| npc.getTarget() == bot);
+	}
+
 	static Trigger positioning(PlayerBotSession session, PlayerBotNavigation navigation, List<Npc> enemies) {
 		Player bot = session.bot();
-		// Hyperion deals 4.5x damage beyond 10m and 1.5x beyond 4m (HyperionAI.modifyOwnerDamage); keep tanks in melee contact.
+		// Hyperion deals 4.5x damage beyond 10m and 1.5x beyond 4m (HyperionAI.modifyOwnerDamage); keep tanks in melee contact even during 21253 shield.
 		if (bot.getWorldId() != MAP || session.closing() || bot.isDead() || session.combatRole() != Role.TANK) return null;
-		Npc hyperion = enemies.stream().filter(n -> n.getNpcId() == HYPERION && attackable(n)).findFirst().orElse(null);
+		Npc hyperion = enemies.stream().filter(n -> holdsHyperion(bot, n)).findFirst().orElse(null);
 		if (hyperion == null || PositionUtil.isInRange(bot, hyperion, 4, false)) return null;
 		return new Trigger(() -> true, new MechanicAction("close to melee contact with Hyperion",
-			() -> !session.closing() && !bot.isDead() && hyperion.isSpawned() && !hyperion.isDead() && attackable(hyperion)
+			() -> !session.closing() && !bot.isDead() && hyperion.isSpawned() && holdsHyperion(bot, hyperion)
 				&& !PositionUtil.isInRange(bot, hyperion, 4, false),
 			() -> navigation.approach(hyperion, 2.5f)), () -> ENCOUNTER + 5);
 	}

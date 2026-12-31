@@ -220,4 +220,15 @@
 	<!-- Drakenspire Depths -->
 	<instance_exit instance_id="301390000" exit_world="210070000" race="ELYOS" x="77.14092" y="2757.5469" z="229.31216" h="51" />
 	<instance_exit instance_id="301390000" exit_world="220080000" race="ASMODIANS" x="2991.0142" y="375.1645" z="309.1385" h="107" />
+	<!-- Steel Rose (Restored 4.7.5; matches Katalam portal_loc 6000504/6000505 & NPCs 801552..804491) -->
+	<instance_exit instance_id="301010000" exit_world="600050000" race="ELYOS" x="211.94421" y="2762.2266" z="142.32599" h="60" />
+	<instance_exit instance_id="301010000" exit_world="600050000" race="ASMODIANS" x="241.515" y="503.661" z="260" h="16" />
+	<instance_exit instance_id="301020000" exit_world="600050000" race="ELYOS" x="211.94421" y="2762.2266" z="142.32599" h="60" />
+	<instance_exit instance_id="301020000" exit_world="600050000" race="ASMODIANS" x="241.515" y="503.661" z="260" h="16" />
+	<instance_exit instance_id="301030000" exit_world="600050000" race="ELYOS" x="211.94421" y="2762.2266" z="142.32599" h="60" />
+	<instance_exit instance_id="301030000" exit_world="600050000" race="ASMODIANS" x="241.515" y="503.661" z="260" h="16" />
+	<instance_exit instance_id="301040000" exit_world="600050000" race="ELYOS" x="211.94421" y="2762.2266" z="142.32599" h="60" />
+	<instance_exit instance_id="301040000" exit_world="600050000" race="ASMODIANS" x="241.515" y="503.661" z="260" h="16" />
+	<instance_exit instance_id="301050000" exit_world="600050000" race="ELYOS" x="211.94421" y="2762.2266" z="142.32599" h="60" />
+	<instance_exit instance_id="301050000" exit_world="600050000" race="ASMODIANS" x="241.515" y="503.661" z="260" h="16" />
 </instance_exits>

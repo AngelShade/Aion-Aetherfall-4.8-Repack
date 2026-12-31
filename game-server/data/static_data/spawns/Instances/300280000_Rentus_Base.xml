@@ -150,10 +150,7 @@
 			<spot x="109.6336" y="277.9264" z="252.6286" h="100" />
 			<spot x="118.4685" y="241.5281" z="252.6286" h="10" />
 		</spawn>
-		<!-- Fortress Bridge Barrier -->
-		<spawn npc_id="701156">
-			<spot x="230.03" y="568.54" z="180" static_id="237" />
-		</spawn>
+		<!-- Fortress Bridge Barrier (701156 / static_id 237 removed: invisible hoverable pass-through ghost; real gate is staticdoor 145) -->
 		<!-- IDYun Broken_Stable Action Trigger
 		<spawn npc_id="282402">
 			<spot x="355.4142" y="596.5697" z="145.875" />

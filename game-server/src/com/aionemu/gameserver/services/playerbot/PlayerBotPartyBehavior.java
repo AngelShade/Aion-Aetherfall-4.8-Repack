@@ -72,6 +72,7 @@ public final class PlayerBotPartyBehavior {
  static boolean canInitiate(Role role,boolean tankPresent){return role==Role.TANK || !tankPresent && (role==Role.MELEE || role==Role.RANGED);}
  static boolean hostileObjective(Player bot,Npc npc,Set<Integer> required) {
   return required.contains(npc.getNpcId()) && npc.isSpawned() && !npc.isDead() && npc.getMaster()==npc && bot.isEnemy(npc)
+   && !PlayerBotTargetEligibility.passiveObject(npc)
    && npc.getLevel()<=bot.getLevel()+2 && (npc.getObjectTemplate().getRating()==com.aionemu.gameserver.model.templates.npc.NpcRating.NORMAL || npc.getObjectTemplate().getRating()==com.aionemu.gameserver.model.templates.npc.NpcRating.JUNK);
  }
  static Set<Integer> targets(Player bot,int mission) {
@@ -87,6 +88,7 @@ public final class PlayerBotPartyBehavior {
  static boolean isolated(Player owner,Player bot,Npc target) {
   boolean[] safe={true};owner.getKnownList().forEachNpc(other->{
    if(other!=target && other.isSpawned() && !other.isDead() && other.getMaster()==other && bot.isEnemy(other)
+    && !PlayerBotTargetEligibility.passiveObject(other)
     && other.getWorldId()==target.getWorldId() && other.getInstanceId()==target.getInstanceId() && PositionUtil.isInRange(other,target,12))safe[0]=false;
   });return safe[0];
  }
@@ -104,7 +106,7 @@ public final class PlayerBotPartyBehavior {
   // One claim per party: followers assist the initiator instead of independently pulling.
   Set<Integer> required=targets(bot,mission);Set<Integer> materials=mission==0?PlayerBotQuestMaterials.huntNpcIds(s.session):Set.of();required.addAll(materials);List<Npc> candidates=new ArrayList<>();
   for(var npc:local){
-   if(claimed.contains(npc.getObjectId()) && npc.isSpawned() && !npc.isDead() && bot.isEnemy(npc)){
+   if(claimed.contains(npc.getObjectId()) && npc.isSpawned() && !npc.isDead() && bot.isEnemy(npc) && !PlayerBotTargetEligibility.passiveObject(npc)){
     if(GeoService.getInstance().canSee(bot,npc))candidates.add(npc);continue;
    }
    if(hostileObjective(bot,npc,required) && (s.session.autonomous() || canInitiate(s.role,tank))

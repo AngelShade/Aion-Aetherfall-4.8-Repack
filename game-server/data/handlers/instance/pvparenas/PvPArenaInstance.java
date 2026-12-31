@@ -79,6 +79,8 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 		setScoreCaps();
 		instanceScore.setInstanceProgressionType(InstanceProgressionType.PREPARING);
 		instanceScore.setInstanceStartTime();
+		// Close arena start barriers explicitly so nobody crosses or clips before START_PROGRESS.
+		instance.forEachDoor(door -> door.setOpen(false));
 		spawnRings();
 		instanceTask = ThreadPoolManager.getInstance().schedule(this::startInstance, START_DELAY);
 	}
@@ -95,6 +97,10 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 
 		instance.forEachDoor(door -> door.setOpen(true));
 		instanceScore.setInstanceProgressionType(InstanceProgressionType.START_PROGRESS);
+		instance.forEachPlayer(player -> {
+			player.unsetCustomState(com.aionemu.gameserver.model.gameobjects.player.CustomPlayerState.INVULNERABLE);
+			player.getController().stopProtectionActiveTask();
+		});
 		broadcastUpdate(InstanceScoreType.UPDATE_INSTANCE_PROGRESS);
 
 		instanceTask = ThreadPoolManager.getInstance().schedule(this::startNextRound, ROUND_DURATION);
@@ -130,6 +136,7 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 		instanceTask = ThreadPoolManager.getInstance().schedule(() -> instance.forEachPlayer(this::leaveInstance), 60000);
 
 		if (isInterrupted) {
+			instance.forEachPlayer(player -> player.unsetCustomState(com.aionemu.gameserver.model.gameobjects.player.CustomPlayerState.INVULNERABLE));
 			refundAndReviveInterrupted();
 			broadcastResults();
 			return;
@@ -174,11 +181,24 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 	public boolean onDie(Player victim, Creature lastAttacker) {
 		PvPArenaPlayerReward victimReward = getStatReward(victim);
 		PvPArenaPlayerReward winnerReward = null;
+		if (!instanceScore.isStartProgress()) {
+			// Guard against pre-start barrier clipping / post-match deaths: revive cleanly without scoring or kill-quest credit.
+			PlayerReviveService.revive(victim, 100, 100, false, 0);
+			victim.getGameStats().updateStatsAndSpeedVisually();
+			if (instanceScore.getInstanceProgressionType().isPreparing())
+				instanceScore.portToPosition(victim);
+			return true;
+		}
 		if (lastAttacker != victim && lastAttacker instanceof Player winner) {
 			winnerReward = getStatReward(winner);
 			if (winnerReward != null)
 				winnerReward.addPvPKill();
-			QuestEngine.getInstance().onKillInWorld(new QuestEnv(victim, winner, 0), winner.getWorldId()); // Notify Kill-Quests
+			boolean sameAccount = winner.getAccount() != null && victim.getAccount() != null
+				&& winner.getAccount().getId() == victim.getAccount().getId();
+			boolean botBlocked = (winner.isPlayerBot() || victim.isPlayerBot())
+				&& !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_KILL_QUESTS;
+			if (!sameAccount && !botBlocked)
+				QuestEngine.getInstance().onKillInWorld(new QuestEnv(victim, winner, 0), winner.getWorldId()); // Notify Kill-Quests
 		}
 		calculateAndUpdatePoints(victim, Math.round(pointsPerKill * getRunnerUpScoreMod(victimReward, winnerReward)));
 		if (victimReward != null)
@@ -400,11 +420,16 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 				reward.updateBonusTime();
 			}
 		}
+		if (instanceScore.getInstanceProgressionType().isPreparing()) {
+			// Hold server-side invulnerability for the full PREPARING window (native BLINKING protection is only 60s and clears on first move/attack).
+			player.setCustomState(com.aionemu.gameserver.model.gameobjects.player.CustomPlayerState.INVULNERABLE);
+		}
 		sendEntryPacket(player);
 	}
 
 	@Override
 	public void onPlayerLogout(Player player) {
+		player.unsetCustomState(com.aionemu.gameserver.model.gameobjects.player.CustomPlayerState.INVULNERABLE);
 		PvPArenaPlayerReward reward = getPlayerSpecificReward(player);
 		if (reward != null)
 			reward.updateLogoutTime();
@@ -433,12 +458,13 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 
 	@Override
 	public void leaveInstance(Player player) {
-		if (player.getWorldMapInstance().equals(instance))
+		if (player != null && player.getWorldId() == mapId)
 			TeleportService.moveToInstanceExit(player, mapId, player.getRace());
 	}
 
 	@Override
 	public void onLeaveInstance(Player player) {
+		player.unsetCustomState(com.aionemu.gameserver.model.gameobjects.player.CustomPlayerState.INVULNERABLE);
 		super.onLeaveInstance(player);
 		clearDebuffs(player);
 		PvPArenaPlayerReward playerReward = getPlayerSpecificReward(player);
@@ -457,6 +483,7 @@ public abstract class PvPArenaInstance extends GeneralInstanceHandler {
 
 	@Override
 	public void onInstanceDestroy() {
+		instance.forEachPlayer(player -> player.unsetCustomState(com.aionemu.gameserver.model.gameobjects.player.CustomPlayerState.INVULNERABLE));
 		instanceScore.clear();
 		if (instanceTask != null && !instanceTask.isCancelled())
 			instanceTask.cancel(true);

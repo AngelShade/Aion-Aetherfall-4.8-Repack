@@ -23,6 +23,7 @@ import com.aionemu.gameserver.model.siege.FortressLocation;
 import com.aionemu.gameserver.model.team.alliance.PlayerAlliance;
 import com.aionemu.gameserver.model.templates.goods.GoodsList;
 import com.aionemu.gameserver.model.templates.npc.TalkInfo;
+import com.aionemu.gameserver.model.templates.portal.PortalPath;
 import com.aionemu.gameserver.model.templates.tradelist.TradeListTemplate;
 import com.aionemu.gameserver.model.templates.tradelist.TradeListTemplate.TradeTab;
 import com.aionemu.gameserver.model.templates.zone.ZoneClassName;
@@ -39,6 +40,7 @@ import com.aionemu.gameserver.services.instance.PeriodicInstanceManager;
 import com.aionemu.gameserver.services.item.ItemChargeService;
 import com.aionemu.gameserver.services.item.ItemPacketService.ItemUpdateType;
 import com.aionemu.gameserver.services.player.PlayerMailboxState;
+import com.aionemu.gameserver.services.teleport.PortalService;
 import com.aionemu.gameserver.services.teleport.TeleportService;
 import com.aionemu.gameserver.services.trade.PricesService;
 import com.aionemu.gameserver.skillengine.model.DispelSlotType;
@@ -310,6 +312,19 @@ public class DialogService {
 				}
 				return;
 			}
+		}
+		if (questId == 0 && dialogActionId != USE_OBJECT) {
+			PortalPath portalPath = DataManager.PORTAL2_DATA.getPortalDialogPath(npc.getNpcId(), dialogActionId, player);
+			if (portalPath != null) {
+				PortalService.port(portalPath, player, npc);
+				return;
+			}
+		}
+		if (dialogActionId == QUEST_SELECT || dialogActionId >= SETPRO1) {
+			// Client-only actions (e.g. QUEST_SELECT=31, SETPRO1=10000+) must never be echoed as HTML page IDs.
+			int pageId = DialogPage.hasQuestInteraction(player, npc) ? 10 : 0;
+			PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(npc.getObjectId(), pageId, 0));
+			return;
 		}
 		// action id = next page id
 		PacketSendUtility.sendPacket(player, new SM_DIALOG_WINDOW(npc.getObjectId(), dialogActionId, questId));

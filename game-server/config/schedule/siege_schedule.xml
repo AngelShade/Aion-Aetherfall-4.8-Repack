@@ -63,6 +63,18 @@
 	<fortress id="7011">
 		<siegeTime>0 0 21 ? * SUN</siegeTime>
 	</fortress>
+	<!-- Katalam: Sillus Fortress -->
+	<fortress id="5011">
+		<siegeTime>0 0 19 ? * TUE,FRI</siegeTime>
+	</fortress>
+	<!-- Danaria: Silona Fortress -->
+	<fortress id="6011">
+		<siegeTime>0 0 21 ? * TUE,FRI</siegeTime>
+	</fortress>
+	<!-- Danaria: Pradeth Fortress -->
+	<fortress id="6021">
+		<siegeTime>0 0 19 ? * WED,SUN</siegeTime>
+	</fortress>
 	<agent_fight id="8011">
 		<siegeTime>0 50 20 ? * TUE</siegeTime>
 	</agent_fight>

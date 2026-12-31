@@ -88,7 +88,7 @@ final class PlayerBotDarkPoeta {
 	static boolean approachMirror(Player bot, Npc target) {
 		return bot.getWorldId() == MAP && target != null && target.getWorldMapInstance() == bot.getWorldMapInstance()
 			&& !target.isDead() && PlayerBotTargetEligibility.visible(bot, target) && mirror(target)
-			&& !PositionUtil.isInRange(bot, target, 7, false);
+			&& !PositionUtil.isInRange(bot, target, 8, false);
 	}
 
 	private PlayerBotDarkPoeta() { }

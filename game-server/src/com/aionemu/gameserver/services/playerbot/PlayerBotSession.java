@@ -2325,7 +2325,8 @@ public final class PlayerBotSession {
 	private boolean validEnemy(Npc npc, List<Player> party, boolean explicit, boolean commanded) {
 		// Territory flags are client control objects and their native AI rejects all damage.
 		// Their opposing race/quest metadata must never turn them into a combat target.
-		if (!PlayerBotTargetEligibility.visible(bot,npc) || npc.isFlag() || npc.isInvulnerable() || PlayerBotSteelRakeCaptainTactics.scenery(npc.getNpcId())
+		if (!PlayerBotTargetEligibility.visible(bot,npc) || PlayerBotTargetEligibility.nonCombatProp(npc)
+			|| PlayerBotSteelRakeCaptainTactics.scenery(npc.getNpcId())
 			|| npc.getWorldId()==310110000 && npc.getNpcId()==280973 || PlayerBotAdmaStronghold.scenery(npc)
 			|| PlayerBotEncounters.scenery(npc)
 			|| PlayerBotBattlegroundPlay.isNonCombatObject(bot.getWorldId(),npc)) return false;
@@ -2340,25 +2341,27 @@ public final class PlayerBotSession {
 			&& PositionUtil.getDistance(bot, npc) > 22
 			&& party.stream().noneMatch(p -> !p.isDead() && npc.getAggroList().isHating(p)
 				&& (p.getY() <= 205f || hp(p) < 40 && PositionUtil.isInRange(p, npc, 12)));
-		boolean engaged = !dredgionTrashDeferred && party.stream().anyMatch(p -> npc.getAggroList().isHating(p)
+		boolean partyEngaged = !dredgionTrashDeferred && party.stream().anyMatch(p -> npc.getAggroList().isHating(p)
 			|| p.getSummon() != null && npc.getAggroList().isHating(p.getSummon()))
 			&& (!siegeActor || npc.getAggroList().isHating(bot) || GeoService.getInstance().canSee(bot, npc));
-		engaged |= PlayerBotBystanders.helping(bot,npc) || PlayerBotDynamicEvents.engaged(bot,npc) || PlayerBotRoadDuty.assisting(bot,npc) || PlayerBotTheobomosLab.mechanicEnemy(bot,npc,party) || PlayerBotAdmaStronghold.mechanicEnemy(bot,npc,party)
+		boolean mechanicEngaged = PlayerBotBystanders.helping(bot,npc) || PlayerBotDynamicEvents.engaged(bot,npc) || PlayerBotRoadDuty.assisting(bot,npc) || PlayerBotTheobomosLab.mechanicEnemy(bot,npc,party) || PlayerBotAdmaStronghold.mechanicEnemy(bot,npc,party)
 			|| PlayerBotDarkPoeta.mechanicEnemy(bot,npc,party) || PlayerBotEncounters.mechanicEnemy(bot,npc,party);
 		// PvP objectives: one hook per mode, each with its own switch, so changing one never moves another.
 		// World bots only; companions keep fighting what their owner fights.
-		engaged |= autonomous() && PlayerBotSieges.mechanicEnemy(bot,npc,party);
-		engaged |= autonomous() && PlayerBotAhserion.mechanicEnemy(bot,npc,party);
-		engaged |= autonomous() && PlayerBotBases.mechanicEnemy(bot,npc,party);
-		engaged |= autonomous() && !dredgionStrategy && PlayerBotBattlegroundObjectives.mechanicEnemy(bot,npc,party);
-		engaged |= autonomous() && PlayerBotDredgion.mechanicEnemy(bot,npc,party);
-		engaged |= !autonomous() && PlayerBotDredgion.enabled() && PlayerBotDredgion.aboard(bot) && order!=Order.PASSIVE && order!=Order.STAY && PlayerBotDredgion.companionEnemy(owner,bot,npc,party);
-		engaged |= !autonomous() && PlayerBotBattlegroundPlay.aboard(bot) && PlayerBotBattlegroundPlay.enabledForMap(bot.getWorldId()) && order!=Order.PASSIVE && order!=Order.STAY && PlayerBotBattlegroundPlay.companionEnemy(owner,bot,npc,party);
-		engaged |= autonomous() && PlayerBotKamar.mechanicEnemy(bot,npc,party);
-		engaged |= autonomous() && PlayerBotOphidanBridge.mechanicEnemy(bot,npc,party);
-		engaged |= autonomous() && PlayerBotIronWall.mechanicEnemy(bot,npc,party);
-		engaged |= autonomous() && PlayerBotIdgelDome.mechanicEnemy(bot,npc,party);
-		engaged |= autonomous() && PlayerBotArenas.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= autonomous() && PlayerBotSieges.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= autonomous() && PlayerBotAhserion.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= autonomous() && PlayerBotBases.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= autonomous() && !dredgionStrategy && PlayerBotBattlegroundObjectives.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= autonomous() && PlayerBotDredgion.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= !autonomous() && PlayerBotDredgion.enabled() && PlayerBotDredgion.aboard(bot) && order!=Order.PASSIVE && order!=Order.STAY && PlayerBotDredgion.companionEnemy(owner,bot,npc,party);
+		mechanicEngaged |= !autonomous() && PlayerBotBattlegroundPlay.aboard(bot) && PlayerBotBattlegroundPlay.enabledForMap(bot.getWorldId()) && order!=Order.PASSIVE && order!=Order.STAY && PlayerBotBattlegroundPlay.companionEnemy(owner,bot,npc,party);
+		mechanicEngaged |= autonomous() && PlayerBotKamar.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= autonomous() && PlayerBotOphidanBridge.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= autonomous() && PlayerBotIronWall.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= autonomous() && PlayerBotIdgelDome.mechanicEnemy(bot,npc,party);
+		mechanicEngaged |= autonomous() && PlayerBotArenas.mechanicEnemy(bot,npc,party);
+		if (!commanded && !mechanicEngaged && PlayerBotTargetEligibility.passiveObject(npc)) return false;
+		boolean engaged = partyEngaged || mechanicEngaged;
 		if (siegeActor && !explicit && !commanded) {
 			var blocked = activeUnreachable(npc, System.currentTimeMillis());
 			if (blocked != null) {
@@ -2669,6 +2672,7 @@ public final class PlayerBotSession {
   boolean[] safe={true};
   bot.getKnownList().forEachObject(object->{
    if(!(object instanceof Creature other) || other.isDead() || !bot.isEnemy(other)
+    || other instanceof Npc prop && (PlayerBotTargetEligibility.nonCombatProp(prop) || PlayerBotTargetEligibility.passiveObject(prop) && !PlayerBotDredgion.oneDmgObject(prop))
     || !(PositionUtil.isInRange(other,point.x(),point.y(),point.z(),radius) || PositionUtil.isInRange(other,enemy,radius)))return;
    if(!engaged.contains(other) || controlled(other) || !validEnemy(other,party(),explicitTarget(other))) {safe[0]=false;return;}
    if(other instanceof Npc npc && (!autonomous() && PlayerBotMarks.ccMarked(owner,npc)
@@ -2704,6 +2708,7 @@ public final class PlayerBotSession {
 		boolean[] safe = { true };
 		bot.getKnownList().forEachObject(object -> {
 			if (object instanceof Creature other && !other.isDead() && bot.isEnemy(other)
+				&& !(other instanceof Npc prop && (PlayerBotTargetEligibility.nonCombatProp(prop) || PlayerBotTargetEligibility.passiveObject(prop) && !PlayerBotDredgion.oneDmgObject(prop)))
 				&& (PositionUtil.isInRange(target, other, radius) || PositionUtil.isInRange(effector, other, radius)))
 				if (!engaged.contains(other) || controlled(other) || !validEnemy(other,party(),explicitTarget(other))
 					|| other instanceof Npc npc && (!autonomous() && PlayerBotMarks.ccMarked(owner,npc)

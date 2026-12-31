@@ -10,6 +10,7 @@ public enum SiegeType {
 
 	OUTPOST,
 	AGENT_FIGHT,
+	SOURCE,
 
 	// Unk
 	INDUN,

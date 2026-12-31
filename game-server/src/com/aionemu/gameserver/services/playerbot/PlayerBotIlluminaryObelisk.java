@@ -178,11 +178,17 @@ final class PlayerBotIlluminaryObelisk {
 		CLAIMS.entrySet().removeIf(e -> e.getValue().bot() == bot.getObjectId());
 	}
 
+	private static boolean threatened(Player bot, List<Npc> enemies) {
+		return enemies.stream().anyMatch(n -> !n.isDead() && (n.getTarget() == bot
+			|| bot.getSummon() != null && n.getTarget() == bot.getSummon()
+			|| n.getAggroList().isHating(bot) && PositionUtil.isInRange(bot, n, 6, false)));
+	}
+
 	static Trigger charging(PlayerBotSession session, PlayerBotNavigation navigation, List<Npc> enemies) {
 		Player bot = session.bot();
 		Player owner = session.owner();
 		if (!isMap(bot.getWorldId()) || session.closing() || bot.isDead()
-			|| session.combatRole() == Role.TANK || !enemies.isEmpty()
+			|| session.combatRole() == Role.TANK || threatened(bot, enemies)
 			|| bot.getInventory().getItemCountByItemId(CHARGE_ITEM_ID) <= 0) return null;
 		List<Npc> generators = new ArrayList<>();
 		bot.getKnownList().forEachNpc(n -> {
@@ -199,6 +205,7 @@ final class PlayerBotIlluminaryObelisk {
 			.filter(s -> !s.closing() && !s.bot().isDead() && s.combatRole() != Role.TANK
 				&& PlayerBotPartyBehavior.state(s).order == Order.FOLLOW
 				&& s.bot().getInventory().getItemCountByItemId(CHARGE_ITEM_ID) > 0
+				&& !threatened(s.bot(), enemies)
 				&& s.bot().getKnownList().sees(npc))
 			.sorted(Comparator.comparingInt((PlayerBotSession s) -> s.combatRole() == Role.HEALER ? 1 : 0)
 				.thenComparingDouble(s -> PositionUtil.getDistance(s.bot(), npc))

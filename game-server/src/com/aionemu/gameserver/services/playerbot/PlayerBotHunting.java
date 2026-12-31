@@ -12,7 +12,7 @@ final class PlayerBotHunting {
  static boolean training(TribeClass tribe) {
   if(tribe==null)return false;
   return switch(tribe) {
-   case TARGETBASFELT_DF1,TARGETBASFELT2_DF1,DUMMY,DUMMY2,LF5_DUMMY1,LF5_DUMMY2,DF5_DUMMY1,DF5_DUMMY2 -> true;
+   case TARGETBASFELT_DF1,TARGETBASFELT2_DF1,DUMMY,DUMMY2,YDUMMY,YDUMMY2,LF5_DUMMY1,LF5_DUMMY2,DF5_DUMMY1,DF5_DUMMY2,LDF5_DUMMY1,LDF5_DUMMY2 -> true;
    default -> false;
   };
  }

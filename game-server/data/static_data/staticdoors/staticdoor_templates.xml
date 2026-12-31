@@ -1009,6 +1009,9 @@
 		<staticdoor id="178" keyid="1" x="673.676147" y="349.6166" z="693.201965" state="4"/>
 		<staticdoor id="179" keyid="1" x="672.8097" y="677.9018" z="693.155945" state="4"/>
 	</world>
+	<world world="600020000">
+		<staticdoor id="146" x="166.534851" y="2239.22754" z="536.613647" state="4"/>
+	</world>
 	<world world="900190000">
 		<staticdoor id="1" x="95.06283" y="74.55054" z="20.82549" state="2"/>
 	</world>

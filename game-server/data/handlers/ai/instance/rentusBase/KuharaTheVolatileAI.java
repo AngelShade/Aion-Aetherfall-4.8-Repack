@@ -26,7 +26,7 @@ import ai.AggressiveNpcAI;
 @AIName("kuhara_the_volatile")
 public class KuharaTheVolatileAI extends AggressiveNpcAI {
 
-	private Future<?> activeEventTask, barrelEventTask, bombEventTask;
+	private Future<?> activeEventTask, activeStep1Task, activeStep2Task, barrelEventTask, bombEventTask, bombFinishTask;
 	private AtomicBoolean isStarted = new AtomicBoolean();
 	private boolean canThink = true;
 
@@ -49,35 +49,42 @@ public class KuharaTheVolatileAI extends AggressiveNpcAI {
 	}
 
 	private void cancelTask(Future<?> task) {
-		if (task != null && !task.isCancelled())
+		if (task != null && !task.isDone())
 			task.cancel(true);
 	}
 
+	private void cancelAllTasks() {
+		cancelTask(activeEventTask);
+		cancelTask(activeStep1Task);
+		cancelTask(activeStep2Task);
+		cancelTask(barrelEventTask);
+		cancelTask(bombEventTask);
+		cancelTask(bombFinishTask);
+	}
+
 	private void startBarrelEvent() {
+		cancelTask(barrelEventTask);
 		barrelEventTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(() -> {
-			switch (Rnd.get(1, 4)) {
-				case 1:
-					rndSpawn(282394, 126.53f, 274.49f, 209.819f);
-					rndSpawn(282394, 126.53f, 274.49f, 209.819f);
-					break;
-				case 2:
-					rndSpawn(282394, 162.22f, 263.89f, 209.819f);
-					rndSpawn(282394, 162.22f, 263.89f, 209.819f);
-					break;
-				case 3:
-					rndSpawn(282394, 156.32f, 235.73f, 209.819f);
-					rndSpawn(282394, 156.32f, 235.73f, 209.819f);
-					break;
-				case 4:
-					rndSpawn(282394, 119.24f, 245.89f, 209.819f);
-					rndSpawn(282394, 119.24f, 245.89f, 209.819f);
-					break;
+			if (isDead()) {
+				cancelAllTasks();
+				return;
+			}
+			var instance = getPosition().getWorldMapInstance();
+			if (instance != null && instance.getNpcs(282394).size() < 4) {
+				switch (Rnd.get(1, 4)) {
+					case 1 -> rndSpawn(282394, 126.53f, 274.49f, 209.819f);
+					case 2 -> rndSpawn(282394, 162.22f, 263.89f, 209.819f);
+					case 3 -> rndSpawn(282394, 156.32f, 235.73f, 209.819f);
+					case 4 -> rndSpawn(282394, 119.24f, 245.89f, 209.819f);
+				}
 			}
 			startBombEvent();
 		}, 50000, 50000);
 	}
 
 	private void startBombEvent() {
+		cancelTask(bombEventTask);
+		cancelTask(bombFinishTask);
 		bombEventTask = ThreadPoolManager.getInstance().schedule(() -> {
 			if (!isDead()) {
 				PacketSendUtility.broadcastMessage(getOwner(), 1500394);
@@ -87,7 +94,7 @@ public class KuharaTheVolatileAI extends AggressiveNpcAI {
 				SkillEngine.getInstance().getSkill(getOwner(), 19703, 60, getOwner()).useNoAnimationSkill();
 				spawnBombEvent();
 
-				bombEventTask = ThreadPoolManager.getInstance().schedule(() -> {
+				bombFinishTask = ThreadPoolManager.getInstance().schedule(() -> {
 					if (!isDead()) {
 						canThink = true;
 						Creature creature = getAggroList().getTarget(AggroTarget.MOST_HATED);
@@ -120,13 +127,13 @@ public class KuharaTheVolatileAI extends AggressiveNpcAI {
 	}
 
 	private void spawnBombEvent() {
-		moveBombToBoss(rndSpawn(282396, 126.53f, 274.49f, 209.819f));
+		var instance = getPosition().getWorldMapInstance();
+		if (instance == null || !instance.getNpcs(282396).isEmpty())
+			return;
+		// Spawn one bomb per corner instead of 8 overlapping duplicates to reduce client decal churn.
 		moveBombToBoss(rndSpawn(282396, 126.53f, 274.49f, 209.819f));
 		moveBombToBoss(rndSpawn(282396, 162.22f, 263.89f, 209.819f));
-		moveBombToBoss(rndSpawn(282396, 162.22f, 263.89f, 209.819f));
 		moveBombToBoss(rndSpawn(282396, 156.32f, 235.73f, 209.819f));
-		moveBombToBoss(rndSpawn(282396, 156.32f, 235.73f, 209.819f));
-		moveBombToBoss(rndSpawn(282396, 119.24f, 245.89f, 209.819f));
 		moveBombToBoss(rndSpawn(282396, 119.24f, 245.89f, 209.819f));
 	}
 
@@ -146,12 +153,19 @@ public class KuharaTheVolatileAI extends AggressiveNpcAI {
 	}
 
 	private void startActiveEvent() {
+		cancelTask(activeEventTask);
 		activeEventTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(() -> {
+			if (isDead()) {
+				cancelAllTasks();
+				return;
+			}
 			PacketSendUtility.broadcastMessage(getOwner(), 1500395);
-			ThreadPoolManager.getInstance().schedule(() -> {
+			cancelTask(activeStep1Task);
+			activeStep1Task = ThreadPoolManager.getInstance().schedule(() -> {
 				if (!isDead()) {
 					SkillEngine.getInstance().getSkill(getOwner(), 19704, 60, getOwner()).useNoAnimationSkill();
-					ThreadPoolManager.getInstance().schedule(() -> {
+					cancelTask(activeStep2Task);
+					activeStep2Task = ThreadPoolManager.getInstance().schedule(() -> {
 						if (!isDead())
 							SkillEngine.getInstance().getSkill(getOwner(), 19705, 60, getOwner()).useNoAnimationSkill();
 					}, 3500);
@@ -160,34 +174,34 @@ public class KuharaTheVolatileAI extends AggressiveNpcAI {
 		}, 8000, 14000);
 	}
 
+	private void clearKuharaSpawns() {
+		final WorldPosition p = getPosition();
+		if (p != null && p.getWorldMapInstance() != null) {
+			deleteNpcs(p.getWorldMapInstance().getNpcs(282394));
+			deleteNpcs(p.getWorldMapInstance().getNpcs(282395));
+			deleteNpcs(p.getWorldMapInstance().getNpcs(282396));
+		}
+	}
+
 	@Override
 	protected void handleDespawned() {
 		super.handleDespawned();
-		cancelTask(activeEventTask);
-		cancelTask(barrelEventTask);
-		cancelTask(bombEventTask);
+		cancelAllTasks();
 	}
 
 	@Override
 	protected void handleBackHome() {
 		isStarted.set(false);
 		canThink = true;
-		cancelTask(activeEventTask);
-		cancelTask(barrelEventTask);
-		cancelTask(bombEventTask);
+		cancelAllTasks();
+		clearKuharaSpawns();
 		super.handleBackHome();
 	}
 
 	@Override
 	protected void handleDied() {
-		cancelTask(activeEventTask);
-		cancelTask(barrelEventTask);
-		cancelTask(bombEventTask);
-		final WorldPosition p = getPosition();
-		if (p != null) {
-			deleteNpcs(p.getWorldMapInstance().getNpcs(282394));
-			deleteNpcs(p.getWorldMapInstance().getNpcs(282396));
-		}
+		cancelAllTasks();
+		clearKuharaSpawns();
 		super.handleDied();
 	}
 

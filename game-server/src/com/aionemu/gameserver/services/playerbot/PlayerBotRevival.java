@@ -50,7 +50,9 @@ public final class PlayerBotRevival {
    if (bot.getResStatus()) PlayerReviveService.skillRevive(bot);
    else if (bot.canUseRebirthRevive()) PlayerReviveService.rebirthRevive(bot);
    else if (bot.isSpawned() && (PlayerBotDredgion.aboard(bot) && PlayerBotDredgion.started(bot)
-     || PlayerBotBattlegroundPlay.aboard(bot) && PlayerBotBattlegroundPlay.started(bot))
+     || PlayerBotBattlegroundPlay.aboard(bot) && (PlayerBotBattlegroundPlay.started(bot)
+      || bot.getWorldMapInstance().getInstanceHandler().getInstanceScore() != null
+       && bot.getWorldMapInstance().getInstanceHandler().getInstanceScore().getInstanceProgressionType().isPreparing()))
      && bot.getWorldMapInstance().getInstanceHandler().allowInstanceRevive()) {
     if (shouldWaitForResurrect(now - state.death, resurrectionInProgress(bot))) return false;
     PlayerReviveService.instanceRevive(bot);

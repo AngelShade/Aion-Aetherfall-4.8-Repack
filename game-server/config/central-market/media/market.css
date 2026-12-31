@@ -196,7 +196,19 @@ main.has-detail .market-body { right: 380px; }
 .book-row { height: 30px; padding: 0 10px; border-top: 1px solid #16293a; font-size: 13px; line-height: 29px; cursor: pointer; }
 .book-row:hover { background: #13263a; }
 .book-row.chosen { background: #2a2a1e; outline: 1px solid #d6b878; outline-offset: -1px; }
-.book-row .price-value { display: block; text-align: center; color: #f1dca8; }
+.book-row.online-row { background: #0a1f2b; border-left: 3px solid #3a9fbe; padding-left: 7px; }
+.book-row.online-row:hover { background: #113042; }
+.book-row.online-row.chosen { background: #163d52; outline: 1px solid #8fe3ec; outline-offset: -1px; }
+.book-row .price-value { display: block; text-align: center; color: #f1dca8; white-space: nowrap; }
+.channel-badge { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 2px; font: bold 10px/15px Tahoma, Arial, sans-serif; letter-spacing: .4px; text-transform: uppercase; vertical-align: 1px; }
+.channel-badge.online { background: #0d3240; color: #8fe3ec; border: 1px solid #3a9fbe; }
+.channel-badge.offline { background: #111d2a; color: #8fa6b8; border: 1px solid #2b4257; }
+.product .online-stock { display: inline-block; margin-left: 6px; }
+.channel-toggle { margin: 12px 0 4px; overflow: hidden; border: 1px solid #2e4a61; border-radius: 2px; background: #08121d; }
+.channel-toggle button { float: left; width: 50%; height: 32px; padding: 0 8px; border: 0; border-bottom: 2px solid #08121d; border-radius: 0; background: #08121d; color: #93abbc; font-size: 12px; line-height: 30px; }
+.channel-toggle button:hover { background: #12233a; color: #dfe9f0; }
+.channel-toggle button.active { background: #142538; color: #f1dca8; border-bottom-color: #d6b878; }
+.channel-toggle button.active.online-btn { background: #0f2c3a; color: #8fe3ec; border-bottom-color: #8fe3ec; }
 .buy-controls { position: absolute; left: 0; right: 0; bottom: 0; height: 240px; }
 .buy-controls .summary { margin-bottom: 4px; color: #b6c8d4; font-size: 13px; }
 .buy-controls .summary strong { color: #f1dca8; font-weight: normal; }

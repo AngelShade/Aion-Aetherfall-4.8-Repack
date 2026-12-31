@@ -105,8 +105,11 @@ public class IronWallWarfrontInstance extends BasicPvpInstance {
 		if (isStopped() || !instanceScore.isStartProgress())
 			return;
 		Player player = npc.getAggroList().getMostPlayerDamage();
-		if (player == null)
+		if (player == null) {
+			if (npc.getNpcId() == 233544 && bossKilled.compareAndSet(false, true))
+				onStop(true);
 			return;
+		}
 		if (npc.getNpcId() == 233544) {
 			// Award Pashid's 30000 points before stopping so his kill counts toward the winner and keeps boss rewards.
 			if (!bossKilled.compareAndSet(false, true))

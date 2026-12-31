@@ -19,8 +19,9 @@ final class PlayerBotEncounters {
 	}
 	static int requiredProtection(boolean blue, boolean red) { return blue && red ? -1 : blue ? 20535 : red ? 20536 : 0; }
 	static boolean cancelsDisallowedCast(int worldId) {
-		return worldId == 310110000 || worldId == PlayerBotDarkPoeta.MAP
-			|| worldId == PlayerBotInfinityShard.MAP || worldId == PlayerBotSauroSupplyBase.MAP;
+		return worldId == 310110000 || worldId == 320130000 || worldId == PlayerBotDarkPoeta.MAP
+			|| PlayerBotDanuarReliquary.isMap(worldId) || worldId == PlayerBotInfinityShard.MAP
+			|| worldId == PlayerBotSauroSupplyBase.MAP;
 	}
 	static boolean pureTauntOrDispel(SkillTemplate skill, boolean allowTaunt, boolean allowDispel) {
 		if (skill == null || skill.getProperties() == null || skill.getProperties().getTargetType() != TargetRangeAttribute.ONLYONE
@@ -80,14 +81,15 @@ final class PlayerBotEncounters {
 		if (!PlayerBotSteelRake.attackable(enemy) || !PlayerBotAdmaStronghold.attackable(enemy)
 			|| !PlayerBotDanuarReliquary.attackable(enemy) || !PlayerBotIlluminaryObelisk.attackable(enemy)) return false;
 		return protectedAttack(actor,enemy,commitmentMillis) && PlayerBotTheobomosLab.allowsAttack(actor,enemy)
-			&& PlayerBotDarkPoeta.allowsAttack(actor,enemy) && PlayerBotInfinityShard.allowsAttack(actor,enemy)
-			&& PlayerBotSauroSupplyBase.allowsAttack(actor,enemy);
+			&& PlayerBotDarkPoeta.allowsAttack(actor,enemy) && PlayerBotDanuarReliquary.allowsAttack(actor,enemy)
+			&& PlayerBotInfinityShard.allowsAttack(actor,enemy) && PlayerBotSauroSupplyBase.allowsAttack(actor,enemy);
 	}
 	static boolean allowsSkill(Creature actor,Npc enemy,SkillTemplate skill,long commitmentMillis) {
 		return PlayerBotSteelRake.attackable(enemy) && PlayerBotAdmaStronghold.attackable(enemy)
 			&& PlayerBotDanuarReliquary.attackable(enemy) && PlayerBotIlluminaryObelisk.attackable(enemy)
 			&& protectedAttack(actor,enemy,commitmentMillis)
 			&& PlayerBotTheobomosLab.allowsSkill(actor,enemy,skill) && PlayerBotDarkPoeta.allowsSkill(actor,enemy,skill)
+			&& PlayerBotDanuarReliquary.allowsSkill(actor,enemy,skill)
 			&& PlayerBotInfinityShard.allowsSkill(actor,enemy,skill) && PlayerBotSauroSupplyBase.allowsSkill(actor,enemy,skill);
 	}
 	private static boolean protectedAttack(Creature actor,Npc enemy,long commitmentMillis) {

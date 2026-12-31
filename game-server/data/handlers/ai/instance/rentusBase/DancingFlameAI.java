@@ -31,7 +31,7 @@ public class DancingFlameAI extends GeneralNpcAI {
 
 	private void startBuffTask() {
 		buffTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(() -> {
-			if (getKnownList().streamPlayers().anyMatch(p -> isInRange(p, 10)))
+			if (!isDead() && getKnownList().streamPlayers().anyMatch(p -> isInRange(p, 10)))
 				SkillEngine.getInstance().getSkill(getOwner(), getNpcId() == 282998 ? 20536 : 20535, 60, getOwner()).useNoAnimationSkill();
 		}, 10000, 9000);
 	}
@@ -44,7 +44,8 @@ public class DancingFlameAI extends GeneralNpcAI {
 
 	@Override
 	protected void handleDespawned() {
-		buffTask.cancel(true);
+		if (buffTask != null && !buffTask.isDone())
+			buffTask.cancel(true);
 		super.handleDespawned();
 	}
 

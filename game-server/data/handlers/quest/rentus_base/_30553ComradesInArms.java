@@ -53,9 +53,11 @@ public class _30553ComradesInArms extends AbstractQuestHandler {
 					}
 					return false;
 				case 701097:
-					Npc npc = (Npc) env.getVisibleObject();
-					npc.getController().delete();
-					return true;
+					if (dialogActionId == USE_OBJECT && env.getVisibleObject() instanceof Npc npc) {
+						npc.getController().delete();
+						return true;
+					}
+					return false;
 				case 799541:
 					switch (dialogActionId) {
 						case QUEST_SELECT:
@@ -68,9 +70,9 @@ public class _30553ComradesInArms extends AbstractQuestHandler {
 		} else if (qs.getStatus() == QuestStatus.REWARD) {
 			switch (targetId) {
 				case 205438:
-
+					if (dialogActionId == USE_OBJECT)
+						return sendQuestDialog(env, 10002);
 					return sendQuestEndDialog(env);
-
 			}
 		}
 		return false;

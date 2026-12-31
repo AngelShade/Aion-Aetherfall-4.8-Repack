@@ -75,7 +75,7 @@ public final class PlayerBotBystanders {
   Npc[] nearest={null};int health=human.getLifeStats().getHpPercentage();
   human.getKnownList().forEachNpc(npc->{
    if(npc.isDead() || !npc.isSpawned() || npc.getMaster()!=npc || npc.isFlag() || !hates(npc,human) || !bot.isEnemy(npc)
-    || !PlayerBotWorldActivities.levelSuitable(bot.getLevel(),npc.getLevel()) || PlayerBotHunting.training(npc.getTribe())
+    || !PlayerBotWorldActivities.levelSuitable(bot.getLevel(),npc.getLevel()) || PlayerBotTargetEligibility.passiveObject(npc)
     || !calls(elite(npc),health,PlayerBotConfig.BYSTANDERS_HEALTH_PERCENT)
     || !PositionUtil.isInRange(bot,npc,PlayerBotConfig.BYSTANDERS_RANGE) || !PlayerBotTargetEligibility.visible(bot,npc))return;
    if((nearest[0]==null || PositionUtil.getDistance(bot,npc)<PositionUtil.getDistance(bot,nearest[0])) && GeoService.getInstance().canSee(bot,npc))nearest[0]=npc;

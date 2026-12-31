@@ -134,6 +134,7 @@ final class CentralMarketBrowse {
         long minLevel=bound(args,"minLevel",0,65),maxLevel=bound(args,"maxLevel",65,65),minPrice=bound(args,"minPrice",0,CentralMarketRules.MAX_KINAH),maxPrice=bound(args,"maxPrice",CentralMarketRules.MAX_KINAH,CentralMarketRules.MAX_KINAH);
         if(minLevel>maxLevel || minPrice>maxPrice) throw new IllegalArgumentException("Minimum must be less than or equal to maximum.");
         Set<Integer> saved=new HashSet<>(favorites);
+        Set<Integer> onlineIds=filter.equals("online")?CentralMarketOnlineService.onlineStockItemIds():Set.of();
         List<Entry> matches=index.entries().stream().filter(e->e.search().contains(q))
             .filter(e->category.equals("All Items")||e.category().equals(category))
             .filter(e->sub.equals("All")||e.type().equals(sub)||e.item().getItemGroup().name().equals(sub))
@@ -141,6 +142,7 @@ final class CentralMarketBrowse {
             .filter(e->quality.equals("all")||e.quality().equalsIgnoreCase(quality))
             .filter(e->e.item().getLevel()>=minLevel&&e.item().getLevel()<=maxLevel)
             .filter(e->!filter.equals("favorites")||saved.contains(e.item().getTemplateId()))
+            .filter(e->!filter.equals("online")||onlineIds.contains(e.item().getTemplateId()))
             .filter(e->!filter.equals("usable")||p!=null&&(e.item().getRace()==Race.PC_ALL||e.item().getRace()==p.getRace())).toList();
         boolean changed=filter.equals("changed"),priced=minPrice>0||maxPrice<CentralMarketRules.MAX_KINAH;
         Map<Integer,Map<String,Object>> prices=Map.of();
@@ -176,6 +178,6 @@ final class CentralMarketBrowse {
     private static double movement(Map<String,Object> quote) {long previous=lng(quote,"previous_price");return previous<=0?0:Math.abs((double)lng(quote,"base_price")-previous)/previous;}
     private static String priceSql(String condition,boolean activity) {
         if(!activity) return "SELECT c.item_id,c.base_price,c.previous_price,c.updated_at FROM central_market_catalog c WHERE c.variant=CONCAT(c.item_id,':0:0')"+condition;
-        return "SELECT c.item_id,c.base_price,c.previous_price,c.updated_at,COALESCE(t.traded,0) traded,COALESCE(s.stock,0) stock FROM central_market_catalog c LEFT JOIN (SELECT item_id,SUM(traded) traded FROM central_market_catalog GROUP BY item_id) t ON t.item_id=c.item_id LEFT JOIN (SELECT v.item_id,SUM(o.remaining) stock FROM central_market_orders o JOIN central_market_catalog v ON v.variant=o.variant WHERE o.side='S' AND o.state='OPEN' GROUP BY v.item_id) s ON s.item_id=c.item_id WHERE c.variant=CONCAT(c.item_id,':0:0')"+condition;
+        return "SELECT c.item_id,c.base_price,c.previous_price,c.updated_at,COALESCE(t.traded,0) traded,COALESCE(s.stock,0) stock FROM central_market_catalog c LEFT JOIN (SELECT item_id,SUM(traded) traded FROM central_market_catalog GROUP BY item_id) t ON t.item_id=c.item_id LEFT JOIN (SELECT v.item_id,SUM(o.remaining) stock FROM central_market_orders o JOIN central_market_catalog v ON v.variant=o.variant WHERE o.side='S' AND o.state='OPEN' AND o.is_online=0 GROUP BY v.item_id) s ON s.item_id=c.item_id WHERE c.variant=CONCAT(c.item_id,':0:0')"+condition;
     }
 }

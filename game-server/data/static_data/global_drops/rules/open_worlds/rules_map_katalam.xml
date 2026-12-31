@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<global_rules xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../global_rules.xsd">
+	<gd_rule rule_name="Named Weapon (Legend)" chance="20">
+		<gd_maps>
+			<gd_map map_id="600050000" />
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="231482" />
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="101701198" />
+			<gd_item id="100901164" />
+			<gd_item id="101501180" />
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Legend)" chance="30">
+		<gd_maps>
+			<gd_map map_id="600050000" />
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="231479" />
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="110101559" />
+			<gd_item id="110601392" />
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Unique)" chance="10">
+		<gd_maps>
+			<gd_map map_id="600050000" />
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="231475" />
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="111301395" />
+			<gd_item id="112301339" />
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Unique)" chance="10">
+		<gd_maps>
+			<gd_map map_id="600050000" />
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="231474" />
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="111101403" />
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Unique)" chance="10">
+		<gd_maps>
+			<gd_map map_id="600050000" />
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="231492" />
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="111101489" />
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Accessory (Legend)" chance="30">
+		<gd_maps>
+			<gd_map map_id="600050000" />
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="231475" />
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="125003328" />
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Headband (Legend)" chance="30">
+		<gd_maps>
+			<gd_map map_id="600050000" />
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="231473" />
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="125003329" />
+		</gd_items>
+	</gd_rule>
+</global_rules>

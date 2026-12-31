@@ -21,9 +21,12 @@ public class _30550MomentOfCrisis extends AbstractQuestHandler {
 	public void register() {
 		qe.registerQuestNpc(205864).addOnQuestStart(questId); // Skafir
 		qe.registerQuestNpc(205864).addOnTalkEvent(questId);
+		qe.registerQuestNpc(804723).addOnQuestStart(questId); // Walqule, who the client marks as this quest's giver
+		qe.registerQuestNpc(804723).addOnTalkEvent(questId);
 		qe.registerQuestNpc(805156).addOnTalkEvent(questId); // Ekios
 		qe.registerQuestNpc(799592).addOnTalkEvent(questId); // Ariana
 		qe.registerQuestNpc(799666).addOnTalkEvent(questId); // Ariana
+		qe.registerQuestNpc(799670).addOnTalkEvent(questId); // Ariana after the final battle
 	}
 
 	@Override
@@ -33,7 +36,7 @@ public class _30550MomentOfCrisis extends AbstractQuestHandler {
 		int targetId = env.getTargetId();
 		int dialogActionId = env.getDialogActionId();
 		if (qs == null || qs.isStartable()) {
-			if (targetId == 205864) {
+			if (targetId == 205864 || targetId == 804723) {
 				switch (dialogActionId) {
 					case QUEST_SELECT:
 						return sendQuestDialog(env, 1011);
@@ -56,6 +59,7 @@ public class _30550MomentOfCrisis extends AbstractQuestHandler {
 					return false;
 				case 799592:
 				case 799666:
+				case 799670:
 					switch (dialogActionId) {
 						case QUEST_SELECT:
 							return sendQuestDialog(env, 2375);
@@ -73,6 +77,7 @@ public class _30550MomentOfCrisis extends AbstractQuestHandler {
 			switch (targetId) {
 				case 799592:
 				case 799666:
+				case 799670:
 					return sendQuestEndDialog(env);
 			}
 		}

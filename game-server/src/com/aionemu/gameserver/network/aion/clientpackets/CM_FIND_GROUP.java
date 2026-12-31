@@ -106,6 +106,11 @@ public class CM_FIND_GROUP extends AionClientPacket {
 				message = readS();
 				break;
 			case 20: // clicked Enter button in Prepare for entry window
+				if (getRemainingBytes() >= 9) {
+					playerOrTeamId = readD();
+					instanceMaskId = readD();
+					readC();
+				}
 				break;
 			case 25: // ban from instance group
 				playerOrTeamId = readD();

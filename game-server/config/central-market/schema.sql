@@ -69,3 +69,14 @@ CREATE TABLE IF NOT EXISTS central_market_settlements (
  collected_quantity BIGINT NOT NULL DEFAULT 0,
  CONSTRAINT cm_settlement_order FOREIGN KEY (order_id) REFERENCES central_market_orders(id)
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS central_market_settings (
+ setting_key VARCHAR(64) NOT NULL PRIMARY KEY, setting_value VARCHAR(255) NOT NULL,
+ updated_at BIGINT NOT NULL
+) ENGINE=InnoDB;
+ALTER TABLE central_market_settings MODIFY COLUMN setting_value VARCHAR(255) NOT NULL;
+ALTER TABLE central_market_orders ADD COLUMN IF NOT EXISTS is_online TINYINT NOT NULL DEFAULT 0;
+ALTER TABLE central_market_orders ADD COLUMN IF NOT EXISTS remote_order_id BIGINT NULL;
+ALTER TABLE central_market_orders ADD INDEX IF NOT EXISTS remote_lookup (is_online, remote_order_id);
+ALTER TABLE central_market_trades ADD COLUMN IF NOT EXISTS is_online TINYINT NOT NULL DEFAULT 0;
+ALTER TABLE central_market_trades ADD COLUMN IF NOT EXISTS remote_trade_id BIGINT NULL;
+ALTER TABLE central_market_trades ADD UNIQUE INDEX IF NOT EXISTS remote_trade_unique (remote_trade_id);

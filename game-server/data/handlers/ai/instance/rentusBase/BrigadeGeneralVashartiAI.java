@@ -36,7 +36,7 @@ public class BrigadeGeneralVashartiAI extends AggressiveNpcAI implements HpPhase
 	private final HpPhases hpPhases = new HpPhases(75, 50, 25, 10);
 	private AtomicBoolean isHome = new AtomicBoolean(true);
 	private AtomicBoolean isInFlameShowerEvent = new AtomicBoolean();
-	private Future<?> enrageSchedule, flameShieldBuffSchedule, seaOfFireSpawnTask;
+	private Future<?> enrageSchedule, flameShieldBuffSchedule, seaOfFireSpawnTask, forcedWalkTask, seaOfFireSafetyTask;
 
 	public BrigadeGeneralVashartiAI(Npc owner) {
 		super(owner);
@@ -66,12 +66,15 @@ public class BrigadeGeneralVashartiAI extends AggressiveNpcAI implements HpPhase
 	}
 
 	private void handleEnrageEvent() {
+		if (isDead())
+			return;
 		getOwner().clearQueuedSkills();
 		getOwner().queueSkill(19962, 1, 15000); // Purple Flame Weapon
 		getOwner().queueSkill(19907, 1, 0); // Chastise
 	}
 
 	private void handleSeaOfFireEvent() {
+		cancelTasks(seaOfFireSpawnTask, seaOfFireSafetyTask);
 		int percent = getLifeStats().getHpPercentage();
 		int npcId = percent <= 70 ? percent <= 40 ? 283012 : 283011 : 283010;
 
@@ -79,11 +82,36 @@ public class BrigadeGeneralVashartiAI extends AggressiveNpcAI implements HpPhase
 		spawn(283007, 188.33f, 414.61f, 260.61f, (byte) 0); // de-buff
 
 		seaOfFireSpawnTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(() -> {
+			if (isDead()) {
+				cancelTasks(seaOfFireSpawnTask);
+				return;
+			}
 			int smashCount = (npcId - 283007) * 5 + 1; // 15, 20, 25
 			for (int i = 2; i < smashCount; i++) {
 				rndSpawnInRange(i % 2 == 0 ? 283008 : 283009, 0, 29);
 			}
 		}, 750, 7100);
+		// Fallback cleanup in case Sea of Fire (20534) is interrupted before onEffectEnd fires.
+		seaOfFireSafetyTask = ThreadPoolManager.getInstance().schedule(this::endSeaOfFireEvent, 20000);
+	}
+
+	private void endSeaOfFireEvent() {
+		if (!isInFlameShowerEvent.compareAndSet(true, false))
+			return;
+		cancelTasks(seaOfFireSpawnTask, seaOfFireSafetyTask);
+		WorldMapInstance instance = getPosition().getWorldMapInstance();
+		if (instance != null) {
+			deleteNpcs(instance.getNpcs(283008));
+			deleteNpcs(instance.getNpcs(283009));
+			deleteNpcs(instance.getNpcs(283010));
+			deleteNpcs(instance.getNpcs(283011));
+			deleteNpcs(instance.getNpcs(283012));
+		}
+		if (!isDead()) {
+			scheduleFlameShieldBuffEvent(10000);
+			if (getTarget() instanceof Creature target)
+				getOwner().getAggroList().addHate(target, 1000);
+		}
 	}
 
 	@Override
@@ -115,10 +143,13 @@ public class BrigadeGeneralVashartiAI extends AggressiveNpcAI implements HpPhase
 			case 20532:
 				EmoteManager.emoteStopAttacking(getOwner());
 				getOwner().clearQueuedSkills();
-				ThreadPoolManager.getInstance().schedule(() -> {
-					WalkManager.startForcedWalking(this, 188.17f, 414.06f, 260.75488f);
-					getOwner().setState(CreatureState.ACTIVE, true);
-					PacketSendUtility.broadcastPacket(getOwner(), new SM_EMOTION(getOwner(), EmotionType.CHANGE_SPEED, 0, getObjectId()));
+				cancelTasks(forcedWalkTask);
+				forcedWalkTask = ThreadPoolManager.getInstance().schedule(() -> {
+					if (!isDead()) {
+						WalkManager.startForcedWalking(this, 188.17f, 414.06f, 260.75488f);
+						getOwner().setState(CreatureState.ACTIVE, true);
+						PacketSendUtility.broadcastPacket(getOwner(), new SM_EMOTION(getOwner(), EmotionType.CHANGE_SPEED, 0, getObjectId()));
+					}
 				}, 800);
 				break;
 			case 20533:
@@ -131,19 +162,8 @@ public class BrigadeGeneralVashartiAI extends AggressiveNpcAI implements HpPhase
 
 	@Override
 	public void onEffectEnd(Effect effect) {
-		if (effect != null && effect.getSkillId() == 20534 && isInFlameShowerEvent.compareAndSet(true, false)) {
-			cancelTasks(seaOfFireSpawnTask);
-			getKnownList().forEachNpc(n -> {
-				switch (getNpcId()) {
-					case 283010:
-					case 283011:
-					case 283012:
-						n.getController().delete();
-						break;
-				}
-			});
-			scheduleFlameShieldBuffEvent(10000);
-			getOwner().getAggroList().addHate((Creature) getTarget(), 1000);
+		if (effect != null && effect.getSkillId() == 20534) {
+			endSeaOfFireEvent();
 		}
 	}
 
@@ -165,6 +185,8 @@ public class BrigadeGeneralVashartiAI extends AggressiveNpcAI implements HpPhase
 			deleteNpcs(instance.getNpcs(283005));
 			deleteNpcs(instance.getNpcs(283006));
 			deleteNpcs(instance.getNpcs(283007));
+			deleteNpcs(instance.getNpcs(283008));
+			deleteNpcs(instance.getNpcs(283009));
 			deleteNpcs(instance.getNpcs(283010));
 			deleteNpcs(instance.getNpcs(283011));
 			deleteNpcs(instance.getNpcs(283012));
@@ -179,13 +201,13 @@ public class BrigadeGeneralVashartiAI extends AggressiveNpcAI implements HpPhase
 
 	private void cancelTasks(Future<?>... tasks) {
 		for (Future<?> task : tasks)
-			if (task != null && !task.isCancelled())
+			if (task != null && !task.isDone())
 				task.cancel(true);
 	}
 
 	@Override
 	protected void handleDespawned() {
-		cancelTasks(enrageSchedule, flameShieldBuffSchedule, seaOfFireSpawnTask);
+		cancelTasks(enrageSchedule, flameShieldBuffSchedule, seaOfFireSpawnTask, forcedWalkTask, seaOfFireSafetyTask);
 		clearSpawns();
 		super.handleDespawned();
 	}
@@ -193,8 +215,9 @@ public class BrigadeGeneralVashartiAI extends AggressiveNpcAI implements HpPhase
 	@Override
 	protected void handleBackHome() {
 		isHome.set(true);
+		isInFlameShowerEvent.set(false);
 		getPosition().getWorldMapInstance().setDoorState(70, true);
-		cancelTasks(enrageSchedule, flameShieldBuffSchedule, seaOfFireSpawnTask);
+		cancelTasks(enrageSchedule, flameShieldBuffSchedule, seaOfFireSpawnTask, forcedWalkTask, seaOfFireSafetyTask);
 		clearSpawns();
 		super.handleBackHome();
 		hpPhases.reset();
@@ -202,8 +225,9 @@ public class BrigadeGeneralVashartiAI extends AggressiveNpcAI implements HpPhase
 
 	@Override
 	protected void handleDied() {
+		isInFlameShowerEvent.set(false);
 		getPosition().getWorldMapInstance().setDoorState(70, true);
-		cancelTasks(enrageSchedule, flameShieldBuffSchedule, seaOfFireSpawnTask);
+		cancelTasks(enrageSchedule, flameShieldBuffSchedule, seaOfFireSpawnTask, forcedWalkTask, seaOfFireSafetyTask);
 		PacketSendUtility.broadcastMessage(getOwner(), 1500410);
 		clearSpawns();
 		super.handleDied();

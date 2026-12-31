@@ -827,6 +827,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -2097,6 +2098,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -3076,6 +3078,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -3632,6 +3635,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -3685,6 +3689,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -4967,6 +4972,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -6726,6 +6732,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -8320,6 +8327,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -9194,6 +9202,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -9259,6 +9268,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -9554,6 +9564,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -9903,6 +9914,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>
@@ -10204,6 +10216,7 @@
 			<gd_world wd_type="DREDGION_INSTANCE" />
 			<gd_world wd_type="BATTLEFIELD_INSTANCE" />
 			<gd_world wd_type="STEEL_RAKE_INSTANCE" />
+			<gd_world wd_type="STEEL_ROSE_INSTANCE" />
 			<gd_world wd_type="OTHER_INSTANCES" />
 		</gd_worlds>
 		<gd_ratings>

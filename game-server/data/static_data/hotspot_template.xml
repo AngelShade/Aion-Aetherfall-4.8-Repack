@@ -148,4 +148,67 @@
 	<hotspot_location id="85" worldId="120010000" x="1602.0" y="1389.0" z="193.0" race="ASMODIANS" price="1934"/>
 	<!-- Aetherfall: Protectors Hall statue, shown on the native teleport map -->
 	<hotspot_location id="86" worldId="110010000" x="1874.365259" y="1525.427322" z="811.08057" race="ELYOS" price="1934"/>
+	<!-- Restored 4.7.5 map hotspots (matched 1-for-1 with client_zonemap_hotspot.xml; explicit ELYOS/ASMODIANS required by BindPointTeleportService) -->
+	<!-- Sarpan (600020000) -->
+	<hotspot_location id="87" worldId="600020000" x="1367.46" y="1464.06" z="599.50" race="ELYOS" price="11500"/>
+	<hotspot_location id="88" worldId="600020000" x="1380.72" y="1461.55" z="599.38" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="89" worldId="600020000" x="1219.12" y="1361.55" z="1358.90" race="ELYOS" price="11500"/>
+	<hotspot_location id="90" worldId="600020000" x="1511.91" y="1559.22" z="1359.12" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="91" worldId="600020000" x="2757.89" y="2067.25" z="551.10" race="ELYOS" price="11500"/>
+	<hotspot_location id="92" worldId="600020000" x="2830.07" y="2251.89" z="569.18" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="93" worldId="600020000" x="1453.77" y="2470.44" z="484.40" race="ELYOS" price="11500"/>
+	<hotspot_location id="94" worldId="600020000" x="1453.77" y="2470.44" z="484.40" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="95" worldId="600020000" x="1930.19" y="838.02" z="563.63" race="ELYOS" price="11500"/>
+	<hotspot_location id="96" worldId="600020000" x="1930.19" y="838.02" z="563.63" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="97" worldId="600020000" x="2780.45" y="1334.73" z="207.72" race="ELYOS" price="11500"/>
+	<hotspot_location id="98" worldId="600020000" x="2780.45" y="1334.73" z="207.72" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="99" worldId="600020000" x="550.58" y="1103.70" z="658.47" race="ELYOS" price="11500"/>
+	<hotspot_location id="100" worldId="600020000" x="550.58" y="1103.70" z="658.47" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="101" worldId="600020000" x="982.55" y="528.39" z="652.53" race="ELYOS" price="11500"/>
+	<hotspot_location id="102" worldId="600020000" x="982.55" y="528.39" z="652.53" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="103" worldId="600020000" x="205.59" y="288.74" z="712.80" race="ELYOS" price="11500"/>
+	<hotspot_location id="104" worldId="600020000" x="205.59" y="288.74" z="712.80" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="105" worldId="600020000" x="947.97" y="2227.10" z="534.14" race="ELYOS" price="11500"/>
+	<hotspot_location id="106" worldId="600020000" x="947.97" y="2227.10" z="534.14" race="ASMODIANS" price="11500"/>
+	<hotspot_location id="107" worldId="600020000" x="2385.52" y="2474.67" z="575.19" race="ELYOS" price="11500"/>
+	<hotspot_location id="108" worldId="600020000" x="2385.52" y="2474.67" z="575.19" race="ASMODIANS" price="11500"/>
+	<!-- Tiamaranta (600030000) -->
+	<hotspot_location id="109" worldId="600030000" x="142.80" y="1593.75" z="295.71" race="ELYOS" price="13000"/>
+	<hotspot_location id="110" worldId="600030000" x="148.58" y="1879.11" z="295.05" race="ASMODIANS" price="13000"/>
+	<hotspot_location id="111" worldId="600030000" x="1705.25" y="506.39" z="257.46" race="ELYOS" price="13000"/>
+	<hotspot_location id="112" worldId="600030000" x="1705.25" y="506.39" z="257.46" race="ASMODIANS" price="13000"/>
+	<hotspot_location id="113" worldId="600030000" x="1369.20" y="2706.85" z="256.86" race="ELYOS" price="13000"/>
+	<hotspot_location id="114" worldId="600030000" x="1369.20" y="2706.85" z="256.86" race="ASMODIANS" price="13000"/>
+	<hotspot_location id="115" worldId="600030000" x="2573.19" y="1511.40" z="233.24" race="ELYOS" price="13000"/>
+	<hotspot_location id="116" worldId="600030000" x="2573.19" y="1511.40" z="233.24" race="ASMODIANS" price="13000"/>
+	<hotspot_location id="117" worldId="600030000" x="755.58" y="2360.50" z="109.14" race="ELYOS" price="13000"/>
+	<hotspot_location id="118" worldId="600030000" x="755.58" y="2360.50" z="109.14" race="ASMODIANS" price="13000"/>
+	<hotspot_location id="119" worldId="600030000" x="2751.41" y="1037.16" z="159.05" race="ELYOS" price="13000"/>
+	<hotspot_location id="120" worldId="600030000" x="2751.41" y="1037.16" z="159.05" race="ASMODIANS" price="13000"/>
+	<!-- Tiamaranta's Eye (600040000) -->
+	<hotspot_location id="121" worldId="600040000" x="754.12" y="207.76" z="1201.52" race="ELYOS" price="14500"/>
+	<hotspot_location id="122" worldId="600040000" x="754.59" y="1328.11" z="1201.52" race="ASMODIANS" price="14500"/>
+	<!-- Katalam (600050000) -->
+	<hotspot_location id="123" worldId="600050000" x="403.67" y="2714.11" z="142.46" race="ELYOS" price="16000"/>
+	<hotspot_location id="124" worldId="600050000" x="359.56" y="381.91" z="282.00" race="ASMODIANS" price="16000"/>
+	<hotspot_location id="125" worldId="600050000" x="2786.38" y="2576.81" z="259.13" race="ELYOS" price="16000"/>
+	<hotspot_location id="126" worldId="600050000" x="2867.10" y="286.16" z="295.58" race="ASMODIANS" price="16000"/>
+	<hotspot_location id="127" worldId="600050000" x="2916.83" y="1864.65" z="396.13" race="ELYOS" price="16000"/>
+	<hotspot_location id="128" worldId="600050000" x="2955.89" y="1504.82" z="420.20" race="ASMODIANS" price="16000"/>
+	<hotspot_location id="129" worldId="600050000" x="963.10" y="2784.73" z="205.24" race="ELYOS" price="16000"/>
+	<hotspot_location id="130" worldId="600050000" x="770.53" y="2614.90" z="215.09" race="ASMODIANS" price="16000"/>
+	<hotspot_location id="131" worldId="600050000" x="967.71" y="396.23" z="187.12" race="ELYOS" price="16000"/>
+	<hotspot_location id="132" worldId="600050000" x="1064.83" y="344.30" z="186.41" race="ASMODIANS" price="16000"/>
+	<!-- Danaria (600060000) -->
+	<hotspot_location id="133" worldId="600060000" x="2562.78" y="1488.65" z="91.76" race="ELYOS" price="17500"/>
+	<hotspot_location id="134" worldId="600060000" x="2515.79" y="1499.52" z="87.05" race="ASMODIANS" price="17500"/>
+	<hotspot_location id="135" worldId="600060000" x="987.50" y="2778.33" z="298.00" race="ELYOS" price="17500"/>
+	<hotspot_location id="136" worldId="600060000" x="842.09" y="264.58" z="465.13" race="ASMODIANS" price="17500"/>
+	<hotspot_location id="137" worldId="600060000" x="49.74" y="1935.51" z="519.13" race="ELYOS" price="17500"/>
+	<hotspot_location id="138" worldId="600060000" x="48.74" y="1593.09" z="520.65" race="ASMODIANS" price="17500"/>
+	<hotspot_location id="139" worldId="600060000" x="2735.66" y="371.68" z="250.36" race="ELYOS" price="17500"/>
+	<hotspot_location id="140" worldId="600060000" x="2625.31" y="340.09" z="231.73" race="ASMODIANS" price="17500"/>
+	<!-- Idian Depths (600070000) -->
+	<hotspot_location id="141" worldId="600070000" x="686.49" y="695.99" z="514.90" race="ELYOS" price="18000"/>
+	<hotspot_location id="142" worldId="600070000" x="681.91" y="843.65" z="514.90" race="ASMODIANS" price="18000"/>
 </hotspot_template>

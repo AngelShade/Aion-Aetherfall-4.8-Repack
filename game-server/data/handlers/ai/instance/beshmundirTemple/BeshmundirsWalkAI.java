@@ -58,15 +58,12 @@ public class BeshmundirsWalkAI extends ActionItemNpcAI {
 				break;
 			case SELECT_NONE_1: // I'll take the safer path
 			case SELECT_NONE_2: // Give me the dangerous path
+				byte difficult = dialogActionId == SELECT_NONE_1 ? (byte) 1 : (byte) 2;
 				AIRequest request = new AIRequest() {
 
 					@Override
 					public void acceptRequest(Creature requester, Player responder, int requestId) {
-						if (requestId == SM_QUESTION_WINDOW.STR_INSTANCE_DUNGEON_WITH_DIFFICULTY_ENTER_CONFIRM) {
-							moveToInstance(responder, (byte) 2);
-						} else {
-							moveToInstance(responder, (byte) 1);
-						}
+						moveToInstance(responder, difficult);
 					}
 
 				};

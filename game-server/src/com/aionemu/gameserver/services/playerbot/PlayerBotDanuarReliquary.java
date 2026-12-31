@@ -1,11 +1,14 @@
 package com.aionemu.gameserver.services.playerbot;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.skillengine.model.SkillTemplate;
 import com.aionemu.gameserver.utils.PositionUtil;
 
 import static com.aionemu.gameserver.services.playerbot.PlayerBotEngine.*;
@@ -88,6 +91,24 @@ final class PlayerBotDanuarReliquary {
 		return !scenery(npc);
 	}
 
+	private static boolean hasAliveRealClone(Npc npc) {
+		var inst = npc.getWorldMapInstance();
+		if (inst == null) return false;
+		for (Npc other : inst.getNpcs(REAL_CLONE, INFERNAL_REAL_CLONE)) {
+			if (other != null && other.isSpawned() && !other.isDead() && !hasMalevolence(other)) return true;
+		}
+		return false;
+	}
+
+	static boolean allowsAttack(Creature actor, Npc npc) {
+		return !isMap(npc.getWorldId()) || !sceneryId(npc.getNpcId())
+			&& !(isFakeClone(npc.getNpcId(), hasMalevolence(npc)) && hasAliveRealClone(npc));
+	}
+
+	static boolean allowsSkill(Creature actor, Npc npc, SkillTemplate skill) {
+		return allowsAttack(actor, npc);
+	}
+
 	private static boolean hasMalevolence(Npc npc) {
 		return npc.getEffectController() != null && npc.getEffectController().hasAbnormalEffect(MALEVOLENCE_BUFF);
 	}
@@ -143,15 +164,15 @@ final class PlayerBotDanuarReliquary {
 	static Trigger positioning(PlayerBotSession session, PlayerBotNavigation navigation, List<Npc> enemies) {
 		Player bot = session.bot();
 		if (!isMap(bot.getWorldId()) || session.closing() || bot.isDead()) return null;
-		// Step back from Modor's drop indicator (284385) before she lands there.
+		// Step back from Modor's drop indicator (284385) before she lands there, steering clear of any active orb (284387).
 		Npc[] indicator = { null };
-		boolean[] orbActive = { false };
+		List<Npc> orbs = new ArrayList<>();
 		bot.getKnownList().forEachNpc(npc -> {
 			if (npc.isDead() || !npc.isSpawned() || npc.getWorldMapInstance() != bot.getWorldMapInstance()) return;
 			if (npc.getNpcId() == POSITION_INDICATOR && PositionUtil.isInRange(bot, npc, 6)) indicator[0] = npc;
-			if (npc.getNpcId() == VENGEFUL_ORB) orbActive[0] = true;
+			if (npc.getNpcId() == VENGEFUL_ORB) orbs.add(npc);
 		});
-		if (indicator[0] != null && !orbActive[0]) {
+		if (indicator[0] != null) {
 			Npc drop = indicator[0];
 			return new Trigger(() -> true, new MechanicAction("step back from Modor drop indicator",
 				() -> !session.closing() && !bot.isDead() && drop.isSpawned() && !drop.isDead() && PositionUtil.isInRange(bot, drop, 6),
@@ -159,16 +180,33 @@ final class PlayerBotDanuarReliquary {
 					double dx = bot.getX() - drop.getX(), dy = bot.getY() - drop.getY(), len = Math.hypot(dx, dy);
 					if (len < 0.01) { dx = CENTER_X - drop.getX(); dy = CENTER_Y - drop.getY(); len = Math.hypot(dx, dy); }
 					if (len < 0.01) { dx = 1; dy = 0; len = 1; }
-					float x = drop.getX() + (float) (dx / len * 8), y = drop.getY() + (float) (dy / len * 8);
-					if (!session.autonomous() && !PositionUtil.isInRange(session.owner(), x, y, bot.getZ(), 40)) return false;
-					return navigation.evade(x, y, bot.getZ());
+					double baseAngle = Math.atan2(dy, dx);
+					float bestX = Float.NaN, bestY = Float.NaN;
+					double bestOrbClearance = -Double.MAX_VALUE;
+					for (int offsetDeg : new int[] { 0, 45, -45, 90, -90, 135, -135, 180 }) {
+						double angle = baseAngle + Math.toRadians(offsetDeg);
+						float cx = drop.getX() + (float) (Math.cos(angle) * 8);
+						float cy = drop.getY() + (float) (Math.sin(angle) * 8);
+						if (!session.autonomous() && !PositionUtil.isInRange(session.owner(), cx, cy, bot.getZ(), 40)) continue;
+						double minOrbDist = orbs.isEmpty() ? Double.MAX_VALUE
+							: orbs.stream().mapToDouble(o -> PositionUtil.getDistance(o, cx, cy, bot.getZ())).min().orElse(Double.MAX_VALUE);
+						if (minOrbDist > bestOrbClearance) {
+							bestOrbClearance = minOrbDist;
+							bestX = cx;
+							bestY = cy;
+							if (minOrbDist >= 21) break;
+						}
+					}
+					if (!Float.isFinite(bestX)) return false;
+					return navigation.evade(bestX, bestY, bot.getZ());
 				}), () -> ENCOUNTER + 5);
 		}
-		// While Modor is perched on an upper platform with no floor adds or orb, regroup near the center floor.
+		// While Modor is perched on an upper platform with no floor adds and center is clear of orbs, regroup near the center floor.
 		boolean hasFloorAdd = enemies.stream().anyMatch(n -> isAdd(n.getNpcId()) && n.getZ() < PLATFORM_Z_THRESHOLD);
 		boolean hasRealClone = enemies.stream().anyMatch(n -> isRealClone(n.getNpcId(), hasMalevolence(n)));
 		boolean bossOnPlatform = enemies.stream().anyMatch(n -> isBoss(n.getNpcId()) && n.getZ() >= PLATFORM_Z_THRESHOLD);
-		if (!orbActive[0] && bossOnPlatform && !hasFloorAdd && !hasRealClone
+		boolean orbOnCenter = orbs.stream().anyMatch(o -> PositionUtil.isInRange(o, CENTER_X, CENTER_Y, CENTER_Z, 20));
+		if (!orbOnCenter && bossOnPlatform && !hasFloorAdd && !hasRealClone
 			&& PositionUtil.getDistance(bot, CENTER_X, CENTER_Y, CENTER_Z) > 16
 			&& (session.autonomous() || PositionUtil.isInRange(session.owner(), CENTER_X, CENTER_Y, CENTER_Z, 40))) {
 			return new Trigger(() -> true, new MechanicAction("regroup near center floor while Modor is on a platform",

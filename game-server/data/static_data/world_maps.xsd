@@ -73,6 +73,7 @@
       <xs:enumeration value="DREDGION_INSTANCE" />
       <xs:enumeration value="BATTLEFIELD_INSTANCE" />
       <xs:enumeration value="STEEL_RAKE_INSTANCE" />
+      <xs:enumeration value="STEEL_ROSE_INSTANCE" />
 	  <xs:enumeration value="OTHER_INSTANCES" />
       <xs:enumeration value="NONE" />
     </xs:restriction>

@@ -22,7 +22,7 @@
     if (m) return fmt(m[2] === 'cannot be transferred to this warehouse.' ? '{item} cannot be transferred to this warehouse. No items were transferred.' : '{item} cannot enter Market Warehouse. No items were transferred.', {item:m[1]});
     return tr(text);
   }
-  var state = null, storage = 125, view = 'market', selectedObject = 0, selectedPrice = 0, busy = false, loading = false, modalAction = null, searchTimer, warehouseQuery = '';
+  var state = null, storage = 125, view = 'market', selectedObject = 0, selectedPrice = 0, selectedChannel = 'local', busy = false, loading = false, modalAction = null, searchTimer, warehouseQuery = '';
   var activeRead = null, readVersion = 0, refreshPending = false, storagePanes = {}, activePane = null, rendered = {}, storageIcons = null, batchIcons = null;
   var selectMode = false, selectedObjects = {}, expandedCategory = '';
   // Icons already requested this session come straight from the browser's memory cache, so
@@ -179,7 +179,8 @@
   function selectedItem() { var s = currentStorage(), i; if (!s) return null; for (i = 0; i < s.items.length; i++) if (s.items[i].object === selectedObject) return s.items[i]; return null; }
   function render(activityOnly) {
     byId('codex-link').style.display = state.codex ? '' : 'none';
-    byId('character').innerHTML = html(fmt('{character} · Account Market Warehouse', {character:state.player}) + (state.simulatedTraders ? ' · ' + fmt('{count} simulated traders', {count:money(state.simulatedTraders)}) : ''));
+    var onlineSuffix = state.onlineEnabled ? (' · ' + (state.onlineConnected ? (state.onlineRealms > 0 ? fmt('Online Market ({count} realms)', {count:state.onlineRealms}) : tr('Online Market')) : tr('Online Market (reconnecting)'))) : '';
+    byId('character').innerHTML = html(fmt('{character} · Account Market Warehouse', {character:state.player}) + (state.simulatedTraders ? ' · ' + fmt('{count} simulated traders', {count:money(state.simulatedTraders)}) : '') + onlineSuffix);
     byId('balance').innerHTML = html(amount(state.balance)); byId('reserved').innerHTML = html(fmt('Reserved {amount}', {amount:amount(state.reservedKinah)}));
     byId('volume').innerHTML = volume(state.volume) + ' / ' + volume(state.volumeLimit) + ' VT';
     byId('volume-fill').style.width = Math.min(100, state.volume * 100 / state.volumeLimit) + '%';
@@ -282,7 +283,7 @@
     byId('catalog-context').innerHTML=query.filter === 'changed' ? '<strong>' + label('Price Changes') + '</strong> · ' + html(fmt('Last price update within 24 hours · Ranked by {sort}', {sort:query.sort === 'change' ? tr('largest change %') : byId('sort').options[byId('sort').selectedIndex].text})) : label(query.category) + (query.sub !== 'All' ? ' › ' + label(query.sub) : '') + ' · ' + label('Base prices for unenchanted items');
     for (i = 0; i < state.catalog.length; i++) {
       item = state.catalog[i]; price = item.base_price || 0; change = price - (item.previous_price || price); percent = item.previous_price > 0 ? Math.abs(change * 100 / item.previous_price).toFixed(2) : '0.00';
-      list += '<div tabindex="0" role="button" class="product' + (query.variant.split(':')[0] === String(item.item_id) ? ' selected' : '') + '" data-item="' + item.item_id + '">' + image(item) + '<span class="item-name quality-' + html(item.quality) + '">' + html(item.name) + '</span><small>' + label(item.type || gameTerm(item.group)) + ' · ' + html(fmt('Lv. {level}', {level:item.level})) + '</small><span class="stock" title="'+label('Listed quantity / cumulative quantity traded across all variants')+'">' + money(item.stock) + '<small>' + html(fmt('{count} traded', {count:money(item.traded || 0)})) + '</small></span><span class="price">' + money(price) + (change ? '<small class="trend ' + (change > 0 ? 'up' : 'down') + '" title="' + html(fmt('Previous base price: {amount}. Compared with the last market price adjustment.', {amount:amount(item.previous_price)})) + '">' + (change > 0 ? '↑' : '↓') + ' ' + money(Math.abs(change)) + ' (' + percent + '%)</small>' : '') + '</span>' + (isFavorite(item.item_id) ? '<span class="favorite-star">★</span>' : '') + '</div>';
+      list += '<div tabindex="0" role="button" class="product' + (query.variant.split(':')[0] === String(item.item_id) ? ' selected' : '') + '" data-item="' + item.item_id + '">' + image(item) + '<span class="item-name quality-' + html(item.quality) + '">' + html(item.name) + (item.onlineStock > 0 ? '<span class="channel-badge online online-stock" title="' + label('Available from Cross-Repack Online players') + '">' + label('Online') + ' ' + money(item.onlineStock) + '</span>' : '') + '</span><small>' + label(item.type || gameTerm(item.group)) + ' · ' + html(fmt('Lv. {level}', {level:item.level})) + '</small><span class="stock" title="'+label('Listed quantity / cumulative quantity traded across all variants')+'">' + money(item.stock) + '<small>' + html(fmt('{count} traded', {count:money(item.traded || 0)})) + '</small></span><span class="price">' + money(price) + (change ? '<small class="trend ' + (change > 0 ? 'up' : 'down') + '" title="' + html(fmt('Previous base price: {amount}. Compared with the last market price adjustment.', {amount:amount(item.previous_price)})) + '">' + (change > 0 ? '↑' : '↓') + ' ' + money(Math.abs(change)) + ' (' + percent + '%)</small>' : '') + '</span>' + (isFavorite(item.item_id) ? '<span class="favorite-star">★</span>' : '') + '</div>';
     }
     var catalogChanged = setMarkup('catalog-list', list || '<p class="empty-list">' + label(query.filter === 'changed' ? 'No matching base prices changed in the last 24 hours. Choose All Items to browse the market.' : 'No items match these filters. Adjust the ranges or select Reset.') + '</p>');
     byId('page').innerHTML = state.page + ' / ' + Math.max(1, Math.ceil(state.total / 24)); byId('previous').disabled = state.page <= 1; byId('next').disabled = state.page * 24 >= state.total;
@@ -292,34 +293,63 @@
     for (i = 0; i < products.length; i++) products[i].onkeydown = function (e) { if (e.keyCode === 13) this.onclick(); };
   }
   function chooseVariant(key, done) {
-    if (busy || !state) return; query.variant = key; selectedPrice = 0;
+    if (busy || !state) return; query.variant = key; selectedPrice = 0; selectedChannel = 'local';
     state.selected = null; renderDetail(); markCatalogSelection(); fetchState(true, done);
   }
   function isFavorite(id) { var i; for (i = 0; i < state.favorites.length; i++) if (state.favorites[i] === id) return true; return false; }
+  function entryChannel(entry) { return entry && entry.channel === 'online' ? 'online' : 'local'; }
+  function channelBadge(isOnline, alwaysOffline) {
+    if (isOnline) return '<span class="channel-badge online">' + label('Online') + '</span>';
+    return alwaysOffline ? '<span class="channel-badge offline">' + label('Offline') + '</span>' : '';
+  }
   function renderDetail() {
-    var d = state.selected, text, i, level, sellCount, buyCount, book, variants = '';
+    var d = state.selected, text, i, level, localSell, localBuy, onlineSell, onlineBuy, book, variants = '';
     byId('detail').style.display = d && view === 'market' ? '' : 'none';
     document.querySelector('main').className = d && view === 'market' ? 'has-detail' : '';
     if (view !== 'market') return;
     if (!d) { setMarkup('detail', '<div class="empty-detail"><span class="market-emblem">◇</span><h2>'+label('Select an item')+'</h2><p>'+label('Check prices, buy orders and sale listings.')+'</p></div>'); return; }
-    if (!selectedPrice || d.levels.indexOf(selectedPrice) < 0) {
-      selectedPrice = d.base_price;
-      var lowest = 0;
-      for(i=0;i<d.book.length;i++) if(d.book[i].side === 'S' && bookQuantity(d.book[i]) > 0 && d.levels.indexOf(d.book[i].price)>=0 && (!lowest || d.book[i].price < lowest)) lowest = d.book[i].price;
-      if(lowest) selectedPrice = lowest;
-      else if(d.simulatedSupply !== false && d.simulationFloor > selectedPrice && d.levels.indexOf(d.simulationFloor) >= 0) selectedPrice = d.simulationFloor;
+    var onlinePrices = [];
+    for (i = 0; i < d.book.length; i++) if (entryChannel(d.book[i]) === 'online' && onlinePrices.indexOf(d.book[i].price) < 0) onlinePrices.push(d.book[i].price);
+    var validSelection = selectedPrice > 0 && ((selectedChannel === 'online' && onlinePrices.indexOf(selectedPrice) >= 0) || (selectedChannel === 'local' && d.levels.indexOf(selectedPrice) >= 0));
+    if (!validSelection) {
+      selectedPrice = d.base_price; selectedChannel = 'local';
+      var lowest = 0, lowestCh = 'local';
+      for (i = 0; i < d.book.length; i++) {
+        var ch = entryChannel(d.book[i]);
+        var selectable = ch === 'online' || d.levels.indexOf(d.book[i].price) >= 0;
+        if (d.book[i].side === 'S' && bookQuantity(d.book[i]) > 0 && selectable && (!lowest || d.book[i].price < lowest)) {
+          lowest = d.book[i].price; lowestCh = ch;
+        }
+      }
+      if (lowest) { selectedPrice = lowest; selectedChannel = lowestCh; }
+      else if (d.simulatedSupply !== false && d.simulationFloor > selectedPrice && d.levels.indexOf(d.simulationFloor) >= 0) selectedPrice = d.simulationFloor;
     }
-    var detailKey = JSON.stringify(d) + '|' + selectedPrice + '|' + isFavorite(d.item_id) + '|' + query.variant + '|' + document.documentElement.clientWidth + 'x' + document.documentElement.clientHeight;
+    var detailKey = JSON.stringify(d) + '|' + selectedPrice + '|' + selectedChannel + '|' + isFavorite(d.item_id) + '|' + query.variant + '|' + document.documentElement.clientWidth + 'x' + document.documentElement.clientHeight;
     if (rendered.detail === detailKey) return;
-    for (i = 0; i < d.variants.length; i++) { var v = d.variants[i]; variants += '<option value="' + html(v.variant) + '">' + '+' + v.enchant + (v.tempering ? ' · ' + html(fmt('Tempering +{level}', {level:v.tempering})) : '') + (v.variant.split(':').length > 3 ? ' · ' + html(fmt('Modified item {index}', {index:i + 1})) : '') + '</option>'; }
+    for (i = 0; i < d.variants.length; i++) { var v = d.variants[i]; variants += '<option value="' + html(v.variant) + '">' + '+' + v.enchant + (v.tempering ? ' · ' + html(fmt('Tempering +{level}', {level:v.tempering})) : '') + (v.variant.split(':').length > 3 ? ' · ' + html(fmt('Modified item {index}', {index:i + 1})) : '') + (v.onlineStock > 0 ? ' · ' + tr('Online') + ' ' + money(v.onlineStock) : '') + '</option>'; }
     text = '<div class="detail-head">' + image(d) + '<h2 class="quality-' + html(d.quality) + '">' + html(d.name) + '</h2><select id="variant-select" aria-label="'+label('Item enchantment and attributes')+'">' + variants + '</select><button class="favorite" id="favorite" title="' + label(isFavorite(d.item_id) ? 'Remove from Favorites' : 'Add to Favorites') + '">' + (isFavorite(d.item_id) ? '★' : '☆') + '</button><button id="close-detail" class="close-detail" title="'+label('Close item details')+'">×</button></div><div class="detail-main"><div class="price-book"><div class="book-heading"><span>'+label('Available to buy')+'</span><b>'+label('Waiting buyers')+'</b><strong>'+label('Price · Kinah')+'</strong></div><div class="book-levels">';
     var displayLevels = d.levels.slice(0);
-    for(i = 0; i < d.book.length; i++) if(displayLevels.indexOf(d.book[i].price) < 0) displayLevels.push(d.book[i].price);
-    displayLevels.sort(function(a,b){return a-b;});
+    for (i = 0; i < d.book.length; i++) if (displayLevels.indexOf(d.book[i].price) < 0) displayLevels.push(d.book[i].price);
+    displayLevels.sort(function (a, b) { return a - b; });
     for (i = displayLevels.length - 1; i >= 0; i--) {
-      level = displayLevels[i]; sellCount = 0; buyCount = 0;
-      for (var j = 0; j < d.book.length; j++) { book = d.book[j]; if (book.price === level) { if (book.side === 'S') sellCount += bookQuantity(book); else buyCount += bookQuantity(book); } }
-      text += '<div' + (d.levels.indexOf(level) >= 0 ? ' tabindex="0" role="button" data-price="' + level + '"' : ' title="' + label('Existing orders outside the current price band') + '"') + ' class="book-row' + (level === selectedPrice ? ' chosen' : '') + '"><span class="sell-count">' + (sellCount ? money(sellCount) : '—') + '</span><span class="buy-count">' + (buyCount ? money(buyCount) : '—') + '</span><span class="price-value">' + money(level) + '</span></div>';
+      level = displayLevels[i]; localSell = 0; localBuy = 0; onlineSell = 0; onlineBuy = 0;
+      for (var j = 0; j < d.book.length; j++) {
+        book = d.book[j];
+        if (book.price !== level) continue;
+        if (entryChannel(book) === 'online') {
+          if (book.side === 'S') onlineSell += bookQuantity(book); else onlineBuy += bookQuantity(book);
+        } else {
+          if (book.side === 'S') localSell += bookQuantity(book); else localBuy += bookQuantity(book);
+        }
+      }
+      var inBand = d.levels.indexOf(level) >= 0;
+      if (onlineSell > 0 || onlineBuy > 0) {
+        text += '<div tabindex="0" role="button" data-price="' + level + '" data-channel="online" class="book-row online-row' + (level === selectedPrice && selectedChannel === 'online' ? ' chosen' : '') + '"><span class="sell-count">' + (onlineSell ? money(onlineSell) : '—') + '</span><span class="buy-count">' + (onlineBuy ? money(onlineBuy) : '—') + '</span><span class="price-value">' + money(level) + channelBadge(true, false) + '</span></div>';
+      }
+      if (inBand || localSell > 0 || localBuy > 0) {
+        var showOfflineBadge = (localSell > 0 || localBuy > 0) && !!state.onlineEnabled;
+        text += '<div' + (inBand ? ' tabindex="0" role="button" data-price="' + level + '" data-channel="local"' : ' title="' + label('Existing orders outside the current price band') + '"') + ' class="book-row' + (level === selectedPrice && selectedChannel === 'local' ? ' chosen' : '') + '"><span class="sell-count">' + (localSell ? money(localSell) : '—') + '</span><span class="buy-count">' + (localBuy ? money(localBuy) : '—') + '</span><span class="price-value">' + money(level) + (showOfflineBadge ? channelBadge(false, true) : '') + '</span></div>';
+      }
     }
     text += '</div></div><div class="buy-controls"><div class="summary">'+label('Base price')+' <strong>' + html(amount(d.base_price)) + '</strong> · ' + html(fmt('{count} traded', {count:money(d.traded)})) + '</div><div class="summary">'+label('Warehouse volume')+' <strong>' + d.volume / 10 + ' VT</strong> '+label('each')+'</div><div id="purchase-availability" class="availability"></div><button class="primary" id="buy-item">'+label('Buy / Place Order')+'</button><button id="preview">'+label('Item Preview')+'</button><button id="item-stats">'+label('Item Details')+'</button><div class="chart"><span class="chart-label">' + label('30-day price history') + ' · ' + (d.queue.length ? html(fmt('Registration queue: {count} items', {count:money(d.queue[0].quantity)})) : label('Completed trades')) + '</span><canvas id="price-chart" width="320" height="65"></canvas></div></div></div>';
     if (!setMarkup('detail', text, detailKey)) return;
@@ -331,20 +361,21 @@
     byId('preview').onclick = function () { if (!window.AionObject || !window.AionObject.ItemPreview) { status('Item Preview is available in Aion.', true); return; } try { window.AionObject.ItemPreview(+d.item_id); } catch (e) { status('Item Preview could not open.', true); } };
     byId('item-stats').onclick = function () { details(d); };
     var levels = byId('detail').querySelectorAll('[data-price]');
-    for (i = 0; i < levels.length; i++) { levels[i].onclick = function () { selectedPrice = +this.getAttribute('data-price'); var rows = byId('detail').querySelectorAll('[data-price]'), k; for (k = 0; k < rows.length; k++) rows[k].className = 'book-row' + (rows[k] === this ? ' chosen' : ''); updateAvailability(); }; levels[i].onkeydown = function (e) { if (e.keyCode === 13) this.onclick(); }; }
+    for (i = 0; i < levels.length; i++) { levels[i].onclick = function () { selectedPrice = +this.getAttribute('data-price'); selectedChannel = this.getAttribute('data-channel') || 'local'; var rows = byId('detail').querySelectorAll('[data-price]'), k; for (k = 0; k < rows.length; k++) { var isOnlineRow = rows[k].getAttribute('data-channel') === 'online'; rows[k].className = 'book-row' + (isOnlineRow ? ' online-row' : '') + (rows[k] === this ? ' chosen' : ''); } updateAvailability(); }; levels[i].onkeydown = function (e) { if (e.keyCode === 13) this.onclick(); }; }
     var chosen = byId('detail').querySelector('.chosen'); if (chosen) chosen.parentNode.scrollTop = Math.max(0, chosen.offsetTop - 62);
     updateAvailability(); drawChart(d.chart);
   }
   function bookQuantity(entry) { return entry.available_quantity == null ? entry.quantity : entry.available_quantity; }
-  function stockAt(price) {
-    var d=state.selected, count=0, i;
-    if(d) for(i=0;i<d.book.length;i++) if(d.book[i].side === 'S' && d.book[i].price <= price) count+=bookQuantity(d.book[i]);
+  function stockAt(price, channel) {
+    var d=state.selected, count=0, i, target=channel || selectedChannel || 'local';
+    if(d) for(i=0;i<d.book.length;i++) if(d.book[i].side === 'S' && entryChannel(d.book[i]) === target && d.book[i].price <= price) count+=bookQuantity(d.book[i]);
     return count;
   }
-  function simulationNotice(d, price) {
+  function simulationNotice(d, price, channel) {
     if (!d) return '';
+    if ((channel || selectedChannel) === 'online') return tr('Online Cross-Repack listing · Trades directly with opted-in players (no local simulation)');
     var p = price != null ? price : selectedPrice;
-    var belowFloor = d.simulatedSupply !== false && d.simulationFloor > 0 && p > 0 && p < d.simulationFloor && !stockAt(p);
+    var belowFloor = d.simulatedSupply !== false && d.simulationFloor > 0 && p > 0 && p < d.simulationFloor && !stockAt(p, 'local');
     if (d.simulationStatus === 'slow_black_cloud') {
       if (belowFloor) {
         return fmt('Black Cloud item · Below simulated floor ({floor}) · Preorder waits for a player or companion listing', {floor: amount(d.simulationFloor)});
@@ -367,17 +398,19 @@
     return tr(messages[d.simulationStatus] || 'No simulated supply for this item · Orders fill only from players & companions');
   }
   function updateAvailability() {
-    var d=state.selected, available=stockAt(selectedPrice), el=byId('purchase-availability'), notice=simulationNotice(d);
+    var d=state.selected, ch=selectedChannel || 'local', available=stockAt(selectedPrice, ch), el=byId('purchase-availability'), notice=simulationNotice(d, selectedPrice, ch);
     if(el) {
       el.className = 'availability' + (notice ? ' no-sim' : '');
-      var mainText = available
-        ? fmt('{count} available at this price or lower · Buy now', {count:money(available)})
-        : tr(d && d.simulatedSupply === false ? 'No sale stock · Preorder fills only from players or companions'
-          : d && d.simulationStatus === 'slow_black_cloud' ? 'No sale stock · Preorder fills from players/companions or slow simulation'
-          : 'No sale stock at this price · Place a preorder');
+      var mainText = ch === 'online'
+        ? (available ? fmt('Online · {count} available at this price or lower · Buy now', {count:money(available)}) : tr('Online · No stock at this price · Place an Online buy order'))
+        : (available
+          ? fmt('{count} available at this price or lower · Buy now', {count:money(available)})
+          : tr(d && d.simulatedSupply === false ? 'No sale stock · Preorder fills only from players or companions'
+            : d && d.simulationStatus === 'slow_black_cloud' ? 'No sale stock · Preorder fills from players/companions or slow simulation'
+            : 'No sale stock at this price · Place a preorder'));
       el.innerHTML = html(mainText) + (notice ? '<span class="sim-note" title="' + html(notice) + '">' + html(notice) + '</span>' : '');
     }
-    if(byId('buy-item')) byId('buy-item').textContent=tr(available ? 'Buy Now' : 'Place Buy Order');
+    if(byId('buy-item')) byId('buy-item').textContent=tr(ch === 'online' ? (available ? 'Buy Online' : 'Place Online Buy Order') : (available ? 'Buy Now' : 'Place Buy Order'));
   }
   function drawChart(points) {
     var canvas = byId('price-chart');
@@ -439,26 +472,93 @@
     byId('dialog-body').querySelector('.batch-items').onscroll=loadBatchIcons;loadBatchIcons();
     if (target != null) { byId('target').value = String(target); if (byId('target').value !== String(target)) { byId('dialog-error').textContent = tr('A selected item cannot enter this warehouse.'); byId('dialog-confirm').disabled = true; byId('target').onchange = function () { byId('dialog-error').innerHTML = ''; byId('dialog-confirm').disabled = !this.value; }; } }
   }
-  function demandAt(price) { var d=state.selected,count=0,i; if(d) for(i=0;i<d.book.length;i++) if(d.book[i].side==='B' && d.book[i].price>=price) count+=bookQuantity(d.book[i]); return count; }
-  function priceOptions(d,sale) { var out = '', i, count; for (i = 0; i < d.levels.length; i++) { count=sale ? demandAt(d.levels[i]) : stockAt(d.levels[i]); out += '<option value="' + d.levels[i] + '">' + html(amount(d.levels[i])) + ' · ' + html(count ? fmt(sale ? '{count} waiting buyers' : '{count} available to buy', {count:money(count)}) : tr(sale ? 'List for sale' : 'Preorder')) + '</option>'; } return out; }
+  function demandAt(price, channel) { var d=state.selected,count=0,i,target=channel || 'local'; if(d) for(i=0;i<d.book.length;i++) if(d.book[i].side==='B' && entryChannel(d.book[i])===target && d.book[i].price>=price) count+=bookQuantity(d.book[i]); return count; }
+  function priceOptions(d, sale, channel) {
+    var ch = channel || 'local', levels = d.levels.slice(0), i, count, out = '';
+    if (ch === 'online') {
+      for (i = 0; i < d.book.length; i++) if (entryChannel(d.book[i]) === 'online' && levels.indexOf(d.book[i].price) < 0) levels.push(d.book[i].price);
+      levels.sort(function (a, b) { return a - b; });
+    }
+    for (i = 0; i < levels.length; i++) {
+      count = sale ? demandAt(levels[i], ch) : stockAt(levels[i], ch);
+      out += '<option value="' + levels[i] + '">' + html(amount(levels[i])) + ' · ' + html(count ? fmt(sale ? '{count} waiting buyers' : '{count} available to buy', {count:money(count)}) : tr(sale ? (ch === 'online' ? 'List Online' : 'List for sale') : (ch === 'online' ? 'Online Preorder' : 'Preorder'))) + '</option>';
+    }
+    return out;
+  }
+  function channelToggleMarkup(currentChannel) {
+    if (!state || !state.onlineEnabled) return '';
+    return '<div class="channel-toggle" id="dialog-channel-toggle"><button type="button" data-ch="local" class="' + (currentChannel !== 'online' ? 'active' : '') + '">' + label('Offline') + '</button><button type="button" data-ch="online" class="online-btn' + (currentChannel === 'online' ? ' active' : '') + '">' + label('Online') + '</button></div>';
+  }
   function buy() {
-    var d = state.selected; if (!d || d.variant !== query.variant) return; var max = d.maxQuantity, notice = simulationNotice(d, selectedPrice);
+    var d = state.selected; if (!d || d.variant !== query.variant) return;
+    var max = d.maxQuantity, dialogChannel = state.onlineEnabled && selectedChannel === 'online' ? 'online' : 'local';
+    var notice = simulationNotice(d, selectedPrice, dialogChannel);
     var noticeHtml = '<div id="dialog-sim-notice" class="dialog-notice"' + (notice ? '' : ' style="display:none"') + '>' + html(notice) + '</div>';
     var buyHint = d.simulatedSupply === false
       ? 'Stock fills immediately at this price or lower. Any remainder waits for a player or companion sale listing because this item has no simulated supply.'
       : d.simulationStatus === 'slow_black_cloud'
         ? 'Stock fills immediately at this price or lower. Any remainder fills from player or companion listings, or slowly from simulated traders.'
         : 'Stock fills immediately at this price or lower. Collect purchased items beside the order in My Orders. Any remainder waits as a preorder.';
-    openDialog('Buy / Place Order', itemHeader(d) + '<label for="unit-price">'+label('Unit price')+'</label><select id="unit-price">' + priceOptions(d) + '</select>' + quantity(max) + '<div class="cost">'+label('Reserved Kinah')+'<strong id="total-cost"></strong></div>' + noticeHtml + '<p style="font-size:14px;color:#b9cbd5;margin-top:9px">'+label(buyHint)+'</p>', function () { var q = quantityValue(max), price = +byId('unit-price').value; if (!q) return; if (q * price > state.balance) { byId('dialog-error').textContent = tr('Not enough Kinah in Market Warehouse.'); return; } act({ action: 'buy', variant: query.variant, quantity: q, price: price }); }, 'Buy / Place Order');
-    byId('unit-price').value = selectedPrice; bindMax(max); bindCost(false);
+    openDialog('Buy / Place Order', itemHeader(d) + channelToggleMarkup(dialogChannel) + '<label for="unit-price">'+label('Unit price')+'</label><select id="unit-price">' + priceOptions(d, false, dialogChannel) + '</select>' + quantity(max) + '<div class="cost">'+label('Reserved Kinah')+'<strong id="total-cost"></strong></div>' + noticeHtml + '<p style="font-size:14px;color:#b9cbd5;margin-top:9px">'+label(buyHint)+'</p>', function () {
+      var q = quantityValue(max), price = +byId('unit-price').value; if (!q) return;
+      if (q * price > state.balance) { byId('dialog-error').textContent = tr('Not enough Kinah in Market Warehouse.'); return; }
+      var payload = { action: 'buy', variant: query.variant, quantity: q, price: price, channel: dialogChannel };
+      if (dialogChannel === 'online' && query.variant.split(':').length > 3) payload.immediateOnly = '1';
+      act(payload);
+    }, 'Buy / Place Order');
+    byId('unit-price').value = selectedPrice; bindMax(max);
+    var recalc = bindCost(false, function () { return dialogChannel; });
+    if (byId('dialog-channel-toggle')) {
+      var btns = byId('dialog-channel-toggle').getElementsByTagName('button'), b;
+      for (b = 0; b < btns.length; b++) btns[b].onclick = function () {
+        dialogChannel = this.getAttribute('data-ch');
+        for (var k = 0; k < btns.length; k++) btns[k].className = (btns[k].getAttribute('data-ch') === 'online' ? 'online-btn' : '') + (btns[k] === this ? ' active' : '');
+        var cur = +byId('unit-price').value;
+        byId('unit-price').innerHTML = priceOptions(d, false, dialogChannel);
+        byId('unit-price').value = cur;
+        if (!byId('unit-price').value) byId('unit-price').selectedIndex = 0;
+        recalc();
+      };
+    }
   }
   function sell(i) {
-    var d = state.selected, max = Math.min(i.quantity, d.maxQuantity);
-    var highest=0,j; for(j=0;j<d.book.length;j++) if(d.book[j].side==='B' && bookQuantity(d.book[j])>0 && d.levels.indexOf(d.book[j].price)>=0) highest=Math.max(highest,d.book[j].price); if(highest) selectedPrice=highest;
-    openDialog('Register Sale', itemHeader(i) + '<label for="unit-price">'+label('Unit price')+'</label><select id="unit-price">' + priceOptions(d,true) + '</select>' + quantity(max,true) + '<div class="cost">'+label('Proceeds after tax')+'<strong id="total-cost"></strong></div><p style="font-size:14px;color:#b9cbd5;margin-top:9px">'+label('Waiting buyers fill immediately at this price or higher. Unsold items stay listed. Collect Kinah beside the order in My Orders. High-value listings enter a 15-minute registration queue.')+'</p>', function () { var q = quantityValue(max); if (q) act({ action: 'sell', object: i.object, variant: i.variant, quantity: q, price: byId('unit-price').value }); }, 'Register Sale');
-    byId('unit-price').value = selectedPrice; bindMax(max); bindCost(true);
+    var d = state.selected, max = Math.min(i.quantity, d.maxQuantity), dialogChannel = 'local';
+    var highest=0,j; for(j=0;j<d.book.length;j++) if(d.book[j].side==='B' && entryChannel(d.book[j])==='local' && bookQuantity(d.book[j])>0 && d.levels.indexOf(d.book[j].price)>=0) highest=Math.max(highest,d.book[j].price); if(highest) selectedPrice=highest;
+    openDialog('Register Sale', itemHeader(i) + channelToggleMarkup(dialogChannel) + '<label for="unit-price">'+label('Unit price')+'</label><select id="unit-price">' + priceOptions(d, true, dialogChannel) + '</select>' + quantity(max,true) + '<div class="cost">'+label('Proceeds after tax')+'<strong id="total-cost"></strong></div><p style="font-size:14px;color:#b9cbd5;margin-top:9px">'+label('Waiting buyers fill immediately at this price or higher. Unsold items stay listed. Collect Kinah beside the order in My Orders. High-value listings enter a 15-minute registration queue.')+'</p>', function () {
+      var q = quantityValue(max);
+      if (q) act({ action: 'sell', object: i.object, variant: i.variant, quantity: q, price: byId('unit-price').value, channel: dialogChannel });
+    }, 'Register Sale');
+    byId('unit-price').value = selectedPrice; bindMax(max);
+    var recalc = bindCost(true, function () { return dialogChannel; });
+    if (byId('dialog-channel-toggle')) {
+      var btns = byId('dialog-channel-toggle').getElementsByTagName('button'), b;
+      for (b = 0; b < btns.length; b++) btns[b].onclick = function () {
+        dialogChannel = this.getAttribute('data-ch');
+        for (var k = 0; k < btns.length; k++) btns[k].className = (btns[k].getAttribute('data-ch') === 'online' ? 'online-btn' : '') + (btns[k] === this ? ' active' : '');
+        var cur = +byId('unit-price').value;
+        byId('unit-price').innerHTML = priceOptions(d, true, dialogChannel);
+        byId('unit-price').value = cur;
+        if (!byId('unit-price').value) byId('unit-price').selectedIndex = 0;
+        recalc();
+      };
+    }
   }
-  function bindCost(sale) { function calculate() { var price = +byId('unit-price').value, qty = +byId('quantity').value, total = price * qty, rate = state.returnPercent === 84.5 ? 845 : 650; if(sale) total = Math.floor(total / 1000) * rate + Math.floor((total % 1000) * rate / 1000); byId('total-cost').textContent = amount(total); var available=sale ? demandAt(price) : stockAt(price), immediate=Math.min(available, Math.max(0,qty)); byId('dialog-confirm').textContent = tr(sale ? price>=20000000000 ? 'Queue Sale' : immediate>=qty ? 'Sell Now' : immediate ? 'Sell + List Rest' : 'List for Sale' : immediate>=qty ? 'Buy Now' : immediate ? 'Buy + Preorder Rest' : 'Place Buy Order'); if(!sale && byId('dialog-sim-notice')) { var n=simulationNotice(state.selected, price); byId('dialog-sim-notice').textContent=n; byId('dialog-sim-notice').style.display=n ? '' : 'none'; } } byId('quantity').oninput = calculate; byId('unit-price').onchange = calculate; calculate(); }
+  function bindCost(sale, getChannel) {
+    function calculate() {
+      var ch = getChannel ? getChannel() : 'local', price = +byId('unit-price').value, qty = +byId('quantity').value, total = price * qty, rate = state.returnPercent === 84.5 ? 845 : 650;
+      if(sale) total = Math.floor(total / 1000) * rate + Math.floor((total % 1000) * rate / 1000);
+      byId('total-cost').textContent = amount(total);
+      var available = sale ? demandAt(price, ch) : stockAt(price, ch), immediate = Math.min(available, Math.max(0, qty));
+      if (ch === 'online') {
+        byId('dialog-confirm').textContent = tr(sale ? (immediate >= qty ? 'Sell Online Now' : immediate ? 'Sell + List Online' : 'List Online') : (immediate >= qty ? 'Buy Online Now' : immediate ? 'Buy + Preorder Online' : 'Place Online Buy Order'));
+      } else {
+        byId('dialog-confirm').textContent = tr(sale ? price>=20000000000 ? 'Queue Sale' : immediate>=qty ? 'Sell Now' : immediate ? 'Sell + List Rest' : 'List for Sale' : immediate>=qty ? 'Buy Now' : immediate ? 'Buy + Preorder Rest' : 'Place Buy Order');
+      }
+      if(!sale && byId('dialog-sim-notice')) { var n=simulationNotice(state.selected, price, ch); byId('dialog-sim-notice').textContent=n; byId('dialog-sim-notice').style.display=n ? '' : 'none'; }
+    }
+    byId('quantity').oninput = calculate; byId('unit-price').onchange = calculate; calculate();
+    return calculate;
+  }
   function details(i) {
     var text = itemHeader(i) + '<p style="margin-top:12px">' + html(fmt('Lv. {level}', {level:i.level})) + ' · ' + label(gameTerm(i.race)) + ' · ' + i.volume / 10 + ' VT</p>', j, k;
     if (i.damage) text += '<p>' + html(fmt('Weapon damage {damage}', {damage:i.damage})) + '</p>'; if (i.sockets) text += '<p>' + html(fmt('Manastone sockets {count}', {count:i.sockets})) + '</p>';
@@ -471,7 +571,7 @@
     for (i = 0; i < state.orders.length; i++) {
       o = state.orders[i]; if (o.state !== 'OPEN' && o.state !== 'QUEUED' && !(o.collectQuantity > 0 || o.collectGross > 0)) continue;
       if (filter === 'B' || filter === 'S') { if (o.side !== filter) continue; } else if (filter === 'open' && o.state !== 'OPEN' && o.state !== 'QUEUED') continue;
-      text += '<div class="table-row order-row">' + image(o) + '<strong>' + html(orderName(o)) + '</strong><span class="state ' + o.state + '">' + label(o.side === 'B' ? 'Buy order' : 'Sale listing') + ' · ' + label(stateName(o.state)) + '</span><small>' + html(fmt('{remaining} remaining / {total} · {amount} each', {remaining:money(o.remaining), total:money(o.quantity), amount:amount(o.price)})) + (o.state === 'QUEUED' ? ' · ' + html(fmt('Registers {date}', {date:date(o.available_at)})) : ' · ' + date(o.created_at)) + '</small>' + '<div class="order-actions">' + (o.collectQuantity > 0 || o.collectGross > 0 ? '<button class="primary" data-collect="' + o.id + '">' + html(o.side === 'B' ? fmt('Collect Items ({count})', {count:money(o.collectQuantity)}) : tr('Collect Kinah')) + '</button>' : '<span>' + label(o.state === 'FILLED' ? 'Collected' : o.state === 'CANCELLED' ? 'Nothing to collect' : 'Awaiting trades') + '</span>') + (o.state === 'OPEN' || o.state === 'QUEUED' ? '<button data-cancel="' + o.id + '">'+label('Cancel')+'</button>' : '') + '</div>' + (o.collectGross > 0 ? '<small class="claim-info">' + html(fmt('{amount} ready after tax', {amount:amount(netProceeds(o.collectGross))})) + '</small>' : '') + '</div>';
+      text += '<div class="table-row order-row">' + image(o) + '<strong>' + html(orderName(o)) + '</strong><span class="state ' + o.state + '">' + label(o.side === 'B' ? 'Buy order' : 'Sale listing') + ' · ' + label(stateName(o.state)) + channelBadge(!!o.is_online, !!state.onlineEnabled) + '</span><small>' + html(fmt('{remaining} remaining / {total} · {amount} each', {remaining:money(o.remaining), total:money(o.quantity), amount:amount(o.price)})) + (o.state === 'QUEUED' ? ' · ' + html(fmt('Registers {date}', {date:date(o.available_at)})) : ' · ' + date(o.created_at)) + '</small>' + '<div class="order-actions">' + (o.collectQuantity > 0 || o.collectGross > 0 ? '<button class="primary" data-collect="' + o.id + '">' + html(o.side === 'B' ? fmt('Collect Items ({count})', {count:money(o.collectQuantity)}) : tr('Collect Kinah')) + '</button>' : '<span>' + label(o.state === 'FILLED' ? 'Collected' : o.state === 'CANCELLED' ? 'Nothing to collect' : 'Awaiting trades') + '</span>') + (o.state === 'OPEN' || o.state === 'QUEUED' ? '<button data-cancel="' + o.id + '">'+label('Cancel')+'</button>' : '') + '</div>' + (o.collectGross > 0 ? '<small class="claim-info">' + html(fmt('{amount} ready after tax', {amount:amount(netProceeds(o.collectGross))})) + '</small>' : '') + '</div>';
     }
     var changed = setMarkup('orders-list', text || '<p class="empty-list">'+label('No orders to display.')+'</p>');
     pagination('order-pagination','orderPage',state.orderPage,state.orderTotal);
@@ -484,7 +584,7 @@
   function renderHistory() {
     var filter = byId('history-filter').value, text = '', i, t;
     if (filter === 'collections') { for (i = 0; i < state.collections.length; i++) { t = state.collections[i]; text += '<div class="table-row"><strong>' + html(fmt('Collected {amount}', {amount:amount(t.net)})) + '</strong><small>' + html(fmt('Sale proceeds {gross} · Market tax {tax}', {gross:money(t.gross), tax:money(t.gross - t.net)})) + '</small><small>' + date(t.collected_at) + '</small></div>'; } }
-    else { for (i = 0; i < state.history.length; i++) { t = state.history[i]; if (filter !== 'all' && t.direction !== filter) continue; text += '<div class="table-row">' + image(t) + '<strong>' + html(orderName(t)) + '</strong><span class="state">' + label(t.direction) + ' · ' + money(t.quantity) + '</span><small>' + html(fmt('{unit} each · {total} total · {date}', {unit:amount(t.unit_price), total:amount(t.unit_price * t.quantity), date:date(t.traded_at)})) + '</small></div>'; } }
+    else { for (i = 0; i < state.history.length; i++) { t = state.history[i]; if (filter !== 'all' && t.direction !== filter) continue; text += '<div class="table-row">' + image(t) + '<strong>' + html(orderName(t)) + '</strong><span class="state">' + label(t.direction) + ' · ' + money(t.quantity) + channelBadge(!!t.is_online, !!state.onlineEnabled) + '</span><small>' + html(fmt('{unit} each · {total} total · {date}', {unit:amount(t.unit_price), total:amount(t.unit_price * t.quantity), date:date(t.traded_at)})) + '</small></div>'; } }
     setMarkup('history-list', text || '<p class="empty-list">'+label('No completed trades to display.')+'</p>');
     pagination('history-pagination','historyPage',state.historyPage,state.historyTotal);
   }
@@ -498,7 +598,7 @@
     var text='',i,o;
     for(i=0;i<state.notifications.length;i++) {
       o=state.notifications[i];
-      text+='<div class="table-row">'+image(o)+'<strong>'+html(orderName(o))+'</strong><span class="state">'+(o.direction ? label(o.direction)+' · '+html(fmt('{count} items',{count:money(o.remaining)})) : html(fmt('Registration queue · {count} items',{count:money(o.remaining)})))+'</span><small>'+html(fmt('{amount} each · {date}', {amount:amount(o.price), date:o.direction ? date(o.available_at) : fmt('Registers {date}', {date:date(o.available_at)})}))+'</small><button '+(o.direction ? 'data-order-notification="'+o.order_id+'"' : 'data-notification="'+html(o.variant)+'"')+'>'+label(o.direction ? 'My Orders' : 'View Item')+'</button></div>';
+      text+='<div class="table-row">'+image(o)+'<strong>'+html(orderName(o))+'</strong><span class="state">'+(o.direction ? label(o.direction)+' · '+html(fmt('{count} items',{count:money(o.remaining)})) : html(fmt('Registration queue · {count} items',{count:money(o.remaining)})))+channelBadge(!!o.is_online, !!state.onlineEnabled)+'</span><small>'+html(fmt('{amount} each · {date}', {amount:amount(o.price), date:o.direction ? date(o.available_at) : fmt('Registers {date}', {date:date(o.available_at)})}))+'</small><button '+(o.direction ? 'data-order-notification="'+o.order_id+'"' : 'data-notification="'+html(o.variant)+'"')+'>'+label(o.direction ? 'My Orders' : 'View Item')+'</button></div>';
     }
     if (!setMarkup('notifications-list',text||'<p class="empty-list">'+label('Purchase and sale notifications appear here when an order fills. High-value listings appear while awaiting registration.')+'</p>')) return;
     var buttons=byId('notifications-list').querySelectorAll('[data-notification]');

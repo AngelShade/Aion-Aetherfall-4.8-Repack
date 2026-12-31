@@ -57,7 +57,7 @@ final class PlayerBotSteelRake {
    CLAIMS.values().removeIf(c->c.until()<System.currentTimeMillis());
    Claim claim=CLAIMS.compute(npc.getObjectId(),(id,old)->old==null||old.bot()==bot.getObjectId()?new Claim(bot.getObjectId(),System.currentTimeMillis()+15000):old);
    if(claim.bot()!=bot.getObjectId())return false;
-   if(!PositionUtil.isInTalkRange(bot,npc))return navigation.approach(npc,2);
+   if(!PositionUtil.isInTalkRange(bot,npc) || !com.aionemu.gameserver.world.geo.GeoService.getInstance().canSee(bot,npc))return navigation.approach(npc,2);
    if(!DialogService.isInteractionAllowed(bot,npc)){CLAIMS.remove(npc.getObjectId(),claim);return false;}
    navigation.stop();npc.getController().onDialogRequest(bot);if(!bot.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.ACTION_ITEM_NPC))CLAIMS.remove(npc.getObjectId(),claim);return true;
   }),ENCOUNTER+5);

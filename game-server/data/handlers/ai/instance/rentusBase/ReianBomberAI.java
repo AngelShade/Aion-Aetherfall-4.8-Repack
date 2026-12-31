@@ -1,5 +1,6 @@
 package ai.instance.rentusBase;
 
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.aionemu.gameserver.ai.AIName;
@@ -25,6 +26,7 @@ import ai.GeneralNpcAI;
 public class ReianBomberAI extends GeneralNpcAI {
 
 	private AtomicBoolean hasArrivedBoss = new AtomicBoolean(false);
+	private Future<?> helpTask;
 	private int position = 1;
 
 	public ReianBomberAI(Npc owner) {
@@ -42,11 +44,11 @@ public class ReianBomberAI extends GeneralNpcAI {
 
 	@Override
 	protected void handleMoveArrived() {
-		int point = getOwner().getMoveController().getCurrentStep().getStepIndex();
+		var step = getOwner().getMoveController().getCurrentStep();
 		super.handleMoveArrived();
 		if (hasArrivedBoss.get()) {
 			startHelpEvent();
-		} else if (point == 7 && hasArrivedBoss.compareAndSet(false, true)) {
+		} else if (step != null && step.getStepIndex() == 7 && hasArrivedBoss.compareAndSet(false, true)) {
 			getSpawnTemplate().setWalkerId(null);
 			WalkManager.stopWalking(this);
 			startHelpEvent();
@@ -58,7 +60,8 @@ public class ReianBomberAI extends GeneralNpcAI {
 		setStateIfNot(AIState.IDLE);
 		setSubStateIfNot(AISubState.NONE);
 		SkillEngine.getInstance().getSkill(getOwner(), 19374, 60, getOwner()).useNoAnimationSkill();
-		ThreadPoolManager.getInstance().schedule(new Runnable() {
+		cancelHelpTask();
+		helpTask = ThreadPoolManager.getInstance().schedule(new Runnable() {
 
 			@Override
 			public void run() {
@@ -94,18 +97,35 @@ public class ReianBomberAI extends GeneralNpcAI {
 		}
 	}
 
+	private void cancelHelpTask() {
+		if (helpTask != null && !helpTask.isDone())
+			helpTask.cancel(true);
+	}
+
+	@Override
+	protected void handleDied() {
+		cancelHelpTask();
+		super.handleDied();
+	}
+
+	@Override
+	protected void handleDespawned() {
+		cancelHelpTask();
+		super.handleDespawned();
+	}
+
 	private void help(float x, float y, float z) {
 		WorldMapInstance instance = getPosition().getWorldMapInstance();
 		if (instance != null) {
 			for (Npc npc : instance.getNpcs(282530)) {
 				WorldPosition p = npc.getPosition();
-				if (p.getX() == x && p.getY() == y) {
+				if (Math.abs(p.getX() - x) < 2f && Math.abs(p.getY() - y) < 2f) {
 					deleteNpc(npc);
 				}
 			}
 			for (Npc npc : instance.getNpcs(282387)) {
 				WorldPosition p = npc.getPosition();
-				if (p.getX() == x && p.getY() == y) {
+				if (Math.abs(p.getX() - x) < 2f && Math.abs(p.getY() - y) < 2f) {
 					return;
 				}
 			}

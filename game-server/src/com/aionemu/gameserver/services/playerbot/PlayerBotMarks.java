@@ -96,7 +96,7 @@ public final class PlayerBotMarks {
  public static String mark(Player owner,List<PlayerBotSession> companions,String kind) {
   if(!PlayerBotConfig.MARKS)throw new IllegalArgumentException("Companion target marks are disabled on this server.");
   if(kind.equals("clear")){MARKS.remove(owner.getObjectId());return "Companion target marks cleared.";}
-  if(!(owner.getTarget() instanceof Npc npc) || !alive(npc) || !owner.isEnemy(npc))throw new IllegalArgumentException("Select a hostile monster to mark.");
+  if(!(owner.getTarget() instanceof Npc npc) || !alive(npc) || !owner.isEnemy(npc) || PlayerBotTargetEligibility.nonCombatProp(npc))throw new IllegalArgumentException("Select a hostile monster to mark.");
   if(!PositionUtil.isInRange(owner,npc,45))throw new IllegalArgumentException("The marked monster must be within 45m of you.");
   var marks=MARKS.computeIfAbsent(owner.getObjectId(),id->new Marks());
   switch(kind) {

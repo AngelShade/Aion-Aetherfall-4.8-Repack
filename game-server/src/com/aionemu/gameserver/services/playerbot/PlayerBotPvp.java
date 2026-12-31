@@ -154,7 +154,7 @@ final class PlayerBotPvp {
  }
  private static float[] computeAllyCentroid(Player bot,List<Player> party) {
   List<float[]> allies=new ArrayList<>(party.size());
-  for(var p:party)if(p!=null && p!=bot && p.isSpawned() && !p.isDead()
+  for(var p:party)if(p!=null && p!=bot && p.isSpawned() && !p.isDead() && !bot.isEnemy(p)
    && p.getWorldId()==bot.getWorldId() && p.getInstanceId()==bot.getInstanceId() && p.getRace()==bot.getRace())
    allies.add(new float[]{p.getX(),p.getY(),p.getZ()});
   return allyClusterCentroid(bot.getX(),bot.getY(),bot.getZ(),allies,25f);
@@ -194,7 +194,7 @@ final class PlayerBotPvp {
    && p.getWorldId()==bot.getWorldId() && p.getInstanceId()==bot.getInstanceId() && PositionUtil.isInRange(bot,p,40));
   var nearby=session.autonomous()?nearest(bot,nearbyCandidates,48):nearbyCandidates
    .sorted(Comparator.comparingDouble(p->PositionUtil.getDistance(bot,p))).limit(48).toList();
-  var allies=session.autonomous()?java.util.stream.Stream.concat(party.stream(),nearby.stream()
+  var allies=session.autonomous()?java.util.stream.Stream.concat(party.stream().filter(p->p==bot || !bot.isEnemy(p)),nearby.stream()
    .filter(p->p.getRace()==bot.getRace() && !bot.isEnemy(p))).distinct().toList():party;
   double friendly=power(bot),hostile=0;
   int enemyPlayers=0;
@@ -276,7 +276,7 @@ final class PlayerBotPvp {
     value+=dredgionTargetBonus(partyFocus,castingResurrect,castingHeal,enemyHealer,
      enemyHealerInCombat,ownHealerHp>=0,ownHealerHp,targetHp);
    } else {
-    boolean alliedFocus=party.stream().anyMatch(p->p!=bot && !p.isDead() && p.getTarget()==target && PositionUtil.isInRange(bot,p,40));
+    boolean alliedFocus=party.stream().anyMatch(p->p!=bot && !p.isDead() && !bot.isEnemy(p) && p.getTarget()==target && PositionUtil.isInRange(bot,p,40));
     value+=teamfightTargetBonus(partyFocus || alliedFocus,castingResurrect,castingHeal,enemyHealer,
      enemyHealerInCombat,ownHealerHp>=0,ownHealerHp,targetHp);
    }

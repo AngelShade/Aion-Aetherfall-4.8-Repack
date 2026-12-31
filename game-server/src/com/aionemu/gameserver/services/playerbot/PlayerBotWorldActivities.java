@@ -108,7 +108,7 @@ final class PlayerBotWorldActivities {
  private static List<Integer> vendors;
  private static synchronized List<Integer> grindTemplates(Player bot){
   return GRIND.computeIfAbsent(bot.getRace()+":"+bot.getLevel(),key->DataManager.NPC_DATA.getNpcData().stream().filter(n->levelSuitable(bot.getLevel(),n.getLevel())
-   && PlayerBotHunting.template(n) && !PlayerBotHunting.critter(n)
+   && PlayerBotHunting.template(n) && !PlayerBotHunting.critter(n) && !PlayerBotTargetEligibility.passiveObject(n)
    && (DataManager.TRIBE_RELATIONS_DATA.isHostileRelation(n.getTribe(),bot.getTribe()) || DataManager.TRIBE_RELATIONS_DATA.isAggressiveRelation(n.getTribe(),bot.getTribe())))
    .map(n->n.getTemplateId()).toList());
  }
@@ -200,7 +200,7 @@ final class PlayerBotWorldActivities {
  private static boolean goalPrey(Player bot,Npc n){var hunt=state(bot).goalHunt;return hunt!=null && hunt.place().npc()==n.getNpcId();}
  static Npc grind(Player bot) {
   List<Npc> choices=new ArrayList<>();
-  bot.getKnownList().forEachNpc(n->{if(PlayerBotTargetEligibility.visible(bot,n) && !n.isDead() && n.isSpawned() && n.getMaster()==n && !n.isFlag() && bot.isEnemy(n)
+  bot.getKnownList().forEachNpc(n->{if(PlayerBotTargetEligibility.visible(bot,n) && !PlayerBotTargetEligibility.passiveObject(n) && !n.isDead() && n.isSpawned() && n.getMaster()==n && !n.isFlag() && bot.isEnemy(n)
    && n.getWorldId()==bot.getWorldId() && n.getInstanceId()==bot.getInstanceId() && levelSuitable(bot.getLevel(),n.getLevel())
    && (PlayerBotHunting.template(n.getObjectTemplate()) && !PlayerBotHunting.critter(n.getObjectTemplate()) || goalPrey(bot,n)) && PlayerBotHunting.opportunistic(state(bot).goal,n.getNpcId())
    && n.getAggroList().stream().findAny().isEmpty() && PositionUtil.isInRange(bot,n,25) && GeoService.getInstance().canSee(bot,n))choices.add(n);});

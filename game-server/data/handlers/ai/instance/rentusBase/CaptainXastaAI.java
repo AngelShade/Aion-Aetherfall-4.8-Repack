@@ -32,6 +32,8 @@ public class CaptainXastaAI extends AggressiveNpcAI {
 
 	private boolean canThink = true;
 	private Future<?> phaseTask;
+	private Future<?> helperTask;
+	private Future<?> sanctuaryTask;
 	private AtomicBoolean isHome = new AtomicBoolean(true);
 
 	public CaptainXastaAI(Npc owner) {
@@ -56,13 +58,20 @@ public class CaptainXastaAI extends AggressiveNpcAI {
 		}
 	}
 
-	private void cancelPhaseTask() {
-		if (phaseTask != null && !phaseTask.isDone()) {
-			phaseTask.cancel(true);
+	private void cancelTask(Future<?> task) {
+		if (task != null && !task.isDone()) {
+			task.cancel(true);
 		}
 	}
 
+	private void cancelPhaseTask() {
+		cancelTask(phaseTask);
+		cancelTask(helperTask);
+		cancelTask(sanctuaryTask);
+	}
+
 	private void startPhaseTask(final NpcAI ai) {
+		cancelPhaseTask();
 		phaseTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(new Runnable() {
 
 			@Override
@@ -72,8 +81,7 @@ public class CaptainXastaAI extends AggressiveNpcAI {
 				} else {
 					canThink = false;
 					EmoteManager.emoteStopAttacking(getOwner());
-					getSpawnTemplate().setWalkerId("B186C8F43FF13FDD50FA9483B7D8C2BEABAE7F5C");
-					WalkManager.startWalking(ai);
+					getMoveController().moveToPoint(getSpawnTemplate().getX(), getSpawnTemplate().getY(), getSpawnTemplate().getZ());
 					startRun(getOwner());
 					spawnHelpers(ai);
 					startSanctuaryEvent();
@@ -107,7 +115,8 @@ public class CaptainXastaAI extends AggressiveNpcAI {
 	}
 
 	private void startSanctuaryEvent() {
-		ThreadPoolManager.getInstance().schedule(new Runnable() {
+		cancelTask(sanctuaryTask);
+		sanctuaryTask = ThreadPoolManager.getInstance().schedule(new Runnable() {
 
 			@Override
 			public void run() {
@@ -141,21 +150,29 @@ public class CaptainXastaAI extends AggressiveNpcAI {
 	}
 
 	private void spawnHelpers(final NpcAI ai) {
-		ThreadPoolManager.getInstance().schedule(new Runnable() {
+		cancelTask(helperTask);
+		helperTask = ThreadPoolManager.getInstance().schedule(new Runnable() {
 
 			@Override
 			public void run() {
 				if (!isDead()) {
 					PacketSendUtility.broadcastMessage(getOwner(), 1500389);
 					SkillEngine.getInstance().getSkill(getOwner(), 19968, 60, getOwner()).useNoAnimationSkill();
-					Npc npc1 = (Npc) spawn(282604, 263f, 537f, 203f, (byte) 0);
-					Npc npc2 = (Npc) spawn(282604, 186f, 555f, 203f, (byte) 0);
-					npc1.getSpawn().setWalkerId("30028000014");
-					WalkManager.startWalking((NpcAI) npc1.getAi());
-					npc2.getSpawn().setWalkerId("30028000015");
-					WalkManager.startWalking((NpcAI) npc2.getAi());
-					startRun(npc1);
-					startRun(npc2);
+					if (getOwner().getX() < 290f) {
+						Npc npc1 = (Npc) spawn(282604, 263f, 537f, 203f, (byte) 0);
+						Npc npc2 = (Npc) spawn(282604, 186f, 555f, 203f, (byte) 0);
+						npc1.getSpawn().setWalkerId("30028000014");
+						WalkManager.startWalking((NpcAI) npc1.getAi());
+						npc2.getSpawn().setWalkerId("30028000015");
+						WalkManager.startWalking((NpcAI) npc2.getAi());
+						startRun(npc1);
+						startRun(npc2);
+					} else {
+						Npc npc1 = (Npc) spawn(282604, getOwner().getX() + 8f, getOwner().getY() + 6f, getOwner().getZ(), (byte) 0);
+						Npc npc2 = (Npc) spawn(282604, getOwner().getX() - 8f, getOwner().getY() - 6f, getOwner().getZ(), (byte) 0);
+						startRun(npc1);
+						startRun(npc2);
+					}
 				}
 			}
 
@@ -189,21 +206,28 @@ public class CaptainXastaAI extends AggressiveNpcAI {
 			PacketSendUtility.broadcastMessage(getOwner(), 1500391);
 			final WorldMapInstance instance = getPosition().getWorldMapInstance();
 			if (instance != null) {
-				final Npc ariana = instance.getNpc(799668);
+				Npc existingAriana = instance.getNpc(799668);
+				final Npc ariana = existingAriana != null ? existingAriana : (Npc) spawn(799668, 239.88f, 604.82f, 178.48f, (byte) 0);
 				if (ariana != null) {
 					ariana.getEffectController().removeEffect(19921);
 					ThreadPoolManager.getInstance().schedule(() -> {
-						ariana.getSpawn().setWalkerId("30028000016");
-						WalkManager.startWalking((NpcAI) ariana.getAi());
+						if (!ariana.isDead() && ariana.isSpawned()) {
+							ariana.getSpawn().setWalkerId("30028000016");
+							WalkManager.startWalking((NpcAI) ariana.getAi());
+						}
 					}, 1000);
 					PacketSendUtility.broadcastMessage(ariana, 1500415, 4000);
 					PacketSendUtility.broadcastMessage(ariana, 1500416, 13000);
 					ThreadPoolManager.getInstance().schedule(() -> {
-						SkillEngine.getInstance().getSkill(ariana, 19358, 60, ariana).useNoAnimationSkill();
+						if (!ariana.isDead() && ariana.isSpawned())
+							SkillEngine.getInstance().getSkill(ariana, 19358, 60, ariana).useNoAnimationSkill();
 						instance.setDoorState(145, true);
 						deleteNpcs(instance.getNpcs(701156));
 						ThreadPoolManager.getInstance().schedule(() -> ariana.getController().deleteIfAliveOrCancelRespawn(), 13000);
 					}, 13000);
+				} else {
+					instance.setDoorState(145, true);
+					deleteNpcs(instance.getNpcs(701156));
 				}
 			}
 		}

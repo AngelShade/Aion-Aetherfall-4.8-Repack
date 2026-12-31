@@ -63,7 +63,10 @@ public class SiegeService {
 	private final Map<Integer, ArtifactLocation> artifacts;
 	private final Map<Integer, FortressLocation> fortresses;
 	private final Map<Integer, OutpostLocation> outposts;
+	private final Map<Integer, SourceLocation> sources;
 	private final Map<Integer, SiegeLocation> locations;
+	private final Map<Integer, VisibleObject> tiamarantaPortals = new ConcurrentHashMap<>();
+	private boolean cl, cr, tl, tr;
 	private AgentLocation agent;
 	private Date nextStateUpdateTime;
 	private Set<Player> rvrEventPlayers = new HashSet<>();
@@ -77,15 +80,17 @@ public class SiegeService {
 			artifacts = DataManager.SIEGE_LOCATION_DATA.getArtifacts();
 			fortresses = DataManager.SIEGE_LOCATION_DATA.getFortress();
 			outposts = DataManager.SIEGE_LOCATION_DATA.getOutpost();
+			sources = DataManager.SIEGE_LOCATION_DATA.getSources();
 			locations = DataManager.SIEGE_LOCATION_DATA.getSiegeLocations();
 			agent = DataManager.SIEGE_LOCATION_DATA.getAgentLoc();
 			SiegeDAO.loadSiegeLocations(locations);
-			log.info("SiegeService initialized with {} fortresses, {} outposts, {} artifacts and {} agent location(s)", fortresses.size(), outposts.size(), artifacts.size(),
-				agent != null ? 1 : 0);
+			log.info("SiegeService initialized with {} fortresses, {} outposts, {} sources, {} artifacts and {} agent location(s)", fortresses.size(), outposts.size(),
+				sources.size(), artifacts.size(), agent != null ? 1 : 0);
 		} else {
 			artifacts = Collections.emptyMap();
 			fortresses = Collections.emptyMap();
 			outposts = Collections.emptyMap();
+			sources = Collections.emptyMap();
 			locations = Collections.emptyMap();
 			log.info("Sieges are disabled in config");
 		}
@@ -115,10 +120,18 @@ public class SiegeService {
 			spawnNpcs(o.getLocationId(), o.getRace(), SiegeModType.PEACE);
 		}
 
+		// spawn Tiamaranta source protectors...
+		for (SourceLocation s : getSources().values()) {
+			spawnNpcs(s.getLocationId(), s.getRace(), SiegeModType.PEACE);
+		}
+
 		// spawn artifacts
 		for (ArtifactLocation a : getStandaloneArtifacts()) {
 			spawnNpcs(a.getLocationId(), a.getRace(), SiegeModType.PEACE);
 		}
+
+		if (!sources.isEmpty())
+			updateTiamarantaRiftsStatus(false, true);
 
 		// initialize siege schedule
 		SiegeSchedules siegeSchedules = SiegeSchedules.load();
@@ -197,7 +210,9 @@ public class SiegeService {
 	}
 
 	public void checkSiegeStart(final int locationId) {
-		if (agent.getLocationId() == locationId)
+		if (agent != null && agent.getLocationId() == locationId)
+			startSiege(locationId);
+		else if (sources.containsKey(locationId))
 			startSiege(locationId);
 		else
 			startPreparations(locationId);
@@ -397,6 +412,14 @@ public class SiegeService {
 		return outposts.get(id);
 	}
 
+	public Map<Integer, SourceLocation> getSources() {
+		return sources;
+	}
+
+	public SourceLocation getSource(int id) {
+		return sources.get(id);
+	}
+
 	public Map<Integer, FortressLocation> getFortresses() {
 		return fortresses;
 	}
@@ -462,6 +485,8 @@ public class SiegeService {
 			return new FortressSiege(fortresses.get(siegeLocationId));
 		else if (outposts.containsKey(siegeLocationId))
 			return new OutpostSiege(outposts.get(siegeLocationId));
+		else if (sources.containsKey(siegeLocationId))
+			return new SourceSiege(sources.get(siegeLocationId));
 		else if (artifacts.containsKey(siegeLocationId))
 			return new ArtifactSiege(artifacts.get(siegeLocationId));
 		else if (agent != null && agent.getLocationId() == siegeLocationId)
@@ -555,6 +580,63 @@ public class SiegeService {
 		});
 	}
 
+	public void updateTiamarantaRiftsStatus(boolean isPreparation, boolean isSync) {
+		int sourceState = 0;
+		int aSources = 0;
+		int eSources = 0;
+		if (isPreparation) {
+			deSpawnTiamarantaPortals();
+		} else {
+			for (SourceLocation source : getSources().values()) {
+				sourceState += source.isVulnerable() ? 0 : 1;
+				if (source.getRace() == SiegeRace.ASMODIANS)
+					aSources++;
+				else if (source.getRace() == SiegeRace.ELYOS)
+					eSources++;
+			}
+			// Keep Eye accessible whenever all 4 sources are settled (open both sides if Balaur holds all 4 on fresh boot).
+			if (sourceState == 4) {
+				deSpawnTiamarantaPortals();
+				if (eSources == 0 && aSources == 0) {
+					cl = cr = tl = tr = true;
+				} else {
+					cl = eSources >= 2;
+					cr = aSources >= 2;
+					tl = cl;
+					tr = cr;
+				}
+				spawnTiamarantaPortals(cl, cr, tl, tr);
+			}
+		}
+		PacketSendUtility.broadcastToWorld(new SM_RIFT_ANNOUNCE(cl, cr, tl, tr));
+	}
+
+	private void spawnTiamarantaPortals(boolean centerLeft, boolean centerRight, boolean topLeft, boolean topRight) {
+		spawnTiamarantaPortal(centerLeft, 701286, 1524.450f, 1250.425f, 247.048f, (byte) 60, 1594);
+		spawnTiamarantaPortal(centerRight, 701287, 1526.465f, 1784.999f, 250.436f, (byte) 60, 2282);
+		spawnTiamarantaPortal(topLeft, 701288, 116.665f, 1543.754f, 295.997f, (byte) 0, 681);
+		spawnTiamarantaPortal(topRight, 701289, 117.260f, 1929.155f, 295.691f, (byte) 0, 680);
+	}
+
+	private void spawnTiamarantaPortal(boolean spawn, int npcId, float x, float y, float z, byte h, int staticId) {
+		if (!spawn)
+			return;
+		SpawnTemplate template = SpawnEngine.newSingleTimeSpawn(600030000, npcId, x, y, z, h);
+		template.setStaticId(staticId);
+		VisibleObject obj = SpawnEngine.spawnObject(template, 1);
+		if (obj != null)
+			tiamarantaPortals.put(npcId, obj);
+	}
+
+	private void deSpawnTiamarantaPortals() {
+		for (VisibleObject portal : tiamarantaPortals.values()) {
+			if (portal != null)
+				portal.getController().deleteIfAliveOrCancelRespawn();
+		}
+		tiamarantaPortals.clear();
+		cl = cr = tl = tr = false;
+	}
+
 	public void broadcastStatusAndUpdate(OutpostLocation outpost, boolean oldSilentraState) {
 		SM_SYSTEM_MESSAGE info = null;
 		if (oldSilentraState != outpost.isSilenteraAllowed()) {
@@ -608,6 +690,8 @@ public class SiegeService {
 			PacketSendUtility.sendPacket(player, new SM_SIEGE_LOCATION_INFO());
 			PacketSendUtility.sendPacket(player, new SM_AFTER_SIEGE_LOCINFO_475());
 			PacketSendUtility.sendPacket(player, new SM_RIFT_ANNOUNCE(getOutpost(3111).isSilenteraAllowed(), getOutpost(2111).isSilenteraAllowed()));
+			if (!sources.isEmpty())
+				PacketSendUtility.sendPacket(player, new SM_RIFT_ANNOUNCE(cl, cr, tl, tr));
 		}
 	}
 

@@ -49,7 +49,7 @@ public class ImprisonedReianAI extends GeneralNpcAI {
 	protected void handleMoveArrived() {
 		RouteStep step = getOwner().getMoveController().getCurrentStep();
 		super.handleMoveArrived();
-		if (template.getRouteSteps().size() - 4 == step.getStepIndex()) {
+		if (template != null && step != null && template.getRouteSteps().size() - 4 == step.getStepIndex()) {
 			getSpawnTemplate().setWalkerId(null);
 			WalkManager.stopWalking(this);
 			AIActions.deleteOwner(this);

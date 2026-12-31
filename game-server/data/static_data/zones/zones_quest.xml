@@ -1144,4 +1144,26 @@
     <zone mapid="710010000" name="HOUSING_DF_EVENT_SENSORYAREA_206235_1_710010000" area_type="SPHERE" zone_type="SUB">
         <sphere x="1044.1752" y="1537.2972" z="102.43755" r="10.0"/>
     </zone>
+    <!-- Restored 4.7.5 quest sensory areas -->
+    <zone mapid="600030000" name="LDF4B_SENSORYAREA_Q14081_206351_6_600030000" area_type="SPHERE" zone_type="SUB">
+        <sphere x="2668.519" y="2362.5115" z="323.11194" r="10.0"/>
+    </zone>
+    <zone mapid="600050000" name="LDF5A_SENSORYAREA_Q20084_206285_3_600050000" area_type="SPHERE" zone_type="SUB">
+        <sphere x="2642.5876" y="322.96738" z="264.8002" r="10.0"/>
+    </zone>
+    <zone mapid="600050000" name="LDF5A_SENSORYAREA_Q10084_206284_4_600050000" area_type="SPHERE" zone_type="SUB">
+        <sphere x="2683.203" y="2796.187" z="264.8002" r="10.0"/>
+    </zone>
+    <zone mapid="600050000" name="LDF5A_SENSORYAREA_Q22566_206323_11_600050000" area_type="SPHERE" zone_type="SUB">
+        <sphere x="2027.0468" y="208.91953" z="189.16655" r="10.0"/>
+    </zone>
+    <zone mapid="600060000" name="LDF5B_SENSORYAREA_Q13337_206321_2_600060000" area_type="SPHERE" zone_type="SUB">
+        <sphere x="1373.2601" y="1960.4716" z="200.98836" r="10.0"/>
+    </zone>
+    <zone mapid="600070000" name="LDF5_UNDER_SENSORYAREA_Q13616_206327_2_600070000" area_type="SPHERE" zone_type="SUB">
+        <sphere x="608.5643" y="1234.3456" z="511.7597" r="10.0"/>
+    </zone>
+    <zone mapid="600070000" name="LDF5_UNDER_SENSORYAREA_Q23616_206328_3_600070000" area_type="SPHERE" zone_type="SUB">
+        <sphere x="704.9841" y="226.32529" z="508.04504" r="10.0"/>
+    </zone>
 </zones>

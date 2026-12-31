@@ -59,7 +59,7 @@ public class RentusBaseInstance extends GeneralInstanceHandler {
 				break;
 			case 217311: // Kuhara
 				spawn(219215, 141.54f, 255.06f, 213f, (byte) 25);
-				instance.setDoorState(43, false);
+				instance.setDoorState(43, true);
 				instance.setDoorState(150, true);
 				npc.getController().delete();
 				break;
@@ -72,9 +72,11 @@ public class RentusBaseInstance extends GeneralInstanceHandler {
 				spawn(730520, 193.6f, 436.5f, 262f, (byte) 86); // rentus base exit
 				spawn(833047, 195.48f, 413.87f, 260.97f, (byte) 27); // rentus supplies storage box
 				Npc ariana = (Npc) spawn(799670, 183.736f, 391.392f, 260.571f, (byte) 26);
-				PacketSendUtility.broadcastMessage(ariana, 1500417, 5000);
-				PacketSendUtility.broadcastMessage(ariana, 1500418, 8000);
-				PacketSendUtility.broadcastMessage(ariana, 1500419, 11000);
+				if (ariana != null) {
+					PacketSendUtility.broadcastMessage(ariana, 1500417, 5000);
+					PacketSendUtility.broadcastMessage(ariana, 1500418, 8000);
+					PacketSendUtility.broadcastMessage(ariana, 1500419, 11000);
+				}
 				spawnEndEvent(800227, "3002800003", 2000);
 				spawnEndEvent(800227, "3002800004", 2000);
 				spawnEndEvent(800228, "3002800007", 4000);
@@ -196,8 +198,10 @@ public class RentusBaseInstance extends GeneralInstanceHandler {
 			if (player.getRace() == Race.ELYOS) {
 				for (int npcId = 702677; npcId <= 702682; npcId++) {
 					Npc npc = getNpc(npcId);
-					spawn(npcId + 6, npc.getX(), npc.getY(), npc.getZ(), npc.getHeading(), npc.getSpawn().getStaticId());
-					npc.getController().delete();
+					if (npc != null) {
+						spawn(npcId + 6, npc.getX(), npc.getY(), npc.getZ(), npc.getHeading(), npc.getSpawn().getStaticId());
+						npc.getController().delete();
+					}
 				}
 			}
 		}

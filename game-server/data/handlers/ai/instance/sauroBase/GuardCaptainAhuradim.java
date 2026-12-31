@@ -1,5 +1,7 @@
 package ai.instance.sauroBase;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -22,7 +24,7 @@ public class GuardCaptainAhuradim extends AggressiveNpcAI implements HpPhases.Ph
 	private final HpPhases hpPhases = new HpPhases(100, 75, 50, 25);
 	private AtomicBoolean started = new AtomicBoolean();
 	private int[] generators = new int[]{284437, 284445, 284446};
-	private volatile Future<?> scheduledTask;
+	private final List<Future<?>> scheduledTasks = new ArrayList<>();
 
 	public GuardCaptainAhuradim(Npc owner) {
 		super(owner);
@@ -48,21 +50,33 @@ public class GuardCaptainAhuradim extends AggressiveNpcAI implements HpPhases.Ph
 		}
 	}
 
+	private void trackTask(Future<?> task) {
+		synchronized (scheduledTasks) {
+			scheduledTasks.removeIf(t -> t == null || t.isDone() || t.isCancelled());
+			if (task != null)
+				scheduledTasks.add(task);
+		}
+	}
+
 	private void startGeneratorTask() {
-		scheduledTask = ThreadPoolManager.getInstance().schedule(() -> {
-			if (hpPhases.getCurrentPhase() > 0 && !getOwner().getEffectController().hasAbnormalEffect(21191)) {
+		trackTask(ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isDead() && getOwner().isSpawned() && hpPhases.getCurrentPhase() > 0
+				&& !getOwner().getEffectController().hasAbnormalEffect(21191)) {
 				getPosition().getWorldMapInstance().getNpcs(284437).forEach(generator -> {
+					if (generator.isDead() || !generator.isSpawned())
+						return;
 					generator.setTarget(getOwner());
 					PacketSendUtility.broadcastMessage(generator, 1501014);
-					scheduledTask = ThreadPoolManager.getInstance().schedule(() -> {
-						if (hpPhases.getCurrentPhase() > 0 && !generator.isDead()) {
+					trackTask(ThreadPoolManager.getInstance().schedule(() -> {
+						if (!isDead() && getOwner().isSpawned() && hpPhases.getCurrentPhase() > 0
+							&& generator.isSpawned() && !generator.isDead()) {
 							PacketSendUtility.broadcastMessage(generator, 1501015);
 							SkillEngine.getInstance().getSkill(generator, 21200, 1, generator).useWithoutPropSkill();
 						}
-					}, 15 * 1000);
+					}, 15 * 1000));
 				});
 			}
-		}, 40 * 1000);
+		}, 40 * 1000));
 	}
 
 	@Override
@@ -75,8 +89,12 @@ public class GuardCaptainAhuradim extends AggressiveNpcAI implements HpPhases.Ph
 	}
 
 	private void cancelTasks() {
-		if (scheduledTask != null) {
-			scheduledTask.cancel(false);
+		synchronized (scheduledTasks) {
+			for (Future<?> task : scheduledTasks) {
+				if (task != null)
+					task.cancel(false);
+			}
+			scheduledTasks.clear();
 		}
 	}
 
@@ -85,6 +103,12 @@ public class GuardCaptainAhuradim extends AggressiveNpcAI implements HpPhases.Ph
 		super.handleBackHome();
 		hpPhases.reset();
 		cancelTasks();
+	}
+
+	@Override
+	protected void handleDespawned() {
+		cancelTasks();
+		super.handleDespawned();
 	}
 
 	@Override

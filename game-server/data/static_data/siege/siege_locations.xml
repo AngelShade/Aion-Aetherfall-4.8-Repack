@@ -685,4 +685,101 @@
 		<legion_reward item_id="186000096" item_count="50" />
 		<siege_related_bases ids="4601 4602 4603 4604 4611 4612 4613 4614 4621 4622 4623 4624 4625 4626 4627 4628" />
 	</siege_location>
+	<!-- Restored 4.7.5 Tiamaranta sources/artifacts & Katalam/Danaria fortresses -->
+	<siege_location id="4011" type="SOURCE" world="600030000" name_id="804123" siege_duration="1800">
+		<siege_reward top="11" item_id="186000147" item_count="2" />
+		<siege_reward top="22" item_id="186000147" item_count="1" />
+		<siege_reward top="33" item_id="186000147" item_count="1" />
+		<siege_reward top="200" item_id="186000096" item_count="2" />
+	</siege_location>
+	<siege_location id="4012" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12124" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4013" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12125" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4021" type="SOURCE" world="600030000" name_id="804127" siege_duration="1800">
+		<siege_reward top="11" item_id="186000147" item_count="2" />
+		<siege_reward top="22" item_id="186000147" item_count="1" />
+		<siege_reward top="33" item_id="186000147" item_count="1" />
+		<siege_reward top="200" item_id="186000096" item_count="2" />
+	</siege_location>
+	<siege_location id="4022" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12126" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4023" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12127" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4031" type="SOURCE" world="600030000" name_id="804131" siege_duration="1800">
+		<siege_reward top="11" item_id="186000147" item_count="2" />
+		<siege_reward top="22" item_id="186000147" item_count="1" />
+		<siege_reward top="33" item_id="186000147" item_count="1" />
+		<siege_reward top="200" item_id="186000096" item_count="2" />
+	</siege_location>
+	<siege_location id="4032" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12128" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4033" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12129" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4041" type="SOURCE" world="600030000" name_id="804135" siege_duration="1800">
+		<siege_reward top="11" item_id="186000147" item_count="2" />
+		<siege_reward top="22" item_id="186000147" item_count="1" />
+		<siege_reward top="33" item_id="186000147" item_count="1" />
+		<siege_reward top="200" item_id="186000096" item_count="2" />
+	</siege_location>
+	<siege_location id="4042" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12130" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4043" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12131" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4051" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12132" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4052" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12133" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="4053" type="ARTIFACT" world="600030000">
+		<artifact_activation count="1" skill="12134" cd="300" item_id="188020001" />
+	</siege_location>
+	<siege_location id="5011" type="FORTRESS" world="600050000" name_id="807221" occupy_count="2" siege_duration="2400" influence="7">
+		<siege_reward top="11" gp_win="300" gp_defeat="150" item_id="188052363" item_count="1" />
+		<siege_reward top="22" gp_win="250" gp_defeat="125" item_id="188052364" item_count="1" />
+		<siege_reward top="33" gp_win="200" gp_defeat="100" item_id="188052365" item_count="1" />
+		<siege_reward top="200" gp_win="100" gp_defeat="50" item_id="188052366" item_count="1" />
+		<legion_reward item_id="186000242" item_count="1" />
+		<legion_reward item_id="188052376" item_count="1" />
+		<legion_reward item_id="188052377" item_count="1" />
+		<legion_reward item_id="190000079" item_count="1" />
+		<merc_zone id="1" costs="16" cooldown="900" msg_id="1401864" announce_id="1401828" />
+		<merc_zone id="2" costs="8" cooldown="900" msg_id="1401865" announce_id="1401829" />
+		<merc_zone id="3" costs="16" cooldown="900" msg_id="1401866" announce_id="1401830" />
+	</siege_location>
+	<siege_location id="6011" type="FORTRESS" world="600060000" name_id="807225" occupy_count="2" siege_duration="2400" influence="7">
+		<siege_reward top="11" gp_win="300" gp_defeat="150" item_id="188052367" item_count="1" />
+		<siege_reward top="22" gp_win="250" gp_defeat="125" item_id="188052368" item_count="1" />
+		<siege_reward top="33" gp_win="200" gp_defeat="100" item_id="188052369" item_count="1" />
+		<siege_reward top="200" gp_win="100" gp_defeat="50" item_id="188052370" item_count="1" />
+		<legion_reward item_id="186000242" item_count="1" />
+		<legion_reward item_id="188052378" item_count="1" />
+		<legion_reward item_id="188052379" item_count="1" />
+		<legion_reward item_id="187000118" item_count="1" />
+		<merc_zone id="1" costs="14" cooldown="900" msg_id="1401867" announce_id="1401831" />
+		<merc_zone id="2" costs="10" cooldown="900" msg_id="1401868" announce_id="1401832" />
+		<merc_zone id="3" costs="10" cooldown="900" msg_id="1401869" announce_id="1401833" />
+	</siege_location>
+	<siege_location id="6021" type="FORTRESS" world="600060000" name_id="807229" occupy_count="2" siege_duration="2400" influence="7">
+		<siege_reward top="11" gp_win="300" gp_defeat="150" item_id="188052371" item_count="1" />
+		<siege_reward top="22" gp_win="250" gp_defeat="125" item_id="188052372" item_count="1" />
+		<siege_reward top="33" gp_win="200" gp_defeat="100" item_id="188052373" item_count="1" />
+		<siege_reward top="200" gp_win="100" gp_defeat="50" item_id="188052374" item_count="1" />
+		<legion_reward item_id="186000242" item_count="1" />
+		<legion_reward item_id="188052380" item_count="1" />
+		<legion_reward item_id="188052381" item_count="1" />
+		<legion_reward item_id="125003501" item_count="1" />
+		<merc_zone id="1" costs="12" cooldown="900" msg_id="1401870" announce_id="1401834" />
+		<merc_zone id="2" costs="20" cooldown="900" msg_id="1401871" announce_id="1401835" />
+		<merc_zone id="3" costs="12" cooldown="900" msg_id="1401872" announce_id="1401836" />
+	</siege_location>
 </siege_locations>

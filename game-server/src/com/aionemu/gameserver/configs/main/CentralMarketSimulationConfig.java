@@ -34,4 +34,10 @@ public class CentralMarketSimulationConfig {
 	public static int LOW_PRICE_DEMAND;
 	@Property(key="gameserver.central.market.simulation.high_price_demand_percent", defaultValue="10")
 	public static int HIGH_PRICE_DEMAND;
+	@Property(key="gameserver.central.market.online.enabled", defaultValue="false")
+	public static boolean ONLINE_ENABLED = false;
+	@Property(key="gameserver.central.market.online.url", defaultValue="https://aetherfall-website.vercel.app")
+	public static String ONLINE_URL = "https://aetherfall-website.vercel.app";
+	@Property(key="gameserver.central.market.online.label", defaultValue="")
+	public static String ONLINE_LABEL = "";
 }

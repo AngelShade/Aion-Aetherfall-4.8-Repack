@@ -156,7 +156,8 @@ final class PlayerBotBattlegroundPlay {
    if(!use(f,npc.getNpcId()) && !bot.isEnemy(npc))continue;
    int value=value(f,bot,npc);if(value<=0)continue;
    Long skip=SKIP.get(key(bot.getObjectId(),npc.getObjectId()));if(skip!=null && now<skip)continue;
-   double s=score(value,PositionUtil.getDistance(bot,npc),playerOnIt(bot,npc));
+   double zGap=Math.abs(bot.getZ()-npc.getZ());
+   double s=score(value,PositionUtil.getDistance(bot,npc)+zGap*3.0,playerOnIt(bot,npc));
    if(s>top){top=s;best=npc;}
   }
   return best;

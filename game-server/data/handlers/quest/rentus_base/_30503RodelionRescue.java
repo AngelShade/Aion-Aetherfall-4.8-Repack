@@ -2,6 +2,7 @@ package quest.rentus_base;
 
 import static com.aionemu.gameserver.model.DialogAction.*;
 
+import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.questEngine.handlers.AbstractQuestHandler;
 import com.aionemu.gameserver.questEngine.model.QuestEnv;
@@ -50,6 +51,9 @@ public class _30503RodelionRescue extends AbstractQuestHandler {
 						changeQuestStep(env, 0, 0, true);
 						return closeDialogWindow(env);
 				}
+			} else if (targetId == 701097 && dialogActionId == USE_OBJECT && env.getVisibleObject() instanceof Npc npc) {
+				npc.getController().delete();
+				return true;
 			}
 		} else if (qs.getStatus() == QuestStatus.REWARD) {
 			if (targetId == 205438) {

@@ -51,4 +51,24 @@
 	<base_location id="6111" type="STAINED" color="GREEN" world="600100000" />
 	<base_location id="6112" type="STAINED" color="YELLOW" world="600100000" />
 	<base_location id="6113" type="CASUAL" world="600100000" />
+	<!-- Restored 4.7.5 Katalam & Danaria bases -->
+	<base_location id="6050" type="CASUAL" world="600050000" />
+	<base_location id="6051" type="CASUAL" world="600050000" />
+	<base_location id="6052" type="CASUAL" world="600050000" />
+	<base_location id="6053" type="CASUAL" world="600050000" />
+	<base_location id="6054" type="CASUAL" world="600050000" />
+	<base_location id="6055" type="CASUAL" world="600050000" />
+	<base_location id="6056" type="CASUAL" world="600050000" />
+	<base_location id="6057" type="CASUAL" world="600050000" />
+	<base_location id="6058" type="CASUAL" world="600050000" />
+	<base_location id="6060" type="CASUAL" world="600060000" />
+	<base_location id="6061" type="CASUAL" world="600060000" />
+	<base_location id="6062" type="CASUAL" world="600060000" />
+	<base_location id="6063" type="CASUAL" world="600060000" />
+	<base_location id="6064" type="CASUAL" world="600060000" />
+	<base_location id="6065" type="CASUAL" world="600060000" />
+	<base_location id="6066" type="CASUAL" world="600060000" />
+	<base_location id="6067" type="CASUAL" world="600060000" />
+	<base_location id="6068" type="CASUAL" world="600060000" />
+	<base_location id="6069" type="CASUAL" world="600060000" />
 </base_locations>

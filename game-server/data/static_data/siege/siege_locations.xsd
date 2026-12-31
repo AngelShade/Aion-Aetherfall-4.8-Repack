@@ -40,6 +40,7 @@
 			<xs:enumeration value="ARTIFACT" />
 			<xs:enumeration value="OUTPOST" />
 			<xs:enumeration value="AGENT_FIGHT" />
+			<xs:enumeration value="SOURCE" />
 			<xs:enumeration value="INDUN" />
 			<xs:enumeration value="UNDERPASS" />
 		</xs:restriction>

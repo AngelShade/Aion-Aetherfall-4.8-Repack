@@ -1,5 +1,7 @@
 package ai.instance.rentusBase;
 
+import java.util.concurrent.Future;
+
 import com.aionemu.gameserver.ai.AIActions;
 import com.aionemu.gameserver.ai.AIName;
 import com.aionemu.gameserver.model.gameobjects.Npc;
@@ -15,6 +17,7 @@ import ai.GeneralNpcAI;
 public class SpilledOilAI extends GeneralNpcAI {
 
 	private int count;
+	private Future<?> oilTask;
 
 	public SpilledOilAI(Npc owner) {
 		super(owner);
@@ -27,23 +30,34 @@ public class SpilledOilAI extends GeneralNpcAI {
 	}
 
 	private void startEventTask() {
-		ThreadPoolManager.getInstance().schedule(new Runnable() {
-
-			@Override
-			public void run() {
-				if (!isDead()) {
-					count++;
-					if (count < 7) {
-						SkillEngine.getInstance().getSkill(getOwner(), 19658, 60, getOwner()).useNoAnimationSkill();
-						startEventTask();
-					} else {
-						delete();
-					}
+		oilTask = ThreadPoolManager.getInstance().schedule(() -> {
+			if (!isDead() && getOwner().isSpawned()) {
+				count++;
+				if (count < 4) {
+					SkillEngine.getInstance().getSkill(getOwner(), 19658, 60, getOwner()).useNoAnimationSkill();
+					startEventTask();
+				} else {
+					delete();
 				}
-
 			}
-
 		}, 4000);
+	}
+
+	private void cancelOilTask() {
+		if (oilTask != null && !oilTask.isDone())
+			oilTask.cancel(true);
+	}
+
+	@Override
+	protected void handleDied() {
+		cancelOilTask();
+		super.handleDied();
+	}
+
+	@Override
+	protected void handleDespawned() {
+		cancelOilTask();
+		super.handleDespawned();
 	}
 
 	private void delete() {

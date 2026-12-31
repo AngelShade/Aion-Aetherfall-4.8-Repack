@@ -1142,4 +1142,55 @@
 		<enter_min_level_dark>65</enter_min_level_dark>
 		<can_enter_mentor>true</can_enter_mentor>
 	</instance_cooltime>
+	<!-- Restored 4.7.5 Steel Rose cooltimes -->
+	<instance_cooltime race="PC_ALL" worldId="301010000" id="98" sync_id="89">
+		<type>DAILY</type>
+		<ent_cool_time>900</ent_cool_time>
+		<maxcount>1</maxcount>
+		<max_member_light>1</max_member_light>
+		<max_member_dark>1</max_member_dark>
+		<enter_min_level_light>60</enter_min_level_light>
+		<enter_min_level_dark>60</enter_min_level_dark>
+		<can_enter_mentor>true</can_enter_mentor>
+	</instance_cooltime>
+	<instance_cooltime race="PC_ALL" worldId="301020000" id="101" sync_id="95">
+		<type>DAILY</type>
+		<ent_cool_time>900</ent_cool_time>
+		<maxcount>1</maxcount>
+		<max_member_light>1</max_member_light>
+		<max_member_dark>1</max_member_dark>
+		<enter_min_level_light>60</enter_min_level_light>
+		<enter_min_level_dark>60</enter_min_level_dark>
+		<can_enter_mentor>true</can_enter_mentor>
+	</instance_cooltime>
+	<instance_cooltime race="PC_ALL" worldId="301030000" id="105" sync_id="89">
+		<type>DAILY</type>
+		<ent_cool_time>900</ent_cool_time>
+		<maxcount>1</maxcount>
+		<max_member_light>3</max_member_light>
+		<max_member_dark>3</max_member_dark>
+		<enter_min_level_light>60</enter_min_level_light>
+		<enter_min_level_dark>60</enter_min_level_dark>
+		<can_enter_mentor>true</can_enter_mentor>
+	</instance_cooltime>
+	<instance_cooltime race="PC_ALL" worldId="301040000" id="106" sync_id="95">
+		<type>DAILY</type>
+		<ent_cool_time>900</ent_cool_time>
+		<maxcount>1</maxcount>
+		<max_member_light>3</max_member_light>
+		<max_member_dark>3</max_member_dark>
+		<enter_min_level_light>60</enter_min_level_light>
+		<enter_min_level_dark>60</enter_min_level_dark>
+		<can_enter_mentor>true</can_enter_mentor>
+	</instance_cooltime>
+	<instance_cooltime race="PC_ALL" worldId="301050000" id="107" sync_id="98">
+		<type>DAILY</type>
+		<ent_cool_time>900</ent_cool_time>
+		<maxcount>1</maxcount>
+		<max_member_light>3</max_member_light>
+		<max_member_dark>3</max_member_dark>
+		<enter_min_level_light>60</enter_min_level_light>
+		<enter_min_level_dark>60</enter_min_level_dark>
+		<can_enter_mentor>true</can_enter_mentor>
+	</instance_cooltime>
 </instance_cooltimes>

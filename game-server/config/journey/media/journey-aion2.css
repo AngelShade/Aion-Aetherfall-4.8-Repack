@@ -1,5 +1,6 @@
 /* Aion 2 onboarding presentation for the existing Journey controls. */
-.aion2-journey body { background: #101318; }
+html.aion2-journey { background: #101318; }
+.aion2-journey body { background: transparent; }
 .aion2-journey #intro {
     padding: 21px 14px 19px;
     border: 1px solid #3e4952;
@@ -38,4 +39,7 @@
 .aion2-journey #class-list button:hover, .aion2-journey #class-list button:focus {
     border-color: #c9dce4;
     outline-color: #c9dce4;
+}
+@media(max-height:850px) {
+    .aion2-journey #intro { padding: 6px 14px; }
 }

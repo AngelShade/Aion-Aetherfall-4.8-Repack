@@ -679,18 +679,28 @@ public final class PlayerBotFindGroup {
   }
  }
 
+ /** Maps Find Group instance mask IDs with spawn difficulties to SpawnEngine difficulty IDs. */
+ public static byte instanceDifficulty(int instanceMaskId) {
+  return switch (instanceMaskId) {
+   case 331 -> (byte) 1; // Beshmundir Temple (Easy / Normal)
+   case 332 -> (byte) 2; // Beshmundir Temple (Diff / Hard)
+   default -> (byte) 0;
+  };
+ }
+
  /** The leader pressed Enter in the native window: enter through the normal portal rules. */
  public static boolean enterInstance(Player member,ServerWideGroup group) {
   if(member.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.TELEPORT))return false;
   var template=com.aionemu.gameserver.dataholders.DataManager.AUTO_GROUP.getTemplateByInstanceMaskId(group.getInstanceMaskId());
   if (template==null) return false;
   int map=template.getInstanceMapId();
+  byte difficult=instanceDifficulty(group.getInstanceMaskId());
   for (int npc:template.getNpcIds())
    for (var path:com.aionemu.gameserver.dataholders.DataManager.PORTAL2_DATA.getPortalPaths(npc))
     if (PlayerBotGroupNeeds.portal(member,path,map)) {
      // Requirements were checked above, so the native portal never needs an NPC dialog for a refusal.
       try {
-       com.aionemu.gameserver.services.teleport.PortalService.port(path,member,null);
+       com.aionemu.gameserver.services.teleport.PortalService.port(path,member,null,difficult);
        // Human FADE_OUT_BEAM stores a native TELEPORT FutureTask until
        // CM_TELEPORT_ANIMATION_DONE; headless bots spawn synchronously.
        return member.getController().hasScheduledTask(com.aionemu.gameserver.model.TaskId.TELEPORT)
