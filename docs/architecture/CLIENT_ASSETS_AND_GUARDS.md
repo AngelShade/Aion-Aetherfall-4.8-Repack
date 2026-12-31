@@ -36,7 +36,7 @@
 
 ---
 
-**Classic Login contributor variant (prepared, not installed):** Moonie PR #10's exact script is retained in [`client-mods/login-sky`](../../client-mods/login-sky/README.md). Its isolated `prepare.py` requires the hash-pinned 0.98.28 Classic v8 scene, not the later v10 camera/lighting. It preserves all v8 scene objects and cameras, updating only `mission_mission0.xml` in `Level.pak` plus the sibling skybox XML and four local DDS textures. When that XML references `Data/skybox/login_classic/`, `client_assets.py` validates all four extra DDS files alongside the existing nine-file cohort; no stock PAK, music or `Game.dll` change is part of this variant.
+**Classic Login contributor variant (PR #10):** Moonie PR #10's exact script is retained in [`client-mods/login-sky`](../../client-mods/login-sky/README.md). Its isolated `prepare.py` requires the hash-pinned 0.98.28 Classic v8 scene, not the later v10 camera/lighting. It preserves all v8 scene objects and cameras, updating the mission, sibling skybox XML and four local DDS textures. The donor sets `Render_SkyCloud` in `mission_mission0.xml` alone. The 4.8 reader also needs the flag in `leveldata.xml`, so the wrapper runs the shared `enable_sky_clouds` helper and verifies every other decoded member against the donor output. When that XML references `Data/skybox/login_classic/`, `client_assets.py` validates all four extra DDS files alongside the existing nine-file cohort; no stock PAK, music or `Game.dll` change is part of this variant.
 
 ## 2. Shared PAK & Binary-XML Toolchain
 

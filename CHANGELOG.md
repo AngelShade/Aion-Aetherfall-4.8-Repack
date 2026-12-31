@@ -11,6 +11,8 @@ Upcoming fixes and improvements in testing for the next release.
 
 ### Improved
 
+- The Classic login screen now uses the original purple sky, moving clouds and closer camera view.
+
 ### Fixed
 
 - Fixed the Choose Your Journey screen so its background and panels fill every step cleanly without stretching or unproportioned class portraits.

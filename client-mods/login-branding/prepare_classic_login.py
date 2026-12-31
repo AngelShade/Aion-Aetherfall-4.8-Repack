@@ -483,6 +483,14 @@ def rewrite_leveldata(raw):
     # Ensure material library Name="Login" stays untouched so brush.lst shaders resolve.
     if 'Name="Login"' not in updated:
         raise ValueError("Material library Name=\"Login\" unexpectedly altered in leveldata.xml")
+    updated, skycloud_count = enable_sky_clouds(updated)
+    if re.search(r"levels[\\/]+login[\\/]", updated, re.IGNORECASE):
+        raise ValueError("Residual levels\\login\\ reference remained in leveldata.xml")
+    ET.fromstring(updated)
+    return updated.encode("utf-8"), {"levelInfoName": name_count, "detailTextures": tex_count, "renderSkyCloud": skycloud_count}
+
+
+def enable_sky_clouds(updated):
     # 4.8 Cry3DEngine (0x17678c) defaults Render_SkyCloud to 0 when omitted (1.0 omitted it);
     # every stock 4.8 level sets Render_SkyCloud="1" so SkyCloud2D/SkyCloud3D render.
     skycloud_count = 0
@@ -496,10 +504,7 @@ def rewrite_leveldata(raw):
         )
         if skycloud_count != 1:
             raise ValueError("Failed to inject Render_SkyCloud=\"1\" in leveldata.xml <Initialize>")
-    if re.search(r"levels[\\/]+login[\\/]", updated, re.IGNORECASE):
-        raise ValueError("Residual levels\\login\\ reference remained in leveldata.xml")
-    ET.fromstring(updated)
-    return updated.encode("utf-8"), {"levelInfoName": name_count, "detailTextures": tex_count, "renderSkyCloud": skycloud_count}
+    return updated, skycloud_count
 
 
 def alloc_guid(name, used_guids):

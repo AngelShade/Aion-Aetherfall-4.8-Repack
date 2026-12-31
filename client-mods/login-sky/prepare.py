@@ -6,6 +6,7 @@ or release files are written; install only Client paths in the output receipt.
 import argparse
 import hashlib
 import json
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,6 +23,26 @@ HERE = Path(__file__).resolve().parent
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def enable_level_clouds(path, script):
+    """Keep the donor mission intact. 4.8 also checks the level's render flag."""
+    pak = runpy.run_path(str(script))
+    branding = runpy.run_path(str(HERE.parent / "login-branding/prepare_classic_login.py"))
+    data = path.read_bytes()
+    layout = pak["pak_layout"](data)
+    record = pak["find_member"](layout, "leveldata.xml")
+    original = pak["member_variant"](data, record)[1]
+    text, count = branding["enable_sky_clouds"](original.decode("utf-8"))
+    if count != 1:
+        raise ValueError("Unexpected Classic v8 level render settings")
+    changes = {record["name"]: text.encode("utf-8")}
+    built = pak["rebuild_pak"](data, layout, changes, {}, set())
+    for old, new in zip(layout["records"], pak["pak_layout"](built)["records"], strict=True):
+        expected = changes.get(old["name"], pak["member_variant"](data, old)[1])
+        if old["name"] != new["name"] or pak["member_variant"](built, new)[1] != expected:
+            raise ValueError("Unexpected Classic level change: " + old["name"])
+    path.write_bytes(built)
 
 
 def main():
@@ -59,7 +80,13 @@ def main():
                 raise SystemExit(f"Contributor's output receipt disagrees: {rel}")
         elif validated["added"][Path(rel).name] != records[rel]["sha256"]:
             raise SystemExit(f"Contributor's picture receipt disagrees: {rel}")
+    level = "Levels/login_classic/Level.pak"
+    donor_level = records[level]["sha256"]
+    path = out / "Client" / level
+    enable_level_clouds(path, script)
+    records[level] = {"sha256": digest(path), "size": path.stat().st_size}
     receipt = {"feature": "Classic login original purple sky, Moonie PR #10", "baseline": BASE,
+               "donorLevelSha256": donor_level, "levelRenderSkyCloud": True,
                "donorScriptSha256": digest(script), "classic": True, "flare": False,
                "files": records, "installOnly": list(records)}
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
