@@ -105,7 +105,7 @@
                 </div>
             @endif
 
-            <div class="aion-hero-stats" aria-label="Aetherfall server highlights">
+            <div class="aion-hero-stats {{ !($aionFeatures['server.status'] ?? false) && ($aionFeatures['info'] ?? false) ? 'is-four' : '' }}" aria-label="Aetherfall server highlights">
                 <div class="aion-stat">
                     <span class="aion-stat-icon" aria-hidden="true">♧</span>
                     <div><small>OUR REALM</small><strong>{{ $websiteSettings['server_name'] ?: 'Aetherfall' }} {{ $websiteSettings['repack_version'] ?: config('aetherfall_content.release.version') }}</strong><p>{{ $websiteSettings['server_rate'] ? 'Rates: ' . $websiteSettings['server_rate'] . '.' : 'Classic fantasy MMORPG experience.' }}{{ $websiteSettings['level_cap'] ? ' Level cap: ' . $websiteSettings['level_cap'] . '.' : '' }}</p></div>
@@ -159,6 +159,16 @@
                             <p>Google Drive download with quota workaround, then one-click Update Repack to {{ $websiteSettings['repack_version'] ?: config('aetherfall_content.release.version') }}.</p>
                         </div>
                     </div>
+                    @if ($aionFeatures['info'] ?? false)
+                    <a class="aion-stat aion-stat-clickable" href="{{ route('market') }}">
+                        <span class="aion-stat-icon aion-stat-orb" aria-hidden="true">⚖</span>
+                        <div>
+                            <small>CROSS-REPACK TRADE</small>
+                            <strong>Live Market ↗</strong>
+                            <p data-home-market-summary>Browse real-time Online listings &amp; trades across opted-in repack realms.</p>
+                        </div>
+                    </a>
+                    @endif
                 @endif
             </div>
 
@@ -447,8 +457,20 @@
         background:rgba(8,12,20,.78); border:1px solid rgba(215,190,137,.34);
         box-shadow:0 16px 50px rgba(0,0,0,.32); backdrop-filter:blur(12px);
     }
+    .aion-hero-stats.is-four { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .aion-hero-stats.is-four .aion-stat { padding:18px 18px; gap:13px; }
+    .aion-hero-stats.is-four .aion-stat strong { font-size:15px; }
     .aion-stat { min-width:0; display:flex; align-items:center; gap:16px; padding:17px 22px; position:relative; }
+    .aion-stat-clickable { transition:background .2s; cursor:pointer; }
+    .aion-stat-clickable:hover { background:rgba(143,227,236,.08); }
+    .aion-stat-clickable strong { color:#f2dfaf; transition:color .2s; }
+    .aion-stat-clickable:hover strong { color:#9de4ed; }
     .aion-stat + .aion-stat { border-left:1px solid rgba(215,190,137,.22); }
+    @media(max-width:1040px) {
+        .aion-hero-stats.is-four { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .aion-hero-stats.is-four .aion-stat:nth-child(3) { border-left:0; }
+        .aion-hero-stats.is-four .aion-stat:nth-child(n+3) { border-top:1px solid rgba(215,190,137,.18); }
+    }
     .aion-stat-icon { flex:0 0 42px; display:grid; place-items:center; color:#d7bd7f; font-size:29px; text-shadow:0 0 20px rgba(215,189,127,.35); }
     .aion-stat-orb { color:#69c7ff; text-shadow:0 0 20px rgba(70,177,255,.65); }
     .aion-stat small { display:block; margin-bottom:5px; color:#a6a8b0; font-size:8px; letter-spacing:1.7px; }
@@ -479,7 +501,7 @@
         .aion-hero-copy p { font-size:13px; }
         .aion-hero-buttons { flex-direction:column; align-items:stretch; max-width:300px; }
         .aion-hero-buttons .btn { width:100%; }
-        .aion-hero-stats { grid-template-columns:1fr; bottom:74px; }
+        .aion-hero-stats, .aion-hero-stats.is-four { grid-template-columns:1fr; bottom:74px; }
         .aion-stat { padding:8px 12px; }
         .aion-stat + .aion-stat { border-left:0; border-top:1px solid rgba(215,190,137,.18); }
         .aion-stat-icon { flex-basis:28px; }
@@ -709,6 +731,22 @@
     const timer = window.setInterval(refresh, 30000);
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('pagehide', () => { active = false; window.clearInterval(timer); }, { once: true });
+})();
+(() => {
+    const el = document.querySelector('[data-home-market-summary]');
+    if (!el) return;
+    fetch('/api/market/public?page=1', { headers: { Accept: 'application/json' } })
+        .then((r) => r.ok ? r.json() : null)
+        .then((d) => {
+            if (!d || !d.ok || !d.configured || !d.stats) return;
+            const s = d.stats;
+            const parts = [];
+            if (s.activeListings > 0) parts.push(s.activeListings.toLocaleString() + ' live listing' + (s.activeListings === 1 ? '' : 's'));
+            if (s.activeRealms > 0) parts.push(s.activeRealms.toLocaleString() + ' active realm' + (s.activeRealms === 1 ? '' : 's'));
+            if (s.trades24h > 0) parts.push(s.trades24h.toLocaleString() + ' trade' + (s.trades24h === 1 ? '' : 's') + ' (24h)');
+            if (parts.length) el.textContent = parts.join(' · ') + '. Click to inspect the live exchange.';
+        })
+        .catch(() => {});
 })();
 </script>
 @endpush

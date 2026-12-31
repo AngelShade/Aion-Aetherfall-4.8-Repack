@@ -22,6 +22,7 @@ Route::get('/guides', [NewsController::class, 'guides'])
     ->middleware(['website.available', 'feature.enabled:news'])->name('guides');
 
 Route::view('/gallery', 'pages.gallery')->middleware(['website.available', 'feature.enabled:info'])->name('gallery');
+Route::view('/market', 'pages.market')->middleware(['website.available', 'feature.enabled:info'])->name('market');
 
 Route::view('/start', 'pages.start')->middleware(['website.available', 'feature.enabled:start'])->name('start');
 Route::get('/rankings', [CommunityController::class, 'index'])
@@ -194,7 +195,10 @@ Route::get('/sitemap.xml', function () {
     }
 
     if (\App\Models\ModulePlugin::featureEnabled('news')) $urls->push(['loc'=>route('guides'), 'lastmod'=>now()->toAtomString()]);
-    if (\App\Models\ModulePlugin::featureEnabled('info')) $urls->push(['loc'=>route('gallery'), 'lastmod'=>now()->toAtomString()]);
+    if (\App\Models\ModulePlugin::featureEnabled('info')) {
+        $urls->push(['loc'=>route('gallery'), 'lastmod'=>now()->toAtomString()]);
+        $urls->push(['loc'=>route('market'), 'lastmod'=>now()->toAtomString()]);
+    }
     if (\App\Models\ModulePlugin::featureEnabled('rankings')) $urls->push(['loc'=>route('legions'), 'lastmod'=>now()->toAtomString()]);
 
     if (\App\Models\ModulePlugin::featureEnabled('news')) News::query()

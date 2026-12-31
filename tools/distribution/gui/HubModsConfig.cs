@@ -81,6 +81,7 @@ namespace AetherfallSetup {
    new ModFieldDef("Stores", "gameserver.central.market.price_scale_percent", "Central Market Price %", "Price multiplier on restart (max 10000).", ModFieldKind.Int, "100", "%", 10, 10000, "Central Market", 10, 1000, 10),
    new ModFieldDef("Stores", "gameserver.central.market.simulation.enabled", "Market Virtual Stock", "Simulate market supply and bids.", ModFieldKind.Bool, "true", group: "Central Market"),
    new ModFieldDef("Stores", "gameserver.central.market.simulation.enhanced_max_enchant", "Market Max +Enchant", "Max pre-enchanted stock (0 = none).", ModFieldKind.Int, "10", "+", 0, 20, "Central Market", 0, 20, 1),
+   new ModFieldDef("Stores", "gameserver.central.market.online.enabled", "Cross-Repack Online Market", "Opt-in live Online listings alongside your local Offline market (restart required).", ModFieldKind.Bool, "false", group: "Central Market", fullWidth: true),
 
    new ModFieldDef("Stores", "gameserver.playerbots.merchants.enable", "Road Merchant Bots", "Travelling bot merchants open shops.", ModFieldKind.Bool, "true", group: "Road Merchant Bots"),
    new ModFieldDef("Stores", "gameserver.playerbots.merchants.price.scale_percent", "Road Merchant Price %", "Shop price multiplier (max 10000).", ModFieldKind.Int, "100", "%", 10, 10000, "Road Merchant Bots", 10, 1000, 10),

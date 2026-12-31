@@ -619,6 +619,7 @@
                 @if ($aionFeatures['news'] ?? false)<a href="{{ route('news.index') }}">NEWS</a>@endif
                 @if ($aionFeatures['news'] ?? false)<a href="{{ route('guides') }}">GUIDES</a>@endif
                 @if ($aionFeatures['info'] ?? false)<a href="{{ route('info') }}">REPACK</a>@endif
+                @if ($aionFeatures['info'] ?? false)<a href="{{ route('market') }}">MARKET</a>@endif
                 @if (($aionFeatures['rankings'] ?? false) || ($aionFeatures['events'] ?? false) || ($aionFeatures['server.status'] ?? false) || ($aionFeatures['start'] ?? false) || ($aionFeatures['repack.tools'] ?? false))
                     <details class="hub-menu"><summary>PLAYER HUB</summary><div class="hub-menu-panel">
                         @if ($aionFeatures['start'] ?? false)<a href="{{ route('start') }}">START PLAYING</a>@endif

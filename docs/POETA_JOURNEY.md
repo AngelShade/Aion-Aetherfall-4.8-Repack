@@ -171,3 +171,23 @@ source and unauthenticated state remained HTTP 403. The actual Aion WebKit
 fixture passed at 1024x768, 1920x1080 and 3440x1440, including the new and
 legacy reward explanations. A fresh character skip and ceremony turn-in still
 need in-game acceptance. Existing characters and reward receipts were retained.
+
+## Full-viewport layout fix (2026-12-31)
+
+In Aion 4.8's embedded Awesomium (Chrome 18 WebKit), `body { min-height: 100%; height: auto; }`
+collapsed `body` to its content height, leaving the background artwork stuck in a top strip above
+a solid `#080f17` slab on every step (`paths`, `classes`, `welcome`, and `continuation`) and a
+seam in Aion 2 mode. `display: table` on `.paths` also ignored `max-width: 1120px`, overflowing
+at `1024×768` and stretching cards across `1920×1080` / `2560×1440`, and `#complete button.outline`
+lost specificity to `#complete button`.
+
+`journey.css` (`?v=10`) moves the full-bleed fixed backdrop onto `html`, centers `#journey` via
+`display: table` / `table-cell` on `body` / `#journey`, replaces `.paths`'s table layout with a
+clearfix float capped at `1120px`, fixes `#complete button.outline` specificity, locks `#class-list button i`
+to exact `3:4` dimensions (`150×200`, `120×160`, `96×128`) matching `class-portraits.jpg`'s
+`4×3` cell ratio (`313.5×418`), and tightens `@media (max-height: 850px)` spacing in both
+`journey.css` and `journey-aion2.css` so `classes` fits `1280×720` without scrolling.
+`journey-aion2.css` paints `#101318` on `html.aion2-journey` with a transparent `body`.
+`PoetaJourneyHttpService` serves these static files from disk with `Cache-Control: no-store`, so
+no GameServer restart or client shutdown was required. The offline fallback shell baked into
+`AionIconBridge.dll` (`prepare_shells.py`) will refresh on its next rebuild.

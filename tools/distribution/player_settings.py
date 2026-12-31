@@ -16,6 +16,7 @@ KEEP = [
     'Client/PlayerBotBar.ini',
     'Client/SpeechBubbles.ini',
     'Client/Mods/AetherfallUI/state.json',
+    'Client/Mods/AetherfallUI/login-theme.cfg',
     'Client/Mods/Launcher/preferences.json',
     'Client/Mods/Launcher/connection.json',
     'Client/Mods/GraphicsOverhaul/PostFX/ReShade.ini',

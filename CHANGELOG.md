@@ -2,11 +2,62 @@
 
 ## Next update
 
+Upcoming fixes and improvements in testing for the next release.
+
 ### New
+
+- Added an opt-in Cross-Repack Online Central Market (off by default in Aetherfall Hub -> Stores -> Central Market) so players can buy and sell items directly with other opted-in repack servers inside the same Central Market order book, with separate non-overlapping **Online** and **Offline** rows, an **Offline / Online** selector when buying or selling, **Online / Offline** indicators in My Orders, Trade History, and Notifications, and a live read-only marketplace view on the website.
 
 ### Improved
 
 ### Fixed
+
+- Fixed the Choose Your Journey screen so its background and panels fill every step cleanly without stretching or unproportioned class portraits.
+
+## 0.98.29 - Classic login clouds, wind, golden-hour view, and Balaurea windstreams (31 December 2026)
+
+Updated the Classic 1.x login screen with drifting dusk clouds, cool wind, golden-hour sunlight, and a wider vista, and fixed Balaurea windstreams and Sarpan's activator.
+
+### Fixed
+
+- Enabled drifting dusk clouds, cool wind across grass, blossoms, and petals, and warm golden-hour sunlight on the Classic 1.x login screen.
+- Zoomed out the Classic 1.x login camera framing Sanctum's spires, cliffs, cherry blossoms, and waterfalls without changing Character Select or Class Select lighting.
+- Fixed windstreams across Sarpan, Tiamaranta, Tiamaranta's Eye, and Danaria so gliding follows curved glowing tunnels, including loops and vertical shafts.
+- Aligned Sarpan and Tiamaranta vertical WindBoxes to match stock zones so updraft lift matches expected zone layout.
+- Fixed Sarpan's Ancient Windstream Activator so defeating it opens its switch door and activates Sarpan's windstream without duplicate spawns.
+
+## 0.98.28 - Classic 1.x login, 4.7.5 Balaurea maps, Steel Rose, and dungeon/PvP fixes (30 December 2026)
+
+Added the Classic 1.x login theme switcher and upgraded class presets, restored six 4.7.5 Balaurea maps and all five Steel Rose decks, and fixed PvP, dungeon, Rentus, Beshmundir, and UI issues.
+
+### New
+
+- Added the classic 1.x login scene, authentic selector and creator expanded for Technist and Muse, and original music, switchable live in Options.
+- Restored Sarpan, Tiamaranta, Tiamaranta's Eye, Katalam, Danaria, and Idian Depths with clickable World Map and Teleport map pins, minimaps, quests, bases, and sieges.
+- Restored Steel Rose Solo and Group dungeons (all five decks) with spawns, patrols, loot rules, geometry, portals, exits, and World Map entries.
+- Restored clean World Map and overlay subzone labels, NPC icons, 56 Hotspot Teleport statues, Siege/Base teleporters, and instance cooltimes across restored Balaurea maps.
+- Restored Windstreams across Katalam, Danaria, Tiamaranta, and Tiamaranta's Eye plus vertical updraft WindBoxes in Sarpan and Tiamaranta.
+
+### Fixed
+
+- Fixed the Companion Recruitment reveal screen Skip and Continue buttons so they show their labels properly instead of blank dark boxes.
+- Fixed moving the Interact prompt in /moveui so the button stays aligned with the placed box instead of shifting to the right.
+- Fixed the Create Character right-hand Customize Face button clipping off the screen edge.
+- Fixed the Login Options Apply cursor freeze and resolved Classic 1.x Character Select and Creation dark shading, black horizon banding, and camera framing.
+- Fixed Classic 1.x Select Class camera hijacks, rock clipping, character occlusion, overexposed lighting, black horizon banding, and upgraded all 24 class preview appearances.
+- Fixed Sarpan and Kaldor teleport statues and Rentus quest Q30513 showing missing HTML dialog errors instead of opening their proper windows or portals.
+- Fixed Rentus Base's Collapsed Stone Wall quest block, removed the invisible bridge barrier, and fixed Captain Xasta, Kuhara, and Vasharti encounters.
+- Stopped companion bots from attacking decorative or non-combat dungeon props while keeping boss adds and quest targets attackable.
+- Fixed Beshmundir Temple Find Group entries spawning empty with no mobs or bosses, and fixed Normal mode at the Silentera Canyon entrance.
+- Fixed Rentus Base quests Powerful Rangers, Never Bow Down, Seal Their Doom, and Moment of Crisis failing to open their NPC dialogs.
+- Fixed Arena of Chaos and PvP Arena preparation barriers, pre-match damage and death protection, respawn flow, and match-end exits.
+- Fixed Iron Wall Warfront finishing cleanly when Pashid dies without a recorded top-player damage entry.
+- Fixed Free-For-All same-race enemies being treated as allies by bot PvP logic and weighted Battleground objective picks by floor height.
+- Fixed Illuminary Obelisk Shield Generators locking after aborts or deaths and allowed bot operators to charge generators reliably.
+- Fixed Infinity Shard tank bots dropping melee contact during Hyperion's shield phase and pulling unengaged upper-platform generators.
+- Fixed Danuar Reliquary bots halting landing-drop dodges during Vengeful Orbs and added cast cancellation against fake clones.
+- Fixed Sauro Supply Base Guard Captain Ahuradim generator task tracking across resets and deaths.
+- Fixed Dark Poeta Marabata mirror approach range to match the safe eight-metre boundary and added line-of-sight checks before Steel Rake feeding.
 
 ## 0.98.27 - 24/7 Arenas, Abyss ranks, rifts, bounties, weapon switching, and bot PvP mastery (29 December 2026)
 

@@ -178,9 +178,19 @@ def prepare_app_copy(repo: Path, base_app: Path, dest_app: Path) -> list[Path]:
     junctions: list[Path] = []
     vendor_src = base_app / 'vendor'
     if vendor_src.is_dir():
+        # Copy vendor/composer and top-level files into a real vendor/ dir so Composer's
+        # __DIR__-relative $baseDir resolves to dest_app (not base_app) and loads live website/app/.
         vendor_dst = dest_app / 'vendor'
-        make_dir_junction(vendor_dst, vendor_src)
-        junctions.append(vendor_dst)
+        vendor_dst.mkdir(parents=True, exist_ok=True)
+        for child in vendor_src.iterdir():
+            target = vendor_dst / child.name
+            if child.name == 'composer' and child.is_dir():
+                shutil.copytree(child, target)
+            elif child.is_dir():
+                make_dir_junction(target, child)
+                junctions.append(target)
+            else:
+                shutil.copy2(child, target)
     website_src = repo / 'website'
     for src in website_src.rglob('*'):
         if not src.is_file():
@@ -290,6 +300,7 @@ def collect_requests(db_path: Path) -> tuple[list[dict], dict[str, str]]:
         {'uri': '/support', 'out': 'support/index.html'},
         {'uri': '/start', 'out': 'start/index.html'},
         {'uri': '/gallery', 'out': 'gallery/index.html'},
+        {'uri': '/market', 'out': 'market/index.html'},
         {'uri': '/events', 'out': 'events/index.html'},
         {'uri': '/tools', 'out': 'tools/index.html'},
         {'uri': '/tools/classes', 'out': 'tools/classes/index.html'},
@@ -396,7 +407,7 @@ def copy_public_assets(app_dir: Path, wrapper_root: Path, out_dir: Path, site_ur
     robots.write_text(robots_text, encoding='utf-8')
 
 
-def write_vercel_config(out_dir: Path) -> None:
+def write_vercel_config(out_dir: Path, has_private_api: bool = False) -> None:
     config = {
         '$schema': 'https://openapi.vercel.sh/vercel.json',
         'cleanUrls': True,
@@ -423,6 +434,13 @@ def write_vercel_config(out_dir: Path) -> None:
             },
         ],
     }
+    if has_private_api:
+        config['functions'] = {
+            'api/market/**/*.js': {
+                'includeFiles': 'data/market-catalog.json.gz',
+                'maxDuration': 30,
+            }
+        }
     (out_dir / 'vercel.json').write_text(json.dumps(config, indent=2) + '\n', encoding='utf-8')
 
 
@@ -464,10 +482,16 @@ def verify_export(out_dir: Path, site_url: str) -> dict:
     return {'htmlPages': len(html_files), 'internalRefsChecked': checked_links, 'broken': 0}
 
 
+PRESERVE_IN_VERCEL_OUTPUT = {
+    '.git', '.gitignore', '.vercel', 'api', 'lib', 'data',
+    'package.json', 'package-lock.json', 'node_modules',
+}
+
+
 def clean_output_keep_git(out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for child in out_dir.iterdir():
-        if child.name == '.git':
+        if child.name in PRESERVE_IN_VERCEL_OUTPUT:
             continue
         if child.is_dir():
             shutil.rmtree(child)
@@ -547,7 +571,8 @@ def export_site(repo: Path, site: Path | None, out_dir: Path | None, site_url: s
                 file_path.write_text(rewritten, encoding='utf-8', newline='\n')
 
             copy_public_assets(app_dir, wrapper_root, rendered_dir, site_url)
-            write_vercel_config(rendered_dir)
+            has_private_api = (out_dir / 'api' / 'market').is_dir()
+            write_vercel_config(rendered_dir, has_private_api=has_private_api)
             check = verify_export(rendered_dir, site_url)
 
             clean_output_keep_git(out_dir)

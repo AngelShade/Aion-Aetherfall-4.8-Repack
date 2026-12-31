@@ -130,6 +130,15 @@ several characters are online. The Market API has no unauthenticated player
 fallback. Unrelated publisher URLs retain their original path. See
 [shared window connections](INGAME_WINDOWS.md) for LAN, HTTPS and split hosting.
 
+## Cross-Repack Online Central Market (Opt-In)
+
+Opt-in cross-repack trading lets players enable `gameserver.central.market.online.enabled = true` (off by default; configurable in **Aetherfall Hub → Stores → Central Market** or `aetherfall-mods.properties`) to trade directly with other opted-in repack servers through the private Vercel Live Market backend (`gameserver.central.market.online.url`, default `https://aetherfall-website.vercel.app`).
+
+- **Same Central Market window, non-overlapping rows:** Online listings and waiting buy orders appear directly inside the item's existing order book as separate rows marked **Online**, alongside local rows marked **Offline** — never merged into one combined count. Local simulated traders and offline orders match only `is_online = 0` orders and never cross with Online listings.
+- **Selling & My Orders:** When Online is enabled, the Buy and Register Sale dialogs include a compact **Offline / Online** selector, and **My Orders**, **Trade History**, and **Notifications** show an **Online** / **Offline** badge beside each order/trade.
+- **Safeguards & custody:** `CentralMarketOnlineService` never holds `CentralMarketService.LOCK` during HTTPS calls, stores per-server credentials locally in `central_market_settings`, uses idempotent request receipts and `remote_trade_id` deduplication, re-validates every received item/stone/godstone/idian against local 4.8 templates before minting into location-125 custody, rolls back local escrow cleanly if the remote API rejects or is unreachable, and leaves local Offline play untouched when disabled or offline.
+- **Public website view:** Read-only live listings and recent cross-repack trades are visible at `https://aetherfall-website.vercel.app/market` (`/api/market/public`). The Vercel API implementation and Postgres schema remain private in the `aetherfall-website` deployment repository and are never shipped in the repack or public source.
+
 Do not restore an older server JAR after market activity without keeping market custody supported or first reconciling items and escrow. Client backups restore visuals; they do not reverse trades. Keep the database tables and location-125 rows when updating the server. Database backups must include all market tables, `inventory` and `item_stones` together.
 
 ## Verification

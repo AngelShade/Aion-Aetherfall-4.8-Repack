@@ -37,8 +37,12 @@ class WebsiteContent extends Command
                 $cover = $article['cover'];
                 if (! Storage::disk('public')->exists($cover)) Storage::disk('public')->put($cover, file_get_contents(public_path('images/'.$cover)));
                 unset($article['cover']);
-                $record = News::firstOrCreate(['slug'=>$article['slug']], $article + ['cover_image'=>$cover,
-                    'status'=>'published', 'published_at'=>now()->subMinutes($i), 'is_featured'=>$i===0]);
+                // Shipped releases use the changelog's calendar date, which may be slightly ahead of UTC near midnight.
+                $initialPublishedAt = isset($article['published_at']) && \Illuminate\Support\Carbon::parse($article['published_at'])->isFuture()
+                    ? now()->subMinutes($i)
+                    : ($article['published_at'] ?? now()->subMinutes($i));
+                $record = News::firstOrCreate(['slug'=>$article['slug']], array_merge($article, ['cover_image'=>$cover,
+                    'status'=>'published', 'published_at'=>$initialPublishedAt, 'is_featured'=>$i===0]));
                 foreach ($baselines as $previous) {
                     $baseline = collect($previous['articles'])->firstWhere('slug', $article['slug']);
                     if ($baseline) {

@@ -74,8 +74,9 @@ powershell -NoProfile -File .\tools\build-components.ps1 `
 3. **Cumulative Chunked Patch (Local Preparation):** `tools/distribution/build_patch.py` / `chunked_patch.py` / `build_downloader.py` with `--prepared --no-upload`. Diffs against active base **`0.98.14` `FILES.json`** (`baseline-files-0.98.14.json` via `release-layout.json`; legacy `0.86` kept locally for rollback & `v0.98.23`) and verifies all chunk SHA-256s and reassembly readbacks. `Update-Repack.ps1` blocks pre-`0.98.14` installs from applying a `0.98.14`-based patch directly.
 4. **Release Text & Changelog Guard:** `python tools/distribution/sync_release_text.py check` enforces `CHANGELOG.md` and `docs/CHANGELOG-technical.md` rules.
 5. **Public GitHub Release & Hub Channel Cutover (Separate Explicit Request):** `tools/distribution/publish_update.py` / `publish.py`, uploading chunked patch, Setup, Downloader, and language ZIPs, then updating `latest-update.json` and verifying unauthenticated `Range: bytes=0-0` reachability.
-6. **Standalone Website (`website/`):** Built via `tools/website/build_website.py` (preserves external `local/settings.env`, `local/instance.id`, SQLite CMS).
+6. **Standalone Website (`website/`):** Built via `tools/website/build_website.py` (preserves external `local/settings.env`, `local/instance.id`, SQLite CMS); static export pushed to Vercel via `python tools/website/export_vercel.py --push`.
 7. **Discord Notification:** `Aetherfall Discord` bot watches `CHANGELOG.md` & GitHub releases (`#changelog` 0.98.5 gold embed + `#whats-cooking` pin).
+8. **RaGEZONE Release Thread (Built-In Browser):** On every published repack release, use the built-in `browser` subagent to post the formatted update reply and update OP `#1` (`post-9509325`: version, GitHub link, Latest Release post link) on `https://forum.ragezone.com/threads/repack-source-aetherfall-repack-playerbots-beyond-aion-4-8.1275529/`.
 
 ---
 

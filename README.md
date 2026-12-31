@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://aetherfall-website.vercel.app"><img src="https://img.shields.io/badge/Website-Aetherfall_Portal-0e7490?style=for-the-badge" alt="Official Aetherfall Website"></a>
   <a href="https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing"><img src="https://img.shields.io/badge/Download-Aetherfall_0.98.14_(Google_Drive)-16a34a?style=for-the-badge&logo=googledrive" alt="Download Aetherfall 0.98.14"></a>
-  <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.27"><img src="https://img.shields.io/badge/Latest_Release-v0.98.27-eab308?style=for-the-badge" alt="Latest Release v0.98.27"></a>
+  <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.29"><img src="https://img.shields.io/badge/Latest_Release-v0.98.29-eab308?style=for-the-badge" alt="Latest Release v0.98.29"></a>
   <a href="https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/latest/download/Aetherfall-Setup.exe"><img src="https://img.shields.io/badge/Updater-Setup_EXE_(Existing_Installs)-2563eb?style=for-the-badge&logo=windows" alt="Aetherfall Setup Updater"></a>
   <a href="https://discord.gg/DAnAjx3tY2"><img src="https://img.shields.io/badge/Discord-Join_Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
@@ -16,7 +16,7 @@
 
 Aetherfall lets you build a party from your own alternate characters or temporary companions. Take them through quests and dungeons, manage their equipment and combat behavior, and keep your alts caught up with your main. Independent playerbots also quest, fight and visit towns around the world.
 
-**Latest release: [0.98.27](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.27), released 29 December 2026.** Added 24/7 Arenas, Abyss ranks, always-open rifts, Rift-Slayer bounties, optional siege modes, and companion weapon switching alongside major bot PvP, class, and open-world upgrades.
+**Latest release: [0.98.29](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.29), released 31 December 2026.** Updated the Classic 1.x login screen with drifting dusk clouds, cool wind, golden-hour sunlight, and a wider vista, and fixed Balaurea windstreams and Sarpan's activator.
 
 The repack includes the game client, servers, Java and MariaDB in one Windows folder. Visit the [Aetherfall Website](https://aetherfall-website.vercel.app) or download [Aetherfall 0.98.14 from Google Drive](https://drive.google.com/file/d/1cnAAbo9kKLPk030P03kxyF9RP-fn5z79/view?usp=sharing), extract it with 7-Zip, then open **Aetherfall Hub.exe** (or **Setup.exe**) and choose **Update Repack** to reach the latest version.
 
