@@ -108,6 +108,8 @@ end
 -- rendered frames play here as native textures, and the bridge puts the recruit's own 3D model on the
 -- stage. The result is already saved; nothing here decides it.
 local PULL_ROOT='Textures/UI/AetherfallSummon/'
+local PULL_HIT='Textures/UI/AetherfallInteract/hit.dds'
+local PULL_BUTTON_STATES={0,1,2,256,1024}
 local PULL_CHARGE,PULL_BURST,PULL_HOLD=38,33,96
 local PULL_FLASH,PULL_SPARKS=12,24
 local PULL_PANEL_IN=18               -- finite 0.9s native frame entrance, after the burst
@@ -297,6 +299,10 @@ local function pullStart(argument)
     preparePullCaptions(B.pull,class)
     for part,texture in pairs({Panel=tier>1 and 'tier'..tier..'-panel' or 'panel',Title=tier>1 and 'tier'..tier..'-title' or 'title',Medal='medal-'..class,Class='class-'..class,GearRow='row',RankRow='row',GearIcon='gear-icon',RankIcon='rank-icon',GearLabel='gear-label',RankLabel='rank-label',Gear='value-'..gear,Rank='value-'..rank,Divider='divider',Note='note'}) do pullImage(_G['PlayerBotPull'..part],texture..'.dds') end
     for part,clip in pairs({Skip='skip',Continue='continue'}) do
+        -- AddonDialog::Init (0x6352e0 -> AddonButton::Init 0x61a030) applies opaque
+        -- v5_button textures to states 0,1,2,256,1024 when image 0 is unset, hiding *Face.
+        local button=_G['PlayerBotPull'..part]
+        for _,state in ipairs(PULL_BUTTON_STATES) do button:SetUIImage(state,PULL_HIT) end
         local face=_G['PlayerBotPull'..part..'Face']
         pullImage(face,B.pull.captions[part] and 'row.dds' or clip..'-0.dds')
         face:SetAlpha(B.pull.captions[part] and .85 or 1)

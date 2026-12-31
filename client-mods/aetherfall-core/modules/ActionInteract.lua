@@ -171,19 +171,33 @@ function M:Refresh()
     local sepSpan = hasName and 14 or 0
     local width = math.max(114, math.min(410, textX + 1 + verbW + sepSpan + nameW + 16))
     local ox, oy = origin(width)
-    local key = string.format('%.0f,%.0f,%.0f|%s|%s|%s|%s', ox, oy, width, keyLabel, verb, name, S.unlocked and '1' or '0')
+    local s = N.Scale()
+    local key = string.format('%.0f,%.0f,%.0f,%.3f|%s|%s|%s|%s', ox, oy, width, s, keyLabel, verb, name, S.unlocked and '1' or '0')
     if S.shown and S.lastKey == key then return end
     S.lastKey = key
     S.width = width
 
     local x, y = S.standalone and 0 or ox, S.standalone and 0 or oy
     if S.standalone then
-        K.Place(S.dialog, ox, oy, width, HEIGHT)
+        -- AddonDialog:SetRect (Game.dll 0x6355d0 -> 0x4b01d0 -> 0x4b00c0 -> 0x4aee50) remaps
+        -- coordinates from a 1280x960 reference screen, shifting dialogs right on widescreen
+        -- displays (e.g. +331 px at 1920x1080, UI scale 1.125). SetSize (0x635450) and
+        -- SetPosForced (0x635540) write UIDialog::vtbl+0x1a8 directly in scaled UI units.
+        local ix, iy = math.floor(ox + 0.5), math.floor(oy + 0.5)
+        local iw, ih = math.floor(width + 0.5), math.floor(HEIGHT + 0.5)
+        if type(S.dialog.SetSize) == 'function' and type(S.dialog.SetPosForced) == 'function' then
+            S.dialog:SetSize(iw, ih)
+            S.dialog:SetPosForced(ix, iy)
+            K.Remember(S.dialog, ix, iy, iw, ih)
+        else
+            K.Place(S.dialog, ox, oy, width, HEIGHT)
+            if type(S.dialog.SetPosForced) == 'function' then S.dialog:SetPosForced(ix, iy) end
+        end
         K.Show(S.dialog)
     else
         local canvas = N.Widget('H', 'Frames')
         if canvas then
-            local sw, sh = N.Screen(); local s = N.Scale()
+            local sw, sh = N.Screen()
             K.Place(canvas, 0, 0, sw / s, sh / s); K.Show(canvas)
         end
     end

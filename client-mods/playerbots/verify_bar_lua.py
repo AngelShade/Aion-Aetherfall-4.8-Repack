@@ -46,6 +46,13 @@ def main():
                     staged=a.delivery/texture if a.delivery else None
                     assert (staged and staged.is_file()) or (a.client/texture).is_file(),'Recruitment requested a missing texture: '+texture
                     image_writes.append((args[1],texture))
+                elif texture.casefold()=='textures/ui/aetherfallinteract/hit.dds':
+                    hit_path=a.client/texture
+                    if not hit_path.is_file():
+                        hit_path=HERE.parent/'aetherfall-core/art/action-interact/hit.dds'
+                    assert hit_path.is_file(),'Recruitment requested missing transparent hit texture: '+texture
+                    raw_hit=hit_path.read_bytes()
+                    assert len(raw_hit)==192 and raw_hit[:4]==b'DDS ' and not any(raw_hit[128:]),'hit.dds must be 4x4 transparent RGBA'
                 state.setdefault('images',{})[v[0]]=v[1]
             elif api=='SetWidgetAlpha':state['alpha']=v[0]
         sources={}
@@ -89,6 +96,17 @@ def main():
         def load_dialog(doc):
             w=g.CreateWidget('Dialog',doc.attr.name);w.LoadXML(w,doc)
         g.LoadXMLWidget=load_dialog
+        # Simulate AddonDialog::Init (0x6352e0 -> AddonButton::Init 0x61a030) applying
+        # opaque v5_button textures to states 0,1,2,256,1024 when image 0 is unset.
+        def sim_run_on_load(self,dlg_name):
+            if dlg_name=='PlayerBotPull':
+                for btn_name in ('PlayerBotPullSkip','PlayerBotPullContinue'):
+                    st=widgets.get(btn_name)
+                    if st is not None and 0 not in st.get('images',{}):
+                        imgs=st.setdefault('images',{})
+                        for sid in (0,1,2,256,1024):imgs[sid]='__v5_button__'
+            return True
+        g.AF=lua.table(DialogPool=lua.table(RunOnLoad=sim_run_on_load))
         trigger=lambda name,event='OnClick':g.Widget_TriggerScript(name,event,'')
         g.Widget_TriggerScript('PlayerBotBar','OnLoad','')
         tick=lambda n=1:[g.PlayerBotBar_OnEvent('ADDON_TIMER') for _ in range(n)]
@@ -234,7 +252,9 @@ def main():
                 cursor['down']=True;tick();assert image('ContinueFace').endswith('continue-2.dds')
                 cursor['down']=False;tick();assert image('ContinueFace').endswith('continue-1.dds')
                 trigger('PlayerBotPullContinue');stopped()
-                assert 0 not in widgets['PlayerBotPullContinue'].get('images',{}),'Inert image owns button decoration'
+                for btn_name in ('PlayerBotPullContinue','PlayerBotPullSkip'):
+                    imgs=widgets[btn_name].get('images',{})
+                    assert all(imgs.get(sid)=='Textures/UI/AetherfallInteract/hit.dds' for sid in (0,1,2,256,1024)),btn_name+' must override v5_button with transparent hit.dds'
                 start(gear,rank);tick(3)
                 x,y,w,h=widgets['PlayerBotPullSkip']['rect']
                 cursor.update(x=x+w/2,y=y+h/2,down=False);tick();assert image('SkipFace').endswith('skip-1.dds')

@@ -401,6 +401,61 @@ def exercise(client, owner, specs, module_order, core, elements):
     return len(included), len(recorder.calls)
 
 
+def action_interact_placement_regression(client, core):
+    """Prove standalone AFHInteract avoids AddonDialog:SetRect (1280x960 remap) across scales."""
+    runtime, _ = fresh(client, core)
+    # fresh() loads frozen AetherfallCore.lua; load current AetherfallCore.lua for ActionInteract/InteractPrompt.
+    runtime.load('AetherfallCore.lua', (SOURCE / 'AetherfallCore.lua').read_bytes())
+    runtime.load('modules/Lifecycle.lua', (SOURCE / 'modules/Lifecycle.lua').read_bytes())
+    runtime.load('modules/ActionInteract.lua', (SOURCE / 'modules/ActionInteract.lua').read_bytes())
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('ai_layout', SOURCE / 'layout/action_interact.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    runtime.g.LoadXMLWidget(runtime.table(mod.dialog()))
+    runtime.drain_widgets()
+    calls = []
+    orig_write = runtime.r.write
+    def spy(kind, name, args=(), result=()):
+        if kind == 'widget' and name in ('SetWidgetRect', 'SetWidgetPos', 'SetWidgetPosForced', 'SetWidgetSize'):
+            if len(args) > 1 and str(args[1]) == 'AFHInteract':
+                calls.append((name, tuple(args[2:])))
+        return orig_write(kind, name, args, result)
+    runtime.r.write = spy
+    runtime.dialogs[0x218] = {'name': 'AFHInteract', 'x': 0.0, 'y': 0.0, 'w': 228.0, 'h': 38.0,
+                              'shown': False, 'class': 0, 'instance': 0x218, 'flags': 0x204006}
+    runtime.character = 'InteractCharacter'
+    runtime.action_interact['nearbyInteract'] = True
+    runtime.interact_prompt = (True, 'Talk', 'Leah', 1, 1, 2.0, 'F')
+    runtime.lua.execute('''
+        AF:Start()
+        AF:Enable()
+        AF.Events:Client('PLAYER_ENTERING_WORLD')
+        for i=1,5 do AF.Events:Client('ADDON_TIMER'); AF.Events:Advance(i) end
+        AF.DB:SetPosition(AF.DB:ProfileName()..'.2091', {0.43652, 0.65729})
+        AF:Call('ActionInteract', 'Refresh')
+    ''')
+    assert runtime.g.AF.Call(runtime.g.AF, 'ActionInteract', 'IsShown'), (
+        'AFHInteract did not show during setup; error=' + str(runtime.g.AF.Error(runtime.g.AF, 'ActionInteract')))
+    for scale, sw, sh in ((1.125, 1920, 1080), (1.0, 1920, 1080), (0.8, 1920, 1080), (1.5, 2560, 1440)):
+        calls.clear()
+        runtime.sw, runtime.sh, runtime.scale = sw, sh, scale
+        runtime.lua.execute("AF:Send('RefreshMovers')")
+        assert not any(c[0] in ('SetWidgetRect', 'SetWidgetPos') for c in calls), (
+            f'AFHInteract must not call SetRect/SetPos (1280x960 remap) at scale={scale}: {calls}')
+        ops = [c[0] for c in calls]
+        assert ops == ['SetWidgetSize', 'SetWidgetPosForced'], f'Expected SetSize then SetPosForced at scale={scale}, got {calls}'
+        rx, ry, rw, rh = runtime.widgets['AFHInteract']['rect']
+        # Mover box left = saved_x * sw, width = 228 * scale, pill centered on mover box.
+        want_cx = (0.43652 * sw) + (228.0 * scale) * 0.5
+        got_cx = rx + rw * 0.5
+        want_y = 0.65729 * sh
+        assert abs(got_cx - want_cx) <= scale + 0.01, (
+            f'AFHInteract center mismatch at scale={scale} ({sw}x{sh}): got_cx={got_cx:.2f}, want_cx={want_cx:.2f}, rect={(rx,ry,rw,rh)}')
+        assert abs(ry - want_y) <= scale + 0.01, (
+            f'AFHInteract y mismatch at scale={scale} ({sw}x{sh}): ry={ry:.2f}, want_y={want_y:.2f}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--client', type=Path, required=True)
@@ -442,6 +497,12 @@ def main():
     except Exception as error:
         failures.append('LazyInitAddon')
         print('FAIL: LazyInitAddon:', error)
+    try:
+        action_interact_placement_regression(args.client, core)
+        print('PASS: AFHInteract uses SetSize+SetPosForced (no 1280x960 SetRect remap) across scales 0.8..1.5')
+    except Exception as error:
+        failures.append('ActionInteractPlacement')
+        print('FAIL: ActionInteractPlacement:', error)
     for owner in module_order:
         try:
             count, calls = exercise(args.client, owner, specs, module_order, core, elements)

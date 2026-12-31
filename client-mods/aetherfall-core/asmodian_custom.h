@@ -51,6 +51,7 @@ constexpr size_t RVA_VIEW_MANE_GATE       = 0x4892d3;
 constexpr size_t RVA_BODY_DETAIL_VTABLE   = 0xc921b8;
 constexpr size_t RVA_BODY_DETAIL_CMD      = 0x6ab9c0;
 constexpr int    DIALOG_BODY_DETAIL       = 0x20c;
+constexpr int    DIALOG_CREATE_MENU_RIGHT = 0x204;  // Game.dll + 0x58f6b4 (dlg_create_char_menu_right)
 
 constexpr size_t RVA_GLOBAL_OPT_VTABLE    = 0xca4c48;
 constexpr size_t RVA_GLOBAL_OPT_CMD       = 0x6f8650;
@@ -116,6 +117,13 @@ struct BoxRect { double x, y, w, h; };
 constexpr BoxRect compute_creator_box_rect(BoxRect random_btn){
     const double s = random_btn.w / 100.0;
     return BoxRect{random_btn.x, random_btn.y + random_btn.h + 8.0 * s, 204.0 * s, 19.0 * s};
+}
+
+// Stock ui_loginstage.xml places button_menu_1..4 at frame="37,Y,133,32" inside the 170-wide
+// right dialog with halign="right" text_offset="24,0", leaving only 109 units for "Customize Face".
+// Widening to x=0, w=parent_w yields 146 units while keeping the 24-unit right margin identical.
+constexpr BoxRect compute_menu_right_btn_rect(BoxRect btn, double parent_w){
+    return BoxRect{0.0, btn.y, parent_w, btn.h};
 }
 
 constexpr size_t RVA_ATTACH_MANE_WORLD    = 0x2668b0;
@@ -232,6 +240,13 @@ struct OptionState {
     bool hooked = false;
     bool laidOut = false;
 } opt;
+
+struct CreateMenuRightState {
+    Ptr owner = nullptr;
+    double lastParentW = 0.0;
+    bool lastShown = false;
+    unsigned appliedMask = 0;
+} menu_right;
 
 Ptr last_self_char = nullptr;
 int last_self_hide = -1;
@@ -422,6 +437,36 @@ inline void layout_creator(){
     creator.laidOut = true;
 }
 
+inline void poll_create_menu_right(){
+    Ptr d = dialog(logic::DIALOG_CREATE_MENU_RIGHT);
+    if(d != menu_right.owner){
+        menu_right = CreateMenuRightState{};
+        menu_right.owner = d;
+    }
+    if(!d || !readable(d, 0x2a8))return;
+    const bool is_shown = shown(d);
+    const Rect pr = field<Rect>(d, 0x50);
+    if(!std::isfinite(pr.w) || pr.w <= 0.0)return;
+    if(menu_right.appliedMask == 0x0fu && pr.w == menu_right.lastParentW && is_shown == menu_right.lastShown)return;
+    if(!is_shown && menu_right.appliedMask == 0x0fu && pr.w == menu_right.lastParentW)return;
+    static const char* const kButtons[4] = {
+        "button_menu_1", "button_menu_2", "button_menu_3", "button_menu_4"
+    };
+    unsigned mask = 0;
+    for(size_t i = 0; i < 4; ++i){
+        Ptr btn = direct_child(d, kButtons[i]);
+        if(!btn || !readable(btn, 0x2a8))continue;
+        if(method<int(*)(Ptr)>(btn, 0x10)(btn) != BUTTON || field<Ptr>(btn, 0x290) != d)continue;
+        const Rect br = field<Rect>(btn, 0x50);
+        const logic::BoxRect nb = logic::compute_menu_right_btn_rect(logic::BoxRect{br.x, br.y, br.w, br.h}, pr.w);
+        set_rect(btn, Rect{nb.x, nb.y, nb.w, nb.h});
+        mask |= (1u << i);
+    }
+    menu_right.lastParentW = pr.w;
+    menu_right.lastShown = is_shown;
+    menu_right.appliedMask = mask;
+}
+
 inline void poll_creator(){
     Ptr d = dialog(logic::DIALOG_BODY_DETAIL);
     if(d != creator.owner){
@@ -600,6 +645,7 @@ inline bool install(){
 inline void tick(){
     if(!image)return;
     detail::poll_creator();
+    detail::poll_create_menu_right();
     detail::poll_option();
     detail::sync_self_live();
 }
@@ -628,6 +674,7 @@ inline void asmo_option_load(Ptr self, int visible){
     if(self == asmodian_custom::detail::opt.owner && visible){
         asmodian_custom::detail::sync_option_from_self();
     }
+    login_bgm::on_option_load(self, visible);
 }
 
 inline int asmo_option_command(Ptr self, Ptr event){
@@ -637,6 +684,7 @@ inline int asmo_option_command(Ptr self, Ptr event){
         field<int>(self, 0xf6c) = 1;
         return 1;
     }
+    login_bgm::on_option_command(self, w);
     const char* name = (w && readable(w, 0x2a8))
         ? method<const char*(*)(Ptr)>(w, 0xa8)(w) : nullptr;
     if(name && !readable(name, 1))name = nullptr;
@@ -651,17 +699,24 @@ inline int asmo_option_command(Ptr self, Ptr event){
             should_sync = (want_hide != asmodian_custom::detail::self_hide_mane(ch));
         }
     }
+    const bool was_dirty = is_apply_or_ok && self && readable(self, 0xf70) && field<int>(self, 0xf6c) != 0;
     const int result = reinterpret_cast<CommandFn>(own_table(self)->original[START_COMMAND / 8])(self, event);
     if(is_apply_or_ok){
-        asmodian_custom::detail::flush_system_configuration();
+        const bool theme_changed = login_bgm::on_option_apply(self);
+        if(login_bgm::logic::should_flush_system_config(was_dirty, should_sync, theme_changed)){
+            asmodian_custom::detail::flush_system_configuration();
+        }
     }
     if(should_sync){
         native<void(*)(Ptr, uint32_t)>(asmodian_custom::logic::RVA_SEND_CUSTOM_SETTINGS)(
             game() + asmodian_custom::logic::RVA_NET_MGR,
             asmodian_custom::logic::build_mane_settings_packet(want_hide));
         AetherfallAsmodianDiagnostics[5] = AetherfallAsmodianDiagnostics[5] + 1;
-    }else if(is_tracked && is_cancel && asmodian_custom::detail::opt.box){
-        asmodian_custom::detail::sync_option_from_self();
+    }else if(is_cancel){
+        if(is_tracked && asmodian_custom::detail::opt.box){
+            asmodian_custom::detail::sync_option_from_self();
+        }
+        login_bgm::on_option_cancel(self);
     }
     return result;
 }

@@ -1,6 +1,6 @@
 # Client Mods Catalog (`client-mods/`)
 
-> **Complete classified index of all 50 directories under `client-mods/`.**
+> **Complete classified index of all 51 directories under `client-mods/`.**
 > Before modifying any client mod, read [Client Runtime & Hook Atlas](../docs/architecture/CLIENT_RUNTIME_AND_HOOKS.md) and [Client Assets & Guards Matrix](../docs/architecture/CLIENT_ASSETS_AND_GUARDS.md).
 > Kept in sync by `python tools/check-docs.py`.
 
@@ -53,10 +53,11 @@
 
 ---
 
-## 4. Client Data, Quests, Skills, Items & NPC Restoration PAKs (15)
+## 4. Client Data, Quests, Skills, Items & NPC Restoration PAKs (16)
 
 | Directory | Status | Role & Primary Entry Points | Runtime Targets |
 | :--- | :--- | :--- | :--- |
+| **`classic-maps`** | **Active** | Restores 4.7.5 Sarpan, Tiamaranta, Tiamaranta's Eye, Katalam, Danaria, and unified Idian Depths (+ 6 solo campaign quest instances) in `WorldId.xml`, composite Balaurea World Map & minimap UI, and 90 flight paths (`prepare_classic_maps.py`). | `Data/world/World.pak`, `Textures/ui/ui.pak`, `Data/ui/ui.pak`, `Data/ui/game/game.pak`, `Data/FlightPath/FlightPath.pak`, `bin64/AionUiArt.index` |
 | **`custom-quests`** | **Active** | Client-side custom quest pipeline (`writing-on-wall/`, *The Unbroken Field*, etc.) consumed by Launcher `--custom-quests-sync`. | `Mods/CustomQuests/`, `L10N/enu/data/data.pak` |
 | **`custom-skills`** | **Active** | Custom Skills Forge (Aion 2 skill IDs `5000..6655`, client XML/strings/icons). | `L10N/enu/data/data.pak`, `bin64/AionIconBridge.index` |
 | **`boss-classification`** | **Active** | Lannok & Triroan boss rank/classification client data (`install.py`). | Client NPC data PAKs |
@@ -75,11 +76,12 @@
 
 ---
 
-## 5. Visual Overhauls, Textures & Character Art (5)
+## 5. Visual Overhauls, Textures & Character Art (6)
 
 | Directory | Status | Role & Primary Entry Points | Runtime Targets |
 | :--- | :--- | :--- | :--- |
 | **`armor-clipping-fixes`** | **Active** | CryEngine 1 (`.cgf`) geometry & bone-weight clipping fixes for female Courageous Greaves (`PL_V001_Leg`) and `[Event] Dynasty Heavy Armor` (`CL_Cash_L2HeavyArmor01_body`) across `LOD0`–`LOD2` (`cgf_repair.py`, `prepare.py`, `install.py`). | `objects/pc/{lf,df}/mesh/Mesh_Meshes_{028,030}.pak`, `Mods/ArmorClippingFixes/` |
+| **`login-sky`** | **Prepared (not installed)** | Moonie PR #10 unchanged, applied to the verified Classic v8 scene via isolated `prepare.py`; original purple sky, camera and cloud composition. | `Levels/login_classic/Level.pak`, `Data/skybox/xml/login_classic.xml`, `Data/skybox/login_classic/*.dds` |
 | **`visual-overhaul`** | **Active Optional** | Global visual & ReShade post-FX packages (`build_global_package.py`, `InstallGlobal.ps1`, `RestoreGlobal.ps1`, `VerifyGlobal.ps1`). | `Mods/GraphicsOverhaul/`, `Mods/VisualOverhaul/`, `Levels/`, `effects/`, `DXVK/` |
 | **`texture-upscale`** | **Active Optional** | Optional 2x HD world texture pack builder & switcher (offered via Hub **Mods & tools**). | `Mods/TextureUpscale/`, `Mods/GraphicsOverhaul/` |
 | **`realistic-skin`** | **In Progress** | Character skin/face/hair/armour overhaul (**read `project-notes/realistic-skin-handoff.md` before touching!**). | `Mods/RealisticSkin/` |

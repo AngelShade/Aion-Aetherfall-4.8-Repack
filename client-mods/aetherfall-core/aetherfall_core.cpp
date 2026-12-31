@@ -51,7 +51,7 @@
 // remain native and unchanged.
 namespace {
 using Ptr=void*;
-constexpr char CORE_VERSION[]="1.3.114";  // Marshal AFCore ToggleDialog/ShowLocation/TriggerInteract onto UI thread; add Game.dll+0x96165e GetSelfPlayerChar null guard.
+constexpr char CORE_VERSION[]="1.3.121";  // Block 4.8 login_{light,dark}class_*.seq cutscenes (11001..12012) in Classic Select Class so 1.0 camera pedestals stay framed.
 constexpr uintptr_t PREFERRED=0x10000000;  // Game.dll has no relocations.
 unsigned char* image=nullptr;
 unsigned char* game(){return image;}
@@ -978,6 +978,8 @@ bool hook(Ptr d){
 #include "lfg_hire.h"
 #include "help_journal.h"
 #include "companion_identity.h"
+std::wstring win32_long_path(std::wstring path);
+#include "login_bgm.h"
 #include "asmodian_custom.h"
 #include "bust_physics.h"
 #include "bust_slider.h"
@@ -1242,7 +1244,6 @@ bool save_file(const char* name,const char* data,size_t n){
 #include "quest_dialog.h"
 #include "mixed_race_ack.h"
 #include "weapon_plus_fx.h"
-#include "login_bgm.h"
 
 void purge_plugin_slot(int slot,const char*){
     if(slot<=0 || slot>int(DIALOG_LIMIT))return;
@@ -1947,6 +1948,7 @@ extern "C" __declspec(dllexport) void AetherfallCodexTick(){
     aion2_lobby::tick();
     tick_opening_motions();
     weapon_plus_fx::tick();
+    login_bgm::tick();
     asmodian_custom::tick();
     bust_physics::tick();
     if(help_quest::poll())if(Ptr tracker=dialog(0xba))native<void(*)(Ptr,int)>(0x856bf0)(tracker,1);

@@ -19,10 +19,10 @@ from lua_package import (GENERATED, HUD_XML, REGISTRY, load_order, lua_payloads,
                          reconcile_toc, remove_members, retired_members)
 
 HERE = Path(__file__).resolve().parent
-NATIVE_VERSION = '1.3.114'  # Marshal AFCore ToggleDialog/ShowLocation/TriggerInteract onto UI thread; add Game.dll+0x96165e GetSelfPlayerChar null guard.
+NATIVE_VERSION = '1.3.121'  # Block 4.8 login_{light,dark}class_*.seq cutscenes (11001..12012) in Classic Select Class so 1.0 camera pedestals stay framed.
 PAK = 'Plugin/RelicCalc/RelicCalc.pak'
 PLUGIN_COHORT = [PAK, PAK + '.sig', 'Addon.key', 'bin32/bin32.pak.sig', 'Data/func_pet/func_pet.pak.sig']
-VERSION = '1.4.45'  # Remove redundant WardrobeClose button and restore original Refresh/Counts header layout (keeps native X + Esc).
+VERSION = '1.4.46'  # Fix PlayerBotPull blank Skip/Continue buttons (transparent hit.dds) and AFHInteract right-offset placement (SetSize + SetPosForced).
 LUA = 'AetherfallCore.lua'
 LAZY_TOC_REMOVED = frozenset(('wardrobe.xml', 'seasonpass.xml', 'reliccalc.xml', 'account.xml', 'brokerswap.xml'))
 # Native HUD dialog type ids for the design layout (Game.dll dialog table).
@@ -652,11 +652,13 @@ def main():
             if original(relative) != payload:
                 stage(relative, payload)
     if args.login_bgm_asset or not args.dll_only:
-        login_bgm_src = mods / 'login-branding/assets/aetherfall_login_bgm.ogg'
-        if login_bgm_src.is_file():
-            login_bgm_payload = login_bgm_src.read_bytes()
-            if original('Sounds/music/aetherfall_login_bgm.ogg') != login_bgm_payload:
-                stage('Sounds/music/aetherfall_login_bgm.ogg', login_bgm_payload)
+        for ogg_name in ('aetherfall_login_bgm.ogg', 'aetherfall_login_bgm_light.ogg', 'aetherfall_login_bgm_dark.ogg'):
+            login_bgm_src = mods / 'login-branding/assets' / ogg_name
+            if login_bgm_src.is_file():
+                login_bgm_payload = login_bgm_src.read_bytes()
+                rel_ogg = f'Sounds/music/{ogg_name}'
+                if original(rel_ogg) != login_bgm_payload:
+                    stage(rel_ogg, login_bgm_payload)
 
     if args.aion2_native_ui:
         sys.path.insert(0, str(mods / 'dxvk'))
@@ -1115,11 +1117,18 @@ def write_manifest(output, client, info, files, before, extra_sources=None, vers
                 dict(path=rel, installedSha256=sha(files[rel]), bytes=len(files[rel]))
                 for rel in ('bin64/AetherfallCore.dll', PAK)]
             files[relative] = json.dumps(inventory, indent=2).encode()
-        if 'Sounds/music/aetherfall_login_bgm.ogg' in files:
+        login_theme_paths = [
+            rel for rel in ('bin64/AetherfallCore.dll',
+                            'Sounds/music/aetherfall_login_bgm.ogg',
+                            'Sounds/music/aetherfall_login_bgm_light.ogg',
+                            'Sounds/music/aetherfall_login_bgm_dark.ogg')
+            if rel in files
+        ]
+        if len(login_theme_paths) > 1:
             inventory = json.loads(files[relative])
             inventory['features']['LoginTheme'] = [
                 dict(path=rel, installedSha256=sha(files[rel]), bytes=len(files[rel]))
-                for rel in ('bin64/AetherfallCore.dll', 'Sounds/music/aetherfall_login_bgm.ogg')]
+                for rel in login_theme_paths]
             files[relative] = json.dumps(inventory, indent=2).encode()
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)

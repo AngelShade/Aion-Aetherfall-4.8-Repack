@@ -405,7 +405,7 @@ class Packaging(unittest.TestCase):
         upgraded = prepare.consolidate_private_menus(legacy_merged)
         self.assertIn(b'not url:match("^https?://")', upgraded)
         self.assertEqual(prepare.consolidate_private_menus(upgraded), upgraded)
-        self.assertEqual(prepare.VERSION, '1.4.45')
+        self.assertEqual(prepare.VERSION, '1.4.46')
         self.assertNotIn('name="WardrobeClose"', w_layout.build())
         self.assertEqual(prepare.BUDGET, 6)
         relic = (b'function RelicCalc_SlashCommand(arg)\r\n\tif RelicCalc:IsVisible()==1 then\r\n'

@@ -1,6 +1,6 @@
 {
   "records": 302297,
-  "sha256": "3c9289dc76f4597a13821623997aca31b6e10b5ef561a5c57efb09414832ebe8",
+  "sha256": "6a9707de6ed8da152dfecd7b837e94681728d2140c4b774e56282c2afeb3699b",
   "calls": {
     "AFCore:ActionInteract": 131,
     "AFCore:Aion2Atlas": 1,
@@ -245,7 +245,7 @@
     "modules/Profiles.lua": "05779aa6474be2e141beaa160bda58f1b750fd2a73e6ff71d435ea1ae7d18cd5",
     "modules/Watch.lua": "ca6d3e0179578ba4d4c85471eda671e06f9d0e769349dd5e9a3ab7418d99eb61",
     "modules/EventAssistant.lua": "6d9ac880737f818ec94880a50b7c4c5b9e95fc460712b2750e9d8aaa5718f5dc",
-    "modules/ActionInteract.lua": "8eb5a51961b22760b13d6b781f901894b38efa05354e33f2febce581bf68d65d",
+    "modules/ActionInteract.lua": "dd31826b9911838dd11818f8b9011e59a96829412a5d0358198462c139936e01",
     "options/ActionBars.lua": "d31d4909d38d950128a07480e7dfdfd9285c5f7a93d6eb32954775e2c831b25f",
     "options/ActionInteract.lua": "2e973ddc46b9acf396ee71619c197100e1a5a8640fb000e3fc1c906fb6e83aee",
     "options/Camera.lua": "af602d35ff6bd497bc9446a925ae32d9918c72ac3e636848ebaa633e22a71b2e",
