@@ -1,7 +1,7 @@
 # Refreshed hairstyles from Aion 7.7
 
-Aion 7.7 repainted the original hairstyles and rebuilt their models. This tool brings those versions into the 4.8
-client. The styles keep their numbers, so characters who wear them get the new look by themselves.
+Aion 7.7 repainted the original hairstyles and rebuilt their models. This tool adds those versions to the 4.8 character
+creator as separate styles. The old styles don't change.
 
 The models and textures come from your own 7.7 client. This folder holds no game files.
 
@@ -11,48 +11,48 @@ Python 3 only, no other packages. Close the game and the launcher first.
 
 ```
 python3 client-mods/hair-refresh/aion-hair-refresh.py compare --source <7.7 client> --repack <repack folder>
-python3 client-mods/hair-refresh/aion-hair-refresh.py apply --new-bones --source <7.7 client> --repack <repack folder>
+python3 client-mods/hair-refresh/aion-hair-refresh.py add-new --source <7.7 client> --repack <repack folder>
 python3 client-mods/hair-refresh/aion-hair-refresh.py status --repack <repack folder>
-python3 client-mods/hair-refresh/aion-hair-refresh.py remove --repack <repack folder>
+python3 client-mods/hair-refresh/aion-hair-refresh.py drop-new --repack <repack folder>
 ```
 
 - `compare` changes nothing. It writes `hair-compare.html`, with a picture of each old style next to its 7.7 version.
-- `apply` takes style names too, such as `lf012`, or `lf` for all Elyos female styles. The last `apply` counts.
-- `--new-bones` includes `lf001`. Its bones changed, and 4.8 has animations for the old ones. It looks right in game.
-- `remove` puts the original models back and deletes the added textures.
+- `add-new` adds all of them, or only the ones you name, such as `lf012`, or `lf` for all Elyos female styles.
+- `drop-new` takes them out again. First give characters who wear one another hairstyle, or they have no hair model.
+- After a repack update, run the same `add-new` command again. The styles keep their numbers.
 
-To keep the old version of a style as an extra one in the character creator:
+### In place of the old styles
 
-```
-python3 client-mods/hair-refresh/aion-hair-refresh.py add-old df054 lf053 --repack <repack folder>
-python3 client-mods/hair-refresh/aion-hair-refresh.py drop-old df054 --repack <repack folder>
-```
+`apply --new-bones` puts 7.7's versions in place of the old ones instead, so existing characters get the new look.
+`remove` undoes it. With `apply`, `add-old df054` keeps the old version of a style as an extra one, and
+`drop-old df054` takes that out again. `apply` and `add-new` can't be used at the same time.
 
-Before `drop-old`, give characters who wear the extra style another one, or they have no hair model.
+## Numbers
 
-After a repack update, run `apply` again, then `add-old` without a style name. The extra styles keep their numbers.
+7.7's version of a style gets the old number plus 130: `lf012` becomes `lf142`. That gives 131 to 200, which the styles
+of `HairStyles5x` (up to 121) don't use. 200 is the highest number that works: `Game.dll` shows style 1 for anything
+above it. The server stores the number as an `int` and sends it as an unsigned byte, so it needs no change.
 
 ## How it works
 
 - 7.7's textures don't fit the 4.8 models, because the texture layout changed. So the tool always takes both.
-- 7.7 keeps player files in `Objects/PC2`. Its models replace the entries in the `objects/pc` archives, and its textures
-  are added as loose files in `objects/pc2`. Existing texture files are never overwritten.
-- New model data goes at the end of an archive, and the old data stays in place, so `remove` can restore the archive.
-- `add-old` gives the old model a free number from 127 downward and adds it to `createinfos_ncwest.xml` and
-  `createinfos.xml`. It rebuilds those two archives without leftovers, because the launcher's `QuestPak` reader stops at
-  duplicate entries.
+- `add-new` only adds loose files: models in `objects/pc`, textures in `objects/pc2` and creator pictures in
+  `Data/Preset/icons`. Existing files are never overwritten.
+- It adds the styles to `createinfos_ncwest.xml` and `createinfos.xml`, each in the old style's category. It rebuilds
+  those two archives without leftovers, because the launcher's `QuestPak` reader stops at duplicate entries.
+- 7.7 has the same creator pictures as 4.8, so the extra styles use the old picture with a gold mark in the corner.
 - Records are kept in `Mods/HairTextures`.
-
-## Known limits
-
-- Only styles in the client's own archives change. The styles added by `HairStyles5x` stay as they are.
-- The creator thumbnails still show the old look.
-- `InstalledMods.json` isn't updated, so the launcher's Mods page doesn't list this mod.
 
 ## Checked
 
-- On copies of the archives with twelve real styles: `apply`, an interrupted `apply` and `remove`. The archives matched
-  the originals byte for byte afterwards.
-- With the 0.98.30 creator lists: `add-old`, a simulated update, `drop-old`, and a strict read like `QuestPak`'s.
-- In game on Linux: the 7.7 styles including `lf001`, and the launcher starts after `add-old`.
+- On copies of the archives with twelve real styles and the 0.98.30 creator lists: `add-new`, a simulated update,
+  `drop-new`, `apply`, `add-old` and their undo commands, and a strict read like `QuestPak`'s.
+- In game on Linux: 7.7's models and textures, put in place of the old ones with `apply`.
+- Not checked in game yet: style numbers above 127, and a creator list this long.
 - Not run on Windows.
+
+## Known limits
+
+- Only styles in the client's own archives are brought over, not the ones added by `HairStyles5x`.
+- `lf001` has hair animations of its own in 4.8. The extra version doesn't use them.
+- `InstalledMods.json` isn't updated, so the launcher's Mods page doesn't list this mod.

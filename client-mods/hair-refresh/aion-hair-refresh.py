@@ -2,32 +2,40 @@
 """Aion 7.7's refreshed versions of the hairstyles the repack already has.
 
 7.7 repainted the old hair textures and rebuilt the hair models to go with them, so the two only fit together: this
-tool brings over both. The hairstyles keep their numbers, so characters who wear them get the new look by themselves.
+tool brings over both, either as extra styles next to the old ones (add-new) or in place of them (apply).
 
 Usage:
-  python3 aion-hair-refresh.py compare [--source CLIENT] [--repack FOLDER] [--out FILE.html] [STYLE ...]
-  python3 aion-hair-refresh.py apply   [--source CLIENT] [--repack FOLDER] [STYLE ...]
-  python3 aion-hair-refresh.py status  [--repack FOLDER]
-  python3 aion-hair-refresh.py remove  [--repack FOLDER]
+  python3 aion-hair-refresh.py compare  [--source CLIENT] [--repack FOLDER] [--out FILE.html] [STYLE ...]
+  python3 aion-hair-refresh.py add-new  [--source CLIENT] [--repack FOLDER] [STYLE ...]
+  python3 aion-hair-refresh.py drop-new [--repack FOLDER] [STYLE ...]
+  python3 aion-hair-refresh.py status   [--repack FOLDER]
+  python3 aion-hair-refresh.py apply    [--source CLIENT] [--repack FOLDER] [STYLE ...]
+  python3 aion-hair-refresh.py remove   [--repack FOLDER]
   python3 aion-hair-refresh.py add-old  STYLE ... [--repack FOLDER]
   python3 aion-hair-refresh.py drop-old STYLE ... [--repack FOLDER]
 
 compare  changes nothing. Writes a page with pictures of every hairstyle, the repack's next to 7.7's.
-apply    puts 7.7's versions in, for all styles or only the ones named (lf012, dm003, or lf for all of Elyos
-         female). It first undoes an earlier apply, so the last one counts.
+add-new  adds 7.7's versions to the character creator as extra styles, all or only the ones named (lf012, dm003, or
+         lf for all of Elyos female). The old styles don't change. 7.7's version of style 12 gets number 142: always
+         130 more. Its picture in the creator is the old style's with a gold mark. After a repack update, run the
+         same command again to put them back in the list.
+drop-new takes the extra styles out again, all or only the ones named by their old number (lf012). First give
+         characters who wear them another hairstyle: without the model they would be bald.
 status   shows what is in place now.
-remove   puts the repack's own hairstyles back. Styles made with add-old stay.
-add-old  adds the repack's old version of a style (df054) to the character creator as an extra style with a number of
-         its own, next to 7.7's. After a repack update, run add-old without a style to put them all back in the list.
-drop-old takes such an extra style out again. First give characters who wear it another hairstyle: without the model
-         they would be bald.
+apply    puts 7.7's versions in place of the old ones instead. The styles keep their numbers, so characters who wear
+         them get the new look by themselves. It first undoes an earlier apply, so the last one counts.
+remove   undoes apply. Styles made with add-old stay.
+add-old  goes with apply: adds the repack's old version of a style (df054) to the character creator as an extra style
+         with a number of its own. After a repack update, run add-old without a style to put them all back in the list.
+drop-old takes such an extra style out again.
 
---new-bones  also brings over styles whose bones changed although 4.8 has animations for the old bones (lf001).
+--new-bones  makes apply also bring over styles whose bones changed although 4.8 has animations for the old bones
+             (lf001). add-new always does, because an extra style doesn't use those animations.
 
-Only styles stored in the repack's own archives are touched, not the ones added later from newer clients.
+Only styles stored in the repack's own archives are brought over, not the ones added later from newer clients.
 Without --source, the tool looks for a client folder with 7.7 in its path under your home folder.
-The newer client is only read. Close the game before apply and remove. A repack update or a repair may put the
-repack's own archives back; then run apply again, and add-old without a style.
+The newer client is only read. Close the game before changing anything. A repack update or a repair may put the
+repack's own archives back; then run the same commands again.
 Only for your own install: the models and textures are NCsoft's.
 """
 import argparse
@@ -45,10 +53,12 @@ import sys
 import tempfile
 import zlib
 
-VERSION = "2.2.1"
+VERSION = "2.3.0"
 KEEP = "Client/Mods/HairTextures"
 STATE = KEEP + "/state.json"
 EXTRA = KEEP + "/old-styles.json"
+ADDED = KEEP + "/new-styles.json"
+SHIFT, HIGHEST = 130, 200       # number of an extra style; 4.8's Game.dll shows style 1 for numbers over 200
 GROUPS = {"lf": "Elyos female", "lm": "Elyos male", "df": "Asmodian female", "dm": "Asmodian male"}
 FOLDERS = ("objects/pc2/%s/mesh", "objects/pc/%s/mesh")          # where newer and older clients keep hair
 
@@ -1214,6 +1224,8 @@ def cmd_compare(root, args):
 def cmd_apply(root, args):
     if game_running():
         fail("close the game and the launcher first")
+    if load_added(root):
+        fail("7.7's versions are already there as extra styles; run drop-new first if you want them in place of the old ones")
     source = find_source(args.source, root)         # a wrong folder stops here, before any change
     st = load_state(root)
     if st:
@@ -1274,6 +1286,9 @@ def cmd_apply(root, args):
 
 def cmd_status(root, args):
     show_extras(root)
+    if load_added(root):
+        show_added(root)
+        return
     st = load_state(root)
     if not st:
         print("The repack's own hairstyles are in place.")
@@ -1399,6 +1414,9 @@ class CreatorLists:
     def numbers(self, g):
         return {int(k.attr("id")) + 1 for it in self.items for k in hair_group(it[4], g).kids if k.name == "item"}
 
+    def has(self, g, number):
+        return all(any(k.attr("id") == str(number - 1) for k in hair_group(it[4], g).kids) for it in self.items)
+
     def put(self, code, number):
         for it in self.items:
             group = hair_group(it[4], code[:2])
@@ -1408,8 +1426,11 @@ class CreatorLists:
             if like is None:
                 raise ToolError("%s isn't in the character creator's list" % code)
             kids = [XNode(k.name, "Hair %d" % number if k.name == "desc" else k.value) for k in like.kids]
-            group.kids.append(XNode("item", attrs=[(k, str(number - 1) if k == "id" else v) for k, _, v, _ in like.attrs],
-                                    kids=kids))
+            at = len(group.kids)
+            while at and group.kids[at - 1].name == "item" and int(group.kids[at - 1].attr("id")) >= number:
+                at -= 1                                 # in order, whichever was added first
+            group.kids.insert(at, XNode("item", attrs=[(k, str(number - 1) if k == "id" else v) for k, _, v, _ in like.attrs],
+                                        kids=kids))
 
     def drop(self, g, number):
         for it in self.items:
@@ -1539,14 +1560,162 @@ def show_extras(root):
         return
     lists = CreatorLists(root, Game(os.path.join(root, "Client")))
     for code, rec in sorted(st.items()):
-        ok = all(any(k.attr("id") == str(rec["number"] - 1) for k in hair_group(it[4], code[:2]).kids) for it in lists.items) and all(os.path.isfile(os.path.join(root, f)) for f in rec["files"])
+        ok = lists.has(code[:2], rec["number"]) and all(os.path.isfile(os.path.join(root, f)) for f in rec["files"])
         print("old %s as extra style %s%03d: %s" % (code, code[:2], rec["number"], "in place" if ok else
                                                     "not complete; run add-old again"))
 
 
+# ---- 7.7's versions as extra styles ---------------------------------------------------
+
+def load_added(root):
+    """{old style: {"number": n, "files": {path: hash}, "shared": [textures other styles may use too]}}"""
+    p = os.path.join(root, ADDED)
+    return json.loads(read_bytes(p)) if os.path.isfile(p) else {}
+
+
+def save_added(root, st):
+    if st:
+        write(os.path.join(root, ADDED), json.dumps(st, indent=1, sort_keys=True).encode())
+        return
+    os.unlink(os.path.join(root, ADDED))
+    try:
+        os.rmdir(os.path.join(root, KEEP))
+    except OSError:
+        pass
+
+
+def marked(icon):
+    """The creator picture with a gold mark in its upper right corner. The picture fills 5/8 of the file."""
+    dds = Dds(icon)
+    if not dds.complete() or dds.kind not in ("32-bit", "DXT1", "DXT3", "DXT5"):
+        return icon
+    out, at, w, h = bytearray(icon), 128, dds.w, dds.h
+    gold = {m: v for m, v in zip(dds.masks, (255, 196, 48))}
+    pixel = bytearray(b"\xff" * 4)
+    for m, v in gold.items():
+        if m in (0xFF, 0xFF00, 0xFF0000, 0xFF000000):
+            pixel[(m.bit_length() - 1) // 8] = v
+    block = struct.pack("<HHI", 0xFE26, 0xFE26, 0)
+    if dds.kind != "DXT1":
+        block = (b"\xff\xff" + b"\0" * 6 if dds.kind == "DXT5" else b"\xff" * 8) + block
+    for _ in range(dds.mips):
+        x0, x1, y0, y1 = w * 31 // 64, w * 37 // 64, h * 3 // 64, h * 9 // 64
+        if dds.kind == "32-bit":
+            for y in range(y0, y1):
+                out[at + 4 * (y * w + x0):at + 4 * (y * w + x1)] = bytes(pixel) * (x1 - x0)
+        else:
+            wide = max(1, (w + 3) // 4)
+            for y in range(y0 // 4, y1 // 4):
+                out[at + len(block) * (y * wide + x0 // 4):at + len(block) * (y * wide + x1 // 4)] = block * (x1 // 4 - x0 // 4)
+        at, w, h = at + dds.level_size(w, h), max(1, w // 2), max(1, h // 2)
+    return bytes(out)
+
+
+def new_files(game, x, number):
+    """{path: contents} of the extra style's own files."""
+    g, out = x.code[:2], {}
+    for name, data in x.new.items():
+        out["%s/%s%03d%s" % (FOLDERS[1] % g, g, number, name[5:])] = data
+    icon = game.get(ICON % (g, int(x.code[2:])))
+    if icon is not None:
+        out[ICON % (g, number)] = marked(icon)
+    return out
+
+
+def cmd_add_new(root, args):
+    if game_running():
+        fail("close the game and the launcher first")
+    if load_state(root):
+        fail("7.7's versions are in place of the old hairstyles now; run remove first, then add-new")
+    args.new_bones = True
+    source, client, st = find_source(args.source, root), os.path.join(root, "Client"), load_added(root)
+    game, styles = look(root, args, source)
+    lists, files, done, left = CreatorLists(root, game), {}, [], []
+    used = {t for r in st.values() for t in r["shared"]}
+    for x in styles:
+        g, number = x.code[:2], int(x.code[2:]) + SHIFT
+        if x.state != "replace":
+            left.append("%s: %s" % (x.code, "; ".join(x.why) or x.state))
+            continue
+        own = {"Client/" + game.tree.spelled(k): v for k, v in new_files(game, x, number).items()}
+        if x.code not in st:
+            there = number in lists.numbers(g) or any(os.path.exists(os.path.join(root, f)) for f in own)
+            if number > HIGHEST or there:
+                left.append("%s: number %d %s" % (x.code, number, "is taken" if there else "is too high for the client"))
+                continue
+        shared = {}
+        for t in {t for n, d in x.new.items() if n.endswith(".cgf") for t in texture_refs(d)}:
+            f = "Client/" + game.tree.spelled(t)
+            if t in x.textures:
+                shared[f] = x.textures[t]
+            elif f in used:
+                shared[f] = None                        # there already, from an earlier add-new
+        st[x.code] = {"number": number, "files": {f: sha(d) for f, d in own.items()}, "shared": sorted(shared)}
+        files.update(own)
+        files.update({f: d for f, d in shared.items() if d is not None})
+        lists.put(x.code, number)
+        done.append(x.code)
+    need = sum(map(len, files.values()))
+    if shutil.disk_usage(root).free < need * 1.2 + (64 << 20):
+        fail("not enough free disk space (about %d MB needed)" % (need * 1.2 / (1 << 20) + 64))
+    if done:
+        save_added(root, st)
+        for f, data in sorted(files.items()):
+            path = os.path.join(root, f)
+            if not os.path.isfile(path) or read_bytes(path) != data:
+                write(path, data)
+        lists.commit()
+    print("Added %d hairstyles from 7.7 as extra styles (%d MB). The old ones didn't change." % (len(done), need >> 20))
+    for c in done if len(done) <= 12 else done[:1]:
+        print("  7.7's %s is %s%03d" % (c, c[:2], st[c]["number"]))
+    if len(done) > 12:
+        print("  and so on: always %d more" % SHIFT)
+    for line in left:
+        print("  left out: " + line)
+
+
+def cmd_drop_new(root, args):
+    if game_running():
+        fail("close the game and the launcher first")
+    st, pick = load_added(root), wanted(args.styles)
+    codes = [c for c in sorted(st) if pick(c)]
+    if not codes:
+        fail("there is no such extra style from 7.7")
+    lists = CreatorLists(root, Game(os.path.join(root, "Client")))
+    for c in codes:
+        lists.drop(c[:2], st[c]["number"])
+    lists.commit()
+    gone = [st.pop(c) for c in codes]
+    still = {t for r in st.values() for t in r["shared"]}
+    folders = set()
+    for r in gone:
+        for f in list(r["files"]) + [t for t in r["shared"] if t not in still]:
+            path = os.path.join(root, f)
+            if os.path.isfile(path):
+                os.unlink(path)
+                folders.add(os.path.dirname(path))
+    for folder in folders:
+        while folder.startswith(os.path.join(root, "Client") + os.sep):
+            try:
+                os.rmdir(folder)                        # only when it is empty
+            except OSError:
+                break
+            folder = os.path.dirname(folder)
+    save_added(root, st)
+    print("Took out %d extra hairstyles from 7.7." % len(codes))
+
+
+def show_added(root):
+    st, lists = load_added(root), CreatorLists(root, Game(os.path.join(root, "Client")))
+    bad = [c for c, r in sorted(st.items()) if not lists.has(c[:2], r["number"]) or not all(
+        os.path.isfile(os.path.join(root, f)) for f in list(r["files"]) + r["shared"])]
+    print("%d extra hairstyles from 7.7: %s" % (len(st), "not complete; run add-new again (%s)" % ", ".join(bad[:5] + ["..."] * (len(bad) > 5))
+                                                if bad else "in place"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=("compare", "apply", "status", "remove", "add-old", "drop-old"))
+    ap.add_argument("command", choices=("compare", "add-new", "drop-new", "status", "apply", "remove", "add-old", "drop-old"))
     ap.add_argument("styles", nargs="*")
     ap.add_argument("--source")
     ap.add_argument("--repack")
@@ -1557,7 +1726,8 @@ def main():
     root = find_repack(args.repack)
     try:
         {"compare": cmd_compare, "apply": cmd_apply, "status": cmd_status, "remove": cmd_remove,
-         "add-old": cmd_add_old, "drop-old": cmd_drop_old}[args.command](root, args)
+         "add-old": cmd_add_old, "drop-old": cmd_drop_old,
+         "add-new": cmd_add_new, "drop-new": cmd_drop_new}[args.command](root, args)
     except (PakError, ToolError, OSError, ValueError, struct.error) as e:
         fail(str(e))
 
