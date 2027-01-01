@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.31)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.32)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,16 +18,14 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.31
+## ✨ What's new in 0.98.32
 
-Enhancement Altar, group Raksang, and fixes for Central Market, Wardrobe, and companions.
+Share Server in the Hub and secure in-game windows for friends.
 
-- Open Enhancement from Additional Functions to enchant and temper gear, socket Manastones, amplify +25 gear, or retune it with scrolls.
-- The altar shows your success rates, Blessing Stacks, Stored Blessings, Guarantee progress, and Empyrean Ward protection. It uses Aion item icons and enchantment sounds.
-- Right-click enchanting and tempering share the altar's stacks, guarantee progress, +10 safety floor, and upgrade protection. The altar updates when your inventory or Kinah changes.
-- Enter group Raksang from Satrakand at level 56. Follow quests through Raksha’s prison, then return to Sarpan for rewards.
+- Open Servers in the Hub and choose Share Server. Once the checks pass, copy the address and send it to your friends.
+- Friends can join through the updated launcher with your address and login port. First login creates their account when automatic registration is enabled.
 
-**[See everything in 0.98.31](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.31)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.32](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.32)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
