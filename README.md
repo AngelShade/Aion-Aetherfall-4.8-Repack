@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.30)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.31)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,16 +18,16 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.30
+## ✨ What's new in 0.98.31
 
-Restored the authentic Aion 1.x purple sky and drifting clouds on Classic login, added three Full HUD colour themes and opt-in Cross-Repack Online Central Market, restored Muada's Trencher, and fixed Choose Your Journey.
+Enhancement Altar, group Raksang, and fixes for Central Market, Wardrobe, and companions.
 
-- In the launcher, open Mods → Aetherfall Interface → Full HUD to choose Pink & purple, Baby blue & pink, or Minimal black.
-- Added opt-in Cross-Repack Online Central Market (off by default in Aetherfall Hub) with separate Online and Offline order rows.
-- Added Online/Offline buy and sell selectors, My Orders and Trade History badges, and a live read-only marketplace website page.
-- Restored Muada's Trencher in Sarpan with map tooltip, Group/Alliance recruitment, portals, Empress Muada fight, loot, scrolls, and quests.
+- Open Enhancement from Additional Functions to enchant and temper gear, socket Manastones, amplify +25 gear, or retune it with scrolls.
+- The altar shows your success rates, Blessing Stacks, Stored Blessings, Guarantee progress, and Empyrean Ward protection. It uses Aion item icons and enchantment sounds.
+- Right-click enchanting and tempering share the altar's stacks, guarantee progress, +10 safety floor, and upgrade protection. The altar updates when your inventory or Kinah changes.
+- Enter group Raksang from Satrakand at level 56. Follow quests through Raksha’s prison, then return to Sarpan for rewards.
 
-**[See everything in 0.98.30](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.30)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.31](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.31)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
