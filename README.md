@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.32)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.33)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,14 +18,13 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.32
+## ✨ What's new in 0.98.33
 
-Share Server in the Hub and secure in-game windows for friends.
+Elementis Forest and Argent Manor return with a Share Server fix for hosts.
 
-- Open Servers in the Hub and choose Share Server. Once the checks pass, copy the address and send it to your friends.
-- Friends can join through the updated launcher with your address and login port. First login creates their account when automatic registration is enabled.
+- Restored Elementis Forest and Argent Manor in Sarpan for level 57+ alliances of up to 12, along with their quests, rewards and companion paths.
 
-**[See everything in 0.98.32](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.32)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.33](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.33)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
