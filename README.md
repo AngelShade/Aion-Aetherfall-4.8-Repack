@@ -147,7 +147,7 @@ Development is ongoing. Some routes, quests and encounters still need work.
 
 ## For developers
 
-You only need this section if you want to build or change the server yourself. The ready-to-play download is linked above.
+You only need this section if you want to build or change the server yourself. The ready-to-play download is linked above. See [CONTRIBUTING.md](CONTRIBUTING.md) for team workflow, `AION_DEV_ROOT` setup, build commands, and pull request rules.
 
 <details>
 <summary>Build the 4.8 source on Windows</summary>
