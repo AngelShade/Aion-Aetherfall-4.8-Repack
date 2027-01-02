@@ -62,6 +62,7 @@ final class PlayerBotCombatBuffs {
 		if(aethertech!=null)return aethertech;
 		if (skill == null || skill.getEffects() == null || health < 55 || mana < 35 || skill.getDuration() > 1500) return false;
 		if (PlayerBotChanter.applies(pc) && PlayerBotChanter.mantra(skill)) return true;
+		if (PlayerBotChanter.applies(pc) && PlayerBotChanter.rageSpell(skill) && role == Role.HEALER) return false;
 		if (skill.isToggle()) return false;
 		if (PlayerBotSorcerer.applies(pc) && PlayerBotSorcerer.offensiveBoost(skill)) return true;
 		Set<StatEnum> relevant = switch (pc) {

@@ -1364,7 +1364,8 @@ final class PlayerBotDredgion {
       plan.pickedAt=now;
       plan.progress(bot,now);
      }
-     if(now-plan.lastTravel>REFRESH_MS){plan.pickedAt=now;plan.progress(bot,now);}
+     // A delayed decision isn't movement. Only a new stage or actual travel
+     // may reset the stall timer at the Gravity bulkhead.
      plan.lastTravel=now;
      if(PositionUtil.getDistance(bot,plan.x,plan.y,plan.z)>=1.25)plan.progress(bot,now);
      var bp=gravityBypassWaypoint(nextStage,bot.getX()<MIDLINE_X);

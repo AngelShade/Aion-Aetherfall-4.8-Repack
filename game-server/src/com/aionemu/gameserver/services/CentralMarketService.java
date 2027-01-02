@@ -39,7 +39,7 @@ import org.slf4j.LoggerFactory;
 public final class CentralMarketService {
 	private static final Logger log = LoggerFactory.getLogger(CentralMarketService.class);
 	private static final int MARKET = StorageType.MARKET_WAREHOUSE.getId();
-	private static final ReentrantLock LOCK = new ReentrantLock(true);
+	private static final ReentrantLock LOCK = new ReentrantLock(false);
 	// JDBC maintenance must never occupy the shared gameplay scheduler. One worker
 	// preserves the existing fixed-rate cadence and non-overlapping transactions.
 	private static final ScheduledExecutorService MAINTENANCE = Executors.newSingleThreadScheduledExecutor(task -> {
@@ -50,12 +50,6 @@ public final class CentralMarketService {
 	private static List<ItemTemplate> templates = List.of();
 	private static Map<Integer,String> catalogCategories = Map.of();
 	private static volatile boolean ready;
-	private static boolean simulationInitialized;
-	/** The catalogue/simulation anti-join scans every catalogue row. If a few
-	 * entries can never be simulated it never reaches empty, and the scan ran on
-	 * every maintenance pass (the main MySQL load). Retry it at most once a minute. */
-	private static long nextFreshScan;
-	private static Set<String> lastFresh=Set.of();
 	private static long nextOpenScan;
 	private static long housekeepingAt;
 	private static final String COPY_COLUMNS = "item_id,item_count,item_color,color_expires,item_creator,expire_time,activation_count,item_owner,is_equipped,is_soul_bound,slot,item_location,enchant,enchant_bonus,item_skin,fusioned_item,optional_socket,optional_fusion_socket,charge,tune_count,rnd_bonus,fusion_rnd_bonus,tempering,pack_count,is_amplified,buff_skill,rnd_plume_bonus,rank_limit_expire_time";
@@ -110,7 +104,7 @@ public final class CentralMarketService {
 			if (consolidated > 0) log.info("Central Market startup consolidated {} duplicate stackable Market Warehouse rows", consolidated);
 		}
 		ready = true;
-		long tick=Math.max(200,Math.min(5000,Math.max(1,CentralMarketSimulationConfig.TICK_SECONDS)*1000L/Math.max(1,(CentralMarketSimulationConfig.CATALOG_BATCH+39)/40)));
+		long tick=Math.max(1000,Math.min(5000,Math.max(1,CentralMarketSimulationConfig.TICK_SECONDS)*1000L));
 		MAINTENANCE.scheduleWithFixedDelay(CentralMarketService::maintain, 1000, tick, TimeUnit.MILLISECONDS);
 		CentralMarketOnlineService.start();
 		log.info("Central Market ready: {} tradeable templates, database custody enabled", templates.size());
@@ -842,6 +836,8 @@ public final class CentralMarketService {
 			match(c,key,allocated);
 		}
 		else committed.add(()-> { for(Player online:World.getInstance().getAllPlayers()) com.aionemu.gameserver.utils.PacketSendUtility.sendMessage(online,"Central Market: "+template.getName()+" listed for "+price+" Kinah. Available in 15 minutes."); });
+		final String dirtyKey=key;
+		committed.add(()->CentralMarketBrowse.markVariantDirty(dirtyKey));
 		long remaining=lng(row(c,"SELECT remaining FROM central_market_orders WHERE id=?",order),"remaining");
 		long filled=qty-remaining;
 		return (side.equals("B") ? "Bought " : "Sold ")+filled+" / "+qty+" items. "
@@ -923,6 +919,7 @@ public final class CentralMarketService {
 			for (long order : new long[]{buyId,sellId}) update(c,"UPDATE central_market_orders SET state=IF(remaining=?,'FILLED','OPEN'),remaining=remaining-? WHERE id=?",qty,qty,order);
 			update(c,"INSERT INTO central_market_trades(variant,buyer_account,seller_account,quantity,unit_price,buy_order,sell_order,traded_at) VALUES(?,?,?,?,?,?,?,?)",key,buyer,seller,qty,price,buyId,sellId,System.currentTimeMillis());
 			update(c,"UPDATE central_market_catalog SET traded=traded+? WHERE variant=?",qty,key);
+			CentralMarketBrowse.markVariantDirty(key);
 		}
 	}
 
@@ -1043,6 +1040,9 @@ public final class CentralMarketService {
 			if (committed != null && !mergedIds.isEmpty()) committed.add(() -> { for (int releasedId : mergedIds) IDFactory.getInstance().releaseId(releasedId); });
 		}
 		update(c,"UPDATE central_market_orders SET state='CANCELLED' WHERE id=?",id);
+		String cancelledVariant=str(order,"variant");
+		if (committed != null) committed.add(() -> CentralMarketBrowse.markVariantDirty(cancelledVariant));
+		else CentralMarketBrowse.markVariantDirty(cancelledVariant);
 		return "Order cancelled. Remaining items or Kinah returned to Market Warehouse.";
 	}
 
@@ -1083,35 +1083,30 @@ public final class CentralMarketService {
 			// the in-game web windows (Market, Cash Shop, Wardrobe...) queued behind it.
 			long phase=System.nanoTime();
 			try(Connection lookup=DatabaseFactory.getConnection()) {
+				if(CentralMarketBrowse.shouldFullSync(now)) {
+					CentralMarketBrowse.loadQuotes(lookup);
+				} else {
+					CentralMarketBrowse.flushDirty(lookup,64);
+				}
 				for(var r:rows(lookup,"SELECT DISTINCT variant FROM central_market_orders WHERE state='QUEUED' AND available_at<=?",now)) {
 					String variant=str(r,"variant");
 					dueQueued.add(variant);
 					keys.add(variant);
 				}
-				// Placing an order already matches it. Open orders only need a periodic look for
-				// new quotes; rechecking them on every pass kept the shared lock permanently busy.
+				// Covering index split skips all 723k+ account_id=0 simulated orders completely.
 				if(now>=nextOpenScan) {
 					nextOpenScan=now+Math.max(1,CentralMarketSimulationConfig.TICK_SECONDS)*1000L;
-					for(var r:rows(lookup,"SELECT DISTINCT variant FROM central_market_orders WHERE account_id<>0 AND state='OPEN' AND is_online=0")) keys.add(str(r,"variant"));
+					for(var r:rows(lookup,"SELECT DISTINCT variant FROM central_market_orders WHERE state='OPEN' AND is_online=0 AND account_id<0 UNION SELECT DISTINCT variant FROM central_market_orders WHERE state='OPEN' AND is_online=0 AND account_id>0")) keys.add(str(r,"variant"));
 				}
 				if(CentralMarketSimulationConfig.ENABLED && CentralMarketSimulationConfig.POPULATION>0) {
 					CentralMarketSimulation.requested(lookup,keys);
-					for(var r:rows(lookup,"SELECT variant FROM central_market_simulation WHERE next_refresh<=? ORDER BY next_refresh LIMIT 40",now)) keys.add(str(r,"variant"));
-					if(!simulationInitialized && now>=nextFreshScan) {
-						var fresh=rows(lookup,"SELECT c.variant FROM central_market_catalog c LEFT JOIN central_market_simulation s ON s.variant=c.variant WHERE s.variant IS NULL LIMIT 40");
-						var variants=new LinkedHashSet<String>();
-						for(var r:fresh) variants.add(str(r,"variant"));
-						keys.addAll(variants);
-						// Seeding continues every pass while it makes progress; the same
-						// unsimulatable leftovers only trigger a rescan once a minute.
-						if(variants.equals(lastFresh))nextFreshScan=now+60000;
-						lastFresh=Set.copyOf(variants);
-						simulationInitialized=fresh.isEmpty();
-					}
+					CentralMarketSimulation.collectViewedDue(keys,now,40);
 				}
 			}
 			lookupNanos=System.nanoTime()-phase;
 			for(String key:keys) {
+				// Always let real player actions run ahead of background simulation refreshes.
+				if(!dueQueued.contains(key) && LOCK.hasQueuedThreads()) continue;
 				phase=System.nanoTime();
 				LOCK.lock();lockNanos+=System.nanoTime()-phase;phase=System.nanoTime();try {
 				processed++;
@@ -1132,22 +1127,25 @@ public final class CentralMarketService {
 							var demand=row(c,"SELECT COALESCE(SUM(IF(side='B',remaining,0)),0) buys,COALESCE(SUM(IF(side='S',remaining,0)),0) sells FROM central_market_orders WHERE variant=? AND account_id<>0 AND state='OPEN' AND is_online=0",key);
 							long next=CentralMarketRules.adjust(lng(entry,"base_price"),lng(entry,"floor_price"),lng(entry,"ceiling_price"),lng(demand,"buys"),lng(demand,"sells"));
 							update(c,"UPDATE central_market_catalog SET previous_price=base_price,base_price=?,updated_at=? WHERE variant=?",next,now,key);
+							CentralMarketBrowse.markVariantDirty(key);
 						}
 						c.commit();
 					} catch(Exception e) { c.rollback();for(int id:allocated) IDFactory.getInstance().releaseId(id);throw e; }
 				}
 				} finally { transactionNanos+=System.nanoTime()-phase;LOCK.unlock(); }
 			}
-			if(now>=housekeepingAt) {
+			if(now>=housekeepingAt && !LOCK.hasQueuedThreads()) {
 				phase=System.nanoTime();
 				housekeepingAt=now+60_000;
 				List<Long> staleOrders=new ArrayList<>();
 				try(Connection lookup=DatabaseFactory.getConnection()) {
 					update(lookup,"DELETE FROM central_market_requests WHERE created_at<?",now-7*86400000L);
-					for(var r:rows(lookup,"SELECT id FROM central_market_orders WHERE account_id=0 AND state='CANCELLED' AND id NOT IN (SELECT buy_order FROM central_market_trades) AND id NOT IN (SELECT sell_order FROM central_market_trades) LIMIT 1000"))
+					for(var r:rows(lookup,"SELECT o.id FROM central_market_orders o WHERE o.account_id=0 AND o.state='CANCELLED'"
+						+" AND NOT EXISTS (SELECT 1 FROM central_market_trades t WHERE t.buy_order=o.id)"
+						+" AND NOT EXISTS (SELECT 1 FROM central_market_trades t WHERE t.sell_order=o.id) LIMIT 1000"))
 						staleOrders.add(lng(r,"id"));
 				}
-				if(!staleOrders.isEmpty()) {
+				if(!staleOrders.isEmpty() && !LOCK.hasQueuedThreads()) {
 					// Serialize virtual-quote cleanup with order/simulation writes on central_market_orders to prevent InnoDB deadlocks.
 					String ids=staleOrders.stream().map(Object::toString).collect(Collectors.joining(","));
 					LOCK.lock();try(Connection cleanup=DatabaseFactory.getConnection()) {
@@ -1427,7 +1425,25 @@ public final class CentralMarketService {
 		if (guard == null) throw new IllegalArgumentException("Log in to use Warehouse.");
 		// Browsing has no custody mutations. Do not queue it behind account transfers,
 		// full warehouse snapshots or market matching; actions revalidate prices.
-		if("catalog".equals(args.get("section")) || "detail".equals(args.get("section"))) {
+		if("catalog".equals(args.get("section"))) {
+			Map<String,Object> result=new LinkedHashMap<>();
+			result.put("serverTime",System.currentTimeMillis());
+			result.put("onlineEnabled",CentralMarketOnlineService.isEnabled());
+			result.put("onlineConnected",CentralMarketOnlineService.isConnected());
+			result.put("onlineRealms",CentralMarketOnlineService.activeRealms());
+			boolean needFav="favorites".equals(args.get("filter"));
+			if(CentralMarketBrowse.isQuotesLoaded() && !needFav) {
+				catalogView(null,p,args,List.of(),result);
+				return result;
+			}
+			int account=p.getAccount().getId();
+			try(Connection c=DatabaseFactory.getConnection()) {
+				List<Integer> favorites=needFav?rows(c,"SELECT item_id FROM central_market_favorites WHERE account_id=?",account).stream().map(r->(int)lng(r,"item_id")).toList():List.of();
+				catalogView(CentralMarketBrowse.isQuotesLoaded()?null:c,p,args,favorites,result);
+				return result;
+			}
+		}
+		if("detail".equals(args.get("section"))) {
 			int account=p.getAccount().getId();
 			try(Connection c=DatabaseFactory.getConnection()) {
 				Map<String,Object> result=new LinkedHashMap<>();
@@ -1435,9 +1451,7 @@ public final class CentralMarketService {
 				result.put("onlineEnabled",CentralMarketOnlineService.isEnabled());
 				result.put("onlineConnected",CentralMarketOnlineService.isConnected());
 				result.put("onlineRealms",CentralMarketOnlineService.activeRealms());
-				List<Integer> favorites=rows(c,"SELECT item_id FROM central_market_favorites WHERE account_id=?",account).stream().map(r->(int)lng(r,"item_id")).toList();
-				if("detail".equals(args.get("section"))) result.put("selected",selectedView(c,account,args.getOrDefault("variant",""),null));
-				else catalogView(c,p,args,favorites,result);
+				result.put("selected",selectedView(c,account,args.getOrDefault("variant",""),null));
 				return result;
 			}
 		}
@@ -1510,7 +1524,7 @@ public final class CentralMarketService {
 					@SuppressWarnings("unchecked") List<Map<String,Object>> records = (List<Map<String,Object>>)result.get(section);
 					for (Map<String,Object> record : records) { ItemTemplate t=DataManager.ITEM_DATA.getItemTemplate((int)lng(record,"item_id")); record.put("name",t.getName()); }
 				}
-				if(!"activity".equals(args.get("section"))) result.put("selected",selectedView(c,account,args.getOrDefault("variant",""),held));
+				if(!"activity".equals(args.get("section")) && !"1".equals(args.get("skipDetail"))) result.put("selected",selectedView(c,account,args.getOrDefault("variant",""),held));
 				result.put("alwaysMax",CentralMarketPreferences.load(c,account));c.commit();return result;
 			}
 		}
@@ -1542,13 +1556,19 @@ public final class CentralMarketService {
 
 	private static Map<String,Object> selectedView(Connection c,int account,String key,List<Item> held) throws SQLException {
 		if (!key.isBlank()) {
+			Map<String,Object> entry=row(c,"SELECT * FROM central_market_catalog WHERE variant=?",key);
 			if(key.matches("[0-9]{9}:[0-9]{1,2}:[0-9]{1,2}(:[0-9a-f]{24})?")) {
 				String[] parts=key.split(":"); ItemTemplate t=DataManager.ITEM_DATA.getItemTemplate(Integer.parseInt(parts[0]));
 				int enchant=Integer.parseInt(parts[1]),temper=Integer.parseInt(parts[2]);
-				if(t!=null && eligible(t) && enchant<=t.getMaxEnchantLevel() && temper<=t.getMaxTampering()) catalog(c,t,key,enchant,temper);
-				if(t!=null && eligible(t) && parts.length==3)CentralMarketSimulation.request(t);
+				if(entry==null && t!=null && eligible(t) && enchant<=t.getMaxEnchantLevel() && temper<=t.getMaxTampering()) {
+					catalog(c,t,key,enchant,temper);
+					entry=row(c,"SELECT * FROM central_market_catalog WHERE variant=?",key);
+				}
+				if(t!=null && eligible(t) && parts.length==3) {
+					CentralMarketSimulation.request(t);
+					CentralMarketSimulation.markViewed(key);
+				}
 			}
-			Map<String,Object> entry=row(c,"SELECT * FROM central_market_catalog WHERE variant=?",key);
 			if(entry!=null){
 				ItemTemplate selectedTemplate=DataManager.ITEM_DATA.getItemTemplate((int)lng(entry,"item_id"));
 				if(entry.get("attributes_json")!=null) entry.put("attributes",com.aionemu.commons.utils.Json.read(str(entry,"attributes_json")));
@@ -1561,6 +1581,7 @@ public final class CentralMarketService {
 					CentralMarketOnlineService.OnlineBook online = CentralMarketOnlineService.fetchOnlineBook(key, account);
 					book.addAll(online.book());
 					entry.put("onlineReachable", online.reachable());
+					entry.put("onlinePending", online.pending());
 					for (Map<String, Object> ov : online.variants()) {
 						String ovKey = str(ov, "variant");
 						Map<String, Object> existing = variants.stream().filter(v -> str(v, "variant").equals(ovKey)).findFirst().orElse(null);

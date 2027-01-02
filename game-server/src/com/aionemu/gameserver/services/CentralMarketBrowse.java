@@ -2,6 +2,7 @@ package com.aionemu.gameserver.services;
 
 import java.sql.*;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -9,13 +10,133 @@ import com.aionemu.gameserver.model.templates.item.ItemTemplate;
 import com.aionemu.gameserver.model.templates.item.actions.*;
 import static com.aionemu.gameserver.services.CentralMarketService.*;
 
-/** Read-only item discovery. Classification never changes custody, volume or matching rules. */
+/** Read-only item discovery backed by an in-memory quote snapshot. Classification never changes custody, volume or matching rules. */
 final class CentralMarketBrowse {
     private static final List<String> CATEGORIES=List.of("Weapons","Armor","Accessories","Enhancement","Materials","Consumables","Stigmas","Recipes & Skills","Coins & Medals","Appearance","Pets & Mounts","Housing","Containers","Utility","Other");
     private record Entry(ItemTemplate item,String category,String type,String slot,String quality,String search) {}
     private record Index(List<ItemTemplate> source,List<Entry> entries,List<Map<String,Object>> tree) {}
+    record Quote(long basePrice,long previousPrice,long updatedAt,long traded,long stock) {}
     private static volatile Index cached;
+    private static final ConcurrentHashMap<Integer,Quote> QUOTES=new ConcurrentHashMap<>();
+    private static final Set<Integer> DIRTY_ITEMS=ConcurrentHashMap.newKeySet();
+    private static volatile boolean quotesLoaded;
+    private static volatile long nextFullSyncAt;
+    private static final long FULL_SYNC_INTERVAL_MS=60_000L;
     private CentralMarketBrowse() {}
+
+    static boolean isQuotesLoaded() { return quotesLoaded; }
+    static void markItemDirty(int itemId) { if(itemId>0) DIRTY_ITEMS.add(itemId); }
+    static void markVariantDirty(String variant) { markItemDirty(parseVariantItemId(variant)); }
+    static Quote quote(int itemId) { return QUOTES.get(itemId); }
+    static boolean shouldFullSync(long now) { return !quotesLoaded || now>=nextFullSyncAt; }
+
+    /** Builds the complete in-memory price/traded/stock cache off the request path. */
+    static void loadQuotes(Connection c) throws SQLException {
+        Map<Integer,long[]> stats=new HashMap<>(131072);
+        // [0]=basePrice, [1]=previousPrice, [2]=updatedAt, [3]=traded, [4]=stock
+        try(Statement s=c.createStatement();
+            ResultSet r=s.executeQuery("SELECT item_id,variant,base_price,previous_price,updated_at,traded FROM central_market_catalog")) {
+            while(r.next()) {
+                int itemId=r.getInt(1);
+                String variant=r.getString(2);
+                long[] acc=stats.computeIfAbsent(itemId,k->new long[5]);
+                acc[3]+=r.getLong(6);
+                if(variant!=null && variant.equals(itemId+":0:0")) {
+                    acc[0]=r.getLong(3);
+                    acc[1]=r.getLong(4);
+                    acc[2]=r.getLong(5);
+                }
+            }
+        }
+        try(Statement s=c.createStatement();
+            ResultSet r=s.executeQuery("SELECT v.item_id,SUM(o.remaining) stock FROM central_market_orders o JOIN central_market_catalog v ON v.variant=o.variant WHERE o.side='S' AND o.state='OPEN' AND o.is_online=0 GROUP BY v.item_id")) {
+            while(r.next()) {
+                int itemId=r.getInt(1);
+                long[] acc=stats.get(itemId);
+                if(acc!=null) acc[4]=r.getLong(2);
+            }
+        }
+        Set<Integer> liveIds=stats.keySet();
+        for(var e:stats.entrySet()) {
+            long[] acc=e.getValue();
+            if(acc[0]<=0 && acc[3]==0 && acc[4]==0) continue;
+            QUOTES.put(e.getKey(),new Quote(acc[0],acc[1],acc[2],acc[3],acc[4]));
+        }
+        QUOTES.keySet().removeIf(id->!liveIds.contains(id));
+        DIRTY_ITEMS.clear();
+        quotesLoaded=true;
+        nextFullSyncAt=System.currentTimeMillis()+FULL_SYNC_INTERVAL_MS;
+    }
+
+    /** Refreshes one item's cached quote via indexed lookups (item_lookup + matching). */
+    static void refreshItem(Connection c,int itemId) throws SQLException {
+        if(itemId<=0 || !quotesLoaded) return;
+        String plain=itemId+":0:0";
+        long basePrice=0,previousPrice=0,updatedAt=0,traded=0,stock=0;
+        List<String> variants=new ArrayList<>();
+        try(PreparedStatement s=c.prepareStatement("SELECT variant,base_price,previous_price,updated_at,traded FROM central_market_catalog WHERE item_id=?")) {
+            s.setInt(1,itemId);
+            try(ResultSet r=s.executeQuery()) {
+                while(r.next()) {
+                    String variant=r.getString(1);
+                    variants.add(variant);
+                    traded+=r.getLong(5);
+                    if(plain.equals(variant)) {
+                        basePrice=r.getLong(2);
+                        previousPrice=r.getLong(3);
+                        updatedAt=r.getLong(4);
+                    }
+                }
+            }
+        }
+        if(!variants.isEmpty()) {
+            for(int start=0;start<variants.size();start+=200) {
+                List<String> slice=variants.subList(start,Math.min(start+200,variants.size()));
+                String placeholders=String.join(",",Collections.nCopies(slice.size(),"?"));
+                try(PreparedStatement s=c.prepareStatement("SELECT COALESCE(SUM(remaining),0) FROM central_market_orders WHERE variant IN ("+placeholders+") AND side='S' AND state='OPEN' AND is_online=0")) {
+                    for(int i=0;i<slice.size();i++) s.setString(i+1,slice.get(i));
+                    try(ResultSet r=s.executeQuery()) { if(r.next()) stock+=r.getLong(1); }
+                }
+            }
+        }
+        if(basePrice>0 || traded>0 || stock>0) QUOTES.put(itemId,new Quote(basePrice,previousPrice,updatedAt,traded,stock));
+        else QUOTES.remove(itemId);
+        DIRTY_ITEMS.remove(itemId);
+    }
+
+    static int flushDirty(Connection c,int limit) throws SQLException {
+        if(!quotesLoaded || DIRTY_ITEMS.isEmpty()) return 0;
+        List<Integer> batch=new ArrayList<>(limit);
+        for(Integer id:DIRTY_ITEMS) {
+            if(batch.size()>=limit) break;
+            if(DIRTY_ITEMS.remove(id)) batch.add(id);
+        }
+        for(int id:batch) refreshItem(c,id);
+        return batch.size();
+    }
+
+    static Map<Integer,Map<String,Object>> cachedPagePrices(List<ItemTemplate> items) {
+        Map<Integer,Map<String,Object>> map=new HashMap<>();
+        boolean onlineEnabled=CentralMarketOnlineService.isEnabled();
+        for(ItemTemplate t:items) {
+            int id=t.getTemplateId();
+            Quote q=QUOTES.get(id);
+            if(q==null) continue;
+            Map<String,Object> m=new LinkedHashMap<>(8);
+            m.put("item_id",id);
+            m.put("base_price",q.basePrice());
+            m.put("previous_price",q.previousPrice());
+            m.put("updated_at",q.updatedAt());
+            m.put("traded",q.traded());
+            m.put("stock",q.stock());
+            if(onlineEnabled) {
+                long online=CentralMarketOnlineService.onlineStock(id);
+                if(online>0) m.put("onlineStock",online);
+            }
+            map.put(id,m);
+        }
+        return map;
+    }
 
     static String type(ItemTemplate t) {
         if(t.isStigma()) return "Stigma Stones";
@@ -123,6 +244,7 @@ final class CentralMarketBrowse {
         try {return Math.max(0,Math.min(max,Long.parseLong(value)));}catch(NumberFormatException ex){throw new IllegalArgumentException("Enter a valid number for "+key+".");}
     }
     static void view(Connection c,Player p,Map<String,String> args,List<Integer> favorites,Map<String,Object> result,List<ItemTemplate> source) throws SQLException {
+        if(c==null) {viewSnapshot(null,p,args,favorites,result,source);return;}
         boolean standalone=c.getAutoCommit();int isolation=c.getTransactionIsolation();
         if(standalone) {c.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);c.setAutoCommit(false);}
         try {viewSnapshot(c,p,args,favorites,result,source);}
@@ -145,36 +267,63 @@ final class CentralMarketBrowse {
             .filter(e->!filter.equals("online")||onlineIds.contains(e.item().getTemplateId()))
             .filter(e->!filter.equals("usable")||p!=null&&(e.item().getRace()==Race.PC_ALL||e.item().getRace()==p.getRace())).toList();
         boolean changed=filter.equals("changed"),priced=minPrice>0||maxPrice<CentralMarketRules.MAX_KINAH;
+        boolean needQuote=changed||priced||!sort.equals("name")||filter.equals("stock");
+        boolean useCache=quotesLoaded;
         Map<Integer,Map<String,Object>> prices=Map.of();
-        if(changed||priced||!sort.equals("name")||filter.equals("stock")) {
-            // Server-side aggregate without enormous repeated IN lists. Read-only, transaction-consistent.
-            String condition=changed?" AND c.base_price<>c.previous_price AND c.updated_at>=?":"";
-            boolean activity=filter.equals("stock")||sort.equals("stock")||sort.equals("traded");
-            List<Map<String,Object>> rows=changed?rows(c,priceSql(condition,activity),System.currentTimeMillis()-86_400_000L):rows(c,priceSql(condition,activity));
-            prices=rows.stream().collect(Collectors.toMap(r->(int)lng(r,"item_id"),r->r));
-            final var quotes=prices;
-            matches=matches.stream().filter(e->quotes.containsKey(e.item().getTemplateId()))
-                .filter(e->!filter.equals("stock")||lng(quotes.get(e.item().getTemplateId()),"stock")>0)
-                .filter(e->!priced||lng(quotes.get(e.item().getTemplateId()),"base_price")>=minPrice&&lng(quotes.get(e.item().getTemplateId()),"base_price")<=maxPrice).toList();
-            Comparator<Entry> compare=switch(sort) {
-                case "price" -> Comparator.comparingLong(e->lng(quotes.get(e.item().getTemplateId()),"base_price"));
-                case "price-high" -> Comparator.<Entry>comparingLong(e->lng(quotes.get(e.item().getTemplateId()),"base_price")).reversed();
-                case "stock" -> Comparator.<Entry>comparingLong(e->lng(quotes.get(e.item().getTemplateId()),"stock")).reversed();
-                case "traded" -> Comparator.<Entry>comparingLong(e->lng(quotes.get(e.item().getTemplateId()),"traded")).reversed();
-                case "change" -> Comparator.<Entry>comparingDouble(e->movement(quotes.get(e.item().getTemplateId()))).reversed();
-                default -> Comparator.comparing(e->e.item().getName());
-            };
-            matches=matches.stream().sorted(compare.thenComparing(e->e.item().getName()).thenComparingInt(e->e.item().getTemplateId())).toList();
+        if(needQuote) {
+            if(useCache) {
+                long cutoff=System.currentTimeMillis()-86_400_000L;
+                final var memQuotes=QUOTES;
+                matches=matches.stream().filter(e->{
+                    Quote quote=memQuotes.get(e.item().getTemplateId());
+                    if(quote==null || quote.basePrice()<=0) return false;
+                    if(changed && (quote.basePrice()==quote.previousPrice() || quote.updatedAt()<cutoff)) return false;
+                    if(filter.equals("stock") && quote.stock()<=0) return false;
+                    if(priced && (quote.basePrice()<minPrice || quote.basePrice()>maxPrice)) return false;
+                    return true;
+                }).toList();
+                Comparator<Entry> compare=switch(sort) {
+                    case "price" -> Comparator.comparingLong(e->memQuotes.get(e.item().getTemplateId()).basePrice());
+                    case "price-high" -> Comparator.<Entry>comparingLong(e->memQuotes.get(e.item().getTemplateId()).basePrice()).reversed();
+                    case "stock" -> Comparator.<Entry>comparingLong(e->memQuotes.get(e.item().getTemplateId()).stock()).reversed();
+                    case "traded" -> Comparator.<Entry>comparingLong(e->memQuotes.get(e.item().getTemplateId()).traded()).reversed();
+                    case "change" -> Comparator.<Entry>comparingDouble(e->movement(memQuotes.get(e.item().getTemplateId()))).reversed();
+                    default -> Comparator.comparing(e->e.item().getName());
+                };
+                matches=matches.stream().sorted(compare.thenComparing(e->e.item().getName()).thenComparingInt(e->e.item().getTemplateId())).toList();
+            } else {
+                // Fallback only during the brief window before initial cache warm-up finishes.
+                String condition=changed?" AND c.base_price<>c.previous_price AND c.updated_at>=?":"";
+                boolean activity=filter.equals("stock")||sort.equals("stock")||sort.equals("traded");
+                List<Map<String,Object>> rows=changed?rows(c,priceSql(condition,activity),System.currentTimeMillis()-86_400_000L):rows(c,priceSql(condition,activity));
+                prices=rows.stream().collect(Collectors.toMap(r->(int)lng(r,"item_id"),r->r));
+                final var quotes=prices;
+                matches=matches.stream().filter(e->quotes.containsKey(e.item().getTemplateId()))
+                    .filter(e->!filter.equals("stock")||lng(quotes.get(e.item().getTemplateId()),"stock")>0)
+                    .filter(e->!priced||lng(quotes.get(e.item().getTemplateId()),"base_price")>=minPrice&&lng(quotes.get(e.item().getTemplateId()),"base_price")<=maxPrice).toList();
+                Comparator<Entry> compare=switch(sort) {
+                    case "price" -> Comparator.comparingLong(e->lng(quotes.get(e.item().getTemplateId()),"base_price"));
+                    case "price-high" -> Comparator.<Entry>comparingLong(e->lng(quotes.get(e.item().getTemplateId()),"base_price")).reversed();
+                    case "stock" -> Comparator.<Entry>comparingLong(e->lng(quotes.get(e.item().getTemplateId()),"stock")).reversed();
+                    case "traded" -> Comparator.<Entry>comparingLong(e->lng(quotes.get(e.item().getTemplateId()),"traded")).reversed();
+                    case "change" -> Comparator.<Entry>comparingDouble(e->movement(quotes.get(e.item().getTemplateId()))).reversed();
+                    default -> Comparator.comparing(e->e.item().getName());
+                };
+                matches=matches.stream().sorted(compare.thenComparing(e->e.item().getName()).thenComparingInt(e->e.item().getTemplateId())).toList();
+            }
         }
         int page=(int)bound(args,"page",1,Integer.MAX_VALUE);page=Math.max(1,Math.min(page,Math.max(1,(matches.size()+23)/24)));
         var slice=matches.subList((page-1)*24,Math.min(page*24,matches.size()));
-        // Only the visible page needs order/trade aggregates for name, price and movement sorting.
-        Map<Integer,Map<String,Object>> pagePrices=slice.isEmpty()?Map.of():catalogPrices(c,slice.stream().map(Entry::item).toList());
+        Map<Integer,Map<String,Object>> pagePrices=slice.isEmpty()?Map.of():useCache?cachedPagePrices(slice.stream().map(Entry::item).toList()):catalogPrices(c,slice.stream().map(Entry::item).toList());
         List<Map<String,Object>> catalog=new ArrayList<>();
         for(var e:slice) {var row=templateView(e.item());row.put("type",e.type());row.put("browseCategory",e.category());var quote=prices.get(e.item().getTemplateId());if(quote!=null)row.putAll(quote);quote=pagePrices.get(e.item().getTemplateId());if(quote!=null)row.putAll(quote);catalog.add(row);}
-        result.put("catalog",catalog);result.put("page",page);result.put("total",matches.size());result.put("categoryTree",index.tree());
-        result.put("subcategories",index.tree().stream().filter(r->r.get("name").equals(category)).flatMap(r->((List<Map<String,Object>>)r.get("types")).stream()).map(r->r.get("name")).toList());
+        result.put("catalog",catalog);result.put("page",page);result.put("total",matches.size());
+        if(!"0".equals(args.get("includeTree"))) {
+            result.put("categoryTree",index.tree());
+            result.put("subcategories",index.tree().stream().filter(r->r.get("name").equals(category)).flatMap(r->((List<Map<String,Object>>)r.get("types")).stream()).map(r->r.get("name")).toList());
+        }
     }
+    private static double movement(Quote quote) {long previous=quote.previousPrice();return previous<=0?0:Math.abs((double)quote.basePrice()-previous)/previous;}
     private static double movement(Map<String,Object> quote) {long previous=lng(quote,"previous_price");return previous<=0?0:Math.abs((double)lng(quote,"base_price")-previous)/previous;}
     private static String priceSql(String condition,boolean activity) {
         if(!activity) return "SELECT c.item_id,c.base_price,c.previous_price,c.updated_at FROM central_market_catalog c WHERE c.variant=CONCAT(c.item_id,':0:0')"+condition;

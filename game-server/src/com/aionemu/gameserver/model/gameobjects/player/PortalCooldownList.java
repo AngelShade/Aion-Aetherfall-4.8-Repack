@@ -53,6 +53,11 @@ public class PortalCooldownList {
 		return coolDown;
 	}
 
+	public PortalCooldown getEntryInfo(int worldId) {
+		PortalCooldown cooldown = portalCooldowns == null ? null : portalCooldowns.get(worldId);
+		return cooldown != null && cooldown.getReuseTime() > System.currentTimeMillis() ? cooldown : null;
+	}
+
 	public PortalCooldown getPortalCooldown(int worldId) {
 		return !DataManager.INSTANCE_COOLTIME_DATA.hasEntryLimit(worldId) || portalCooldowns == null ? null : portalCooldowns.get(worldId);
 	}
@@ -81,9 +86,18 @@ public class PortalCooldownList {
 	}
 
 	public void addPortalCooldown(int worldId, long useDelay) {
-		if (!DataManager.INSTANCE_COOLTIME_DATA.hasEntryLimit(worldId) || useDelay == 0)
+		if (!DataManager.INSTANCE_COOLTIME_DATA.tracksEntries(worldId) || useDelay == 0)
 			return;
-		getOrCreatePortalCooldown(worldId, useDelay).increaseEnterCount();
+		// Unlimited runs still count up to the displayed allowance. Never send a negative balance.
+		PortalCooldown cooldown = getEntryInfo(worldId);
+		if (cooldown == null) {
+			if (portalCooldowns != null)
+				portalCooldowns.remove(worldId);
+			cooldown = getOrCreatePortalCooldown(worldId, useDelay);
+		}
+		if (cooldown.getEnterCount() >= DataManager.INSTANCE_COOLTIME_DATA.getInstanceCooltimeByWorldId(worldId).getMaxCount())
+			return;
+		cooldown.increaseEnterCount();
 
 		PortalCooldownsDAO.storePortalCooldowns(owner);
 

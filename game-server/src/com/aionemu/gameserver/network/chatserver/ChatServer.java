@@ -1,6 +1,7 @@
 package com.aionemu.gameserver.network.chatserver;
 
 import java.io.IOException;
+import java.net.Socket;
 import java.net.SocketException;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
@@ -10,6 +11,7 @@ import org.slf4j.LoggerFactory;
 
 import com.aionemu.commons.network.Dispatcher;
 import com.aionemu.commons.network.NioServer;
+import com.aionemu.commons.utils.ServerAddress;
 import com.aionemu.gameserver.configs.network.NetworkConfig;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.network.chatserver.ChatServerConnection.State;
@@ -92,8 +94,10 @@ public class ChatServer {
 		this.publicPort = port;
 	}
 
-	public byte[] getPublicIP() {
-		return publicIp;
+	public byte[] getClientAddress(Socket client) {
+		var connection = csCon;
+		return ServerAddress.clientAddress(publicIp, client,
+			connection == null ? null : connection.getSocketChannel().socket());
 	}
 
 	public int getPublicPort() {

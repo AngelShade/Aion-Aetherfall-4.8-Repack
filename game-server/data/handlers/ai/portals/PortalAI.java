@@ -46,6 +46,11 @@ public class PortalAI extends ActionItemNpcAI {
 
 	@Override
 	protected void handleUseItemFinish(Player player) {
+		// The solo Ruins reuse these objects for different destinations.
+		if (player.getWorldId() == 300310000 && (getNpcId() == 730441 || getNpcId() == 730445 || getNpcId() == 730450)) {
+			super.handleUseItemFinish(player);
+			return;
+		}
 		PortalPath portalPath = DataManager.PORTAL2_DATA.getPortalUsePath(getNpcId(), player);
 		if (portalPath != null) {
 			PortalService.port(portalPath, player, getOwner());

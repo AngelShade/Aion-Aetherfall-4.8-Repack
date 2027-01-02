@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<quest_scripts xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="quest_script_data.xsd">
+	<monster_hunt id="41123" start_npc_ids="205768" aggro_start_npc_ids="217242" />
+	<monster_hunt id="41124" start_npc_ids="205797" aggro_start_npc_ids="217234" />
+</quest_scripts>

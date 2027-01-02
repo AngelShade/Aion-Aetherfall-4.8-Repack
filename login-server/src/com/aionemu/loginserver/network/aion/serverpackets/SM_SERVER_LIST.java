@@ -3,6 +3,7 @@ package com.aionemu.loginserver.network.aion.serverpackets;
 import java.util.Collection;
 import java.util.Map;
 
+import com.aionemu.commons.utils.ServerAddress;
 import com.aionemu.loginserver.GameServerInfo;
 import com.aionemu.loginserver.GameServerTable;
 import com.aionemu.loginserver.controller.AccountController;
@@ -31,7 +32,9 @@ public class SM_SERVER_LIST extends AionServerPacket {
 			if (gsId > maxIdWithChars && charCountOnServer.get(gsId) != null)
 				maxIdWithChars = gsi.getId();
 			writeC(gsId);
-			writeB(gsi.getIp());
+			var gameConnection = gsi.getConnection();
+			writeB(ServerAddress.clientAddress(gsi.getIp(), con.getSocketChannel().socket(),
+				gameConnection == null ? null : gameConnection.getSocketChannel().socket()));
 			writeH(gsi.getPort());
 			writeH(0); // unk, always 0
 			writeC(0); // age limit (?)

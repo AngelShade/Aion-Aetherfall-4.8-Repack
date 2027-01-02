@@ -27,6 +27,14 @@ public final class WebUiConnection {
 			InetAddress bind = InetAddress.getByName(GSConfig.MARKETPLACE_BIND);
 			boolean samePc = remote.isLoopbackAddress() || remote.equals(local);
 			String origin = GSConfig.WEB_PUBLIC_URL;
+			if (GSConfig.WEB_SHARE != null && !GSConfig.WEB_SHARE.isBlank()) {
+				if (!samePc && !remote.isSiteLocalAddress() && !remote.isLinkLocalAddress()) {
+					String shared = SharedWindows.endpoint();
+					return shared == null ? unavailable("Secure server windows are unavailable. Ask the host to check Share Server in the Hub.")
+						: new Description(shared, "", HTMLConfig.WINDOW_TEXT_SCALE, true);
+				}
+				origin = "";
+			}
 			if (origin == null || origin.isBlank()) {
 				if (bind.isLoopbackAddress() && !samePc)
 					return unavailable("This server currently permits in-game windows only on its own PC. The server administrator needs to enable its LAN window service.");

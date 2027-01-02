@@ -1,5 +1,7 @@
 package com.aionemu.gameserver.geoEngine.models;
 
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -19,6 +21,7 @@ import com.aionemu.gameserver.geoEngine.math.Vector3f;
 import com.aionemu.gameserver.geoEngine.scene.DespawnableNode;
 import com.aionemu.gameserver.geoEngine.scene.DespawnableNode.DespawnableType;
 import com.aionemu.gameserver.geoEngine.scene.Geometry;
+import com.aionemu.gameserver.geoEngine.scene.Mesh;
 import com.aionemu.gameserver.geoEngine.scene.Node;
 import com.aionemu.gameserver.geoEngine.scene.Spatial;
 import com.aionemu.gameserver.model.house.HouseDoorState;
@@ -42,6 +45,7 @@ public class GeoMap extends Node {
 	private final Map<Integer, List<DespawnableNode>> despawnableTownObjects = new HashMap<>();
 	private final Map<Integer, DespawnableNode> despawnableHouseDoors = new HashMap<>();
 	private final Map<Integer, DespawnableNode[]> despawnableDoors = new HashMap<>();
+	private final Set<Integer> closedBoundsDoors = new HashSet<>();
 	private final int mapId;
 
 	public GeoMap(int mapId) {
@@ -330,6 +334,40 @@ public class GeoMap extends Node {
 			houseDoor.setActive(instanceId, state != HouseDoorState.OPEN);
 	}
 
+	/** Static collision bounds from legacy placements where the level has no authored state meshes. */
+	public void addClosedDoorBounds(int doorId, float[] bounds) {
+		if (despawnableDoors.containsKey(doorId))
+			return;
+		if (bounds.length != 6)
+			throw new IllegalArgumentException("Expected six bounds coordinates for door " + mapId + "/" + doorId);
+		for (int axis = 0; axis < 3; axis++) {
+			if (!Float.isFinite(bounds[axis]) || !Float.isFinite(bounds[axis + 3]) || bounds[axis] >= bounds[axis + 3])
+				throw new IllegalArgumentException("Invalid closed bounds for door " + mapId + "/" + doorId);
+		}
+
+		float x0 = bounds[0], y0 = bounds[1], z0 = bounds[2];
+		float x1 = bounds[3], y1 = bounds[4], z1 = bounds[5];
+		var mesh = new Mesh();
+		mesh.setVertices(FloatBuffer.wrap(new float[] {
+			x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0,
+			x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1
+		}));
+		mesh.setIndices(ByteBuffer.wrap(new byte[] {
+			0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7,
+			0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5,
+			2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7
+		}));
+		mesh.setCollisionIntentions(CollisionIntention.DOOR.getId());
+		var door = new DespawnableNode();
+		door.id = doorId;
+		door.type = DespawnableType.DOOR_STATE1;
+		door.setCollisionIntentions(CollisionIntention.DOOR.getId());
+		door.attachChild(new Geometry("nowalk_closed_door_" + doorId, mesh));
+		door.updateModelBound();
+		attachChild(door);
+		closedBoundsDoors.add(doorId);
+	}
+
 	public void setDoorState(int instanceId, int doorId, boolean open) {
 		DespawnableNode[] doors = despawnableDoors.get(doorId);
 		if (doors == null) {
@@ -343,7 +381,7 @@ public class GeoMap extends Node {
 			}
 			if (doors[1] != null) {
 				doors[1].setActive(instanceId, open);
-			} else {
+			} else if (!closedBoundsDoors.contains(doorId)) {
 				log.warn("Door state 2 not available for door {} in world {}", doorId, mapId);
 			}
 		}

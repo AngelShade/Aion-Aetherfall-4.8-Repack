@@ -87,6 +87,8 @@ public final class CentralMarketHttpService {
 					send(x,403,"application/json","{\"error\":\"This form expired. Refresh Warehouse.\"}");return;
 				}
 				notice=CentralMarketService.action(p,args,id);
+				if(Set.of("transfer","transferBatch","kinah","favorite","saveSearch").contains(args.getOrDefault("action","")))
+					args.put("skipDetail","1");
 			} else if(!method.equals("GET")){send(x,405,"application/json","{\"error\":\"Use GET for market data.\"}");return;}
 			long readStarted=System.nanoTime();
 			Map<String,Object> state=CentralMarketService.snapshot(p,args);

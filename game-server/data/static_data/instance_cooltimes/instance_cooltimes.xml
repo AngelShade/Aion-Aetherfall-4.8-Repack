@@ -578,6 +578,26 @@
 		<enter_min_level_dark>46</enter_min_level_dark>
 		<can_enter_mentor>false</can_enter_mentor>
 	</instance_cooltime>
+	<instance_cooltime race="PC_ALL" worldId="300310000" id="56" sync_id="56">
+		<type>DAILY</type>
+		<ent_cool_time>900</ent_cool_time>
+		<maxcount>5</maxcount>
+		<max_member_light>6</max_member_light>
+		<max_member_dark>6</max_member_dark>
+		<enter_min_level_light>56</enter_min_level_light>
+		<enter_min_level_dark>56</enter_min_level_dark>
+		<can_enter_mentor>true</can_enter_mentor>
+	</instance_cooltime>
+	<instance_cooltime race="PC_ALL" worldId="300380000" id="64" sync_id="62">
+		<type>DAILY</type>
+		<ent_cool_time>900</ent_cool_time>
+		<maxcount>1</maxcount>
+		<max_member_light>12</max_member_light>
+		<max_member_dark>12</max_member_dark>
+		<enter_min_level_light>57</enter_min_level_light>
+		<enter_min_level_dark>57</enter_min_level_dark>
+		<can_enter_mentor>false</can_enter_mentor>
+	</instance_cooltime>
 	<instance_cooltime race="PC_ALL" worldId="320150000" id="68" sync_id="66">
 		<type>WEEKLY</type>
 		<typevalue>Wed</typevalue>
@@ -1191,6 +1211,26 @@
 		<max_member_dark>3</max_member_dark>
 		<enter_min_level_light>60</enter_min_level_light>
 		<enter_min_level_dark>60</enter_min_level_dark>
+		<can_enter_mentor>true</can_enter_mentor>
+	</instance_cooltime>
+	<instance_cooltime race="PC_ALL" worldId="300260000" id="47" sync_id="47">
+		<type>DAILY</type>
+		<ent_cool_time>900</ent_cool_time>
+		<maxcount>1</maxcount>
+		<max_member_light>12</max_member_light>
+		<max_member_dark>12</max_member_dark>
+		<enter_min_level_light>57</enter_min_level_light>
+		<enter_min_level_dark>57</enter_min_level_dark>
+		<can_enter_mentor>true</can_enter_mentor>
+	</instance_cooltime>
+	<instance_cooltime race="PC_ALL" worldId="300270000" id="48" sync_id="48">
+		<type>DAILY</type>
+		<ent_cool_time>900</ent_cool_time>
+		<maxcount>1</maxcount>
+		<max_member_light>12</max_member_light>
+		<max_member_dark>12</max_member_dark>
+		<enter_min_level_light>57</enter_min_level_light>
+		<enter_min_level_dark>57</enter_min_level_dark>
 		<can_enter_mentor>true</can_enter_mentor>
 	</instance_cooltime>
 </instance_cooltimes>

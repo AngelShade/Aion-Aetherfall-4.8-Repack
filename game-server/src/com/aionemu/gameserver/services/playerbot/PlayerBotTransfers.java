@@ -35,6 +35,12 @@ public final class PlayerBotTransfers {
   Player owner=session.owner(),bot=session.bot();boolean transfer=different(owner,bot);
   if(PlayerBotRecall.dredgionRecallBlocked(PlayerBotDredgion.aboard(bot),transfer,PlayerBotDredgion.started(bot)))return false;
   if(session.closing() || !owner.isOnline() || !owner.isSpawned() || owner.getWorldMapInstance()==null || (!transfer && !PlayerBotRecall.recalling(session) && !PlayerBotPartyBehavior.canRelocate(session)))return false;
+  if (transfer && owner.isInInstance()) {
+   var destination = owner.getWorldMapInstance();
+   if ((owner.getWorldId() == com.aionemu.gameserver.world.WorldMapType.ELEMENTIS_FOREST.getId()
+     || owner.getWorldId() == com.aionemu.gameserver.world.WorldMapType.ARGENT_MANOR.getId())
+     && destination.isFull()) return false;
+  }
   var point=PlayerBotFormation.arrival(owner,bot);
   if(point==null || owner.getWorldMapInstance().getRegion(point.x(),point.y(),point.z())==null)return false;
   com.aionemu.gameserver.model.gameobjects.Summon retainedPet=null;
@@ -51,7 +57,7 @@ public final class PlayerBotTransfers {
   }
   if(retainedPet==null)session.releasePet();
   bot.getController().cancelCurrentSkill(null);bot.getMoveController().abortMove();bot.getObserveController().notifyMoveObservers();
-  if(bot.isFlying() && !owner.isFlying())bot.getFlyController().endFly(false);
+  if(!bot.isDead() && bot.isFlying() && !owner.isFlying())bot.getFlyController().endFly(false);
   if(bot.isSpawned()) {
    if(transfer && bot.getPosition().getMapRegion()!=null)InstanceService.onLeaveInstance(bot);
    World.getInstance().despawn(bot);
@@ -82,7 +88,7 @@ public final class PlayerBotTransfers {
    }
   }
   if(transfer && owner.isInInstance())InstanceService.onEnterInstance(bot);
-  if("GUARD".equals(session.snapshot().get("order")))session.order(PlayerBotRules.Order.GUARD);
+  if(session.currentOrder()==PlayerBotRules.Order.GUARD)session.order(PlayerBotRules.Order.GUARD);
   return true;
   } finally {
    if(retainedPet!=null){retainedPet.getController().setRelocatingWithMaster(false);if(!retainedPet.isSpawned())session.releasePet();}

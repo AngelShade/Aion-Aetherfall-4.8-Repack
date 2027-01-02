@@ -97,33 +97,28 @@ public final class MarketplaceService {
 				});
 			} catch (IOException e) { log.warn("Could not import earlier marketplace purchases", e); }
 			server = HttpServer.create(new InetSocketAddress(GSConfig.MARKETPLACE_BIND, GSConfig.MARKETPLACE_PORT), 16);
-			server.createContext("/shop", MarketplaceService::handle);
-			server.createContext("/shop/media/", MarketplaceService::serveMedia);
 			try { CentralMarketService.start(); }
 			catch (Exception e) { log.error("Could not start Central Market", e); }
-			server.createContext("/market", CentralMarketHttpService::handle);
-			server.createContext("/market/codex", LootCodexService::handle);
 			LootCodexService.start();
 			try { WardrobeService.start(); }
 			catch (Exception e) { log.error("Could not start Wardrobe", e); }
-			server.createContext("/market/wardrobe", WardrobeHttpService::handle);
 			try { SeasonPassService.start(); }
 			catch (Exception e) { log.error("Could not start Season Pass", e); }
-			server.createContext("/market/pass", SeasonPassHttpService::handle);
-			server.createContext("/market/companions", PlayerBotHttpService::handle);
-			server.createContext("/market/account", AccountHttpService::handle);
+			try { BdoEnhanceService.start(); }
+			catch (Exception e) { log.error("Could not start BDO Enhancement", e); }
 			// Every request is authenticated by the player's session, wherever the client connects from.
 			try { PoetaJourneyService.start(); }
 			catch (Exception e) { log.error("Could not start Poeta journey", e); }
-			server.createContext("/journey", PoetaJourneyHttpService::handle);
-			// Browser windows wait on the database. Serve them on their own threads so a slow page
-			// cannot occupy the game's shared instant pool (packet and gameplay tasks).
-			server.setExecutor(Executors.newFixedThreadPool(8, task -> {
-				Thread thread = new Thread(task, "WebUI-HTTP");
-				thread.setDaemon(true);
-				return thread;
-			}));
+			registerWindows(server);
 			server.start();
+			if (!GSConfig.WEB_SHARE.isBlank()) {
+				try {
+					SharedWindows.start();
+					log.info("Share Server HTTPS windows listening on TCP 8443");
+				} catch (Exception e) {
+					log.error("Could not start secure windows. Check Share Server in the Hub.", e);
+				}
+			}
 			log.info("Private marketplace listening at http://{}:{}/shop ({} offers)", GSConfig.MARKETPLACE_BIND,
 				GSConfig.MARKETPLACE_PORT, catalogState.offers().size());
 		} catch (Exception e) {
@@ -131,7 +126,28 @@ public final class MarketplaceService {
 		}
 	}
 
+	static void registerWindows(HttpServer server) {
+		server.createContext("/shop", MarketplaceService::handle);
+		server.createContext("/shop/media/", MarketplaceService::serveMedia);
+		server.createContext("/market", CentralMarketHttpService::handle);
+		server.createContext("/market/codex", LootCodexService::handle);
+		server.createContext("/market/wardrobe", WardrobeHttpService::handle);
+		server.createContext("/market/pass", SeasonPassHttpService::handle);
+		server.createContext("/market/enhance", BdoEnhanceHttpService::handle);
+		server.createContext("/market/companions", PlayerBotHttpService::handle);
+		server.createContext("/market/account", AccountHttpService::handle);
+		server.createContext("/journey", PoetaJourneyHttpService::handle);
+		// Browser windows wait on the database. Serve them on their own threads so a slow page
+		// cannot occupy the game's shared instant pool (packet and gameplay tasks).
+		server.setExecutor(Executors.newFixedThreadPool(8, task -> {
+			Thread thread = new Thread(task, "WebUI-HTTP");
+			thread.setDaemon(true);
+			return thread;
+		}));
+	}
+
 	public static void stop() {
+		SharedWindows.stop();
 		SeasonPassService.stop();
 		if (server != null)
 			server.stop(0);

@@ -135,6 +135,8 @@ public class PvPArenaScore extends InstanceScore<PvPArenaPlayerReward> {
 		regPlayerReward(player);
 		setRndPosition(objectId);
 		instancePosition.port(player, zone, getPlayerReward(objectId).getPosition());
+		if (player.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover)
+			mover.arenaRepositioned();
 	}
 
 	public int getRank(PvPArenaPlayerReward reward) {

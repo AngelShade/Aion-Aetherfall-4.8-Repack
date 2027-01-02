@@ -27,7 +27,7 @@ public class SM_INSTANCE_INFO extends AionServerPacket {
 		this.updateType = updateType;
 		this.players = players;
 		Integer[] candidates = instanceId.length > 0 ? instanceId : DataManager.INSTANCE_COOLTIME_DATA.getInstanceCooltimes().keySet().toArray(new Integer[0]);
-		this.instanceIds = Arrays.stream(candidates).filter(DataManager.INSTANCE_COOLTIME_DATA::hasEntryLimit).toArray(Integer[]::new);
+		this.instanceIds = Arrays.stream(candidates).filter(DataManager.INSTANCE_COOLTIME_DATA::tracksEntries).toArray(Integer[]::new);
 	}
 
 	@Override
@@ -41,7 +41,7 @@ public class SM_INSTANCE_INFO extends AionServerPacket {
 			writeD(player.getObjectId());
 			writeH(instanceIds.length);
 			for (int worldId : instanceIds) {
-				PortalCooldown cooldown = player.getPortalCooldownList().getPortalCooldown(worldId);
+				PortalCooldown cooldown = player.getPortalCooldownList().getEntryInfo(worldId);
 				InstanceCooltime cooltime = DataManager.INSTANCE_COOLTIME_DATA.getInstanceCooltimeByWorldId(worldId);
 				writeD(cooltime.getId());
 				writeD(0x00);

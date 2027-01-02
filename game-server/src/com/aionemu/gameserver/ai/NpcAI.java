@@ -32,6 +32,14 @@ import com.aionemu.gameserver.world.knownlist.KnownList;
  */
 public abstract class NpcAI extends AITemplate<Npc> {
 
+	/**
+	 * Allows an encounter caster to adjust the base value of its periodic heal on another NPC.
+	 * The skill template is shared and remains immutable.
+	 */
+	public int modifyPeriodicNpcHeal(int baseValue) {
+		return baseValue;
+	}
+
 	private static final EnumSet<Race> apRewardingRaces = EnumSet.of(Race.ASMODIANS, Race.DARK, Race.DRAGON, Race.DRAGONET, Race.DRAKAN, Race.ELYOS,
 		Race.GCHIEF_DARK, Race.GCHIEF_DRAGON, Race.GCHIEF_LIGHT, Race.GHENCHMAN_DARK, Race.GHENCHMAN_LIGHT, Race.LIGHT, Race.LIZARDMAN, Race.NAGA,
 		Race.SIEGEDRAKAN);

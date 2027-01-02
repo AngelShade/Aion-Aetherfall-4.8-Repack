@@ -97,6 +97,7 @@ public final class PlayerBotChanterCheck {
    <skill_template skill_id="991315" activation="ACTIVE"><effects><statup e="1"><change stat="FLY_SPEED" value="100" func="ADD"/></statup></effects></skill_template>
    <skill_template skill_id="991316" activation="ACTIVE"><effects><statup e="1"><change stat="SPEED" value="100" func="ADD"/></statup></effects></skill_template>
    <skill_template skill_id="991320" activation="ACTIVE" duration="0"><properties first_target="TARGETORME" target_relation="FRIEND" target_type="ONLYONE"/><effects><healinstant value="300" e="1"/></effects></skill_template>
+   <skill_template skill_id="991321" activation="ACTIVE" duration="2000"><properties first_target="TARGETORME" target_relation="FRIEND" target_type="ONLYONE"/><effects><healinstant value="400" e="1"/></effects></skill_template>
    </skill_data>
    """);
   var context=JAXBContext.newInstance(SkillData.class);data=(SkillData)context.createUnmarshaller().unmarshal(new StringReader(xml.toString()));DataManager.SKILL_DATA=data;DataManager.MATERIAL_DATA=new MaterialData();
@@ -144,6 +145,16 @@ public final class PlayerBotChanterCheck {
   check(PlayerBotChanter.strategy(PlayerClass.CLERIC).equals("cleric recovery"),"Cleric recovery strategy retained");
   check(PlayerBotChanter.strategy(PlayerClass.SPIRIT_MASTER).equals("spiritmaster single target"),"Spiritmaster strategy retained");
   var nativeData=(SkillData)context.createUnmarshaller().unmarshal(Path.of("game-server/data/static_data/skills/skill_templates.xml").toFile());DataManager.SKILL_DATA=nativeData;
+  var singer=actor(810006);
+  var prayer=new PlayerSkillEntry(1689,1,0,PersistentState.NEW);
+  singer.learned=new PlayerSkillList(List.of(prayer));
+  check(PlayerBotSkills.read(singer).stream().anyMatch(e->e.template().getSkillId()==1689),"Prayer without Rock");
+  singer.learned=new PlayerSkillList(List.of(prayer,new PlayerSkillEntry(1756,1,0,PersistentState.NEW)));
+  var choices=PlayerBotSkills.read(singer);
+  check(choices.size()==1 && choices.getFirst().template().getSkillId()==1756 && choices.getFirst().kind()==SkillKind.BUFF,"Rock over Prayer");
+  check(PlayerBotBuffs.canAdd(PlayerClass.CHANTER,nativeData.getSkillTemplate(1756),List.of(nativeData.getSkillTemplate(1689))),"Upgrade Prayer");
+  check(!PlayerBotBuffs.canAdd(PlayerClass.CHANTER,nativeData.getSkillTemplate(1689),List.of(nativeData.getSkillTemplate(1756))),"No downgrade");
+  System.out.println("OK: 4 Rock checks");
   for(int id:new int[]{1648,1657,1714,1746,1809,1899}){
    var s=nativeData.getSkillTemplate(id);check(PlayerBotChanter.mantra(s),"Real Chanter mantra metadata: "+id);
    var a=(AuraEffect)s.getEffects().getEffects().getFirst();check(nativeData.getSkillTemplate(a.getSkillId())!=null && a.getDistance()==25 && a.getDistanceZ()==10,"Native linked payload and range: "+id);
@@ -210,6 +221,49 @@ public final class PlayerBotChanterCheck {
   check(PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,toughElite,1,true),"Word of Wind allowed on tough elite");
   check(PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,heroBoss,1,true),"Word of Wind allowed on Hero boss");
   check(PlayerBotChanter.dpBuffAllowed(bot,wordOfWind,ally,1,true),"Word of Wind allowed in PvP / duels");
+  // Rage Spell (1561): focus DPS and buffs over combat healing; DPS Chanters prefer Attack Speed scrolls (9959) over Casting Speed (9965).
+  var rageSpell=nativeData.getSkillTemplate(1561);
+  check(rageSpell!=null && PlayerBotChanter.rageSpell(rageSpell),"Native Rage Spell (1561) is recognized");
+  check(PlayerBotCombatBuffs.nonCombatUseful(rageSpell),"Rage Spell remains admitted as a lasting self-buff");
+  ally.pc=PlayerClass.SORCERER;ally.life.hp=1000;
+  check(!PlayerBotChanter.rageSpellAllowed(bot,Role.HEALER,List.of(bot,ally)),"HEALER Chanter blocks Rage Spell");
+  check(!PlayerBotChanter.rageSpellAllowed(bot,Role.SUPPORT,List.of(bot,ally)),"Sole-healer SUPPORT Chanter blocks Rage Spell");
+  check(PlayerBotChanter.rageSpellAllowed(bot,Role.MELEE,List.of(bot,ally)),"MELEE Chanter allows Rage Spell");
+  ally.pc=PlayerClass.CLERIC;
+  check(PlayerBotChanter.rageSpellAllowed(bot,Role.SUPPORT,List.of(bot,ally)),"SUPPORT Chanter with living Cleric allows Rage Spell");
+  ally.life.hp=0;
+  check(!PlayerBotChanter.rageSpellAllowed(bot,Role.SUPPORT,List.of(bot,ally)),"SUPPORT Chanter blocks Rage Spell when Cleric is dead");
+  ally.life.hp=1000;
+  check(!PlayerBotCombatBuffs.useful(PlayerClass.CHANTER,Role.HEALER,rageSpell,100,100),"CombatBuffs rejects Rage Spell for HEALER Chanter");
+  check(PlayerBotCombatBuffs.useful(PlayerClass.CHANTER,Role.MELEE,rageSpell,100,100),"CombatBuffs admits Rage Spell for MELEE Chanter");
+  DataManager.SKILL_DATA=data;
+  bot.effects.observed.clear();bot.effects.observed.add(new Effect(bot,bot,rageSpell,1));
+  check(PlayerBotChanter.rageSpellActive(bot),"Rage Spell active state detected on Chanter");
+  ally.pc=PlayerClass.SORCERER;ally.life.hp=200;
+  check(PlayerBotHealing.priority(bot,entry(991320),ally,List.of(bot,ally),true)==0,"Rage Spell skips instant combat heal on injured ally");
+  check(PlayerBotHealing.priority(bot,entry(991321),ally,List.of(bot,ally),true)==0,"Rage Spell skips cast-time combat heal on injured ally");
+  check(choose(991301,991320).equals("skill:991301"),"Rage Spell Chanter selects buff/mantra over healing injured ally");
+  check(PlayerBotHealing.priority(bot,entry(991320),ally,List.of(bot,ally),false)>0,"Out-of-combat ally healing stays available with Rage Spell");
+  bot.life.hp=500;
+  check(PlayerBotHealing.priority(bot,entry(991320),bot,List.of(bot,ally),true)==0,"Rage Spell blocks self-heal at 50% HP");
+  bot.life.hp=250;
+  check(PlayerBotHealing.priority(bot,entry(991320),bot,List.of(bot,ally),true)>0,"Rage Spell allows instant self-heal below 35% HP");
+  ally.pc=PlayerClass.CLERIC;ally.life.hp=1000;
+  check(PlayerBotHealing.priority(bot,entry(991321),bot,List.of(bot,ally),true)==0,"Rage Spell blocks cast-time self-heal while Cleric lives");
+  ally.pc=PlayerClass.SORCERER;
+  check(PlayerBotHealing.priority(bot,entry(991321),bot,List.of(bot,ally),true)>0,"Rage Spell allows emergency cast-time self-heal below 30% HP without Cleric");
+  DataManager.SKILL_DATA=nativeData;
+  var courage=nativeData.getSkillTemplate(9959);var awakening=nativeData.getSkillTemplate(9965);
+  check(courage!=null && awakening!=null,"Native Greater Courage (9959) and Awakening (9965) scroll skills loaded");
+  observe();bot.life.hp=1000;ally.life.hp=1000;ally.pc=PlayerClass.SORCERER;
+  check(PlayerBotSupplies.buffScore(bot,Role.MELEE,courage)>0 && PlayerBotSupplies.buffScore(bot,Role.MELEE,awakening)==0,"MELEE Chanter picks Attack Speed scroll and ignores Casting Speed scroll");
+  bot.effects.observed.add(new Effect(bot,bot,rageSpell,1));
+  check(PlayerBotSupplies.buffScore(bot,Role.SUPPORT,courage)>0 && PlayerBotSupplies.buffScore(bot,Role.SUPPORT,awakening)==0,"SUPPORT Chanter with Rage Spell picks Attack Speed scroll and ignores Casting Speed scroll");
+  observe();ally.pc=PlayerClass.CLERIC;
+  check(PlayerBotSupplies.buffScore(bot,Role.SUPPORT,courage)>0 && PlayerBotSupplies.buffScore(bot,Role.SUPPORT,awakening)==0,"SUPPORT Chanter with living Cleric picks Attack Speed scroll and ignores Casting Speed scroll");
+  ally.pc=PlayerClass.SORCERER;
+  check(PlayerBotSupplies.buffScore(bot,Role.HEALER,awakening)>PlayerBotSupplies.buffScore(bot,Role.HEALER,courage),"HEALER Chanter retains Casting Speed scroll preference");
+  check(PlayerBotSupplies.buffScore(bot,Role.SUPPORT,awakening)>PlayerBotSupplies.buffScore(bot,Role.SUPPORT,courage),"Sole-healer SUPPORT Chanter retains Casting Speed scroll preference");
   check(bot.life.hp==1000 && bot.life.mp==1000 && ally.life.hp==1000 && ally.life.mp==1000 && bot.effects.observed.isEmpty(),"Planning left HP/MP/auras unchanged");
   System.out.println("OK: "+checks+" Chanter native mantra admission, combat/travel swapping, DP buff conservation, party needs, slots/range, Session/final gates and fallback checks; no casts/auras/world/DB/IDs");
  }

@@ -122,8 +122,10 @@ final class PlayerBotHealing {
 	}
  static double priority(Player bot,PlayerBotSkills.Entry e,Creature anchor,List<Player> party,boolean combat) {
   double urgency=0,fit=0;int players=0,pets=0;
-  boolean chanterBackup=combat && bot.getPlayerClass()==com.aionemu.gameserver.model.PlayerClass.CHANTER && primaryHealerStruggling(bot,party);
-  for(var target:targets(bot,e,anchor,party))if(heals(e) && needs(bot,e,target,party,combat)) {
+  boolean rageChanter=combat && PlayerBotChanter.rageSpellActive(bot);
+  boolean chanterBackup=combat && !rageChanter && bot.getPlayerClass()==com.aionemu.gameserver.model.PlayerClass.CHANTER && primaryHealerStruggling(bot,party);
+  for(var target:targets(bot,e,anchor,party))if(heals(e) && needs(bot,e,target,party,combat)
+   && (!rageChanter || PlayerBotChanter.allowCombatHeal(bot,e.template(),target,party))) {
    boolean pet=target instanceof Summon;double hp=health(target);
    int focusAttackers=combat && !pet?countDirectAttackers(target,party):0;
    double candidate=healPriority(pet && e.template().getProperties().getFirstTarget()!=FirstTargetAttribute.MYPET ? Math.min(84,hp+30) : hp,target.getAggroList().stream().findAny().isPresent() || focusAttackers>0);

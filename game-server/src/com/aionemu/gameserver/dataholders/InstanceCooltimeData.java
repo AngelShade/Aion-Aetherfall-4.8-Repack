@@ -15,6 +15,7 @@ import com.aionemu.gameserver.model.instance.InstanceCoolTimeType;
 import com.aionemu.gameserver.model.templates.InstanceCooltime;
 import com.aionemu.gameserver.services.instance.InstanceService;
 import com.aionemu.gameserver.utils.time.ServerTime;
+import com.aionemu.gameserver.world.WorldMapType;
 
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
@@ -64,6 +65,15 @@ public class InstanceCooltimeData {
 		return InstanceConfig.INSTANCE_ENTRY_LIMITS_ENABLED && template != null && template.getMaxCount() > 0;
 	}
 
+	// Restored Sarpan instances display their daily count even with unlimited entry.
+	// Admission and reset-scroll eligibility follow hasEntryLimit().
+	public boolean tracksEntries(int worldId) {
+		InstanceCooltime template = instanceCooltimes.get(worldId);
+		return template != null && template.getMaxCount() > 0
+			&& (InstanceConfig.INSTANCE_ENTRY_LIMITS_ENABLED || worldId == WorldMapType.RAKSANG.getId()
+				|| worldId == WorldMapType.ELEMENTIS_FOREST.getId() || worldId == WorldMapType.ARGENT_MANOR.getId());
+	}
+
 	public int getMaxMemberCount(int worldId, Race race) {
 		InstanceCooltime template = getInstanceCooltimeByWorldId(worldId);
 		return template == null ? 0 : race == Race.ELYOS ? template.getMaxMemberLight() : template.getMaxMemberDark();
@@ -74,9 +84,10 @@ public class InstanceCooltimeData {
 	}
 
 	public long calculateInstanceEntranceCooltime(Player player, int worldId) {
-		if (!hasEntryLimit(worldId))
+		if (!tracksEntries(worldId))
 			return 0;
-		int instanceCooldownRate = InstanceService.getInstanceRate(player, worldId);
+		// A display-only daily counter follows server time even when membership disables lockouts.
+		int instanceCooldownRate = hasEntryLimit(worldId) ? InstanceService.getInstanceRate(player, worldId) : 1;
 		long instanceCoolTime = 0;
 		InstanceCooltime clt = getInstanceCooltimeByWorldId(worldId);
 		if (clt == null || clt.getMaxCount() == 0)

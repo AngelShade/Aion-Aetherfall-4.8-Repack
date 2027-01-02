@@ -46414,52 +46414,58 @@
 		</rewards>
 		<class_permitted>WARRIOR SCOUT MAGE PRIEST ENGINEER ARTIST RIDER</class_permitted>
 	</quest>
-	<quest id="18700" name="[Group] Prison Break-In" nameId="1125700" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18700" name="[Group] Prison Break-In" nameId="1125700" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards gold="47000" exp="6907092" title="208">
 			<selectable_reward_item item_id="121001059" count="1" />
 			<selectable_reward_item item_id="121001060" count="1" />
 		</rewards>
 	</quest>
-	<quest id="18701" name="[Group] Seismoracle" nameId="1125701" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18701" name="[Group] Seismoracle" nameId="1125701" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards gold="24050" exp="3453546">
 			<reward_item item_id="188050587" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="20" npc_ids="217415 217416 217419 217420 217772 217773 217774 218631 218632 217423 217411 217412 217413 217414 217417 217418" seq="0" />
 		<start_conditions>
 			<finished quest_id="18700" />
 		</start_conditions>
 	</quest>
-	<quest id="18702" name="[Group] To Save the Surface" nameId="1125702" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18702" name="[Group] To Save the Surface" nameId="1125702" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="6907092">
 			<selectable_reward_item item_id="122001300" count="1" />
 			<selectable_reward_item item_id="122001301" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="20" npc_ids="217415 217416 217419 217420 217772 217773 217774 218631 218632 217423 217411 217412 217413 217414 217417 217418" seq="0" />
 		<start_conditions>
 			<finished quest_id="18701" />
 		</start_conditions>
 	</quest>
-	<quest id="18703" name="Egg on Your Face" nameId="1125703" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18703" name="Egg on Your Face" nameId="1125703" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="182212204" count="1" />
 		</collect_items>
 		<rewards exp="3946910" />
+		<quest_drop npc_id="701115" item_id="182212204" drop_each_member="1" collecting_step="3" />
 		<quest_work_items>
 			<quest_work_item item_id="182212202" />
 			<quest_work_item item_id="182212203" />
+			<quest_work_item item_id="182212204" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="18704" name="[Group] Freedom to Kill" nameId="1125704" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18704" name="[Group] Freedom to Kill" nameId="1125704" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards gold="49400" exp="3453546">
 			<reward_item item_id="188051377" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="15" npc_ids="217645 217646 217641 217769 217770 217771 217642 217643 217469 217644 217775 217776 217777" seq="0" />
 		<start_conditions>
 			<finished quest_id="18700" />
 		</start_conditions>
 	</quest>
-	<quest id="18705" name="[Group] Countdown to Extinction" nameId="1125705" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18705" name="[Group] Countdown to Extinction" nameId="1125705" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="6907092">
 			<selectable_reward_item item_id="123001115" count="1" />
 			<selectable_reward_item item_id="123001116" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="15" npc_ids="217645 217646 217641 217769 217770 217771 217642 217643 217469 217644 217775 217776 217777" seq="0" />
 		<start_conditions>
 			<finished quest_id="18704" />
 		</start_conditions>
@@ -46481,7 +46487,7 @@
 			<finished quest_id="18700" />
 		</start_conditions>
 	</quest>
-	<quest id="18707" name="[Group] Pill For What Ails Ya" nameId="1125707" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" use_class_reward="2" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18707" name="[Group] Pill For What Ails Ya" nameId="1125707" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" use_class_reward="2" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="182212205" count="2" />
 		</collect_items>
@@ -46532,7 +46538,7 @@
 		<chanter_selectable_reward item_id="113501161" count="1" />
 		<chanter_selectable_reward item_id="114501165" count="1" />
 	</quest>
-	<quest id="18708" name="Sealed With the Truth" nameId="1125708" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18708" name="Sealed With the Truth" nameId="1125708" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="5920365">
 			<reward_item item_id="188051598" count="3" />
 		</rewards>
@@ -46540,17 +46546,15 @@
 			<quest_work_item item_id="182212206" />
 		</quest_work_items>
 	</quest>
-	<quest id="18709" name="Reaching Out to the Past" nameId="1125709" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18709" name="Reaching Out to the Past" nameId="1125709" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards gold="19700" exp="1184073">
 			<selectable_reward_item item_id="160001299" count="5" />
 			<selectable_reward_item item_id="160001301" count="5" />
 		</rewards>
 	</quest>
-	<quest id="18710" name="Tipping the Scales" nameId="1125710" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="255" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18710" name="Tipping the Scales" nameId="1125710" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="255" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items start_check="true">
 			<collect_item item_id="182006427" count="4" />
-			<collect_item item_id="182006427" count="7" />
-			<collect_item item_id="182006427" count="10" />
 		</collect_items>
 		<rewards exp="828851" ccheck="0">
 			<reward_item item_id="188051590" count="1" />
@@ -46562,7 +46566,7 @@
 			<reward_item item_id="188051610" count="1" />
 		</rewards>
 	</quest>
-	<quest id="18711" name="[Group] Eye of the Sword" nameId="1125762" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18711" name="[Group] Eye of the Sword" nameId="1125762" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100001238" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46571,6 +46575,7 @@
 			<inventory_item item_id="100001238" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18721</unfinished>
@@ -46593,7 +46598,7 @@
 			<noacquired>18723</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18712" name="The Enchanted Sword" nameId="1125763" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18712" name="The Enchanted Sword" nameId="1125763" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100001240" count="1" />
 		</rewards>
@@ -46604,7 +46609,7 @@
 			<quest_work_item item_id="182212235" />
 		</quest_work_items>
 	</quest>
-	<quest id="18713" name="[Group] Eye of the Dagger" nameId="1125764" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18713" name="[Group] Eye of the Dagger" nameId="1125764" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100201100" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46613,6 +46618,7 @@
 			<inventory_item item_id="100201100" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18721</unfinished>
@@ -46635,7 +46641,7 @@
 			<noacquired>18711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18714" name="The Enchanted Dagger" nameId="1125765" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18714" name="The Enchanted Dagger" nameId="1125765" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100201102" count="1" />
 		</rewards>
@@ -46646,7 +46652,7 @@
 			<quest_work_item item_id="182212237" />
 		</quest_work_items>
 	</quest>
-	<quest id="18715" name="[Group] Eye of the Mace" nameId="1125766" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18715" name="[Group] Eye of the Mace" nameId="1125766" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100100945" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46655,6 +46661,7 @@
 			<inventory_item item_id="100100945" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18721</unfinished>
@@ -46677,7 +46684,7 @@
 			<noacquired>18711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18716" name="The Enchanted Mace" nameId="1125767" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18716" name="The Enchanted Mace" nameId="1125767" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100100947" count="1" />
 		</rewards>
@@ -46688,7 +46695,7 @@
 			<quest_work_item item_id="182212239" />
 		</quest_work_items>
 	</quest>
-	<quest id="18717" name="[Group] Eye of the Orb" nameId="1125768" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18717" name="[Group] Eye of the Orb" nameId="1125768" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100500966" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46697,13 +46704,14 @@
 			<inventory_item item_id="100500966" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18719</unfinished>
 			<noacquired>18719</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18718" name="The Enchanted Orb" nameId="1125769" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18718" name="The Enchanted Orb" nameId="1125769" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100500968" count="1" />
 		</rewards>
@@ -46714,7 +46722,7 @@
 			<quest_work_item item_id="182212241" />
 		</quest_work_items>
 	</quest>
-	<quest id="18719" name="[Group] Eye of the Spellbook" nameId="1125770" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18719" name="[Group] Eye of the Spellbook" nameId="1125770" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100601020" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46723,13 +46731,14 @@
 			<inventory_item item_id="100601020" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18717</unfinished>
 			<noacquired>18717</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18720" name="The Enchanted Spellbook" nameId="1125771" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18720" name="The Enchanted Spellbook" nameId="1125771" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100601022" count="1" />
 		</rewards>
@@ -46740,7 +46749,7 @@
 			<quest_work_item item_id="182212243" />
 		</quest_work_items>
 	</quest>
-	<quest id="18721" name="[Group] Eye of the Greatsword" nameId="1125772" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18721" name="[Group] Eye of the Greatsword" nameId="1125772" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100900949" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46749,6 +46758,7 @@
 			<inventory_item item_id="100900949" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18713</unfinished>
@@ -46767,7 +46777,7 @@
 			<noacquired>18711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18722" name="The Enchanted Greatsword" nameId="1125773" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18722" name="The Enchanted Greatsword" nameId="1125773" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100900951" count="1" />
 		</rewards>
@@ -46778,7 +46788,7 @@
 			<quest_work_item item_id="182212245" />
 		</quest_work_items>
 	</quest>
-	<quest id="18723" name="[Group] Eye of the Polearm" nameId="1125774" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18723" name="[Group] Eye of the Polearm" nameId="1125774" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101300912" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46787,6 +46797,7 @@
 			<inventory_item item_id="101300912" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18721</unfinished>
@@ -46805,7 +46816,7 @@
 			<noacquired>18711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18724" name="The Enchanted Polearm" nameId="1125775" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18724" name="The Enchanted Polearm" nameId="1125775" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101300914" count="1" />
 		</rewards>
@@ -46816,7 +46827,7 @@
 			<quest_work_item item_id="182212247" />
 		</quest_work_items>
 	</quest>
-	<quest id="18725" name="[Group] Eye of the Staff" nameId="1125776" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18725" name="[Group] Eye of the Staff" nameId="1125776" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101500974" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46825,13 +46836,14 @@
 			<inventory_item item_id="101500974" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18715</unfinished>
 			<noacquired>18715</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18726" name="The Enchanted Staff" nameId="1125777" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18726" name="The Enchanted Staff" nameId="1125777" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101500976" count="1" />
 		</rewards>
@@ -46842,7 +46854,7 @@
 			<quest_work_item item_id="182212249" />
 		</quest_work_items>
 	</quest>
-	<quest id="18727" name="[Group] Eye of the Bow" nameId="1125778" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18727" name="[Group] Eye of the Bow" nameId="1125778" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101700991" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46851,6 +46863,7 @@
 			<inventory_item item_id="101700991" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18713</unfinished>
@@ -46861,7 +46874,7 @@
 			<noacquired>18711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18728" name="The Enchanted Bow" nameId="1125779" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18728" name="The Enchanted Bow" nameId="1125779" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101700993" count="1" />
 		</rewards>
@@ -46872,7 +46885,7 @@
 			<quest_work_item item_id="182212251" />
 		</quest_work_items>
 	</quest>
-	<quest id="18729" name="[Group] A Bloody Upgrade" nameId="1141661" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18729" name="[Group] A Bloody Upgrade" nameId="1141661" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="102100675" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46881,13 +46894,14 @@
 			<inventory_item item_id="102100675" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18731</unfinished>
 			<noacquired>18731</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18730" name="An Oomph" nameId="1141662" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18730" name="An Oomph" nameId="1141662" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="102100676" count="1" />
 		</rewards>
@@ -46898,7 +46912,7 @@
 			<quest_work_item item_id="182213564" />
 		</quest_work_items>
 	</quest>
-	<quest id="18731" name="[Group] A Weapon's Potential" nameId="1141663" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18731" name="[Group] A Weapon's Potential" nameId="1141663" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101800765" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46907,13 +46921,14 @@
 			<inventory_item item_id="101800765" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18733</unfinished>
 			<noacquired>18733</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18732" name="An Extra Boost" nameId="1141664" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18732" name="An Extra Boost" nameId="1141664" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101800767" count="1" />
 		</rewards>
@@ -46924,7 +46939,7 @@
 			<quest_work_item item_id="182213566" />
 		</quest_work_items>
 	</quest>
-	<quest id="18733" name="[Group] Draw Out the Power" nameId="1141665" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18733" name="[Group] Draw Out the Power" nameId="1141665" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101900771" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46933,13 +46948,14 @@
 			<inventory_item item_id="101900771" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 			<unfinished>18731</unfinished>
 			<noacquired>18731</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="18734" name="Proove the Power" nameId="1141666" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18734" name="Proove the Power" nameId="1141666" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101900773" count="1" />
 		</rewards>
@@ -46950,7 +46966,7 @@
 			<quest_work_item item_id="182213568" />
 		</quest_work_items>
 	</quest>
-	<quest id="18735" name="[Group] Potential of Weapon" nameId="1141667" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18735" name="[Group] Potential of Weapon" nameId="1141667" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="102000805" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -46959,11 +46975,12 @@
 			<inventory_item item_id="102000805" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="18313" />
 		</start_conditions>
 	</quest>
-	<quest id="18736" name="A True Potential" nameId="1141668" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="18736" name="A True Potential" nameId="1141668" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="102000807" count="1" />
 		</rewards>
@@ -61637,52 +61654,58 @@
 		</rewards>
 		<class_permitted>WARRIOR SCOUT MAGE PRIEST ENGINEER ARTIST RIDER</class_permitted>
 	</quest>
-	<quest id="28700" name="[Group] Raksang: the Prison of Death" nameId="1125715" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28700" name="[Group] Raksang: the Prison of Death" nameId="1125715" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards gold="47000" exp="6907092" title="219">
 			<selectable_reward_item item_id="121001061" count="1" />
 			<selectable_reward_item item_id="121001062" count="1" />
 		</rewards>
 	</quest>
-	<quest id="28701" name="[Group] Imminent Collapse" nameId="1125716" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28701" name="[Group] Imminent Collapse" nameId="1125716" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards gold="24050" exp="3453546">
 			<reward_item item_id="188050587" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="20" npc_ids="217415 217416 217419 217420 217772 217773 217774 218631 218632 217423 217411 217412 217413 217414 217417 217418" seq="0" />
 		<start_conditions>
 			<finished quest_id="28700" />
 		</start_conditions>
 	</quest>
-	<quest id="28702" name="[Group] Dig Dug" nameId="1125717" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28702" name="[Group] Dig Dug" nameId="1125717" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="6907092">
 			<selectable_reward_item item_id="122001302" count="1" />
 			<selectable_reward_item item_id="122001303" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="20" npc_ids="217415 217416 217419 217420 217772 217773 217774 218631 218632 217423 217411 217412 217413 217414 217417 217418" seq="0" />
 		<start_conditions>
 			<finished quest_id="28701" />
 		</start_conditions>
 	</quest>
-	<quest id="28703" name="Hatching a Plan" nameId="1125718" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28703" name="Hatching a Plan" nameId="1125718" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="182212211" count="1" />
 		</collect_items>
 		<rewards exp="3946910" />
+		<quest_drop npc_id="701115" item_id="182212211" drop_each_member="1" collecting_step="3" />
 		<quest_work_items>
 			<quest_work_item item_id="182212209" />
 			<quest_work_item item_id="182212210" />
+			<quest_work_item item_id="182212211" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="28704" name="[Group] Raksang Rampage" nameId="1125719" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28704" name="[Group] Raksang Rampage" nameId="1125719" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards gold="49400" exp="3453546">
 			<reward_item item_id="188051377" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="15" npc_ids="217645 217646 217641 217769 217770 217771 217642 217643 217469 217644 217775 217776 217777" seq="0" />
 		<start_conditions>
 			<finished quest_id="28700" />
 		</start_conditions>
 	</quest>
-	<quest id="28705" name="[Group] Into the Breach" nameId="1125720" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28705" name="[Group] Into the Breach" nameId="1125720" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="6907092">
 			<selectable_reward_item item_id="123001117" count="1" />
 			<selectable_reward_item item_id="123001118" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="15" npc_ids="217645 217646 217641 217769 217770 217771 217642 217643 217469 217644 217775 217776 217777" seq="0" />
 		<start_conditions>
 			<finished quest_id="28704" />
 		</start_conditions>
@@ -61704,7 +61727,7 @@
 			<finished quest_id="28700" />
 		</start_conditions>
 	</quest>
-	<quest id="28707" name="[Group] Miracle Drug?" nameId="1125722" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" use_class_reward="2" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28707" name="[Group] Miracle Drug?" nameId="1125722" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" use_class_reward="2" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="182212212" count="2" />
 		</collect_items>
@@ -61755,7 +61778,7 @@
 		<chanter_selectable_reward item_id="113501161" count="1" />
 		<chanter_selectable_reward item_id="114501165" count="1" />
 	</quest>
-	<quest id="28708" name="Hard Evidence" nameId="1125723" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28708" name="Hard Evidence" nameId="1125723" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="5920365">
 			<reward_item item_id="188051598" count="3" />
 		</rewards>
@@ -61763,17 +61786,15 @@
 			<quest_work_item item_id="182212213" />
 		</quest_work_items>
 	</quest>
-	<quest id="28709" name="Maduka's Message" nameId="1125724" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28709" name="Maduka's Message" nameId="1125724" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards gold="19700" exp="1184073">
 			<selectable_reward_item item_id="160002298" count="5" />
 			<selectable_reward_item item_id="160002300" count="5" />
 		</rewards>
 	</quest>
-	<quest id="28710" name="Scaling Rewards" nameId="1125725" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="255" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28710" name="Scaling Rewards" nameId="1125725" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="255" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items start_check="true">
 			<collect_item item_id="182006427" count="4" />
-			<collect_item item_id="182006427" count="7" />
-			<collect_item item_id="182006427" count="10" />
 		</collect_items>
 		<rewards exp="828851" ccheck="0">
 			<reward_item item_id="188051590" count="1" />
@@ -61785,7 +61806,7 @@
 			<reward_item item_id="188051610" count="1" />
 		</rewards>
 	</quest>
-	<quest id="28711" name="[Group] The Sword and the Eye" nameId="1125780" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28711" name="[Group] The Sword and the Eye" nameId="1125780" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100001245" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -61794,6 +61815,7 @@
 			<inventory_item item_id="100001245" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28721</unfinished>
@@ -61816,7 +61838,7 @@
 			<noacquired>28723</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28712" name="The Iris Sword" nameId="1125781" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28712" name="The Iris Sword" nameId="1125781" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100001247" count="1" />
 		</rewards>
@@ -61827,7 +61849,7 @@
 			<quest_work_item item_id="182212253" />
 		</quest_work_items>
 	</quest>
-	<quest id="28713" name="[Group] The Dagger and the Eye" nameId="1125782" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28713" name="[Group] The Dagger and the Eye" nameId="1125782" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100201107" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -61836,6 +61858,7 @@
 			<inventory_item item_id="100201107" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28721</unfinished>
@@ -61858,7 +61881,7 @@
 			<noacquired>28711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28714" name="The Iris Dagger" nameId="1125783" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28714" name="The Iris Dagger" nameId="1125783" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100201109" count="1" />
 		</rewards>
@@ -61869,7 +61892,7 @@
 			<quest_work_item item_id="182212255" />
 		</quest_work_items>
 	</quest>
-	<quest id="28715" name="[Group] The Mace and the Eye" nameId="1125784" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28715" name="[Group] The Mace and the Eye" nameId="1125784" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100100952" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -61878,6 +61901,7 @@
 			<inventory_item item_id="100100952" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28721</unfinished>
@@ -61900,7 +61924,7 @@
 			<noacquired>28711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28716" name="The Iris Mace" nameId="1125785" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28716" name="The Iris Mace" nameId="1125785" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100100954" count="1" />
 		</rewards>
@@ -61911,7 +61935,7 @@
 			<quest_work_item item_id="182212257" />
 		</quest_work_items>
 	</quest>
-	<quest id="28717" name="[Group] The Orb and the Eye" nameId="1125786" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28717" name="[Group] The Orb and the Eye" nameId="1125786" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100500973" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -61920,13 +61944,14 @@
 			<inventory_item item_id="100500973" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28719</unfinished>
 			<noacquired>28719</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28718" name="The Iris Orb" nameId="1125787" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28718" name="The Iris Orb" nameId="1125787" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100500975" count="1" />
 		</rewards>
@@ -61937,7 +61962,7 @@
 			<quest_work_item item_id="182212259" />
 		</quest_work_items>
 	</quest>
-	<quest id="28719" name="[Group] The Spellbook and the Eye" nameId="1125788" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28719" name="[Group] The Spellbook and the Eye" nameId="1125788" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100601027" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -61946,13 +61971,14 @@
 			<inventory_item item_id="100601027" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28717</unfinished>
 			<noacquired>28717</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28720" name="The Iris Spellbook" nameId="1125789" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28720" name="The Iris Spellbook" nameId="1125789" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100601029" count="1" />
 		</rewards>
@@ -61963,7 +61989,7 @@
 			<quest_work_item item_id="182212261" />
 		</quest_work_items>
 	</quest>
-	<quest id="28721" name="[Group] The Greatsword and the Eye" nameId="1125790" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28721" name="[Group] The Greatsword and the Eye" nameId="1125790" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="100900956" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -61972,6 +61998,7 @@
 			<inventory_item item_id="100900956" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28713</unfinished>
@@ -61990,7 +62017,7 @@
 			<noacquired>28711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28722" name="The Iris Greatsword" nameId="1125791" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28722" name="The Iris Greatsword" nameId="1125791" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="100900958" count="1" />
 		</rewards>
@@ -62001,7 +62028,7 @@
 			<quest_work_item item_id="182212263" />
 		</quest_work_items>
 	</quest>
-	<quest id="28723" name="[Group] The Polearm and the Eye" nameId="1125792" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28723" name="[Group] The Polearm and the Eye" nameId="1125792" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101300919" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -62010,6 +62037,7 @@
 			<inventory_item item_id="101300919" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28721</unfinished>
@@ -62028,7 +62056,7 @@
 			<noacquired>28711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28724" name="The Iris Polearm" nameId="1125793" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28724" name="The Iris Polearm" nameId="1125793" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101300921" count="1" />
 		</rewards>
@@ -62039,7 +62067,7 @@
 			<quest_work_item item_id="182212265" />
 		</quest_work_items>
 	</quest>
-	<quest id="28725" name="[Group] The Staff and the Eye" nameId="1125794" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28725" name="[Group] The Staff and the Eye" nameId="1125794" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101500981" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -62048,13 +62076,14 @@
 			<inventory_item item_id="101500981" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28715</unfinished>
 			<noacquired>28715</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28726" name="The Iris Staff" nameId="1125795" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28726" name="The Iris Staff" nameId="1125795" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101500983" count="1" />
 		</rewards>
@@ -62065,7 +62094,7 @@
 			<quest_work_item item_id="182212267" />
 		</quest_work_items>
 	</quest>
-	<quest id="28727" name="[Group] The Bow and the Eye" nameId="1125796" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28727" name="[Group] The Bow and the Eye" nameId="1125796" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101700998" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -62074,6 +62103,7 @@
 			<inventory_item item_id="101700998" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28713</unfinished>
@@ -62084,7 +62114,7 @@
 			<noacquired>28711</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28728" name="The Iris Bow" nameId="1125797" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28728" name="The Iris Bow" nameId="1125797" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101701000" count="1" />
 		</rewards>
@@ -62095,7 +62125,7 @@
 			<quest_work_item item_id="182212269" />
 		</quest_work_items>
 	</quest>
-	<quest id="28729" name="[Group] Potential of a Weapon" nameId="1141708" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28729" name="[Group] Potential of a Weapon" nameId="1141708" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="102100681" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -62104,13 +62134,14 @@
 			<inventory_item item_id="102100681" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28731</unfinished>
 			<noacquired>28731</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28730" name="Weapon Using Its Potential Power" nameId="1141709" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28730" name="Weapon Using Its Potential Power" nameId="1141709" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="102100921" count="1" />
 		</rewards>
@@ -62121,7 +62152,7 @@
 			<quest_work_item item_id="182213572" />
 		</quest_work_items>
 	</quest>
-	<quest id="28731" name="[Group] Potential of Weapon" nameId="1141710" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28731" name="[Group] Potential of Weapon" nameId="1141710" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101800772" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -62130,13 +62161,14 @@
 			<inventory_item item_id="101800772" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28733</unfinished>
 			<noacquired>28733</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28732" name="Weapon Using Potentials" nameId="1141711" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28732" name="Weapon Using Potentials" nameId="1141711" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101800774" count="1" />
 		</rewards>
@@ -62147,7 +62179,7 @@
 			<quest_work_item item_id="182213574" />
 		</quest_work_items>
 	</quest>
-	<quest id="28733" name="[Group] A Power Upgrade" nameId="1141712" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28733" name="[Group] A Power Upgrade" nameId="1141712" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="101900778" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -62156,13 +62188,14 @@
 			<inventory_item item_id="101900778" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 			<unfinished>28731</unfinished>
 			<noacquired>28731</noacquired>
 		</start_conditions>
 	</quest>
-	<quest id="28734" name="Unlimited Potential" nameId="1141713" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28734" name="Unlimited Potential" nameId="1141713" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="101900780" count="1" />
 		</rewards>
@@ -62173,7 +62206,7 @@
 			<quest_work_item item_id="182213576" />
 		</quest_work_items>
 	</quest>
-	<quest id="28735" name="[Group] Power Up" nameId="1141714" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28735" name="[Group] Power Up" nameId="1141714" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="102000812" count="1" />
 			<collect_item item_id="186000158" count="1" />
@@ -62182,11 +62215,12 @@
 			<inventory_item item_id="102000812" count="1" />
 		</inventory_items>
 		<rewards exp="6907092" />
+		<quest_drop npc_id="217456" item_id="186000158" drop_each_member="1" />
 		<start_conditions>
 			<finished quest_id="28313" />
 		</start_conditions>
 	</quest>
-	<quest id="28736" name="Stronger and Stronger" nameId="1141715" quest_zone="Raksang" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="28736" name="Stronger and Stronger" nameId="1141715" quest_zone="Raksang" minlevel_permitted="56" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="1184073">
 			<reward_item item_id="102000814" count="1" />
 		</rewards>
@@ -67019,13 +67053,13 @@
 		<quest_kill step="0" var="0" count="3" npc_ids="219545" seq="0" />
 		<quest_kill step="0" var="1" count="10" npc_ids="219561 219562 219550" seq="1" />
 	</quest>
-	<quest id="30400" name="A Cry For Help" nameId="1135400" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="30400" name="A Cry For Help" nameId="1135400" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="2030007">
 			<selectable_reward_item item_id="162000077" count="8" />
 			<selectable_reward_item item_id="162000078" count="8" />
 		</rewards>
 	</quest>
-	<quest id="30401" name="[Alliance] All For a Stone" nameId="1135401" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30401" name="[Alliance] All For a Stone" nameId="1135401" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213008" count="1" />
 		</collect_items>
@@ -67035,7 +67069,7 @@
 		<quest_drop npc_id="217234" item_id="182213008" drop_each_member="2" collecting_step="1" />
 		<quest_drop npc_id="217245" item_id="182213008" drop_each_member="2" collecting_step="1" />
 	</quest>
-	<quest id="30402" name="[Alliance] The Rescue" nameId="1135402" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30402" name="[Alliance] The Rescue" nameId="1135402" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="7511025" title="210">
 			<reward_item item_id="186000143" count="4" />
 		</rewards>
@@ -67043,10 +67077,11 @@
 			<finished quest_id="30401" />
 		</start_conditions>
 	</quest>
-	<quest id="30403" name="[Alliance] Cute Overload" nameId="1135403" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30403" name="[Alliance] Cute Overload" nameId="1135403" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="7511025">
 			<reward_item item_id="186000143" count="4" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="219203 217272" count="5" />
 		<start_conditions>
 			<finished quest_id="30401" />
 		</start_conditions>
@@ -67054,7 +67089,7 @@
 			<quest_work_item item_id="182213009" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="30404" name="A Spiritual Consultation" nameId="1135404" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="30404" name="A Spiritual Consultation" nameId="1135404" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213010" count="3" />
 		</collect_items>
@@ -67069,7 +67104,7 @@
 			<finished quest_id="30403" />
 		</start_conditions>
 	</quest>
-	<quest id="30405" name="[Alliance] Cursebreakers" nameId="1135405" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30405" name="[Alliance] Cursebreakers" nameId="1135405" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="7511025">
 			<reward_item item_id="186000143" count="4" />
 		</rewards>
@@ -67077,7 +67112,7 @@
 			<finished quest_id="30401" />
 		</start_conditions>
 	</quest>
-	<quest id="30406" name="Cage Courier" nameId="1135406" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="30406" name="Cage Courier" nameId="1135406" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="2030007">
 			<selectable_reward_item item_id="162000081" count="4" />
 			<selectable_reward_item item_id="162000080" count="4" />
@@ -67089,7 +67124,7 @@
 			<quest_work_item item_id="182213013" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="30407" name="[Daily/Alliance] Catching the Light" nameId="1135407" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
+	<quest id="30407" name="[Daily/Alliance] Catching the Light" nameId="1135407" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213015" count="1" />
 		</collect_items>
@@ -67106,7 +67141,7 @@
 			<quest_work_item item_id="182213014" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="30408" name="[Alliance] Dreams of Flight" nameId="1135408" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30408" name="[Alliance] Dreams of Flight" nameId="1135408" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213016" count="1" />
 		</collect_items>
@@ -67120,7 +67155,7 @@
 			<finished quest_id="30402" />
 		</start_conditions>
 	</quest>
-	<quest id="30409" name="Stories of the Past" nameId="1135409" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
+	<quest id="30409" name="Stories of the Past" nameId="1135409" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" restricted="true">
 		<rewards exp="2030007">
 			<selectable_reward_item item_id="164000073" count="5" />
 			<selectable_reward_item item_id="164000076" count="5" />
@@ -67131,7 +67166,7 @@
 			<finished quest_id="30408" />
 		</start_conditions>
 	</quest>
-	<quest id="30410" name="[Alliance] Dreams to Reality" nameId="1135410" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30410" name="[Alliance] Dreams to Reality" nameId="1135410" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213017" count="1" />
 			<collect_item item_id="182213018" count="1" />
@@ -67149,34 +67184,41 @@
 			<finished quest_id="30409" />
 		</start_conditions>
 	</quest>
-	<quest id="30411" name="[Daily/Alliance] Clearcutting" nameId="1135411" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
+	<quest id="30411" name="[Daily/Alliance] Clearcutting" nameId="1135411" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051598" count="1" />
 		</rewards>
 		<extended_rewards>
 			<reward_item item_id="188051612" count="1" />
 		</extended_rewards>
+		<quest_kill seq="0" npc_ids="217233 217244" count="1" />
+		<quest_kill seq="1" npc_ids="217238 217249" count="1" />
+		<quest_kill seq="2" npc_ids="217234 217245" count="1" />
 		<start_conditions>
 			<finished quest_id="30401" />
 		</start_conditions>
 	</quest>
-	<quest id="30412" name="[Daily/Alliance] Housecleaning" nameId="1135412" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
+	<quest id="30412" name="[Daily/Alliance] Housecleaning" nameId="1135412" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ELYOS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051598" count="1" />
 		</rewards>
 		<extended_rewards>
 			<reward_item item_id="188051612" count="1" />
 		</extended_rewards>
+		<quest_kill seq="0" npc_ids="217237 217248" count="1" />
+		<quest_kill seq="1" npc_ids="217239 217250" count="1" />
+		<quest_kill seq="2" npc_ids="217242 217253" count="1" />
 		<start_conditions>
 			<finished quest_id="30402" />
 		</start_conditions>
 	</quest>
-	<quest id="30413" name="[Daily/Alliance] Entanglements" nameId="1135413" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
+	<quest id="30413" name="[Daily/Alliance] Entanglements" nameId="1135413" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="255" race_permitted="ELYOS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051598" count="1" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="217257" count="8" />
 	</quest>
-	<quest id="30415" name="[Alliance] The Light Crystal" nameId="1135415" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30415" name="[Alliance] The Light Crystal" nameId="1135415" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213019" count="1" />
 		</collect_items>
@@ -67191,23 +67233,25 @@
 		<quest_drop npc_id="701009" item_id="182213019" drop_each_member="2" />
 		<quest_drop npc_id="701010" item_id="182213019" drop_each_member="2" />
 	</quest>
-	<quest id="30419" name="[Alliance] Stop the Sapping" nameId="1135419" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30419" name="[Alliance] Stop the Sapping" nameId="1135419" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051591" count="1" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="217263 217274" count="9" />
 		<start_conditions>
 			<finished quest_id="30401" />
 		</start_conditions>
 	</quest>
-	<quest id="30420" name="[Alliance] Soul Gutting" nameId="1135420" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30420" name="[Alliance] Soul Gutting" nameId="1135420" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051591" count="1" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="217264 217265" count="9" />
 		<start_conditions>
 			<finished quest_id="30402" />
 		</start_conditions>
 	</quest>
-	<quest id="30421" name="[Alliance] Toy Fair" nameId="1135421" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30421" name="[Alliance] Toy Fair" nameId="1135421" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ELYOS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213020" count="1" />
 		</collect_items>
@@ -67224,13 +67268,13 @@
 			<finished quest_id="30415" />
 		</start_conditions>
 	</quest>
-	<quest id="30450" name="Mysterious Errand" nameId="1135422" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="30450" name="Mysterious Errand" nameId="1135422" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="2030007">
 			<selectable_reward_item item_id="162000077" count="8" />
 			<selectable_reward_item item_id="162000078" count="8" />
 		</rewards>
 	</quest>
-	<quest id="30451" name="[Alliance] Key to the Manor" nameId="1135423" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30451" name="[Alliance] Key to the Manor" nameId="1135423" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213022" count="1" />
 		</collect_items>
@@ -67240,7 +67284,7 @@
 		<quest_drop npc_id="217234" item_id="182213022" drop_each_member="2" collecting_step="1" />
 		<quest_drop npc_id="217245" item_id="182213022" drop_each_member="2" collecting_step="1" />
 	</quest>
-	<quest id="30452" name="[Alliance] Undoing Spellweaver" nameId="1135424" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30452" name="[Alliance] Undoing Spellweaver" nameId="1135424" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="7511025" title="221">
 			<reward_item item_id="186000143" count="4" />
 		</rewards>
@@ -67248,10 +67292,11 @@
 			<finished quest_id="30451" />
 		</start_conditions>
 	</quest>
-	<quest id="30453" name="[Alliance] Spiritual Journey" nameId="1135425" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30453" name="[Alliance] Spiritual Journey" nameId="1135425" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="7511025">
 			<reward_item item_id="186000143" count="4" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="219203 217272" count="5" />
 		<start_conditions>
 			<finished quest_id="30451" />
 		</start_conditions>
@@ -67259,7 +67304,7 @@
 			<quest_work_item item_id="182213023" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="30454" name="Gotta Catch 'Em All" nameId="1135426" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="30454" name="Gotta Catch 'Em All" nameId="1135426" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213035" count="3" />
 		</collect_items>
@@ -67274,7 +67319,7 @@
 			<finished quest_id="30453" />
 		</start_conditions>
 	</quest>
-	<quest id="30455" name="[Alliance] Jurdin's Release" nameId="1135427" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30455" name="[Alliance] Jurdin's Release" nameId="1135427" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="7511025">
 			<reward_item item_id="186000143" count="4" />
 		</rewards>
@@ -67282,7 +67327,7 @@
 			<finished quest_id="30451" />
 		</start_conditions>
 	</quest>
-	<quest id="30456" name="Carrying the Cage" nameId="1135428" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
+	<quest id="30456" name="Carrying the Cage" nameId="1135428" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" restricted="true">
 		<rewards exp="2030007">
 			<selectable_reward_item item_id="162000081" count="4" />
 			<selectable_reward_item item_id="162000080" count="4" />
@@ -67294,7 +67339,7 @@
 			<quest_work_item item_id="182213027" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="30457" name="[Daily/Alliance] Spirit Chase" nameId="1135429" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
+	<quest id="30457" name="[Daily/Alliance] Spirit Chase" nameId="1135429" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213029" count="1" />
 		</collect_items>
@@ -67313,7 +67358,7 @@
 			<quest_work_item item_id="182213028" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="30458" name="[Alliance] Love Is Stupid?" nameId="1135430" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30458" name="[Alliance] Love Is Stupid?" nameId="1135430" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213030" count="1" />
 		</collect_items>
@@ -67327,7 +67372,7 @@
 			<finished quest_id="30452" />
 		</start_conditions>
 	</quest>
-	<quest id="30459" name="[Alliance] Master of the Ring" nameId="1135431" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30459" name="[Alliance] Master of the Ring" nameId="1135431" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213036" count="1" />
 			<collect_item item_id="182213037" count="1" />
@@ -67348,12 +67393,13 @@
 			<quest_work_item item_id="182213031" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="30460" name="[Daily/Alliance] Terma-nate!" nameId="1135432" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
+	<quest id="30460" name="[Daily/Alliance] Terma-nate!" nameId="1135432" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="255" race_permitted="ASMODIANS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051598" count="1" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="217257" count="8" />
 	</quest>
-	<quest id="30461" name="Ring Around the Shugo" nameId="1135433" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30461" name="Ring Around the Shugo" nameId="1135433" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="2030007" title="220">
 			<selectable_reward_item item_id="164000073" count="5" />
 			<selectable_reward_item item_id="164000076" count="5" />
@@ -67367,29 +67413,35 @@
 			<quest_work_item item_id="182213032" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="30462" name="[Daily/Alliance] Love Hurts" nameId="1135434" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
+	<quest id="30462" name="[Daily/Alliance] Love Hurts" nameId="1135434" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051598" count="1" />
 		</rewards>
 		<extended_rewards>
 			<reward_item item_id="188051612" count="1" />
 		</extended_rewards>
+		<quest_kill seq="0" npc_ids="217233 217244" count="1" />
+		<quest_kill seq="1" npc_ids="217238 217249" count="1" />
+		<quest_kill seq="2" npc_ids="217234 217245" count="1" />
 		<start_conditions>
 			<finished quest_id="30451" />
 		</start_conditions>
 	</quest>
-	<quest id="30463" name="[Daily/Alliance] Housewarming" nameId="1135435" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
+	<quest id="30463" name="[Daily/Alliance] Housewarming" nameId="1135435" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="10" reward_repeat_count="10" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" repeat_cycle="ALL" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051598" count="1" />
 		</rewards>
 		<extended_rewards>
 			<reward_item item_id="188051612" count="1" />
 		</extended_rewards>
+		<quest_kill seq="0" npc_ids="217237 217248" count="1" />
+		<quest_kill seq="1" npc_ids="217239 217250" count="1" />
+		<quest_kill seq="2" npc_ids="217242 217253" count="1" />
 		<start_conditions>
 			<finished quest_id="30452" />
 		</start_conditions>
 	</quest>
-	<quest id="30466" name="[Alliance] Illusion and Reality" nameId="1135438" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30466" name="[Alliance] Illusion and Reality" nameId="1135438" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213033" count="1" />
 		</collect_items>
@@ -67404,23 +67456,25 @@
 		<quest_drop npc_id="701009" item_id="182213033" drop_each_member="2" />
 		<quest_drop npc_id="701010" item_id="182213033" drop_each_member="2" />
 	</quest>
-	<quest id="30470" name="[Alliance] Luminosity" nameId="1135442" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30470" name="[Alliance] Luminosity" nameId="1135442" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051591" count="1" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="217263 217274" count="9" />
 		<start_conditions>
 			<finished quest_id="30451" />
 		</start_conditions>
 	</quest>
-	<quest id="30471" name="[Alliance] Struggle for Recovery" nameId="1135443" quest_zone="Argent Manor" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30471" name="[Alliance] Struggle for Recovery" nameId="1135443" quest_zone="Argent Manor" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<rewards exp="5257717">
 			<reward_item item_id="188051591" count="1" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="217264 217265" count="9" />
 		<start_conditions>
 			<finished quest_id="30452" />
 		</start_conditions>
 	</quest>
-	<quest id="30472" name="[Alliance] This is Not a Toy!" nameId="1135444" quest_zone="Elementis Forest" minlevel_permitted="99" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
+	<quest id="30472" name="[Alliance] This is Not a Toy!" nameId="1135444" quest_zone="Elementis Forest" minlevel_permitted="58" max_repeat_count="1" cannot_share="true" race_permitted="ASMODIANS" category="QUEST" target="ALLIANCE" restricted="true">
 		<collect_items>
 			<collect_item item_id="182213034" count="1" />
 		</collect_items>
@@ -70369,10 +70423,11 @@
 			<reward_item item_id="186000143" count="40" />
 		</rewards>
 	</quest>
-	<quest id="41119" name="[Alliance] The Empress Must Die" nameId="1137035" quest_zone="Sandstorm" minlevel_permitted="99" max_repeat_count="1" race_permitted="PC_ALL" category="QUEST" target="ALLIANCE">
+	<quest id="41119" name="[Alliance] The Empress Must Die" nameId="1137035" quest_zone="Sandstorm" minlevel_permitted="57" max_repeat_count="1" race_permitted="PC_ALL" category="QUEST" target="ALLIANCE">
 		<rewards exp="5244315">
 			<reward_item item_id="188051760" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="1" npc_ids="218782" seq="0" />
 	</quest>
 	<quest id="41120" name="Assassinate Ashunatal" nameId="1137068" quest_zone="Sandstorm" minlevel_permitted="99" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="NON_COUNT">
 		<rewards exp="2762837">
@@ -70380,7 +70435,7 @@
 		</rewards>
 		<quest_kill step="0" var="0" count="1" npc_ids="217376 219183" seq="0" />
 	</quest>
-	<quest id="41121" name="[Group] Remove Raksha" nameId="1137069" quest_zone="Sandstorm" minlevel_permitted="99" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="NON_COUNT">
+	<quest id="41121" name="[Group] Remove Raksha" nameId="1137069" quest_zone="Sandstorm" minlevel_permitted="55" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="NON_COUNT">
 		<rewards exp="4834965">
 			<reward_item item_id="188052061" count="1" />
 		</rewards>
@@ -70391,20 +70446,23 @@
 			<reward_item item_id="188052061" count="1" />
 		</rewards>
 	</quest>
-	<quest id="41123" name="[Alliance] Zap Zadra Spellweaver" nameId="1137071" quest_zone="Sandstorm" minlevel_permitted="99" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="NON_COUNT" target="ALLIANCE">
+	<quest id="41123" name="[Alliance] Zap Zadra Spellweaver" nameId="1137071" quest_zone="Sandstorm" minlevel_permitted="55" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="NON_COUNT" target="ALLIANCE">
 		<rewards exp="4973516">
 			<reward_item item_id="188052062" count="1" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="217242" count="1" />
 	</quest>
-	<quest id="41124" name="[Alliance] Terminate Tuali" nameId="1137072" quest_zone="Sandstorm" minlevel_permitted="99" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="NON_COUNT" target="ALLIANCE">
+	<quest id="41124" name="[Alliance] Terminate Tuali" nameId="1137072" quest_zone="Sandstorm" minlevel_permitted="55" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="NON_COUNT" target="ALLIANCE">
 		<rewards exp="4973516">
 			<reward_item item_id="188052062" count="1" />
 		</rewards>
+		<quest_kill seq="0" npc_ids="217234" count="1" />
 	</quest>
-	<quest id="41125" name="[Alliance] Murder Muada" nameId="1137073" quest_zone="Sandstorm" minlevel_permitted="99" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="NON_COUNT" target="ALLIANCE">
+	<quest id="41125" name="[Alliance] Murder Muada" nameId="1137073" quest_zone="Sandstorm" minlevel_permitted="55" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="NON_COUNT" target="ALLIANCE">
 		<rewards exp="5244315">
 			<reward_item item_id="188052062" count="1" />
 		</rewards>
+		<quest_kill step="0" var="0" count="1" npc_ids="218782" seq="0" />
 	</quest>
 	<quest id="41150" name="Hi, Priestess" nameId="1136071" quest_zone="Sarpan" minlevel_permitted="55" max_repeat_count="1" race_permitted="PC_ALL" category="QUEST" restricted="true">
 		<rewards gold="16729" exp="4020773">
@@ -72545,7 +72603,7 @@
 			<quest_work_item item_id="182212527" count="1" />
 		</quest_work_items>
 	</quest>
-	<quest id="41560" name="Gaining Your Marbles" nameId="1136645" quest_zone="Weapon Enchants" minlevel_permitted="99" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="QUEST">
+	<quest id="41560" name="Gaining Your Marbles" nameId="1136645" quest_zone="Weapon Enchants" minlevel_permitted="60" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="QUEST">
 		<collect_items>
 			<collect_item item_id="186000157" count="30" />
 		</collect_items>
@@ -72553,7 +72611,7 @@
 			<reward_item item_id="186000154" count="1" />
 		</rewards>
 	</quest>
-	<quest id="41561" name="Raksha's Remorse" nameId="1136646" quest_zone="Weapon Enchants" minlevel_permitted="99" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="QUEST">
+	<quest id="41561" name="Raksha's Remorse" nameId="1136646" quest_zone="Weapon Enchants" minlevel_permitted="60" max_repeat_count="255" cannot_share="true" race_permitted="PC_ALL" category="QUEST">
 		<collect_items>
 			<collect_item item_id="182213161" count="1" />
 		</collect_items>

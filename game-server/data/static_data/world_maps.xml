@@ -61,6 +61,8 @@
 	<map id="300330000" cName="IDLDF4A" name="Protector's Realm" name_id="401962" instance="true" water_level="16" world_size="512" drop_type="BALAUREA_INSTANCE" flags="BIND RECALL GLIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="300350000" cName="IDArena_pvp01" name="Arena of Chaos" name_id="402045" instance="true" water_level="16" world_size="2048" drop_type="NONE" except_buff="true" flags="GLIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE" pve_attack_ratio="150" pve_defend_ratio="50"/>
 	<map id="300360000" cName="IDArena_pvp02" name="Arena of Discipline" name_id="402046" instance="true" water_level="0" world_size="2048" drop_type="NONE" except_buff="true" flags="GLIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE" pve_attack_ratio="150" pve_defend_ratio="50"/>
+	<map id="300310000" cName="IDRaksha" name="Raksang" name_id="401806" instance="true" water_level="16" world_size="1536" drop_type="BALAUREA_INSTANCE" flags="GLIDE FLY PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
+	<map id="300380000" cName="IDLDF4A_Raid" name="Muada's Trencher" name_id="402076" instance="true" water_level="16" world_size="1024" drop_type="BALAUREA_HIGH_INSTANCE" flags="RECALL GLIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="300390000" cName="IDLDF4A_Lehpar" name="Israphel's Tract" name_id="401963" instance="true" water_level="16" world_size="1024" drop_type="BALAUREA_INSTANCE" flags="RECALL GLIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="300400000" cName="IDLDF4b_Tiamat" name="Tiamaranta's Eye" name_id="401964" instance="true" water_level="0" world_size="1024" drop_type="BALAUREA_INSTANCE" flags="BIND RECALL GLIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="300410000" cName="IDLDF4a_Intro" name="Sarpan Sky" name_id="401965" instance="true" water_level="16" world_size="1024" drop_type="BALAUREA_INSTANCE" flags="BIND RECALL GLIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
@@ -184,4 +186,6 @@
 	<map id="900190000" cName="Test_TagMatch" name="Tag Match Test Level" name_id="404077" instance="true" water_level="16" world_size="256" drop_type="NONE" flags="BIND RECALL GLIDE FLY RIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="900200000" cName="test_timeattack" name="TestTimeAttackInstancedDungeon_02" name_id="404172" instance="true" water_level="16" world_size="256" drop_type="NONE" flags="BIND RECALL GLIDE FLY RIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 	<map id="900220000" cName="System_Basic" water_level="0" world_size="512" drop_type="NONE" flags="BIND RECALL GLIDE PVP DUEL_SAME_RACE"/>
+	<map id="300260000" name="Elementis Forest" name_id="401747" cName="IDElemental_1" instance="true" water_level="123" world_size="1024" drop_type="BALAUREA_HIGH_INSTANCE" flags="GLIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
+	<map id="300270000" name="Argent Manor" name_id="401748" cName="IDElemental_2" instance="true" water_level="16" world_size="2048" drop_type="BALAUREA_HIGH_INSTANCE" flags="GLIDE PVP DUEL_SAME_RACE NO_RETURN_BATTLE"/>
 </world_maps>

@@ -81,6 +81,9 @@ public class BaranathDredgionInstance extends DredgionInstance {
 				return;
 		}
 		if (mostPlayerDamage == null) {
+			// A dead captain ends the match even if the damage owner has left.
+			if (npc.getNpcId() == 214823 && !instanceScore.isRewarded())
+				stopInstance(instanceScore.getRaceWithHighestPoints());
 			return;
 		}
 		Race race = mostPlayerDamage.getRace();

@@ -75,6 +75,10 @@
 	<auto_group register_quick="true" max_lvl="65" min_lvl="65" title_id="903282" name_id="403695" instanceId="301110000" id="316" npc_ids="730841"/>
 	<auto_group register_quick="true" max_lvl="65" min_lvl="65" title_id="903282" name_id="403759" instanceId="301130000" id="317" npc_ids="801964 801965 801966 832761 832762"/>
 	<auto_group register_quick="true" max_lvl="65" min_lvl="35" title_id="903282" name_id="400736" instanceId="310050000" id="318" npc_ids="730034"/>
+	<auto_group register_new="true" register_quick="true" max_lvl="65" min_lvl="56" title_id="903282" name_id="401806" instanceId="300310000" id="312" npc_ids="730451"/>
+	<auto_group register_new="true" register_quick="true" max_lvl="65" min_lvl="57" title_id="903282" name_id="401747" instanceId="300260000" id="319" npc_ids="730377"/>
+	<auto_group register_new="true" register_quick="true" max_lvl="65" min_lvl="57" title_id="903282" name_id="401748" instanceId="300270000" id="320" npc_ids="730383"/>
+	<auto_group register_quick="true" max_lvl="65" min_lvl="57" title_id="903282" name_id="402076" instanceId="300380000" id="321" npc_ids="730489"/>
 	<auto_group register_quick="true" max_lvl="65" min_lvl="60" title_id="903282" name_id="403523" instanceId="300520000" id="322" npc_ids="832997 832998"/>
 	<auto_group register_quick="true" max_lvl="65" min_lvl="35" title_id="903282" name_id="401023" instanceId="320110000" id="323" npc_ids="730110"/>
 	<auto_group register_quick="true" max_lvl="65" min_lvl="65" title_id="903282" name_id="403690" instanceId="300800000" id="324" npc_ids="804623 804624"/>

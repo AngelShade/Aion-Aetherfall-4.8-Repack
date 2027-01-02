@@ -76,7 +76,7 @@ public final class PlayerBotArenasCheck {
  static void wiring(Path root) throws Exception {
   var src=root.resolve("src/com/aionemu/gameserver/services/playerbot");
   var session=Files.readString(src.resolve("PlayerBotSession.java"));
-  check(session.contains("engaged |= autonomous() && PlayerBotArenas.mechanicEnemy(bot,npc,party);"),"Its own target line");
+  check(session.contains("mechanicEngaged |= autonomous() && PlayerBotArenas.mechanicEnemy(bot,npc,party);"),"Its own target line");
   int travel=session.indexOf("PlayerBotArenas.travel(this,navigation,now)"),seek=session.indexOf("pvp.seek.tick(this,navigation,now)");
   check(travel>0 && travel<seek,"Its own travel step, before the opponent hunt");
   check(Files.readString(src.resolve("PlayerBotService.java")).contains("lines.add(\"Arenas: \"+PlayerBotArenas.stats());"),"Its own report line");

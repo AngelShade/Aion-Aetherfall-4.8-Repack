@@ -164,6 +164,7 @@ public final class PlayerBotSession {
 	private boolean autoLoot;
 	private boolean questing;
 	private boolean restorePassives;
+	private long arenaTransferStarted;
 	private long nextGearCheck;
 	private long nextRewardCheck = System.currentTimeMillis()+java.util.concurrent.ThreadLocalRandom.current().nextLong(15000,60001);
 	private static final PlayerBotPreferences PREFERENCES = new PlayerBotPreferences(java.nio.file.Path.of("config", "playerbots"));
@@ -300,6 +301,8 @@ public final class PlayerBotSession {
 	boolean autonomous() { return world() && owner == bot; }
 	/** A world resident on loan to a party: it does that job, and personal companion routines stay off. */
 	boolean borrowed() { return world() && owner != bot; }
+	boolean followsPortal() { return order == Order.FOLLOW || order == Order.PASSIVE; }
+	synchronized Order currentOrder() { return order; }
 	List<Player> party() {
 		if (autonomous() && PlayerBotDredgion.enabled() && PlayerBotDredgion.aboard(bot)) {
 			var members = PlayerBotTeams.members(bot);
@@ -828,6 +831,33 @@ public final class PlayerBotSession {
 		boolean bg = PlayerBotBattlegroundPlay.aboard(bot);
 		if (!bg && wasInBg) PlayerBotBattlegroundPlay.forget(bot.getObjectId());
 		wasInBg = bg;
+		// Native arena ports temporarily despawn the player. A decision in that
+		// interval must not dismiss a participant or interfere with the port.
+		if (bg && PlayerBotArenas.inArena(bot) && !bot.isSpawned()) {
+			long now = System.currentTimeMillis();
+			if (arenaTransferStarted == 0) arenaTransferStarted = now;
+			if (now - arenaTransferStarted < 5000) {
+				status = "waiting for arena placement";
+				return TickResult.CONTINUE;
+			}
+		} else arenaTransferStarted = 0;
+		if (bg && bot.isSpawned() && PlayerBotArenas.activeMatch(bot)) {
+			// A failed fall must not dismiss the corpse before native arena revive.
+			if (bot.isDead()) {
+				PlayerBotRevival.ready(bot);
+				PlayerBotRecoveryIntent.clear(bot);
+				loot.clear(); cancelCharge(); restorePassives = true;
+				navigation.stop(); pets.stop(bot);
+				status = "waiting for arena resurrection";
+				return TickResult.CONTINUE;
+			}
+			if (PlayerBotArenas.preparing(bot)) {
+				PlayerBotArbitration.clear(engine);
+				navigation.stop(); pets.stop(bot);
+				status = "waiting for arena gates";
+				return TickResult.CONTINUE;
+			}
+		}
 		if (bg && !bot.isDead() && !PlayerBotBattlegroundPlay.started(bot)) {
 			if (autonomous()) PlayerBotBattlegroundPlay.forget(bot.getObjectId());
 			navigation.stop();
@@ -1795,7 +1825,7 @@ public final class PlayerBotSession {
 			&& firstTarget instanceof Creature ct && !ct.isDead() && hp(ct)>=98) {
 			cancelCharge();bot.getController().cancelCurrentSkill(null);nextDecision=0;return;
 		}
-		if(kind==SkillKind.DAMAGE && (role==Role.HEALER || role==Role.SUPPORT) && skills!=null) {
+		if(kind==SkillKind.DAMAGE && (role==Role.HEALER || role==Role.SUPPORT) && skills!=null && !PlayerBotChanter.rageSpellActive(bot)) {
 			boolean emergencyHeal=injuredAllyInReach(support,35);
 			// Only tighten focus-fired stopcast when healerDpsOverride == null (preserving Discord 'healer dps on/off' override!).
 			if(!emergencyHeal && healerDpsOverride==null && role==Role.HEALER) {
@@ -2480,6 +2510,7 @@ public final class PlayerBotSession {
 			case CLEANSE -> PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && !PlayerBotService.getInstance().isReserved(bot,p,SkillKind.CLEANSE) && PlayerBotDispel.score(e,p)>0);
 			case DEFENSE -> PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && hp(p)<35 && !hasBuff(p,e));
 			case BUFF -> !PlayerBotChanter.dpBuffAllowed(bot, e.template(), enemy, enemyCount, combat)
+				|| !PlayerBotChanter.rageSpellGate(bot, role, e.template(), party)
 				|| combat && !PlayerBotCombatBuffs.useful(bot.getPlayerClass(),role,e.template(),hp(bot),mp(bot)) ? List.of()
 				: PlayerBotSupport.allowed(bot,e,party,p->!p.isDead() && !hasBuff(p,e)
 					&& (canAddBuff(p,e) || p==bot && PlayerBotChanter.evictForSwap(bot,e.template(),party,combat)!=null));
@@ -2504,6 +2535,7 @@ public final class PlayerBotSession {
 			case RESURRECT -> combat ? null : allowed.stream().filter(p -> p.isDead() && !p.getResStatus()).findFirst().orElse(null);
 			case DEFENSE -> allowed.stream().filter(p -> !p.isDead() && hp(p) < 35 && !hasBuff(p, e)).min(Comparator.comparingDouble(PlayerBotSession::hp)).orElse(null);
 			case BUFF -> !PlayerBotChanter.dpBuffAllowed(bot, e.template(), enemy, enemyCount, combat)
+				|| !PlayerBotChanter.rageSpellGate(bot, role, e.template(), party)
 				|| combat && !PlayerBotCombatBuffs.useful(bot.getPlayerClass(), role, e.template(), hp(bot), mp(bot)) ? null
 				: allowed.stream().filter(p -> !p.isDead() && !hasBuff(p, e)
 					&& (canAddBuff(p, e) || p == bot && PlayerBotChanter.evictForSwap(bot, e.template(), party, combat) != null))
@@ -2543,7 +2575,7 @@ public final class PlayerBotSession {
    double tactical=PlayerBotSkillAdapters.priority(bot,role,e,enemy);
    if(!Double.isNaN(tactical))return withholdDamage?0:tactical;
   }
-		double chanterSupport = PlayerBotChanter.support(bot,e,recipient,party,combat);
+		double chanterSupport = PlayerBotChanter.support(bot,role,e,recipient,party,combat);
 		if (!Double.isNaN(chanterSupport)) return chanterSupport;
 		double clericSupport = PlayerBotCleric.support(bot,e,recipient,party,combat);
 		if (!Double.isNaN(clericSupport)) return clericSupport;
@@ -2753,6 +2785,8 @@ public final class PlayerBotSession {
 			if (actual == null || !adapterAllowed(entry,fightTarget())) return false;
 			if (entry.kind() == SkillKind.BUFF && !PlayerBotChanter.dpBuffAllowed(bot, actual, fightTarget(), enemies.size(),
 				!enemies.isEmpty() || bot.getController() != null && bot.getController().isInCombat())) return false;
+			if (entry.kind() == SkillKind.BUFF && !PlayerBotChanter.rageSpellGate(bot, role, actual,
+				supportSnapshot != null ? supportSnapshot : PlayerBotTeams.members(bot))) return false;
 			if (!bot.isEnemy(recipient) && recipient.getMaster() instanceof Player && !PlayerBotSupport.recipientAllowed(bot,recipient)) return false;
 			if (entry.kind()==SkillKind.RESURRECT && !resurrectionAllowed(recipient,!enemies.isEmpty())) return false;
 			if (!autonomous() && recipient instanceof Npc held && !PlayerBotMarks.nativeSkillAllowed(owner,held,actual)) return false;

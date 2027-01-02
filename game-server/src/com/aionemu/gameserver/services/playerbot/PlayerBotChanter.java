@@ -28,6 +28,41 @@ final class PlayerBotChanter {
  private static final Map<Integer, Long> LAST_SWAP = new ConcurrentHashMap<>();
 
  static boolean applies(PlayerClass pc) { return pc == PlayerClass.CHANTER; }
+ static boolean rageSpell(SkillTemplate skill) {
+  if(skill==null || skill.getEffects()==null)return false;
+  if(skill.getSkillId()==1561 || "CH_NIGHTWISH".equals(skill.getStack()))return true;
+  return skill.getEffects().getEffects().stream().filter(e->e.getChange()!=null).flatMap(e->e.getChange().stream())
+   .anyMatch(c->c.getStat()==StatEnum.BOOST_CASTING_TIME_HEAL && c.getValue()<0);
+ }
+ static boolean rageSpellActive(Player bot) {
+  return bot!=null && applies(bot.getPlayerClass()) && bot.getEffectController()!=null
+   && PlayerBotBuffs.active(bot.getEffectController()).stream().anyMatch(PlayerBotChanter::rageSpell);
+ }
+ static boolean hasDedicatedHealer(Player bot,List<Player> party) {
+  return party!=null && party.stream().anyMatch(ally->ally!=null && ally!=bot && !ally.isDead()
+   && PlayerBotService.getInstance().combatRole(ally)==Role.HEALER);
+ }
+ static boolean rageSpellAllowed(Player bot,Role role,List<Player> party) {
+  if(bot==null || !applies(bot.getPlayerClass()))return false;
+  if(role==Role.HEALER)return false;
+  if(role==Role.MELEE || role==Role.RANGED)return true;
+  var build=PlayerBotGearPolicy.stigmaBuild(bot);
+  if(build!=null)return "battle".equals(build.key()) || "pvp".equals(build.key());
+  return hasDedicatedHealer(bot,party);
+ }
+ static boolean rageSpellGate(Player bot,Role role,SkillTemplate skill,List<Player> party) {
+  return !rageSpell(skill) || rageSpellAllowed(bot,role,party);
+ }
+ static boolean dpsMode(Player bot,Role role,List<Player> party) {
+  return bot!=null && applies(bot.getPlayerClass()) && (rageSpellActive(bot) || rageSpellAllowed(bot,role,party));
+ }
+ static boolean allowCombatHeal(Player bot,SkillTemplate skill,Creature target,List<Player> party) {
+  if(!rageSpellActive(bot))return true;
+  if(target!=bot || skill==null)return false;
+  double hp=PlayerBotHealing.health(bot);
+  if(skill.getDuration()==0)return hp<35;
+  return hp<30 && !hasDedicatedHealer(bot,party);
+ }
  static double adapter(Player bot,Role role,PlayerBotSkills.Entry entry,Creature enemy,double fallback) {
   if(!applies(bot.getPlayerClass()) || PlayerBotSkillAdapters.family(entry.template())!=PlayerBotSkillAdapters.Family.PROC)return Double.NaN;
   // Blessing of Wind triggers on normal attacks, so a dedicated healer saves the MP.
@@ -188,10 +223,14 @@ final class PlayerBotChanter {
   return bestDrop;
  }
  static double support(Player bot,PlayerBotSkills.Entry entry,Creature recipient,List<Player> party,boolean combat) {
+  return support(bot,PlayerBotService.getInstance().combatRole(bot),entry,recipient,party,combat);
+ }
+ static double support(Player bot,Role role,PlayerBotSkills.Entry entry,Creature recipient,List<Player> party,boolean combat) {
   if(!applies(bot.getPlayerClass()) || entry.kind()!=SkillKind.BUFF)return Double.NaN;
   var t=entry.template();
   if(!mantra(t)) {
    if(!combat || t==null || t.getEffects()==null)return Double.NaN;
+   if(!rageSpellGate(bot,role,t,party))return 0;
    // Non-mantra Chanter combat buffs (DP gating stays enforced by PlayerBotChanter.dpBuffAllowed in PlayerBotSession).
    if(requiresDp(t))return PlayerBotEngine.HIGH+12;
    var tgt=bot.getTarget();

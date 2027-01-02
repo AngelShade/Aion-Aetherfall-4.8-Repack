@@ -64,7 +64,8 @@ public final class PlayerBotRecall {
    throw new IllegalArgumentException("Companions cannot be summoned before the battleground doors open.");
   return scoped(s,()->{
    Player bot=s.bot();
-   if(bot.isDead())PlayerBotRecovery.revive(s);
+   boolean recover=bot.isDead();
+   if(recover && !PlayerBotRecovery.ready(s))return false;
    // Native exchange cancellation returns offers through existing custody guards.
    if(bot.isTrading())ExchangeService.getInstance().cancelExchange(bot);
    if(bot.isTrading())throw new IllegalArgumentException("The companion trade is still committing; retry Summon.");
@@ -74,6 +75,8 @@ public final class PlayerBotRecall {
    if(bot.isLooting())DropService.getInstance().closeDropList(bot,bot.getLootingNpcOid());
    s.order(PlayerBotRules.Order.FOLLOW);
    if(!PlayerBotService.getInstance().relocate(s))return false;
+   // Do not resurrect at the old hazard, or on a refused landing.
+   if(recover && bot.isDead())PlayerBotRecovery.revive(s);
    PlayerBotTravel.close(s);PlayerBotQuestSync.returnToOwner(bot);
    return true;
   });

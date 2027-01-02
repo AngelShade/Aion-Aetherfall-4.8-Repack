@@ -45,6 +45,32 @@ public final class PlayerBotRules {
 			&& Math.abs(levelDifference) <= Math.max(0, maximumDifference);
 	}
 
+	public static String raceLabel(com.aionemu.gameserver.model.Race race) {
+		if (race == null) return "Unknown";
+		return switch (race) {
+			case ELYOS -> "Elyos";
+			case ASMODIANS -> "Asmodian";
+			default -> race.name();
+		};
+	}
+
+	public static String recruitDenialReason(String name, boolean owned, com.aionemu.gameserver.model.Race companionRace,
+		com.aionemu.gameserver.model.Race ownerRace, boolean online, boolean banned, boolean deleting,
+		boolean imprisoned, int companionLevel, int ownerLevel, int levelDifference, int maximumDifference) {
+		if (canRecruit(owned, companionRace == ownerRace, online, banned, deleting, imprisoned, levelDifference, maximumDifference))
+			return null;
+		String label = name != null && !name.isBlank() ? name : "That companion";
+		if (!owned) return "Recruit an offline character or generated companion belonging to your own account.";
+		if (companionRace != ownerRace)
+			return label + " is " + raceLabel(companionRace) + " and cannot be summoned by an " + raceLabel(ownerRace) + " character.";
+		if (online) return label + " is currently online and cannot be summoned.";
+		if (banned) return label + " is currently banned and cannot be summoned.";
+		if (deleting) return label + " is scheduled for deletion and cannot be summoned.";
+		if (imprisoned) return label + " is currently in prison and cannot be summoned.";
+		int maxDiff = Math.max(0, maximumDifference);
+		return label + " (level " + companionLevel + ") must be within " + maxDiff + " levels of your character (level " + ownerLevel + ").";
+	}
+
 	public static boolean canAttack(boolean npc, boolean hostile, boolean alive, boolean engaged,
 		boolean explicitAttack, boolean controlled, boolean passive, double ownerDistance) {
 		return canAttack(npc, hostile, alive, engaged, explicitAttack, controlled, passive, ownerDistance, 45);

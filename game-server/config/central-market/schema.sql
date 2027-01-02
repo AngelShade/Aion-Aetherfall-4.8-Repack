@@ -75,6 +75,7 @@ CREATE TABLE IF NOT EXISTS central_market_settings (
 ) ENGINE=InnoDB;
 ALTER TABLE central_market_settings MODIFY COLUMN setting_value VARCHAR(255) NOT NULL;
 ALTER TABLE central_market_orders ADD COLUMN IF NOT EXISTS is_online TINYINT NOT NULL DEFAULT 0;
+ALTER TABLE central_market_orders ADD INDEX IF NOT EXISTS real_active (state,is_online,account_id,variant);
 ALTER TABLE central_market_orders ADD COLUMN IF NOT EXISTS remote_order_id BIGINT NULL;
 ALTER TABLE central_market_orders ADD INDEX IF NOT EXISTS remote_lookup (is_online, remote_order_id);
 ALTER TABLE central_market_trades ADD COLUMN IF NOT EXISTS is_online TINYINT NOT NULL DEFAULT 0;

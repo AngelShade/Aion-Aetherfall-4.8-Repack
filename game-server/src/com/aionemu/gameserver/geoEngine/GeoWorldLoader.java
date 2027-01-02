@@ -100,7 +100,16 @@ public class GeoWorldLoader {
 
 	private static void load(Collection<GeoMap> maps, Map<String, Node> models) {
 		Set<String> missingMeshes = ConcurrentHashMap.newKeySet();
-		maps.parallelStream().forEach(map -> loadWorld(map, models, missingMeshes));
+		maps.parallelStream().forEach(map -> {
+			loadWorld(map, models, missingMeshes);
+			if (GeoDataConfig.MODE == Mode.ON) {
+				for (var door : DataManager.STATICDOOR_DATA.getStaticDoors(map.getMapId())) {
+					if (door.getClosedBounds() != null)
+						map.addClosedDoorBounds(door.getId(), door.getClosedBounds());
+				}
+			}
+			map.updateModelBound();
+		});
 		if (!missingMeshes.isEmpty())
 			log.warn("{} meshes are missing:\n{}", missingMeshes.size(), missingMeshes.stream().sorted().collect(Collectors.joining("\n")));
 		long loadedMaps = maps.stream().filter(m -> !m.getChildren().isEmpty()).count();
@@ -242,7 +251,6 @@ public class GeoWorldLoader {
 		} catch (Exception e) {
 			throw new GameServerError("Could not load " + geoFile, e);
 		}
-		map.updateModelBound();
 	}
 
 	private static Node attachToMapAndCreateZones(GeoMap map, Node node, Matrix3f matrix3f, Vector3f loc, Vector3f scale) throws CloneNotSupportedException {

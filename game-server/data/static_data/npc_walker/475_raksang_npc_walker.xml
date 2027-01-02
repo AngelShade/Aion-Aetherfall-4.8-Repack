@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="utf-8"?>
+<npc_walker>
+	<walker_template route_id="F4A054E21314050E33421363A3D55C25568A326D" pool="1">
+		<routestep x="467.3" y="357.51" z="927.9754" />
+		<routestep x="474.32" y="349.64" z="927.9754" />
+		<routestep x="471.99" y="347.61" z="927.9754" />
+		<routestep x="462.54" y="358.02" z="927.9754" />
+		<routestep x="464.86" y="360.26" z="927.9754" />
+		<routestep x="467.1" y="357.89" z="927.9754" />
+	</walker_template>
+	<walker_template route_id="B4B58BFD1CD6850957702D9B2760AE8956F232C0" pool="1">
+		<routestep x="518.13" y="264.25" z="927.9906" />
+		<routestep x="516.12" y="262.52" z="927.9906" />
+		<routestep x="501.34" y="278.76" z="927.9906" />
+		<routestep x="502.25" y="279.78" z="927.9906" />
+		<routestep x="508.9" y="272.43" z="927.9906" />
+		<routestep x="509.99" y="273.38" z="927.9906" />
+		<routestep x="516.45" y="266.15" z="927.9906" />
+		<routestep x="521.09" y="270.23" z="927.9906" />
+		<routestep x="521.48" y="269.75" z="927.9906" />
+		<routestep x="516.9" y="265.65" z="927.9906" />
+	</walker_template>
+	<walker_template route_id="C67C211000F6E78F40E2BBB9058A7072D251A3AF" pool="1">
+		<routestep x="350.42" y="595.53" z="138.42566" />
+		<routestep x="349.87" y="600.73" z="139.66403" />
+		<routestep x="342.15" y="612.8" z="146.51385" />
+		<routestep x="340.9" y="612.12" z="146.38681" />
+		<routestep x="348.29" y="599.68" z="139.62346" />
+		<routestep x="348.8" y="594.0" z="138.38774" />
+	</walker_template>
+	<walker_template route_id="84497FEA7A9D7518A9F7626B3D1A50DBE54C95C9" pool="1">
+		<routestep x="774.9" y="872.55" z="1191.3063" />
+		<routestep x="774.19" y="887.97" z="1193.7231" />
+		<routestep x="770.82" y="898.93" z="1195.7856" />
+		<routestep x="772.84" y="902.54" z="1196.2638" />
+		<routestep x="775.09" y="904.45" z="1196.6644" />
+		<routestep x="772.42" y="907.51" z="1196.6162" />
+		<routestep x="770.15" y="905.5" z="1196.4375" />
+		<routestep x="767.94" y="899.11" z="1195.6388" />
+		<routestep x="771.47" y="887.79" z="1193.6056" />
+		<routestep x="772.09" y="872.33" z="1190.9425" />
+		<routestep x="773.99" y="856.71" z="1189.125" />
+		<routestep x="775.79" y="845.25" z="1189.125" />
+		<routestep x="778.99" y="845.83" z="1189.1144" />
+		<routestep x="776.8" y="857.29" z="1189.1863" />
+		<routestep x="775.02" y="870.69" z="1190.8818" />
+	</walker_template>
+	<walker_template route_id="DA5863D92F78637B3D980B1D3722AE0F19887544" pool="1">
+		<routestep x="802.88" y="846.79" z="1206.012" />
+		<routestep x="806.2" y="849.63" z="1207.1255" />
+		<routestep x="807.03" y="848.71" z="1207.1323" />
+		<routestep x="788.97" y="833.14" z="1201.3909" />
+		<routestep x="788.17" y="834.08" z="1201.394" />
+		<routestep x="802.37" y="846.38" z="1205.8452" />
+	</walker_template>
+	<walker_template route_id="CD3FF6FB343FBAEC96B9A6A6DA0D1D7DAF848459" pool="2">
+		<routestep x="687.34" y="723.79" z="1188.653" />
+		<routestep x="705.92" y="739.13" z="1188.653" />
+		<routestep x="708.3" y="742.8" z="1188.6533" />
+		<routestep x="704.61" y="740.61" z="1188.6906" />
+		<routestep x="686.03" y="725.33" z="1188.6906" />
+	</walker_template>
+	<walker_template route_id="EB1AA6D04F4E5658B9DC4610677E3456B549D38C" pool="2">
+		<routestep x="661.64" y="754.07" z="1188.6906" />
+		<routestep x="680.32" y="769.63" z="1188.6906" />
+		<routestep x="682.97" y="773.74" z="1188.653" />
+		<routestep x="678.79" y="771.46" z="1188.653" />
+		<routestep x="660.33" y="755.61" z="1188.653" />
+	</walker_template>
+	<walker_template route_id="F4C9336EE95F4257C36637553FE5D6AA04CE91C0" pool="2">
+		<routestep x="706.66" y="791.42" z="1188.6906" />
+		<routestep x="711.29" y="786.19" z="1188.578" />
+		<routestep x="710.51" y="781.31" z="1188.653" />
+		<routestep x="698.67" y="771.37" z="1188.653" />
+		<routestep x="693.47" y="772.08" z="1188.292" />
+		<routestep x="684.95" y="782.49" z="1188.653" />
+		<routestep x="685.27" y="788.35" z="1189.3293" />
+		<routestep x="696.72" y="797.98" z="1189.205" />
+		<routestep x="701.54" y="797.65" z="1188.6893" />
+		<routestep x="705.19" y="793.28" z="1188.653" />
+	</walker_template>
+	<walker_template route_id="BF240CB341428DD5282749BF9DCE966604BEFA39" pool="2">
+		<routestep x="730.53" y="763.24" z="1188.6906" />
+		<routestep x="734.75" y="758.07" z="1188.653" />
+		<routestep x="734.15" y="752.74" z="1188.9169" />
+		<routestep x="722.48" y="743.07" z="1188.9331" />
+		<routestep x="717.81" y="743.19" z="1188.653" />
+		<routestep x="707.83" y="755.11" z="1188.6906" />
+		<routestep x="708.3" y="759.53" z="1188.653" />
+		<routestep x="720.42" y="769.59" z="1188.653" />
+		<routestep x="725.45" y="769.44" z="1188.292" />
+		<routestep x="729.06" y="765.11" z="1188.292" />
+	</walker_template>
+	<walker_template route_id="9FE5DA3067880F2C8596C9EAD0659099E16088EB" pool="1">
+		<routestep x="722.35" y="785.87" z="1188.653" />
+		<routestep x="707.87" y="803.47" z="1188.653" />
+		<routestep x="704.86" y="805.78" z="1189.0437" />
+		<routestep x="706.27" y="802.24" z="1188.653" />
+		<routestep x="720.88" y="784.64" z="1188.653" />
+	</walker_template>
+	<walker_template route_id="6BA6E8A5AB80B94E6836E0CC4978CA738D1E5B90" pool="1">
+		<routestep x="728.85" y="778.24" z="1188.653" />
+		<routestep x="743.36" y="760.73" z="1188.653" />
+		<routestep x="745.09" y="757.24" z="1189.1631" />
+		<routestep x="741.79" y="759.36" z="1188.6613" />
+		<routestep x="727.39" y="777.01" z="1188.653" />
+	</walker_template>
+	<walker_template route_id="AE898E17927746EFEC274C2894376FCC3214AD77" pool="1">
+		<routestep x="525.47" y="298.08" z="929.1009" />
+		<routestep x="529.96" y="301.92" z="928.8442" />
+		<routestep x="528.71" y="303.28" z="928.8549" />
+		<routestep x="524.4" y="299.4" z="929.1009" />
+		<routestep x="511.26" y="298.53" z="928.9482" />
+		<routestep x="510.3" y="286.65" z="929.1009" />
+		<routestep x="505.24" y="282.18" z="928.69104" />
+		<routestep x="506.29" y="280.99" z="928.6829" />
+		<routestep x="511.46" y="285.29" z="929.1009" />
+		<routestep x="523.4" y="285.28" z="928.9482" />
+		<routestep x="525.26" y="296.94" z="929.1009" />
+	</walker_template>
+	<walker_template route_id="374D219E14A3B73F4B8071FECE82C91C0E0173E1" pool="1">
+		<routestep x="496.05" y="317.59" z="929.1009" />
+		<routestep x="499.83" y="320.56" z="928.9482" />
+		<routestep x="497.83" y="323.01" z="928.9482" />
+		<routestep x="507.61" y="331.11" z="927.9906" />
+		<routestep x="505.42" y="333.68" z="927.9906" />
+		<routestep x="495.65" y="325.59" z="928.9482" />
+		<routestep x="493.43" y="328.03" z="928.9482" />
+		<routestep x="487.81" y="327.9" z="929.1009" />
+		<routestep x="479.96" y="336.41" z="927.9906" />
+		<routestep x="478.46" y="334.99" z="927.9906" />
+		<routestep x="485.56" y="325.97" z="929.1031" />
+		<routestep x="484.45" y="320.34" z="928.9482" />
+		<routestep x="490.76" y="312.99" z="929.1009" />
+		<routestep x="495.15" y="316.6" z="929.1009" />
+	</walker_template>
+	<walker_template route_id="9FEBDA098710FEE689E654A533B05F3FD451CFC7" pool="1">
+		<routestep x="941.38" y="903.66" z="765.2845" />
+		<routestep x="947.98" y="902.89" z="764.7348" />
+		<routestep x="953.41" y="903.51" z="764.19336" />
+		<routestep x="948.23" y="903.53" z="764.8097" />
+		<routestep x="941.32" y="905.59" z="765.4483" />
+		<routestep x="930.94" y="905.58" z="766.1818" />
+		<routestep x="923.28" y="906.92" z="767.7957" />
+		<routestep x="915.13" y="905.7" z="770.1432" />
+		<routestep x="923.33" y="906.56" z="767.77814" />
+		<routestep x="930.82" y="904.81" z="766.13904" />
+		<routestep x="939.21" y="903.68" z="765.35706" />
+	</walker_template>
+	<walker_template route_id="9804768C91575465C6644125F57E041504FA1ABC" pool="1">
+		<routestep x="1016.22" y="823.06" z="748.9865" />
+		<routestep x="1015.28" y="815.49" z="747.4168" />
+		<routestep x="1012.0" y="803.88" z="745.49634" />
+		<routestep x="1015.73" y="815.36" z="747.438" />
+		<routestep x="1018.82" y="823.25" z="749.06696" />
+		<routestep x="1019.43" y="826.24" z="749.734" />
+		<routestep x="1019.5" y="831.64" z="751.5234" />
+		<routestep x="1020.51" y="843.88" z="754.46326" />
+		<routestep x="1019.03" y="831.64" z="751.50653" />
+		<routestep x="1017.31" y="826.27" z="749.8705" />
+	</walker_template>
+	<walker_template route_id="ADD98D2D1D549730AE834870CD625DD5EA0A0990" pool="1">
+		<routestep x="934.89" y="808.04" z="734.07367" />
+		<routestep x="948.79" y="770.06" z="734.05475" />
+		<routestep x="964.85" y="776.03" z="734.05475" />
+		<routestep x="963.61" y="778.69" z="734.0585" />
+		<routestep x="949.58" y="773.39" z="734.05475" />
+		<routestep x="936.48" y="808.61" z="734.07367" />
+	</walker_template>
+	<walker_template route_id="773B2C7611493C2E00E9CC85FF954E0177C8653F" pool="1">
+		<routestep x="1008.79" y="773.69" z="741.1637" />
+		<routestep x="1006.17" y="759.85" z="740.8055" />
+		<routestep x="1001.33" y="756.02" z="740.1371" />
+		<routestep x="996.4" y="753.79" z="739.6598" />
+		<routestep x="1001.65" y="755.44" z="740.1757" />
+		<routestep x="1006.59" y="759.37" z="740.8669" />
+		<routestep x="1012.23" y="773.24" z="741.1094" />
+		<routestep x="1012.61" y="775.57" z="741.28516" />
+		<routestep x="1011.99" y="796.14" z="744.4889" />
+		<routestep x="1009.22" y="775.71" z="741.3743" />
+	</walker_template>
+	<walker_template route_id="6FA9D9CE0EABB2CF036FEEE8E29294B4D03C7F11" pool="1">
+		<routestep x="847.48" y="892.2" z="782.64716" />
+		<routestep x="850.1" y="892.3" z="782.51184" />
+		<routestep x="858.48" y="894.56" z="781.7069" />
+		<routestep x="872.43" y="898.65" z="779.0001" />
+		<routestep x="858.37" y="895.16" z="781.66125" />
+		<routestep x="850.05" y="893.85" z="782.30835" />
+		<routestep x="844.72" y="893.44" z="782.90076" />
+		<routestep x="838.81" y="894.87" z="783.5989" />
+		<routestep x="846.07" y="891.8" z="782.9193" />
+	</walker_template>
+	<walker_template route_id="0B4A55402A8FB0D9D5AEA041687D426817EBFD5C" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="598.55" y="585.28" z="936.62" />
+		<routestep x="606.89" y="585.05" z="936.62" />
+		<routestep x="619.31" y="598.39" z="936.52" />
+		<routestep x="619.35" y="615.55" z="936.62" />
+		<routestep x="605.69" y="628.36" z="936.52" />
+		<routestep x="586.61" y="628.29" z="936.52" />
+		<routestep x="574.34" y="615.24" z="936.62" />
+		<routestep x="574.53" y="597.03" z="936.62" />
+		<routestep x="586.93" y="585.17" z="936.52" />
+		<routestep x="597.51" y="585.12" z="936.62" />
+	</walker_template>
+	<walker_template route_id="7048CD8F5B78B9F42F140798CE28E4F57EB476B7" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="673.83" y="658.72" z="761.26" />
+		<routestep x="682.16" y="658.49" z="761.26" />
+		<routestep x="694.58" y="671.83" z="761.16" />
+		<routestep x="693.68" y="736.31" z="761.26" />
+		<routestep x="680.97" y="701.8" z="761.16" />
+		<routestep x="661.88" y="701.73" z="761.16" />
+		<routestep x="649.85" y="740.35" z="761.26" />
+		<routestep x="649.81" y="670.48" z="761.26" />
+		<routestep x="662.21" y="658.61" z="761.16" />
+		<routestep x="672.79" y="658.56" z="761.26" />
+	</walker_template>
+	<walker_template route_id="512090614F7B6B5979629B70632DAA4445B09345" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="570.68" y="645.38" z="999.64" />
+		<routestep x="579.02" y="645.15" z="999.64" />
+		<routestep x="577.82" y="688.45" z="999.54" />
+		<routestep x="558.74" y="688.39" z="999.54" />
+		<routestep x="559.06" y="645.27" z="999.54" />
+		<routestep x="569.64" y="645.22" z="999.64" />
+	</walker_template>
+	<walker_template route_id="273EA265971FF471D70AD6657E3973B7AAB5F4FC" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="644.14" y="686.9" z="699.39" />
+		<routestep x="652.48" y="686.67" z="699.39" />
+		<routestep x="664.9" y="700.01" z="699.29" />
+		<routestep x="664.94" y="717.17" z="699.39" />
+		<routestep x="651.28" y="729.98" z="699.29" />
+		<routestep x="590.72" y="727.82" z="699.29" />
+		<routestep x="619.93" y="716.87" z="699.39" />
+		<routestep x="620.12" y="698.66" z="699.39" />
+		<routestep x="591.11" y="685.96" z="699.29" />
+		<routestep x="643.1" y="686.74" z="699.39" />
+	</walker_template>
+	<walker_template route_id="B116D7812A1C189D28BDAF659AEA52DC7CE3B454" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="597.04" y="602.44" z="955.83" />
+		<routestep x="605.38" y="602.21" z="955.83" />
+		<routestep x="617.8" y="615.55" z="955.73" />
+		<routestep x="617.84" y="632.71" z="947.5" />
+		<routestep x="604.18" y="645.51" z="946.59" />
+		<routestep x="585.1" y="645.45" z="938.93" />
+		<routestep x="557.73" y="625.0" z="926.29" />
+		<routestep x="557.65" y="617.93" z="924.91" />
+		<routestep x="585.42" y="602.33" z="955.73" />
+		<routestep x="596.0" y="602.28" z="955.83" />
+	</walker_template>
+	<walker_template route_id="423C3BC3D165AED745A29BFC33D402592552A338" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="598.59" y="630.33" z="960.42" />
+		<routestep x="606.92" y="630.1" z="960.42" />
+		<routestep x="619.35" y="643.43" z="960.32" />
+		<routestep x="619.39" y="660.6" z="960.42" />
+		<routestep x="605.73" y="673.4" z="960.32" />
+		<routestep x="586.64" y="673.34" z="960.32" />
+		<routestep x="574.37" y="660.29" z="960.42" />
+		<routestep x="537.85" y="649.88" z="960.32" />
+		<routestep x="574.57" y="642.08" z="960.42" />
+		<routestep x="586.97" y="630.22" z="960.32" />
+		<routestep x="597.55" y="630.17" z="960.42" />
+	</walker_template>
+	<walker_template route_id="BB13F93503B94C496F597EBFF3678B5147A6B917" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="588.12" y="643.28" z="1138.5" />
+		<routestep x="596.45" y="643.05" z="1138.5" />
+		<routestep x="596.16" y="650.59" z="1145.87" />
+		<routestep x="599.13" y="664.31" z="1138.4" />
+		<routestep x="608.91" y="673.55" z="1138.5" />
+		<routestep x="595.26" y="686.35" z="1138.4" />
+		<routestep x="587.13" y="674.85" z="1138.4" />
+		<routestep x="576.17" y="686.29" z="1138.4" />
+		<routestep x="563.9" y="673.24" z="1138.5" />
+		<routestep x="573.03" y="662.65" z="1149.5" />
+		<routestep x="564.1" y="655.03" z="1138.5" />
+		<routestep x="576.5" y="643.17" z="1138.4" />
+		<routestep x="587.08" y="643.12" z="1138.5" />
+	</walker_template>
+	<walker_template route_id="27DBC87D70BF1792630FAEDDAB8A050D4E38E2B0" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="617.24" y="680.48" z="877.44" />
+		<routestep x="625.57" y="680.25" z="877.44" />
+		<routestep x="638.0" y="693.58" z="877.34" />
+		<routestep x="638.04" y="710.75" z="877.44" />
+		<routestep x="616.44" y="758.13" z="877.34" />
+		<routestep x="613.02" y="757.96" z="877.34" />
+		<routestep x="593.03" y="710.44" z="877.44" />
+		<routestep x="593.22" y="692.23" z="877.44" />
+		<routestep x="605.62" y="680.37" z="877.34" />
+		<routestep x="616.2" y="680.32" z="877.44" />
+	</walker_template>
+	<walker_template route_id="A4CFC66A547B69654F10C1F270728B4706D61599" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="623.04" y="651.2" z="624.99" />
+		<routestep x="631.37" y="650.97" z="624.99" />
+		<routestep x="643.79" y="664.31" z="624.89" />
+		<routestep x="643.83" y="681.47" z="624.99" />
+		<routestep x="617.49" y="742.75" z="624.89" />
+		<routestep x="613.58" y="742.59" z="624.89" />
+		<routestep x="598.82" y="681.16" z="624.99" />
+		<routestep x="599.02" y="662.95" z="624.99" />
+		<routestep x="611.42" y="651.09" z="624.89" />
+		<routestep x="622.0" y="651.04" z="624.99" />
+	</walker_template>
+	<walker_template route_id="AB5114C2C08C6308FEBC38D2F91A58413186362A" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="707.85" y="652.91" z="820.15" />
+		<routestep x="716.19" y="652.68" z="820.15" />
+		<routestep x="728.61" y="666.02" z="820.05" />
+		<routestep x="728.65" y="683.18" z="820.15" />
+		<routestep x="714.82" y="700.33" z="820.05" />
+		<routestep x="695.55" y="708.68" z="820.05" />
+		<routestep x="664.51" y="708.29" z="820.15" />
+		<routestep x="664.0" y="673.52" z="820.15" />
+		<routestep x="696.23" y="652.8" z="820.05" />
+		<routestep x="706.81" y="652.75" z="820.15" />
+	</walker_template>
+	<walker_template route_id="83C6FADB719C9FA1FB586F0818A1C169CE5A9FC3" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="589.45" y="643.23" z="1080.57" />
+		<routestep x="597.78" y="643.0" z="1080.57" />
+		<routestep x="600.18" y="657.35" z="1093.01" />
+		<routestep x="610.24" y="673.5" z="1080.57" />
+		<routestep x="596.59" y="686.31" z="1091.0" />
+		<routestep x="577.5" y="686.24" z="1090.88" />
+		<routestep x="556.23" y="673.45" z="1080.57" />
+		<routestep x="569.38" y="660.68" z="1091.49" />
+		<routestep x="577.83" y="643.12" z="1080.47" />
+		<routestep x="588.41" y="643.07" z="1080.57" />
+	</walker_template>
+	<walker_template route_id="9D7F51CF50F5CCFF7BA963F0042D9040AF128BAE" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="626.39" y="679.06" z="639.37" />
+		<routestep x="634.72" y="678.83" z="639.37" />
+		<routestep x="647.15" y="692.17" z="639.27" />
+		<routestep x="633.53" y="722.14" z="639.27" />
+		<routestep x="614.44" y="722.07" z="639.27" />
+		<routestep x="602.37" y="690.82" z="639.37" />
+		<routestep x="614.77" y="678.95" z="639.27" />
+		<routestep x="625.35" y="678.9" z="639.37" />
+	</walker_template>
+	<walker_template route_id="749935AF1DD61B876D4E8873B14629CDBE5910D1" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="603.67" y="667.42" z="965.96" />
+		<routestep x="612.0" y="667.19" z="965.96" />
+		<routestep x="624.42" y="680.53" z="965.86" />
+		<routestep x="623.97" y="729.45" z="965.96" />
+		<routestep x="579.14" y="728.46" z="965.96" />
+		<routestep x="579.65" y="679.18" z="965.96" />
+		<routestep x="592.05" y="667.31" z="965.86" />
+		<routestep x="602.63" y="667.26" z="965.96" />
+	</walker_template>
+	<walker_template route_id="025D752F1B796C12716B66587DE12991940A2293" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="558.4" y="623.36" z="923.09" />
+		<routestep x="566.74" y="623.13" z="923.09" />
+		<routestep x="604.34" y="640.36" z="922.99" />
+		<routestep x="604.34" y="650.58" z="923.09" />
+		<routestep x="565.55" y="666.43" z="922.99" />
+		<routestep x="546.46" y="666.37" z="922.99" />
+		<routestep x="534.19" y="653.32" z="923.09" />
+		<routestep x="534.39" y="635.11" z="923.09" />
+		<routestep x="546.79" y="623.25" z="922.99" />
+		<routestep x="557.37" y="623.2" z="923.09" />
+	</walker_template>
+	<walker_template route_id="9858F0FF73E03B0EA814F2C97BE11E59CE60C5E8" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="611.61" y="679.1" z="732.65" />
+		<routestep x="619.95" y="678.87" z="732.65" />
+		<routestep x="632.37" y="692.2" z="732.55" />
+		<routestep x="632.41" y="692.01" z="756.96" />
+		<routestep x="631.19" y="701.26" z="757.62" />
+		<routestep x="632.41" y="709.37" z="732.65" />
+		<routestep x="609.68" y="749.25" z="732.55" />
+		<routestep x="603.93" y="749.26" z="732.55" />
+		<routestep x="587.4" y="709.06" z="732.65" />
+		<routestep x="590.17" y="702.44" z="755.69" />
+		<routestep x="589.42" y="686.82" z="755.56" />
+		<routestep x="587.6" y="690.85" z="732.65" />
+		<routestep x="599.99" y="678.99" z="732.55" />
+		<routestep x="610.58" y="678.94" z="732.65" />
+	</walker_template>
+	<walker_template route_id="9370F72E08B1D1D86293A63D5E5668D995A53CAE" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="602.99" y="675.52" z="935.37" />
+		<routestep x="623.75" y="688.62" z="935.27" />
+		<routestep x="623.79" y="705.79" z="935.37" />
+		<routestep x="598.05" y="763.73" z="935.27" />
+		<routestep x="594.92" y="763.44" z="935.27" />
+		<routestep x="578.78" y="705.48" z="935.37" />
+		<routestep x="578.97" y="687.27" z="935.37" />
+		<routestep x="601.95" y="675.36" z="935.37" />
+	</walker_template>
+	<walker_template route_id="E7AE95D860B8B397177724D118085CACEC3CA4FA" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="630.71" y="664.89" z="711.12" />
+		<routestep x="639.05" y="664.65" z="711.12" />
+		<routestep x="633.34" y="734.66" z="711.02" />
+		<routestep x="626.36" y="734.95" z="711.02" />
+		<routestep x="619.09" y="664.77" z="711.02" />
+		<routestep x="629.67" y="664.72" z="711.12" />
+	</walker_template>
+	<walker_template route_id="B3F275ECCB85306CC82915A4B157C67A9EED0B68" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="588.09" y="655.6" z="1019.05" />
+		<routestep x="597.53" y="658.29" z="1019.05" />
+		<routestep x="603.92" y="674.31" z="1018.95" />
+		<routestep x="595.48" y="685.5" z="1019.05" />
+		<routestep x="566.55" y="689.92" z="1009.37" />
+		<routestep x="560.83" y="678.04" z="1010.91" />
+		<routestep x="576.47" y="655.48" z="1018.95" />
+		<routestep x="587.05" y="655.44" z="1019.05" />
+	</walker_template>
+	<walker_template route_id="AFCB401970B2B4B61664881397652F22CBEE152F" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="586.27" y="593.12" z="989.99" />
+		<routestep x="594.6" y="592.89" z="989.99" />
+		<routestep x="604.82" y="605.99" z="989.89" />
+		<routestep x="607.07" y="623.39" z="989.99" />
+		<routestep x="593.41" y="636.2" z="998.66" />
+		<routestep x="579.88" y="624.83" z="998.86" />
+		<routestep x="566.37" y="620.26" z="989.99" />
+		<routestep x="563.01" y="605.14" z="989.99" />
+		<routestep x="574.65" y="593.01" z="989.89" />
+		<routestep x="585.23" y="592.96" z="989.99" />
+	</walker_template>
+	<walker_template route_id="93A6BDF69EAB6DA73C018DC16B6BF1E645F2F3DA" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="671.69" y="590.55" z="852.41" />
+		<routestep x="680.02" y="590.32" z="852.41" />
+		<routestep x="692.44" y="603.66" z="845.08" />
+		<routestep x="692.48" y="620.82" z="839.88" />
+		<routestep x="678.83" y="633.63" z="852.31" />
+		<routestep x="659.74" y="633.56" z="852.31" />
+		<routestep x="647.47" y="620.51" z="829.4" />
+		<routestep x="647.67" y="602.3" z="831.06" />
+		<routestep x="660.07" y="590.44" z="852.31" />
+		<routestep x="670.65" y="590.39" z="852.41" />
+	</walker_template>
+	<walker_template route_id="4F4E4F89C97A819E65EBFD4A0326573B1ED78D49" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="614.89" y="610.27" z="925.39" />
+		<routestep x="623.23" y="610.04" z="925.39" />
+		<routestep x="635.65" y="623.38" z="925.29" />
+		<routestep x="635.69" y="640.54" z="925.39" />
+		<routestep x="622.21" y="678.06" z="925.29" />
+		<routestep x="603.4" y="677.54" z="925.29" />
+		<routestep x="590.68" y="640.24" z="925.39" />
+		<routestep x="590.88" y="622.03" z="925.39" />
+		<routestep x="603.27" y="610.16" z="925.29" />
+		<routestep x="613.86" y="610.11" z="925.39" />
+	</walker_template>
+	<walker_template route_id="B1330D211D4A3DBA881225C98F3FC96E3FF02929" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="713.09" y="677.41" z="765.41" />
+		<routestep x="757.54" y="677.31" z="765.41" />
+		<routestep x="733.85" y="690.52" z="765.31" />
+		<routestep x="733.89" y="707.68" z="765.41" />
+		<routestep x="757.91" y="720.1" z="765.31" />
+		<routestep x="661.44" y="719.66" z="765.31" />
+		<routestep x="688.88" y="707.38" z="765.41" />
+		<routestep x="689.08" y="689.16" z="765.41" />
+		<routestep x="662.15" y="676.92" z="765.31" />
+		<routestep x="712.06" y="677.25" z="765.41" />
+	</walker_template>
+	<walker_template route_id="0BEEE518B149F3DB07238299D77DAA33A42F6AED" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="648.1" y="637.44" z="917.84" />
+		<routestep x="656.44" y="637.21" z="917.84" />
+		<routestep x="684.0" y="653.55" z="917.74" />
+		<routestep x="684.01" y="693.38" z="917.84" />
+		<routestep x="668.25" y="707.62" z="917.74" />
+		<routestep x="636.16" y="680.44" z="917.74" />
+		<routestep x="604.55" y="699.24" z="917.84" />
+		<routestep x="604.67" y="649.52" z="917.84" />
+		<routestep x="636.48" y="637.33" z="917.74" />
+		<routestep x="647.07" y="637.28" z="917.84" />
+	</walker_template>
+	<walker_template route_id="C786A75228691AA886060A7E0CE7F498B8A150D6" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="584.03" y="742.73" z="854.76" />
+		<routestep x="622.71" y="718.63" z="854.76" />
+		<routestep x="604.78" y="755.83" z="854.66" />
+		<routestep x="604.82" y="772.99" z="854.76" />
+		<routestep x="591.17" y="785.8" z="854.66" />
+		<routestep x="580.09" y="785.73" z="854.66" />
+		<routestep x="559.81" y="772.69" z="854.76" />
+		<routestep x="560.01" y="754.48" z="854.76" />
+		<routestep x="546.79" y="713.75" z="854.66" />
+		<routestep x="582.99" y="742.56" z="854.76" />
+	</walker_template>
+	<walker_template route_id="F59F5DFA9004F50F18B46CBEB72A056F3EB813B8" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="720.95" y="676.83" z="812.06" />
+		<routestep x="729.28" y="676.6" z="812.06" />
+		<routestep x="741.7" y="689.94" z="811.96" />
+		<routestep x="741.74" y="707.1" z="812.06" />
+		<routestep x="728.09" y="719.91" z="811.96" />
+		<routestep x="709.0" y="719.84" z="811.96" />
+		<routestep x="696.73" y="706.8" z="812.06" />
+		<routestep x="696.93" y="688.58" z="812.06" />
+		<routestep x="709.33" y="676.72" z="811.96" />
+		<routestep x="719.91" y="676.67" z="812.06" />
+	</walker_template>
+	<walker_template route_id="17AC50D54771C04B461065B06F1ADE67B4610339" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="664.1" y="633.02" z="798.5" />
+		<routestep x="672.44" y="632.79" z="798.5" />
+		<routestep x="684.86" y="646.13" z="798.4" />
+		<routestep x="703.64" y="633.02" z="825.43" />
+		<routestep x="684.9" y="663.29" z="798.5" />
+		<routestep x="671.25" y="676.1" z="798.4" />
+		<routestep x="652.16" y="676.03" z="798.4" />
+		<routestep x="639.89" y="662.98" z="798.5" />
+		<routestep x="644.3" y="633.02" z="824.87" />
+		<routestep x="640.09" y="644.77" z="798.5" />
+		<routestep x="652.48" y="632.91" z="798.4" />
+		<routestep x="663.07" y="632.86" z="798.5" />
+	</walker_template>
+	<walker_template route_id="72C2CE62275A3F714DA237330067D8EA938C83D1" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="711.08" y="615.7" z="838.29" />
+		<routestep x="719.41" y="615.47" z="838.29" />
+		<routestep x="731.84" y="628.8" z="838.19" />
+		<routestep x="731.88" y="645.97" z="838.29" />
+		<routestep x="718.22" y="658.77" z="838.19" />
+		<routestep x="699.13" y="658.7" z="838.19" />
+		<routestep x="663.68" y="673.96" z="838.29" />
+		<routestep x="663.38" y="631.5" z="838.29" />
+		<routestep x="699.46" y="615.59" z="838.19" />
+		<routestep x="710.04" y="615.54" z="838.29" />
+	</walker_template>
+	<walker_template route_id="D54C30D2EA358F4736C5C65647432D0DC3AEE943" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="718.17" y="657.04" z="867.68" />
+		<routestep x="726.51" y="656.81" z="867.68" />
+		<routestep x="738.93" y="670.14" z="867.58" />
+		<routestep x="738.97" y="687.31" z="867.68" />
+		<routestep x="665.51" y="748.65" z="867.58" />
+		<routestep x="706.23" y="700.05" z="867.58" />
+		<routestep x="693.96" y="687.0" z="867.68" />
+		<routestep x="644.82" y="720.28" z="867.68" />
+		<routestep x="706.56" y="656.93" z="867.58" />
+		<routestep x="717.14" y="656.88" z="867.68" />
+	</walker_template>
+	<walker_template route_id="76D46C30005A8E0AA6A71936A56B98EE9B8A5511" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="585.17" y="693.43" z="893.46" />
+		<routestep x="593.51" y="693.2" z="893.46" />
+		<routestep x="583.24" y="694.65" z="872.37" />
+		<routestep x="584.93" y="739.26" z="873.01" />
+		<routestep x="592.32" y="736.5" z="893.36" />
+		<routestep x="573.23" y="736.44" z="893.36" />
+		<routestep x="582.98" y="732.83" z="878.08" />
+		<routestep x="580.87" y="696.21" z="877.82" />
+		<routestep x="573.55" y="693.32" z="893.36" />
+		<routestep x="584.14" y="693.27" z="893.46" />
+	</walker_template>
+	<walker_template route_id="BDDC6489423B80F4CA03D487426E37651BABA240" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="557.21" y="604.03" z="964.3" />
+		<routestep x="565.55" y="603.8" z="964.3" />
+		<routestep x="577.97" y="617.14" z="964.2" />
+		<routestep x="614.87" y="624.43" z="964.2" />
+		<routestep x="578.01" y="634.3" z="964.3" />
+		<routestep x="564.35" y="647.1" z="964.2" />
+		<routestep x="545.27" y="647.04" z="964.2" />
+		<routestep x="533.0" y="633.99" z="964.3" />
+		<routestep x="533.2" y="615.78" z="964.3" />
+		<routestep x="545.59" y="603.92" z="964.2" />
+		<routestep x="556.18" y="603.87" z="964.3" />
+	</walker_template>
+	<walker_template route_id="80D979C5AC5ED5B20FB84494CE3B19AFEBBD0D97" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="719.99" y="663.51" z="832.07" />
+		<routestep x="728.33" y="663.28" z="832.07" />
+		<routestep x="740.75" y="676.62" z="831.97" />
+		<routestep x="740.79" y="693.78" z="832.07" />
+		<routestep x="727.14" y="706.59" z="831.97" />
+		<routestep x="708.05" y="706.52" z="831.97" />
+		<routestep x="663.21" y="681.83" z="832.07" />
+		<routestep x="663.3" y="677.08" z="832.07" />
+		<routestep x="708.37" y="663.4" z="831.97" />
+		<routestep x="718.96" y="663.35" z="832.07" />
+	</walker_template>
+	<walker_template route_id="B7E058C7E7A80ACE92C052204441D80F02D19402" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="586.37" y="641.08" z="1116.86" />
+		<routestep x="592.17" y="641.1" z="1116.86" />
+		<routestep x="600.76" y="648.07" z="1116.76" />
+		<routestep x="600.86" y="658.33" z="1116.86" />
+		<routestep x="592.01" y="666.65" z="1116.76" />
+		<routestep x="586.29" y="680.88" z="1116.76" />
+		<routestep x="579.55" y="666.57" z="1116.76" />
+		<routestep x="572.38" y="658.72" z="1116.86" />
+		<routestep x="572.44" y="648.45" z="1116.86" />
+		<routestep x="580.17" y="640.92" z="1116.76" />
+		<routestep x="585.33" y="640.92" z="1116.86" />
+	</walker_template>
+	<walker_template route_id="59E0B5C53C0BAD7A74CE9F65A009757990FAF43E" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="711.2" y="686.44" z="790.5" />
+		<routestep x="719.54" y="686.21" z="790.5" />
+		<routestep x="731.96" y="699.55" z="790.4" />
+		<routestep x="732.0" y="716.71" z="790.5" />
+		<routestep x="718.35" y="729.52" z="790.4" />
+		<routestep x="699.26" y="729.45" z="790.4" />
+		<routestep x="644.27" y="709.16" z="790.5" />
+		<routestep x="644.32" y="703.22" z="790.5" />
+		<routestep x="699.58" y="686.33" z="790.4" />
+		<routestep x="710.17" y="686.28" z="790.5" />
+	</walker_template>
+	<walker_template route_id="E970BB9D3C843CA79F3F2E6010E84A0371B62525" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="632.6" y="674.03" z="651.13" />
+		<routestep x="640.94" y="673.8" z="651.13" />
+		<routestep x="653.36" y="687.14" z="651.03" />
+		<routestep x="653.4" y="704.3" z="651.13" />
+		<routestep x="639.74" y="717.11" z="651.03" />
+		<routestep x="620.66" y="717.04" z="651.03" />
+		<routestep x="608.39" y="703.99" z="651.13" />
+		<routestep x="608.58" y="685.78" z="651.13" />
+		<routestep x="620.98" y="673.92" z="651.03" />
+		<routestep x="631.56" y="673.87" z="651.13" />
+	</walker_template>
+	<walker_template route_id="2E73F88607FBB825C8A60D8DAB5387F90AC26796" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="566.82" y="608.75" z="943.29" />
+		<routestep x="575.16" y="608.52" z="943.29" />
+		<routestep x="612.83" y="639.07" z="943.19" />
+		<routestep x="587.46" y="639.51" z="943.29" />
+		<routestep x="573.97" y="651.82" z="943.19" />
+		<routestep x="554.88" y="651.76" z="943.19" />
+		<routestep x="542.12" y="676.7" z="943.29" />
+		<routestep x="542.81" y="620.5" z="943.29" />
+		<routestep x="555.2" y="608.64" z="943.19" />
+		<routestep x="565.79" y="608.59" z="943.29" />
+	</walker_template>
+	<walker_template route_id="73A3E2C419DBA121405C150B248A9611DD1B7769" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="676.23" y="671.9" z="860.45" />
+		<routestep x="684.57" y="671.67" z="860.45" />
+		<routestep x="696.99" y="685.0" z="860.35" />
+		<routestep x="697.03" y="702.17" z="860.45" />
+		<routestep x="683.37" y="714.97" z="860.35" />
+		<routestep x="664.29" y="714.91" z="860.35" />
+		<routestep x="630.38" y="699.46" z="860.45" />
+		<routestep x="630.48" y="675.05" z="860.45" />
+		<routestep x="652.39" y="652.81" z="860.35" />
+		<routestep x="675.19" y="671.74" z="860.45" />
+	</walker_template>
+	<walker_template route_id="C4497ABF3AF1AB5E9B8469AFB62B1F3CF4DA08E7" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="554.83" y="642.32" z="952.22" />
+		<routestep x="563.17" y="642.08" z="952.22" />
+		<routestep x="575.59" y="655.42" z="952.12" />
+		<routestep x="575.63" y="672.58" z="952.22" />
+		<routestep x="552.52" y="718.81" z="976.87" />
+		<routestep x="548.63" y="718.68" z="977.41" />
+		<routestep x="530.62" y="672.28" z="952.22" />
+		<routestep x="530.82" y="654.07" z="952.22" />
+		<routestep x="543.21" y="642.2" z="952.12" />
+		<routestep x="553.8" y="642.16" z="952.22" />
+	</walker_template>
+	<walker_template route_id="D10C4902158936C4D38FDCF70500BBBFC6D69368" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="624.28" y="762.76" z="752.89" />
+		<routestep x="632.62" y="762.53" z="752.89" />
+		<routestep x="645.16" y="687.43" z="752.79" />
+		<routestep x="645.08" y="793.03" z="752.89" />
+		<routestep x="631.42" y="805.83" z="752.79" />
+		<routestep x="612.34" y="805.77" z="752.79" />
+		<routestep x="600.07" y="792.72" z="752.89" />
+		<routestep x="601.32" y="687.33" z="752.89" />
+		<routestep x="612.66" y="762.65" z="752.79" />
+		<routestep x="623.24" y="762.6" z="752.89" />
+	</walker_template>
+	<walker_template route_id="215CBD6DD8E38C53E10DBA252D2BA2EB579C207C" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="691.61" y="712.15" z="900.22" />
+		<routestep x="699.95" y="711.92" z="900.22" />
+		<routestep x="712.37" y="725.25" z="900.12" />
+		<routestep x="712.41" y="742.42" z="900.22" />
+		<routestep x="698.75" y="755.22" z="900.12" />
+		<routestep x="638.64" y="755.59" z="900.12" />
+		<routestep x="667.4" y="742.11" z="900.22" />
+		<routestep x="666.41" y="663.59" z="900.22" />
+		<routestep x="679.99" y="712.04" z="900.12" />
+		<routestep x="690.57" y="711.99" z="900.22" />
+	</walker_template>
+	<walker_template route_id="D0C5D311F36591393F8007A7E76FD31641F27D0A" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="583.79" y="650.12" z="1035.64" />
+		<routestep x="592.12" y="649.89" z="1035.64" />
+		<routestep x="604.55" y="663.22" z="1035.54" />
+		<routestep x="604.58" y="680.38" z="1050.53" />
+		<routestep x="588.25" y="705.18" z="1050.78" />
+		<routestep x="582.92" y="704.01" z="1050.17" />
+		<routestep x="563.19" y="679.31" z="1047.53" />
+		<routestep x="562.51" y="661.83" z="1035.64" />
+		<routestep x="572.17" y="650.0" z="1035.54" />
+		<routestep x="582.75" y="649.96" z="1035.64" />
+	</walker_template>
+	<walker_template route_id="ECE26550D6D0D037E84E67E446AE4AB757F8AB7B" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="583.54" y="590.14" z="971.73" />
+		<routestep x="591.88" y="589.91" z="971.73" />
+		<routestep x="604.3" y="603.24" z="971.63" />
+		<routestep x="604.34" y="620.41" z="971.73" />
+		<routestep x="590.69" y="633.21" z="971.63" />
+		<routestep x="571.6" y="633.15" z="971.63" />
+		<routestep x="559.33" y="620.1" z="971.73" />
+		<routestep x="559.53" y="601.89" z="971.73" />
+		<routestep x="571.92" y="590.03" z="971.63" />
+		<routestep x="582.51" y="589.98" z="971.73" />
+	</walker_template>
+	<walker_template route_id="527D13C5F66721A8B170B3ED775985A53B9552AD" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="657.65" y="722.59" z="763.27" />
+		<routestep x="665.98" y="722.36" z="763.27" />
+		<routestep x="645.7" y="765.59" z="763.17" />
+		<routestep x="597.03" y="747.38" z="763.27" />
+		<routestep x="597.14" y="739.22" z="763.27" />
+		<routestep x="646.03" y="722.47" z="763.17" />
+		<routestep x="656.61" y="722.43" z="763.27" />
+	</walker_template>
+	<walker_template route_id="294EC8C5D5B8E9F6A865346ADBC27C8565557259" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="611.28" y="718.17" z="742.09" />
+		<routestep x="619.62" y="717.94" z="742.09" />
+		<routestep x="631.93" y="657.26" z="741.99" />
+		<routestep x="632.08" y="748.44" z="742.09" />
+		<routestep x="618.43" y="761.24" z="741.99" />
+		<routestep x="599.34" y="761.18" z="741.99" />
+		<routestep x="587.07" y="748.13" z="742.09" />
+		<routestep x="586.92" y="656.67" z="742.09" />
+		<routestep x="599.67" y="718.06" z="741.99" />
+		<routestep x="610.25" y="718.01" z="742.09" />
+	</walker_template>
+	<walker_template route_id="B163DABB00D26DE8EDE2086396FEDFFDE614C612" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="683.95" y="687.47" z="776.81" />
+		<routestep x="692.29" y="687.24" z="776.81" />
+		<routestep x="704.71" y="700.57" z="776.71" />
+		<routestep x="704.75" y="717.74" z="776.81" />
+		<routestep x="691.1" y="730.54" z="776.71" />
+		<routestep x="630.05" y="729.92" z="776.71" />
+		<routestep x="659.74" y="717.43" z="776.81" />
+		<routestep x="659.94" y="699.22" z="776.81" />
+		<routestep x="629.45" y="686.43" z="776.71" />
+		<routestep x="682.92" y="687.31" z="776.81" />
+	</walker_template>
+	<walker_template route_id="F70CA344B7B5097016E910E45213DCF1440134D7" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="693.89" y="588.61" z="924.91" />
+		<routestep x="702.22" y="588.38" z="924.91" />
+		<routestep x="714.65" y="601.72" z="924.81" />
+		<routestep x="714.69" y="618.88" z="924.91" />
+		<routestep x="692.51" y="651.43" z="924.81" />
+		<routestep x="686.88" y="651.52" z="924.81" />
+		<routestep x="669.67" y="618.57" z="924.91" />
+		<routestep x="669.87" y="600.36" z="924.91" />
+		<routestep x="682.27" y="588.5" z="924.81" />
+		<routestep x="692.85" y="588.45" z="924.91" />
+	</walker_template>
+	<walker_template route_id="08FD097498B66C169D2EC892FBB93EC66CD1FE19" pool="3" formation="SQUARE" rows="2,1">
+		<routestep x="647.61" y="699.39" z="746.38" />
+		<routestep x="647.6" y="665.89" z="746.38" />
+		<routestep x="668.37" y="712.49" z="746.28" />
+		<routestep x="668.41" y="729.66" z="746.38" />
+		<routestep x="654.76" y="742.46" z="746.28" />
+		<routestep x="635.67" y="742.4" z="746.28" />
+		<routestep x="623.4" y="729.35" z="746.38" />
+		<routestep x="623.6" y="711.14" z="746.38" />
+		<routestep x="646.56" y="665.98" z="746.28" />
+		<routestep x="646.58" y="699.23" z="746.38" />
+	</walker_template>
+	<walker_template route_id="5F0C1CF4E0FD60A96CAAA8E7B2BDBE1F27F7D82E" pool="1">
+		<routestep x="372.28" y="796.33" z="161.12926" />
+		<routestep x="372.23" y="786.18" z="160.85437" />
+		<routestep x="362.31" y="770.33" z="153.5703" />
+		<routestep x="357.12" y="770.59" z="153.84479" />
+		<routestep x="351.06" y="775.4" z="149.97583" />
+		<routestep x="356.96" y="770.3" z="153.83784" />
+		<routestep x="362.52" y="770.01" z="153.57814" />
+		<routestep x="372.36" y="786.2" z="160.85437" />
+		<routestep x="372.5" y="796.27" z="160.88927" />
+	</walker_template>
+	<walker_template route_id="0D1AF54359AF12BE2FA24452A8D197A16844F5E7" pool="1">
+		<routestep x="324.19" y="492.51" z="121.022194" />
+		<routestep x="335.69" y="496.4" z="121.43572" />
+		<routestep x="345.36" y="499.33" z="121.760155" />
+		<routestep x="355.07" y="500.22" z="122.26023" />
+		<routestep x="345.11" y="500.3" z="121.68202" />
+		<routestep x="335.52" y="497.33" z="121.393425" />
+		<routestep x="323.44" y="493.07" z="120.94379" />
+		<routestep x="310.69" y="485.33" z="119.02557" />
+		<routestep x="323.27" y="492.13" z="120.927795" />
+	</walker_template>
+	<walker_template route_id="FFCA17CAF2E92B6D6E441411FD4C9BD3DEDBC3B6" pool="1">
+		<routestep x="272.12" y="775.3" z="147.51134" />
+		<routestep x="264.98" y="766.55" z="147.10368" />
+		<routestep x="259.14" y="751.34" z="145.48718" />
+		<routestep x="257.84" y="733.08" z="142.91641" />
+		<routestep x="259.49" y="751.35" z="145.49838" />
+		<routestep x="265.04" y="766.41" z="147.09723" />
+		<routestep x="272.56" y="775.33" z="147.50963" />
+		<routestep x="281.76" y="783.06" z="147.6638" />
+		<routestep x="293.91" y="791.06" z="147.72133" />
+		<routestep x="281.65" y="783.17" z="147.67027" />
+		<routestep x="272.82" y="775.99" z="147.50575" />
+	</walker_template>
+	<walker_template route_id="673C3F19396C7472D4974CCAB1B349FF58DDCAE8" pool="1">
+		<routestep x="267.51" y="662.08" z="148.7013" />
+		<routestep x="261.61" y="674.51" z="148.51262" />
+		<routestep x="259.02" y="689.53" z="148.47931" />
+		<routestep x="261.12" y="674.17" z="148.47667" />
+		<routestep x="267.39" y="661.06" z="148.68611" />
+		<routestep x="273.64" y="651.93" z="148.49358" />
+		<routestep x="282.84" y="643.22" z="148.00514" />
+		<routestep x="274.04" y="652.43" z="148.54683" />
+		<routestep x="267.83" y="661.87" z="148.72034" />
+	</walker_template>
+</npc_walker>

@@ -279,6 +279,8 @@ public class PlayerController extends CreatureController<Player> {
 	public void onDie(Creature lastAttacker) {
 		Player player = getOwner();
 		player.getController().cancelCurrentSkill(null);
+		if (player.isProtectionActive())
+			stopProtectionActiveTask();
 		RecallService.getInstance().cancel(player, CancelReason.CANCELLED);
 		setRebirthReviveInfo();
 		Creature master = lastAttacker.getMaster();
@@ -360,6 +362,8 @@ public class PlayerController extends CreatureController<Player> {
 
 	@Override
 	public void onDespawn() {
+		cancelTask(TaskId.PROTECTION_ACTIVE);
+		getOwner().unsetVisualState(CreatureVisualState.BLINKING);
 		if (getOwner().isLooting())
 			DropService.getInstance().closeDropList(getOwner(), getOwner().getLootingNpcOid());
 		super.onDespawn();
@@ -387,14 +391,18 @@ public class PlayerController extends CreatureController<Player> {
 
 	@Override
 	public void doReward() {
-		// With count_like_players off, bots cannot be farmed for PvP rewards.
-		if (getOwner().isPlayerBot() && !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_COUNT_LIKE_PLAYERS) return;
+		// Skip only when both full PvP credit and bot PvP kill quests are disabled.
+		if (getOwner().isPlayerBot() && !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_COUNT_LIKE_PLAYERS
+			&& !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_KILL_QUESTS)
+			return;
 		PvpService.getInstance().doReward(getOwner());
 	}
 
 	@Override
 	public void onBeforeSpawn() {
 		super.onBeforeSpawn();
+		if (getOwner().isProtectionActive() && !hasScheduledTask(TaskId.PROTECTION_ACTIVE))
+			getOwner().unsetVisualState(CreatureVisualState.BLINKING);
 		if (!getOwner().isDead()) {
 			if (getOwner().getIsFlyingBeforeDeath())
 				getOwner().unsetState(CreatureState.FLOATING_CORPSE);
@@ -411,6 +419,8 @@ public class PlayerController extends CreatureController<Player> {
 	public void attackTarget(Creature target, int time, boolean skipChecks) {
 		if (!PlayerRestrictions.canAttack(getOwner(), target))
 			return;
+		if (getOwner().isProtectionActive())
+			stopProtectionActiveTask();
 
 		PlayerGameStats gameStats = getOwner().getGameStats();
 		// client allows attacking from +0.̅9 meters further away
@@ -497,6 +507,8 @@ public class PlayerController extends CreatureController<Player> {
 	@Override
 	public void onStartMove() {
 		super.onStartMove();
+		if (getOwner().isPlayerBot() && getOwner().isProtectionActive())
+			stopProtectionActiveTask();
 		PlayerMoveTaskManager.getInstance().addPlayer(getOwner());
 		cancelUseItem();
 		cancelCurrentSkill(null);
@@ -505,6 +517,8 @@ public class PlayerController extends CreatureController<Player> {
 	@Override
 	public void onMove() {
 		super.onMove();
+		if (getOwner().isPlayerBot() && getOwner().isProtectionActive())
+			stopProtectionActiveTask();
 		if (getOwner().isInTeam())
 			TeamMoveUpdater.getInstance().add(getOwner());
 	}
@@ -661,10 +675,13 @@ public class PlayerController extends CreatureController<Player> {
 	public void stopProtectionActiveTask() {
 		cancelTask(TaskId.PROTECTION_ACTIVE);
 		Player player = getOwner();
+		boolean wasProtected = player.isProtectionActive();
+		player.unsetVisualState(CreatureVisualState.BLINKING);
 		if (player.isSpawned()) {
-			player.unsetVisualState(CreatureVisualState.BLINKING);
-			PacketSendUtility.broadcastToSightedPlayers(player, new SM_PLAYER_STATE(player), true);
-			PacketSendUtility.sendPacket(player, new SM_INVINCIBLE_TIME(0));
+			if (wasProtected) {
+				PacketSendUtility.broadcastToSightedPlayers(player, new SM_PLAYER_STATE(player), true);
+				PacketSendUtility.sendPacket(player, new SM_INVINCIBLE_TIME(0));
+			}
 			notifyAIOnMove();
 		}
 	}

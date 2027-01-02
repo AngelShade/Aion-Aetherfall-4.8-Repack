@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -57,7 +58,7 @@ import static com.aionemu.gameserver.services.CentralMarketService.*;
 final class CentralMarketOnlineService {
 	private static final Logger log = LoggerFactory.getLogger(CentralMarketOnlineService.class);
 	private static final int MARKET = StorageType.MARKET_WAREHOUSE.getId();
-	private static final long BOOK_CACHE_TTL_MS = 6_000L;
+	private static final long BOOK_CACHE_TTL_MS = 20_000L;
 	private static final long SUMMARY_REFRESH_MS = 30_000L;
 	private static final long SYNC_INTERVAL_MS = 25_000L;
 	private static final long MIN_DEMAND_SYNC_GAP_MS = 10_000L;
@@ -68,6 +69,7 @@ final class CentralMarketOnlineService {
 		.build();
 
 	private static ScheduledExecutorService scheduler;
+	private static ExecutorService bookFetcher;
 	private static volatile String serverId = "";
 	private static volatile String serverSecret = "";
 	private static volatile String serverLabel = "";
@@ -78,11 +80,12 @@ final class CentralMarketOnlineService {
 	private static final AtomicBoolean syncing = new AtomicBoolean(false);
 
 	record OnlineItemSummary(long stock, long buyOrders, long lowestPrice) {}
-	record OnlineBook(List<Map<String, Object>> book, List<Map<String, Object>> variants, boolean reachable) {}
+	record OnlineBook(List<Map<String, Object>> book, List<Map<String, Object>> variants, boolean reachable, boolean pending) {}
 	private record CachedBook(OnlineBook data, long fetchedAt) {}
 
 	private static final Map<Integer, OnlineItemSummary> SUMMARY = new ConcurrentHashMap<>();
 	private static final Map<String, CachedBook> BOOK_CACHE = new ConcurrentHashMap<>();
+	private static final Set<String> BOOK_IN_FLIGHT = ConcurrentHashMap.newKeySet();
 
 	private CentralMarketOnlineService() {}
 
@@ -142,11 +145,21 @@ final class CentralMarketOnlineService {
 			t.setDaemon(true);
 			return t;
 		});
+		bookFetcher = Executors.newFixedThreadPool(2, task -> {
+			Thread t = new Thread(task, "CentralMarket-online-book");
+			t.setDaemon(true);
+			return t;
+		});
 		scheduler.scheduleWithFixedDelay(CentralMarketOnlineService::backgroundTick, 2_000L, 15_000L, TimeUnit.MILLISECONDS);
 		log.info("Central Market Cross-Repack Online bridge enabled (endpoint={})", baseUrl());
 	}
 
 	static void stop() {
+		if (bookFetcher != null) {
+			bookFetcher.shutdownNow();
+			bookFetcher = null;
+		}
+		BOOK_IN_FLIGHT.clear();
 		if (scheduler != null) {
 			scheduler.shutdown();
 			try {
@@ -291,7 +304,12 @@ final class CentralMarketOnlineService {
 
 	static OnlineBook fetchOnlineBook(String variant, int accountId) {
 		if (!isEnabled() || variant == null || variant.isBlank()) {
-			return new OnlineBook(List.of(), List.of(), false);
+			return new OnlineBook(List.of(), List.of(), false, false);
+		}
+		// Skip remote HTTPS completely when the background summary already confirms this item has no online orders.
+		int itemId = parseVariantItemId(variant);
+		if (connected && lastSummaryAt > 0L && itemId > 0 && !SUMMARY.containsKey(itemId)) {
+			return new OnlineBook(List.of(), List.of(), true, false);
 		}
 		String cacheKey = variant + "|" + accountId;
 		CachedBook cached = BOOK_CACHE.get(cacheKey);
@@ -299,13 +317,32 @@ final class CentralMarketOnlineService {
 		if (cached != null && now - cached.fetchedAt() < BOOK_CACHE_TTL_MS) {
 			return cached.data();
 		}
+		// Never block HTTP/player threads on Vercel HTTPS; fetch asynchronously and return stale/empty immediately.
+		ExecutorService pool = bookFetcher;
+		if (pool != null && !GameServer.isShuttingDownSoon() && BOOK_IN_FLIGHT.add(cacheKey)) {
+			pool.execute(() -> {
+				try {
+					loadOnlineBookRemote(variant, accountId, cacheKey);
+				} finally {
+					BOOK_IN_FLIGHT.remove(cacheKey);
+				}
+			});
+		}
+		if (cached != null) {
+			OnlineBook stale = cached.data();
+			return new OnlineBook(stale.book(), stale.variants(), stale.reachable(), pool != null);
+		}
+		return new OnlineBook(List.of(), List.of(), connected, pool != null);
+	}
+
+	private static void loadOnlineBookRemote(String variant, int accountId, String cacheKey) {
 		try {
 			boolean authed = ensureRegistered();
 			String encoded = URLEncoder.encode(variant, StandardCharsets.UTF_8);
 			String accHash = authed ? accountHash(accountId) : null;
 			JsonObject res = getJson("/api/market/book?variant=" + encoded, authed, accHash);
 			if (res == null || !Json.bool(res, "ok")) {
-				return new OnlineBook(List.of(), List.of(), false);
+				return;
 			}
 			List<Map<String, Object>> bookRows = new ArrayList<>();
 			JsonArray bookArr = Json.array(res, "book");
@@ -348,14 +385,12 @@ final class CentralMarketOnlineService {
 				}
 			}
 			connected = true;
-			OnlineBook data = new OnlineBook(List.copyOf(bookRows), List.copyOf(variants), true);
+			OnlineBook data = new OnlineBook(List.copyOf(bookRows), List.copyOf(variants), true, false);
 			if (BOOK_CACHE.size() > 500) BOOK_CACHE.clear();
-			BOOK_CACHE.put(cacheKey, new CachedBook(data, now));
-			return data;
+			BOOK_CACHE.put(cacheKey, new CachedBook(data, System.currentTimeMillis()));
 		} catch (Exception e) {
 			connected = false;
 			log.debug("Online orderbook lookup failed for {}: {}", variant, e.getMessage());
-			return new OnlineBook(List.of(), List.of(), false);
 		}
 	}
 
@@ -950,12 +985,19 @@ final class CentralMarketOnlineService {
 				ItemTemplate fusion = DataManager.ITEM_DATA.getItemTemplate(fusionId);
 				if (fusion != null && fusion.isWeapon()) {
 					int fBonus = Math.max(0, Json.integer(payload, "fusionBonusStatsId"));
+					if (fBonus > 0 && (fusion.getStatBonusSetId() <= 0 || DataManager.ITEM_RANDOM_BONUSES.getTemplate(
+						com.aionemu.gameserver.model.templates.item.bonuses.StatBonusType.INVENTORY, fusion.getStatBonusSetId(), fBonus) == null)) {
+						fBonus = 0;
+					}
 					int fOpt = Math.clamp(Json.integer(payload, "fusionOptionalSockets"), 0, 6);
 					item.setFusionedItem(fusion, fBonus, fOpt);
 				}
 			}
 			int bonusId = Json.integer(payload, "bonusStatsId");
-			if (bonusId > 0) item.setBonusStats(bonusId, false);
+			if (bonusId > 0 && template.getStatBonusSetId() > 0 && DataManager.ITEM_RANDOM_BONUSES.getTemplate(
+				com.aionemu.gameserver.model.templates.item.bonuses.StatBonusType.INVENTORY, template.getStatBonusSetId(), bonusId) != null) {
+				item.setBonusStats(bonusId, false);
+			}
 			int optSockets = Math.clamp(Json.integer(payload, "optionalSockets"), 0, 6);
 			if (optSockets > 0) item.setOptionalSockets(optSockets);
 			int enchantBonus = Math.clamp(Json.integer(payload, "enchantBonus"), 0, 25);

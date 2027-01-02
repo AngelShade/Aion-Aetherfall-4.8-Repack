@@ -198,7 +198,7 @@ public class DrakenspireDepthsInstance extends GeneralInstanceHandler {
 			case 236246: // Beritra Hard Mode
 			case 236247: // Beritra Dragon
 				completeRun(npc);
-				// TODO: spawn exit and NPCs
+				spawn(833015, npc.getX(), npc.getY(), npc.getZ(), npc.getHeading()); // Beritra hard-mode treasure
 				spawn(702769, npc.getX(), npc.getY(), npc.getZ(), npc.getHeading());
 				spawnExit();
 				break;

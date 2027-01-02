@@ -1459,10 +1459,14 @@ public final class PlayerBotService {
 			PlayerAccountData data = AccountService.loadPlayerAccountData(id);
 			PlayerCommonData common = data.getPlayerCommonData();
 			boolean banned = data.getCharBanInfo() != null && data.getCharBanInfo().getEnd() >= System.currentTimeMillis() / 1000;
-			if (!PlayerBotRules.canRecruit(PlayerDAO.getAccountId(id) == owner.getAccount().getId(), common.getRace() == owner.getRace(),
-				common.isOnline(), banned, data.getDeletionDate() != null, false, generated || common.getLevel()<owner.getLevel()
-				 && PlayerBotOwnedProgression.recruitmentMatches(owner.getAccount().getId(),id) ? 0 : common.getLevel() - owner.getLevel(), PlayerBotConfig.LEVEL_DIFFERENCE))
-				throw new IllegalArgumentException("Companion must be offline, same faction, not banned/deleting, and within " + PlayerBotConfig.LEVEL_DIFFERENCE + " levels.");
+			boolean owned = PlayerDAO.getAccountId(id) == owner.getAccount().getId();
+			int levelDiff = generated || common.getLevel() < owner.getLevel()
+				&& PlayerBotOwnedProgression.recruitmentMatches(owner.getAccount().getId(), id) ? 0 : common.getLevel() - owner.getLevel();
+			if (!PlayerBotRules.canRecruit(owned, common.getRace() == owner.getRace(),
+				common.isOnline(), banned, data.getDeletionDate() != null, false, levelDiff, PlayerBotConfig.LEVEL_DIFFERENCE))
+				throw new IllegalArgumentException(PlayerBotRules.recruitDenialReason(common.getName(), owned, common.getRace(),
+					owner.getRace(), common.isOnline(), banned, data.getDeletionDate() != null, false, common.getLevel(),
+					owner.getLevel(), levelDiff, PlayerBotConfig.LEVEL_DIFFERENCE));
 			// Isolated account view avoids changing the human's live warehouse owner, visible equipment or passports.
 			Account account = new Account(owner.getAccount().getId());
 			account.setName(owner.getAccount().getName());
@@ -1503,6 +1507,9 @@ public final class PlayerBotService {
 			bot.getController().updateZone();
 			bot.getLifeStats().updateCurrentStats();
 			PlayerBotRaidPolicy.join(owner, bot);
+			// A persisted corpse has no human login screen to choose resurrection.
+			if (bot.isDead() && !PlayerBotBattlegroundPlay.aboardAny(bot) && PlayerBotRecovery.ready(session))
+				PlayerBotRecovery.revive(session);
 			if (owner.isInInstance()) InstanceService.onEnterInstance(bot);
 			publishSession(session); homes.put(id, home); registered = true;
 			PlayerBotLegionPresence.entered(bot);
@@ -2044,14 +2051,14 @@ public final class PlayerBotService {
 	/** Re-check native sleep protection when a queued physical hit lands, including owned spirits. */
 	public static boolean allowsAttackTarget(Player bot, com.aionemu.gameserver.model.gameobjects.Creature target) {
 		return !(bot.isPlayerBot() && target instanceof com.aionemu.gameserver.model.gameobjects.Npc npc
-			&& PlayerBotMarks.nativeCcMarked(bot,npc)) && allowsTarget(bot,target);
+			&& (PlayerBotMarks.nativeCcMarked(bot,npc) || PlayerBotEncounters.sharikReflects(npc))) && allowsTarget(bot,target);
 	}
 
 	/** Preserve non-damaging long control while excluding damage at cast and projectile application time. */
 	public static boolean allowsSkillTarget(Player bot, com.aionemu.gameserver.model.gameobjects.Creature target,
 		com.aionemu.gameserver.skillengine.model.SkillTemplate skill) {
 		return !(bot.isPlayerBot() && target instanceof com.aionemu.gameserver.model.gameobjects.Npc npc
-			&& !PlayerBotMarks.nativeSkillAllowed(bot,npc,skill)) && allowsTarget(bot,target);
+			&& (!PlayerBotMarks.nativeSkillAllowed(bot,npc,skill) || !PlayerBotEncounters.allowsSharikSkill(npc,skill))) && allowsTarget(bot,target);
 	}
 
 	private PlayerBotSession session(int id) { return sessions.get(id); }

@@ -35,6 +35,14 @@ public class TuningAction extends AbstractItemAction {
 	@XmlAttribute(name = "no_reduce")
 	private boolean shouldNotReduceTuneCount;
 
+	public UseTarget getTarget() {
+		return target;
+	}
+
+	public boolean isShouldNotReduceTuneCount() {
+		return shouldNotReduceTuneCount;
+	}
+
 	@Override
 	public boolean canAct(Player player, Item parentItem, Item targetItem, Object... params) {
 		if (targetItem.isEquipped())

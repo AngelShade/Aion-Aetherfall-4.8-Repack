@@ -56,7 +56,15 @@ public final class PlayerBotPresets {
   synchronized void remove(int account,String id)throws IOException {var doc=load(account);var presets=new ArrayList<>(doc.presets());if(!presets.removeIf(p->p.id().equals(id)))throw new IllegalArgumentException("That party preset no longer exists.");write(new Document(account,doc.saved(),presets));}
  }
  public static Map<String,Object> snapshot(Player owner) {
-  try{var doc=STORE.load(owner.getAccount().getId());return Map.of("savedBots",doc.saved().stream().sorted().toList(),"presets",doc.presets(),"presetLimit",MAX_PRESETS);}
+  try{
+   var doc=STORE.load(owner.getAccount().getId());
+   var memberIds=new HashSet<Integer>();
+   for(var preset:doc.presets())for(var member:preset.members())memberIds.add(member.id());
+   var memberRaces=PlayerBotRoster.races(memberIds);
+   var visible=new ArrayList<Preset>();
+   for(var preset:doc.presets())if(preset.members().stream().allMatch(m->{var r=memberRaces.get(m.id());return r==null || r==owner.getRace();}))visible.add(preset);
+   return Map.of("savedBots",doc.saved().stream().sorted().toList(),"presets",List.copyOf(visible),"presetLimit",MAX_PRESETS,"presetCountTotal",doc.presets().size(),"otherFactionPresets",doc.presets().size()-visible.size());
+  }
   catch(IOException e){throw new IllegalArgumentException(e.getMessage(),e);}
  }
  private static void checkpoint(PlayerBotSession session)throws Exception {
@@ -89,15 +97,20 @@ public final class PlayerBotPresets {
  public static String editParty(Player owner,String id,String name,String spec) {
   if(!id.matches("[a-f0-9]{32}") || spec.length()>2048)throw new IllegalArgumentException("Choose a saved party.");
   var roster=PlayerBotRoster.list(owner.getAccount().getId());List<Member> members=new ArrayList<>();
+  var requestedIds=new HashSet<Integer>();
+  for(String part:spec.split(",")){String[] f=part.split(":");if(f.length!=3)throw new IllegalArgumentException("Invalid saved party member.");requestedIds.add(Integer.parseInt(f[0]));}
+  var botRaces=PlayerBotRoster.races(requestedIds);
   for(String part:spec.split(",")) {
    String[] f=part.split(":");if(f.length!=3)throw new IllegalArgumentException("Invalid saved party member.");
    int member=Integer.parseInt(f[0]);if(member==owner.getObjectId())throw new IllegalArgumentException("Your current character cannot be a member of its own saved party.");
-   var temporary=roster.stream().filter(e->e.id()==member && e.ready()).findFirst().orElse(null);String memberName;
-   if(temporary!=null)memberName=temporary.name();
+   var temporary=roster.stream().filter(e->e.id()==member && e.ready()).findFirst().orElse(null);String memberName;com.aionemu.gameserver.model.Race memberRace;
+   if(temporary!=null){memberName=temporary.name();memberRace=botRaces.get(member);}
    else {
     if(PlayerDAO.getAccountId(member)!=owner.getAccount().getId())throw new IllegalArgumentException("A saved party member no longer belongs to this account.");
-    var data=AccountService.loadPlayerAccountData(member);if(data==null)throw new IllegalArgumentException("A saved party member no longer exists.");memberName=data.getPlayerCommonData().getName();
+    var data=AccountService.loadPlayerAccountData(member);if(data==null)throw new IllegalArgumentException("A saved party member no longer exists.");
+    memberName=data.getPlayerCommonData().getName();memberRace=data.getPlayerCommonData().getRace();
    }
+   if(memberRace!=owner.getRace())throw new IllegalArgumentException(memberName+" is "+PlayerBotRules.raceLabel(memberRace)+" and cannot be added to an "+PlayerBotRules.raceLabel(owner.getRace())+" saved party.");
    members.add(new Member(member,memberName,temporary!=null,Role.valueOf(f[1].toUpperCase(Locale.ROOT)),Order.valueOf(f[2].toUpperCase(Locale.ROOT))));
   }
   try{var preset=STORE.edit(owner.getAccount().getId(),id,name,members);return "Saved party "+preset.name()+" updated ("+members.size()+" companions).";}
@@ -126,7 +139,8 @@ public final class PlayerBotPresets {
      if(World.getInstance().isInWorld(m.id()) || PlayerBotLease.isReserved(m.id()) || PlayerLeaveWorldService.isLeavingWorld(m.id()))throw new IllegalArgumentException(m.name()+" is online or saving. No companions were recruited.");
      var data=AccountService.loadPlayerAccountData(m.id());if(data==null)throw new IllegalArgumentException(m.name()+" no longer exists.");var common=data.getPlayerCommonData();
      boolean banned=data.getCharBanInfo()!=null && data.getCharBanInfo().getEnd()>=System.currentTimeMillis()/1000;
-     if(!PlayerBotRules.canRecruit(true,common.getRace()==owner.getRace(),common.isOnline(),banned,data.getDeletionDate()!=null,false,temporary ? 0 : common.getLevel()-owner.getLevel(),PlayerBotConfig.LEVEL_DIFFERENCE))throw new IllegalArgumentException(common.getName()+" is not eligible for recruitment. No companions were recruited.");
+     int levelDiff = temporary ? 0 : common.getLevel() - owner.getLevel();
+     if(!PlayerBotRules.canRecruit(true,common.getRace()==owner.getRace(),common.isOnline(),banned,data.getDeletionDate()!=null,false,levelDiff,PlayerBotConfig.LEVEL_DIFFERENCE))throw new IllegalArgumentException(PlayerBotRules.recruitDenialReason(common.getName(),true,common.getRace(),owner.getRace(),common.isOnline(),banned,data.getDeletionDate()!=null,false,common.getLevel(),owner.getLevel(),levelDiff,PlayerBotConfig.LEVEL_DIFFERENCE)+" No companions were recruited.");
      names.put(m.id(),common.getName());
     }
     int missing=(int)preset.members().stream().filter(m->!active.containsKey(m.id())).count();

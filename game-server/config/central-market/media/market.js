@@ -23,7 +23,7 @@
     return tr(text);
   }
   var state = null, storage = 125, view = 'market', selectedObject = 0, selectedPrice = 0, selectedChannel = 'local', busy = false, loading = false, modalAction = null, searchTimer, warehouseQuery = '';
-  var activeRead = null, readVersion = 0, refreshPending = false, storagePanes = {}, activePane = null, rendered = {}, storageIcons = null, batchIcons = null;
+  var activeRead = null, readVersion = 0, refreshPending = false, storagePanes = {}, activePane = null, rendered = {}, storageIcons = null, batchIcons = null, catalogIcons = null, onlinePollTimer = null;
   var selectMode = false, selectedObjects = {}, expandedCategory = '';
   // Icons already requested this session come straight from the browser's memory cache, so
   // rebuilt grids (after a transfer or refresh) show them at once instead of re-queuing them.
@@ -107,6 +107,7 @@
   }
   function cancelRead() {
     readVersion++; if (activeRead) activeRead.cancel(); activeRead = null;
+    if (onlinePollTimer) { clearTimeout(onlinePollTimer); onlinePollTimer = null; }
     loading = false; byId('refresh').disabled = false;
   }
   function fetchState(detail, done, catalogOnly) {
@@ -115,17 +116,21 @@
     cancelRead(); var version = readVersion, requestedVariant = query.variant;
     loading = true; byId('refresh').disabled = true;
     status(detail ? 'Loading item prices…' : 'Updating Warehouse…');
-    activeRead = request('GET', '/market/state?' + encode(fields(detail ? {section:'detail'} : catalogOnly ? {section:catalogOnly === 'activity' ? 'activity' : 'catalog'} : {})), null, function (ok, r) {
+    var extra = detail ? {section:'detail'} : catalogOnly ? (catalogOnly === 'activity' ? {section:'activity'} : (state && state.categoryTree && state.categoryTree.length ? {section:'catalog', includeTree:'0'} : {section:'catalog'})) : {};
+    activeRead = request('GET', '/market/state?' + encode(fields(extra)), null, function (ok, r) {
       if (version !== readVersion) return;
       activeRead = null; loading = false; byId('refresh').disabled = false;
       if (!ok) { status(r.error, true); return; }
       if (detail) {
         state.selected = r.selected; state.request = r.request; state.serverTime = r.serverTime;
         renderDetail(); markCatalogSelection();
+        if (r.selected && r.selected.onlinePending && requestedVariant === query.variant) {
+          onlinePollTimer = setTimeout(function () { onlinePollTimer = null; if (!busy && requestedVariant === query.variant) fetchState(true); }, 450);
+        }
       } else if (catalogOnly === 'activity') {
         for (var key in r) if(r.hasOwnProperty(key)) state[key] = r[key]; keepScroll(function () { render(true); });
       } else if (catalogOnly) {
-        state.catalog = r.catalog; state.subcategories = r.subcategories; state.categoryTree = r.categoryTree; state.page = r.page; state.total = r.total;
+        state.catalog = r.catalog; if (r.categoryTree) state.categoryTree = r.categoryTree; if (r.subcategories) state.subcategories = r.subcategories; state.page = r.page; state.total = r.total;
         state.request = r.request; state.serverTime = r.serverTime; query.page = r.page; renderCatalog();
       } else {
         var print = marketPrint(r), unchanged = print === lastPrint;
@@ -171,6 +176,7 @@
       busy = false; byId('dialog-confirm').disabled = false;
       if (byId('always-max')) byId('always-max').disabled = false;
       if (!ok) { if(keepDialog){byId('dialog-confirm').disabled=true;if(byId('always-max')){byId('always-max').checked=!!state.alwaysMax;byId('always-max').disabled=true;}} byId('dialog-error').textContent = marketNotice(r.error); status(r.error, true); fetchState(false,function(){if(keepDialog){byId('dialog-confirm').disabled=false;if(byId('always-max')){byId('always-max').checked=!!state.alwaysMax;byId('always-max').disabled=false;}}status(r.error,true);}); return; }
+      if (!r.hasOwnProperty('selected') && state && state.selected) r.selected = state.selected;
       state = r; if (a.action === 'transferBatch') selectedObjects = {}; if(!keepDialog)closeDialog();else{byId('dialog-error').innerHTML='';if(byId('always-max'))byId('always-max').checked=!!state.alwaysMax;} render(); status(r.notice || 'Warehouse updated.');
       if (refreshPending) { refreshPending = false; refresh(); }
     });
@@ -283,11 +289,13 @@
     byId('catalog-context').innerHTML=query.filter === 'changed' ? '<strong>' + label('Price Changes') + '</strong> · ' + html(fmt('Last price update within 24 hours · Ranked by {sort}', {sort:query.sort === 'change' ? tr('largest change %') : byId('sort').options[byId('sort').selectedIndex].text})) : label(query.category) + (query.sub !== 'All' ? ' › ' + label(query.sub) : '') + ' · ' + label('Base prices for unenchanted items');
     for (i = 0; i < state.catalog.length; i++) {
       item = state.catalog[i]; price = item.base_price || 0; change = price - (item.previous_price || price); percent = item.previous_price > 0 ? Math.abs(change * 100 / item.previous_price).toFixed(2) : '0.00';
-      list += '<div tabindex="0" role="button" class="product' + (query.variant.split(':')[0] === String(item.item_id) ? ' selected' : '') + '" data-item="' + item.item_id + '">' + image(item) + '<span class="item-name quality-' + html(item.quality) + '">' + html(item.name) + (item.onlineStock > 0 ? '<span class="channel-badge online online-stock" title="' + label('Available from Cross-Repack Online players') + '">' + label('Online') + ' ' + money(item.onlineStock) + '</span>' : '') + '</span><small>' + label(item.type || gameTerm(item.group)) + ' · ' + html(fmt('Lv. {level}', {level:item.level})) + '</small><span class="stock" title="'+label('Listed quantity / cumulative quantity traded across all variants')+'">' + money(item.stock) + '<small>' + html(fmt('{count} traded', {count:money(item.traded || 0)})) + '</small></span><span class="price">' + money(price) + (change ? '<small class="trend ' + (change > 0 ? 'up' : 'down') + '" title="' + html(fmt('Previous base price: {amount}. Compared with the last market price adjustment.', {amount:amount(item.previous_price)})) + '">' + (change > 0 ? '↑' : '↓') + ' ' + money(Math.abs(change)) + ' (' + percent + '%)</small>' : '') + '</span>' + (isFavorite(item.item_id) ? '<span class="favorite-star">★</span>' : '') + '</div>';
+      list += '<div tabindex="0" role="button" class="product' + (query.variant.split(':')[0] === String(item.item_id) ? ' selected' : '') + '" data-item="' + item.item_id + '">' + image(item, true) + '<span class="item-name quality-' + html(item.quality) + '">' + html(item.name) + (item.onlineStock > 0 ? '<span class="channel-badge online online-stock" title="' + label('Available from Cross-Repack Online players') + '">' + label('Online') + ' ' + money(item.onlineStock) + '</span>' : '') + '</span><small>' + label(item.type || gameTerm(item.group)) + ' · ' + html(fmt('Lv. {level}', {level:item.level})) + '</small><span class="stock" title="'+label('Listed quantity / cumulative quantity traded across all variants')+'">' + money(item.stock) + '<small>' + html(fmt('{count} traded', {count:money(item.traded || 0)})) + '</small></span><span class="price">' + money(price) + (change ? '<small class="trend ' + (change > 0 ? 'up' : 'down') + '" title="' + html(fmt('Previous base price: {amount}. Compared with the last market price adjustment.', {amount:amount(item.previous_price)})) + '">' + (change > 0 ? '↑' : '↓') + ' ' + money(Math.abs(change)) + ' (' + percent + '%)</small>' : '') + '</span>' + (isFavorite(item.item_id) ? '<span class="favorite-star">★</span>' : '') + '</div>';
     }
     var catalogChanged = setMarkup('catalog-list', list || '<p class="empty-list">' + label(query.filter === 'changed' ? 'No matching base prices changed in the last 24 hours. Choose All Items to browse the market.' : 'No items match these filters. Adjust the ranges or select Reset.') + '</p>');
     byId('page').innerHTML = state.page + ' / ' + Math.max(1, Math.ceil(state.total / 24)); byId('previous').disabled = state.page <= 1; byId('next').disabled = state.page * 24 >= state.total;
     if (!catalogChanged) { markCatalogSelection(); return; }
+    if (catalogIcons) catalogIcons.off = true;
+    catalogIcons = feedIcons(byId('catalog-list').querySelectorAll('img[data-src]'), function () { return view === 'market'; });
     var products = byId('catalog-list').querySelectorAll('[data-item]');
     for (i = 0; i < products.length; i++) products[i].onclick = function () { chooseVariant(this.getAttribute('data-item') + ':0:0'); };
     for (i = 0; i < products.length; i++) products[i].onkeydown = function (e) { if (e.keyCode === 13) this.onclick(); };
@@ -591,8 +599,8 @@
   function pagination(id, key, page, total) {
     var pages=Math.max(1,Math.ceil(total/50));
     if (!setMarkup(id,'<button class="page-back"'+(page<=1?' disabled':'')+'>‹</button><span>'+page+' / '+pages+'</span><button class="page-forward"'+(page>=pages?' disabled':'')+'>›</button>')) return;
-    byId(id).querySelector('.page-back').onclick=function(){query[key]=page-1;refresh();};
-    byId(id).querySelector('.page-forward').onclick=function(){query[key]=page+1;refresh();};
+    byId(id).querySelector('.page-back').onclick=function(){query[key]=page-1;fetchState(false,null,'activity');};
+    byId(id).querySelector('.page-forward').onclick=function(){query[key]=page+1;fetchState(false,null,'activity');};
   }
   function renderNotifications() {
     var text='',i,o;

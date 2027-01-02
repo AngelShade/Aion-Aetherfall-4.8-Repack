@@ -753,7 +753,7 @@ public final class PlayerBotDredgionCheck {
   var service=Files.readString(src.resolve("PlayerBotService.java"));
   var manager=Files.readString(src.resolve("PlayerBotPopulationManager.java"));
   var config=Files.readString(root.resolve("config/playerbots/pvp.properties"));
-  check(session.contains("engaged |= autonomous() && PlayerBotDredgion.mechanicEnemy(bot,npc,party);"),"Its own target line, world bots only");
+  check(session.contains("mechanicEngaged |= autonomous() && PlayerBotDredgion.mechanicEnemy(bot,npc,party);"),"Its own target line, world bots only");
   check(session.contains("PlayerBotDredgion.prepare(bot, now)") && session.contains("PlayerBotDredgion.objectiveFocus(bot,enemies)"),
    "The team assignment feeds normal enemy admission and focus");
   check(session.contains("!PlayerBotDredgion.captainAttackAllowed(bot,npc)"),"Native aggro does not bypass the autonomous captain score gate");

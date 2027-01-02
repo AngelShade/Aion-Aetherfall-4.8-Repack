@@ -56,6 +56,22 @@ public class WalkManager {
 				return false;
 			owner.getMoveController().setWalkerTemplate(template, 0);
 		}
+		return continueRoute(npcAI, owner);
+	}
+
+	/**
+	 * Starts a scripted route on this NPC alone, without changing its static spawn template.
+	 */
+	public static boolean startScriptedRoute(NpcAI npcAI, String routeId) {
+		Npc owner = npcAI.getOwner();
+		WalkerTemplate template = DataManager.WALKER_DATA.getWalkerTemplate(routeId);
+		if (!AIConfig.ACTIVE_NPC_MOVEMENT || !owner.isSpawned() || template == null)
+			return false;
+		owner.getMoveController().setWalkerTemplate(template, 0);
+		return continueRoute(npcAI, owner);
+	}
+
+	private static boolean continueRoute(NpcAI npcAI, Npc owner) {
 		if (!npcAI.setStateIfNot(AIState.WALKING) || !npcAI.setSubStateIfNot(AISubState.WALK_PATH))
 			return false;
 		RouteStep nextStep = findNextRoutStep(owner);

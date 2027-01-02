@@ -100,9 +100,11 @@ public class EnchantService {
 	}
 
 	public static boolean enchantItem(Player player, Item enchantmentStoneItem, Item targetItem, Item supplementItem) {
-		float successChance = enchantChance(targetItem.getItemTemplate(), targetItem.getEnchantLevel(), targetItem.isAmplified(),
-			EnchantmentStone.getByItemId(enchantmentStoneItem.getItemId()), Rates.get(player, RatesConfig.ENCHANTMENT_STONE_BASE_CHANCES),
-			Rates.get(player, RatesConfig.ENCHANTMENT_STONE_AMPLIFIED_CHANCES));
+		float successChance = BdoEnhanceService.isReady()
+			? BdoEnhanceService.previewChance(player, targetItem, "ENCHANT", enchantmentStoneItem)
+			: enchantChance(targetItem.getItemTemplate(), targetItem.getEnchantLevel(), targetItem.isAmplified(),
+				EnchantmentStone.getByItemId(enchantmentStoneItem.getItemId()), Rates.get(player, RatesConfig.ENCHANTMENT_STONE_BASE_CHANCES),
+				Rates.get(player, RatesConfig.ENCHANTMENT_STONE_AMPLIFIED_CHANCES));
 
 		if (!targetItem.isAmplified()) {
 			// Supplement is used
@@ -153,7 +155,8 @@ public class EnchantService {
 	}
 
 	public static int enchantFailureLevel(int current, int max, boolean amplified) {
-		return amplified ? max : current > 10 && max > 10 ? 10 : Math.max(0, current - 1);
+		if (current <= 10) return current;
+		return amplified ? Math.max(max, current - 1) : Math.max(10, current - 1);
 	}
 
 	public static int enchantSuccessLevel(int current, int max, boolean amplified, int addition) {
@@ -194,26 +197,26 @@ public class EnchantService {
 			return;
 		}
 
+		int fromEnchant = currentEnchant;
 		// Items that are Fabled or Eternal can get up to +15.
 		if (success) {
 			currentEnchant = enchantSuccessLevel(currentEnchant, maxEnchant, targetItem.isAmplified(), addLevel);
 		} else {
-			// Retail: http://powerwiki.na.aiononline.com/aion/Patch+Notes:+1.9.0.1
-			// When socketing fails at +11~+15, the value falls back to +10.
 			currentEnchant = enchantFailureLevel(currentEnchant, maxEnchant, targetItem.isAmplified());
-			if (targetItem.isAmplified()) targetItem.setAmplified(false);
 		}
 
 		if (targetItem.isAmplified())
 			maxEnchant = 255;
 
 		setEnchantLevel(player, targetItem, Math.min(currentEnchant, maxEnchant));
+		boolean destroyed = false;
 
 		if (success)
 			PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_MSG_ENCHANT_ITEM_SUCCEED_NEW(targetItem.getL10n(), targetItem.getEnchantLevel()));
 		else {
 			PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_ENCHANT_ITEM_FAILED(targetItem.getL10n()));
-			if (targetItem.getItemTemplate().getEnchantType() > 0) {
+			if (targetItem.getItemTemplate().getEnchantType() > 0 && fromEnchant >= maxEnchant && !targetItem.isAmplified()) {
+				destroyed = true;
 				if (targetItem.isEquipped())
 					player.getEquipment().decreaseEquippedItemCount(targetItem.getObjectId(), 1);
 				else
@@ -222,6 +225,11 @@ public class EnchantService {
 			} else {
 				targetItem.removeRemainingTuningCountIfPossible();
 			}
+		}
+		if (BdoEnhanceService.isReady()) {
+			BdoEnhanceService.recordNativeOutcome(player, targetItem, "ENCHANT", fromEnchant,
+				destroyed ? 0 : targetItem.getEnchantLevel(), success, destroyed,
+				BdoEnhanceService.baseChance(player, targetItem, "ENCHANT", parentItem));
 		}
 	}
 

@@ -305,6 +305,10 @@ public class Skill {
 		if (checkproperties && !canUseSkill(CastState.CAST_START))
 			return false;
 
+		if (effector instanceof Player player && player.isPlayerBot() && player.isProtectionActive()
+			&& (skillMethod == SkillMethod.CAST || skillMethod == SkillMethod.ITEM))
+			player.getController().stopProtectionActiveTask();
+
 		if (chainResetOnCastStart && effector instanceof Player player)
 			player.getChainSkills().resetChain();
 

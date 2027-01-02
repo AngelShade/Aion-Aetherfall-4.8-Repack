@@ -811,8 +811,12 @@ public class SiegeService {
 			if (minutes < 0) {
 				minutes += 60;
 				hours -= 1;
-				if (hours < 0)
-					throw new UnsupportedOperationException("Failed converting cron expression: " + siegeTime + "\nPreparation over midnight not supported.");
+				if (hours < 0) {
+					// Daily sieges repeat on every date, so preparation for midnight can start the previous evening.
+					if (cronParts.length != 6 || !"?".equals(cronParts[3]) || !"*".equals(cronParts[4]) || !"*".equals(cronParts[5]))
+						throw new UnsupportedOperationException("Failed converting cron expression: " + siegeTime + "\nPreparation over midnight requires a daily schedule.");
+					hours = 23;
+				}
 			}
 			cronParts[1] = String.valueOf(minutes);
 			cronParts[2] = String.valueOf(hours);

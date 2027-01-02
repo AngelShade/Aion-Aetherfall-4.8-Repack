@@ -40,6 +40,20 @@ public class CrucibleChallengeInstance extends CrucibleInstance {
 	private int spawnCount;
 	private int dieCount;
 	private int rewardCount;
+	private boolean treasureTrap;
+	private boolean treasureFinished;
+	private final Set<Integer> openedChests = new java.util.HashSet<>();
+
+	private synchronized void finishTreasure(Npc source) {
+		if (treasureFinished)
+			return;
+		treasureFinished = true;
+		// The two stage-four layouts have chest rows at Y=238 and Y=792.
+		if (source.getY() < 515)
+			sp(205667, 1258.8464f, 237.85518f, 405.39673f, (byte) 0, 0);
+		else
+			sp(205677, 1271.5472f, 791.36145f, 436.64017f, (byte) 0, 0);
+	}
 
 	public CrucibleChallengeInstance(WorldMapInstance instance) {
 		super(instance);
@@ -184,14 +198,8 @@ public class CrucibleChallengeInstance extends CrucibleInstance {
 				return; // return instead of break since despawn is delayed
 			case 217837:
 			case 217838:
-				Player player = npc.getAggroList().getMostPlayerDamage();
-				if (player != null) {
-					if (player.isInsideZone("ILLUSION_STADIUM_1_300320000")) {
-						sp(217820, 1251.1598f, 237.97736f, 405.3968f, (byte) 0, 0);
-					} else if (player.isInsideZone("ILLUSION_STADIUM_6_300320000")) {
-						sp(217820, 1266.9661f, 791.5348f, 436.64014f, (byte) 0, 0);
-					}
-				}
+				// The last hit may belong to a summon. The trap's room owns the exit.
+				finishTreasure(npc);
 				break;
 			case 217800:
 			case 217801:
@@ -602,7 +610,7 @@ public class CrucibleChallengeInstance extends CrucibleInstance {
 	}
 
 	@Override
-	public void onDropRegistered(Npc npc, int winnerObj) {
+	public synchronized void onDropRegistered(Npc npc, int winnerObj) {
 		Set<DropItem> dropItems = DropRegistrationService.getInstance().getCurrentDropMap().get(npc.getObjectId());
 		int npcId = npc.getNpcId();
 		int itemId = 0;
@@ -626,6 +634,8 @@ public class CrucibleChallengeInstance extends CrucibleInstance {
 			case 217827:
 			case 217828:
 			case 217829:
+				if (treasureTrap || treasureFinished || !openedChests.add(npcId))
+					return;
 				int count = 0;
 				switch (rewardCount) {
 					case 0:
@@ -649,28 +659,19 @@ public class CrucibleChallengeInstance extends CrucibleInstance {
 						break;
 				}
 
-				switch (npcId) {
-					case 217827 -> deleteAliveNpcs(217828, 217829);
-					case 217828 -> deleteAliveNpcs(217827, 217829);
-					case 217829 -> deleteAliveNpcs(217827, 217828);
-				}
-				if (count == 0) {
-					if (rewardCount == 0) {
-						sp(217837, npc.getX(), npc.getY(), npc.getZ(), (byte) 0, 0);
-					} else if (rewardCount == 1) {
-						sp(217838, npc.getX(), npc.getY(), npc.getZ(), (byte) 0, 0);
-					}
-					npc.getController().delete();
-					rewardCount++;
-					return;
-				}
-				rewardCount++;
-				if (npc.isInsideZone("ILLUSION_STADIUM_1_300320000")) {
-					sp(205667, 1258.8464f, 237.85518f, 405.39673f, (byte) 0, 0);
-				} else if (npc.isInsideZone("ILLUSION_STADIUM_6_300320000")) {
-					sp(205677, 1271.5472f, 791.36145f, 436.64017f, (byte) 0, 0);
-				}
 				dropItems.clear();
+				if (count == 0) {
+					treasureTrap = true;
+					switch (npcId) {
+						case 217827 -> deleteAliveNpcs(217828, 217829);
+						case 217828 -> deleteAliveNpcs(217827, 217829);
+						case 217829 -> deleteAliveNpcs(217827, 217828);
+					}
+					spawn(rewardCount == 0 ? 217837 : 217838, npc.getX(), npc.getY(), npc.getZ(), (byte) 0);
+					return; // ChestAI still owns the opened chest's death and loot cleanup.
+				}
+				if (++rewardCount == 3)
+					finishTreasure(npc);
 				dropItems.add(DropRegistrationService.getInstance().regDropItem(1, winnerObj, npcId, 186000130, count));
 				break;
 		}

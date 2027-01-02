@@ -25070,6 +25070,7 @@ item_id	file	match	client_icon
 110901046	icon_cash_item_shugobag_body_01_64.png	exact	icon_cash_item_shugobag_body_01_64.dds
 110901047	icon_cash_item_tuningstyle_body_01_64.png	exact	icon_cash_item_tuningstyle_body_01_64.dds
 110901048	icon_cash_item_tuningstyle_body_01_64.png	exact	icon_cash_item_tuningstyle_body_01_64.dds
+110999001	icon_cash_item_autumn2011_body_01_64.png	exact	icon_cash_item_autumn2011_body_01_64.dds
 111000001	icon_item_cl_glove_c01.png	exact	Icon_Item_CL_Glove_C01.dds
 111000002	icon_item_cl_glove_c01.png	exact	Icon_Item_CL_Glove_C01.dds
 111000003	icon_item_cl_glove_c01.png	exact	Icon_Item_CL_Glove_C01.dds
@@ -52448,6 +52449,7 @@ item_id	file	match	client_icon
 120015050	icon_item_earring_e01.png	exact	icon_item_earring_e01.dds
 120015051	icon_item_earring_r01.png	exact	Icon_Item_Earring_R01.dds
 120015052	icon_item_earring_r01.png	exact	Icon_Item_Earring_R01.dds
+120099001	icon_item_earring_l01.png	exact	icon_item_earring_l01.dds
 121000017	icon_item_necklace_c01.png	exact	Icon_Item_Necklace_C01.dds
 121000018	icon_item_necklace_c01.png	exact	Icon_Item_Necklace_C01.dds
 121000019	icon_item_necklace_c01.png	exact	Icon_Item_Necklace_C01.dds
@@ -53567,6 +53569,7 @@ item_id	file	match	client_icon
 121001451	icon_item_necklace_e01.png	exact	icon_item_necklace_e01.dds
 121001452	icon_item_necklace_e01.png	exact	icon_item_necklace_e01.dds
 121001453	icon_item_necklace_e01.png	exact	icon_item_necklace_e01.dds
+121099001	icon_item_necklace_l01.png	exact	icon_item_necklace_l01.dds
 122000010	icon_item_ring_c01.png	exact	Icon_Item_Ring_C01.dds
 122000011	icon_item_ring_c01.png	exact	Icon_Item_Ring_C01.dds
 122000012	icon_item_ring_c01.png	exact	Icon_Item_Ring_C01.dds
@@ -54930,6 +54933,7 @@ item_id	file	match	client_icon
 122001733	icon_item_ring_e01.png	exact	icon_item_ring_e01.dds
 122001734	icon_item_ring_e01.png	exact	icon_item_ring_e01.dds
 122001735	icon_item_ring_e01.png	exact	icon_item_ring_e01.dds
+122099001	icon_item_ring_l01.png	exact	icon_item_ring_l01.dds
 123000005	icon_item_belt_c01.png	exact	Icon_Item_Belt_C01.dds
 123000006	icon_item_belt_c01.png	exact	Icon_Item_Belt_C01.dds
 123000007	icon_item_belt_c01.png	exact	Icon_Item_Belt_C01.dds
@@ -60661,6 +60665,7 @@ item_id	file	match	client_icon
 125050073	icon_item_ch_head_l01_64.png	exact	icon_item_ch_head_l01_64.dds
 125050074	icon_item_pl_head_l01_64.png	exact	icon_item_pl_head_l01_64.dds
 125050075	icon_cash_item_animalhat_head_01_64.png	exact	icon_cash_item_animalhat_head_01_64.dds
+125099001	icon_item_rb_head_c01b.png	exact	icon_item_rb_head_c01b.dds
 125100003	icon_item_ac_head_c01a.png	exact	icon_item_ac_head_c01a.dds
 125100004	icon_item_lt_head_c01a.png	exact	icon_item_lt_head_c01a.dds
 125100005	icon_item_ch_head_c01a.png	exact	icon_item_ch_head_c01a.dds
@@ -80476,6 +80481,8 @@ item_id	file	match	client_icon
 168050021	icon_item_holystone_legend_paralyze.png	exact	icon_item_holystone_legend_paralyze.dds
 168050022	icon_item_holystone_legend_slow.png	exact	icon_item_holystone_legend_slow.dds
 168100000	icon_item_flask04.png	exact	icon_item_flask04.dds
+168100001	icon_item_flask04.png	exact	icon_item_flask04.dds
+168100002	icon_cash_item_dye_pack_01_64.png	exact	icon_cash_item_dye_pack_01_64.dds
 168200001	icon_item_scroll_seal.png	exact	icon_item_scroll_seal.dds
 168200002	icon_item_scroll_seal.png	exact	icon_item_scroll_seal.dds
 168210001	icon_item_scroll_unseal.png	exact	icon_item_scroll_unseal.dds
@@ -95025,6 +95032,11 @@ item_id	file	match	client_icon
 182291648	icon_item_box01.png	exact	Icon_Item_Box01.dds
 182291649	icon_item_box01.png	exact	Icon_Item_Box01.dds
 182291650	icon_item_box01.png	exact	Icon_Item_Box01.dds
+182299980	icon_item_seal01.png	exact	Icon_Item_Seal01.dds
+182299981	icon_item_root01.png	exact	Icon_Item_Root01.dds
+182299982	icon_item_gemstone02f.png	exact	icon_item_gemstone02f.dds
+182299983	icon_item_box02.png	exact	Icon_Item_Box02.dds
+182299984	icon_item_box02.png	exact	Icon_Item_Box02.dds
 182400001	icon_item_qina01.png	exact	Icon_Item_Qina01.dds
 184000001	icon_item_scroll01.png	exact	Icon_Item_Scroll01.dds
 184000002	icon_item_scroll01.png	exact	Icon_Item_Scroll01.dds
@@ -95865,6 +95877,7 @@ item_id	file	match	client_icon
 186000409	icon_item_event_christmas_coin_01.png	exact	icon_item_event_christmas_coin_01.dds
 186000411	icon_item_scroll11.png	exact	icon_item_scroll11.dds
 186000412	icon_item_pot02.png	exact	icon_item_pot02.dds
+186099001	icon_item_badge07.png	exact	icon_item_badge07.dds
 187000000	icon_item_feather01.png	exact	Icon_Item_Feather01.dds
 187000001	icon_item_feather02.png	exact	Icon_Item_Feather02.dds
 187000002	icon_item_feather01.png	exact	Icon_Item_Feather01.dds
@@ -96253,6 +96266,7 @@ item_id	file	match	client_icon
 187060179	icon_cash_item_wing_hglider_01_64.png	exact	icon_cash_item_wing_hglider_01_64.dds
 187060181	icon_cash_item_wing_shine03_64.png	exact	icon_cash_item_wing_shine03_64.dds
 187060182	icon_cash_item_wing_shine03_64.png	exact	icon_cash_item_wing_shine03_64.dds
+187099001	icon_item_feather02.png	exact	Icon_Item_Feather02.dds
 187100000	icon_item_cash_swimsuitsexy03_body_64.png	exact	icon_item_cash_swimsuitsexy03_body_64.dds
 187100001	icon_item_cash_swimsuitsexy03_body_64.png	exact	icon_item_cash_swimsuitsexy03_body_64.dds
 187100002	icon_item_cash_swimsuitsexy03_body_64.png	exact	icon_item_cash_swimsuitsexy03_body_64.dds
@@ -100310,6 +100324,10 @@ item_id	file	match	client_icon
 188054705	icon_item_box07.png	exact	icon_item_box07.dds
 188054706	icon_item_box07.png	exact	icon_item_box07.dds
 188054707	icon_item_box07.png	exact	icon_item_box07.dds
+188099001	icon_item_sack05.png	exact	icon_item_sack05.dds
+188099002	icon_item_pouch01.png	exact	Icon_Item_Pouch01.dds
+188099003	icon_item_pouch01.png	exact	Icon_Item_Pouch01.dds
+188099004	icon_item_pouch01.png	exact	Icon_Item_Pouch01.dds
 188100001	icon_item_book02.png	exact	icon_item_book02.dds
 188100002	icon_item_book02.png	exact	icon_item_book02.dds
 188100003	icon_item_book02.png	exact	icon_item_book02.dds

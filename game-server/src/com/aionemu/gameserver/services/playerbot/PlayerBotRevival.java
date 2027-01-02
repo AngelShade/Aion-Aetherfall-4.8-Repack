@@ -14,7 +14,8 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 public final class PlayerBotRevival {
  static final long DEATH_DELAY = 2500, REVIVE_DELAY = 2000, INSTANCE_REZ_GRACE = 12_000;
  static final long WORLD_SELF_REZ_DELAY = 12_000, WORLD_RELEASE_DELAY = 35_000, COMPANION_RELEASE_DELAY = 180_000;
- static final class State { volatile long death, recovery; }
+ static final class State { volatile long death, recovery;
+  volatile boolean rapidDeath; }
  private static final Map<Integer, State> STATES = new ConcurrentHashMap<>();
 
  /** True while an alive same-team actor is actively casting a resurrect skill/stone on this corpse. */
@@ -38,13 +39,25 @@ public final class PlayerBotRevival {
   if (bot.isPlayerBot()) STATES.computeIfAbsent(bot.getObjectId(), id -> new State()).recovery = System.currentTimeMillis();
  }
 
+ static boolean automaticRegroupReady(Player bot, long now) {
+  if (!bot.isDead()) return true;
+  State state = STATES.get(bot.getObjectId());
+  return state != null && state.death != 0 && state.recovery == 0 && !state.rapidDeath
+   && now - state.death >= DEATH_DELAY && !shouldWaitForResurrect(now - state.death, resurrectionInProgress(bot));
+ }
+
  static boolean ready(Player bot) {
   long now = System.currentTimeMillis();
   State state = STATES.get(bot.getObjectId());
   if (bot.isDead()) {
    if (state == null) { state = new State(); STATES.put(bot.getObjectId(), state); }
    // A second death during recovery starts a fresh death animation window.
-   if (state.death == 0 || state.recovery != 0) { state.death = now; state.recovery = 0; }
+   if (state.death == 0 || state.recovery != 0) {
+    // Repeated lethal landing during the resurrection animation: leave this
+    // corpse for explicit Summon, normal release or a real resurrection.
+    state.rapidDeath = state.recovery != 0 && now - state.recovery < REVIVE_DELAY;
+    state.death = now; state.recovery = 0;
+   }
    if (bot.getMoveController().isInMove()) bot.getMoveController().abortMove();
    if (now - state.death < DEATH_DELAY) return false;
    if (bot.getResStatus()) PlayerReviveService.skillRevive(bot);

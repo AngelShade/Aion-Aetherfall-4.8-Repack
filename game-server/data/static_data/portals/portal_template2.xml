@@ -384,6 +384,33 @@
 	<portal_use npc_id="701573">
 		<portal_path loc_id="6000710" />
 	</portal_use>
+	<portal_use npc_id="730439">
+		<portal_path loc_id="3003101" />
+	</portal_use>
+	<portal_use npc_id="730440">
+		<portal_path loc_id="3003102" />
+	</portal_use>
+	<portal_use npc_id="730458">
+		<portal_path loc_id="3003103" />
+	</portal_use>
+	<portal_use npc_id="730442">
+		<portal_path loc_id="3003105" />
+	</portal_use>
+	<portal_use npc_id="730436">
+		<portal_path loc_id="3003106" />
+	</portal_use>
+	<portal_use npc_id="730449">
+		<portal_path loc_id="3003111" />
+	</portal_use>
+	<portal_use npc_id="730448">
+		<portal_path loc_id="3003108" />
+	</portal_use>
+	<portal_use npc_id="730443">
+		<portal_path loc_id="3003109" />
+	</portal_use>
+	<portal_use npc_id="730444">
+		<portal_path loc_id="3003110" />
+	</portal_use>
 	<portal_use npc_id="730441">
 		<portal_path loc_id="3006104" />
 	</portal_use>
@@ -1046,6 +1073,12 @@
 	</portal_use>
 	<portal_use npc_id="730729">
 		<portal_path loc_id="6000713" />
+	</portal_use>
+	<portal_use npc_id="730393">
+		<portal_path loc_id="3002701" />
+	</portal_use>
+	<portal_use npc_id="730394">
+		<portal_path loc_id="3002702" />
 	</portal_use>
 	<portal_dialog npc_id="798378">
 		<portal_path dialog="1012" loc_id="3001000" race="ELYOS" err_group="1182" />
@@ -1868,6 +1901,13 @@
 	<portal_dialog npc_id="730543">
 		<portal_path dialog="10000" loc_id="6000216" race="ELYOS" />
 	</portal_dialog>
+	<!-- Muada's Trencher Entrance (Restored 4.7.5) -->
+	<portal_dialog npc_id="730451">
+		<portal_path dialog="10000" loc_id="3003100" min_level="56" />
+	</portal_dialog>
+	<portal_dialog npc_id="730489">
+		<portal_path dialog="10000" loc_id="3003800" />
+	</portal_dialog>
 	<!-- Steel Rose entrances (Restored 4.7.5) -->
 	<portal_dialog npc_id="801553">
 		<portal_path dialog="1012" loc_id="3010200" min_level="61" err_level="27" />
@@ -1890,6 +1930,12 @@
 	</portal_dialog>
 	<portal_dialog npc_id="804491">
 		<portal_path dialog="1012" loc_id="3010500" err_group="1097" min_level="60" err_level="27" />
+	</portal_dialog>
+	<portal_dialog npc_id="730377">
+		<portal_path dialog="10000" loc_id="3002600" />
+	</portal_dialog>
+	<portal_dialog npc_id="730383">
+		<portal_path dialog="10000" loc_id="3002700" />
 	</portal_dialog>
 	<portal_scroll name="LC1_RETURN_AREA_1">
 		<portal_path loc_id="1100100" race="ELYOS" />

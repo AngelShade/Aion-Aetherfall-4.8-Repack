@@ -100,6 +100,9 @@ public class ChantraDredgionInstance extends DredgionInstance {
 				break;
 		}
 		if (mostPlayerDamage == null) {
+			// A dead captain ends the match even if the damage owner has left.
+			if (npc.getNpcId() == 216886 && !instanceScore.isRewarded())
+				stopInstance(instanceScore.getRaceWithHighestPoints());
 			return;
 		}
 		Race race = mostPlayerDamage.getRace();

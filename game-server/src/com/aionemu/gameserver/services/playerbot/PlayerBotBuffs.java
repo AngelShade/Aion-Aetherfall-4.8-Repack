@@ -14,6 +14,8 @@ final class PlayerBotBuffs {
 	}
 	static boolean canAdd(PlayerClass casterClass, SkillTemplate next, List<SkillTemplate> active) {
 		for (var current : active) {
+			// Native EffectController upgrades the shared HP effect (150 > 110–115).
+			if (next.getSkillId() == 1756 && "CL_BLESSOFROCK".equals(current.getStack())) continue;
 			if (current.getSkillId() == next.getSkillId()
 				|| next.getStack() != null && !next.getStack().isEmpty() && next.getStack().equals(current.getStack())
 				|| next.getConflictId() != 0 && next.getConflictId() == current.getConflictId()) return false;

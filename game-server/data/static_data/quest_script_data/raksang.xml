@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<quest_scripts>
+	<item_collecting id="18707" start_npc_ids="799532" />
+	<item_collecting id="18711" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18713" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18715" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18717" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18719" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18721" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18723" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18725" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18727" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18729" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18731" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18733" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="18735" start_npc_ids="799531" end_npc_ids="799433" />
+	<item_collecting id="28707" start_npc_ids="799266" />
+	<item_collecting id="28711" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28713" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28715" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28717" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28719" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28721" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28723" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28725" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28727" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28729" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28731" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28733" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="28735" start_npc_ids="799531" end_npc_ids="799437" />
+	<item_collecting id="41560" start_npc_ids="205575" />
+	<item_collecting id="41561" start_npc_ids="205575" />
+	<monster_hunt id="18701" start_npc_ids="799434" />
+	<monster_hunt id="18702" start_npc_ids="799434" />
+	<monster_hunt id="18704" start_npc_ids="799433" />
+	<monster_hunt id="18705" start_npc_ids="799433" />
+	<monster_hunt id="28701" start_npc_ids="799434" />
+	<monster_hunt id="28702" start_npc_ids="799434" />
+	<monster_hunt id="28704" start_npc_ids="799437" />
+	<monster_hunt id="28705" start_npc_ids="799437" />
+	<monster_hunt id="41121" start_npc_ids="799434" aggro_start_npc_ids="217475 217647" />
+	<report_to id="18712" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18714" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18716" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18718" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18720" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18722" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18724" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18726" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18728" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18730" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18732" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18734" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="18736" start_npc_ids="799433" end_npc_ids="205591" />
+	<report_to id="28712" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28714" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28716" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28718" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28720" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28722" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28724" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28726" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28728" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28730" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28732" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28734" start_npc_ids="799437" end_npc_ids="205591" />
+	<report_to id="28736" start_npc_ids="799437" end_npc_ids="205591" />
+</quest_scripts>

@@ -28,7 +28,6 @@ public class IllusionMasterSharikAI extends AggressiveNpcAI implements HpPhases.
 	private final HpPhases hpPhases = new HpPhases(80);
 	private AtomicBoolean startedEvent = new AtomicBoolean(false);
 	private int position = 1;
-	private int percent = 100;
 	private Future<?> phaseTask;
 
 	public IllusionMasterSharikAI(Npc owner) {
@@ -86,14 +85,14 @@ public class IllusionMasterSharikAI extends AggressiveNpcAI implements HpPhases.
 
 						@Override
 						public void run() {
-							if (!isDead()) {
+							if (getOwner().isSpawned() && !isDead()) {
 								SkillEngine.getInstance().getSkill(getOwner(), 19901, 44, getOwner()).useNoAnimationSkill();
-								if (percent <= 50) {
+								if (getLifeStats().getHpPercentage() <= 50) {
 									ThreadPoolManager.getInstance().schedule(new Runnable() {
 
 										@Override
 										public void run() {
-											if (!isDead()) {
+											if (getOwner().isSpawned() && !isDead()) {
 												SkillEngine.getInstance().getSkill(getOwner(), 19903, 44, getOwner()).useNoAnimationSkill();
 											}
 										}

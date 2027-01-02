@@ -107,6 +107,9 @@ public class GSConfig {
 	@Property(key = "gameserver.web.public_url", defaultValue = "")
 	public static String WEB_PUBLIC_URL;
 
+	@Property(key = "gameserver.web.share", defaultValue = "")
+	public static String WEB_SHARE = "";
+
 	@Property(key = "gameserver.marketplace.port", defaultValue = "8091")
 	public static int MARKETPLACE_PORT;
 

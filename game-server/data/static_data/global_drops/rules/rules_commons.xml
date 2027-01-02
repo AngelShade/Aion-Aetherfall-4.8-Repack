@@ -579,6 +579,7 @@
 			<gd_map map_id="300160000" /><!-- Lower_Udas_Temple -->
 			<gd_map map_id="300170000" /><!-- Beshmundir_Temple -->
 			<gd_map map_id="320150000" /><!-- Padmarashkas_Cave -->
+			<gd_map map_id="300380000" /><!-- Muadas_Trencher -->
 			<gd_map map_id="300280000" /><!-- Rentus_Base -->
 			<gd_map map_id="300620000" /><!-- Occupied Rentus Base -->
 			<gd_map map_id="300590000" /><!-- Ophidan_Bridge -->
@@ -612,6 +613,8 @@
 			<gd_npc npc_id="216264" /><!-- Stormwing -->
 			<!-- Padmarashkas Cave -->
 			<gd_npc npc_id="218756" /><!-- Padmarashka -->
+			<!-- Muadas Trencher -->
+			<gd_npc npc_id="218782" /><!-- Empress Muada -->
 			<!-- Rentus Base -->
 			<gd_npc npc_id="218614" /><!-- Brigade General Vasharti -->
 			<!-- Occupied Rentus Base -->
@@ -812,6 +815,7 @@
 			<gd_map map_id="300160000" /><!-- Lower_Udas_Temple -->
 			<gd_map map_id="300170000" /><!-- Beshmundir_Temple -->
 			<gd_map map_id="320150000" /><!-- Padmarashkas_Cave -->
+			<gd_map map_id="300380000" /><!-- Muadas_Trencher -->
 			<gd_map map_id="300280000" /><!-- Rentus_Base -->
 			<gd_map map_id="300620000" /><!-- Occupied Rentus Base -->
 			<gd_map map_id="300590000" /><!-- Ophidan_Bridge -->
@@ -845,6 +849,8 @@
 			<gd_npc npc_id="216264" /><!-- Stormwing -->
 			<!-- Padmarashkas Cave -->
 			<gd_npc npc_id="218756" /><!-- Padmarashka -->
+			<!-- Muadas Trencher -->
+			<gd_npc npc_id="218782" /><!-- Empress Muada -->
 			<!-- Rentus Base -->
 			<gd_npc npc_id="218614" /><!-- Brigade General Vasharti -->
 			<!-- Occupied Rentus Base -->
@@ -950,6 +956,7 @@
 			<gd_map map_id="300160000" /><!-- Lower_Udas_Temple -->
 			<gd_map map_id="300170000" /><!-- Beshmundir_Temple -->
 			<gd_map map_id="320150000" /><!-- Padmarashkas_Cave -->
+			<gd_map map_id="300380000" /><!-- Muadas_Trencher -->
 			<gd_map map_id="300280000" /><!-- Rentus_Base -->
 			<gd_map map_id="300620000" /><!-- Occupied Rentus Base -->
 			<gd_map map_id="300590000" /><!-- Ophidan_Bridge -->
@@ -983,6 +990,8 @@
 			<gd_npc npc_id="216264" /><!-- Stormwing -->
 			<!-- Padmarashkas Cave -->
 			<gd_npc npc_id="218756" /><!-- Padmarashka -->
+			<!-- Muadas Trencher -->
+			<gd_npc npc_id="218782" /><!-- Empress Muada -->
 			<!-- Rentus Base -->
 			<gd_npc npc_id="218614" /><!-- Brigade General Vasharti -->
 			<!-- Occupied Rentus Base -->

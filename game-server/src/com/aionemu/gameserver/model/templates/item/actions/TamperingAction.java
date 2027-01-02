@@ -84,8 +84,13 @@ public class TamperingAction extends AbstractItemAction {
 				}
 				player.startCooldown(parentItem);
 
-				float temperingChance = calculateChance(player, targetItem);
-				if (Rnd.chance() < temperingChance) {
+				int fromLevel = targetItem.getTempering();
+				float temperingChance = com.aionemu.gameserver.services.BdoEnhanceService.isReady()
+					? com.aionemu.gameserver.services.BdoEnhanceService.previewChance(player, targetItem, "TEMPER", parentItem)
+					: calculateChance(player, targetItem);
+				boolean succeeded = Rnd.chance() < temperingChance;
+				boolean destroyed = false;
+				if (succeeded) {
 					setTemperingLevel(targetItem, player, targetItem.getTempering() + 1);
 					PacketSendUtility.sendPacket(player,
 						SM_SYSTEM_MESSAGE.STR_MSG_ITEM_AUTHORIZE_SUCCEEDED(targetItem.getL10n(), targetItem.getTempering()));
@@ -105,6 +110,7 @@ public class TamperingAction extends AbstractItemAction {
 				} else {
 					setTemperingLevel(targetItem, player, 0);
 					if (targetItem.getItemTemplate().getItemGroup() == ItemGroup.PLUME) {
+						destroyed = true;
 						PacketSendUtility.sendPacket(player, SM_SYSTEM_MESSAGE.STR_MSG_ITEM_AUTHORIZE_FAILED_TSHIRT(targetItem.getL10n()));
 						PacketSendUtility.broadcastPacketAndReceive(player,
 							new SM_ITEM_USAGE_ANIMATION(player.getObjectId(), parntObjectId, parentItemId, 0, USE_FAIL));
@@ -120,6 +126,10 @@ public class TamperingAction extends AbstractItemAction {
 
 					if (LoggingConfig.LOG_TAMPERING)
 						log.info("Player {} failed to tamper item {}({}).", player.getName(), targetItem.getItemId(), targetItem.getObjectId());
+				}
+				if (com.aionemu.gameserver.services.BdoEnhanceService.isReady()) {
+					com.aionemu.gameserver.services.BdoEnhanceService.recordNativeOutcome(player, targetItem, "TEMPER",
+						fromLevel, destroyed ? 0 : targetItem.getTempering(), succeeded, destroyed, temperingChance);
 				}
 			}
 

@@ -99,7 +99,7 @@ public final class PlayerBotConfig {
  }
  @Property(key = "gameserver.playerbots.pvp.enable", defaultValue = "true")
  public static boolean PVP_ENABLED = true;
- /** Bots count as real players for PvP kill credit, as killer or victim: Abyss kills, kill quests, AP/DP/XP and kill rewards. */
+ /** Bots count as real players for full PvP credit, as killer or victim: Abyss kills, AP/DP/XP, bounties and kill rewards. PvP kill quests are controlled independently by pvp.kill_quests. */
  @Property(key = "gameserver.playerbots.pvp.count_like_players", defaultValue = "true")
  public static boolean PVP_COUNT_LIKE_PLAYERS = true;
  @Property(key = "gameserver.playerbots.pvp.start_fights_percent", defaultValue = "35")

@@ -4,6 +4,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.utils.PositionUtil;
+import com.aionemu.gameserver.world.WorldMapInstance;
+import com.aionemu.gameserver.world.WorldMapType;
 
 /** Follow completed owner teleports, including teleports within one map. */
 public final class PlayerBotTravel {
@@ -12,6 +14,8 @@ public final class PlayerBotTravel {
  private static final java.util.Set<Integer> WAITING=ConcurrentHashMap.newKeySet();
  private record PortalPass(int map,int instance,int npc,float x,float y,float z,long expires) {}
  private static final Map<Integer,PortalPass> DREDGION_PASSES=new ConcurrentHashMap<>();
+ private record InstancePortalPass(WorldMapInstance instance,long expires) {}
+ private static final Map<Integer,InstancePortalPass> INSTANCE_PORTAL_PASSES=new ConcurrentHashMap<>();
  static boolean jumped(Position previous,Position current,float speed) {
   if(previous==null || previous.map()!=current.map() || previous.instance()!=current.instance())return false;
   long elapsed=current.time()-previous.time();if(elapsed<0 || elapsed>10000)return false;
@@ -23,11 +27,39 @@ public final class PlayerBotTravel {
   if(PlayerBotRecall.dredgionRecallBlocked(PlayerBotDredgion.aboard(bot),PlayerBotTransfers.different(owner,bot),PlayerBotDredgion.started(bot))){close(session);return false;}
   Position current=new Position(owner.getWorldId(),owner.getInstanceId(),new PlayerBotNavigation.Point(owner.getX(),owner.getY(),owner.getZ()),System.currentTimeMillis());
   Position previous=POSITIONS.put(bot.getObjectId(),current);
+  InstancePortalPass portalPass=INSTANCE_PORTAL_PASSES.get(bot.getObjectId());
+  if(portalPass!=null && (current.time()>=portalPass.expires() || owner.getWorldMapInstance()!=portalPass.instance()
+   || bot.getWorldMapInstance()!=portalPass.instance() || !session.followsPortal())){
+   INSTANCE_PORTAL_PASSES.remove(bot.getObjectId(),portalPass);portalPass=null;
+  }
+  if(portalPass!=null){
+   if(owner.getController().isInCombat() || bot.getController().isInCombat())return false;
+   if(PlayerBotService.getInstance().relocate(session)){
+    INSTANCE_PORTAL_PASSES.remove(bot.getObjectId(),portalPass);WAITING.remove(bot.getObjectId());return true;
+   }
+  }
   if(PlayerBotPartyBehavior.catchUp(session))return true;
   if(jumped(previous,current,owner.getGameStats().getMovementSpeedFloat()))WAITING.add(bot.getObjectId());
   if(!WAITING.contains(bot.getObjectId()) || owner.getController().isInCombat() || bot.getController().isInCombat())return false;
   if(PlayerBotService.getInstance().relocate(session)){WAITING.remove(bot.getObjectId());return true;}
   return false;
+ }
+ /** Follow a completed native portal use between separate floors of the same instance. */
+ public static void observeInstancePortal(Player owner, Npc portal) {
+  if (portal == null || portal.getWorldMapInstance() != owner.getWorldMapInstance()
+    || !isInstanceCompanionPortal(owner.getWorldId(), portal.getNpcId())) return;
+  var pass = new InstancePortalPass(owner.getWorldMapInstance(), System.currentTimeMillis() + 15000);
+  for (Player bot : PlayerBotTeams.members(owner)) {
+   if (bot == owner || !bot.isPlayerBot() || bot.getWorldMapInstance() != pass.instance()
+     || !PositionUtil.isInRange(bot, portal, 35)) continue;
+   var session = PlayerBotService.getInstance().currentActor(bot);
+   if (session != null && session.owner() == owner) INSTANCE_PORTAL_PASSES.put(bot.getObjectId(), pass);
+  }
+ }
+
+ static boolean isInstanceCompanionPortal(int map, int npc) {
+  return map == WorldMapType.RAKSANG.getId() && (npc == 730448 || npc == 730449)
+    || map == WorldMapType.ARGENT_MANOR.getId() && (npc == 730393 || npc == 730394);
  }
  public static void observeDredgionPortal(Player owner,Npc portal) {
   if(owner.isPlayerBot() || !PlayerBotDredgion.aboard(owner) || portal==null
@@ -77,6 +109,6 @@ public final class PlayerBotTravel {
  public static void summonAll(java.util.List<PlayerBotSession> sessions) {
   PlayerBotSummonPolicy.request();PlayerBotSummonPolicy.regroup(java.util.List.copyOf(sessions));
  }
- static void close(PlayerBotSession session){POSITIONS.remove(session.bot().getObjectId());WAITING.remove(session.bot().getObjectId());}
+ static void close(PlayerBotSession session){POSITIONS.remove(session.bot().getObjectId());WAITING.remove(session.bot().getObjectId());INSTANCE_PORTAL_PASSES.remove(session.bot().getObjectId());}
  private PlayerBotTravel() {}
 }

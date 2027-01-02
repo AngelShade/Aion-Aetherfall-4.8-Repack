@@ -7,7 +7,10 @@ import com.aionemu.gameserver.geoEngine.collision.IgnoreProperties;
 import com.aionemu.gameserver.geoEngine.math.Vector3f;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
+import com.aionemu.gameserver.model.gameobjects.StaticDoor;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
+import com.aionemu.gameserver.model.templates.staticdoor.StaticDoorState;
+import com.aionemu.gameserver.services.StaticDoorService;
 import com.aionemu.gameserver.utils.PositionUtil;
 import com.aionemu.gameserver.world.geo.GeoService;
 import com.aionemu.gameserver.configs.main.PlayerBotConfig;
@@ -36,6 +39,7 @@ final class PlayerBotNavigation {
 	private Point observedPosition;
 	private int observedWorld,observedInstance;
 	private long physicalProgressAt;
+	private long nextRaksangDoorCheck;
 	private volatile int routeWorld, routeInstance;
 	private static final PlayerBotNavigationBudget TERRAIN = new PlayerBotNavigationBudget(
 		PlayerBotConfig.TERRAIN_BUDGET_MS,PlayerBotConfig.TERRAIN_SLICE_MS,PlayerBotConfig.TERRAIN_WORKERS);
@@ -1050,6 +1054,8 @@ final class PlayerBotNavigation {
 			routeFailure=true;status="destination is off the warden's beat";return false;
 		}
 		if(!bot.isFlying()){
+			if (bot instanceof Player player && player.getWorldId() == 300310000)
+				openRaksangEntranceDoor(player, goal, now);
 			double escapeDistance=PositionUtil.getDistance(bot,targetX,targetY,targetZ);
 			if(escapeDistance>=0.15){
 				// A goal that has already thrown this bot off a ledge twice is not reachable from here.
@@ -1464,9 +1470,30 @@ final class PlayerBotNavigation {
 		return xy<=DREDGION_RAMP_MAX_XY && at.y()>=240f && at.y()<=335f && at.z()>=398f && at.z()<=424f
 			&& Math.abs(goal.z()-at.z())>=0.5f;
 	}
+	private void openRaksangEntranceDoor(Player player, Point goal, long now) {
+		// Door 104 is the clickable, keyless jail door before the first seal.
+		// The seal barriers and boss doors still require their native objectives.
+		if (now < nextRaksangDoorCheck || !PositionUtil.isInRange(player, 825.378f, 867.146851f, 1209.82178f, 5))
+			return;
+		nextRaksangDoorCheck = now + 1000;
+		var object = player.getWorldMapInstance().getObjectByStaticId(104);
+		if (object instanceof StaticDoor door && !door.isOpen() && PositionUtil.isInRange(player, door, 5)
+			&& door.getObjectTemplate().getKeyId() == 0
+			&& door.getStates().contains(StaticDoorState.CLICKABLE)
+			&& PositionUtil.getDistance(door, goal.x(), goal.y(), goal.z()) < PositionUtil.getDistance(player, goal.x(), goal.y(), goal.z()))
+			StaticDoorService.getInstance().openStaticDoor(player, 104);
+	}
+
 	/** Runs ahead of all planning, so it holds no matter which layer has the bot stuck. */
 	private boolean ledgeEscape(Point at,Point goal,double goalDistance,long now) {
 		if(!(bot instanceof Player player) || !(player.getMoveController() instanceof com.aionemu.gameserver.controllers.movement.PlayerBotMoveController mover))return false;
+		// Walls and closed gates separate stacked rooms in Raksang. An unplanned
+		// descent leaves the party on a different floor from its walking goal.
+		if (player.getWorldId() == 300310000 && goal.z() >= at.z() - 2.5f) {
+			clearLeapSearch();
+			ledgeStall.clear();
+			return false;
+		}
 		boolean dredgion=PlayerBotBattlegroundPlay.aboardAny(player);
 		if(PlayerBotDredgion.aboard(player) && suppressDredgionRampLedgeEscape(at,goal)) {
 			clearLeapSearch();

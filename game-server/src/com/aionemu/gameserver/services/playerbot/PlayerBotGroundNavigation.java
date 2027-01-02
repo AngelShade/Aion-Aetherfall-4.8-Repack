@@ -3,18 +3,29 @@ package com.aionemu.gameserver.services.playerbot;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.geoEngine.bounding.BoundingBox;
 import com.aionemu.gameserver.geoEngine.collision.*;
 import com.aionemu.gameserver.geoEngine.math.*;
 import com.aionemu.gameserver.geoEngine.models.GeoMap;
 import com.aionemu.gameserver.geoEngine.scene.*;
 import com.aionemu.gameserver.geoEngine.scene.DespawnableNode.DespawnableType;
+import com.aionemu.gameserver.model.geometry.Area;
+import com.aionemu.gameserver.world.WorldMapType;
 
 /** Bot-only ground probes. Door state is read on every probe, never inferred from combat or a map ID. */
 public final class PlayerBotGroundNavigation {
 	private record DoorPair(DespawnableNode closed, DespawnableNode opened) {}
 	private static final Map<GeoMap, Map<Geometry, DoorPair>> DOORS = new ConcurrentHashMap<>();
 	private static final float STEP = 0.35f;
+
+	private static final class WatchersNexus {
+		private static final Area AREA = DataManager.ZONE_DATA.getZones(WorldMapType.BESHMUNDIR_TEMPLE.getId()).stream()
+			.filter(zone -> zone.getZoneTemplate().getName().equals("WATCHERS_NEXUS_300170000"))
+			.map(zone -> zone.getArea())
+			.findFirst()
+			.orElse(null);
+	}
 	/** Ground under a walking step. A sample that lands on a surface too steep to stand on (a rock edge, a crease
 	 * in the terrain) used to count as "no floor" and stopped the walk, although the walking map and a player both
 	 * cross it: measured 16 Nov 2026, 56 of 62 such stops on Poeta, Morheim and Verteron routes were this. The
@@ -201,8 +212,17 @@ public final class PlayerBotGroundNavigation {
 	/** A surface below the terrain heightmap is only valid inside a roofed cave or building, never on a buried prop foundation. */
 	static boolean enclosedBelowTerrain(GeoMap map, int instance, float x, float y, float z) {
 		if (map == null || !map.hasTerrain() || !Float.isFinite(z)) return true;
+		// In group Raksang the open shaft and authored rooms extend below the
+		// outdoor heightmap. A missing roof does not invalidate their physical floor.
+		// Walking and landing still require local support and clear body rays.
+		if (map.getMapId() == WorldMapType.RAKSANG.getId()) return true;
 		float terrainZ = map.getTerrainZ(x, y);
 		if (!Float.isFinite(terrainZ) || z >= terrainZ - 0.3f) return true;
+		// Ahbana's room and stairs are authored over 200 m below the heightmap.
+		// Keep their collision floor eligible even where the roof probe misses it.
+		if (map.getMapId() == WorldMapType.BESHMUNDIR_TEMPLE.getId() && DataManager.ZONE_DATA != null
+			&& WatchersNexus.AREA != null && WatchersNexus.AREA.isInside3D(x, y, z))
+			return true;
 		for (float[] offset : new float[][]{{0, 0}, {1.5f, 0}, {-1.5f, 0}, {0, 1.5f}, {0, -1.5f}}) {
 			float px = x + offset[0], py = y + offset[1];
 			float tZ = offset[0] == 0 && offset[1] == 0 ? terrainZ : map.getTerrainZ(px, py);

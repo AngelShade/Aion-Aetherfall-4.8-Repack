@@ -46,6 +46,8 @@ public final class PlayerBotRecovery {
    var party=service.companions(owner);
    if(party.isEmpty() || !WAITING.contains(owner.getObjectId()) && party.stream().anyMatch(member->!member.bot().isDead()))return;
    if(party.stream().anyMatch(member->!service.current(member) || PlayerBotBattlegroundPlay.aboardAny(member.bot()) || !ready(member)))return;
+   long decisionTime=System.currentTimeMillis();
+   if(party.stream().anyMatch(member->!PlayerBotRevival.automaticRegroupReady(member.bot(),decisionTime)))return;
    // A refused summon (no safe spot beside the owner yet) is a normal answer, not an AI error: three of those in a
    // row used to dismiss the companion. The wipe stays pending and the next decision asks again.
    try{PlayerBotSummonPolicy.regroup(party);}

@@ -3,6 +3,7 @@ package com.aionemu.gameserver.model.templates.staticdoor;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
+import jakarta.xml.bind.annotation.XmlList;
 import jakarta.xml.bind.annotation.XmlType;
 
 import com.aionemu.gameserver.model.templates.VisibleObjectTemplate;
@@ -26,6 +27,14 @@ public class StaticDoorTemplate extends VisibleObjectTemplate {
 	private float z;
 	@XmlAttribute(name = "state")
 	private int state;
+
+	@XmlList
+	@XmlAttribute(name = "closed_bounds")
+	private float[] closedBounds;
+
+	public float[] getClosedBounds() {
+		return closedBounds;
+	}
 
 	public int getId() {
 		return id;

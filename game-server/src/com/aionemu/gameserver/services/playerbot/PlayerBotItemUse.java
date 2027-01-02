@@ -125,6 +125,8 @@ public final class PlayerBotItemUse {
       }
      }
      bot.getMoveController().abortMove();
+     if (bot.isProtectionActive())
+      bot.getController().stopProtectionActiveTask();
      bot.getObserveController().notifyItemuseObservers(item);
      for (var action : actions) {
       if (action instanceof SkillUseAction sua) {

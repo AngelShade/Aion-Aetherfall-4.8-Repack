@@ -43,11 +43,18 @@ public final class PlayerBotFormation {
    float y=attempt==0?point.y():owner.getY()+(float)(Math.sin(angle+(attempt-1)*Math.PI/4)*1.2);
    var reached=geo.findGroundMovementCollision(owner.getWorldId(),owner.getInstanceId(),owner.getX(),owner.getY(),owner.getZ(),x,y,owner.getZ());
    if(reached!=null && Float.isFinite(reached.x) && Float.isFinite(reached.y) && Float.isFinite(reached.z)
+    && onOwnerFloor(owner,reached)
     && Math.hypot(reached.x-owner.getX(),reached.y-owner.getY())>=.6
     && owner.getWorldMapInstance().getRegion(reached.x,reached.y,reached.z)!=null)
     return new PlayerBotNavigation.Point(reached.x,reached.y,reached.z);
   }
   return new PlayerBotNavigation.Point(owner.getX(),owner.getY(),owner.getZ());
+ }
+ static boolean onOwnerFloor(Player owner,com.aionemu.gameserver.geoEngine.math.Vector3f ground) {
+  // The ground solver may recover buried coordinates onto the outdoor heightmap.
+  // Formation slots and portal arrivals must stay on the leader's floor.
+  double planar=Math.hypot(ground.x-owner.getX(),ground.y-owner.getY());
+  return Math.abs(ground.z-owner.getZ())<=Math.max(2,planar+1);
  }
  static boolean needsFollow(Player owner,Player bot,int slot) {
   return needsFollow(owner,bot,destination(owner,bot,slot));

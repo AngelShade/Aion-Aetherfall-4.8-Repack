@@ -929669,6 +929669,9 @@
 		<uselimits usedelay="79200000" usedelayid="126"/>
 	</item_template>
 	<item_template id="188600276" name="Muada's Trencher Bonus Entry Scroll" level="57" cName="world_cash_scroll_init_coolt_IDLDF4A_Raid_01_bind" casting_delay="1000" mask="12360" max_stack_count="100" quality="COMMON" price="5" restrict="57 57 57 57 57 57 57 57 57 57 57 57 57 57 57 57 57" desc="797864" activate_target="STANDALONE" activate_count="1000">
+		<actions>
+			<instancetimeclear sync_ids="62"/>
+		</actions>
 		<uselimits usedelay="79200000" usedelayid="130"/>
 	</item_template>
 	<item_template id="188600277" name="Elementis Forest Bonus Entry Scroll" level="57" cName="world_cash_scroll_init_coolt_IDElemental_1_02_bind" casting_delay="1000" mask="12360" max_stack_count="100" quality="COMMON" price="5" desc="798470" activate_target="STANDALONE" activate_count="1000">

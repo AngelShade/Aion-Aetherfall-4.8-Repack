@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<quest_scripts xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="quest_script_data.xsd">
+	<!-- Restored 4.7.5 Muada's Trencher quests (Betios 205766 / Empress Muada 218782) -->
+	<monster_hunt id="41119" start_npc_ids="205766" />
+	<monster_hunt id="41125" start_npc_ids="205766" aggro_start_npc_ids="218782" />
+</quest_scripts>

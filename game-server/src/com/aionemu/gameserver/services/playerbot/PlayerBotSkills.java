@@ -43,6 +43,9 @@ public final class PlayerBotSkills {
 			}
 		}
 		unstacked.addAll(bestByStack.values());
+		// Different stacks, but effect 916601 makes these mutually exclusive.
+		if (unstacked.stream().anyMatch(e -> e.template().getSkillId() == 1756))
+			unstacked.removeIf(e -> "CL_BLESSOFROCK".equals(e.template().getStack()));
 		unstacked.sort(java.util.Comparator.comparingInt(e -> e.template().getSkillId()));
 		return List.copyOf(unstacked);
 	}

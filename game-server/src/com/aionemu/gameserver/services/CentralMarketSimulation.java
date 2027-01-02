@@ -14,10 +14,31 @@ final class CentralMarketSimulation {
 	static final int ACCOUNT = 0;
 	private static final Map<Integer,ItemTemplate> REQUESTS=new java.util.concurrent.ConcurrentHashMap<>();
 	private static final Set<Integer> CREATED=java.util.concurrent.ConcurrentHashMap.newKeySet();
+	private static final Map<String,Long> VIEWED_VARIANTS=new java.util.concurrent.ConcurrentHashMap<>();
+	private static final long VIEWED_TTL_MS=10*60_000L;
+	private static final int VIEWED_CAP=4096;
 	private CentralMarketSimulation() {}
 	static final int SLOW_REFRESH_MULTIPLIER = 12;
 	static final int SLOW_ASK_CHANCE_PERCENT = 30;
 	static final int SLOW_BID_CHANCE_PERCENT = 35;
+
+	static void markViewed(String variant) {
+		if(!CentralMarketSimulationConfig.ENABLED || variant==null || variant.isBlank()) return;
+		if(VIEWED_VARIANTS.size()>=VIEWED_CAP && !VIEWED_VARIANTS.containsKey(variant)) return;
+		VIEWED_VARIANTS.put(variant,System.currentTimeMillis()+VIEWED_TTL_MS);
+	}
+	static void collectViewedDue(Set<String> keys,long now,int limit) {
+		int added=0;
+		for(var it=VIEWED_VARIANTS.entrySet().iterator();it.hasNext();) {
+			var e=it.next();
+			if(e.getValue()<=now) { it.remove(); continue; }
+			if(added<limit && keys.add(e.getKey())) added++;
+		}
+	}
+	static boolean isDue(Connection c,String key,long now) throws SQLException {
+		Map<String,Object> due=row(c,"SELECT next_refresh FROM central_market_simulation WHERE variant=?",key);
+		return due==null || lng(due,"next_refresh")<=now;
+	}
 
 	static boolean isSlowSimulated(ItemTemplate t){return t!=null && !com.aionemu.gameserver.services.trade.MarketPolicy.generated(t);}
 	static boolean supplyEligible(ItemTemplate t){return eligible(t) && t.getExpireTime()==0 && !com.aionemu.gameserver.services.trade.MarketPolicy.excluded(t) && (t.getAcquisition()==null || t.getAcquisition().getRequiredAp()==0);}
@@ -162,11 +183,23 @@ final class CentralMarketSimulation {
 			}
 			reuse.executeBatch();insert.executeBatch();
 		}
+		// Immediately remove unreferenced excess virtual quotes instead of accumulating dead CANCELLED rows.
+		if(existing.size()>quotes.size()) {
+			StringBuilder extras=new StringBuilder();
+			for(int i=quotes.size();i<existing.size();i++) {
+				if(extras.length()>0) extras.append(',');
+				extras.append(lng(existing.get(i),"id"));
+			}
+			update(c,"DELETE o FROM central_market_orders o WHERE o.account_id=0 AND o.state='CANCELLED' AND o.id IN ("+extras+")"
+				+" AND NOT EXISTS (SELECT 1 FROM central_market_trades t WHERE t.buy_order=o.id)"
+				+" AND NOT EXISTS (SELECT 1 FROM central_market_trades t WHERE t.sell_order=o.id)");
+		}
 		long min = Math.max(5,CentralMarketSimulationConfig.REFRESH_MIN_SECONDS);
 		long max = Math.max(min,Math.min(86400,CentralMarketSimulationConfig.REFRESH_MAX_SECONDS));
 		min = Math.min(min,max);
 		long delay = random.nextLong(min,max+1) * 1000L * 3000 / Math.max(300,Math.min(30000,CentralMarketSimulationConfig.POPULATION));
 		update(c,"INSERT INTO central_market_simulation VALUES(?,?) ON DUPLICATE KEY UPDATE next_refresh=VALUES(next_refresh)",key,now+refreshDelayMillis(slow,delay));
+		CentralMarketBrowse.markVariantDirty(key);
 	}
 
 	private record Quote(String side,long price,long count) {}

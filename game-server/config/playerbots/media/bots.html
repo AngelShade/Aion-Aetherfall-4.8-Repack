@@ -45,6 +45,7 @@
   <section id="roster-characters" role="tabpanel" aria-labelledby="roster-tab-characters">
     <div class="filters collection-filters"><div class="search-field"><label for="roster-search">Search companions <kbd>/</kbd></label><input id="roster-search" type="search" placeholder="Search companions&hellip;" autocomplete="off"><button id="roster-search-clear" type="button" class="quiet search-clear" title="Clear search" aria-label="Clear search">&times;</button></div><div><label for="roster-class">Class</label><select id="roster-class"><option value="all">All classes</option></select></div><div><label for="roster-rank">Combat rank</label><select id="roster-rank"><option value="all">All ranks</option><option value="POOR">Poor</option><option value="ORDINARY">Ordinary</option><option value="GOOD">Good</option><option value="GREAT">Great</option><option value="EXCELLENT">Excellent</option></select></div><div><label for="roster-rarity">Auto-equip</label><select id="roster-rarity"><option value="all">All rarities</option><option value="POOR">Poor</option><option value="ORDINARY">Ordinary</option><option value="GOOD">Good</option><option value="GREAT">Great</option><option value="EXCELLENT">Excellent</option></select></div></div>
     <div class="collection-toolbar"><p id="roster-results" class="hint collection-results" aria-live="polite"></p><div class="collection-arrange"><label for="roster-filter">Show</label><select id="roster-filter"><option value="all">All companions</option><option value="available">Available to recruit</option><option value="active">Active party</option><option value="tickets">Ticket Recruits</option><option value="generated">Temporary Bots</option><option value="saved">Saved bots</option><option value="characters">Account characters</option></select><label for="roster-sort">Sort</label><select id="roster-sort"><option value="name">Name</option><option value="level">Highest level</option><option value="class">Class</option><option value="rarity">Gear rarity</option><option value="rank">Combat rank</option></select></div></div>
+    <p id="roster-faction-note" class="hint" style="display:none"></p>
     <div id="mail-alt-panel"></div><div id="roster" class="roster-grid collection-grid" aria-label="Companion cards"></div><div class="pagination"><span class="collection-capacity">Unlimited saved collection</span><button id="roster-prev" type="button" class="quiet">&#8249;</button><span id="roster-page"></span><button id="roster-next" type="button" class="quiet">&#8250;</button></div>
   </section>
   <section id="roster-presets" role="tabpanel" aria-labelledby="roster-tab-presets" style="display:none"><p class="hint">Recruit missing members together. Existing companions and human party members stay.</p><div id="saved-parties" class="preset-cards"></div></section>
@@ -84,6 +85,6 @@
   </div>
 </section>
 <script src="/market/media/af-i18n.js?v=1"></script>
-<script src="/market/companions/media/bots.js?v=20261225-p2"></script>
+<script src="/market/companions/media/bots.js?v=20270102-faction"></script>
 </body>
 </html>

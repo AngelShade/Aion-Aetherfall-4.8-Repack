@@ -645,6 +645,9 @@
   }
 
   function rosterIdentity(character) { var parts = []; if (character.level != null) parts.push('Level ' + character.level); if (character.playerClass) parts.push(label(character.playerClass)); return parts.join(' ') || (character.generated ? 'Temporary Bot' : 'Account character'); }
+  function factionName(race) { return race === 'ELYOS' ? tr('Elyos') : race === 'ASMODIANS' ? tr('Asmodian') : ''; }
+  function otherFactionName(race) { return race === 'ELYOS' ? tr('Asmodian') : race === 'ASMODIANS' ? tr('Elyos') : ''; }
+  function isOtherFaction(character) { return !!(character && character.race && state && state.ownerRace && character.race !== state.ownerRace); }
 
   function activeBot(id) { for (var i = 0; state && i < state.active.length; i++) if (String(state.active[i].id) === String(id)) return state.active[i]; return null; }
 
@@ -706,8 +709,8 @@
     var keys = Object.keys(value).sort(); for (i = 0; i < keys.length; i++) out.push(JSON.stringify(keys[i]) + ':' + canon(value[keys[i]]));
     return '{' + out.join(',') + '}';
   }
-  var VIEW_KEYS = { party: ['active', 'team', 'teamKind', 'recruitRemaining', 'limit', 'enabled', 'generatedEnabled', 'ownerBagLoaded', 'ownerBag', 'ownerKinah', 'movable', 'companionMovable', 'collectionRenown', 'benefits', 'recycleQuote', 'recyclingEnabled', 'recycleReceivers', 'roles', 'owner'],
-    roster: ['roster', 'rosterTotal', 'rosterPage', 'presets', 'savedBots', 'presetLimit', 'recruitRemaining', 'enabled', 'generatedEnabled', 'recyclingEnabled', 'recycleReceivers', 'ownerBagLoaded', 'ownerBag', 'ownerKinah', 'roles'],
+  var VIEW_KEYS = { party: ['active', 'team', 'teamKind', 'recruitRemaining', 'limit', 'enabled', 'generatedEnabled', 'ownerBagLoaded', 'ownerBag', 'ownerKinah', 'movable', 'companionMovable', 'collectionRenown', 'benefits', 'recycleQuote', 'recyclingEnabled', 'recycleReceivers', 'roles', 'owner', 'ownerRace'],
+    roster: ['roster', 'rosterTotal', 'rosterPage', 'presets', 'savedBots', 'presetLimit', 'presetCountTotal', 'otherFactionPresets', 'otherFactionCount', 'ownerRace', 'recruitRemaining', 'enabled', 'generatedEnabled', 'recyclingEnabled', 'recycleReceivers', 'ownerBagLoaded', 'ownerBag', 'ownerKinah', 'roles'],
     create: ['classes', 'startingClasses', 'creationJourney', 'generatedCount', 'freeGeneratedCount', 'generatedLimit', 'enabled', 'generatedEnabled', 'generatedRandomLooks', 'recruitRemaining', 'tickets'],
     quests: ['active', 'quests', 'helpRequest', 'helpRequests', 'helpMax', 'helpPosts'] };
   function viewPrint(result) {
@@ -928,10 +931,11 @@
 
       var card = node('article', null, 'bot'), head = node('div', null, 'bot-header'), headTop = node('div', null, 'bot-top'), headId = node('div'); headerArt(head,character); head.appendChild(crest(character.playerClass, character.generated ? 'support' : null)); headId.appendChild(node('p', tr('ROSTER COMPANION'), 'eyebrow')); headId.appendChild(node('h3', character.name)); headId.appendChild(node('p', rosterIdentity(character), 'badge')); headTop.appendChild(headId); head.appendChild(headTop); card.appendChild(head);
 
-      var body = node('div', null, 'bot-body'); body.appendChild(node('h3', character.generated ? originLabel(true, false, character.growth) : tr('Account character'))); body.appendChild(node('p', !character.ready ? tr('Creation is pending.') : character.reserved ? tr('This character is active or saving and cannot currently be recruited.') : tr('This character is offline and in your roster.'), 'hint'));
+      var wrongFaction = isOtherFaction(character);
+      var body = node('div', null, 'bot-body'); body.appendChild(node('h3', character.generated ? originLabel(true, false, character.growth) : tr('Account character'))); body.appendChild(node('p', wrongFaction ? factionName(character.race) + ' companions can only be summoned by ' + factionName(character.race) + ' characters.' : !character.ready ? tr('Creation is pending.') : character.reserved ? tr('This character is active or saving and cannot currently be recruited.') : tr('This character is offline and in your roster.'), 'hint'));
 
       if (botTab === 'care' && subTabs.care === 'recycle' && ticketRecruit(character.growth)) renderRecycling(subPanel(body,'recycle',tr('Recycle a ticket recruit')), character);
-      else { body.appendChild(node('p', character.recruitmentEnabled === false ? tr('Temporary Bot recruitment is disabled by this server. Your saved companion and progress are kept.') : tr('Recruit this companion to view their live equipment, quests, orders and care settings.'), 'hint')); button(body, tr('Recruit companion'), { action: 'recruit', name: character.name }, !state.enabled || character.recruitmentEnabled === false || character.reserved || !character.ready || !(state.recruitRemaining > 0), 'primary'); }
+      else { body.appendChild(node('p', wrongFaction ? factionName(character.race) + ' companions can only be summoned by ' + factionName(character.race) + ' characters.' : character.recruitmentEnabled === false ? tr('Temporary Bot recruitment is disabled by this server. Your saved companion and progress are kept.') : tr('Recruit this companion to view their live equipment, quests, orders and care settings.'), 'hint')); button(body, tr('Recruit companion'), { action: 'recruit', name: character.name }, wrongFaction || !state.enabled || character.recruitmentEnabled === false || character.reserved || !character.ready || !(state.recruitRemaining > 0), 'primary'); }
       localButton(body, tr('Back to roster'), function () { showView('roster'); }, 'secondary'); card.appendChild(body); detailPanel.appendChild(card);
 
     } else { var empty = node('div', null, 'empty'); empty.appendChild(node('h3', tr('Your next adventure starts with a party'))); empty.appendChild(node('p', tr('Recruit an existing character or create a Temporary Bot. Select them here to manage orders, equipment and quests.'))); localButton(empty, tr('Browse your roster'), function () { showView('roster'); }, 'primary'); detailPanel.appendChild(empty); }
@@ -973,11 +977,12 @@
     parent.appendChild(chip);
   }
   function renderPresets() {
-    var parent = byId('saved-parties'), presets = state.presets || []; clear(parent);
-    var head = node('div', null, 'preset-summary'); head.appendChild(node('span', presets.length + ' / ' + (state.presetLimit || 20) + ' saved parties', 'status-pill'));
+    var parent = byId('saved-parties'), presets = state.presets || [], otherPresets = state.otherFactionPresets || 0, totalPresets = state.presetCountTotal != null ? state.presetCountTotal : presets.length; clear(parent);
+    var head = node('div', null, 'preset-summary'); head.appendChild(node('span', totalPresets + ' / ' + (state.presetLimit || 20) + ' saved parties', 'status-pill'));
     head.appendChild(node('span', tr('Save your current party from the Party tab. Edit a saved party to rename it, change roles and orders, or add and remove members.'), 'hint'));
+    if (otherPresets > 0 && state.ownerRace) head.appendChild(node('span', otherPresets + ' ' + otherFactionName(state.ownerRace) + (otherPresets === 1 ? ' saved party is' : ' saved parties are') + ' hidden while playing an ' + factionName(state.ownerRace) + ' character.', 'hint'));
     parent.appendChild(head);
-    if (!presets.length) { parent.appendChild(node('p', tr('No saved parties yet. You can mix player-owned alts and Temporary Bots.'), 'empty')); return; }
+    if (!presets.length) { parent.appendChild(node('p', otherPresets > 0 && state.ownerRace ? 'No ' + factionName(state.ownerRace) + ' saved parties yet. Your ' + otherPresets + ' ' + otherFactionName(state.ownerRace) + (otherPresets === 1 ? ' saved party is' : ' saved parties are') + ' only available on ' + otherFactionName(state.ownerRace) + ' characters.' : tr('No saved parties yet. You can mix player-owned alts and Temporary Bots.'), 'empty')); return; }
     if (presetEdit) { var still = false; for (var k = 0; k < presets.length; k++) if (presets[k].id === presetEdit.id) still = true; if (!still) presetEdit = null; }
     for (var i = 0; i < presets.length; i++) (function (preset) {
       var editing = presetEdit && presetEdit.id === preset.id, members = editing ? presetEdit.members : preset.members;
@@ -1052,6 +1057,7 @@
 
   function cardStatus(character, live) {
     return live ? live.closing ? 'Saving progress' : live.dead ? 'Awaiting resurrection' : 'In your party' :
+      isOtherFaction(character) ? factionName(character.race) + ' only' :
       !character.ready ? 'Creation pending' : character.reserved ? 'Active or saving' : 'Available';
   }
 
@@ -1157,7 +1163,8 @@
     cardMetric(metrics,'Build',cardBuild(live));
     if (ticketRecruit(character.growth)) { cardTier(metrics,'Gear rarity',character.growth.rarity); cardTier(metrics,'Combat rank',character.growth.rank); }
     identity.appendChild(metrics);
-    var stateLine = node('span',cardStatus(character,live),'collection-status' + (!live && character.ready && !character.reserved ? ' available' : ''));
+    var wrongFaction = isOtherFaction(character);
+    var stateLine = node('span',cardStatus(character,live),'collection-status' + (!live && !wrongFaction && character.ready && !character.reserved ? ' available' : ''));
     identity.appendChild(stateLine); identity.appendChild(node('span',tr('Click to flip \u203a'),'collection-flip-hint')); front.appendChild(identity);
 
     var back = node('div',null,'collection-back'); back.id = 'card-back-' + id;
@@ -1172,11 +1179,11 @@
       content.appendChild(node('p','Build: ' + cardBuild(live),'collection-config'));
     } else content.appendChild(node('p',tr('Recruit to inspect live equipment, builds and quests.'),'collection-config'));
     var actions = node('div',null,'collection-actions'); content.appendChild(actions);
-    var unavailable = !state.enabled || character.recruitmentEnabled === false || character.reserved || !character.ready || !(state.recruitRemaining > 0);
+    var unavailable = wrongFaction || !state.enabled || character.recruitmentEnabled === false || character.reserved || !character.ready || !(state.recruitRemaining > 0);
     if (live) localButton(actions,tr('Manage companion'),function () { openBot(character.id,'overview'); },'primary');
     else {
       var summon = button(actions,character.generated && isSavedBot(character.id) ? tr('Summon saved bot') : tr('Recruit companion'),{action:'recruit',name:character.name},unavailable,'primary');
-      if (unavailable) summon.title = !state.enabled ? tr('Companion recruitment is disabled.') : character.recruitmentEnabled === false ? tr('Temporary Bot recruitment is disabled by this server.') : !character.ready ? tr('Creation is still pending.') : character.reserved ? tr('This character is active or saving.') : tr('Your active team has no recruitment slots.');
+      if (unavailable) summon.title = wrongFaction ? factionName(character.race) + ' companions can only be summoned by ' + factionName(character.race) + ' characters.' : !state.enabled ? tr('Companion recruitment is disabled.') : character.recruitmentEnabled === false ? tr('Temporary Bot recruitment is disabled by this server.') : !character.ready ? tr('Creation is still pending.') : character.reserved ? tr('This character is active or saving.') : tr('Your active team has no recruitment slots.');
       localButton(actions,tr('View companion record'),function () { openBot(character.id,'overview'); });
       if (character.generated && !live && character.ready) {
         var rename = node('div', null, 'collection-rename'), field = document.createElement('input'), renamed = cardRenames[id] || '';
@@ -1204,7 +1211,8 @@
     else if (!character.generated) {
       var move = button(extra,tr('Move items'),{action:'recruit',name:character.name},unavailable);
       move.title = fmt('Recruit {name}, then open item transfer', {name: character.name}); move.onclick = function () { if (busy) return; pendingTransfer = character.name; window.clearTimeout(pendingTransferTimer); pendingTransferTimer = window.setTimeout(function () { clearPendingRecruit(); notice(tr('The companion did not arrive. Refresh before trying again.'),true); },30000); act({action:'recruit',name:character.name}); };
-      localButton(extra,tr('Mail items'),function () { mailTarget = character.name; transferPick.mail = null; renderRoster(); });
+      var mailBtn = localButton(extra,tr('Mail items'),function () { mailTarget = character.name; transferPick.mail = null; renderRoster(); });
+      if (wrongFaction) { mailBtn.disabled = true; mailBtn.title = factionName(character.race) + ' companions can only be mailed from ' + factionName(character.race) + ' characters.'; }
     }
     if (ticketRecruit(character.growth)) {
       localButton(extra,tr('Recycle'),function () { openRecycling(live || character); });
@@ -1265,9 +1273,19 @@
     var pages = Math.max(1, Math.ceil(total / pageSize)), start = 0, end = rows.length;
     byId('roster-results').textContent = total ? fmt('Showing {first}–{last} of {total} companions', {first: rosterPage * pageSize + 1, last: rosterPage * pageSize + end, total: total}) : tr('No companions match your search.');
     byId('roster-page').textContent = fmt('Page {page} of {total}', {page: rosterPage + 1, total: pages}); byId('roster-prev').disabled = rosterPage === 0; byId('roster-next').disabled = rosterPage >= pages - 1;
+    var otherCount = state.otherFactionCount || 0, factionNote = byId('roster-faction-note');
+    if (factionNote) {
+      if (otherCount > 0 && state.ownerRace) {
+        factionNote.style.display = 'block';
+        factionNote.textContent = otherCount + ' ' + otherFactionName(state.ownerRace) + (otherCount === 1 ? ' companion' : ' companions') + ' on this account ' + (otherCount === 1 ? 'is' : 'are') + ' hidden while playing an ' + factionName(state.ownerRace) + ' character.';
+      } else {
+        factionNote.style.display = 'none';
+        factionNote.textContent = '';
+      }
+    }
     var mailPanel = byId('mail-alt-panel'); clear(mailPanel); if (mailTarget) renderMailAlt(mailPanel);
     var filtered = !!(query || filter !== 'all' || (byId('roster-class') && byId('roster-class').value !== 'all') || (byId('roster-rank') && byId('roster-rank').value !== 'all') || (byId('roster-rarity') && byId('roster-rarity').value !== 'all'));
-    if (!rows.length) parent.appendChild(node('div', filtered ? tr('No companions match your search. Try another name, class or filter.') : tr('Your roster is empty. Create a companion to get started.'), 'empty'));
+    if (!rows.length) parent.appendChild(node('div', filtered ? tr('No companions match your search. Try another name, class or filter.') : otherCount > 0 && state.ownerRace ? 'No ' + factionName(state.ownerRace) + ' companions yet. Your ' + otherCount + ' ' + otherFactionName(state.ownerRace) + (otherCount === 1 ? ' companion is' : ' companions are') + ' only available on ' + otherFactionName(state.ownerRace) + ' characters. Create or recruit an ' + factionName(state.ownerRace) + ' companion to get started.' : tr('Your roster is empty. Create a companion to get started.'), 'empty'));
 
     var classSelect = byId('roster-class');
     if (classSelect && classSelect.options.length === 1) {

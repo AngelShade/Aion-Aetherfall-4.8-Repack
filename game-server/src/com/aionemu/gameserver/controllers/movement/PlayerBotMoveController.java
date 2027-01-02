@@ -342,6 +342,14 @@ public final class PlayerBotMoveController extends PlayerMoveController {
 	public PlayerBotMoveController(Player owner) { super(owner); }
 	public boolean hasFailed() { return failed; }
 
+	/** A successful native arena port replaces the failed movement origin. */
+	public synchronized void arenaRepositioned() {
+		if (owner.isPlayerBot() && owner.isSpawned() && !owner.isDead()) {
+			abortMove();
+			failed = false;
+		}
+	}
+
 	/** Only the final direct follow edge is mutable. A detour's indexed corners
 	 * remain immutable, and refreshing a target never extends its AI-owned lease. */
 	public synchronized boolean refreshFollowDestination(float x,float y,float z,byte direction) {

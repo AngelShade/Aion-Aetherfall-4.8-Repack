@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="utf-8"?>
+<global_rules xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../global_rules.xsd">
+	<!-- Map Drops -->
+	<gd_rule rule_name="Raksang quest starter" chance="2" restriction_race="ELYOS">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_items>
+			<gd_item id="182212202"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Raksang quest starter" chance="2" restriction_race="ELYOS">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_items>
+			<gd_item id="182212206"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Raksang quest starter" chance="2" restriction_race="ASMODIANS">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_items>
+			<gd_item id="182212209"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Raksang quest starter" chance="2" restriction_race="ASMODIANS">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_items>
+			<gd_item id="182212213"/>
+		</gd_items>
+	</gd_rule>
+	<!-- Multiple Monster Drops -->
+	<gd_rule rule_name="Named Weapon (Unique)" chance="10">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217475"/>
+			<gd_npc npc_id="217647"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="100001140"/>
+			<gd_item id="100001252"/>
+			<gd_item id="100001253"/>
+			<gd_item id="100001254"/>
+			<gd_item id="100201007"/>
+			<gd_item id="100201114"/>
+			<gd_item id="100201115"/>
+			<gd_item id="100100878"/>
+			<gd_item id="100100959"/>
+			<gd_item id="100900873"/>
+			<gd_item id="101500899"/>
+			<gd_item id="101700915"/>
+			<gd_item id="100500890"/>
+			<gd_item id="100600948"/>
+			<gd_item id="101800735"/>
+			<gd_item id="101800843"/>
+			<gd_item id="101800842"/>
+			<gd_item id="101900741"/>
+			<gd_item id="102000775"/>
+			<gd_item id="101300840"/>
+			<gd_item id="102100647"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Shield (Unique)" chance="15">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217475"/>
+			<gd_npc npc_id="217647"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="115001223"/>
+			<gd_item id="115001224"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Common Material" chance="100" member_limit="6">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217475"/>
+			<gd_npc npc_id="217647"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item min_count="5" max_count="5" id="182006427"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Souvenir (Legend)" chance="10">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217475"/>
+			<gd_npc npc_id="217647"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="170030044"/>
+		</gd_items>
+	</gd_rule>
+	<!-- Single Monster Drops -->
+	<gd_rule rule_name="Named Weapon (Unique)" chance="10">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217451"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="100001252"/>
+			<gd_item id="100201115"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Shield (Unique)" chance="5">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217425"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="115001223"/>
+			<gd_item id="115001224"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Legend)" chance="40">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217392"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="111101156"/>
+			<gd_item id="111301151"/>
+			<gd_item id="111501145"/>
+			<gd_item id="111601124"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Legend)" chance="40">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217425"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="112101114"/>
+			<gd_item id="112301097"/>
+			<gd_item id="112501090"/>
+			<gd_item id="112601102"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Legend)" chance="40">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217451"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="114101202"/>
+			<gd_item id="114301208"/>
+			<gd_item id="114501166"/>
+			<gd_item id="114601108"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Legend)" chance="40">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217469"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="113101175"/>
+			<gd_item id="113301177"/>
+			<gd_item id="113501162"/>
+			<gd_item id="113601115"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Legend)" chance="40">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217475"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="110101281"/>
+			<gd_item id="110301208"/>
+			<gd_item id="110501186"/>
+			<gd_item id="110601155"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Legend)" chance="80">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217647"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="110101281"/>
+			<gd_item id="110301208"/>
+			<gd_item id="110501186"/>
+			<gd_item id="110601155"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Unique)" chance="5">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217392"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="112101113"/>
+			<gd_item id="112301096"/>
+			<gd_item id="112301462"/>
+			<gd_item id="112501089"/>
+			<gd_item id="112501504"/>
+			<gd_item id="112601101"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Unique)" chance="5">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217425"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="114101201"/>
+			<gd_item id="114301207"/>
+			<gd_item id="114301587"/>
+			<gd_item id="114501165"/>
+			<gd_item id="114501589"/>
+			<gd_item id="114601107"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Unique)" chance="5">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217451"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="111101155"/>
+			<gd_item id="111301150"/>
+			<gd_item id="111301521"/>
+			<gd_item id="111501144"/>
+			<gd_item id="111501562"/>
+			<gd_item id="111601123"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Unique)" chance="5">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217469"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="113101174"/>
+			<gd_item id="113301176"/>
+			<gd_item id="113301549"/>
+			<gd_item id="113501161"/>
+			<gd_item id="113501580"/>
+			<gd_item id="113601114"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Unique)" chance="15">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217475"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="110101280"/>
+			<gd_item id="110301207"/>
+			<gd_item id="110301583"/>
+			<gd_item id="110501185"/>
+			<gd_item id="110551004"/>
+			<gd_item id="110601154"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Armor (Unique)" chance="20">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217647"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="110101280"/>
+			<gd_item id="110301207"/>
+			<gd_item id="110301583"/>
+			<gd_item id="110501185"/>
+			<gd_item id="110551004"/>
+			<gd_item id="110601154"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Accessory (Legend)" chance="45">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217392"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="123001209"/>
+			<gd_item id="123001210"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Accessory (Legend)" chance="30">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217425"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="122001296"/>
+			<gd_item id="122001297"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Accessory (Legend)" chance="30">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217451"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="120001141"/>
+			<gd_item id="120001142"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Accessory (Legend)" chance="40">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217469"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="121001055"/>
+			<gd_item id="121001056"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Accessory (Epic)" chance="5">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217475"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="120001144"/>
+			<gd_item id="120001143"/>
+			<gd_item id="121001058"/>
+			<gd_item id="121001057"/>
+			<gd_item id="122001299"/>
+			<gd_item id="122001298"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Accessory (Epic)" chance="10">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217647"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="120001144"/>
+			<gd_item id="120001143"/>
+			<gd_item id="121001058"/>
+			<gd_item id="121001057"/>
+			<gd_item id="122001299"/>
+			<gd_item id="122001298"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Common Material" chance="100" member_limit="6">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217425"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item min_count="2" max_count="2" id="182006427"/>
+		</gd_items>
+	</gd_rule>
+	<gd_rule rule_name="Named Key" chance="100">
+		<gd_maps>
+			<gd_map map_id="300310000"/>
+		</gd_maps>
+		<gd_npcs>
+			<gd_npc npc_id="217423"/>
+		</gd_npcs>
+		<gd_items>
+			<gd_item id="185000112"/>
+		</gd_items>
+	</gd_rule>
+</global_rules>

@@ -252,6 +252,8 @@ public class PlayerReviveService {
 	public static void scheduleReviveAtBase(Player player, int delayMillis, int skillId) {
 		player.getController().addTask(TaskId.TELEPORT, ThreadPoolManager.getInstance().schedule(() -> {
 			player.getController().getAndRemoveTask(TaskId.TELEPORT); // remove manually as it won't get removed automatically
+			if (!player.isDead())
+				return; // Summon or another resurrection already resolved this death.
 			if (player.isInInstance())
 				PlayerReviveService.instanceRevive(player, skillId);
 			else if (player.getKisk() != null)

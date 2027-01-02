@@ -28260,7 +28260,7 @@
 		<bound_radius front="0.2125" side="0.2975" upper="1.53" />
 		<talk_info distance="5" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="205498" level="55" name="davlin's apprentice" name_id="355093" height="1.69" title_id="370371" group_drop="LIGHT" rank="DISCIPLINED" rating="NORMAL" race="DEMIHUMANOID" tribe="USEALL" type="GENERAL" ai="aggressive" srange="20" arange="20" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="205498" level="55" name="davlin's apprentice" name_id="355093" height="1.69" title_id="370371" group_drop="LIGHT" rank="DISCIPLINED" rating="NORMAL" race="DEMIHUMANOID" tribe="USEALL" type="GENERAL" ai="davlins_apprentice" srange="20" arange="20" attack_speed="2000" hpgauge="3">
 		<stats maxHp="18756">
 			<speeds walk="1.419" group_walk="1.419" run="6" run_fight="6" group_run_fight="6" />
 		</stats>
@@ -110627,13 +110627,13 @@
 		<stats maxHp="1483475" msup="261" />
 		<bound_radius front="12" side="12" upper="45" />
 	</npc_template>
-	<npc_template npc_id="217234" level="60" name="tuali" name_id="323103" height="14" group_drop="GOLEMPRIME" rank="EXPERT" rating="LEGENDARY" race="LIVINGWATER" tribe="MONSTER" type="MONSTER" ai="aggressive" srange="10" arange="2" attack_speed="2415" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="217234" level="60" name="tuali" name_id="323103" height="14" group_drop="GOLEMPRIME" rank="EXPERT" rating="LEGENDARY" race="LIVINGWATER" tribe="MONSTER" type="MONSTER" ai="tuali" srange="10" arange="2" attack_speed="2415" hpgauge="26" cancel_level="0">
 		<stats maxHp="2373559" msup="261">
 			<speeds walk="3" group_walk="3" run="6" run_fight="6" group_run_fight="6" />
 		</stats>
 		<bound_radius front="7.35" side="3.5" upper="14" />
 	</npc_template>
-	<npc_template npc_id="217235" level="60" name="trapped terma" name_id="323104" height="4.1" group_drop="ROLLINGSTONE" rank="EXPERT" rating="LEGENDARY" race="MAGICALMONSTER" tribe="MONSTER" type="MONSTER" ai="aggressive" srange="40" attack_speed="2205" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="217235" level="60" name="trapped terma" name_id="323104" height="4.1" group_drop="ROLLINGSTONE" rank="EXPERT" rating="LEGENDARY" race="MAGICALMONSTER" tribe="MONSTER" type="MONSTER" ai="terma" srange="40" attack_speed="2205" hpgauge="26" cancel_level="0">
 		<stats maxHp="1418976" msup="261">
 			<speeds walk="2" group_walk="2" run="7.6" run_fight="12" group_run_fight="7.6" />
 		</stats>
@@ -110645,37 +110645,37 @@
 		</stats>
 		<bound_radius front="1.325" side="0.66" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="217237" level="60" name="cadella" name_id="323106" height="3.48" group_drop="LIGHTDEACON" rank="EXPERT" rating="LEGENDARY" race="DEMIHUMANOID" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="30" arange="50" attack_speed="2040" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="217237" level="60" name="cadella" name_id="323106" height="3.48" group_drop="LIGHTDEACON" rank="EXPERT" rating="LEGENDARY" race="DEMIHUMANOID" tribe="XDRAKAN" type="MONSTER" ai="cadella" srange="30" arange="50" attack_speed="2040" hpgauge="26" cancel_level="0">
 		<stats maxHp="1612472" msup="261" />
 		<bound_radius front="0.98" side="1.17" upper="3.48" />
 	</npc_template>
-	<npc_template npc_id="217238" level="60" name="jurdin the cursed" name_id="323107" height="3.0366" group_drop="UNICORN" rank="EXPERT" rating="LEGENDARY" race="BEAST" tribe="MONSTER" type="MONSTER" ai="aggressive" srange="80" arange="2" attack_speed="1938" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="217238" level="60" name="jurdin the cursed" name_id="323107" height="3.0366" group_drop="UNICORN" rank="EXPERT" rating="LEGENDARY" race="BEAST" tribe="MONSTER" type="MONSTER" ai="jurdin" srange="80" arange="2" attack_speed="1938" hpgauge="26" cancel_level="0">
 		<stats maxHp="2141363" msup="261">
 			<speeds walk="1.3" group_walk="1.3" run="14" run_fight="14" group_run_fight="14" />
 		</stats>
 		<bound_radius front="0.97019994" side="1.6406999" upper="3.0366" />
 	</npc_template>
-	<npc_template npc_id="217239" level="60" name="unfinished pletus" name_id="323108" height="23" group_drop="GOLEMPRIME" rank="EXPERT" rating="LEGENDARY" race="MAGICALMONSTER" tribe="MONSTER" type="MONSTER" ai="aggressive" srange="10" arange="100" attack_speed="2645" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="217239" level="60" name="unfinished pletus" name_id="323108" height="23" group_drop="GOLEMPRIME" rank="EXPERT" rating="LEGENDARY" race="MAGICALMONSTER" tribe="MONSTER" type="MONSTER" ai="unfinished_pletus" srange="10" arange="100" attack_speed="2645" hpgauge="26" cancel_level="0">
 		<stats maxHp="2676704" msup="261" />
 		<bound_radius front="10" side="10" upper="23" />
 	</npc_template>
-	<npc_template npc_id="217240" level="60" name="zadra spellweaver" name_id="323109" height="4.5" group_drop="DRAKANSCIENTIST" rank="EXPERT" rating="LEGENDARY" race="DRAKAN" tribe="IDYUN_ANCIENT" type="MONSTER" ai="aggressive" srange="20" attack_speed="2300" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="217240" level="60" name="zadra spellweaver" name_id="323109" height="4.5" group_drop="DRAKANSCIENTIST" rank="EXPERT" rating="LEGENDARY" race="DRAKAN" tribe="IDYUN_ANCIENT" type="MONSTER" ai="zadra_spellweaver" srange="20" attack_speed="2300" hpgauge="26" cancel_level="0">
 		<stats maxHp="4550397" msup="261" />
 		<bound_radius front="1.5" side="1.125" upper="4.5" />
 	</npc_template>
-	<npc_template npc_id="217241" level="60" name="zadra spellweaver" name_id="323110" height="4.5" group_drop="DRAKANSCIENTIST" rank="EXPERT" rating="LEGENDARY" race="DRAKAN" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="30" arange="3" attack_speed="2300" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="217241" level="60" name="zadra spellweaver" name_id="323110" height="4.5" group_drop="DRAKANSCIENTIST" rank="EXPERT" rating="LEGENDARY" race="DRAKAN" tribe="XDRAKAN" type="MONSTER" ai="zadra_spellweaver" srange="30" arange="3" attack_speed="2300" hpgauge="26" cancel_level="0">
 		<stats maxHp="4550397" msup="261">
 			<speeds walk="2" group_walk="2" run="7" run_fight="8" group_run_fight="8" />
 		</stats>
 		<bound_radius front="1.5" side="1.125" upper="4.5" />
 	</npc_template>
-	<npc_template npc_id="217242" level="60" name="zadra spellweaver" name_id="323111" height="6" group_drop="DRAKANSCIENTIST" rank="VETERAN" rating="LEGENDARY" race="DRAKAN" tribe="MONSTER" type="MONSTER" ai="aggressive" srange="10" arange="3" attack_speed="2300" hpgauge="27" cancel_level="0">
+	<npc_template npc_id="217242" level="60" name="zadra spellweaver" name_id="323111" height="6" group_drop="DRAKANSCIENTIST" rank="VETERAN" rating="LEGENDARY" race="DRAKAN" tribe="MONSTER" type="MONSTER" ai="zadra_spellweaver" srange="10" arange="3" attack_speed="2300" hpgauge="27" cancel_level="0">
 		<stats maxHp="3519602" msup="261">
 			<speeds walk="1.56" group_walk="1.56" run="11.6" run_fight="11.6" group_run_fight="11.6" />
 		</stats>
 		<bound_radius front="2" side="1.5" upper="6" />
 	</npc_template>
-	<npc_template npc_id="217243" level="60" name="elemental iron prison" name_id="323112" height="6.15" group_drop="NONE" rank="EXPERT" rating="LEGENDARY" race="MAGICALMONSTER" tribe="MONSTER" type="MONSTER" ai="aggressive" srange="50" attack_speed="2415" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="217243" level="60" name="elemental iron prison" name_id="323112" height="6.15" group_drop="NONE" rank="EXPERT" rating="LEGENDARY" race="MAGICALMONSTER" tribe="MONSTER" type="MONSTER" ai="elemental_iron_prison" srange="50" attack_speed="2415" hpgauge="26" cancel_level="0">
 		<stats maxHp="1483475" msup="261" />
 		<bound_radius front="3.5" side="0.7" upper="6.15" />
 	</npc_template>
@@ -110787,7 +110787,7 @@
 		</stats>
 		<bound_radius front="2.65" side="1.32" upper="4.1" />
 	</npc_template>
-	<npc_template npc_id="217263" level="60" name="seed hetgolem" name_id="323132" height="3.7" group_drop="ROLLINGGOLEM" rank="EXPERT" rating="HERO" race="BEAST" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="10" sangle="240" arange="2" attack_speed="2415" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="217263" level="60" name="seed hetgolem" name_id="323132" height="3.7" group_drop="ROLLINGGOLEM" rank="EXPERT" rating="HERO" race="BEAST" tribe="XDRAKAN" type="MONSTER" ai="seed_hetgolem" srange="10" sangle="240" arange="2" attack_speed="2415" hpgauge="20" cancel_level="0">
 		<stats maxHp="61580" msup="207">
 			<speeds walk="1.4" group_walk="1.4" run="12" run_fight="12" group_run_fight="12" />
 		</stats>
@@ -122567,7 +122567,7 @@
 		</stats>
 		<bound_radius front="5.76" side="3.4" upper="12" />
 	</npc_template>
-	<npc_template npc_id="218782" level="60" name="empress muada" name_id="325581" height="27.5" title_id="342557" group_drop="SANDWORM" rank="EXPERT" rating="LEGENDARY" race="BEAST" tribe="LDF4A_SANDWARM" ai="aggressive" srange="45" arange="3" attack_speed="2423" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="218782" level="60" name="empress muada" name_id="325581" height="27.5" title_id="342557" group_drop="SANDWORM" rank="EXPERT" rating="LEGENDARY" race="BEAST" tribe="LDF4A_SANDWARM" ai="empress_muada" srange="45" arange="3" attack_speed="2423" hpgauge="26" cancel_level="0">
 		<stats maxHp="5888749" msup="761">
 			<speeds walk="4" group_walk="0.937" run="8" run_fight="8" group_run_fight="7" />
 		</stats>
@@ -367779,7 +367779,7 @@
 		<stats maxHp="1923502" />
 		<bound_radius front="1.4" side="1.4" upper="10.5" />
 	</npc_template>
-	<npc_template npc_id="282146" level="60" name="pletus orb" name_id="322916" height="3" group_drop="ROLLINGGOLEM" rank="NOVICE" rating="NORMAL" tribe="MONSTER" type="MONSTER" ai="general" srange="80" arange="2" attack_speed="2205" hpgauge="2">
+	<npc_template npc_id="282146" level="60" name="pletus orb" name_id="322916" height="3" group_drop="ROLLINGGOLEM" rank="NOVICE" rating="NORMAL" tribe="MONSTER" type="MONSTER" ai="pletus_orb" srange="80" arange="2" attack_speed="2205" hpgauge="2">
 		<stats maxHp="847">
 			<speeds walk="5" group_walk="5" run="4" run_fight="4" group_run_fight="4" />
 		</stats>
@@ -367789,7 +367789,7 @@
 		<stats maxHp="60667" />
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="282148" level="55" name="magical sap" name_id="322918" height="3.075" group_drop="FOAM" rank="NOVICE" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="aggressive" srange="80" attack_speed="2205" hpgauge="10" cancel_level="50">
+	<npc_template npc_id="282148" level="55" name="magical sap" name_id="322918" height="3.075" group_drop="FOAM" rank="NOVICE" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="magical_sap" srange="80" attack_speed="2205" hpgauge="10" cancel_level="50">
 		<stats maxHp="60667" />
 		<bound_radius front="0.9" side="2.25" upper="3.075" />
 	</npc_template>
@@ -368048,7 +368048,7 @@
 		<bound_radius front="2.014" side="0.7239999" upper="3.19" />
 		<talk_info distance="1" delay="2" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="282189" level="60" name="summoned pletus" name_id="323051" height="500" group_drop="GOLEMPRIME" rank="EXPERT" rating="LEGENDARY" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="90" attack_speed="2373" hpgauge="26" cancel_level="0">
+	<npc_template npc_id="282189" level="60" name="summoned pletus" name_id="323051" height="500" group_drop="GOLEMPRIME" rank="EXPERT" rating="LEGENDARY" tribe="XDRAKAN" type="MONSTER" ai="summoned_pletus" srange="90" attack_speed="2373" hpgauge="26" cancel_level="0">
 		<stats maxHp="6085261" />
 		<bound_radius front="250" side="250" upper="500" />
 	</npc_template>
@@ -368112,7 +368112,7 @@
 		</stats>
 		<bound_radius front="0.97019994" side="1.6406999" upper="3.0366" />
 	</npc_template>
-	<npc_template npc_id="282201" level="60" name="jurdin's shadow" name_id="323063" height="3.3739998" group_drop="TRICO" rank="NOVICE" rating="NORMAL" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="aggressive" srange="80" arange="2" attack_speed="2205" hpgauge="2">
+	<npc_template npc_id="282201" level="60" name="jurdin's shadow" name_id="323063" height="3.3739998" group_drop="TRICO" rank="NOVICE" rating="NORMAL" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="jurdinshadow" srange="80" arange="2" attack_speed="2205" hpgauge="2">
 		<stats maxHp="6804">
 			<speeds walk="3" group_walk="3" run="14" run_fight="14" group_run_fight="14" />
 		</stats>
@@ -368122,7 +368122,7 @@
 		<stats maxHp="23691" />
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="282203" level="60" name="jurdin's illusion" name_id="323065" height="3.0366" group_drop="UNICORN" rank="EXPERT" rating="HERO" tribe="WAVE_TREE" type="GENERAL" ai="general" srange="10" attack_speed="2415" hpgauge="20" cancel_level="0">
+	<npc_template npc_id="282203" level="60" name="jurdin's illusion" name_id="323065" height="3.0366" group_drop="UNICORN" rank="EXPERT" rating="HERO" tribe="WAVE_TREE" type="GENERAL" ai="jurdins_illusion" srange="10" attack_speed="2415" hpgauge="20" cancel_level="0">
 		<stats maxHp="242898">
 			<speeds walk="3" group_walk="3" run="7" run_fight="7" group_run_fight="7" />
 		</stats>
@@ -368149,11 +368149,11 @@
 		<stats maxHp="23691" />
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="282208" level="55" name="eldritch surkana" name_id="323070" height="1.7" group_drop="ODESTONE" rank="DISCIPLINED" rating="NORMAL" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="10" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="282208" level="55" name="eldritch surkana" name_id="323070" height="1.7" group_drop="ODESTONE" rank="DISCIPLINED" rating="NORMAL" tribe="XDRAKAN" type="MONSTER" ai="eldritch_surkana" srange="10" attack_speed="2000" hpgauge="3">
 		<stats maxHp="37719" />
 		<bound_radius front="0.425" side="0.375" upper="1.7" />
 	</npc_template>
-	<npc_template npc_id="282209" level="60" name="eldritch surkana" name_id="323071" height="1.7" group_drop="ODESTONE" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="80" attack_speed="2310" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="282209" level="60" name="eldritch surkana" name_id="323071" height="1.7" group_drop="ODESTONE" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="eldritch_surkana" srange="80" attack_speed="2310" hpgauge="14" cancel_level="20">
 		<stats maxHp="148940" msup="207" />
 		<bound_radius front="0.425" side="0.375" upper="1.7" />
 	</npc_template>
@@ -368484,7 +368484,7 @@
 		</stats>
 		<bound_radius front="0.539" side="0.9114999" upper="1.687" />
 	</npc_template>
-	<npc_template npc_id="282259" level="60" name="tremoring ground" name_id="323181" height="3" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" ai="aggressive" srange="30" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="282259" level="60" name="tremoring ground" name_id="323181" height="3" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" ai="tremorground" srange="30" attack_speed="2000" hpgauge="3">
 		<stats maxHp="23691" />
 		<bound_radius front="0.6" side="1.728" upper="3" />
 	</npc_template>
@@ -368528,7 +368528,7 @@
 		</equipment>
 		<bound_radius front="1.5" side="1.125" upper="4.5" />
 	</npc_template>
-	<npc_template npc_id="282266" level="60" name="zadra spellweaver" name_id="323209" height="2.05" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="50" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="282266" level="60" name="zadra spellweaver" name_id="323209" height="2.05" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="XDRAKAN" type="MONSTER" ai="zadra_spellweaver" srange="50" attack_speed="2000" hpgauge="3">
 		<stats maxHp="23691" />
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
@@ -368759,7 +368759,7 @@
 		</stats>
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="282299" level="60" name="canyonguard mark" name_id="323289" height="2.05" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="aggressive" srange="90" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="282299" level="60" name="canyonguard mark" name_id="323289" height="2.05" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="canyonmark" srange="90" attack_speed="2000" hpgauge="3">
 		<stats maxHp="23691">
 			<speeds walk="2" group_walk="2" run="7.6" run_fight="5.5" group_run_fight="7.6" />
 		</stats>
@@ -368807,7 +368807,7 @@
 		</stats>
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="282307" level="60" name="restored hetgolem" name_id="323297" height="3" group_drop="ROLLINGGOLEM" rank="EXPERT" rating="NORMAL" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="aggressive" srange="90" arange="1" attack_speed="2404" hpgauge="5" cancel_level="80">
+	<npc_template npc_id="282307" level="60" name="restored hetgolem" name_id="323297" height="3" group_drop="ROLLINGGOLEM" rank="EXPERT" rating="NORMAL" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="restored_hetgolem" srange="90" arange="1" attack_speed="2404" hpgauge="5" cancel_level="80">
 		<stats maxHp="5786">
 			<speeds walk="3" group_walk="3" run="7" run_fight="7" group_run_fight="7" />
 		</stats>
@@ -369081,31 +369081,31 @@
 		</equipment>
 		<bound_radius front="0.75" side="0.475" upper="2.3" />
 	</npc_template>
-	<npc_template npc_id="282345" level="60" name="cadella's hetgolem" name_id="323569" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="282345" level="60" name="cadella's hetgolem" name_id="323569" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="cadellas_hetgolem" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
 		<stats maxHp="216681" msup="207">
 			<speeds walk="1.5" group_walk="1" run="2.5" run_fight="2.5" group_run_fight="2.5" />
 		</stats>
 		<bound_radius front="0.92399997" side="0.78299993" upper="1.8" />
 	</npc_template>
-	<npc_template npc_id="282346" level="60" name="cadella's hetgolem" name_id="323570" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="282346" level="60" name="cadella's hetgolem" name_id="323570" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="cadellas_hetgolem" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
 		<stats maxHp="216681" msup="207">
 			<speeds walk="1.5" group_walk="1" run="2.5" run_fight="2.5" group_run_fight="2.5" />
 		</stats>
 		<bound_radius front="0.92399997" side="0.78299993" upper="1.8" />
 	</npc_template>
-	<npc_template npc_id="282347" level="60" name="cadella's hetgolem" name_id="323571" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="282347" level="60" name="cadella's hetgolem" name_id="323571" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="cadellas_hetgolem" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
 		<stats maxHp="216681" msup="207">
 			<speeds walk="1.5" group_walk="1" run="2.5" run_fight="2.5" group_run_fight="2.5" />
 		</stats>
 		<bound_radius front="0.92399997" side="0.78299993" upper="1.8" />
 	</npc_template>
-	<npc_template npc_id="282348" level="60" name="cadella's hetgolem" name_id="323572" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="282348" level="60" name="cadella's hetgolem" name_id="323572" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="cadellas_hetgolem" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
 		<stats maxHp="216681" msup="207">
 			<speeds walk="1.5" group_walk="1" run="2.5" run_fight="2.5" group_run_fight="2.5" />
 		</stats>
 		<bound_radius front="0.92399997" side="0.78299993" upper="1.8" />
 	</npc_template>
-	<npc_template npc_id="282349" level="60" name="cadella's hetgolem" name_id="323573" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="aggressive" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
+	<npc_template npc_id="282349" level="60" name="cadella's hetgolem" name_id="323573" height="1.8" group_drop="ROLLINGGOLEM" rank="VETERAN" rating="ELITE" tribe="XDRAKAN" type="MONSTER" ai="cadellas_hetgolem" srange="10" attack_speed="2657" hpgauge="14" cancel_level="20">
 		<stats maxHp="216681" msup="207">
 			<speeds walk="1.5" group_walk="1" run="2.5" run_fight="2.5" group_run_fight="2.5" />
 		</stats>
@@ -369676,7 +369676,7 @@
 		</stats>
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="282429" level="60" name="canyonguard fragment" name_id="323796" height="2.05" group_drop="ROLLINGSTONE" rank="EXPERT" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="aggressive" srange="5" attack_speed="2000" hpgauge="13" cancel_level="20">
+	<npc_template npc_id="282429" level="60" name="canyonguard fragment" name_id="323796" height="2.05" group_drop="ROLLINGSTONE" rank="EXPERT" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="canyonfragment" srange="5" attack_speed="2000" hpgauge="13" cancel_level="20">
 		<stats maxHp="106212" />
 		<bound_radius front="1.325" side="0.66" upper="2.05" />
 	</npc_template>
@@ -369735,7 +369735,7 @@
 		<bound_radius front="0.696" side="0.66" upper="1.152" />
 		<talk_info distance="1" delay="1" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="282441" level="60" name="tuali's drained minion" name_id="323804" height="3" group_drop="ROLLINGGOLEM" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="MONSTER" ai="aggressive" srange="1" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="282441" level="60" name="tuali's drained minion" name_id="323804" height="3" group_drop="ROLLINGGOLEM" rank="DISCIPLINED" rating="NORMAL" tribe="MONSTER" type="MONSTER" ai="tualis_drained_minion" srange="1" attack_speed="2000" hpgauge="3">
 		<stats maxHp="23691" />
 		<bound_radius front="1.54" side="1.305" upper="3" />
 	</npc_template>
@@ -370332,7 +370332,7 @@
 		</stats>
 		<bound_radius front="0.612" side="0.6415" upper="3.518" />
 	</npc_template>
-	<npc_template npc_id="282533" level="60" name="sand squall" name_id="324684" height="2.05" group_drop="NONE" rank="EXPERT" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="aggressive" srange="50" attack_speed="2200" hpgauge="13" cancel_level="20">
+	<npc_template npc_id="282533" level="60" name="sand squall" name_id="324684" height="2.05" group_drop="NONE" rank="EXPERT" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="sand_squall" srange="50" attack_speed="2200" hpgauge="13" cancel_level="20">
 		<stats maxHp="157815" msup="207" />
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
@@ -370340,7 +370340,7 @@
 		<stats maxHp="157815" msup="207" />
 		<bound_radius front="0.6" side="1.5" upper="2.05" />
 	</npc_template>
-	<npc_template npc_id="282535" level="58" name="shirik regulator" name_id="324683" height="1.62" group_drop="SANDWORM" rank="SEASONED" rating="ELITE" tribe="LDF4A_SANDWARM" ai="aggressive" srange="50" sangle="240" arange="2" attack_speed="2400" hpgauge="12" floatcorpse="true" cancel_level="30">
+	<npc_template npc_id="282535" level="58" name="shirik regulator" name_id="324683" height="1.62" group_drop="SANDWORM" rank="SEASONED" rating="ELITE" tribe="LDF4A_SANDWARM" ai="shirik_regulator" srange="50" sangle="240" arange="2" attack_speed="2400" hpgauge="12" floatcorpse="true" cancel_level="30">
 		<stats maxHp="58359">
 			<speeds walk="2.5" group_walk="2.5" run="6" run_fight="6" group_run_fight="7" />
 		</stats>
@@ -370364,7 +370364,7 @@
 		</stats>
 		<bound_radius front="1.225" side="0.975" upper="2.855" />
 	</npc_template>
-	<npc_template npc_id="282539" level="57" name="sandy muck" name_id="324690" height="3.5875" group_drop="FOAM" rank="EXPERT" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="aggressive" srange="100" attack_speed="2400" hpgauge="13" cancel_level="20">
+	<npc_template npc_id="282539" level="57" name="sandy muck" name_id="324690" height="3.5875" group_drop="FOAM" rank="EXPERT" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" type="MONSTER" ai="sandy_muck" srange="100" attack_speed="2400" hpgauge="13" cancel_level="20">
 		<stats maxHp="71863" msup="127" />
 		<bound_radius front="1.0500001" side="2.625" upper="3.5875" />
 	</npc_template>
@@ -370462,7 +370462,7 @@
 		</stats>
 		<bound_radius front="0.48" side="0.48" upper="4.56" />
 	</npc_template>
-	<npc_template npc_id="282556" level="58" name="shirik burrow" name_id="324710" height="5" group_drop="NONE" rank="NOVICE" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" ai="aggressive" srange="95" attack_speed="2200" hpgauge="10" cancel_level="50">
+	<npc_template npc_id="282556" level="58" name="shirik burrow" name_id="324710" height="5" group_drop="NONE" rank="NOVICE" rating="ELITE" tribe="AGGRESSIVESINGLEMONSTER" ai="shirik_burrow" srange="95" attack_speed="2200" hpgauge="10" cancel_level="50">
 		<stats maxHp="43634" />
 		<bound_radius front="2" side="2" upper="5" />
 	</npc_template>
@@ -445585,22 +445585,22 @@
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="2" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="701286" level="1" name="western tiamaranta's eye entrance" name_id="372097" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="general" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="701286" level="1" name="western tiamaranta's eye entrance" name_id="372097" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="portal" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="172" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="701287" level="1" name="eastern tiamaranta's eye entrance" name_id="372098" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="general" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="701287" level="1" name="eastern tiamaranta's eye entrance" name_id="372098" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="portal" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="172" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="701288" level="1" name="eye abyss gate" name_id="372099" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="general" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="701288" level="1" name="eye abyss gate" name_id="372099" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_LIGHT" type="GENERAL" ai="portal" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="172" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" can_talk_invisible="false" />
 	</npc_template>
-	<npc_template npc_id="701289" level="1" name="eye abyss gate" name_id="372100" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="general" sangle="0" attack_speed="2000" hpgauge="3">
+	<npc_template npc_id="701289" level="1" name="eye abyss gate" name_id="372100" height="2" group_drop="NONE" rank="DISCIPLINED" rating="NORMAL" tribe="FIELD_OBJECT_DARK" type="GENERAL" ai="portal" sangle="0" attack_speed="2000" hpgauge="3">
 		<stats maxHp="172" />
 		<bound_radius front="0.25" side="0.35" upper="2" />
 		<talk_info distance="5" delay="3" can_talk_invisible="false" />

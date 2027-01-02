@@ -21,7 +21,7 @@ final class PlayerBotEncounters {
 	static boolean cancelsDisallowedCast(int worldId) {
 		return worldId == 310110000 || worldId == 320130000 || worldId == PlayerBotDarkPoeta.MAP
 			|| PlayerBotDanuarReliquary.isMap(worldId) || worldId == PlayerBotInfinityShard.MAP
-			|| worldId == PlayerBotSauroSupplyBase.MAP;
+			|| worldId == PlayerBotSauroSupplyBase.MAP || worldId == com.aionemu.gameserver.world.WorldMapType.RAKSANG.getId();
 	}
 	static boolean pureTauntOrDispel(SkillTemplate skill, boolean allowTaunt, boolean allowDispel) {
 		if (skill == null || skill.getProperties() == null || skill.getProperties().getTargetType() != TargetRangeAttribute.ONLYONE
@@ -80,17 +80,25 @@ final class PlayerBotEncounters {
 	static boolean allowsAttack(Creature actor, Npc enemy, long commitmentMillis) {
 		if (!PlayerBotSteelRake.attackable(enemy) || !PlayerBotAdmaStronghold.attackable(enemy)
 			|| !PlayerBotDanuarReliquary.attackable(enemy) || !PlayerBotIlluminaryObelisk.attackable(enemy)) return false;
-		return protectedAttack(actor,enemy,commitmentMillis) && PlayerBotTheobomosLab.allowsAttack(actor,enemy)
+		return !sharikReflects(enemy) && protectedAttack(actor,enemy,commitmentMillis) && PlayerBotTheobomosLab.allowsAttack(actor,enemy)
 			&& PlayerBotDarkPoeta.allowsAttack(actor,enemy) && PlayerBotDanuarReliquary.allowsAttack(actor,enemy)
 			&& PlayerBotInfinityShard.allowsAttack(actor,enemy) && PlayerBotSauroSupplyBase.allowsAttack(actor,enemy);
 	}
 	static boolean allowsSkill(Creature actor,Npc enemy,SkillTemplate skill,long commitmentMillis) {
 		return PlayerBotSteelRake.attackable(enemy) && PlayerBotAdmaStronghold.attackable(enemy)
 			&& PlayerBotDanuarReliquary.attackable(enemy) && PlayerBotIlluminaryObelisk.attackable(enemy)
+			&& allowsSharikSkill(enemy,skill)
 			&& protectedAttack(actor,enemy,commitmentMillis)
 			&& PlayerBotTheobomosLab.allowsSkill(actor,enemy,skill) && PlayerBotDarkPoeta.allowsSkill(actor,enemy,skill)
 			&& PlayerBotDanuarReliquary.allowsSkill(actor,enemy,skill)
 			&& PlayerBotInfinityShard.allowsSkill(actor,enemy,skill) && PlayerBotSauroSupplyBase.allowsSkill(actor,enemy,skill);
+	}
+	static boolean sharikReflects(Npc enemy) {
+		return enemy.getNpcId() == 217425 && enemy.getWorldId() == com.aionemu.gameserver.world.WorldMapType.RAKSANG.getId()
+			&& enemy.getEffectController().hasAbnormalEffect(19981);
+	}
+	static boolean allowsSharikSkill(Npc enemy, SkillTemplate skill) {
+		return !sharikReflects(enemy) || pureTauntOrDispel(skill,true,true);
 	}
 	private static boolean protectedAttack(Creature actor,Npc enemy,long commitmentMillis) {
 		int required = requiredProtection(enemy);

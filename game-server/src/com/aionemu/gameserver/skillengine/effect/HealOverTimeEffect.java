@@ -4,7 +4,9 @@ import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlType;
 
+import com.aionemu.gameserver.ai.NpcAI;
 import com.aionemu.gameserver.model.gameobjects.Creature;
+import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.stats.container.StatEnum;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_ATTACK_STATUS.LOG;
@@ -72,6 +74,9 @@ public abstract class HealOverTimeEffect extends AbstractOverTimeEffect implemen
 
 	@Override
 	public int calculateBaseHealValue(Effect effect) {
-		return calculateBaseValue(effect);
+		int baseValue = value;
+		if (effect.getEffected() instanceof Npc && effect.getEffector().getAi() instanceof NpcAI caster)
+			baseValue = caster.modifyPeriodicNpcHeal(baseValue);
+		return baseValue + delta * effect.getSkillLevel();
 	}
 }

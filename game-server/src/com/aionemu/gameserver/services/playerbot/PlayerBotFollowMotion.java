@@ -220,7 +220,8 @@ final class PlayerBotFollowMotion implements PlayerBotMoveController.FollowSourc
 			return ground;
 		Vector3f reached = GeoService.getInstance().findGroundMovementCollision(owner.getWorldId(), owner.getInstanceId(), owner.getX(), owner.getY(),
 			owner.getZ(), slot.x(), slot.y(), slot.z());
-		if (reached == null || !Float.isFinite(reached.x) || !Float.isFinite(reached.y) || !Float.isFinite(reached.z))
+		if (reached == null || !Float.isFinite(reached.x) || !Float.isFinite(reached.y) || !Float.isFinite(reached.z)
+			|| !PlayerBotFormation.onOwnerFloor(owner, reached))
 			ground = ownerPoint();
 		else if (Math.hypot(reached.x - slot.x(), reached.y - slot.y()) <= .35 || Math.hypot(reached.x - owner.getX(), reached.y - owner.getY()) >= 1)
 			ground = new Point(reached.x, reached.y, reached.z);

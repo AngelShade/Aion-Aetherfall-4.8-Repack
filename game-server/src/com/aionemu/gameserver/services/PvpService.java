@@ -99,15 +99,52 @@ public class PvpService {
 		return headhunter != null ? headhunter : headhunters.get(objId);
 	}
 
+	/** Whether a victim death can grant full PvP credit (Abyss kills, AP/DP/XP, bounties, announcements). */
+	public static boolean allowsBotPvpRewards(boolean victimIsBot, boolean countLikePlayers) {
+		return !victimIsBot || countLikePlayers;
+	}
+
+	/** Whether a player/bot counts as present for PvP combat credit (Abyss kills, AP/DP/XP, bounties). */
+	public static boolean isPresentForPvpRewards(boolean isOnline, boolean isBot, boolean isSpawned, boolean countLikePlayers) {
+		return isOnline || countLikePlayers && isBot && isSpawned;
+	}
+
+	/** Whether a player/bot counts as present for PvP kill-quest credit, independent of count_like_players. */
+	public static boolean isPresentForKillQuest(boolean isOnline, boolean isBot, boolean isSpawned, boolean killQuests) {
+		return isOnline || killQuests && isBot && isSpawned;
+	}
+
+	/** Whether a killer/victim pair may progress PvP kill quests under the configured toggle and same-account guard. */
+	public static boolean allowsKillQuestCredit(boolean killerIsBot, boolean victimIsBot, boolean sameAccount, boolean killQuests) {
+		if (sameAccount)
+			return false;
+		if ((killerIsBot || victimIsBot) && !killQuests)
+			return false;
+		return true;
+	}
+
 	public void doReward(Player victim, float apWinMulti) {
+		boolean fullRewards = allowsBotPvpRewards(victim.isPlayerBot(),
+			com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_COUNT_LIKE_PLAYERS);
+		if (!fullRewards && !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_KILL_QUESTS)
+			return;
 		DamageList damageList = victim.getAggroList().getFinalDamageList();
 		DamageInfo<Creature> mostDamage = damageList.getMostDamage();
 		if (mostDamage == null || !(mostDamage.getAttacker() instanceof Player winner)) {
+			if (!fullRewards)
+				return;
 			PacketSendUtility.sendPacket(victim, SM_SYSTEM_MESSAGE.STR_MSG_COMBAT_MY_DEATH());
 			TemporaryPlayerTeam<?> team = victim.getCurrentTeam();
 			if (team != null)
 				team.sendPacket(Predicates.Players.allExcept(victim), SM_SYSTEM_MESSAGE.STR_MSG_COMBAT_FRIENDLY_DEATH(victim.getName()));
 			AbyssService.announceHighRankedDeath(victim);
+			return;
+		}
+		if (!fullRewards) {
+			// count_like_players is off: skip AP/DP/XP/bounties/Abyss kills, but still honor independent kill_quests.
+			List<Player> questKillers = findMembersForKillQuests(winner, victim);
+			if (!questKillers.isEmpty())
+				updateKillQuests(questKillers, victim);
 			return;
 		}
 		// Measurement only: bot PvP outcomes for the playerbot report. Rewards below are unchanged.
@@ -132,7 +169,6 @@ public class PvpService {
 					sendBountyReward(killer, BountyType.SEASONAL_KILLS, kills);
 				}
 			}
-			updateKillQuests(killers, victim);
 			if (killers.contains(winner)) { // rewards for winner only (group members are ignored)
 				int bountyAp = sameAccount(winner, victim) ? 0
 					: ConquerorAndProtectorService.getInstance().bountyApBonus(winner, victim);
@@ -143,6 +179,9 @@ public class PvpService {
 					AbyssPointsService.addAp(winner, victim, bountyAp);
 			}
 		}
+		List<Player> questKillers = findMembersForKillQuests(winner, victim);
+		if (!questKillers.isEmpty())
+			updateKillQuests(questKillers, victim);
 
 		logKill(winner, victim, killers);
 
@@ -194,19 +233,34 @@ public class PvpService {
 	}
 
 	private List<Player> findMembersToCountKillFor(Player winner, Player victim) {
+		return findKillParticipants(winner, victim, PvpService::present);
+	}
+
+	private List<Player> findMembersForKillQuests(Player winner, Player victim) {
+		return findKillParticipants(winner, victim, PvpService::presentForKillQuest);
+	}
+
+	private List<Player> findKillParticipants(Player winner, Player victim, java.util.function.Predicate<Player> presence) {
 		TemporaryPlayerTeam<? extends TeamMember<Player>> group = winner.getCurrentGroup();
 		List<Player> killers;
 		if (group == null)
 			killers = new ArrayList<>(Collections.singletonList(winner));
 		else
 			killers = group.getMembers();
-		killers.removeIf(m -> !present(m) || m.getRace() == victim.getRace() || !m.equals(winner) && !PositionUtil.isInRange(m, victim, 50));
+		killers.removeIf(m -> !presence.test(m) || m.getRace() == victim.getRace() || !m.equals(winner) && !PositionUtil.isInRange(m, victim, 50));
 		return killers;
 	}
 
 	/** A headless bot has no client, so isOnline() is false; with count_like_players on it still takes PvP credit. */
 	private static boolean present(Player p) {
-		return p.isOnline() || com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_COUNT_LIKE_PLAYERS && p.isPlayerBot() && p.isSpawned();
+		return isPresentForPvpRewards(p.isOnline(), p.isPlayerBot(), p.isSpawned(),
+			com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_COUNT_LIKE_PLAYERS);
+	}
+
+	/** Presence check for PvP kill-quest credit, independent of count_like_players. */
+	private static boolean presentForKillQuest(Player p) {
+		return isPresentForKillQuest(p.isOnline(), p.isPlayerBot(), p.isSpawned(),
+			com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_KILL_QUESTS);
 	}
 
 	private void logKill(Player winner, Player victim, List<Player> assistedGroup) {
@@ -327,7 +381,8 @@ public class PvpService {
 			return;
 		List<ZoneInstance> zones = victim.findZones();
 		for (Player p : killers) {
-			if (sameAccount(p, victim) || p.isPlayerBot() && !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_KILL_QUESTS)
+			if (!allowsKillQuestCredit(p.isPlayerBot(), victim.isPlayerBot(), sameAccount(p, victim),
+				com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_KILL_QUESTS))
 				continue;
 			for (ZoneInstance zone : zones)
 				QuestEngine.getInstance().onKillInZone(new QuestEnv(victim, p, 0), zone);

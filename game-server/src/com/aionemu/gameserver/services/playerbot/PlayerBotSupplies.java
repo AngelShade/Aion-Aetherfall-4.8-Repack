@@ -29,7 +29,10 @@ public final class PlayerBotSupplies {
  }
  static int dredgionBuffRank(Player bot,SkillTemplate skill) {
   if(hasStat(skill,StatEnum.SPEED))return 0;
-  if(hasStat(skill,physical(bot)?StatEnum.ATTACK_SPEED:StatEnum.BOOST_CASTING_TIME))return 1;
+  var role=PlayerBotService.getInstance().combatRole(bot);
+  boolean preferAttack=physical(bot) && (PlayerBotChanter.dpsMode(bot,role,PlayerBotTeams.members(bot))
+   || role!=PlayerBotRules.Role.HEALER && role!=PlayerBotRules.Role.SUPPORT);
+  if(hasStat(skill,preferAttack?StatEnum.ATTACK_SPEED:StatEnum.BOOST_CASTING_TIME))return 1;
   return 2;
  }
  static SkillTemplate skill(ItemTemplate item) {
@@ -45,19 +48,25 @@ public final class PlayerBotSupplies {
  }
  static boolean beneficial(StatEnum stat,int value){return value!=0 && (stat.getSign()<0 ? value<0 : value>0);}
  static boolean physical(Player bot) {
-  var weapon=bot.getEquipment().getMainHandWeapon();
+  var equipment=bot.getEquipment();
+  var weapon=equipment!=null ? equipment.getMainHandWeapon() : null;
   return weapon!=null ? !Set.of("ORB","SPELLBOOK","HARP","GUN","CANNON","KEYBLADE").contains(weapon.getItemTemplate().getItemGroup().name())
    : Set.of("WARRIOR","GLADIATOR","TEMPLAR","SCOUT","ASSASSIN","RANGER","CHANTER").contains(bot.getPlayerClass().name());
  }
  static double buffScore(Player bot,SkillTemplate skill) {
-  if(!safe(skill))return 0;var role=PlayerBotService.getInstance().combatRole(bot);boolean physical=physical(bot),inDredgion=PlayerBotDredgion.aboard(bot);double score=0;
+  return buffScore(bot,PlayerBotService.getInstance().combatRole(bot),skill);
+ }
+ static double buffScore(Player bot,PlayerBotRules.Role role,SkillTemplate skill) {
+  if(!safe(skill))return 0;boolean physical=physical(bot),inDredgion=PlayerBotDredgion.aboard(bot);
+  boolean chanterDps=PlayerBotChanter.dpsMode(bot,role,PlayerBotTeams.members(bot));double score=0;
   for(var e:skill.getEffects().getEffects())if(e instanceof StatupEffect)for(var c:e.getChange()) {
    String stat=c.getStat().name();int value=c.getValue()+c.getDelta()*skill.getLvl();if(!beneficial(c.getStat(),value))continue;
    double weight=Set.of("MAXHP","MAXMP","REGEN_HP","REGEN_MP","SPEED","PHYSICAL_DEFENSE","MAGICAL_DEFEND","MAGICAL_RESIST","PHYSICAL_CRITICAL_RESIST","MAGICAL_CRITICAL_RESIST","FIRE_RESISTANCE","WATER_RESISTANCE","WIND_RESISTANCE","EARTH_RESISTANCE").contains(stat) ? 1 : 0;
    if(inDredgion && "SPEED".equals(stat))weight=4;
    if(physical && Set.of("PHYSICAL_ATTACK","PHYSICAL_CRITICAL","PHYSICAL_ACCURACY","ATTACK_SPEED").contains(stat))weight=3;
+   if(chanterDps && "ATTACK_SPEED".equals(stat))weight=4;
    if(!physical && Set.of("BOOST_MAGICAL_SKILL","MAGICAL_CRITICAL","MAGICAL_ACCURACY","BOOST_CASTING_TIME").contains(stat))weight=3;
-   if((role==PlayerBotRules.Role.HEALER || role==PlayerBotRules.Role.SUPPORT) && Set.of("HEAL_BOOST","MAXMP","REGEN_MP","BOOST_CASTING_TIME").contains(stat))weight=4;
+   if(!chanterDps && (role==PlayerBotRules.Role.HEALER || role==PlayerBotRules.Role.SUPPORT) && Set.of("HEAL_BOOST","MAXMP","REGEN_MP","BOOST_CASTING_TIME").contains(stat))weight=4;
    if(role==PlayerBotRules.Role.TANK && Set.of("PHYSICAL_DEFENSE","MAGICAL_DEFEND","BLOCK","PARRY","MAXHP","BOOST_HATE").contains(stat))weight=4;
    score+=weight*Math.log1p(Math.abs(value));
   }

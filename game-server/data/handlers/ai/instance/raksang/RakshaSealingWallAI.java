@@ -36,16 +36,7 @@ public class RakshaSealingWallAI extends GeneralNpcAI {
 			if (PositionUtil.getDistance(getOwner(), player) <= 35) {
 				if (startedEvent.compareAndSet(false, true)) {
 					WorldMapInstance instance = getPosition().getWorldMapInstance();
-					Npc sharik = instance.getNpc(217425);
-					Npc flamelord = instance.getNpc(217451);
-					Npc sealguard = instance.getNpc(217456);
-					int bossId;
-					if ((sharik == null || sharik.isDead()) && (flamelord == null || flamelord.isDead()) && (sealguard == null || sealguard.isDead())) {
-						bossId = 217475;
-					} else {
-						bossId = 217647;
-					}
-					spawn(bossId, 1063.08f, 903.13f, 138.744f, (byte) 29);
+					instance.getInstanceHandler().handleUseItemFinish(player, getOwner());
 					AIActions.deleteOwner(this);
 				}
 			}

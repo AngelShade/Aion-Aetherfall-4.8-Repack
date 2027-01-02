@@ -55,6 +55,8 @@
 	<!-- Unstable Abyssal Splinter -->
 	<instance_exit instance_id="300600000" exit_world="400010000" x="2204.443" y="1928.3447" z="2303.0366" />
 	<!-- Raksang Ruins -->
+	<instance_exit instance_id="300310000" exit_world="600020000" race="ELYOS" x="2733.3938" y="2422.6194" z="601.65533" h="90" />
+	<instance_exit instance_id="300310000" exit_world="600020000" race="ASMODIANS" x="2733.3938" y="2422.6194" z="601.65533" h="90" />
 	<instance_exit instance_id="300610000" exit_world="210070000" race="ELYOS" x="2668.6453" y="1470.2168" z="431.9289" h="40" />
 	<instance_exit instance_id="300610000" exit_world="220080000" race="ASMODIANS" x="411.4971" y="1452.091" z="274.5" h="30" />
 	<!-- Indratu Fortress -->
@@ -122,6 +124,9 @@
 	<!-- Padmarashka's Cave -->
 	<instance_exit instance_id="320150000" exit_world="210050000" race="ELYOS" x="138.09879" y="2005.2008" z="433.98132" />
 	<instance_exit instance_id="320150000" exit_world="220070000" race="ASMODIANS" x="2972.322" y="1212.870" z="242.125" />
+	<!-- Muada's Trencher -->
+	<instance_exit instance_id="300380000" exit_world="600020000" race="ELYOS" x="2329.652" y="2367.9143" z="541.6087" h="36" />
+	<instance_exit instance_id="300380000" exit_world="600020000" race="ASMODIANS" x="2329.652" y="2367.9143" z="541.6087" h="36" />
 	<!-- Aturam Sky Fortress -->
 	<instance_exit instance_id="300240000" exit_world="210070000" race="ELYOS" x="2416.5352" y="627.2169" z="548.0" h="7" />
 	<instance_exit instance_id="300240000" exit_world="220080000" race="ASMODIANS" x="704.18" y="2853.332" z="215.72034" h="67" />
@@ -231,4 +236,6 @@
 	<instance_exit instance_id="301040000" exit_world="600050000" race="ASMODIANS" x="241.515" y="503.661" z="260" h="16" />
 	<instance_exit instance_id="301050000" exit_world="600050000" race="ELYOS" x="211.94421" y="2762.2266" z="142.32599" h="60" />
 	<instance_exit instance_id="301050000" exit_world="600050000" race="ASMODIANS" x="241.515" y="503.661" z="260" h="16" />
+	<instance_exit instance_id="300260000" exit_world="600020000" race="PC_ALL" x="1390.3824" y="287.6444" z="628.60944"/>
+	<instance_exit instance_id="300270000" exit_world="600020000" race="PC_ALL" x="1412.4607" y="289.53616" z="626.3078"/>
 </instance_exits>

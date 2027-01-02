@@ -156,7 +156,7 @@ public final class PlayerBotHttpService {
 	}
 	private static Map<String, Object> snapshot(Player owner,Map<String,String> values) throws Exception {
 		Map<String, Object> state = new LinkedHashMap<>();
-		state.put("owner", owner.getName()); state.put("ownerLevel", owner.getLevel()); state.put("levelDifference", PlayerBotConfig.LEVEL_DIFFERENCE); state.put("enabled", PlayerBotConfig.ENABLED); state.put("limit", PlayerBotRaidPolicy.limit());
+		state.put("owner", owner.getName()); state.put("ownerRace", owner.getRace().name()); state.put("ownerLevel", owner.getLevel()); state.put("levelDifference", PlayerBotConfig.LEVEL_DIFFERENCE); state.put("enabled", PlayerBotConfig.ENABLED); state.put("limit", PlayerBotRaidPolicy.limit());
 		state.put("generatedEnabled", PlayerBotConfig.GENERATED_ENABLED);
 		state.put("tickets", com.aionemu.gameserver.services.playerbot.PlayerBotRecruitment.snapshot(owner));
 		var service = PlayerBotService.getInstance();
@@ -177,7 +177,7 @@ public final class PlayerBotHttpService {
 			return bot;
 		}).toList();
 		state.put("active", active);
-		state.put("recycleReceivers", PlayerBotRoster.recycleReceivers(owner.getAccount().getId(), owner.getObjectId(), companions));
+		state.put("recycleReceivers", PlayerBotRoster.recycleReceivers(owner.getAccount().getId(), owner.getObjectId(), owner.getRace(), companions));
 		state.put("collectionRenown", PlayerBotCollectionRenown.view(owner));
 		state.put("recyclingEnabled", PlayerBotRecycling.enabled());
 		state.put("helpRequest", PlayerBotHelpObjectives.snapshot(owner));
@@ -201,15 +201,15 @@ public final class PlayerBotHttpService {
 		List<Map<String, Object>> roster = new ArrayList<>();
 		for (var data : owner.getAccount().getPlayerAccDataList()) {
 			var character = data.getPlayerCommonData();
-			if (character.getPlayerObjId() != owner.getObjectId()) roster.add(Map.of("name", character.getName(), "id", character.getPlayerObjId(), "level", character.getLevel(),
-				"playerClass", character.getPlayerClass().name(), "gender", character.getGender().name(), "reserved", PlayerBotLease.isReserved(character.getPlayerObjId()), "generated", false, "ready", true));
+			if (character.getPlayerObjId() != owner.getObjectId() && character.getRace() == owner.getRace()) roster.add(Map.of("name", character.getName(), "id", character.getPlayerObjId(), "level", character.getLevel(),
+				"playerClass", character.getPlayerClass().name(), "gender", character.getGender().name(), "race", character.getRace().name(), "reserved", PlayerBotLease.isReserved(character.getPlayerObjId()), "generated", false, "ready", true));
 		}
 
         state.put("accountCharacters",List.copyOf(roster));
         var activeIds=companions.stream().map(session->session.bot().getObjectId()).collect(java.util.stream.Collectors.toSet());
         var presets=PlayerBotPresets.snapshot(owner);
         var savedIds=new HashSet<Integer>();for(var id:(Collection<?>)presets.get("savedBots"))savedIds.add(Integer.parseInt(id.toString()));
-        var page=PlayerBotRoster.page(owner.getAccount().getId(),owner.getObjectId(),values.getOrDefault("search",""),values.getOrDefault("filter","all"),values.getOrDefault("sort","name"),Integer.parseInt(values.getOrDefault("page","0")),activeIds,savedIds);
+        var page=PlayerBotRoster.page(owner.getAccount().getId(),owner.getObjectId(),owner.getRace(),values.getOrDefault("search",""),values.getOrDefault("filter","all"),values.getOrDefault("sort","name"),Integer.parseInt(values.getOrDefault("page","0")),activeIds,savedIds);
         roster=new ArrayList<>(page.rows());
         for(var row:roster)for(var live:active)if(row.get("id").equals(live.get("id"))) {
             row.put("level",live.get("level"));row.put("playerClass",live.get("playerClass"));
@@ -221,7 +221,7 @@ public final class PlayerBotHttpService {
         }
         state.put("generatedCount",page.generatedCount());state.put("generatedLimit",PlayerBotCreationPolicy.limit());
         state.put("freeGeneratedCount",PlayerBotRoster.freeGeneratedCount(owner.getAccount().getId()));
-        state.put("rosterTotal",page.total());state.put("rosterPage",page.page());
+        state.put("rosterTotal",page.total());state.put("rosterPage",page.page());state.put("otherFactionCount",page.otherFactionCount());
 
 		state.put("roster", roster);
 		// Companions window item transfer: only materialize the owner's full tradeable bag when needed.

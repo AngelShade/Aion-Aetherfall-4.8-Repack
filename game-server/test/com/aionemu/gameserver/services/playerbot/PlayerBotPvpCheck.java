@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.*;
 import com.aionemu.gameserver.configs.main.PlayerBotConfig;
 import com.aionemu.gameserver.model.Race;
+import com.aionemu.gameserver.services.PvpService;
 import com.aionemu.gameserver.services.playerbot.PlayerBotLeanings.Leaning;
 
 /** PvP-1: leanings, shared-map enemies, rift invaders and seeking. Pure rules plus wiring; no World/SQL/tasks. */
@@ -17,6 +18,7 @@ public final class PlayerBotPvpCheck {
   leanings();
   seeking();
   dredgionTeamfight();
+  killQuestIndependence();
   landings();
   wiring(args.length>0?Path.of(args[0]):Path.of("."));
   System.out.println("OK: "+checks+" PvP checks; no World/SQL/tasks");
@@ -90,6 +92,27 @@ public final class PlayerBotPvpCheck {
   check(toward[1]<0 && straightAway[1]<0,"Retreat steps toward ally cluster behind bot and backs away rather than crossing an enemy in front");
  }
 
+ static void killQuestIndependence() {
+  check(PvpService.allowsBotPvpRewards(false,true) && PvpService.allowsBotPvpRewards(false,false)
+   && PvpService.allowsBotPvpRewards(true,true) && !PvpService.allowsBotPvpRewards(true,false),
+   "Bot full PvP rewards depend on count_like_players while human deaths always pay");
+  check(PvpService.isPresentForPvpRewards(true,false,false,false) && PvpService.isPresentForPvpRewards(false,true,true,true)
+   && !PvpService.isPresentForPvpRewards(false,true,false,true) && !PvpService.isPresentForPvpRewards(false,true,true,false),
+   "PvP reward presence requires online human or spawned bot with count_like_players on");
+  check(PvpService.isPresentForKillQuest(true,false,false,false) && PvpService.isPresentForKillQuest(false,true,true,true)
+   && !PvpService.isPresentForKillQuest(false,true,false,true) && !PvpService.isPresentForKillQuest(false,true,true,false),
+   "Kill-quest presence depends only on kill_quests and spawned state");
+  check(PvpService.allowsKillQuestCredit(false,true,false,true) && PvpService.allowsKillQuestCredit(true,false,false,true)
+   && PvpService.allowsKillQuestCredit(true,true,false,true),
+   "With kill_quests on, human-bot, bot-human and bot-bot kills progress PvP kill quests");
+  check(!PvpService.allowsKillQuestCredit(false,true,false,false) && !PvpService.allowsKillQuestCredit(true,false,false,false)
+   && !PvpService.allowsKillQuestCredit(true,true,false,false) && PvpService.allowsKillQuestCredit(false,false,false,false),
+   "With kill_quests off, bot pairs are blocked while human-human kills still progress");
+  check(!PvpService.allowsKillQuestCredit(false,true,true,true) && !PvpService.allowsKillQuestCredit(true,false,true,true)
+   && !PvpService.allowsKillQuestCredit(false,false,true,true),
+   "Same-account kills never progress PvP kill quests even with kill_quests on");
+ }
+
  static PlayerBotWorldPlacement.Location camp(Race race,int map,float x,int min,int max,boolean city){return new PlayerBotWorldPlacement.Location(race,map,x,0,0,min,max,city,city);}
  static void landings() {
   check(PlayerBotPvpPresence.enemy(Race.ELYOS)==Race.ASMODIANS && PlayerBotPvpPresence.enemy(Race.ASMODIANS)==Race.ELYOS && PlayerBotPvpPresence.enemy(Race.NONE)==Race.NONE,"Each faction's enemy");
@@ -119,11 +142,14 @@ public final class PlayerBotPvpCheck {
   var config=Files.readString(root.resolve("config/playerbots/pvp.properties"));
   check(pvpService.contains("com.aionemu.gameserver.services.playerbot.PlayerBotPvpStats.killed(winner, victim);"),"Kills are counted where the native kill credit is decided");
   var controller=Files.readString(root.resolve("src/com/aionemu/gameserver/controllers/PlayerController.java"));
-  check(controller.contains("if (getOwner().isPlayerBot() && !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_COUNT_LIKE_PLAYERS) return;")
-   && config.contains("gameserver.playerbots.pvp.count_like_players = true"),"A bot death pays normal PvP credit unless count_like_players is off");
-  check(pvpService.contains("killers.removeIf(m -> !present(m) ||") && pvpService.contains("if (!present(member) || member.isDead()")
-   && pvpService.contains("p.isOnline() || com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_COUNT_LIKE_PLAYERS && p.isPlayerBot() && p.isSpawned()"),
-   "Headless bot killers and party members take kills, kill quests and AP like players");
+  check(controller.contains("if (getOwner().isPlayerBot() && !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_COUNT_LIKE_PLAYERS")
+   && controller.contains("&& !com.aionemu.gameserver.configs.main.PlayerBotConfig.PVP_KILL_QUESTS)")
+   && config.contains("gameserver.playerbots.pvp.count_like_players = true")
+   && config.contains("gameserver.playerbots.pvp.kill_quests = true"),"A bot death enters PvpService when either count_like_players or kill_quests is on");
+  check(pvpService.contains("allowsBotPvpRewards(") && pvpService.contains("findMembersForKillQuests(winner, victim)")
+   && pvpService.contains("if (!present(member) || member.isDead()")
+   && pvpService.contains("isPresentForPvpRewards(") && pvpService.contains("isPresentForKillQuest("),
+   "PvpService separates full PvP rewards from independent kill-quest credit");
   check(pvp.contains("(PlayerBotLeanings.pvp(bot) || session.autonomous() && PlayerBotConfig.PVP_BATTLEGROUNDS && PlayerBotPvpSeek.battleground(bot)?100:PlayerBotConfig.PVP_AGGRESSION)") && pvp.contains("PlayerBotPvpStats.engaged(bestAnswer);"),
    "A PVP bot that walked to a fight starts it; engagements are counted");
   check(pvp.contains("!invader && Math.floorMod(") && pvp.contains("inEnemyHomeland(bot)"),"Rift and homeland invaders bypass passive aggression and strength refusal");

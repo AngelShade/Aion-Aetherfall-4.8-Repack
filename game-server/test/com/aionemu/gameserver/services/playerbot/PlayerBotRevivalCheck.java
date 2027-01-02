@@ -80,7 +80,13 @@ public class PlayerBotRevivalCheck {
    score.setInstanceProgressionType(InstanceProgressionType.START_PROGRESS);
    if(PlayerBotRevival.ready(bot) || bot.isDead() || revives[0]!=1)throw new AssertionError("Active Dredgion did not dispatch the native instance revive");
    if(PlayerBotRevival.ready(bot) || revives[0]!=1)throw new AssertionError("Native resurrection must finish once before decisions resume");
-   return 6;
+
+   bot.dead=true;
+   if(PlayerBotRevival.ready(bot) || PlayerBotRevival.automaticRegroupReady(bot,System.currentTimeMillis()+10000))throw new AssertionError("rapid death loop");
+   PlayerBotRevival.close(bot);
+   PlayerBotRevival.ready(bot);
+   if(PlayerBotRevival.automaticRegroupReady(bot,System.currentTimeMillis()) || !PlayerBotRevival.automaticRegroupReady(bot,System.currentTimeMillis()+3000)) throw new AssertionError("ordinary wipe delay");
+   return 8;
   }finally{PlayerBotRevival.close(bot);}
  }
 }
