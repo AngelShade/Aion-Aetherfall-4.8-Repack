@@ -126,7 +126,7 @@ namespace AetherfallSetup {
    new ModFieldDef("Mods", "gameserver.playerbots.economy.enable", "Bot Autonomous Economy", "Market trading, crafting, and goals.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
    new ModFieldDef("Mods", "gameserver.playerbots.enhance.enabled", "Bot Auto-Enhance", "Bots enchant & socket own gear.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
    new ModFieldDef("Mods", "gameserver.playerbots.pvp.enable", "Bot PvP & Faction Fights", "Bots fight hostile players & bots.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
-   new ModFieldDef("Mods", "gameserver.playerbots.pvp.count_like_players", "Bots Count as Players in PvP", "Bots grant AP, DP, XP, bounties & quests.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
+   new ModFieldDef("Mods", "gameserver.playerbots.pvp.count_like_players", "Bots Count as Players in PvP", "Bots grant AP, DP, XP, Abyss kills & bounties.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
    new ModFieldDef("Mods", "gameserver.playerbots.pvp.kill_quests", "Bot Kills Count for Kill Quests", "Count bot PvP kills toward kill quests.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
    new ModFieldDef("Mods", "gameserver.playerbots.pvp.rifts.enable", "Bot Rift Invasions", "Bots cross rifts into enemy zones.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),
    new ModFieldDef("Mods", "gameserver.playerbots.pvp.duels.enable", "Bot Duels", "Bots answer and offer duels.", ModFieldKind.Bool, "true", group: "Bot Careers & PvP"),

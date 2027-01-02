@@ -2,20 +2,123 @@
 
 ## Next update
 
-Upcoming fixes and improvements in testing for the next release.
+Fixes for Share Mode windows, Central Market startup, enemy bot spawn protection, Companions faction filtering, and Balaurea Flight Transporters.
+
+### New
+
+### Improved
+
+- Improved Chanters using Rage Spell to focus on damage and buffs over healing, and DPS Chanters to use Attack Speed scrolls.
+
+### Fixed
+
+- Fixed Flight Transporters in Sarpan, Tiamaranta, Katalam, and Danaria moving only the camera and leaving characters stuck hovering at departure.
+- Kept the standard glowing blue circular Quit, Options, Create, Delete, and Restore buttons on the login and character select screens in Aion 2 mode (removing the blank grey Quit circle and unframed icons), and retried transient startup atlas loads so fresh launch and reconnect look identical.
+
+- Fixed in-game web windows opening as a white page on first open in Share Mode until closed and reopened.
+- Fixed Central Market failing to start on fresh databases or older upgrades with an unavailable error.
+- Fixed enemy bots staying transparent and untargetable while moving, casting, or attacking after teleporting or reviving.
+- Fixed PvP kill quests stopping on enemy bot kills when Bots Count as Players in PvP is turned off.
+- Filtered the Companions roster, saved parties, and recycling targets to your active character's faction (showing a note when other-faction companions or saved parties are hidden on the account), and updated recruitment refusals to report the exact reason (such as a faction mismatch).
+
+## 0.98.34 - World Map Codex fix for shared servers and server library sync (2 January 2027)
+
+World Map Codex now connects properly on shared servers, with unified server libraries and updated Central Market item icons.
+
+### Fixed
+
+- Fixed World Map Codex showing a missing window connection error on shared servers and when loading before the window bridge initializes.
+- Unified shared server libraries across Login, Game, and Chat servers and added missing Central Market item icons.
+
+## 0.98.33 - Elementis Forest and Argent Manor return with a Share Server fix for hosts (2 January 2027)
+
+Elementis Forest and Argent Manor return with a Share Server fix for hosts.
+
+### New
+
+- Restored Elementis Forest and Argent Manor in Sarpan for level 57+ alliances of up to 12, along with their quests, rewards and companion paths.
+
+### Fixed
+
+- Fixed companions disappearing from the chamber when you approach Slave Akhbana in Beshmundir Temple.
+- Fixed a server startup error when daily fortress sieges include midnight.
+- Fixed connecting to your shared server from the host PC. Choose **Use Local Login** in the Hub on routers without NAT loopback.
+
+## 0.98.32 - Share Server in the Hub and secure in-game windows for friends (1 January 2027)
+
+Share Server in the Hub and secure in-game windows for friends.
+
+### New
+
+- Open Servers in the Hub and choose Share Server. Once the checks pass, copy the address and send it to your friends.
+- Friends can join through the updated launcher with your address and login port. First login creates their account when automatic registration is enabled.
+
+### Improved
+
+- In group Raksang, nearby companions on Follow or Passive can follow you through the Mirrors of Projection.
+- Companions hold damaging attacks while Illusion Master Sharik reflects damage.
+
+### Fixed
+
+- Central Market, Shop, Companions and other in-game windows can now connect securely to a shared server without a separate app.
+
+### For server hosts
+
+- Update the full repack and each guest client. Share Server needs a public IPv4 address. Anyone who reaches your address can try to join.
+- The Hub checks TCP 2106, 7777, 10241 and 8443 by default. Routers without UPnP need manual forwarding. Keep HTTP port 8091 private.
+- Stop Sharing restores your previous settings and removes the rules the Hub created. Earlier and manual forwards remain in place.
+
+## 0.98.31 - Enhancement Altar, group Raksang, and fixes for Central Market, Wardrobe, and companions (1 January 2027)
+
+Enhancement Altar, group Raksang, and fixes for Central Market, Wardrobe, and companions.
+
+### New
+
+- Open Enhancement from Additional Functions to enchant and temper gear, socket Manastones, amplify +25 gear, or retune it with scrolls.
+- The altar shows your success rates, Blessing Stacks, Stored Blessings, Guarantee progress, and Empyrean Ward protection. It uses Aion item icons and enchantment sounds.
+- Right-click enchanting and tempering share Blessing Stacks, guarantee progress, and the +10 safety floor; Empyrean Ward protection applies inside the Enhancement Altar.
+- The altar updates when your inventory or Kinah changes.
+- Enter group Raksang from Satrakand at level 56. Follow quests through Raksha’s prison, then return to Sarpan for rewards.
+
+### Improved
+
+- Central Market opens faster, responds more quickly to searches and filters, and loads item icons as you browse the catalog.
+
+- Playerbots have walking routes for group Raksang and 18 other maps. Companions can load routes on large maps that previously exceeded their memory limit.
+
+### Fixed
+
+- Fixed a client crash that could occur when Central Market opened with an oversized browser window.
+- Gear, stones, and supplements now sit inside their painted altar sockets. The upgrade chance, stored Blessings, and result have dedicated panels.
+- Gear, stones, and supplements now display their original Aion icons in the Enhancement Altar.
+- Trying on Wardrobe skins keeps your category. Selected cards update, and locked skins show when you need an Appearance Unlock item.
+- Wardrobe can recover missing item data automatically without repeating an unlock or applying an outfit twice.
+- The map and Group Finder show Raksang’s level and party details.
+- In group Raksang, companions can open the jail door near the first seal and follow you to the correct floor through the Execution Ground portal.
+- Summon brings fallen companions to you before reviving them out of combat. They stop automatically regrouping if they die again during resurrection.
+- Chanter companions prefer Blessing of Rock once learned and can replace Protectorate's Prayer with it.
+- Active Tiamaranta gates now take your faction to the Eye.
+- In the solo Crucible Challenge, keep opening Arminos' chests until you collect all three rewards or defeat a trap enemy.
+- Beritra now leaves a treasure chest after a hard-mode victory in Drakenspire Depths.
+- Arena bots wait for the gates and can recover from a failed move when they respawn.
+- Baranath and Chantra Dredgion now end when the Captain dies even if the player who dealt the most damage has left.
+- Bots at the Gravity Control Room now try another route when they stop making progress.
+
+## 0.98.30 - Classic 1.x purple sky, Muada's Trencher, Online Central Market, and HUD colour themes (31 December 2026)
+
+Restored the authentic Aion 1.x purple sky and drifting clouds on Classic login, added three Full HUD colour themes and opt-in Cross-Repack Online Central Market, restored Muada's Trencher, and fixed Choose Your Journey.
 
 ### New
 
 - In the launcher, open Mods → Aetherfall Interface → Full HUD to choose Pink & purple, Baby blue & pink, or Minimal black.
-- Added an opt-in Cross-Repack Online Central Market (off by default in Aetherfall Hub -> Stores -> Central Market) so players can buy and sell items directly with other opted-in repack servers inside the same Central Market order book, with separate non-overlapping **Online** and **Offline** rows, an **Offline / Online** selector when buying or selling, **Online / Offline** indicators in My Orders, Trade History, and Notifications, and a live read-only marketplace view on the website.
-
-### Improved
-
-- The Classic login screen now uses the original purple sky, moving clouds and closer camera view.
+- Added opt-in Cross-Repack Online Central Market (off by default in Aetherfall Hub) with separate Online and Offline order rows.
+- Added Online/Offline buy and sell selectors, My Orders and Trade History badges, and a live read-only marketplace website page.
+- Restored Muada's Trencher in Sarpan with map tooltip, Group/Alliance recruitment, portals, Empress Muada fight, loot, scrolls, and quests.
 
 ### Fixed
 
-- Fixed the Choose Your Journey screen so its background and panels fill every step cleanly without stretching or unproportioned class portraits.
+- Restored the original Aion 1.x purple sky and drifting 1.x clouds on Classic login, removing the left-side white glare.
+- Fixed Choose Your Journey backgrounds and panels to fill every step cleanly with properly proportioned class portraits.
 
 ## 0.98.29 - Classic login clouds, wind, golden-hour view, and Balaurea windstreams (31 December 2026)
 

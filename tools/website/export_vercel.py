@@ -303,6 +303,7 @@ def collect_requests(db_path: Path) -> tuple[list[dict], dict[str, str]]:
         {'uri': '/market', 'out': 'market/index.html'},
         {'uri': '/events', 'out': 'events/index.html'},
         {'uri': '/tools', 'out': 'tools/index.html'},
+        {'uri': '/tools/calculator', 'out': 'tools/calculator/index.html'},
         {'uri': '/tools/classes', 'out': 'tools/classes/index.html'},
         {'uri': '/tools/party-planner', 'out': 'tools/party-planner/index.html'},
         {'uri': '/tools/commands', 'out': 'tools/commands/index.html'},
@@ -437,7 +438,7 @@ def write_vercel_config(out_dir: Path, has_private_api: bool = False) -> None:
     if has_private_api:
         config['functions'] = {
             'api/market/**/*.js': {
-                'includeFiles': 'data/market-catalog.json.gz',
+                'includeFiles': 'api/_lib/market/market-catalog.json.gz',
                 'maxDuration': 30,
             }
         }
@@ -483,7 +484,7 @@ def verify_export(out_dir: Path, site_url: str) -> dict:
 
 
 PRESERVE_IN_VERCEL_OUTPUT = {
-    '.git', '.gitignore', '.vercel', 'api', 'lib', 'data',
+    '.git', '.gitignore', '.vercel', 'api',
     'package.json', 'package-lock.json', 'node_modules',
 }
 

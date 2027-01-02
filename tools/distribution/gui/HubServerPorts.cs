@@ -202,7 +202,7 @@ namespace AetherfallSetup {
    }
   }
 
-  public static bool SyncLauncherPort(string clientRoot, int loginPort, out string note) {
+  public static bool SyncLauncherPort(string clientRoot, int loginPort, out string note, string address = null) {
    note = "";
    if (String.IsNullOrWhiteSpace(clientRoot)) return false;
    string path = Path.Combine(clientRoot, "Mods", "Launcher", "connection.json");
@@ -217,6 +217,7 @@ namespace AetherfallSetup {
    string host = "127.0.0.1";
    var ipMatch = Regex.Match(args, @"(?i)(?:^|\s)-ip:([^\s]+)");
    if (ipMatch.Success) host = ipMatch.Groups[1].Value;
+   if (address != null) host = address;
    string cleaned = Regex.Replace(args, @"(?i)(?:^|\s)-ip:[^\s]+|(?:^|\s)-port:[^\s]+", "").Trim();
    values["Arguments"] = cleaned + " -ip:" + host + " -port:" + loginPort.ToString(CultureInfo.InvariantCulture);
    WriteAtomic(path, serializer.Serialize(values));

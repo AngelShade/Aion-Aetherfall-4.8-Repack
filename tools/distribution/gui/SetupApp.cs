@@ -25,8 +25,8 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using AetherfallUpdate;
 
-[assembly: AssemblyVersion("0.90.0.0")]
-[assembly: AssemblyFileVersion("0.90.1225.1")]
+[assembly: AssemblyVersion("0.91.0.0")]
+[assembly: AssemblyFileVersion("0.91.101.2")]
 
 namespace AetherfallSetup {
  public sealed class SetupSettings {
@@ -174,6 +174,7 @@ namespace AetherfallSetup {
    InitializeModsConfig();
    InitializeLanguages();
    InitializeVerify();
+   InitializeShareServer();
    Btn("OpenInstallFolder").Click += delegate { OpenFolder(ResolveInstallPath()); };
    Btn("BrowseInstall").Click += delegate { PickInstallFolder(); };
    Btn("UseExistingInstall").Click += delegate { PickExistingInstallation(); };
@@ -204,13 +205,15 @@ namespace AetherfallSetup {
    if(original==null&&args.Contains("--languages"))SwitchTab("Languages");
    window.Loaded += async delegate {
     RefreshState();
+    if (!preview) await RefreshShareServerStatus(false);
     if (!preview && original == null && (legacyReplacement || args.Contains("--continue-update")))
      await RunUpdate(null);
    };
    window.Closing += delegate(object sender, System.ComponentModel.CancelEventArgs e) {
-    if((serverControlBusy && !ServerControl.WaitingForExit) || modControlBusy) {
+    if(shareControlBusy || (serverControlBusy && !ServerControl.WaitingForExit) || modControlBusy) {
      e.Cancel=true;
      if(languageCancel!=null) { languageCancel.Cancel();Text("LanguageFeedback").Text="Pausing the transfer. Wait for verification or installation to finish before closing."; }
+     else if(shareControlBusy)Text("ServerControlFeedback").Text="Wait for the sharing operation and safe server restart to finish before closing the Hub.";
      else if(modControlBusy)Text("ModsFeedback").Text="Wait for this operation to finish before closing the Hub.";
      else Text("ServerControlFeedback").Text="Wait for the server operation to finish before closing Setup.";
     }
@@ -405,6 +408,7 @@ namespace AetherfallSetup {
   }
 
   void RefreshState(bool preserveStatus = false) {
+   RefreshShareServerControls();
    RefreshMods();
    RefreshModsConfig();
    string pkg = ResolveInstallPath();
@@ -519,6 +523,7 @@ namespace AetherfallSetup {
    }
    if(tab=="Mods")RefreshMods();
    if(tab=="Languages")RefreshLanguagePage();
+   if(tab=="Servers" && !preview) RequestShareServerStatus();
   }
 
   void PickInstallFolder() {
@@ -602,6 +607,7 @@ namespace AetherfallSetup {
    busy = value;
    if (value) Text("UpdateTransferDetail").Visibility = Visibility.Collapsed;
    RefreshMods();
+   RefreshShareServerControls();
    Btn("PrimaryBtn").IsEnabled = !value || allowPause;
    if (value && allowPause) {
     Text("PrimaryLabel").Text = "PAUSE";

@@ -41,6 +41,10 @@ You can meet merchants on the roads.
 
 
 class ReleaseNotesTests(unittest.TestCase):
+    def setUp(self):
+        previous_release.cache_clear()
+        self.addCleanup(previous_release.cache_clear)
+
     def test_intermediate_versions_are_included(self):
         notes = version_notes(CHANGELOG, '0.98.11', '0.98.9')
         self.assertIn('**Merchants:**', notes)
@@ -90,16 +94,27 @@ class ReleaseNotesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'could not be determined'):
             previous_published_version('0.98.11', [])
 
-    def test_public_lookup_is_unauthenticated_and_paginated(self):
-        first = [dict(tag_name='v0.98.11', published_at='2026-11-02T00:00:00Z')] * 100
-        second = [dict(tag_name='v0.98.9', published_at='2026-11-01T00:00:00Z')]
-        responses = [io.BytesIO(json.dumps(page).encode()) for page in (first, second)]
+    def test_public_lookup_uses_live_channel_before_incomplete_release(self):
+        live = dict(version='0.98.9')
+        tag = dict(tag_name='v0.98.9', published_at='2026-11-01T00:00:00Z')
+        responses = [io.BytesIO(json.dumps(record).encode()) for record in (live, tag)]
         with patch('publish_update.urllib.request.urlopen', side_effect=responses) as lookup:
             self.assertEqual('0.98.9', previous_release('0.98.11'))
-        self.assertEqual(2, lookup.call_count)
+        self.assertTrue(lookup.call_args_list[0].args[0].full_url.endswith('/main/latest-update.json'))
+        self.assertTrue(lookup.call_args_list[1].args[0].full_url.endswith('/releases/tags/v0.98.9'))
         for call in lookup.call_args_list:
             self.assertFalse(call.args[0].has_header('Authorization'))
-        self.assertIn('page=2', lookup.call_args_list[1].args[0].full_url)
+
+    def test_public_lookup_is_unauthenticated_and_paginated(self):
+        first = [dict(tag_name='v0.98.11', published_at='2026-11-02T00:00:00Z')] * 10
+        second = [dict(tag_name='v0.98.9', published_at='2026-11-01T00:00:00Z')]
+        responses = [io.BytesIO(json.dumps(page).encode()) for page in (dict(version='0.98.11'), first, second)]
+        with patch('publish_update.urllib.request.urlopen', side_effect=responses) as lookup:
+            self.assertEqual('0.98.9', previous_release('0.98.11'))
+        self.assertEqual(3, lookup.call_count)
+        for call in lookup.call_args_list:
+            self.assertFalse(call.args[0].has_header('Authorization'))
+        self.assertIn('page=2', lookup.call_args_list[2].args[0].full_url)
 
     def test_failed_public_lookup_stops(self):
         with patch('publish_update.urllib.request.urlopen', side_effect=OSError('offline')):

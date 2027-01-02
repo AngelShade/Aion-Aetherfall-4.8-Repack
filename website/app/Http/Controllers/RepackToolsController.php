@@ -19,6 +19,11 @@ class RepackToolsController extends Controller
         return view('tools.index');
     }
 
+    public function calculator()
+    {
+        return view('tools.calculator');
+    }
+
     public function classes(Request $request, RepackCodex $codex)
     {
         $all = collect($codex->reference()['classes']);
@@ -65,6 +70,7 @@ class RepackToolsController extends Controller
         $instances = new LengthAwarePaginator($all->forPage($page, 18), $all->count(), 18, $page,
             ['path' => route('tools.atlas'), 'query' => $request->query()]);
         return view('tools.atlas', ['instances' => $instances, 'filters' => $filters,
-            'available' => $codex->atlas() !== null, 'total' => count($codex->atlas()['instances'] ?? [])]);
+            'available' => $codex->atlas() !== null, 'total' => count($codex->atlas()['instances'] ?? []),
+            'allInstances' => $codex->atlas()['instances'] ?? []]);
     }
 }

@@ -23,6 +23,7 @@ $arguments = @(
     ('/resource:' + (Join-Path $PSScriptRoot '../Update-Repack.ps1') + ',Aetherfall.Update-Repack.ps1'),
     ('/resource:' + (Join-Path $PSScriptRoot '../UpdateTransfer.cs') + ',Aetherfall.UpdateTransfer.cs'),
     ('/resource:' + (Join-Path $PSScriptRoot 'RepackInstallation.cs') + ',Aetherfall.RepackInstallation.cs'),
+    ('/resource:' + (Join-Path $PSScriptRoot 'ShareServer.ps1') + ',Aetherfall.ShareServer.ps1'),
     ('/resource:' + (Join-Path $assetsDir 'atreia.png') + ',Aetherfall.atreia.png'),
     ('/resource:' + (Join-Path $assetsDir 'frame.png') + ',Aetherfall.frame.png'),
     ('/resource:' + (Join-Path $assetsDir 'aetherfall-logo.png') + ',Aetherfall.aetherfall-logo.png'),
@@ -48,6 +49,7 @@ $arguments += (Join-Path $PSScriptRoot 'HubModsConfig.cs')
 $arguments += (Join-Path $PSScriptRoot 'HubServerPorts.cs')
 $arguments += (Join-Path $PSScriptRoot 'HubLanguages.cs')
 $arguments += (Join-Path $PSScriptRoot 'HubVerify.cs')
+$arguments += (Join-Path $PSScriptRoot 'HubShareServer.cs')
 $arguments += (Join-Path $PSScriptRoot 'RepackVerification.cs')
 $arguments += (Join-Path $launcherDir 'LanguageSelection.cs')
 $arguments += (Join-Path $launcherDir 'LanguageSelector.cs')

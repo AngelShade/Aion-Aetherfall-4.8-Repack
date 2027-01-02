@@ -278,7 +278,7 @@
                 ],
                 [
                     'key' => 'download', 'route' => 'download', 'eyebrow' => 'PREPARE YOUR CLIENT',
-                    'title' => 'DOWNLOAD CENTER', 'description' => 'Get the 0.98.14 full repack from Google Drive, the 0.98.23 updater, and Google Drive limit help.',
+                    'title' => 'DOWNLOAD CENTER', 'description' => 'Get the 0.98.14 full repack from Google Drive, the latest updater, and Google Drive limit help.',
                     'mark' => '↧', 'action' => 'VIEW DOWNLOADS',
                 ],
                 [

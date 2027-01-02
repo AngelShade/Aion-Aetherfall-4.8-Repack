@@ -2,6 +2,9 @@
 import hashlib
 import json
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
+from itertools import islice
 from pathlib import Path
 
 CHUNK_BYTES = 32 * 1024 * 1024
@@ -12,6 +15,27 @@ GITHUB_ASSET_BYTES = 2 * 1024 * 1024 * 1024
 def sha256_file(path):
     with Path(path).open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def patch_inputs(package, records, source_overrides, small_limit):
+    def read_small(path):
+        with Path(path).open('rb') as stream:
+            return stream.read(small_limit + 1)
+
+    records = iter(records)
+    with ThreadPoolExecutor(max_workers=16) as workers:
+        while batch := list(islice(records, 64)):
+            sources = [source_overrides.get(record['path'], package / record['path']) for record in batch]
+            pending = [workers.submit(read_small, source) if record['bytes'] <= small_limit else None
+                       for record, source in zip(batch, sources)]
+            for record, source, future in zip(batch, sources, pending):
+                if future is None:
+                    yield record, Path(source).open('rb')
+                else:
+                    data = future.result()
+                    if len(data) != record['bytes']:
+                        raise ValueError('File changed while preparing update: ' + record['path'])
+                    yield record, BytesIO(data)
 
 
 def build_chunked(package, manifest, output, url_base='', chunk_bytes=CHUNK_BYTES, source_overrides=None):
@@ -43,13 +67,13 @@ def build_chunked(package, manifest, output, url_base='', chunk_bytes=CHUNK_BYTE
         records.clear()
 
     files = []
-    for original in manifest['files']:
+    inputs = patch_inputs(package, manifest['files'], source_overrides or {}, min(SMALL_BYTES, chunk_bytes))
+    for file_number, (original, stream) in enumerate(inputs, 1):
         entry = dict(original, parts=[])
         files.append(entry)
         full_hash = hashlib.sha256()
         count = 0
-        source = (source_overrides or {}).get(original['path'], package / original['path'])
-        with Path(source).open('rb') as stream:
+        with stream:
             while data := stream.read(chunk_bytes):
                 full_hash.update(data)
                 count += len(data)
@@ -66,6 +90,8 @@ def build_chunked(package, manifest, output, url_base='', chunk_bytes=CHUNK_BYTE
                     flush([(part, data)])
         if count != original['bytes'] or full_hash.hexdigest() != original['sha256']:
             raise ValueError('File changed while preparing update: ' + original['path'])
+        if file_number % 20000 == 0:
+            print(f'Packed and verified {file_number:,} of {len(manifest["files"]):,} update files.', flush=True)
     for bucket in buckets:
         flush(bucket)
     # Leave room for Setup, downloader and the manifest under GitHub's 1000-asset limit.

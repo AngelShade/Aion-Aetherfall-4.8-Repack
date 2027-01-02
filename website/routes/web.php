@@ -51,6 +51,7 @@ Route::get('/feed.xml', [NewsController::class, 'feed'])
 
 Route::middleware(['website.available', 'feature.enabled:repack.tools'])->group(function () {
     Route::get('/tools', [RepackToolsController::class, 'index'])->name('tools');
+    Route::get('/tools/calculator', [RepackToolsController::class, 'calculator'])->name('tools.calculator');
     Route::get('/tools/classes', [RepackToolsController::class, 'classes'])->name('tools.classes');
     Route::get('/tools/party-planner', [RepackToolsController::class, 'planner'])->name('tools.planner');
     Route::get('/tools/instances', [RepackToolsController::class, 'atlas'])->name('tools.atlas');
@@ -189,7 +190,7 @@ Route::get('/sitemap.xml', function () {
     }
 
     if (\App\Models\ModulePlugin::featureEnabled('repack.tools')) {
-        foreach (['tools.classes', 'tools.planner', 'tools.atlas', 'tools.commands'] as $routeName) {
+        foreach (['tools.calculator', 'tools.classes', 'tools.planner', 'tools.atlas', 'tools.commands'] as $routeName) {
             $urls->push(['loc' => route($routeName), 'lastmod' => now()->toAtomString()]);
         }
     }

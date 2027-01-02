@@ -50,11 +50,7 @@ def build_manifest(client, feature):
 
 
 def classic_login_sky_records(client):
-    """The contributor's Classic sky uses four additional loose DDS assets.
-
-    Older Classic scenes use the stock skybox PAK, so do not require these
-    files unless the active sibling XML references the contributed cohort.
-    """
+    """Validate PR #10's cloud-only blue sky or its optional four-file 1.x sky."""
     client = Path(client)
     xml = client / 'Data/skybox/xml/login_classic.xml'
     if not xml.is_file():
@@ -62,11 +58,19 @@ def classic_login_sky_records(client):
     prefix = 'data/skybox/login_classic/'
     expected = {prefix + name for name in (
         'lf1daylight_12.dds', 'lf1daylight_34.dds', 'lf1daylight_5.dds', 'login_clouds.dds')}
-    referenced = {v.replace('\\', '/').casefold() for element in ET.parse(xml).iter()
+    root = ET.parse(xml)
+    referenced = {v.replace('\\', '/').casefold() for element in root.iter()
                   for v in element.attrib.values() if v.replace('\\', '/').casefold().startswith(prefix)}
     if not referenced:
         return []
-    if referenced != expected:
+    if referenced == {prefix + 'login_clouds.dds'}:
+        params = root.find(".//Skybox[@Name='Weather.Login']/Params")
+        faces = ('lf1daylight_12.dds', 'lf1daylight_34.dds', 'lf1daylight_5.dds')
+        if (params is None or params.get('cloud_texture', '').replace('\\', '/').casefold() not in referenced
+                or any(params.get(f'skybox_texture{i}', '').replace('\\', '/').casefold()
+                       != 'data/skybox/lf1/lf1_daylight/' + face for i, face in enumerate(faces))):
+            raise ValueError('Invalid Classic Login stock blue sky references')
+    elif referenced != expected:
         raise ValueError('Incomplete Classic Login loose sky texture cohort')
     records = []
     for name in sorted(referenced):

@@ -99,6 +99,14 @@ Primary research:
 
 The signed menu package contains the Warehouse addon window and the version-checked browser/preview hooks, while retaining the current unified inventory and search hooks. The supported executable is this **Aion 4.8 NA 64-bit client**. Original artwork is extracted from client items and textures; the mapping is recorded in `icon_sources.tsv`.
 
+After adding new server/client items, reconcile the maintained server mapping from the exact current client archive and its native index. The metadata-only command verifies the index's archive size/SHA-256 and each newly mapped DDS offset, size and CRC, and preserves existing rows:
+
+```powershell
+python client-mods/transmog-menu/extract_market_icons.py --archive "$client/Data/Items/Items.pak" --native-index "$client/bin64/AionIconBridge.index" --templates game-server/data/static_data/items/item_templates.xml --output game-server/config/central-market/media
+```
+
+The mapping is loaded at GameServer startup; new rows do not bypass the normal market eligibility rules. In particular, quest items and dedicated special-inventory currencies remain ineligible. No client archive or index is changed by this command.
+
 Central Market uses a version-checked native resize hook for the exact widget names `PrivateWarehouse` and `PrivateWarehouseBrowser`. The XML frame is only an initial rectangle. Each native layout pass uses the actual viewport width and height in pixels, places the dialog at `(0, 0)`, and sizes its browser below the title bar. The 25-unit title inset follows UI scale; viewport width and height are not multiplied by UI scale. The parent resize also resizes its browser, including resolution changes while open. Opening the menu queues a layout pass after Show. Other widget names use the original native setter.
 
 The fit flags alone did not produce fullscreen sizing in the live 1920x1080 client: the native window remained 1440x1080 at x=240. `tests/verify_market_viewport.py` executes the generated hook with the original native rectangle setter in an isolated process. It covers 28 resolution/UI-scale combinations, ultrawide displays, repeated resizing at unchanged coordinates, browser title spacing, other-widget fallback, invalid viewport values, and XML loading before the browser child exists. In-game fullscreen and resolution-change behavior require confirmation after installing the signed client package. The web layout adapts to the resulting browser viewport; controls and confirmation dialogs have opaque dark backgrounds.

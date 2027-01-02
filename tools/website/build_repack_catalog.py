@@ -21,9 +21,10 @@ def build_catalog(repo: Path, app: Path):
         raise ValueError('Expected eleven unique Aion 4.8 advanced classes')
     for entry in references['commands']:
         source = entry['source']
+        src_path = (repo / source) if source.startswith('client-mods/') else (native / source)
         if source not in inputs:
             inputs.append(source)
-        if entry['evidence'] not in (native / source).read_text(encoding='utf-8'):
+        if entry['evidence'] not in src_path.read_text(encoding='utf-8'):
             raise ValueError('Command reference no longer matches native help: '+entry['syntax'])
     policy = (native / inputs[3]).read_text(encoding='utf-8')
     if '24 : 6' not in policy:
@@ -52,7 +53,7 @@ def build_catalog(repo: Path, app: Path):
         raise ValueError('Duplicate instance IDs require explicit handling')
     result = {'schema': 1, 'version': 'Aion 4.8 NA', 'instances': sorted(instances, key=lambda row: row['name'].casefold()),
               'omitted': omitted,
-              'inputs': {name: hashlib.sha256((native/name).read_bytes()).hexdigest() for name in inputs},
+              'inputs': {name: hashlib.sha256(((repo / name) if name.startswith('client-mods/') else (native / name)).read_bytes()).hexdigest() for name in inputs},
               'referenceSha256': hashlib.sha256((repo/'website/resources/content/repack-reference.json').read_bytes()).hexdigest()}
     (app/'resources/content/repack-atlas.json').write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     return result

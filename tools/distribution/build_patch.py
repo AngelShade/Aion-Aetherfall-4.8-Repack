@@ -40,6 +40,7 @@ def build_patch(package: Path, baseline_index_path: Path, output_dir: Path, patc
 
     changed = []
     source_overrides = {}
+    recoverable_defaults = {path.casefold() for path in KEEP}
     validate_recovery_payload(package, [entry for key, entry in curr_map.items()
                                      if key not in base_map or any(base_map[key][field] != entry[field]
                                                                  for field in ('sha256', 'bytes'))])
@@ -47,18 +48,13 @@ def build_patch(package: Path, baseline_index_path: Path, output_dir: Path, patc
         rel = entry['path']
         old = base_map.get(key)
         if old is None or old['sha256'] != entry['sha256'] or old['bytes'] != entry['bytes']:
-            full = package / rel
-            if not full.is_file():
-                raise FileNotFoundError(f'Missing repack file: {rel}')
-            actual_sha = sha256_file(full)
-            if actual_sha != entry['sha256']:
-                if not entry.get('mutable') or rel.casefold() not in {path.casefold() for path in KEEP}:
-                    raise ValueError(f'FILES.json hash mismatch for {rel}')
-                full = recover_stock_default(entry, output_dir)
-                source_overrides[rel] = full
-                actual_sha = sha256_file(full)
-                print('Using recorded stock default; owner settings retained:', rel, flush=True)
-            changed.append({'path': rel, 'bytes': full.stat().st_size, 'sha256': actual_sha})
+            if entry.get('mutable') and key in recoverable_defaults:
+                full = package / rel
+                if sha256_file(full) != entry['sha256']:
+                    source_overrides[rel] = recover_stock_default(entry, output_dir)
+                    print('Using recorded stock default; owner settings retained:', rel, flush=True)
+            # The chunk builder verifies each file's size and hash while it reads the payload.
+            changed.append({'path': rel, 'bytes': entry['bytes'], 'sha256': entry['sha256']})
 
     for meta_rel in ['FILES.json', 'REPACK.json', 'release.json']:
         if not any(c['path'].casefold() == meta_rel.casefold() for c in changed):

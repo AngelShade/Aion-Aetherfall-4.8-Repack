@@ -14,9 +14,10 @@ Open Player Companions and refresh once to load the installed controls.
 
 Saving the same party name updates that preset. Up to 20 presets are supported,
 with one to five companions each. Presets are account-owned; the current player
-character cannot also be recruited as its own companion. Native ownership,
-faction, alt-level eligibility, available party slots and active-combat rules apply.
-An unavailable or online alt fails the complete preflight before any recruitment.
+character cannot also be recruited as its own companion. Native ownership, faction, alt-level eligibility, available party slots and active-combat rules apply.
+The Roster, Saved parties and Recycling target lists show only companions matching the active character's
+faction and note how many other-faction companions or saved parties are hidden on the account.
+An unavailable or online alt fails the complete preflight before any recruitment, reporting the exact reason.
 
 Existing humans and companions stay in the party. If there is insufficient room,
 dismiss companions outside the chosen preset first. Summoning an already-active

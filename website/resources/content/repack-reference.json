@@ -393,6 +393,328 @@
       "description": "Hide or show your Asmodian character's back mane and tail (.mane on|off|show|hide; also available in Game Options and Wardrobe).",
       "evidence": "super(\"mane\", \"Show or hide your Asmodian back mane and tail.\", \"[on | off | show | hide]\")",
       "source": "data/handlers/playercommands/Mane.java"
+    },
+    {
+      "category": "Party",
+      "syntax": ".bot create <name> <starting-class>",
+      "description": "Create a normal level-1 character on your account (warrior, scout, mage, priest, engineer, artist) and recruit them if eligible.",
+      "evidence": "create <name> <starting-class> - Create a normal level-1 character",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Party",
+      "syntax": ".bot generate <name> <class>",
+      "description": "Create a temporary companion matching your level in a separate roster without consuming a character slot.",
+      "evidence": "generate <name> <class> - Create a companion at your level",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Combat",
+      "syntax": ".bot weapon_switch <name>",
+      "description": "Swap a companion's main and off-hand weapon sets (also works as .bot <name> Weapon_Switch or via the Companions window button).",
+      "evidence": "weapon_switch <name> (or .bot <name> Weapon_Switch)",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Supplies",
+      "syntax": ".bot inventory <name>",
+      "description": "List a companion's inventory items along with their object IDs for equipping, banking, or mailing.",
+      "evidence": "inventory <name> - List the companion's items",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Supplies",
+      "syntax": ".bot equip <name> <item-object-id> <slot>",
+      "description": "Equip a specific item from a companion's cube using normal character equip rules.",
+      "evidence": "equip <name> <item-object-id> <slot>",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Supplies",
+      "syntax": ".bot enchant on all",
+      "description": "Allow companions to enchant their own gear using their own enchantment stones and Kinah (.bot enchant on|off [name|all]).",
+      "evidence": "enchant|salvage <on|off> [name|all]",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Supplies",
+      "syntax": ".bot salvage on all",
+      "description": "Allow companions to extract expendable new loot into enchantment stones (.bot salvage on|off [name|all]).",
+      "evidence": "enchant|salvage <on|off> [name|all]",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Supplies",
+      "syntax": ".bot bank <name> list",
+      "description": "Access a companion's private warehouse when both characters are idle near a warehouse keeper (list, deposit <id>, withdraw <id>).",
+      "evidence": "bank <name> [list [page]|deposit <object-id>|withdraw <object-id>]",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Supplies",
+      "syntax": ".bot legionbank <name> list",
+      "description": "List or deposit whole stacks from your companion into your shared Legion Warehouse (list [page] | deposit <object-id>).",
+      "evidence": "legionbank <name> [list [page]|deposit <object-id>]",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Supplies",
+      "syntax": ".bot mail <name> list",
+      "description": "Manage a companion's mail at a mailbox: list, read, take, delete <mail-id>, senditem <object-id>, or sendkinah <amount>.",
+      "evidence": "mail <name> [list [page]|read|take|delete <mail-id>|senditem <object-id>|sendkinah <amount>]",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Supplies",
+      "syntax": ".bot gearpolicy <name> <source> <role> <quality> <level|0> <ratio> <weapon|AUTO> <vendors:true|false> <loot>",
+      "description": "Fine-tune a companion's automatic equipment acquisition policy (EARNED|STARTER|GENERATED, role, quality, vendor usage, and loot rule).",
+      "evidence": "gearpolicy <name> <EARNED|STARTER|GENERATED>",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Quests",
+      "syntax": ".bot share <quest-id> all",
+      "description": "Share one of your eligible active quests with your controlled companions.",
+      "evidence": "share <quest-id> [name|all]",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Quests",
+      "syntax": ".bot mission <name> <quest-id|0>",
+      "description": "Send a companion to walk toward supported same-map quest objectives or turn-in NPCs; pass 0 to cancel.",
+      "evidence": "mission <name> <quest-id|0>",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Quests",
+      "syntax": ".bot questcombat on all",
+      "description": "Toggle coordinated nearby quest combat where tank companions lead isolated pulls (.bot questcombat on|off [name|all]).",
+      "evidence": "questcombat <on|off> [name|all]",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Quests",
+      "syntax": ".bot answer <name> <quest-id> yes",
+      "description": "Accept (yes) or decline (no) a companion's pending catch-up quest prompt.",
+      "evidence": "answer <name> <quest-id> yes|no",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "World Bots",
+      "syntax": ".bot worldpool <count>",
+      "description": "Set the target autonomous open-world bot population (0 pauses world spawning without deleting saved progress).",
+      "evidence": "worldpool <count> - Maintain an independent population",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "World Bots",
+      "syntax": ".bot worldstats",
+      "description": "Show live counts of spawned world bots, target population, faction split, and active maps.",
+      "evidence": "worldstats - Show actual spawned bots",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "World Bots",
+      "syntax": ".bot worldlist 1 here",
+      "description": "List up to 20 spawned world bots with coordinates; omit 'here' for server-wide pages or keep 'here' for your current map.",
+      "evidence": "worldlist [page] [here] - Show 20 spawned bots",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "World Bots",
+      "syntax": ".bot world <name>",
+      "description": "Release an active Temporary Bot into independent autonomous world life.",
+      "evidence": "world <name> - Release your active Temporary Bot",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "World Bots",
+      "syntax": ".bot worldoff <name>",
+      "description": "Withdraw a manually released world bot back into your dedicated companion roster.",
+      "evidence": "worldoff <name> - Withdraw a manually released world bot",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "World Bots",
+      "syntax": ".bot shop <name>",
+      "description": "Inspect a nearby Road Merchant / world bot's surplus equipment and Kinah prices.",
+      "evidence": "shop <name> - List a nearby world bot's surplus equipment",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "World Bots",
+      "syntax": ".bot buy <name> <object-id> 1",
+      "description": "Open a quoted native trade with a nearby world bot for a listed item; add the stated Kinah and confirm.",
+      "evidence": "buy <name> <object-id> [count] - Open a quoted native trade",
+      "source": "data/handlers/playercommands/Bot.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".help",
+      "description": "List all dot-commands currently available to your character in chat.",
+      "evidence": "super(\"help\", \"Lists all commands you are allowed to use.\");",
+      "source": "data/handlers/playercommands/Help.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".noexp",
+      "description": "Toggle XP gain on or off (useful for locking your level for specific dungeons or twink brackets).",
+      "evidence": "super(\"noexp\", \"Enables/disables your ability to gain experience.\");",
+      "source": "data/handlers/playercommands/NoExp.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".questrestart <quest-link|id>",
+      "description": "Reset and restart a supported currently active quest if you want to replay a step.",
+      "evidence": "super(\"questrestart\", \"Restarts a quest.\",",
+      "source": "data/handlers/playercommands/Questrestart.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".decompose <item-link> [count]",
+      "description": "Open multiple decomposable boxes or bundles quickly without clicking each one individually.",
+      "evidence": "super(\"decompose\", \"Opens decomposable items.\",",
+      "source": "data/handlers/playercommands/Decompose.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".id <item-or-quest-link>",
+      "description": "Display the exact numeric template ID of a linked item, quest, or your selected NPC.",
+      "evidence": "super(\"id\", \"Shows item/quest/NPC IDs.\",",
+      "source": "data/handlers/playercommands/Id.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".del <item-link> [count]",
+      "description": "Delete a linked item (or specified stack count) directly from your inventory.",
+      "evidence": "super(\"del\", \"Deletes items from your inventory.\",",
+      "source": "data/handlers/playercommands/Del.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".warehouse",
+      "description": "Open your Character and Account Warehouse remotely from anywhere out of combat/trade.",
+      "evidence": "super(\"warehouse\", \"Opens your character and account warehouse.\");",
+      "source": "data/handlers/playercommands/Warehouse.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".broker",
+      "description": "Open the classic NPC Broker window remotely (when Broker is enabled in Hub config).",
+      "evidence": "super(\"broker\", \"Opens the Broker window anywhere.\");",
+      "source": "data/handlers/playercommands/Broker.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".lock on",
+      "description": "Lock or unlock your account against logins from other computers/IPs.",
+      "evidence": "super(\"lock\", \"Enables/disables blocking logins from other computers.\",",
+      "source": "data/handlers/playercommands/Lock.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".pvp",
+      "description": "Check population or join the custom cross-faction PvP map.",
+      "evidence": "super(\"pvp\", \"Join the custom PvP-Map where you can fight against the opposing faction.\",",
+      "source": "data/handlers/playercommands/Pvp.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".faction <message>",
+      "description": "Send a message to the server-wide faction channel (when enabled).",
+      "evidence": "super(\"faction\", \"Faction chat.\",",
+      "source": "data/handlers/playercommands/Faction.java"
+    },
+    {
+      "category": "Player Utility",
+      "syntax": ".gmlist",
+      "description": "List online staff/GM characters on the server.",
+      "evidence": "super(\"gmlist\", \"Lists all available team members.\");",
+      "source": "data/handlers/playercommands/GmList.java"
+    },
+    {
+      "category": "Appearance",
+      "syntax": ".transmog",
+      "description": "Open the classic appearance remodeling window anywhere (in addition to the Aetherfall Wardrobe window).",
+      "evidence": "super(\"transmog\", \"Opens the appearance remodeling window anywhere.\");",
+      "source": "data/handlers/playercommands/Transmog.java"
+    },
+    {
+      "category": "Appearance",
+      "syntax": ".preview <item-link> [hex-color]",
+      "description": "Temporarily preview equipment skins, dyes, or emotion cards on your character.",
+      "evidence": "super(\"preview\", \"Previews equipment and emotion cards.\",",
+      "source": "data/handlers/playercommands/Preview.java"
+    },
+    {
+      "category": "Appearance",
+      "syntax": ".nomorph",
+      "description": "Hide or restore your current candy/transformation visual appearance while keeping its stats.",
+      "evidence": "super(\"nomorph\", \"Enables/disables your current transformation appearance.\");",
+      "source": "data/handlers/playercommands/Nomorph.java"
+    },
+    {
+      "category": "Appearance",
+      "syntax": ".speechbubble <0-4 | preview | sync>",
+      "description": "Change or preview your chat speech bubble frame style (0-4).",
+      "evidence": "super(\"speechbubble\", \"Choose your speech bubble appearance.\", \"sync | preview | 0-4\");",
+      "source": "data/handlers/playercommands/Speechbubble.java"
+    },
+    {
+      "category": "UI & Windows",
+      "syntax": "/afui",
+      "description": "Open the Aetherfall Interface options panel (also works as /aetherfall, /aui, or /ec).",
+      "evidence": "SLASH_AFOPTIONS1,SLASH_AFOPTIONS2,SLASH_AFOPTIONS3,SLASH_AFOPTIONS4='/afui','/aetherfall','/aui','/ec'",
+      "source": "client-mods/aetherfall-core/modules/OptionsWindow.lua"
+    },
+    {
+      "category": "UI & Windows",
+      "syntax": "/moveui",
+      "description": "Toggle Aetherfall UI Mover Mode to drag, nudge, align, and lock HUD frames and action bars.",
+      "evidence": "SLASH_AETHERFALLMOVE1='/moveui'",
+      "source": "client-mods/aetherfall-core/modules/OptionsWindow.lua"
+    },
+    {
+      "category": "UI & Windows",
+      "syntax": "/companions",
+      "description": "Open the in-game Companions management window (recruit, gear, roles, saved parties).",
+      "evidence": "['/companions']=true",
+      "source": "client-mods/aetherfall-core/modules/Shortcuts.lua"
+    },
+    {
+      "category": "UI & Windows",
+      "syntax": "/privatewarehouse",
+      "description": "Open the unified Central Market & Account Market Warehouse window (also on the HUD icon).",
+      "evidence": "['/privatewarehouse']=true",
+      "source": "client-mods/aetherfall-core/modules/Shortcuts.lua"
+    },
+    {
+      "category": "UI & Windows",
+      "syntax": "/wardrobe",
+      "description": "Open the native Aetherfall Wardrobe appearance & dye preview window.",
+      "evidence": "['/wardrobe']=true",
+      "source": "client-mods/aetherfall-core/modules/Shortcuts.lua"
+    },
+    {
+      "category": "UI & Windows",
+      "syntax": "/codex",
+      "description": "Open the in-game Aetherfall Codex (searchable item, NPC, and drop database).",
+      "evidence": "['/codex']=true",
+      "source": "client-mods/aetherfall-core/modules/Shortcuts.lua"
+    },
+    {
+      "category": "UI & Windows",
+      "syntax": "/seasonpass",
+      "description": "Open the Solorius Starlight Pass window to view progress and claim rewards.",
+      "evidence": "['/seasonpass']=true",
+      "source": "client-mods/aetherfall-core/modules/Shortcuts.lua"
+    },
+    {
+      "category": "UI & Windows",
+      "syntax": "/journey",
+      "description": "Open the Choose Your Journey window.",
+      "evidence": "['/journey']=true",
+      "source": "client-mods/aetherfall-core/modules/Shortcuts.lua"
     }
   ]
 }

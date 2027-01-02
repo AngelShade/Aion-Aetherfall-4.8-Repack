@@ -16,5 +16,11 @@
       "file": "aetherfall/releases/0.98.12/road-wardens.png",
       "alt": "Road Wardens patrol a village road"
     }
+  ],
+  "0.98.32": [
+    {
+      "file": "aetherfall/releases/0.98.32/share-server.png",
+      "alt": "Share Server under Play with Friends in the Hub’s Server Control tab"
+    }
   ]
 }

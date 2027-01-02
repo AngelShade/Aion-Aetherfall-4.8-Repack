@@ -27,7 +27,7 @@
             <div>
                 <span class="eyebrow">✦ Latest published release · {{ config('aetherfall_content.release.published_on') }}</span>
                 <h3>Aetherpack {{ config('aetherfall_content.release.version') }}</h3>
-                <p>Updated the Classic 1.x login screen with drifting dusk clouds, cool wind, golden-hour sunlight, and a wider vista, and fixed Balaurea windstreams and Sarpan's activator.</p>
+                <p>World Map Codex now connects properly on shared servers, with unified server libraries and updated Central Market item icons.</p>
                 <ul class="af-chip-row af-chip-row-gold" aria-label="Release highlights">
                     <li>Classic Login Vista</li>
                     <li>Dusk Clouds &amp; Wind</li>
@@ -37,7 +37,7 @@
                 </ul>
             </div>
             <div class="info-release-actions">
-                @if ($aionFeatures['news'] ?? false)<a class="btn" href="{{ route('news.show', 'aetherfall-0-98-29') }}">WHAT'S NEW <span aria-hidden="true">↗</span></a>@endif
+                @if ($aionFeatures['news'] ?? false)<a class="btn" href="{{ route('news.show', 'aetherfall-0-98-34') }}">WHAT'S NEW <span aria-hidden="true">↗</span></a>@endif
                 @if ($aionFeatures['download'] ?? false)<a class="btn btn-outline" href="{{ route('download') }}">GET 0.98.14 FULL REPACK</a>@endif
                 <a class="info-text-link" href="{{ config('aetherfall_content.release.url') }}" target="_blank" rel="noopener noreferrer">Official release notes ↗</a>
             </div>
