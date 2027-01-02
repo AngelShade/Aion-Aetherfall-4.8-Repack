@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.33)
+# ⚔️ Aion 4.8 Playerbots — Aetherfall Repack (v0.98.34)
 
 ### **Full Solo & Co-Op Private Server Repack • Autonomous AI Companions • 1-Click Setup & Play**
 
@@ -18,13 +18,14 @@
 ---
 
 <!-- whats-new:start -->
-## ✨ What's new in 0.98.33
+## ✨ What's new in 0.98.34
 
-Elementis Forest and Argent Manor return with a Share Server fix for hosts.
+World Map Codex now connects properly on shared servers, with unified server libraries and updated Central Market item icons.
 
-- Restored Elementis Forest and Argent Manor in Sarpan for level 57+ alliances of up to 12, along with their quests, rewards and companion paths.
+- Fixed World Map Codex showing a missing window connection error on shared servers and when loading before the window bridge initializes.
+- Unified shared server libraries across Login, Game, and Chat servers and added missing Central Market item icons.
 
-**[See everything in 0.98.33](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.33)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
+**[See everything in 0.98.34](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases/tag/v0.98.34)** • [All updates](https://github.com/AngelShade/Aion-Aetherfall-4.8-Repack/releases)
 
 ---
 <!-- whats-new:end -->
