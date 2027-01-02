@@ -2,9 +2,9 @@
 // Switches BOTH the 3D login background scene (Levels/login_classic <-> Levels/login) AND all
 // 26 non-death login / character-creation music pointers (aetherfall_login_bgm{,_light,_dark}.ogg
 // <-> stock Login_BGM-{main,light,dark}.ogg) together, persisted in Mods/AetherfallUI/login-theme.cfg,
-// with a native `Login Theme` ComboBox inside Options -> Sound Options -> Sound Function
-// (`page_option_2/sheet_option_2/page_function`, anchored to `cb_background_sound` below in-game
-// `cb_pet_sound`), mounted across all 4 DlgGlobalOption slots (0xF8, 0x1F0, 0x1F1, 0x1F2).
+// with a native `Login Theme` ComboBox inside Options -> System Settings -> System
+// (`page_system/system_scrollable`, anchored below `cb_ncping`), mounted across all 4 DlgGlobalOption slots
+// (0xF8, 0x1F0, 0x1F1, 0x1F2).
 // Zero Game.dll disk edits per ADR-0001 and zero stock PAK edits.
 //
 // Verified Game.dll (ImageBase 0x10000000) anchors:
@@ -265,15 +265,15 @@ constexpr std::array<unsigned char, 14> SIG_CB_LIST_PRESET = {
 };
 
 constexpr wchar_t LABEL_XML[] =
-    L"<Widget font=\"v3_option\" frame=\"45,171,118,19\" name=\"af_login_theme_label\" "
+    L"<Widget font=\"v3_option\" frame=\"45,85,118,19\" name=\"af_login_theme_label\" "
     L"scroll_type=\"invisible\" type=\"static\" valign=\"middle\"/>";
 
 constexpr wchar_t COMBO_XML[] =
-    L"<Widget font=\"v3_option\" frame=\"169,168,160,24\" name=\"af_login_theme_cb\" "
+    L"<Widget font=\"v3_option\" frame=\"169,82,160,24\" name=\"af_login_theme_cb\" "
     L"preset=\"v5_staticbox3\" type=\"combobox\"/>";
 
 constexpr wchar_t NOTE_XML[] =
-    L"<Widget flag=\"multiline;wordwrap;transparent\" font=\"v3_option\" frame=\"45,200,390,44\" "
+    L"<Widget flag=\"multiline;wordwrap;transparent\" font=\"v3_option\" frame=\"45,114,390,44\" "
     L"name=\"af_login_theme_note\" scroll_type=\"invisible\" type=\"static\"/>";
 
 inline bool ascii_ieq(std::string_view a, std::string_view b) {
@@ -392,12 +392,11 @@ struct OptionLayout {
     double note_x, note_y, note_w, note_h;
 };
 
-// Anchored beneath `cb_background_sound` (45, 105, 260, 19) inside `page_option_2/sheet_option_2/page_function` (479x460),
+// Anchored beneath `cb_ncping` (45, 45, 220, 19), the last control inside `page_system/system_scrollable` (459x403),
 // which exists identically across UI_Login.xml, ui_loginstage.xml, and global_option_dialog.xml.
-// Offset +44*s clears in-game `cb_pet_sound` (45, 135, 260, 19 -> bottom 154) with 14 units margin.
 inline OptionLayout compute_option_layout(double ax, double ay, double aw, double ah) {
-    const double s = aw / 260.0;
-    const double cb_y = ay + ah + 44.0 * s;
+    const double s = aw / 220.0;
+    const double cb_y = ay + ah + 18.0 * s;
     return OptionLayout{
         ax,              cb_y + 3.0 * s,  118.0 * s, 19.0 * s,
         ax + 124.0 * s,  cb_y,            160.0 * s, 24.0 * s,
@@ -1217,9 +1216,9 @@ inline void poll_option() {
         if (!st.combo) {
             if (st.attempts >= 60 || !readable(d, 0x5d0)) continue;
             ++st.attempts;
-            // Anchor uniquely inside page_option_2/sheet_option_2/page_function (Sound Options -> Sound Function),
+            // Anchor uniquely inside page_system/system_scrollable (System Settings -> System),
             // identically present across UI_Login.xml, ui_loginstage.xml, and global_option_dialog.xml.
-            Ptr anchor = resolve_widget(d, "cb_background_sound", BUTTON);
+            Ptr anchor = resolve_widget(d, "cb_ncping", BUTTON);
             if (!anchor) continue;
             Ptr page = field<Ptr>(anchor, 0x290);
             if (!page || (!st.hooked && !(st.hooked = hook(d)))) continue;
