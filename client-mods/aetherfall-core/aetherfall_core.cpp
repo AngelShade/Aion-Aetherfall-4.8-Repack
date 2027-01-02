@@ -51,7 +51,7 @@
 // remain native and unchanged.
 namespace {
 using Ptr=void*;
-constexpr char CORE_VERSION[]="1.3.123";  // Retry transient lobby Aion 2 atlas loads at startup; keep stock circular lobby buttons.
+constexpr char CORE_VERSION[]="1.3.124";  // Move Login Theme switcher from Sound Options to System Settings (PR #12).
 constexpr uintptr_t PREFERRED=0x10000000;  // Game.dll has no relocations.
 unsigned char* image=nullptr;
 unsigned char* game(){return image;}

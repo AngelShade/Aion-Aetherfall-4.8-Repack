@@ -19,7 +19,7 @@ from lua_package import (GENERATED, HUD_XML, REGISTRY, load_order, lua_payloads,
                          reconcile_toc, remove_members, retired_members)
 
 HERE = Path(__file__).resolve().parent
-NATIVE_VERSION = '1.3.123'  # Retry transient lobby Aion 2 atlas loads at startup; keep stock circular lobby buttons.
+NATIVE_VERSION = '1.3.124'  # Move Login Theme switcher from Sound Options to System Settings (PR #12).
 PAK = 'Plugin/RelicCalc/RelicCalc.pak'
 PLUGIN_COHORT = [PAK, PAK + '.sig', 'Addon.key', 'bin32/bin32.pak.sig', 'Data/func_pet/func_pet.pak.sig']
 VERSION = '1.4.46'  # Fix PlayerBotPull blank Skip/Continue buttons (transparent hit.dds) and AFHInteract right-offset placement (SetSize + SetPosForced).

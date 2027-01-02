@@ -8,6 +8,7 @@ Fixes for Share Mode windows, Central Market startup, enemy bot spawn protection
 
 ### Improved
 
+- Moved the Login Theme option from Sound Options to Options -> System Settings (below NCPing).
 - Improved Chanters using Rage Spell to focus on damage and buffs over healing, and DPS Chanters to use Attack Speed scrolls.
 
 ### Fixed
