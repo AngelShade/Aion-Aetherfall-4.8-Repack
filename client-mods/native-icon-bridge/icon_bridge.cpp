@@ -1,11 +1,14 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <atomic>
+#include <winsock2.h>
 #include <windows.h>
 #include <wincodec.h>
 #include <wrl/client.h>
 #include <bcrypt.h>
 #include <winhttp.h>
+#include <xaudio2.h>
+#pragma comment(lib,"xaudio2.lib")
 #define AETHERFALL_WEB_OWNER
 #include "../shared/web_endpoint.h"
 #include "aion2_window.h"
@@ -17,6 +20,7 @@
 #include <mutex>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <string>
 #include <unordered_map>
 #include <future>
@@ -25,26 +29,36 @@
 #include <algorithm>
 #include <regex>
 #include "web_shells.h"
+#include "web_relay.h"
 
 namespace {
 using Microsoft::WRL::ComPtr;
 using Ptr=void*;
 using Callback=Ptr(__cdecl*)(Ptr,Ptr);
 using Create=Ptr(__cdecl*)(int,int,bool);
+using Resize=void(__cdecl*)(Ptr,int,int,bool,int);
+using LoadUrl=void(__cdecl*)(Ptr,Ptr,Ptr,Ptr,Ptr);
 using Set=void(__cdecl*)(Ptr,Callback);
 using Destroy=void(__cdecl*)(Ptr);
 namespace wardrobe { void destroy(Ptr view); }
 Ptr(__cdecl* request_url)(Ptr);
+void(__cdecl* request_header)(Ptr,Ptr,Ptr);
 size_t(__cdecl* to_utf8)(Ptr,char*,size_t);
 Ptr(__cdecl* from_wide)(const wchar_t*,size_t);
 void(__cdecl* destroy_string)(Ptr);
 Ptr(__cdecl* response_create)(size_t,const unsigned char*,Ptr);
 Set set_callback,original_set;
 Create original_create;
+Resize original_resize;
+LoadUrl original_load_url=nullptr;
 Destroy original_destroy;
 HMODULE own_module;
 HANDLE archive=INVALID_HANDLE_VALUE;
 std::mutex cache_mutex,callback_mutex;
+std::mutex relay_views_mutex;
+std::unordered_map<Ptr,web_relay::Snapshot> relay_views;
+struct PendingRelayGrant { web_relay::Snapshot state; std::string url; };
+std::unordered_map<int,PendingRelayGrant> relay_view_ids;
 std::once_flag initialize_once;
 std::once_flag connection_once;
 std::once_flag log_path_once;
@@ -65,6 +79,15 @@ unsigned char* web_game=nullptr;
 struct WebMetadata { std::string origin,message;std::array<uint8_t,16> token{};int scale=100,flags=0;bool received=false; };
 WebMetadata web_metadata;
 std::mutex web_mutex;
+aetherfall_web::Endpoint server_endpoint(const char* expected=nullptr){
+    aetherfall_web::Endpoint out;std::lock_guard<std::mutex> lock(web_mutex);
+    bool same=web_game&&web_metadata.received&&!std::memcmp(web_game+0x130c8f0,web_metadata.token.data(),16);
+    if(same&&expected){constexpr char hex[]="0123456789abcdef";std::string id;for(uint8_t b:web_metadata.token){id+=hex[b>>4];id+=hex[b&15];}same=id==expected;}
+    if(same){out=aetherfall_web::parse(aetherfall_web::wide(web_metadata.origin));out.text_scale=web_metadata.scale;out.flags=web_metadata.flags;if(!web_metadata.message.empty())out.error=web_metadata.message;}
+    return out;
+}
+bool relay_session_valid(const char* expected,const aetherfall_web::Endpoint& endpoint){auto current=server_endpoint(expected);return current.valid&&current.origin==endpoint.origin&&current.pin==endpoint.pin;}
+struct RelaySessionBinding {RelaySessionBinding(){web_relay::validate_session.store(relay_session_valid);}} relay_session_binding;
 // AFW1 version 2 window commands from the server. Command 1 opens the Central Market
 // (a retired NPC Broker); Lua takes it on its next tick through AetherfallCore's "takemarket".
 // Command 2 states whether the native Broker is enabled (1) or retired (0); -1 until the
@@ -311,12 +334,46 @@ std::shared_ptr<std::vector<uint8_t>> web_text_script(){
     }();
     return bytes;
 }
+int lookup_view_id(Ptr webview);
 Ptr __cdecl on_resource(Ptr view,Ptr request){
     try{
         std::array<char,1024> address{};Ptr value=request_url(request);size_t count=value?to_utf8(value,address.data(),address.size()):address.size();if(value)destroy_string(value);
         if(count<address.size()){
             std::string url(address.data(),count),path=aetherfall_web::resource_path(url),session=aetherfall_web::token(url);
-            auto endpoint=aetherfall_web::selected(session.empty()?nullptr:session.c_str());
+            // Only a native session navigation grants this WebView access.
+            // Secret headers are never given to unrelated pages or hosts.
+            web_relay::Snapshot relay;
+            {std::lock_guard<std::mutex> lock(relay_views_mutex);auto found=relay_views.find(view);if(found!=relay_views.end())relay=found->second;}
+            if(!relay){
+                // Belt-and-suspenders exact-URL promotion if a resource fires before load_url_view promoted the pending view_id grant.
+                const int view_id=lookup_view_id(view);
+                if(view_id>=0){
+                    std::lock_guard<std::mutex> lock(relay_views_mutex);
+                    auto found=relay_view_ids.find(view_id);
+                    if(found!=relay_view_ids.end() && found->second.state && found->second.state->active
+                       && url==found->second.url && web_relay::same_origin(url,*found->second.state)
+                       && web_relay::path_allowed(url.substr(found->second.state->origin.size()))){
+                        relay=found->second.state;
+                        relay_views[view]=relay;
+                        relay_view_ids.erase(found);
+                    }
+                }
+            }
+            if(relay && web_relay::same_origin(url,*relay)){
+                auto target=url.substr(relay->origin.size());
+                auto authenticated=server_endpoint(relay->session.c_str());
+                if(!relay->active || !authenticated.valid || authenticated.origin!=relay->endpoint.origin || !web_relay::path_allowed(target)){
+                    auto error=aetherfall_web::error_json("This window belongs to an earlier connection. Reopen it from Additional Functions.");
+                    auto response=browser_response(std::vector<uint8_t>(error.begin(),error.end()),"application/json");if(response)return response;
+                }else if(request_header){
+                    auto secret=aetherfall_web::wide(relay->secret);Ptr name=from_wide(L"X-Aetherfall-Relay",18),value=from_wide(secret.c_str(),secret.size());
+                    if(name&&value)request_header(request,name,value);if(name)destroy_string(name);if(value)destroy_string(value);
+                }
+            }
+            auto endpoint=server_endpoint(session.empty()?nullptr:session.c_str());
+            if(endpoint.valid&&endpoint.secure&&aetherfall_web::browser_origin(endpoint).empty()){
+                endpoint.valid=false;endpoint.error="The secure window connection could not be opened. Reopen this window.";
+            }
             auto query=path.find('?');std::string bare=path.substr(0,query);bool shop_fetch=bare=="/shop" && path.find("af_fetch=1")!=std::string::npos;
             const char* type=nullptr;
             if(bare==web_text_route && endpoint.valid && aetherfall_web::route(url,web_text_route)){
@@ -330,7 +387,8 @@ Ptr __cdecl on_resource(Ptr view,Ptr request){
             bool api=shop_fetch || (bare.size()>=6 && bare.compare(bare.size()-6,6,"/state")==0) || (bare.size()>=7 && bare.compare(bare.size()-7,7,"/action")==0) || bare=="/market/companions/help";
             std::string error;
             if(api && !endpoint.valid)error=endpoint.error;
-            if(api && endpoint.valid && url.compare(0,aetherfall_web::utf8(endpoint.origin).size(),aetherfall_web::utf8(endpoint.origin)))error="This window belongs to an earlier connection. Reopen it from Additional Functions.";
+            auto browser_origin=aetherfall_web::browser_origin(endpoint);
+            if(api && endpoint.valid && (browser_origin.empty() || url.compare(0,browser_origin.size(),browser_origin)))error="This window belongs to an earlier connection. Reopen it from Additional Functions.";
             if(api && bare.rfind("/journey/",0)==0 && !(endpoint.flags&1))error="Choose Your Journey is available only to this server's local game client.";
             if(!error.empty()){auto json=aetherfall_web::error_json(error);std::vector<uint8_t> bytes(json.begin(),json.end());auto response=browser_response(bytes,"application/json");if(response)return response;}
         }
@@ -344,10 +402,81 @@ void attach(Ptr view){
     if(!view)return;{std::lock_guard<std::mutex> lock(callback_mutex);auto prior=*reinterpret_cast<Callback*>(reinterpret_cast<uint8_t*>(view)+callback_offset);if(prior==on_resource)return;previous_callbacks[view]=prior;}
     (original_set?original_set:set_callback)(view,on_resource);log("Browser view attached");
 }
-Ptr __cdecl create_view(int width,int height,bool transparent){Ptr view=original_create(width,height,transparent);attach(view);return view;}
+bool valid_view_size(int width, int height) {
+    // Awesomium computes the BGRA allocation in signed 32-bit arithmetic.
+    constexpr int max_side = 8192;
+    constexpr int max_pixels = 7680 * 4320; // 8K UHD
+    return width > 0 && height > 0 && width <= max_side && height <= max_side
+        && width * height <= max_pixels;
+}
+void log_invalid_view_size(const char* operation, int width, int height) {
+    char message[128];
+    std::snprintf(message, sizeof(message), "Browser view %s: invalid size %d x %d", operation, width, height);
+    log(message);
+}
+Ptr __cdecl create_view(int width,int height,bool transparent) {
+    if (!valid_view_size(width, height)) {
+        static std::atomic<bool> reported{false};
+        if (!reported.exchange(true, std::memory_order_relaxed)) log_invalid_view_size("using fallback", width, height);
+        width = 1280;
+        height = 935; // Default Central Market browser frame.
+    }
+    Ptr view = original_create(width, height, transparent);
+    attach(view);
+    return view;
+}
+void __cdecl resize_view(Ptr view,int width,int height,bool wait,int timeout) {
+    if (!valid_view_size(width, height)) {
+        static std::atomic<bool> reported{false};
+        if (!reported.exchange(true, std::memory_order_relaxed)) log_invalid_view_size("resize skipped", width, height);
+        return;
+    }
+    original_resize(view, width, height, wait, timeout);
+}
 void __cdecl set_resource(Ptr view,Callback callback){if(!view){original_set(view,callback);return;}{std::lock_guard<std::mutex> lock(callback_mutex);previous_callbacks[view]=callback==on_resource?nullptr:callback;}original_set(view,on_resource);}
 void drop_pending_webview(Ptr view);
-void __cdecl destroy_view(Ptr view){drop_pending_webview(view);{std::lock_guard<std::mutex> lock(callback_mutex);previous_callbacks.erase(view);}wardrobe::destroy(view);original_destroy(view);}
+void __cdecl destroy_view(Ptr view){drop_pending_webview(view);{std::lock_guard<std::mutex> lock(relay_views_mutex);relay_views.erase(view);}{std::lock_guard<std::mutex> lock(callback_mutex);previous_callbacks.erase(view);}wardrobe::destroy(view);original_destroy(view);}
+void __cdecl load_url_view(Ptr view,Ptr url_str,Ptr frame,Ptr user,Ptr pass){
+    if(view && url_str && to_utf8){
+        std::array<char,2048> buf{};
+        const size_t count=to_utf8(url_str,buf.data(),buf.size());
+        if(count<buf.size()){
+            const std::string url(buf.data(),count);
+            // Lock order: never call lookup_view_id (Game.dll CS 0x130b8a0) while holding relay_views_mutex.
+            const int view_id=lookup_view_id(view);
+            std::lock_guard<std::mutex> lock(relay_views_mutex);
+            bool granted=false;
+            if(view_id>=0){
+                auto pending=relay_view_ids.find(view_id);
+                if(pending!=relay_view_ids.end()){
+                    auto state=pending->second.state;
+                    const bool match=state && state->active && url==pending->second.url
+                        && web_relay::same_origin(url,*state)
+                        && web_relay::path_allowed(url.substr(state->origin.size()));
+                    relay_view_ids.erase(pending);
+                    if(match){
+                        relay_views[view]=std::move(state);
+                        granted=true;
+                    }
+                }
+            }
+            if(!granted){
+                auto existing=relay_views.find(view);
+                if(existing!=relay_views.end()){
+                    auto state=existing->second;
+                    if(!(state && state->active && web_relay::same_origin(url,*state)
+                         && web_relay::path_allowed(url.substr(state->origin.size())))){
+                        relay_views.erase(existing);
+                    }
+                }
+            }
+        }else{
+            std::lock_guard<std::mutex> lock(relay_views_mutex);
+            relay_views.erase(view);
+        }
+    }
+    original_load_url(view,url_str,frame,user,pass);
+}
 void jump(uint8_t* p,void* destination){const uint8_t op[]={0xff,0x25,0,0,0,0};std::memcpy(p,op,6);std::memcpy(p+6,&destination,8);}
 void* trampoline(void* target,size_t length){auto memory=static_cast<uint8_t*>(VirtualAlloc(nullptr,length+14,MEM_COMMIT|MEM_RESERVE,PAGE_EXECUTE_READWRITE));if(!memory)throw std::runtime_error("Trampoline allocation");std::memcpy(memory,target,length);jump(memory+length,static_cast<uint8_t*>(target)+length);return memory;}
 void detour(void* target,void* destination,size_t length){DWORD old;if(!VirtualProtect(target,length,PAGE_EXECUTE_READWRITE,&old))throw std::runtime_error("Hook protection");jump(static_cast<uint8_t*>(target),destination);std::memset(static_cast<uint8_t*>(target)+14,0x90,length-14);DWORD ignored;VirtualProtect(target,length,old,&ignored);FlushInstructionCache(GetCurrentProcess(),target,length);}
@@ -372,6 +501,27 @@ Ptr lookup_webview(int view_id){
             if(!memory_span(node,0x20))break;
             int id=0;std::memcpy(&id,node+0x10,sizeof(id));
             if(id==view_id){std::memcpy(&found,node+0x18,sizeof(found));break;}
+            uint8_t* next=nullptr;std::memcpy(&next,node,sizeof(next));node=next;
+        }
+    }
+    LeaveCriticalSection(cs);
+    return found;
+}
+int lookup_view_id(Ptr webview){
+    if(!web_game || !webview)return -1;
+    auto* cs=reinterpret_cast<CRITICAL_SECTION*>(web_game+0x130b8a0);
+    auto* head_slot=reinterpret_cast<Ptr*>(web_game+0x130b980);
+    if(!memory_span(cs,sizeof(CRITICAL_SECTION)) || !memory_span(head_slot,sizeof(Ptr)))return -1;
+    if(cs->LockCount==0 && cs->RecursionCount==0 && cs->OwningThread==nullptr && cs->DebugInfo==nullptr)return -1;
+    int found=-1;
+    EnterCriticalSection(cs);
+    auto* head=static_cast<uint8_t*>(*head_slot);
+    if(head && memory_span(head,0x20)){
+        uint8_t* node=nullptr;std::memcpy(&node,head,sizeof(node));
+        for(int steps=0;node && node!=head && steps<4096;++steps){
+            if(!memory_span(node,0x20))break;
+            Ptr current=nullptr;std::memcpy(&current,node+0x18,sizeof(current));
+            if(current==webview){std::memcpy(&found,node+0x10,sizeof(found));break;}
             uint8_t* next=nullptr;std::memcpy(&next,node,sizeof(next));node=next;
         }
     }
@@ -445,10 +595,32 @@ std::string window_navigation(const std::string& url,bool allow_consume=true){
     }
     return aetherfall_web::navigation(next);
 }
+void grant_browser_navigation(int view,const std::string& url){
+    Ptr webview=lookup_webview(view);
+    auto state=web_relay::manager().snapshot();
+    const bool allowed=state && web_relay::same_origin(url,*state) && web_relay::path_allowed(url.substr(state->origin.size()));
+    std::lock_guard<std::mutex> lock(relay_views_mutex);
+    if(allowed){
+        if(relay_view_ids.size()>=64){
+            for(auto it=relay_view_ids.begin();it!=relay_view_ids.end();){
+                if(!it->second.state || !it->second.state->active)it=relay_view_ids.erase(it);
+                else ++it;
+            }
+            if(relay_view_ids.size()>=64)relay_view_ids.clear();
+        }
+        relay_view_ids[view]=PendingRelayGrant{state,url};
+        if(webview)relay_views[webview]=std::move(state);
+    }else{
+        relay_view_ids.erase(view);
+        if(webview)relay_views.erase(webview);
+    }
+}
 uintptr_t __cdecl connected_browser_load(Ptr manager,int view,const char* url){
     if(!url)return original_browser_load(manager,view,url);
     constexpr char prefix[]="http://127.0.0.1:8091";const std::string requested=url;
-    if(web_game && requested.compare(0,sizeof(prefix)-1,prefix)==0 && aetherfall_web::private_path(requested.substr(sizeof(prefix)-1)) && !metadata_for(web_game+0x130c8f0)){
+    auto endpoint=server_endpoint();
+    bool waiting_transport=endpoint.valid&&endpoint.secure&&aetherfall_web::browser_origin(endpoint).empty();
+    if(web_game && requested.compare(0,sizeof(prefix)-1,prefix)==0 && aetherfall_web::private_path(requested.substr(sizeof(prefix)-1)) && (!metadata_for(web_game+0x130c8f0)||waiting_transport)){
         Ptr webview=lookup_webview(view);
         PendingNavigation pending{manager,view,webview,rewrite_pending_route(requested),{},GetTickCount64()};std::memcpy(pending.token.data(),web_game+0x130c8f0,16);
         std::lock_guard<std::mutex> lock(pending_mutex);
@@ -459,7 +631,7 @@ uintptr_t __cdecl connected_browser_load(Ptr manager,int view,const char* url){
     }
     // This is the existing native navigation queue: authentication and all
     // window owners run unchanged, then the selected endpoint is substituted.
-    auto selected=window_navigation(url);return original_browser_load(manager,view,selected.c_str());
+    auto selected=window_navigation(url);grant_browser_navigation(view,selected);return original_browser_load(manager,view,selected.c_str());
 }
 bool connect_browser(){
     auto base=reinterpret_cast<uint8_t*>(GetModuleHandleW(L"Game.dll"));if(!base)return false;
@@ -492,6 +664,9 @@ void connection_tick(){
     if(dropped || (token_changed && !present)){
         broker_state.store(-1);
         aion2_skills_state.store(-1);
+        std::lock_guard<std::mutex> lock(relay_views_mutex);
+        relay_view_ids.clear();
+        relay_views.clear();
     }
     if(token_changed || admitted){
         std::memcpy(connection_token.data(),token,16);
@@ -503,11 +678,15 @@ void connection_tick(){
             log("Window connection: requested metadata for newly observed game session");
         }
     }
+    auto endpoint=server_endpoint();
+    std::string session;constexpr char digits[]="0123456789abcdef";
+    if(present&&can_send)for(int i=0;i<16;++i){session+=digits[token[i]>>4];session+=digits[token[i]&15];}
+    web_relay::manager().configure(endpoint,session);
     {
         std::lock_guard<std::mutex> lock(pending_mutex);
         if(pending_navigation.empty())return;
     }
-    bool received=metadata_for(token);auto now=GetTickCount64();
+    bool received=metadata_for(token)&&(!endpoint.secure||!aetherfall_web::browser_origin(endpoint).empty());auto now=GetTickCount64();
     std::vector<PendingNavigation> ready_list;
     {
         std::lock_guard<std::mutex> lock(pending_mutex);
@@ -520,19 +699,21 @@ void connection_tick(){
     }
     for(auto& ready:ready_list){
         if(ready.webview && lookup_webview(ready.view)!=ready.webview)continue;
-        auto destination=window_navigation(ready.url,false);original_browser_load(ready.manager,ready.view,destination.c_str());
+        auto destination=window_navigation(ready.url,false);grant_browser_navigation(ready.view,destination);original_browser_load(ready.manager,ready.view,destination.c_str());
     }
 }
 #include "wardrobe_preview.h"
 #include "wardrobe_native_ui.h"
 #include "season_pass_native_ui.h"
+#include "enhance_audio.h"
+#include "enhance_native_ui.h"
 #include "../playerbots/playerbot_bar.h"
 unsigned native_icon_side(unsigned item){auto found=item_assets.find(item);return found==item_assets.end()?40:assets[found->second].sprite_side;}
-struct NativeIconBinding { NativeIconBinding(){wardrobe::native_ui::icon_side=native_icon_side;season_pass_native::icon_side=native_icon_side;} } native_icon_binding;
+struct NativeIconBinding { NativeIconBinding(){wardrobe::native_ui::icon_side=native_icon_side;season_pass_native::icon_side=native_icon_side;enhance_native::icon_side=native_icon_side;} } native_icon_binding;
 bool setup(const std::filesystem::path& root){
     HMODULE module=GetModuleHandleW(L"Awesomium.dll");if(!module)return false;
-    request_url=symbol<decltype(request_url)>(module,"awe_resource_request_get_url");to_utf8=symbol<decltype(to_utf8)>(module,"awe_string_to_utf8");from_wide=symbol<decltype(from_wide)>(module,"awe_string_create_from_wide");destroy_string=symbol<decltype(destroy_string)>(module,"awe_string_destroy");response_create=symbol<decltype(response_create)>(module,"awe_resource_response_create");set_callback=symbol<Set>(module,"awe_webview_set_callback_resource_request");
-    if(!(request_url&&to_utf8&&from_wide&&destroy_string&&response_create&&set_callback&&load_index(root)))return false;
+    request_url=symbol<decltype(request_url)>(module,"awe_resource_request_get_url");request_header=symbol<decltype(request_header)>(module,"awe_resource_request_append_extra_header");to_utf8=symbol<decltype(to_utf8)>(module,"awe_string_to_utf8");from_wide=symbol<decltype(from_wide)>(module,"awe_string_create_from_wide");destroy_string=symbol<decltype(destroy_string)>(module,"awe_string_destroy");response_create=symbol<decltype(response_create)>(module,"awe_resource_response_create");set_callback=symbol<Set>(module,"awe_webview_set_callback_resource_request");
+    if(!(request_url&&request_header&&to_utf8&&from_wide&&destroy_string&&response_create&&set_callback&&load_index(root)))return false;
     if(arts.empty())log(load_ui_art(root)?"Companion window art: original Textures/ui archives":"Companion window art unavailable: AionUiArt.index missing or client archives changed");
     return true;
 }
@@ -541,29 +722,27 @@ extern "C" __declspec(dllexport) void __cdecl AionWardrobeVisibility(Ptr widget,
     if(event==-1){
         wardrobe::native_ui::on_destroy(widget);
         season_pass_native::on_destroy(widget);
+        enhance_native::on_destroy(widget);
     }else if(event==0 && wardrobe::ui_thread==GetCurrentThreadId() && widget && widget==wardrobe::native_ui::active && wardrobe::native_ui::is_live_plugin_ptr(widget)){
         wardrobe::native_ui::tooltip(widget,"");
     }
     wardrobe::visible(widget,event);
 }
 extern "C" __declspec(dllexport) int __cdecl AionWebConnection(const char* expected,wchar_t* origin,size_t capacity,char* error,size_t error_capacity,int* scale,int* flags){
-    aetherfall_web::Endpoint out;bool ready=false;
-    {
-        std::lock_guard<std::mutex> lock(web_mutex);
-        bool same=web_game && web_metadata.received && !std::memcmp(web_game+0x130c8f0,web_metadata.token.data(),16);
-        if(same && expected){
-            constexpr char hex[]="0123456789abcdef";std::string id;
-            for(uint8_t b:web_metadata.token){id+=hex[b>>4];id+=hex[b&15];}same=id==expected;
-        }
-        if(same){
-            out=aetherfall_web::parse(aetherfall_web::wide(web_metadata.origin));out.text_scale=web_metadata.scale;out.flags=web_metadata.flags;
-            if(!web_metadata.message.empty())out.error=web_metadata.message;
-            ready=out.valid;
-        }
+    auto out=server_endpoint(expected);bool ready=out.valid;
+    if(ready&&!out.pin.empty()){
+        if(expected){auto state=web_relay::manager().snapshot(expected);if(state&&state->endpoint.origin==out.origin&&state->endpoint.pin==out.pin)out.origin=aetherfall_web::wide(state->origin);else{ready=false;out.error="The secure window connection is still opening. Reopen this window.";}}
+        else out.origin+=L"#sha256="+aetherfall_web::wide(out.pin);
     }
     if(origin && capacity){origin[0]=0;if(ready && out.origin.size()<capacity)std::memcpy(origin,out.origin.c_str(),(out.origin.size()+1)*sizeof(wchar_t));else ready=false;}
     if(error && error_capacity){size_t n=(std::min)(out.error.size(),error_capacity-1);std::memcpy(error,out.error.data(),n);error[n]=0;}
     if(scale)*scale=out.text_scale;if(flags)*flags=out.flags;return ready?1:0;
+}
+extern "C" __declspec(dllexport) int __cdecl AionWebBrowserOrigin(const char* expected,wchar_t* origin,size_t capacity){
+    auto endpoint=server_endpoint(expected);if(!endpoint.valid||!endpoint.secure||!origin||!capacity)return 0;
+    auto state=web_relay::manager().snapshot(expected);if(!state||state->endpoint.origin!=endpoint.origin||state->endpoint.pin!=endpoint.pin)return 0;
+    auto value=aetherfall_web::wide(state->origin);if(value.size()>=capacity)return 0;
+    std::memcpy(origin,value.c_str(),(value.size()+1)*sizeof(wchar_t));return 1;
 }
 // Hands one pending Central Market request to the caller; a request older than 10 s is dropped.
 extern "C" __declspec(dllexport) int __cdecl AionTakeMarketOpen(){
@@ -590,7 +769,7 @@ extern "C" __declspec(dllexport) int __cdecl AionIconBridgeGetCharWeaponFx(uint3
     return 1;
 }
 extern "C" __declspec(dllexport) uint32_t __cdecl AionIconBridgeCharWeaponFxSeq(){return char_weapon_fx_seq.load(std::memory_order_acquire);}
-extern "C" __declspec(dllexport) void __cdecl AionWardrobeTick(){connection_tick();wardrobe::tick();if(wardrobe::ui_thread==GetCurrentThreadId() && !wardrobe::changing){season_pass_native::tick();companion_bar::tick();}}
+extern "C" __declspec(dllexport) void __cdecl AionWardrobeTick(){connection_tick();wardrobe::tick();if(wardrobe::ui_thread==GetCurrentThreadId() && !wardrobe::changing){season_pass_native::tick();enhance_native::tick();companion_bar::tick();}}
 extern "C" __declspec(dllexport) int __cdecl AionIconBridgeAttach(Ptr view,const wchar_t* root){try{if(!view||!root||!setup(root))return 0;attach(view);return 1;}catch(...){return 0;}}
 extern "C" __declspec(dllexport) size_t __cdecl AionIconBridgeDecode(uint32_t item,uint8_t* output,size_t capacity){try{auto bytes=get_icon(item);if(!bytes)return 0;if(output&&capacity>=bytes->size())std::memcpy(output,bytes->data(),bytes->size());return bytes->size();}catch(...){return 0;}}
 extern "C" __declspec(dllexport) int __cdecl AionIconBridgeInitialize(){
@@ -600,12 +779,20 @@ extern "C" __declspec(dllexport) int __cdecl AionIconBridgeInitialize(){
         auto root=std::filesystem::path(path).parent_path().parent_path();
         if(!setup(root)){log("Initialization failed: client archive, index or browser API mismatch; native icons unavailable");return;}
         HMODULE module=GetModuleHandleW(L"Awesomium.dll");auto create=symbol<Create>(module,"awe_webcore_create_webview");auto destroy=symbol<Destroy>(module,"awe_webview_destroy");
+        auto resize=symbol<Resize>(module,"awe_webview_resize");
+        auto load_url=symbol<LoadUrl>(module,"awe_webview_load_url");
         const uint8_t create_bytes[]={0x44,0x88,0x44,0x24,0x18,0x89,0x54,0x24,0x10,0x89,0x4c,0x24,0x08,0x48,0x83,0xec,0x48};
+        const uint8_t resize_bytes[]={0x44,0x88,0x4c,0x24,0x20,0x44,0x89,0x44,0x24,0x18,0x89,0x54,0x24,0x10};
+        const uint8_t load_url_bytes[]={0x4c,0x89,0x4c,0x24,0x20,0x4c,0x89,0x44,0x24,0x18,0x48,0x89,0x54,0x24,0x10,0x48,0x89,0x4c,0x24,0x08};
         const uint8_t destroy_bytes[]={0x48,0x89,0x4c,0x24,0x08,0x48,0x83,0xec,0x48,0x48,0x8b,0x44,0x24,0x50};
         const uint8_t set_bytes[]={0x48,0x89,0x54,0x24,0x10,0x48,0x89,0x4c,0x24,0x08,0x48,0x8b,0x4c,0x24,0x08};
-        if(!create||!destroy||std::memcmp(reinterpret_cast<void*>(create),create_bytes,sizeof(create_bytes))||std::memcmp(reinterpret_cast<void*>(destroy),destroy_bytes,sizeof(destroy_bytes))||std::memcmp(reinterpret_cast<void*>(set_callback),set_bytes,sizeof(set_bytes))){log("Initialization failed: unsupported browser prologue; native icons unavailable");return;}
+        if(!create||!destroy||!resize||!load_url||std::memcmp(reinterpret_cast<void*>(create),create_bytes,sizeof(create_bytes))||std::memcmp(reinterpret_cast<void*>(resize),resize_bytes,sizeof(resize_bytes))||std::memcmp(reinterpret_cast<void*>(load_url),load_url_bytes,sizeof(load_url_bytes))||std::memcmp(reinterpret_cast<void*>(destroy),destroy_bytes,sizeof(destroy_bytes))||std::memcmp(reinterpret_cast<void*>(set_callback),set_bytes,sizeof(set_bytes))){log("Initialization failed: unsupported browser prologue; native icons unavailable");return;}
         original_create=reinterpret_cast<Create>(trampoline(reinterpret_cast<void*>(create),sizeof(create_bytes)));original_destroy=reinterpret_cast<Destroy>(trampoline(reinterpret_cast<void*>(destroy),sizeof(destroy_bytes)));original_set=reinterpret_cast<Set>(trampoline(reinterpret_cast<void*>(set_callback),sizeof(set_bytes)));
+        original_resize=reinterpret_cast<Resize>(trampoline(reinterpret_cast<void*>(resize),sizeof(resize_bytes)));
+        original_load_url=reinterpret_cast<LoadUrl>(trampoline(reinterpret_cast<void*>(load_url),sizeof(load_url_bytes)));
         detour(reinterpret_cast<void*>(set_callback),reinterpret_cast<void*>(set_resource),sizeof(set_bytes));detour(reinterpret_cast<void*>(destroy),reinterpret_cast<void*>(destroy_view),sizeof(destroy_bytes));detour(reinterpret_cast<void*>(create),reinterpret_cast<void*>(create_view),sizeof(create_bytes));
+        detour(reinterpret_cast<void*>(resize),reinterpret_cast<void*>(resize_view),sizeof(resize_bytes));
+        detour(reinterpret_cast<void*>(load_url),reinterpret_cast<void*>(load_url_view),sizeof(load_url_bytes));
         if(!wardrobe::initialize(module))throw std::runtime_error("Unsupported Wardrobe browser callback");
         if(!ensure_connection())throw std::runtime_error("Unsupported native browser navigation owner");
         initialized=true;log("Initialized: original Items.pak, 512-texture memory cache, native Wardrobe preview");

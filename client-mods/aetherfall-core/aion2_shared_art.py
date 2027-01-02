@@ -109,6 +109,31 @@ GLYPHS = {'close', 'plus', 'minus', 'page-left', 'page-right', 'page-first', 'pa
 GLYPHS.update(aion2_desktop_art.SPRITES.keys() - aion2_desktop_art.BACKGROUND_SPRITES)
 GLYPHS.update(INSTANCE_RANK_TEXTURES)
 GLYPH_STATES = {'-hover':1.24, '-pressed':.73, '-disabled':.42}
+PRESERVED_LOBBY_BUTTONS = frozenset({
+    'v5_select_quit_button_up', 'v5_select_quit_button_over', 'v5_select_quit_button_down',
+    'v5_select_option_button_up', 'v5_select_option_button_over',
+    'v5_select_option_button_down', 'v5_select_option_button_disable',
+    'v5_select_delete_button_up', 'v5_select_delete_button_over',
+    'v5_select_delete_button_down', 'v5_select_delete_button_disable',
+    'v5_select_restore_button_up', 'v5_select_restore_button_over',
+    'v5_select_restore_button_down', 'v5_select_restore_button_disable',
+    'v5_select_create_button_up', 'v5_select_create_button_over',
+    'v5_select_create_button_down', 'v5_select_create_button_disable',
+})
+
+
+def preserve_stock_skins(grid, roles, skins, sheet):
+    if grid is None or sheet != 'v5_loginstage':
+        return
+    keep = roles.index('keep')
+    height, width = grid.shape
+    for skin in skins:
+        if skin['sheet'] != sheet or skin['name'] not in PRESERVED_LOBBY_BUTTONS:
+            continue
+        for x, y, w, h in skin['rects']:
+            x2, y2 = min(x + w, width), min(y + h, height)
+            if x < x2 and y < y2:
+                grid[y:y2, x:x2] = keep
 
 def bitmap(path):
     with Image.open(path) as image:
@@ -371,6 +396,7 @@ def main():
             grid, roles = (None, None) if name == INSTANCE_RANK_ATLAS else (
                 recolor.role_map(skins, name, size, rules, config['default'])
             )
+            preserve_stock_skins(grid, roles, skins, name)
             adapted = {}
             for theme, file in atlas.files():
                 raw = stock if theme=='aether' else read_source(archive, folder, manifest, member, theme)
@@ -383,7 +409,9 @@ def main():
             palette_skins[name] = [
                 {'skin':s['name'], 'role':role, 'rects':s['rects']}
                 for s in skins if s['sheet']==name
-                if name != INSTANCE_RANK_ATLAS and (role := recolor.classify(s, rules, config['default'])) != 'keep'
+                if name != INSTANCE_RANK_ATLAS
+                and not (name == 'v5_loginstage' and s['name'] in PRESERVED_LOBBY_BUTTONS)
+                and (role := recolor.classify(s, rules, config['default'])) != 'keep'
             ]
             for file, (output, theme, original) in adapted.items():
                 (target/file).write_bytes(output)

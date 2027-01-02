@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<Screen widget_cnt="281">
+<Screen widget_cnt="289">
   <Dialog name="PrivateWardrobe" frame="0,0,1280,960" text="Wardrobe" close_offset="4,1" close_preset="v5_close" flag="close;title;not_visible;not_movable;fittoscreenwidth;fittoscreenheight" preset="v5_dialog2" title_height="25" title_offset="0,5">
     <Scripts>
       <OnLoad>WardrobeNative_OnLoad();</OnLoad>
@@ -31,6 +31,14 @@
     <Widget type="editbox" name="WardrobeNativeRx5" frame="0,0,1,1" font="ui_default" flag="not_visible" />
     <Widget type="editbox" name="WardrobeNativeRx6" frame="0,0,1,1" font="ui_default" flag="not_visible" />
     <Widget type="editbox" name="WardrobeNativeRx7" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="WardrobeNativeRx8" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="WardrobeNativeRx9" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="WardrobeNativeRx10" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="WardrobeNativeRx11" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="WardrobeNativeRx12" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="WardrobeNativeRx13" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="WardrobeNativeRx14" frame="0,0,1,1" font="ui_default" flag="not_visible" />
+    <Widget type="editbox" name="WardrobeNativeRx15" frame="0,0,1,1" font="ui_default" flag="not_visible" />
     <Widget type="editbox" name="WardrobePreviewBounds" frame="0,0,1,1" font="ui_default" flag="not_visible" />
     <Widget type="button" name="WardrobeRefresh" frame="0,0,1,1" font="ui_default" text="Refresh" preset="v5_button" style="pushbutton">
       <Scripts>

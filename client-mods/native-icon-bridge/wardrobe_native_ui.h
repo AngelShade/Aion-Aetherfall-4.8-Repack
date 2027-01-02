@@ -12,7 +12,7 @@ std::wstring previous_meta;
 std::string response_body;
 unsigned response_sequence=0;
 size_t response_offset=0;
-constexpr size_t response_channels=8,chunk_bytes=800;
+constexpr size_t response_channels=16,chunk_bytes=900;
 struct Icon { Ptr widget; unsigned item; };
 struct Hover { Ptr widget; std::string name; bool row; };
 std::vector<Icon> icon_widgets;
@@ -82,24 +82,34 @@ std::wstring wide(const std::string& text){
     if(!n && !text.empty())return L"{\"error\":\"Wardrobe returned invalid text.\"}";
     std::wstring out(n,0);if(n)MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,text.data(),int(text.size()),out.data(),n);return out;
 }
-// GetWidgetText converts at most 1,023 UTF-8 bytes in this client. Use eight
-// small, acknowledged channels instead of patching Lua's stack or text API.
-// UTF-8 boundaries are preserved; all channel reads remain ordinary addon APIs.
+// Keep each editbox packet below GetWidgetText's 1023-byte ceiling. Use a
+// single printable line so text conversions cannot change UTF-8 byte offsets.
+// Header offsets count decoded bytes. Keep one result until replaced or hidden.
+std::string response_packet(const std::string& body,unsigned sequence,size_t& offset){
+    constexpr char digits[]="0123456789ABCDEF";
+    const auto start=offset;
+    std::string payload;payload.reserve(chunk_bytes);
+    while(offset<body.size()){
+        unsigned char c=static_cast<unsigned char>(body[offset]);
+        bool escape=c<33 || c>126 || c=='%' || c=='|' || c=='<' || c=='>' || c=='&';
+        if(payload.size()+(escape?3:1)>chunk_bytes)break;
+        if(escape){payload+='%';payload+=digits[c>>4];payload+=digits[c&15];}
+        else payload+=static_cast<char>(c);
+        ++offset;
+    }
+    return std::to_string(sequence)+"|"+std::to_string(start)+"|"+std::to_string(offset)+"|"+
+        (offset==body.size()?"1|":"0|")+payload+"|";
+}
 void deliver_response(){
-    if(response_body.empty() || !active)return;
+    if(response_offset>=response_body.size() || !active)return;
     std::array<Ptr,response_channels> channels{};
     for(size_t i=0;i<channels.size();++i){
         channels[i]=lookup(active,response_name(i).c_str(),0x200b);
         if(!channels[i] || !read(channels[i],1023).empty())return;
     }
     for(auto channel:channels){
-        size_t end=(std::min)(response_offset+chunk_bytes,response_body.size());
-        while(end<response_body.size() && (uint8_t(response_body[end])&0xc0)==0x80)--end;
-        const bool final=end==response_body.size();
-        std::string packet=std::to_string(response_sequence)+"|"+std::to_string(response_offset)+"|"+(final?"1":"0")+"\n";
-        packet+=response_body.substr(response_offset,end-response_offset);
-        write(channel,wide(packet));response_offset=end;
-        if(final){response_body.clear();response_offset=0;break;}
+        write(channel,wide(response_packet(response_body,response_sequence,response_offset)));
+        if(response_offset==response_body.size())break;
     }
 }
 std::vector<std::string> split(const std::string& text,char separator){
@@ -187,8 +197,15 @@ void tick(){
         try{
             auto parts=split(command,'|');
             if(!parts.empty()){try{parsed_seq=number(parts[0]);}catch(...){}}
-            if(parts.size()!=3 || (parts[1]!="G" && parts[1]!="P"))throw std::runtime_error("Invalid request");
-            const unsigned sequence=number(parts[0]);pending=std::async(std::launch::async,request,generation,sequence,parts[1]=="P",parts[2],session);
+            if(parts.size()==3 && parts[1]=="R"){
+                // Local replay only. Never submit the original action again.
+                size_t offset=number(parts[2],1048576);
+                if(parsed_seq==response_sequence && offset<response_body.size())response_offset=offset;
+            }else{
+                if(parts.size()!=3 || (parts[1]!="G" && parts[1]!="P"))throw std::runtime_error("Invalid request");
+                response_body.clear();response_offset=0;
+                const unsigned sequence=number(parts[0]);pending=std::async(std::launch::async,request,generation,sequence,parts[1]=="P",parts[2],session);
+            }
         }catch(...){
             const std::string msg=std::to_string(parsed_seq)+"|0|1\n{\"error\":\"Invalid Wardrobe request.\"}";
             write(lookup(active,"WardrobeNativeRx",0x200b),wide(msg));

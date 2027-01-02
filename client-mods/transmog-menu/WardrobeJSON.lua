@@ -11,7 +11,13 @@ function WardrobeJSON.decode(text)
     local p=1
     local function space() local _,e=text:find("^%s*",p);p=(e or p-1)+1 end
     local function str()
-        assert(text:sub(p,p)=='"');p=p+1;local out={}
+        assert(text:sub(p,p)=='"');p=p+1
+        -- Most keys, names and IDs contain no escapes. Scan in Lua's string library.
+        local stop=text:find('["\\%z\1-\31]',p)
+        if stop and text:byte(stop)==34 then
+            local start=p;p=stop+1;return text:sub(start,stop-1)
+        end
+        local out={}
         while p<=#text do
             local c=text:sub(p,p);p=p+1
             if c=='"' then return table.concat(out) end
@@ -45,7 +51,8 @@ function WardrobeJSON.decode(text)
                 assert(c==',')
             until false
         end
-        for word,v in pairs({['true']=true,['false']=false}) do if text:sub(p,p+#word-1)==word then p=p+#word;return v end end
+        if c=='t' and text:sub(p,p+3)=='true' then p=p+4;return true end
+        if c=='f' and text:sub(p,p+4)=='false' then p=p+5;return false end
         if text:sub(p,p+3)=='null' then p=p+4;return nil end
         local n=text:match('^-?%d+%.?%d*[eE]?[+-]?%d*',p);assert(n and tonumber(n));p=p+#n;return tonumber(n)
     end

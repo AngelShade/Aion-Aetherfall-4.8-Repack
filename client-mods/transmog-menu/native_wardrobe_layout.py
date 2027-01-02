@@ -42,7 +42,7 @@ def build():
     widget('htmlview','WardrobeDetails',preset='v5_staticbox')
     for name in ('Tx','Rx','Meta','Preview','Control','Hover','Icons'):
         widget('editbox','WardrobeNative'+name,flags='not_visible')
-    for index in range(1,8):
+    for index in range(1,16):
         widget('editbox','WardrobeNativeRx'+str(index),flags='not_visible')
     widget('editbox','WardrobePreviewBounds',flags='not_visible')
     for name,label in [('Refresh','Refresh'),('Collection','Collection'),('Outfits','Saved Outfits'),('Inventory','Inventory'),

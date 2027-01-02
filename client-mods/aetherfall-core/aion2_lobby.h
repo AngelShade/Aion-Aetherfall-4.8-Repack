@@ -5,7 +5,11 @@ namespace aion2_lobby {
 enum class Phase { read_preference, wait_for_lobby, lobby, world, dormant };
 Phase phase=Phase::read_preference;
 constexpr const char* preference_file="appearance-session.cfg";
+constexpr unsigned MAX_LOBBY_RETRIES=60;
+constexpr ULONGLONG RETRY_INTERVAL_MS=500;
 int lobby_theme=-1;
+ULONGLONG next_retry_ms=0;
+unsigned retry_attempts=0;
 std::mutex mu,atlas_mu;
 std::condition_variable cv;
 std::atomic<bool> main_thread_seen{false};
@@ -86,6 +90,8 @@ bool apply_profile_direct(int theme){
             std::lock_guard<std::mutex> lock(mu);
             phase=Phase::world;
             lobby_theme=preference?theme:-1;
+            retry_attempts=0;
+            next_retry_ms=0;
         }
         if((theme<0 || applied) && saved_preference()!=preference)
             save_file(preference_file,preference?"1\n":"0\n",2);
@@ -111,14 +117,33 @@ void tick(){
             lobby_theme=saved_preference()?read_launcher_theme():-1;
             phase=lobby_theme>=0?Phase::wait_for_lobby:Phase::dormant;
         }else if(phase==Phase::wait_for_lobby && visible_lobby()){
-            phase=Phase::lobby;
-            start_lobby_theme=lobby_theme;
+            const ULONGLONG now=GetTickCount64();
+            if(now>=next_retry_ms)start_lobby_theme=lobby_theme;
         }
     }
     if(start_lobby_theme>=0){
         aion2_atlas::last_theme.store(start_lobby_theme,std::memory_order_release);
-        std::lock_guard<std::mutex> atlas_lock(atlas_mu);
-        aion2_atlas::select(start_lobby_theme);
+        bool ok=false;
+        {
+            std::lock_guard<std::mutex> atlas_lock(atlas_mu);
+            ok=aion2_atlas::select(start_lobby_theme);
+        }
+        std::lock_guard<std::mutex> lock(mu);
+        if(phase==Phase::wait_for_lobby){
+            if(ok){
+                phase=Phase::lobby;
+                retry_attempts=0;
+                next_retry_ms=0;
+            }else{
+                const int stage=aion2_atlas::fail_stage.load(std::memory_order_acquire);
+                if(stage==2 || stage==7 || ++retry_attempts>=MAX_LOBBY_RETRIES){
+                    phase=Phase::dormant;
+                    next_retry_ms=0;
+                }else{
+                    next_retry_ms=GetTickCount64()+RETRY_INTERVAL_MS;
+                }
+            }
+        }
     }
     if(has_request){
         const bool ok=apply_profile_direct(queued_theme);
@@ -165,6 +190,8 @@ bool leave_world(){
     {
         std::lock_guard<std::mutex> lock(mu);
         phase=lobby_theme>=0?Phase::wait_for_lobby:Phase::dormant;
+        retry_attempts=0;
+        next_retry_ms=0;
     }
     sync_aion2_diagnostics();
     return cleared;

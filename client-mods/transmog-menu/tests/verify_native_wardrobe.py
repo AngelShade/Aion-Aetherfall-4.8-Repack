@@ -88,14 +88,27 @@ state=dict(character='Babe',unlocked=2,total=3,tickets=2,ready=1,page=1,pages=1,
         dict(color=0xff0000,hex='ff0000',name='Bright Red',item=169231089,unlocked=False,sources=[dict(object=30,name='Dye: Bright Red',count=2)])])
 def respond(s,action=None):
     sequence=g.WardrobeNative.pending.sequence
-    body=json.dumps(s,ensure_ascii=True)
-    parts=[body[i:i+800] for i in range(0,len(body),800)]
-    for start in range(0,len(parts),8):
-        for channel,part in enumerate(parts[start:start+8]):
-            index=start+channel
-            name='WardrobeNativeRx'+(str(channel) if channel else '')
-            widgets[name]['text']=f'{sequence}|{index*800}|{int(index==len(parts)-1)}\n'+part
+    from urllib.parse import quote_from_bytes
+    body=json.dumps(s,ensure_ascii=False).encode()
+    def deliver(offset,interrupt=False):
+        widgets['WardrobeNativeTx']['text']=''
+        for channel in range(16):
+            end=min(len(body),offset+299)
+            payload=quote_from_bytes(body[offset:end])
+            packet=f'{sequence}|{offset}|{end}|{int(end==len(body))}|{payload}|'
+            if interrupt and channel==1:packet=packet[:-5]
+            widgets['WardrobeNativeRx'+(str(channel) if channel else '')]['text']=packet
+            offset=end
+            if end==len(body):break
         g.Widget_TriggerScript('PrivateWardrobe','OnEvent','ADDON_TIMER')
+        return offset
+    offset=0
+    if action=='interrupt':
+        deliver(0,True)
+        assert widgets['WardrobeNativeTx']['text']==f'{sequence}|R|299'
+        assert g.WardrobeNative.busy and g.WardrobeNative.pending.action=='applyChanges'
+        offset=299
+    while offset<len(body):offset=deliver(offset)
 if len(sys.argv)>1:
     live=json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
     respond(live)
@@ -137,7 +150,9 @@ assert widgets['WardrobeConfirmError']['attributes']['textColor']=='1,0.64,0.58,
 click('WardrobeTryOn')
 assert g.WardrobeNative.drafts[11].skin==125000002
 assert widgets['WardrobeApply']['enabled']
-click('WardrobeRow3');g.WardrobeNative.query.target=0;click('WardrobeTryOn')
+assert g.WardrobeNative.query.target==0, 'Try On must not filter the collection'
+click('WardrobeRow3');click('WardrobeTryOn')
+assert g.WardrobeNative.query.target==0
 assert g.WardrobeNative.drafts[12].skin==187000002
 assert '125000002' in widgets['WardrobeNativePreview']['text'] and '187000002' in widgets['WardrobeNativePreview']['text']
 click('WardrobeApply')
@@ -151,7 +166,7 @@ widgets['WardrobeNativeMeta']['text']='3840|2160|0|1|1|WardrobeRow1'
 g.Widget_TriggerScript('PrivateWardrobe','OnEvent','ADDON_TIMER')
 assert widgets['WardrobeNativeHover']['text'].startswith('item=125000002')
 widgets['WardrobeNativeMeta']['text']='3840|2160|0|1|1|';g.Widget_TriggerScript('PrivateWardrobe','OnEvent','ADDON_TIMER');assert widgets['WardrobeNativeHover']['text']=='clear'
-respond(dict(error='Fixture rejection'))
+respond(dict(error='Fixture rejection',padding='A %|&<>\n\u8863'*1500),'interrupt')
 assert widgets['WardrobeStatus']['text']=='Fixture rejection'
 g.WardrobeNative_CloseConfirm();g.WardrobeNative.query.target=0
 click('WardrobeRow2');click('WardrobeTryOn')
@@ -220,6 +235,9 @@ g.WardrobeNative.cache=runtime.table();click('WardrobeRefresh');respond(dict(sta
 click('WardrobeUnlockAll');assert 'Unlock 2 of 5 ready appearances' in widgets['WardrobeConfirmText']['text'];click('WardrobeConfirmCancel')
 g.WardrobeNative.cache=runtime.table();click('WardrobeRefresh');respond(dict(state,ready=4,tickets=0,freeUnlock=False))
 assert not widgets['WardrobeUnlockAll']['enabled']
+click('WardrobeRow2')
+assert not widgets['WardrobeUnlock']['enabled']
+assert 'You need one Appearance Unlock item.' in widgets['WardrobeDetails']['text']
 g.WardrobeNative.cache=runtime.table();click('WardrobeRefresh');respond(dict(state,ready=4,tickets=0,freeUnlock=True))
 assert widgets['WardrobeUnlockAll']['enabled']
 click('WardrobeUnlockAll');assert 'Free with your Shugo Trade Charter.' in widgets['WardrobeConfirmText']['text'];click('WardrobeConfirmCancel')
@@ -249,7 +267,7 @@ g.PrivateWardrobe.Hide(g.PrivateWardrobe);g.WardrobeNative_OnEvent('ADDON_TIMER'
 chs=json.loads((ROOT/'client-mods/launcher/chs/mod-text.json').read_text(encoding='utf-8'))
 g.AFTranslate=lambda value:chs.get(str(value),value)
 g.Widget_TriggerScript('PrivateWardrobe','OnLoad','')
-assert widgets['PrivateWardrobe']['text']=='外观衣柜' and widgets['WardrobeConfirm']['text']=='外观衣柜'
+assert widgets['PrivateWardrobe']['text']=='外观衣柜' and tree.find(".//Widget[@name='WardrobeConfirm']").get('type')=='container'
 assert widgets['WardrobeRefresh']['text']=='刷新' and widgets['WardrobeCollection']['text']=='外观收藏'
 assert widgets['WardrobeOutfits']['text']=='已保存套装' and widgets['WardrobeDyes']['text']=='染色剂'
 assert widgets['WardrobeCategory1']['text']=='全部' and widgets['WardrobeCategory2']['text']=='武器'

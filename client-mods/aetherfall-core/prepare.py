@@ -19,7 +19,7 @@ from lua_package import (GENERATED, HUD_XML, REGISTRY, load_order, lua_payloads,
                          reconcile_toc, remove_members, retired_members)
 
 HERE = Path(__file__).resolve().parent
-NATIVE_VERSION = '1.3.121'  # Block 4.8 login_{light,dark}class_*.seq cutscenes (11001..12012) in Classic Select Class so 1.0 camera pedestals stay framed.
+NATIVE_VERSION = '1.3.123'  # Retry transient lobby Aion 2 atlas loads at startup; keep stock circular lobby buttons.
 PAK = 'Plugin/RelicCalc/RelicCalc.pak'
 PLUGIN_COHORT = [PAK, PAK + '.sig', 'Addon.key', 'bin32/bin32.pak.sig', 'Data/func_pet/func_pet.pak.sig']
 VERSION = '1.4.46'  # Fix PlayerBotPull blank Skip/Continue buttons (transparent hit.dds) and AFHInteract right-offset placement (SetSize + SetPosForced).
@@ -426,6 +426,35 @@ def patch_native_season_pass_menus(data):
     return updated
 
 
+def patch_native_enhance_menus(data):
+    line_end = b'\r\n' if b'\r\n' in data else b'\n'
+    if b'function PrivateEnhance_Open()' not in data:
+        anchor = b'function PrivateSeasonPass_Open()'
+        idx = data.find(anchor)
+        if idx == -1:
+            raise ValueError('Could not locate PrivateSeasonPass_Open in installed PrivateMenus.lua')
+        insert_block = (
+            b'function PrivateEnhance_Open()' + line_end +
+            b'    if EnhanceNative_Open then EnhanceNative_Open() end' + line_end +
+            b'end' + line_end + line_end
+        )
+        data = data[:idx] + insert_block + data[idx:]
+    if b'SLASH_PRIVATEENHANCE1' not in data:
+        reg_anchor = b'SLASH_PRIVATESEASONPASS1 = "/seasonpass";'
+        ridx = data.find(reg_anchor)
+        if ridx == -1:
+            raise ValueError('Could not locate SLASH_PRIVATESEASONPASS1 in installed PrivateMenus.lua')
+        pos = ridx + len(reg_anchor)
+        insert_reg = (
+            line_end +
+            b'    SlashCmdList["PRIVATEENHANCE"] = PrivateEnhance_Open;' + line_end +
+            b'    SLASH_PRIVATEENHANCE1 = "/enhance";' + line_end +
+            b'    registerPrivateMenu("Enhancement", SLASH_PRIVATEENHANCE1, "v5_start_menu_relic_up");'
+        )
+        data = data[:pos] + insert_reg + data[pos:]
+    return data
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--client', type=Path, required=True)
@@ -433,6 +462,7 @@ def main():
     parser.add_argument('--update', action='store_true', help='bridge and plugin only, for a client whose Game.dll already imports the bridge')
     parser.add_argument('--dll-only', action='store_true', help='rebuild only bin64/AetherfallCore.dll for a client that already imports it')
     parser.add_argument('--event-assets', action='store_true', help='with --dll-only, also stage any new or updated World Event map/tracker DDS assets')
+    parser.add_argument('--aion2-assets', action='store_true', help='with --dll-only, also stage any new or updated Textures/UI/AetherfallAion2 DDS assets')
     parser.add_argument('--login-bgm-asset', action='store_true', help='with --dll-only, also stage Sounds/music/aetherfall_login_bgm.ogg')
     parser.add_argument('--plugin-only', action='store_true', help='build only the maintained Lua and its signed plugin cohort; retain installed generated layout and native bridge')
     parser.add_argument('--retain-layout', action='store_true', help='with --update, build bridge/Lua while retaining installed generated layouts')
@@ -467,7 +497,8 @@ def main():
     parser.add_argument('--bot-identity-frames-update', action='store_true', help='move bot rarity and rank into the native target and party frames and remove the loose label window')
     parser.add_argument('--keymap-update', action='store_true', help='register Interact, NPC Dialogue & Companion Command keybinds in L10N/enu/data/data.pak (native Options -> Key Mapping)')
     parser.add_argument('--season-pass-native-update', action='store_true', help='install the 100% native Aetherfall Christmas Season Pass dialog, Lua, DDS textures and AionIconBridge.dll')
-    parser.add_argument('--wardrobe-update', action='store_true', help='update installed Wardrobe XML, Lua and theme while retaining other layouts')
+    parser.add_argument('--enhance-native-update', action='store_true', help='install the compact floating native BDO Enhancement dialog, Lua and AionIconBridge.dll')
+    parser.add_argument('--wardrobe-update', action='store_true', help='update installed Wardrobe bridge, XML, Lua and theme while retaining other layouts')
     parser.add_argument('--client-mods', type=Path, default=HERE.parent, help='maintained client-mods folder (helpers)')
     args = parser.parse_args()
     if not args.plugin_only and f'CORE_VERSION[]="{NATIVE_VERSION}"' not in (HERE / 'aetherfall_core.cpp').read_text(encoding='utf-8'):
@@ -632,6 +663,18 @@ def main():
         for relative, payload in action_interact_assets().items():
             if original(relative) != payload:
                 stage(relative, payload)
+        if args.enhance_native_update:
+            sys.path.insert(0, str(mods / 'enhancement'))
+            spec = importlib.util.spec_from_file_location('enhance_art', mods / 'enhancement/build_enhance_art.py')
+            en_art = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(en_art)
+            from enhance_stock_audio import INPUTS, build_audio
+            for relative in INPUTS:
+                with (client / relative).open('rb') as source:
+                    aion2_atlas_guard[relative] = hashlib.file_digest(source, 'sha256').hexdigest()
+            for relative, payload in (en_art.build_all() | build_audio(client)).items():
+                if original(relative) != payload:
+                    stage(relative, payload)
         if args.season_pass_native_update:
             spec = importlib.util.spec_from_file_location('season_pass_art', mods / 'season-pass/build_christmas_art.py')
             sp_art = importlib.util.module_from_spec(spec)
@@ -649,6 +692,16 @@ def main():
                 stage(relative, payload)
         from layout.action_interact import assets as action_interact_assets
         for relative, payload in action_interact_assets().items():
+            if original(relative) != payload:
+                stage(relative, payload)
+    if args.dll_only and args.aion2_assets:
+        sys.path.insert(0, str(mods / 'dxvk'))
+        from aion2_native import verify_atlas_inputs
+        verify_atlas_inputs(client, read_pak)
+        for relative, source in aion2_assets.items():
+            payload = source.read_bytes()
+            if not payload.startswith(b'DDS '):
+                raise ValueError(f'Invalid Aion 2 DDS: {source}')
             if original(relative) != payload:
                 stage(relative, payload)
     if args.login_bgm_asset or not args.dll_only:
@@ -725,7 +778,11 @@ def main():
             raise ValueError('Native Core source changed during build; do not install this output')
         stage('bin64/AetherfallCore.dll', dll.read_bytes())
     if args.dll_only:
-        write_manifest(output, client, info, files, before, version=NATIVE_VERSION)
+        dll_extra = {}
+        if args.aion2_assets:
+            for rel in ('assets/aion2/native/v5_loginstage.dds', 'assets/aion2/native/provenance.json'):
+                dll_extra[rel] = sha((HERE / rel).read_bytes())
+        write_manifest(output, client, info, files, before, extra_sources=dll_extra or None, version=NATIVE_VERSION)
         return
     if args.shortcut_geometry_update:
         from shortcut_geometry import prepare as prepare_shortcuts
@@ -785,6 +842,8 @@ def main():
     if refresh_pool:
         addon['WardrobeNative.lua'] = (mods / 'transmog-menu/WardrobeNative.lua').read_bytes()
         addon['WardrobeTheme.lua'] = (mods / 'transmog-menu/WardrobeTheme.lua').read_bytes()
+    if args.wardrobe_update:
+        addon['WardrobeJSON.lua'] = (mods / 'transmog-menu/WardrobeJSON.lua').read_bytes()
     if args.wardrobe_update or args.retain_layout:
         spec = importlib.util.spec_from_file_location('native_wardrobe_layout', mods / 'transmog-menu/native_wardrobe_layout.py')
         w_layout = importlib.util.module_from_spec(spec)
@@ -798,6 +857,12 @@ def main():
         addon['SeasonPassTheme.lua'] = (mods / 'season-pass/SeasonPassTheme.lua').read_bytes()
         addon['SeasonPassNative.lua'] = (mods / 'season-pass/SeasonPassNative.lua').read_bytes()
         addon['SeasonPass.xml'] = sp_xml.build_xml()
+    if args.enhance_native_update:
+        spec = importlib.util.spec_from_file_location('enhance_xml', mods / 'enhancement/generate_xml.py')
+        en_xml = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(en_xml)
+        addon['EnhanceNative.lua'] = (mods / 'enhancement/EnhanceNative.lua').read_bytes()
+        addon['Enhance.xml'] = en_xml.build_xml()
     if args.retain_layout or args.hud_repair_update or args.companion_bar_update or args.mod_text_update:
         addon['PlayerBotBar.lua'] = (mods / 'playerbots/PlayerBotBar.lua').read_bytes()
     if args.retain_layout and (mods / 'broker-swap/BrokerSwap.lua').is_file():
@@ -814,7 +879,7 @@ def main():
         changes = dict(addon)
         def lazy_extras():
             rows = []
-            for dname, zname in (('PrivateSeasonPass', 'SeasonPass.xml'), ('PrivateWardrobe', 'Wardrobe.xml'), ('RelicCalc', 'RelicCalc.xml')):
+            for dname, zname in (('PrivateSeasonPass', 'SeasonPass.xml'), ('PrivateEnhance', 'Enhance.xml'), ('PrivateWardrobe', 'Wardrobe.xml'), ('RelicCalc', 'RelicCalc.xml')):
                 raw = changes.get(zname)
                 if raw is None and zname in old.namelist():
                     raw = old.read(zname)
@@ -829,6 +894,8 @@ def main():
             if any(name not in old.namelist() or name not in toc for name in GENERATED):
                 raise ValueError('Retained-layout update requires the installed generated Lua layouts')
             auxiliary = {name for name in addon if name.lower().endswith('.lua')} - set(lua_members)
+            if args.enhance_native_update:
+                auxiliary.discard('EnhanceNative.lua')
             if any(name not in old.namelist() or name not in toc for name in auxiliary):
                 raise ValueError('Retained-layout update requires its installed auxiliary Lua controllers')
             changes.update(lua_payloads(HERE, order, installed=old, retain=args.retain_installed_lua))
@@ -899,7 +966,18 @@ def main():
                     toc.insert(anchor + offset, entry)
                 changes['PrivateMenus.lua'] = patch_native_season_pass_menus(
                     changes.get('PrivateMenus.lua', old.read('PrivateMenus.lua')))
-            # Refresh AetherfallLazy.lua with any updated SeasonPass.xml / Wardrobe.xml bytes.
+            if args.enhance_native_update:
+                spec = importlib.util.spec_from_file_location('enhance_xml', mods / 'enhancement/generate_xml.py')
+                en_xml = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(en_xml)
+                changes['EnhanceNative.lua'] = (mods / 'enhancement/EnhanceNative.lua').read_bytes()
+                changes['Enhance.xml'] = en_xml.build_xml()
+                toc = [line for line in toc if line.strip() not in ('EnhanceNative.lua', 'Enhance.xml')]
+                anchor = toc.index('SeasonPassNative.lua') + 1 if 'SeasonPassNative.lua' in toc else toc.index('PrivateMenus.lua')
+                toc.insert(anchor, 'EnhanceNative.lua')
+                changes['PrivateMenus.lua'] = patch_native_enhance_menus(
+                    changes.get('PrivateMenus.lua', old.read('PrivateMenus.lua')))
+            # Refresh AetherfallLazy.lua with any updated SeasonPass.xml / Enhance.xml / Wardrobe.xml bytes.
             changes['AetherfallLazy.lua'] = lazy_lua(lazy_extras())
         if 'PrivateMenus.lua' in old.namelist() or 'PrivateMenus.lua' in changes:
             changes['PrivateMenus.lua'] = consolidate_private_menus(
@@ -982,6 +1060,8 @@ def main():
     if customization_inventory is None:
         customization_inventory = json.loads(original('Mods/InstalledMods.json'))
     for records in customization_inventory['features'].values():
+        if isinstance(records, dict):  # Map packages carry their own versioned manifest.
+            continue
         for entry in records:
             rel = next((name for name in files if name.lower() == entry.get('path', '').lower()), None)
             if rel:
@@ -1017,19 +1097,21 @@ def main():
     if args.codex_shortcut_update:
         customization_inventory['features']['AetherfallCodexShortcut'] = [
             dict(path=rel, installedSha256=sha(data), bytes=len(data)) for rel, data in files.items()]
-    if args.codex_browser_update or args.aion2_native_ui or args.aion2_refresh_update or args.season_pass_native_update:
+    if args.wardrobe_update or args.codex_browser_update or args.aion2_native_ui or args.aion2_refresh_update or args.season_pass_native_update or args.enhance_native_update:
         # The optional browser theme and its Core state query ship as one cohort.
-        bridge_source = HERE.parent / 'native-icon-bridge' if (args.aion2_native_ui or args.aion2_refresh_update or args.season_pass_native_update) else mods / 'native-icon-bridge'
+        bridge_source = HERE.parent / 'native-icon-bridge' if (args.aion2_native_ui or args.aion2_refresh_update or args.season_pass_native_update or args.enhance_native_update) else mods / 'native-icon-bridge'
         sys.path.insert(0, str(bridge_source))
         from build_bridge import build as build_browser_bridge
         original('bin64/AionIconBridge.dll')
         bridge = build_browser_bridge(client, output, refresh_indexes=False)
         stage('bin64/AionIconBridge.dll', (output / 'bin64/AionIconBridge.dll').read_bytes())
-        browser_record = 'aion2-browser-inputs.json' if (args.aion2_native_ui or args.aion2_refresh_update or args.season_pass_native_update) else 'codex-browser-inputs.json'
+        browser_record = 'wardrobe-browser-inputs.json' if args.wardrobe_update else 'aion2-browser-inputs.json' if (args.aion2_native_ui or args.aion2_refresh_update or args.season_pass_native_update or args.enhance_native_update) else 'codex-browser-inputs.json'
         (output / browser_record).write_text(json.dumps(bridge, indent=2), encoding='utf-8')
         bridge_sha = sha(files['bin64/AionIconBridge.dll'])
         bridge_bytes = len(files['bin64/AionIconBridge.dll'])
         for fname, records in customization_inventory['features'].items():
+            if isinstance(records, dict):
+                continue
             for entry in records:
                 if entry.get('path') == 'bin64/AionIconBridge.dll':
                     entry.update(installedSha256=bridge_sha, bytes=bridge_bytes)
@@ -1074,6 +1156,7 @@ def main():
         extra_sources['../transmog-menu/WardrobeNative.lua'] = sha(addon['WardrobeNative.lua'])
         extra_sources['../transmog-menu/WardrobeTheme.lua'] = sha(addon['WardrobeTheme.lua'])
     if args.wardrobe_update:
+        extra_sources['../transmog-menu/WardrobeJSON.lua'] = sha(addon['WardrobeJSON.lua'])
         extra_sources['../transmog-menu/native_wardrobe_layout.py'] = sha((mods / 'transmog-menu/native_wardrobe_layout.py').read_bytes())
     if args.mod_text_update:
         extra_sources['../transmog-menu/PrivateMenus.lua'] = sha((mods / 'transmog-menu/PrivateMenus.lua').read_bytes())
@@ -1090,6 +1173,9 @@ def main():
     if args.season_pass_native_update:
         for name in ('SeasonPassTheme.lua', 'SeasonPassNative.lua', 'generate_xml.py', 'build_christmas_art.py'):
             extra_sources['../season-pass/' + name] = sha((mods / 'season-pass' / name).read_bytes())
+    if args.enhance_native_update:
+        for name in ('EnhanceNative.lua', 'generate_xml.py', 'build_enhance_art.py', 'enhance_feedback.py', 'enhance_stock_audio.py'):
+            extra_sources['../enhancement/' + name] = sha((mods / 'enhancement' / name).read_bytes())
     if args.marketplace_window_update:
         for name in ('prepare_window.py', 'MarketplaceWindow.lua'):
             extra_sources['../market-shortcut/' + name] = sha((mods / 'market-shortcut' / name).read_bytes())
@@ -1097,7 +1183,7 @@ def main():
         extra_sources[path.relative_to(HERE).as_posix()] = sha(path.read_bytes())
     for relative, digest in aion2_atlas_guard.items():
         if sha((client / relative).read_bytes()) != digest:
-            raise ValueError('Native atlas input changed during the build: ' + relative)
+            raise ValueError('Retained client input changed during the build: ' + relative)
     write_manifest(output, client, info, files, before, extra_sources, lua_manifest=lua_manifest,
                    retained_installed_lua=args.retain_installed_lua,
                    extra_input_guards=aion2_atlas_guard)
@@ -1111,6 +1197,19 @@ def write_manifest(output, client, info, files, before, extra_sources=None, vers
         current = (client / relative).read_bytes()
         before.setdefault(relative, sha(current))
         files[relative] = refresh_quest_inventory(files.get(relative, current), files['bin64/AetherfallCore.dll'])
+        aion2_staged = {rel.lower(): (rel, data) for rel, data in files.items()
+                        if rel.startswith('Textures/UI/AetherfallAion2/')}
+        if aion2_staged:
+            inventory = json.loads(files[relative])
+            for records in inventory['features'].values():
+                if isinstance(records, dict):
+                    continue
+                for entry in records:
+                    hit = aion2_staged.get(entry.get('path', '').lower())
+                    if hit:
+                        _, data = hit
+                        entry.update(installedSha256=sha(data), bytes=len(data))
+            files[relative] = json.dumps(inventory, indent=2).encode()
         if PAK in files:
             inventory = json.loads(files[relative])
             inventory['features']['AetherfallCamera'] = [
@@ -1172,13 +1271,14 @@ def write_manifest(output, client, info, files, before, extra_sources=None, vers
         record['inputGuards'].update(json.loads(browser_inputs.read_text())['inputGuards'])
         record['sourceHashes'].update({'../native-icon-bridge/' + p.name: sha(p.read_bytes())
             for p in (HERE.parent / 'native-icon-bridge').iterdir() if p.suffix in ('.py', '.cpp', '.h')})
-    aion2_browser = output / 'aion2-browser-inputs.json'
-    if aion2_browser.exists():
-        bridge = json.loads(aion2_browser.read_text(encoding='utf-8'))
+    for bridge_inputs in (output / 'aion2-browser-inputs.json', output / 'wardrobe-browser-inputs.json'):
+        if not bridge_inputs.exists():
+            continue
+        bridge = json.loads(bridge_inputs.read_text(encoding='utf-8'))
         record.setdefault('inputGuards', {}).update(bridge['inputGuards'])
         for path, digest in bridge['sourceHashes'].items():
             if sha(Path(path).read_bytes()) != digest:
-                raise ValueError('Aion 2 browser input changed during the build')
+                raise ValueError('Native browser input changed during the build')
             record['sourceHashes'][Path(os.path.relpath(path, HERE)).as_posix()] = digest
     (output / 'manifest.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
     print('Built/staged', len(files), 'files; live client unchanged.')

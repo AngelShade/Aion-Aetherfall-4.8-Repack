@@ -51,7 +51,7 @@
 // remain native and unchanged.
 namespace {
 using Ptr=void*;
-constexpr char CORE_VERSION[]="1.3.121";  // Block 4.8 login_{light,dark}class_*.seq cutscenes (11001..12012) in Classic Select Class so 1.0 camera pedestals stay framed.
+constexpr char CORE_VERSION[]="1.3.123";  // Retry transient lobby Aion 2 atlas loads at startup; keep stock circular lobby buttons.
 constexpr uintptr_t PREFERRED=0x10000000;  // Game.dll has no relocations.
 unsigned char* image=nullptr;
 unsigned char* game(){return image;}

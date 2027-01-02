@@ -10,6 +10,7 @@ local LAZY_RESETS = {
     AFUIMovers = function() AF:Call('OptionsWindow', 'ResetDialog', 'AFUIMovers') end,
     PrivateWardrobe = function() if WardrobeNative_ResetDialog then WardrobeNative_ResetDialog() end end,
     PrivateSeasonPass = function() if SeasonPassNative_ResetDialog then SeasonPassNative_ResetDialog() end end,
+    PrivateEnhance = function() if EnhanceNative_ResetDialog then EnhanceNative_ResetDialog() end end,
     RelicCalc = function() _G.RelicCalc = nil end,
     PlayerBotPull = function() if PlayerBotBarState then PlayerBotBarState.pullBuilt = false end end,
 }

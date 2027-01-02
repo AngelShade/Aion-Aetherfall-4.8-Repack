@@ -97,7 +97,7 @@ void apply_event_tooltip(size_t i,Ptr w,const std::string& tip){
     }
     set_widget_active(w,true);
 }
-struct Response { unsigned epoch,sequence;std::string body; };
+struct Response { unsigned epoch,sequence;std::string body,session; };
 std::future<Response> pending;
 unsigned epoch=0,queuedSequence=0;
 std::string queuedQuery;
@@ -537,15 +537,25 @@ void apply_visuals(){
     }
 }
 struct Internet { HINTERNET handle=nullptr;~Internet(){if(handle)WinHttpCloseHandle(handle);} };
-Response request(unsigned generation,unsigned sequence,std::string params){
-    Response result{generation,sequence,"{\"error\":\"Codex could not connect. Use Search to retry.\"}"};
-    const auto id=aetherfall_web::token(params);const auto endpoint=aetherfall_web::selected(id.empty()?nullptr:id.c_str());
+Response request(unsigned generation,unsigned sequence,std::string params,std::string session){
+    Response result{generation,sequence,"{\"error\":\"Codex could not connect. Use Search to retry.\"}",std::move(session)};
+    if(result.session.empty()){
+        result.body=aetherfall_web::error_json(aetherfall_web::Endpoint{}.error);
+        return result;
+    }
+    auto endpoint=aetherfall_web::selected(result.session.c_str());
+    const auto deadline=GetTickCount64()+4000;
+    while(!endpoint.valid && GetTickCount64()<deadline &&
+        (endpoint.error==aetherfall_web::Endpoint{}.error || endpoint.error=="The secure window connection is still opening. Reopen this window.")){
+        Sleep(100);
+        endpoint=aetherfall_web::selected(result.session.c_str());
+    }
     if(!endpoint.valid){result.body=aetherfall_web::error_json(endpoint.error);return result;}
     Internet transport{WinHttpOpen(L"Aetherfall Codex/1",WINHTTP_ACCESS_TYPE_NO_PROXY,nullptr,nullptr,0)};
     if(!transport.handle)return result;
     WinHttpSetTimeouts(transport.handle,3000,3000,6000,12000);
     Internet connection{aetherfall_web::connect(transport.handle,endpoint)};if(!connection.handle)return result;
-    std::wstring path=L"/market/codex/state?"+wide(params);
+    std::wstring path=L"/market/codex/state?session_id="+wide(result.session)+L"&"+wide(params);
     Internet query{aetherfall_web::request(connection.handle,endpoint,L"GET",path.c_str())};
     if(!query.handle)return result;
     DWORD redirects=WINHTTP_OPTION_REDIRECT_POLICY_NEVER;WinHttpSetOption(query.handle,WINHTTP_OPTION_REDIRECT_POLICY,&redirects,sizeof redirects);
@@ -563,10 +573,17 @@ int ui(Ptr L){
         if(state.owner && state.large && field<Rect>(state.large,0x50).w/(state.open?1208:932)!=state.scale)layout();
         std::string response;unsigned sequence=0;
         if(pending.valid() && pending.wait_for(std::chrono::seconds(0))==std::future_status::ready){
-            auto result=pending.get();if(result.epoch==epoch && state.open){sequence=result.sequence;response=std::move(result.body);}
+            auto result=pending.get();
+            if(result.epoch==epoch && state.open){
+                sequence=result.sequence;
+                if(result.session.empty() || (game() && result.session==help_quest::session()))response=std::move(result.body);
+                else response=aetherfall_web::error_json(aetherfall_web::Endpoint{}.error);
+            }
         }
         if(state.open && !queuedQuery.empty() && !pending.valid()){
-            pending=std::async(std::launch::async,request,epoch,queuedSequence,std::move(queuedQuery));queuedQuery.clear();
+            auto session=game()?help_quest::session():std::string{};
+            pending=std::async(std::launch::async,request,epoch,queuedSequence,std::move(queuedQuery),std::move(session));
+            queuedQuery.clear();
         }
         boolean(L,state.open);
         if(state.events.empty())nil(L);else{push(L,state.events.front().c_str());state.events.pop_front();}
@@ -576,7 +593,9 @@ int ui(Ptr L){
     if(!state.open)return nil(L);
     if(!std::strcmp(operation,"market"))return boolean(L,return_market());
     if(!std::strcmp(operation,"request")){
-        const char* params=text(L,4);if(!params || text_length(L,4)>2048)return boolean(L,false);
+        const char* params=text(L,4);
+        constexpr size_t session_field_length=sizeof("session_id=&")-1+32;
+        if(!params || text_length(L,4)>2048-session_field_length)return boolean(L,false);
         queuedSequence=unsigned(number(L,3));queuedQuery=params;return boolean(L,true);
     }
     if(!std::strcmp(operation,"close")){close();return boolean(L,true);}

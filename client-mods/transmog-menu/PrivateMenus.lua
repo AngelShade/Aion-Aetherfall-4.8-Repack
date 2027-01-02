@@ -35,6 +35,10 @@ function PrivateSeasonPass_Open()
     if SeasonPassNative_Open then SeasonPassNative_Open() end
 end
 
+function PrivateEnhance_Open()
+    if EnhanceNative_Open then EnhanceNative_Open() end
+end
+
 function PrivateAccount_Open()
     PRIVATE_COMPANIONS_MODE = "account";
     PrivateCompanions_Open(PRIVATE_ACCOUNT_URL, "Aetherfall Account", "account");
@@ -117,6 +121,9 @@ function PrivateMenus_Register()
     registerPrivateMenu("Player Companions", SLASH_PRIVATECOMPANIONS1, "v5_start_menu_relic_up");
     SlashCmdList["PRIVATESEASONPASS"] = PrivateSeasonPass_Open;
     SLASH_PRIVATESEASONPASS1 = "/seasonpass";
+    SlashCmdList["PRIVATEENHANCE"] = PrivateEnhance_Open;
+    SLASH_PRIVATEENHANCE1 = "/enhance";
+    registerPrivateMenu("Enhancement", SLASH_PRIVATEENHANCE1, "v5_start_menu_relic_up");
     -- The incremental pass package supplies its own ticket skin/registration.
     -- The general menu builder can also target clients without that resource.
     registerPrivateMenu("Aetherfall Season Pass", SLASH_PRIVATESEASONPASS1, PRIVATE_SEASON_PASS_ICON or "v5_start_menu_relic_up");

@@ -4,7 +4,6 @@ from pathlib import PurePosixPath
 
 
 COMMON = PurePosixPath('Resource/Sprite/Common')
-LOBBY = PurePosixPath('Resource/Sprite/Lobby')
 POST = PurePosixPath('Resource/Sprite/FWindow_Post')
 MINIMAP = PurePosixPath('Resource/Sprite/HUD_Minimap')
 
@@ -21,9 +20,6 @@ SPRITES = {
     'trade-locked': COMMON / 'UT_Common_Exchange_StateLock_Sprite.png',
     'map-undo': COMMON / 'UT_Common_Btn_Undo_Sprite.png',
     'map-redo': COMMON / 'UT_Common_Btn_Redo_Sprite.png',
-    'character-delete': LOBBY / 'UT_Lobby_Icon_Delete_Sprite.png',
-    'character-restore': LOBBY / 'UT_Lobby_Icon_DeleteCancel_Sprite.png',
-    'lobby-quit': LOBBY / 'UT_Lobby_Icon_ShutDown_Sprite.png',
     'mail-unread': POST / 'UT_FWindow_Post_Icon_Char_Post_On_Sprite.png',
     'mail-read': POST / 'UT_FWindow_Post_Icon_Char_Post_Off_Sprite.png',
     'mail-attachment-unread': POST / 'UT_FWindow_Post_Icon_Char_AddItem_On_Sprite.png',
@@ -71,10 +67,6 @@ BUTTONS = {
     'v5_chat_emoticon': 'emoji',
     'map_paint_undo': 'map-undo',
     'map_paint_redo': 'map-redo',
-    'v5_select_delete_button': 'character-delete',
-    'v5_select_restore_button': 'character-restore',
-    'v5_select_quit_button': 'lobby-quit',
-    'v5_select_option_button': 'settings',
 }
 
 for control, role in BUTTONS.items():

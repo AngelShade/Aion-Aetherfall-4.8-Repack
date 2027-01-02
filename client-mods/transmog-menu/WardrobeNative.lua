@@ -231,16 +231,26 @@ function WardrobeNative_Fetch(extra)
     if extra and not W.state then return end
     W.sequence=W.sequence+1;local params={};for k,v in pairs(W.query) do params[k]=v end
     for k,v in pairs(extra or {}) do params[k]=v end
-    local key=form(W.query);local hit=W.cache[key]
+    -- Selection does not change the page. Mutations still send the selected skin.
+    local q=W.query
+    local key=table.concat({q.category,q.filter,q.page,q.target,q.q},'|')
+    if not extra and W.pending and W.pending.key==key then return end
+    local hit=W.cache[key]
     if not extra and hit and hit.expires>now() then W.pending=nil;widget('NativeTx'):SetText('');receive(hit.state);return end
     W.pending={sequence=W.sequence,key=key,action=extra and extra.action,since=now(),chunks={},bytes=0}
     if extra then params.request=W.state.request;W.busy=true;enable('ConfirmAccept',false) end
     widget('NativeTx'):SetText(W.sequence..'|'..(extra and 'P' or 'G')..'|'..form(params))
     status(extra and 'Updating Wardrobe...' or 'Loading appearances...')
 end
+local function unescapeByte(hex) return string.char(tonumber(hex,16)) end
 local function receiveChunk(response)
     local n,offset,final,chunk=response:match('^(%d+)|(%d+)|([01])\n(.*)$')
     local pending=W.pending
+    local finish
+    if not n then
+        n,offset,finish,final,chunk=response:match('^(%d+)|(%d+)|(%d+)|([01])|([^|]*)|$')
+        if chunk then chunk=chunk:gsub('%%(%x%x)',unescapeByte) end
+    end
     if not n or not pending then return end
     if tonumber(n)==0 and final=='1' then
         W.pending=nil;W.busy=false;enable('ConfirmAccept',true)
@@ -249,73 +259,100 @@ local function receiveChunk(response)
         status(message);write('ConfirmError',message);return
     end
     if tonumber(n)~=pending.sequence then return end
-    if tonumber(offset)~=pending.bytes or pending.bytes+#chunk>1048576 then
-        W.pending=nil;W.busy=false;status('Wardrobe item data was incomplete. Refresh to retry.');return
+    if tonumber(offset)<pending.bytes then return end
+    if tonumber(offset)~=pending.bytes or (finish and tonumber(finish)~=pending.bytes+#chunk) then
+        pending.gap=true;return
     end
+    if #chunk==0 or pending.bytes+#chunk>1048576 then
+        W.pending=nil;W.busy=false;enable('ConfirmAccept',true);status('Wardrobe item data was incomplete. Refresh to retry.');return
+    end
+    pending.progress=now();pending.gap=nil
     pending.chunks[#pending.chunks+1]=chunk;pending.bytes=pending.bytes+#chunk
     if final~='1' then return end
     W.pending=nil;W.busy=false;enable('ConfirmAccept',true)
     local ok,result=pcall(WardrobeJSON.decode,table.concat(pending.chunks))
     if ok then
-        if not result.error and not pending.action then W.cache[pending.key]={state=result,expires=now()+2.5} end
+        if not result.error and not pending.action then
+            local count=0
+            for key,entry in pairs(W.cache) do
+                if entry.expires<=now() then W.cache[key]=nil else count=count+1 end
+            end
+            if count>=12 then W.cache={} end
+            W.cache[pending.key]={state=result,expires=now()+5}
+        end
         receive(result,pending.action)
     else status('Wardrobe could not read its item data. Refresh to retry.') end
 end
-function WardrobeNative_Render()
-    if WardrobeTheme_Sync then WardrobeTheme_Sync() end
+function WardrobeNative_Render(selectionOnly)
+    if WardrobeTheme_Sync and WardrobeTheme_Sync() then selectionOnly=false end
     if not W.state then return end
-    local state=W.state;local t=target();W.rowData={};W.slotData={};W.hoverData={};W.iconRequests={}
-    write('Character',string.format(L('%s | Equipped appearances'),state.character))
-    write('Counts',string.format(L('%d / %d appearances | %d Appearance Unlock | %s'),state.unlocked,state.total,state.tickets,
-        state.palette and L('Full palette') or string.format(L('%d / %d dyes'),state.dyesUnlocked or 0,state.dyesTotal or 0)))
-    write('Target',t and t.name or L('Select equipment'))
-    local nativeWorn={}
-    if GetPlayerEquip then local ok,data=pcall(GetPlayerEquip);if ok and type(data)=='string' then for slot,item in data:gmatch('(%d+):(%d+)') do nativeWorn[2^tonumber(slot)]=tonumber(item) end end end
-    for _,s in ipairs(slots) do
-        local mask=s[1];local found
-        for _,item in ipairs(state.equipment) do if item.equipped and (item.slot==mask or mask==1 and item.slot==3 or mask==131072 and item.slot==393216) then found=item;break end end
-        W.slotData[mask]=found
-        W.hoverData[mask]=found or nativeWorn[mask] and {item=nativeWorn[mask]}
-        local d=found and W.drafts[found.object];icon('SlotIcon'..mask,d and (d.skin~=0 and d.skin or found.item) or found and found.skin or nativeWorn[mask])
-        widget('Slot'..mask):SetTooltip(found and '' or L('No appearance equipment in this slot'))
-        show('SlotSelected'..mask,found and found.object==W.query.target)
-        enable('Slot'..mask,W.hoverData[mask]~=nil)
+    local state=W.state;local t=target()
+    if selectionOnly and W.view=='collection' and W.rowData then
+        for i,row in ipairs(W.rowData) do
+            if row.item==W.renderedSkin or row.item==W.query.skin then
+                WardrobeTheme_Button(widget('Row'..i),row.item==W.query.skin,false,true)
+            end
+        end
+    else
+        W.rowData={};W.slotData={};W.hoverData={};W.iconRequests={}
+        write('Character',string.format(L('%s | Equipped appearances'),state.character))
+        write('Counts',string.format(L('%d / %d appearances | %d Appearance Unlock | %s'),state.unlocked,state.total,state.tickets,
+            state.palette and L('Full palette') or string.format(L('%d / %d dyes'),state.dyesUnlocked or 0,state.dyesTotal or 0)))
+        write('Target',t and t.name or L('Select equipment'))
+        local nativeWorn={}
+        if GetPlayerEquip then local ok,data=pcall(GetPlayerEquip);if ok and type(data)=='string' then for slot,item in data:gmatch('(%d+):(%d+)') do nativeWorn[2^tonumber(slot)]=tonumber(item) end end end
+        for _,s in ipairs(slots) do
+            local mask=s[1];local found
+            for _,item in ipairs(state.equipment) do if item.equipped and (item.slot==mask or mask==1 and item.slot==3 or mask==131072 and item.slot==393216) then found=item;break end end
+            W.slotData[mask]=found
+            W.hoverData[mask]=found or nativeWorn[mask] and {item=nativeWorn[mask]}
+            local d=found and W.drafts[found.object];icon('SlotIcon'..mask,d and (d.skin~=0 and d.skin or found.item) or found and found.skin or nativeWorn[mask])
+            widget('Slot'..mask):SetTooltip(found and '' or L('No appearance equipment in this slot'))
+            show('SlotSelected'..mask,found and found.object==W.query.target)
+            enable('Slot'..mask,W.hoverData[mask]~=nil)
+        end
+        local rows,pages,page
+        if W.view=='collection' then rows=state.skins;pages=state.pages;page=state.page
+        elseif W.view=='dyes' then
+            rows={};for _,dye in ipairs(state.dyes or {}) do if dye.name:lower():find(W.query.q:lower(),1,true) then rows[#rows+1]=dye end end
+            pages=math.max(1,math.ceil(#rows/36));page=math.min(W.localPage,pages)
+        elseif W.view=='inventory' then
+            rows={};for _,item in ipairs(state.equipment) do if not item.equipped and item.name:lower():find(W.query.q:lower(),1,true) then rows[#rows+1]=item end end
+            pages=math.max(1,math.ceil(#rows/36));page=math.min(W.localPage,pages)
+        else rows={};for _,outfit in ipairs(state.outfits) do if outfit.name:lower():find(W.query.q:lower(),1,true) then rows[#rows+1]=outfit end end;pages=math.max(1,math.ceil(#rows/36));page=math.min(W.localPage,pages) end
+        W.localPage=page;show('Empty',#rows==0);text('Empty',W.view=='outfits' and 'No saved outfits' or W.view=='inventory' and 'No matching equipment' or W.view=='dyes' and 'No matching dyes' or 'No matching appearances')
+        for i=1,36 do
+            local row=rows[(W.view=='collection' and 0 or (page-1)*36)+i];W.rowData[i]=row
+            show('Row'..i,row~=nil);show('Name'..i,row~=nil);show('State'..i,row~=nil)
+            local selected=row and (W.view=='collection' and row.item==W.query.skin or W.view=='inventory' and row.object==W.query.target
+                or W.view=='outfits' and W.selectedOutfit and row.name==W.selectedOutfit.name or W.view=='dyes' and row.color==W.selectedDye)
+            show('Selected'..i,false)
+            if row then WardrobeTheme_Button(widget('Row'..i),selected,false,true) end
+            if row then
+                icon('Icon'..i,row.skin or row.item);write('Name'..i,row.name)
+                text('State'..i,W.view=='collection' and (row.unlocked and 'Unlocked' or #row.sources>0 and (canUnlock(state) and 'Ready to unlock' or 'Needs Appearance Unlock') or 'Locked') or W.view=='inventory' and row.type
+                    or W.view=='dyes' and (row.unlocked and 'In palette' or #row.sources>0 and 'Ready to register' or 'Not registered') or 'Saved Outfit')
+                widget('Row'..i):SetTooltip('')
+            else show('Icon'..i,false) end
+        end
+        rect('Rows',0,0,W.width-W.left-70,math.ceil(math.min(36,#rows)/W.columns)*66)
+        text('Page',page..' / '..pages);enable('Previous',page>1);enable('Next',page<pages);W.pages=pages
+        write('Results',string.format(L(W.view=='collection' and '%d appearances' or W.view=='inventory' and '%d equipment items' or W.view=='dyes' and '%d palette dyes' or '%d saved outfits'),W.view=='collection' and state.results or #rows))
+        for i in ipairs(categories) do show('Category'..i,W.view=='collection') end
+        for i,name in ipairs(categories) do WardrobeTheme_Button(widget('Category'..i),name==W.query.category,false) end
+        for name,view in pairs({Collection='collection',Outfits='outfits',Inventory='inventory',Dyes='dyes'}) do WardrobeTheme_Button(widget(name),view==W.view,false) end
+        show('Filter',W.view=='collection');show('ClearTarget',W.view=='collection' and t~=nil)
+        local icons=table.concat(W.iconRequests,',')
+        if icons~=W.lastIcons then widget('NativeIcons'):SetText(icons);W.lastIcons=icons end
     end
-    local rows,pages,page
-    if W.view=='collection' then rows=state.skins;pages=state.pages;page=state.page
-    elseif W.view=='dyes' then
-        rows={};for _,dye in ipairs(state.dyes or {}) do if dye.name:lower():find(W.query.q:lower(),1,true) then rows[#rows+1]=dye end end
-        pages=math.max(1,math.ceil(#rows/36));page=math.min(W.localPage,pages)
-    elseif W.view=='inventory' then
-        rows={};for _,item in ipairs(state.equipment) do if not item.equipped and item.name:lower():find(W.query.q:lower(),1,true) then rows[#rows+1]=item end end
-        pages=math.max(1,math.ceil(#rows/36));page=math.min(W.localPage,pages)
-    else rows={};for _,outfit in ipairs(state.outfits) do if outfit.name:lower():find(W.query.q:lower(),1,true) then rows[#rows+1]=outfit end end;pages=math.max(1,math.ceil(#rows/36));page=math.min(W.localPage,pages) end
-    W.localPage=page;show('Empty',#rows==0);text('Empty',W.view=='outfits' and 'No saved outfits' or W.view=='inventory' and 'No matching equipment' or W.view=='dyes' and 'No matching dyes' or 'No matching appearances')
-    for i=1,36 do
-        local row=rows[(W.view=='collection' and 0 or (page-1)*36)+i];W.rowData[i]=row
-        show('Row'..i,row~=nil);show('Name'..i,row~=nil);show('State'..i,row~=nil)
-        local selected=row and (W.view=='collection' and row.item==W.query.skin or W.view=='inventory' and row.object==W.query.target
-            or W.view=='outfits' and W.selectedOutfit and row.name==W.selectedOutfit.name or W.view=='dyes' and row.color==W.selectedDye)
-        show('Selected'..i,false)
-        if row then WardrobeTheme_Button(widget('Row'..i),selected,false,true) end
-        if row then
-            icon('Icon'..i,row.skin or row.item);write('Name'..i,row.name)
-            text('State'..i,W.view=='collection' and (row.unlocked and 'Unlocked' or #row.sources>0 and 'Ready to unlock' or 'Locked') or W.view=='inventory' and row.type
-                or W.view=='dyes' and (row.unlocked and 'In palette' or #row.sources>0 and 'Ready to register' or 'Not registered') or 'Saved Outfit')
-            widget('Row'..i):SetTooltip('')
-        else show('Icon'..i,false) end
-    end
-    rect('Rows',0,0,W.width-W.left-70,math.ceil(math.min(36,#rows)/W.columns)*66)
-    text('Page',page..' / '..pages);enable('Previous',page>1);enable('Next',page<pages);W.pages=pages
-    write('Results',string.format(L(W.view=='collection' and '%d appearances' or W.view=='inventory' and '%d equipment items' or W.view=='dyes' and '%d palette dyes' or '%d saved outfits'),W.view=='collection' and state.results or #rows))
-    for i in ipairs(categories) do show('Category'..i,W.view=='collection') end
-    for i,name in ipairs(categories) do WardrobeTheme_Button(widget('Category'..i),name==W.query.category,false) end
-    for name,view in pairs({Collection='collection',Outfits='outfits',Inventory='inventory',Dyes='dyes'}) do WardrobeTheme_Button(widget(name),view==W.view,false) end
-    show('Filter',W.view=='collection');show('ClearTarget',W.view=='collection' and t~=nil)
+    W.renderedSkin=W.query.skin
     local accent=(WardrobeTheme and WardrobeTheme.accent) or '#a6d9ff'
     local skin=W.skins[W.query.skin];local outfit=W.selectedOutfit
     local description=(skin and '<font color="'..accent..'">'..esc(skin.name)..'</font><br>'..esc(L(skin.category))..' | '..esc(L(skin.type))..'<br>'..L(skin.unlocked and 'Unlocked' or 'Locked appearance')
         or L('Select equipment, then choose an appearance.'))..'<br>'..L('Double-click an appearance to try it on.')
+    if W.view=='collection' and skin and not skin.unlocked and #skin.sources>0 and not canUnlock(state) then
+        description=esc(skin.name)..'<br>'..esc(L(skin.category))..' | '..esc(L(skin.type))..'<br>'..L('You need one Appearance Unlock item.')..'<br>'..L('Free with your Shugo Trade Charter.')
+    end
     if W.view=='inventory' and t then description=esc(t.name)..'<br>'..esc(L(t.type))..'<br>'..L('Select Collection to choose a skin.') end
     if W.view=='outfits' then description=outfit and esc(outfit.name)..'<br>'..L('Try on this outfit, then Apply Changes.') or L('Save your equipped appearances as an outfit.') end
     local dye=W.view=='dyes' and W.dyes[W.selectedDye]
@@ -367,7 +404,6 @@ function WardrobeNative_Render()
     end
     enable('UnlockAll',ready>0 and canUnlock(state))
     enable('DeleteOutfit',outfit~=nil);enable('SaveOutfit',true)
-    widget('NativeIcons'):SetText(table.concat(W.iconRequests,','))
 end
 function WardrobeNative_CloseConfirm(fromCancelKey)
     if fromCancelKey then W.confirmClosedTick=W.timerTicks or 0 end
@@ -410,14 +446,14 @@ end
 -- and a second OnClick on the same card can both report one gesture; act once.
 local function clickedTwice(row)
     local last=W.lastRowClick
-    return last~=nil and last.row==row and last.view==W.view and now()-last.at<=DOUBLE_CLICK
+    return last~=nil and last.item==W.rowData[row] and last.row==row and last.view==W.view and now()-last.at<=DOUBLE_CLICK
 end
 function WardrobeNative_TryOnRow(row)
     local item=W.rowData and W.rowData[row]
     if not item or W.view=='inventory' or W.busy or W.confirm then return end
     local done=W.lastTryOn
-    if done and done.row==row and done.view==W.view and now()-done.at<=DOUBLE_CLICK then return end
-    W.lastTryOn={row=row,view=W.view,at=now()};W.lastRowClick=nil
+    if done and done.item==item and done.row==row and done.view==W.view and now()-done.at<=DOUBLE_CLICK then return end
+    W.lastTryOn={item=item,row=row,view=W.view,at=now()};W.lastRowClick=nil
     if W.view=='collection' then W.query.skin=item.item elseif W.view=='dyes' then W.selectedDye=item.color else W.selectedOutfit=item end
     WardrobeNative_Click('WardrobeTryOn')
 end
@@ -427,7 +463,7 @@ function WardrobeNative_Click(name)
     if W.busy then return end
     if name=='WardrobeConfirmAccept' then if W.confirm then W.confirm() end;return end
     if W.confirm then return end
-    if name=='WardrobeRefresh' then W.cache={};W.started=false;WardrobeNative_Fetch();return end
+    if name=='WardrobeRefresh' then W.pending=nil;W.cache={};W.started=false;WardrobeNative_Fetch();return end
     local mask=tonumber(name:match('^WardrobeSlot(%d+)$'))
     if mask and W.slotData and W.slotData[mask] then
         W.query.target=W.slotData[mask].object;W.query.page=1
@@ -439,12 +475,12 @@ function WardrobeNative_Click(name)
     if row and W.rowData[row] then
         local item=W.rowData[row]
         if clickedTwice(row) then return WardrobeNative_TryOnRow(row) end
-        W.lastRowClick={row=row,view=W.view,at=now()}
+        W.lastRowClick={item=item,row=row,view=W.view,at=now()}
         if W.view=='collection' then W.query.skin=item.item
         elseif W.view=='inventory' then W.query.target=item.object;W.query.page=1;W.view='collection';WardrobeNative_Fetch();return
         elseif W.view=='dyes' then W.selectedDye=item.color
         else W.selectedOutfit=item end
-        WardrobeNative_Render();return
+        WardrobeNative_Render(true);return
     end
     local views={WardrobeCollection='collection',WardrobeInventory='inventory',WardrobeOutfits='outfits',WardrobeDyes='dyes'}
     if views[name] then W.view=views[name];W.localPage=1;widget('Scroll'):SetVScrollValue(0);WardrobeNative_Render();return end
@@ -500,7 +536,7 @@ function WardrobeNative_Click(name)
         end
     end
     if name=='WardrobeTryOn' and W.view=='collection' and skin then
-        if not t then for _,i in ipairs(W.state.equipment) do if i.equipped and compatible(i,skin) then t=i;W.query.target=i.object;break end end end
+        if not t then for _,i in ipairs(W.state.equipment) do if i.equipped and compatible(i,skin) then t=i;break end end end
         if t then if stage(t,skin) then preview();WardrobeNative_Render() end
         elseif skin.group=='WING' then W.previewWing=skin.item;preview();status('Wings previewed. Select equipped wings to apply an appearance.')
         else status('Select compatible equipment first.') end;return
@@ -525,6 +561,7 @@ function WardrobeNative_Click(name)
     end
     if name=='WardrobeRestore' and t then draft(t,{item=t.item,name=L('Original appearance'),unlocked=true});preview();WardrobeNative_Render();return end
     if name=='WardrobeUnlock' and skin and not skin.unlocked and #skin.sources>0 then
+        if not canUnlock(W.state) then status('You need one Appearance Unlock item.');return end
         confirm('Unlock Appearance',string.format(L(W.state.freeUnlock and 'Unlock %s for your account?<br>Free with your Shugo Trade Charter. Your equipment is kept.'
             or 'Unlock %s for your account?<br>Consumes 1 Appearance Unlock. Your equipment is kept.'),esc(skin.name)),function()
             local i=math.floor(widget('UnlockSource'):GetValue())+1;local source=skin.sources[i]
@@ -605,11 +642,21 @@ local function wardrobeEvent(event,...)
             if filter~=W.lastFilter then W.lastFilter=filter;W.query.filter=filters[math.floor(filter)+1] or 'unlocked';W.query.page=1;WardrobeNative_Fetch() end
             if meta=='unsupported' then status('This client version does not support native Wardrobe.');end
             if width and (tonumber(width)~=W.width or tonumber(height)~=W.height or GetUIScale and GetUIScale()~=W.scale) then WardrobeNative_Layout(tonumber(width),tonumber(height)) end
+            if seq=='0' and W.started and W.previewAck then
+                W.previewAck=nil;W.lastIcons=nil;preview();WardrobeNative_Render()
+            elseif seq and tonumber(seq)==W.previewSequence and ready=='1' then W.previewAck=true end
             if seq and tonumber(seq)>0 and tonumber(seq)==W.previewSequence and ready=='0' then status('Character preview could not load. Refresh Wardrobe to retry.') end
-            for index=0,7 do
+            for index=0,15 do
                 local channel=widget('NativeRx'..(index==0 and '' or index))
                 local response=channel:GetText()
                 if #response>0 then channel:SetText('');receiveChunk(response) end
+            end
+            local p=W.pending
+            if p and p.since and (p.gap or now()-(p.progress or p.since)>.45) and (p.replays or 0)<4
+                and widget('NativeTx'):GetText()=='' then
+                -- Request missing bytes from the native result, including after a POST.
+                widget('NativeTx'):SetText(p.sequence..'|R|'..p.bytes)
+                p.gap=nil;p.progress=now();p.replays=(p.replays or 0)+1
             end
             if W.pending and W.pending.since and now()-W.pending.since>=15 then
                 W.pending=nil;W.busy=false;enable('ConfirmAccept',true)
@@ -722,7 +769,7 @@ function WardrobeNative_OnLoad()
     g_AddonName='RelicCalc'
     for _,e in ipairs({'GAME_UI_COMBOBOX_SEL','GAME_UI_EDITBOX_CHANGED','GAME_UI_LBUTTON_DBLCLICK','GAME_UI_CANCEL_KEY_PRESSED','ADDON_TIMER','PLAYER_ENTERING_WORLD'}) do PrivateWardrobe:RegisterEvent(e) end
     for _,name in ipairs({'NativeTx','NativeRx','NativeMeta','NativePreview','NativeControl','NativeHover','NativeIcons'}) do widget(name):SetMaxLength(1048576) end
-    for index=1,7 do widget('NativeRx'..index):SetMaxLength(1023) end
+    for index=1,15 do widget('NativeRx'..index):SetMaxLength(1023) end
     widget('Search'):SetMaxLength(60);widget('OutfitName'):SetMaxLength(32)
     widget('Filter'):ClearItem();for _,label in ipairs({'Unlocked','Ready to Unlock','All Appearances','Locked'}) do widget('Filter'):AddItem(L(label)) end
     widget('Filter'):SetValue(0);W.lastFilter=0;W.lastSearch='';PrivateWardrobe:RegisterHandleCancelKey();PrivateWardrobe:Hide()
@@ -769,9 +816,9 @@ function WardrobeNative_Open()
         if not W.busy and not W.pending then WardrobeNative_Fetch() end
         return
     end
-    W.opened=true;W.started=false;W.busy=false;W.pending=nil;W.cache={};W.drafts={};W.previewWing=nil;W.hoverQuery=nil;W.lastRowClick=nil;W.lastTryOn=nil
+    W.previewAck=nil;W.lastIcons=nil;W.opened=true;W.started=false;W.busy=false;W.pending=nil;W.cache={};W.drafts={};W.previewWing=nil;W.hoverQuery=nil;W.lastRowClick=nil;W.lastTryOn=nil
     widget('NativeTx'):SetText('');widget('NativeRx'):SetText('');widget('NativePreview'):SetText('');widget('NativeControl'):SetText('');widget('NativeHover'):SetText('clear')
-    for index=1,7 do widget('NativeRx'..index):SetText('') end
+    for index=1,15 do widget('NativeRx'..index):SetText('') end
     if WardrobeTheme_Sync then WardrobeTheme_Sync() end
     PrivateWardrobe:Show();WardrobeNative_Fetch()
 end

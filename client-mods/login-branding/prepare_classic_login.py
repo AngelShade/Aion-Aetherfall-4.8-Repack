@@ -157,8 +157,8 @@ TIME_ENV_48_DEFAULTS = {
 # v6/v8 balanced character lighting on TZ_Light/TZ_Dark/TZ_Custom (zero blowout, zero black band).
 # v10 locks in owner-approved lf3_dusk golden-hour amber palette with zero MRTSky milky dome veil
 # (Mie=0, Rayleigh=0, SunMultiplier=0.015), real alpha-masked drifting clouds from
-# Textures/SKYS/CLOUDLAYERS/CLOUDLAYERS.pak::clouds_RGBA_dusk.dds (1.0/4.8 login_clouds.dds and
-# lf1*_clouds.dds are 100% transparent a=0!), cool wind (env_windforce=0.30 at ratio="0,10" = 3.0),
+# Textures/SKYS/CLOUDLAYERS/CLOUDLAYERS.pak::clouds_RGBA_dusk.dds (the 4.8 login_clouds.dds
+# is transparent), cool wind (env_windforce=0.30 at ratio="0,10" = 3.0),
 # Render_SkyCloud="1" in leveldata.xml (4.8 Cry3DEngine 0x17678c zeroes it when omitted), and a
 # zoomed-out Camera_Login_* vista (12 m pullback, +2 m lift, FOV=96 deg) revealing all 5 waterfalls.
 TOD_LOGIN_VISTA_OVERRIDES = {
@@ -1282,8 +1282,8 @@ def build_skybox_xml(classic_root, client_root):
     if root.tag != "SkyboxLibrary" or root.get("Name") != SKYBOX_LIB_OLD:
         raise ValueError(f"Unexpected 1.0 skybox login.xml header: {root.tag} Name={root.get('Name')}")
     root.set("Name", SKYBOX_LIB_NEW)
-    # 4.8 replaced Data/skybox/lf1/lf1_daylight with a flat cyan dome, and both 1.0/4.8
-    # login_clouds.dds and lf1*_clouds.dds have alpha=0 (completely invisible). Point
+    # Stock 4.8 login_clouds.dds is transparent. The separate 1.0.2.11 login sky
+    # archive has a visible version used by login-sky/prepare.py. This preset points
     # Weather.Login at stock 4.8 lf3dusk skybox + real alpha-masked clouds_RGBA_dusk.dds
     # (CLOUDLAYERS.pak) with active 2D/3D cloud scroll speeds and zero stock archive edits.
     for sb in root.findall("Skybox"):

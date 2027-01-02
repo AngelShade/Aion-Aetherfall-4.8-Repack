@@ -707,66 +707,586 @@ def update_map_dialog_xml(raw: bytes, include_text_widgets: bool) -> bytes:
     return encode_binary_xml(root)
 
 
+# Authentic NCSoft 4.x flight-transporter .seq files still intact inside stock 4.8 NA FlightPath.pak.
+AUTHENTIC_FLIGHT_SEQS = {
+    '171': 'ldf4b_turbatutofortli_001.seq',
+    '248': 'ldf5a_loptoltw_001.seq',
+    '249': 'ldf5a_ltwtolop_001.seq',
+    '250': 'ldf5a_ltwtoshuspot01_001.seq',
+    '251': 'ldf5a_shuspot01toltw_001.seq',
+    '252': 'ldf5a_doptodtw_001.seq',
+    '253': 'ldf5a_dtwtodop_001.seq',
+    '254': 'ldf5a_dtwtoshuspot02_001.seq',
+    '255': 'ldf5a_shuspot02todtw_001.seq',
+    '262': 'ldf5b_dtwtoshuspot02_001.seq',
+}
+
+FLIGHT_WORLD_MAP = {
+    '600020000': ('LDF4a', 'ldf4a', 3072),
+    '600030000': ('LDF4b', 'ldf4b', 3072),
+    '600040000': ('Tiamat_Down', 'tiamat_down', 1536),
+    '600050000': ('LDF5a', 'ldf5a', 3072),
+    '600060000': ('LDF5b', 'ldf5b', 3072),
+    '600070000': ('LDF5_Under', 'ldf5_under', 1536),
+}
+
+
+def load_live_flypaths(repo: Path) -> list[dict]:
+    root = ET.parse(repo / 'game-server/data/static_data/flypath_template.xml').getroot()
+    routes = []
+    for el in root.findall('flypath_location'):
+        sw = el.get('sworld')
+        if sw not in FLIGHT_WORLD_MAP:
+            continue
+        wname = FLIGHT_WORLD_MAP[sw][0]
+        routes.append({
+            'id': el.get('id'),
+            'sx': float(el.get('sx')), 'sy': float(el.get('sy')), 'sz': float(el.get('sz')),
+            'sworld': wname,
+            'sworld_id': sw,
+            'ex': float(el.get('ex')), 'ey': float(el.get('ey')), 'ez': float(el.get('ez')),
+            'eworld': FLIGHT_WORLD_MAP.get(el.get('eworld'), (wname,))[0],
+            'time': float(el.get('time', '30')),
+        })
+    return routes
+
+
 def load_git_flypaths(repo: Path, commit: str) -> list[dict]:
     raw = subprocess.check_output(
         ['git', '-C', str(repo), 'show', f'{commit}:game-server/data/static_data/flypath_template.xml'],
         stderr=subprocess.DEVNULL,
     )
     root = ET.fromstring(raw)
-    wanted_worlds = {'600020000': 'LDF4a', '600030000': 'LDF4b', '600040000': 'Tiamat_Down',
-                     '600050000': 'LDF5a', '600060000': 'LDF5b', '600070000': 'LDF5_Under'}
     routes = []
     for el in root.findall('flypath_location'):
         sw = el.get('sworld')
-        if sw not in wanted_worlds:
+        if sw not in FLIGHT_WORLD_MAP:
             continue
+        wname = FLIGHT_WORLD_MAP[sw][0]
         routes.append({
             'id': el.get('id'),
             'sx': float(el.get('sx')), 'sy': float(el.get('sy')), 'sz': float(el.get('sz')),
-            'sworld': wanted_worlds[sw],
+            'sworld': wname,
+            'sworld_id': sw,
             'ex': float(el.get('ex')), 'ey': float(el.get('ey')), 'ez': float(el.get('ez')),
-            'eworld': wanted_worlds.get(el.get('eworld'), wanted_worlds[sw]),
+            'eworld': FLIGHT_WORLD_MAP.get(el.get('eworld'), (wname,))[0],
             'time': float(el.get('time', '30')),
         })
     return routes
 
 
-def make_trackview_seq(name: str, route: dict) -> bytes:
-    """Build a minimal valid CryEngine TrackView .seq XML matching native fly paths."""
+def _vec_norm(v: tuple[float, float, float]) -> tuple[float, float, float]:
+    l = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+    return (v[0] / l, v[1] / l, v[2] / l) if l > 1e-9 else (0.0, 1.0, 0.0)
+
+
+def _vec_cross(a: tuple[float, float, float], b: tuple[float, float, float]) -> tuple[float, float, float]:
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _mat_to_q_wxyz(c0: tuple[float, float, float], c1: tuple[float, float, float],
+                    c2: tuple[float, float, float]) -> tuple[float, float, float, float]:
+    m00, m10, m20 = c0
+    m01, m11, m21 = c1
+    m02, m12, m22 = c2
+    tr = m00 + m11 + m22
+    if tr > 0.0:
+        s = math.sqrt(tr + 1.0) * 2.0
+        q = (0.25 * s, (m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s)
+    elif m00 > m11 and m00 > m22:
+        s = math.sqrt(1.0 + m00 - m11 - m22) * 2.0
+        q = ((m21 - m12) / s, 0.25 * s, (m01 + m10) / s, (m02 + m20) / s)
+    elif m11 > m22:
+        s = math.sqrt(1.0 + m11 - m00 - m22) * 2.0
+        q = ((m02 - m20) / s, (m01 + m10) / s, 0.25 * s, (m12 + m21) / s)
+    else:
+        s = math.sqrt(1.0 + m22 - m00 - m11) * 2.0
+        q = ((m10 - m01) / s, (m02 + m20) / s, (m12 + m21) / s, 0.25 * s)
+    qn = math.sqrt(sum(c * c for c in q))
+    return tuple(c / qn for c in q)
+
+
+def cry_look_quat(fwd: tuple[float, float, float],
+                  prev_q: tuple[float, float, float, float] | None = None) -> tuple[float, float, float, float]:
+    """Build CryEngine TrackView (w, x, y, z) quaternion using verified B_col-Y (local -Y forward)."""
+    f = _vec_norm(fwd)
+    c1 = (-f[0], -f[1], -f[2])
+    up = (0.0, 0.0, 1.0) if abs(c1[2]) <= 0.99 else (1.0, 0.0, 0.0)
+    c0 = _vec_norm(_vec_cross(c1, up))
+    c2 = _vec_cross(c0, c1)
+    q = _mat_to_q_wxyz(c0, c1, c2)
+    if prev_q is not None and sum(a * b for a, b in zip(q, prev_q)) < 0.0:
+        q = (-q[0], -q[1], -q[2], -q[3])
+    return q
+
+
+def load_flight_h32(client: Path, level_dir: str, world_size: int = 3072):
+    """Load terrain/land_map.h32 from Levels/<level_dir>/Level.pak returning footprint_max(x, y)."""
+    pak_path = client / f'Levels/{level_dir}/Level.pak'
+    ver, entries, _ = parse_pak_raw(pak_path)
+    table = KEYS[ver - 1]
+    data = None
+    for e in entries:
+        if e['name'].lower().replace('\\', '/') == 'terrain/land_map.h32':
+            p = bytearray(e['payload'])
+            key_off = (e['comp_sz'] & 31) * 32 if ver == 1 else e['comp_sz'] & 1023
+            for i in range(min(32, e['comp_sz'])):
+                p[i] ^= table[key_off + i]
+            data = zlib.decompress(p, -15) if e['method'] == 8 else bytes(p)
+            break
+    if data is None:
+        raise KeyError(f'terrain/land_map.h32 not found in {pak_path}')
+    side = int(round((len(data) // 3) ** 0.5))
+    assert side * side * 3 == len(data), f'Unexpected h32 size {len(data)} in {level_dir}'
+    step = world_size / side
+
+    def sample(x: float, y: float) -> float:
+        ix = max(0, min(side - 1, int(x / step)))
+        iy = max(0, min(side - 1, int(y / step)))
+        return struct.unpack_from('<H', data, (ix * side + iy) * 3)[0] / 32.0
+
+    def footprint_max(x: float, y: float) -> float:
+        return max(
+            sample(x, y),
+            sample(x - 2.0, y), sample(x + 2.0, y),
+            sample(x, y - 2.0), sample(x, y + 2.0),
+        )
+
+    return footprint_max
+
+
+def build_flight_trajectory(route: dict, hfn=None) -> tuple[list[tuple[float, float, float]], list[tuple[float, float, float]]]:
+    """Compute smooth, terrain-cleared (solo_pts, cam_pts) matching stock 4.8 flight transporters."""
     dur = max(2.0, route['time'])
     sx, sy, sz = route['sx'], route['sy'], route['sz']
     ex, ey, ez = route['ex'], route['ey'], route['ez']
-    dx, dy = ex - sx, ey - sy
-    yaw = math.atan2(dy, dx) - math.pi / 2.0
-    qz = math.sin(yaw / 2.0)
-    qw = math.cos(yaw / 2.0)
-    keys = []
-    steps = max(4, min(16, int(dur / 5.0) + 1))
-    apex = max(sz, ez) + min(45.0, max(12.0, math.hypot(dx, dy) * 0.04))
-    for i in range(steps + 1):
-        t = i / steps
-        x = sx + dx * t
-        y = sy + dy * t
-        z = sz * (1 - t) + ez * t + (apex - (sz * (1 - t) + ez * t)) * math.sin(math.pi * t)
-        tm = dur * t
-        keys.append(f'    <Key ignorePhys="1" time="{tm:.2f}" value="{x:.2f},{y:.2f},{z:.2f}" />')
+    dxy = math.hypot(ex - sx, ey - sy)
+    n_keys = max(16, min(32, int(round(dur / 2.2))))
+    step_dense = max(2.0, min(5.0, dxy / max(n_keys * 8, 80)))
+    n_dense = max(n_keys * 8, int(round(dxy / max(step_dense, 1e-6))))
+    xs = [sx + (ex - sx) * (i / n_dense) for i in range(n_dense + 1)]
+    ys = [sy + (ey - sy) * (i / n_dense) for i in range(n_dense + 1)]
+    ds = dxy / n_dense
+
+    z0 = sz
+    if hfn is not None and sz < hfn(sx, sy) + 0.2 and (hfn(sx, sy) - sz) < 1.5:
+        z0 = min(sz + 0.8, hfn(sx, sy) + 0.3)
+    z1 = ez
+    if hfn is not None and ez < hfn(ex, ey) + 0.2 and (hfn(ex, ey) - ez) < 1.5:
+        z1 = min(ez + 0.8, hfn(ex, ey) + 0.3)
+
+    zs = []
+    for i in range(n_dense + 1):
+        t = i / n_dense
+        z_lin = z0 * (1.0 - t) + z1 * t
+        dist_end = min(t, 1.0 - t) * dxy
+        ramp = min(1.0, dist_end / 120.0)
+        base_arc = min(38.0, max(16.0, dxy * 0.035)) * math.sin(math.pi * t)
+        z_req = z_lin + base_arc
+        if hfn is not None and 0 < i < n_dense:
+            h_loc = max(
+                hfn(xs[i], ys[i]),
+                hfn(xs[i] + 10.0, ys[i]), hfn(xs[i] - 10.0, ys[i]),
+                hfn(xs[i], ys[i] + 10.0), hfn(xs[i], ys[i] - 10.0),
+                hfn(xs[i] + 18.0, ys[i]), hfn(xs[i] - 18.0, ys[i]),
+                hfn(xs[i], ys[i] + 18.0), hfn(xs[i], ys[i] - 18.0),
+            )
+            clr = 2.0 + 24.0 * ramp
+            z_req = max(z_req, h_loc + clr)
+        zs.append(z_req)
+
+    # Forward & backward slope-limit passes (tan(30 deg) ~= 0.58) for smooth ramps over ridges.
+    max_slope = 0.58
+    for i in range(1, n_dense):
+        zs[i] = max(zs[i], zs[i - 1] - max_slope * ds)
+    for i in range(n_dense - 1, 0, -1):
+        zs[i] = max(zs[i], zs[i + 1] - max_slope * ds)
+    zs[0] = z0
+    zs[-1] = z1
+    for _ in range(12):
+        nxt = [z0]
+        for i in range(1, n_dense):
+            nxt.append(max(zs[i], 0.25 * zs[i - 1] + 0.5 * zs[i] + 0.25 * zs[i + 1]))
+        nxt.append(z1)
+        zs = nxt
+
+    solo_pts: list[tuple[float, float, float]] = []
+    for k in range(n_keys + 1):
+        if k == 0:
+            solo_pts.append((sx, sy, z0))
+        elif k == n_keys:
+            solo_pts.append((ex, ey, z1))
+        else:
+            u = k / n_keys
+            c_idx = int(round(u * n_dense))
+            half_w = max(1, int(round(0.55 * n_dense / n_keys)))
+            lo = max(1, c_idx - half_w)
+            hi = min(n_dense - 1, c_idx + half_w)
+            solo_pts.append((xs[c_idx], ys[c_idx], max(zs[lo:hi + 1])))
+
+    cam_pts: list[tuple[float, float, float]] = []
+    for k in range(len(solo_pts)):
+        u = k / n_keys
+        p = solo_pts[k]
+        p_prev = solo_pts[max(0, k - 1)]
+        p_next = solo_pts[min(len(solo_pts) - 1, k + 1)]
+        dx, dy = p_next[0] - p_prev[0], p_next[1] - p_prev[1]
+        lxy = max(1e-6, math.hypot(dx, dy))
+        ux, uy = dx / lxy, dy / lxy
+        back = 5.0 + 4.5 * math.sin(math.pi * u)
+        cx = p[0] - ux * back
+        cy = p[1] - uy * back
+        cz = p[2] + 1.8 + 1.4 * math.sin(math.pi * u)
+        if hfn is not None:
+            cz = max(cz, hfn(cx, cy) + 4.0)
+        cam_pts.append((cx, cy, cz))
+
+    if hfn is not None:
+        for _ in range(3):
+            for i in range(len(cam_pts) - 1):
+                a, b = cam_pts[i], cam_pts[i + 1]
+                for s in (0.25, 0.5, 0.75):
+                    px = a[0] + (b[0] - a[0]) * s
+                    py = a[1] + (b[1] - a[1]) * s
+                    pz = a[2] + (b[2] - a[2]) * s
+                    req = hfn(px, py) + 2.5
+                    if pz < req:
+                        lift = req - pz
+                        cam_pts[i] = (a[0], a[1], a[2] + lift)
+                        cam_pts[i + 1] = (b[0], b[1], b[2] + lift)
+                        a, b = cam_pts[i], cam_pts[i + 1]
+    return solo_pts, cam_pts
+
+
+def _fmt_vec3(v: tuple[float, float, float]) -> str:
+    return f'{v[0]:.2f},{v[1]:.2f},{v[2]:.2f}'
+
+
+def _fmt_quat(q: tuple[float, float, float, float]) -> str:
+    return f'{q[0]:.6f},{q[1]:.6f},{q[2]:.6f},{q[3]:.6f}'
+
+
+def make_trackview_seq(name: str, route: dict, hfn=None) -> bytes:
+    """Build a stock-4.8-compliant CryEngine TrackView .seq XML with soloself, Cam_01, wings, anims, audio & FX."""
+    dur = max(2.0, route['time'])
+    last_t = max(1.0, dur - 0.20)
+    solo_pts, cam_pts = build_flight_trajectory(route, hfn)
+    n_keys = len(solo_pts) - 1
+    times = [0.0 if k == 0 else (last_t if k == n_keys else last_t * (k / n_keys)) for k in range(n_keys + 1)]
+
+    # Build continuous (w, x, y, z) quaternion tracks.
+    cam_rots: list[tuple[float, float, float, float]] = []
+    solo_rots: list[tuple[float, float, float, float]] = []
+    prev_cq = None
+    prev_sq = None
+    for k in range(n_keys + 1):
+        s_pt, c_pt = solo_pts[k], cam_pts[k]
+        aim = (s_pt[0] - c_pt[0], s_pt[1] - c_pt[1], s_pt[2] - c_pt[2])
+        cq = cry_look_quat(aim, prev_cq)
+        cam_rots.append(cq)
+        prev_cq = cq
+
+        p_prev = solo_pts[max(0, k - 1)]
+        p_next = solo_pts[min(n_keys, k + 1)]
+        tx, ty, tz = p_next[0] - p_prev[0], p_next[1] - p_prev[1], p_next[2] - p_prev[2]
+        txy = max(1e-6, math.hypot(tx, ty))
+        dz_clamped = max(-0.38 * txy, min(0.38 * txy, tz))
+        sq = cry_look_quat((tx, ty, dz_clamped), prev_sq)
+        solo_rots.append(sq)
+        prev_sq = sq
+
+    cam_pos_keys = []
+    cam_rot_keys = []
+    solo_pos_keys = []
+    solo_rot_keys = []
+    for k in range(n_keys + 1):
+        tm = f'{times[k]:.4f}' if 0 < k < n_keys else (f'0' if k == 0 else f'{last_t:.4f}')
+        tens = ' tens="1"' if (k == 0 or k == n_keys) else ''
+        cam_pos_keys.append(f'    <Key ignorePhys="1"{tens} time="{tm}" value="{_fmt_vec3(cam_pts[k])}" />')
+        cam_rot_keys.append(f'    <Key{tens} time="{tm}" value="{_fmt_quat(cam_rots[k])}" />')
+        solo_pos_keys.append(f'    <Key ignorePhys="1"{tens} time="{tm}" value="{_fmt_vec3(solo_pts[k])}" />')
+        solo_rot_keys.append(f'    <Key ignorePhys="1"{tens} time="{tm}" value="{_fmt_quat(solo_rots[k])}" />')
+
+    # Animation track (ParamId="21") alternating PFflyF_001 and PFglide_001 every ~10 s.
+    anim_keys = ['    <Key anim="PFflyF_001" length="0.9333334" loop="1" time="0" />']
+    flap_intervals: list[tuple[float, float]] = []
+    t_cur = 0.0
+    is_flap = True
+    while t_cur < last_t - 2.0:
+        seg_end = min(last_t, t_cur + 10.0)
+        if is_flap:
+            flap_intervals.append((t_cur, seg_end))
+        if seg_end < last_t - 2.0:
+            is_flap = not is_flap
+            if is_flap:
+                anim_keys.append(f'    <Key anim="PFflyF_001" blend="0.30000001" length="0.9333334" loop="1" time="{seg_end:.4f}" />')
+            else:
+                anim_keys.append(f'    <Key anim="PFglide_001" blend="0.30000001" length="1.3333334" loop="1" time="{seg_end:.4f}" />')
+        t_cur = seg_end
+
+    # Wing-flap sound tracks (ParamId="9" and "10") staggered during flapping intervals.
+    snd9_keys = []
+    snd10_keys = []
+    for a, b in flap_intervals:
+        t9 = a + 0.2
+        while t9 < min(b, last_t - 0.5):
+            snd9_keys.append(
+                f'    <Key desc="" duration="1.2410001" fadeoutStart="0" fadeoutTime="0" '
+                f'filename="sounds\\cutscene\\path\\path_wing.ogg" InRadius="10" Is3D="1" Loop="0" '
+                f'OutRadius="100" pan="127" Stream="0" time="{t9:.4f}" volume="255" />'
+            )
+            t9 += 2.0
+        t10 = a + 1.2
+        while t10 < min(b, last_t - 0.5):
+            snd10_keys.append(
+                f'    <Key desc="" duration="1.2410001" fadeoutStart="0" fadeoutTime="0" '
+                f'filename="sounds\\cutscene\\path\\path_wing.ogg" InRadius="10" Is3D="1" Loop="0" '
+                f'OutRadius="100" pan="127" Stream="0" time="{t10:.4f}" volume="255" />'
+            )
+            t10 += 2.0
+
+    fx_start_clear = min(7.0, last_t)
+    fx_end_t = max(0.0, last_t - 1.0)
+    cam_end_pos = _fmt_vec3(cam_pts[-1])
+    cam_end_rot = _fmt_quat(cam_rots[-1])
+    solo_start_pos = _fmt_vec3(solo_pts[0])
+    solo_end_pos = _fmt_vec3(solo_pts[-1])
+    solo_end_rot = _fmt_quat(solo_rots[-1])
+    dur_s = f'{dur:.2f}'
+    last_s = f'{last_t:.4f}'
+
+    snd9_block = (
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="9" StartTime="0" >\r\n'
+        + '\r\n'.join(snd9_keys) + '\r\n'
+        f'   </Track>\r\n'
+    ) if snd9_keys else ''
+    snd10_block = (
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="10" StartTime="0" >\r\n'
+        + '\r\n'.join(snd10_keys) + '\r\n'
+        f'   </Track>\r\n'
+    ) if snd10_keys else ''
+
     body = (
-        f'<Sequence EndTime="{dur:.2f}" Flags="0" Name="{name}" StartTime="0" TextFile="" >\r\n'
+        f'<Sequence EndTime="{dur_s}" Flags="0" Name="{name}" StartTime="0" TextFile="" >\r\n'
         f' <Nodes>\r\n'
         f'  <Node GroupName="default" Id="0" Name="Scene" NodeClass="0" Type="2" >\r\n'
-        f'   <Track EndTime="{dur:.2f}" Flags="0" ParamId="8" StartTime="0" >\r\n'
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="8" StartTime="0" >\r\n'
         f'    <Key node="Cam_01" time="0" />\r\n'
         f'   </Track>\r\n'
         f'  </Node>\r\n'
-        f'  <Node EntityClass="CameraSource" EntityClassId="117" FOV="80" GroupName="default" Id="1823902540" Name="Cam_01" NodeClass="0" Pos="{sx:.2f},{sy:.2f},{sz:.2f}" Rotate="0,0,{qz:.6f},{qw:.6f}" Scale="1,1,1" Type="3" >\r\n'
+        f'  <Node EntityClass="CameraSource" EntityClassId="117" FOV="80" GroupName="default" Id="752265370" '
+        f'Name="Cam_01" NodeClass="0" Pos="{cam_end_pos}" Rotate="{cam_end_rot}" Scale="1,1,1" Type="3" >\r\n'
         f'   <Track Flags="0" ParamId="1" >\r\n'
-        + '\r\n'.join(keys) + '\r\n'
+        + '\r\n'.join(cam_pos_keys) + '\r\n'
+        f'   </Track>\r\n'
+        f'   <Track Flags="0" ParamId="2" >\r\n'
+        + '\r\n'.join(cam_rot_keys) + '\r\n'
+        f'   </Track>\r\n'
+        f'   <Track Flags="0" ParamId="0" >\r\n'
+        f'    <Key time="0" value="80" />\r\n'
+        f'   </Track>\r\n'
+        f'  </Node>\r\n'
+        f'  <Node EntityClass="BasicEntity" EntityClassId="4" GroupName="default" Id="-1434417701" '
+        f'Name="soloself" NodeClass="0" ObjectName="objects\\pc\\dm\\mesh\\dm.cgf" '
+        f'Pos="{solo_end_pos}" Rotate="{solo_end_rot}" Scale="1,1,1" Type="1" >\r\n'
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="7" StartTime="0" >\r\n'
+        f'    <Key fadeTime="0" time="0" />\r\n'
+        f'    <Key fadeTime="0" time="0" />\r\n'
+        f'    <Key fadeTime="0" time="{last_s}" />\r\n'
+        f'   </Track>\r\n'
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="4" StartTime="0" >\r\n'
+        f'    <Key event="Attach" time="0" to="Wing_bone" what="wing" />\r\n'
+        f'   </Track>\r\n'
+        f'   <Track Flags="0" ParamId="1" >\r\n'
+        + '\r\n'.join(solo_pos_keys) + '\r\n'
+        f'   </Track>\r\n'
+        f'   <Track Flags="0" ParamId="2" >\r\n'
+        + '\r\n'.join(solo_rot_keys) + '\r\n'
+        f'   </Track>\r\n'
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="21" StartTime="0" >\r\n'
+        + '\r\n'.join(anim_keys) + '\r\n'
+        f'   </Track>\r\n'
+        + snd9_block
+        + snd10_block
+        + f'   <Track EndTime="{dur_s}" Flags="0" ParamId="59" StartTime="0" >\r\n'
+        f'    <Key bonename="GB_Body" effect="sys_pathfly.pathfly.body" scale="1" time="0" />\r\n'
+        f'    <Key bonename="" scale="1" time="{last_s}" />\r\n'
+        f'   </Track>\r\n'
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="106" StartTime="0" >\r\n'
+        f'    <Key bonename="Bip01 Spine" effect="sys_pathfly.pathfly.sprite" scale="1" time="0" />\r\n'
+        f'    <Key bonename="" scale="1" time="{last_s}" />\r\n'
+        f'   </Track>\r\n'
+        f'  </Node>\r\n'
+        f'  <Node EntityClass="ParticleEffect" EntityClassId="153" GroupName="default" Id="-647672659" '
+        f'Name="Effect_start" NodeClass="0" Pos="{solo_start_pos}" Rotate="1,0,0,0" Scale="1,1,1" Type="1" >\r\n'
+        f'   <Track Flags="0" ParamId="1" >\r\n'
+        f'    <Key cont="-1" ignorePhys="1" time="0" value="{solo_start_pos}" />\r\n'
+        f'    <Key time="{last_s}" value="{solo_start_pos}" />\r\n'
+        f'   </Track>\r\n'
+        f'   <Track Flags="0" ParamId="2" >\r\n'
+        f'    <Key time="0" value="1,0,0,0" />\r\n'
+        f'   </Track>\r\n'
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="59" StartTime="0" >\r\n'
+        f'    <Key bonename="" effect="skill_healing.healing.hit_fast" scale="3" time="0" />\r\n'
+        f'    <Key bonename="" scale="1" time="{fx_start_clear:.4f}" />\r\n'
+        f'   </Track>\r\n'
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="106" StartTime="0" >\r\n'
+        f'    <Key bonename="" effect="skill_healing.healing.hit_party" scale="3" time="0" />\r\n'
+        f'    <Key bonename="" scale="1" time="{fx_start_clear:.4f}" />\r\n'
+        f'   </Track>\r\n'
+        f'  </Node>\r\n'
+        f'  <Node EntityClass="ParticleEffect" EntityClassId="153" GroupName="default" Id="2072228721" '
+        f'Name="Effect_end" NodeClass="0" Pos="{solo_end_pos}" Rotate="1,0,0,0" Scale="1,1,1" Type="1" >\r\n'
+        f'   <Track Flags="0" ParamId="1" >\r\n'
+        f'    <Key time="{last_s}" value="{solo_end_pos}" />\r\n'
+        f'   </Track>\r\n'
+        f'   <Track Flags="0" ParamId="2" >\r\n'
+        f'    <Key time="{last_s}" value="1,0,0,0" />\r\n'
+        f'   </Track>\r\n'
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="59" StartTime="0" >\r\n'
+        f'    <Key bonename="" effect="skill_healing.healing.hit_fast" scale="3" time="{fx_end_t:.4f}" />\r\n'
+        f'   </Track>\r\n'
+        f'   <Track EndTime="{dur_s}" Flags="0" ParamId="106" StartTime="0" >\r\n'
+        f'    <Key bonename="" effect="skill_healing.healing.hit_party" scale="3" time="{fx_end_t:.4f}" />\r\n'
         f'   </Track>\r\n'
         f'  </Node>\r\n'
         f' </Nodes>\r\n'
         f'</Sequence>\r\n'
     )
     return body.encode('utf-8')
+
+
+def _parse_seq_soloself_bounds(seq_bytes: bytes) -> tuple[tuple[float, float, float], tuple[float, float, float], float]:
+    root = ET.fromstring(seq_bytes.decode('utf-8', 'replace'))
+    solo = next((nd for nd in root.findall('.//Node') if (nd.get('Name') or '').lower() == 'soloself'), None)
+    assert solo is not None, 'Authentic flight .seq missing soloself node'
+    tr1 = next((tr for tr in solo.findall('Track') if tr.get('ParamId') == '1'), None)
+    assert tr1 is not None, 'Authentic flight .seq soloself missing ParamId=1 position track'
+    keys = tr1.findall('Key')
+    assert keys, 'Authentic flight .seq soloself ParamId=1 has no keys'
+    s_pos = tuple(map(float, keys[0].get('value').split(',')))
+    e_pos = tuple(map(float, keys[-1].get('value').split(',')))
+    dur = float(root.get('EndTime'))
+    return s_pos, e_pos, dur
+
+
+def _load_windpath_ids(repo: Path) -> set[str]:
+    ws_root = ET.parse(repo / 'game-server/data/static_data/windstreams/windstreams.xml').getroot()
+    return {
+        loc.get('id')
+        for ws in ws_root.findall('windstream')
+        if ws.get('mapid') in FLIGHT_WORLD_MAP
+        for loc in ws.findall('locations/location')
+        if loc.get('fly_path') == 'WIND_PATH'
+    }
+
+
+def _set_path_group_fields(pg: ET.Element, seq_name: str, sx: float, sy: float, sz: float, sworld: str,
+                           ex: float, ey: float, ez: float, eworld: str, fly_time: float) -> None:
+    _set_child_text(pg, 'fixed_camera', 'false')
+    p = pg.find('path')
+    if p is None:
+        p = ET.SubElement(pg, 'path')
+    _set_child_text(p, 'id', '1')
+    _set_child_text(p, 'file', seq_name)
+    st = pg.find('start')
+    if st is None:
+        st = ET.SubElement(pg, 'start')
+    _set_child_text(st, 'x', f'{sx:.2f}')
+    _set_child_text(st, 'y', f'{sy:.2f}')
+    _set_child_text(st, 'z', f'{sz:.2f}')
+    _set_child_text(st, 'world', sworld)
+    en = pg.find('end')
+    if en is None:
+        en = ET.SubElement(pg, 'end')
+    _set_child_text(en, 'x', f'{ex:.2f}')
+    _set_child_text(en, 'y', f'{ey:.2f}')
+    _set_child_text(en, 'z', f'{ez:.2f}')
+    _set_child_text(en, 'world', eworld)
+    _set_child_text(pg, 'fly_time', f'{fly_time:.2f}')
+
+
+def stage_flight_seqs_only(client: Path, repo: Path, stage: Path, flypath_commit: str | None = None) -> dict:
+    """Rebuild all 57 restored non-windstream flight .seq entries in Data/FlightPath/FlightPath.pak.
+
+    Re-links 10 authentic NCSoft .seq files intact in stock 4.8 and generates terrain-cleared
+    full-soloself TrackView XMLs for the remaining 47 routes. Never touches WIND_PATH entries,
+    client_airports.xml, or client_airline.xml.
+    """
+    routes = load_git_flypaths(repo, flypath_commit) if flypath_commit else load_live_flypaths(repo)
+    windpath_ids = _load_windpath_ids(repo)
+    hmaps = {
+        mid: load_flight_h32(client, ldir, wsize)
+        for mid, (_wn, ldir, wsize) in FLIGHT_WORLD_MAP.items()
+        if wsize == 3072
+    }
+
+    fp_src = client / 'Data/FlightPath/FlightPath.pak'
+    fp_replacements: dict[str, bytes] = {}
+    relinked: list[dict] = []
+    rebuilt: list[dict] = []
+    with read_pak(fp_src) as z:
+        fp_names_lower = {n.lower(): n for n in z.namelist()}
+        fp_root = binary_xml(z.read('fly_path.xml'))
+        pg_by_id = {pg.findtext('group_id'): pg for pg in fp_root}
+
+        for r in routes:
+            gid = r['id']
+            if gid in windpath_ids:
+                continue
+            pg = pg_by_id.get(gid)
+            if pg is not None and pg.find('wind') is not None:
+                raise AssertionError(f'Refusing to touch fly_path group_id={gid} with <wind> child')
+            if pg is None:
+                pg = ET.SubElement(fp_root, 'path_group')
+                _set_child_text(pg, 'group_id', gid)
+
+            if gid in AUTHENTIC_FLIGHT_SEQS:
+                auth_fn = AUTHENTIC_FLIGHT_SEQS[gid]
+                real_name = fp_names_lower.get(auth_fn.lower())
+                assert real_name is not None, f'Missing authentic flight seq {auth_fn} in FlightPath.pak'
+                s_pos, e_pos, dur = _parse_seq_soloself_bounds(z.read(real_name))
+                _set_path_group_fields(
+                    pg, real_name,
+                    s_pos[0], s_pos[1], s_pos[2], r['sworld'],
+                    e_pos[0], e_pos[1], e_pos[2], r['eworld'],
+                    dur,
+                )
+                relinked.append({
+                    'id': gid, 'world': r['sworld'], 'file': real_name,
+                    'start': [round(v, 2) for v in s_pos], 'end': [round(v, 2) for v in e_pos],
+                    'fly_time': round(dur, 2),
+                })
+            else:
+                seq_name = f"af_{r['sworld'].lower()}_{gid}.seq"
+                hfn = hmaps.get(r['sworld_id'])
+                solo_pts, cam_pts = build_flight_trajectory(r, hfn)
+                seq_bytes = make_trackview_seq(seq_name[:-4], r, hfn)
+                # Validate XML structure + required nodes immediately.
+                rt = ET.fromstring(seq_bytes.decode('utf-8'))
+                assert any(nd.get('Name') == 'soloself' for nd in rt.findall('.//Node'))
+                assert any(nd.get('Name') == 'Cam_01' for nd in rt.findall('.//Node'))
+                fp_replacements[seq_name] = seq_bytes
+                _set_path_group_fields(
+                    pg, seq_name,
+                    solo_pts[0][0], solo_pts[0][1], solo_pts[0][2], r['sworld'],
+                    solo_pts[-1][0], solo_pts[-1][1], solo_pts[-1][2], r['eworld'],
+                    r['time'],
+                )
+                rebuilt.append({
+                    'id': gid, 'world': r['sworld'], 'file': seq_name,
+                    'keys': len(solo_pts), 'fly_time': round(r['time'], 2),
+                })
+
+        fp_replacements['fly_path.xml'] = encode_binary_xml(fp_root)
+
+    fp_rep = replace_pak_entries(fp_src, stage / 'Data/FlightPath/FlightPath.pak', fp_replacements)
+    print(f'OK: staged FlightPath.pak (flight-seqs-only: relinked={len(relinked)}, rebuilt={len(rebuilt)})', fp_rep)
+    return {
+        'archives': {'Data/FlightPath/FlightPath.pak': fp_rep},
+        'relinked': relinked,
+        'rebuilt': rebuilt,
+    }
 
 
 # Exact world-map pin layout on the bottom half (y=240..480, x=0..400) of
@@ -1221,6 +1741,7 @@ WORLD_ID_EXTRA_INSTANCES = [
     ('300260000', 'IDElemental_1', '0'),
     ('300270000', 'IDElemental_2', '0'),
     ('300310000', 'IDRaksha', '0'),
+    ('300380000', 'IDLDF4A_Raid', '0'),
     ('301010000', 'IDShulack_Rose_Solo_01', '0'),
     ('301020000', 'IDShulack_Rose_Solo_02', '0'),
     ('301030000', 'IDShulack_Rose_01', '0'),
@@ -1236,12 +1757,17 @@ MISSING_COOLTIME_INSTANCES = [
     ('47',  'IDElemental_1',          'STR_ZONE_NAME_IDElemental_1',          '12', '57', '47', '1047', '47', 'Daily', '900', '1'),
     ('48',  'IDElemental_2',          'STR_ZONE_NAME_IDElemental_2',          '12', '57', '48', '1048', '48', 'Daily', '900', '1'),
     ('56',  'IDRaksha',               'STR_ZONE_NAME_IDRaksha',               '6',  '56', '56', '1056', '56', 'Daily', '900', '5'),
+    ('64',  'IDLDF4A_Raid',           'STR_ZONE_NAME_IDLDF4A_Raid',           '12', '57', '62', '1062', '62', 'Daily', '900', '1'),
     ('98',  'IDShulack_Rose_Solo_01', 'STR_ZONE_NAME_IDShulack_Rose_Solo_01', '1',  '60', '89', '1089', '89', 'Daily', '900', '1'),
     ('101', 'IDShulack_Rose_Solo_02', 'STR_ZONE_NAME_IDShulack_Rose_Solo_02', '1',  '60', '95', '1095', '95', 'Daily', '900', '1'),
     ('105', 'IDShulack_Rose_01',      'STR_ZONE_NAME_IDShulack_Rose_01',      '3',  '60', '89', '1089', '89', 'Daily', '900', '1'),
     ('106', 'IDShulack_Rose_02',      'STR_ZONE_NAME_IDShulack_Rose_02',      '3',  '60', '95', '1095', '95', 'Daily', '900', '1'),
     ('107', 'IDShulack_Rose_03',      'STR_ZONE_NAME_IDShulack_Rose_03',      '3',  '60', '98', '1098', '98', 'Daily', '900', '1'),
 ]
+
+COOLTIME_MENTOR_OVERRIDES = {
+    '64': 'FALSE',
+}
 
 COOLTIME2_ENTRIES = [
     # (tbl_id, name, type, value, maxcount)
@@ -1251,6 +1777,8 @@ COOLTIME2_ENTRIES = [
     ('1048', 'F2P_IDElemental_2',          'Daily', '900', '1'),
     ('56',   'IDRaksha',                   'Daily', '900', '5'),
     ('1056', 'F2P_IDRaksha',               'Daily', '900', '5'),
+    ('62',   'IDLDF4A_Raid',               'Daily', '900', '1'),
+    ('1062', 'F2P_IDLDF4A_Raid',           'Daily', '900', '1'),
     ('89',   'IDShulack_Rose_Solo_01',     'Daily', '900', '1'),
     ('1089', 'F2P_IDShulack_Rose_Solo_01', 'Daily', '900', '1'),
     ('95',   'IDShulack_Rose_Solo_02',     'Daily', '900', '1'),
@@ -1258,6 +1786,63 @@ COOLTIME2_ENTRIES = [
     ('98',   'IDShulack_Rose_03',          'Daily', '900', '1'),
     ('1098', 'F2P_IDShulack_Rose_03',      'Daily', '900', '1'),
 ]
+
+MISSING_ZONEMAP_INSTANCES = [
+    # (id, name, world_width, world_height) — matches IDTiamat_2 / IDShulack_Rose_01 (no map_category).
+    ('300380000', 'IDLDF4A_Raid', '1024', '1024'),
+]
+
+MISSING_MATCHMAKERS = [
+    # The existing Sarpan entrance NPCs already reference these native masks.
+    ('319', 'IDElemental_1_Instance_Match', 'IDElemental_1_INSTANCE_FORCEMATCH',
+     'STR_ZONE_NAME_IDElemental_1', 'STR_INSTANCE_DUNGEON_PARTY_MATCH_DESC',
+     'IDElemental_1', '1', '57', '65', '0', '1', '12', '1'),
+    ('320', 'IDElemental_2_Instance_Match', 'IDElemental_2_INSTANCE_FORCEMATCH',
+     'STR_ZONE_NAME_IDElemental_2', 'STR_INSTANCE_DUNGEON_PARTY_MATCH_DESC',
+     'IDElemental_2', '1', '57', '65', '0', '1', '12', '1'),
+    # Sarpan's 730451 looks up mask 312 for the World Map tooltip and group finder.
+    ('312', 'IDRaksha_Instance_Match', 'IDRaksha_INSTANCE_PARTYMATCH',
+     'STR_ZONE_NAME_IDRaksha', 'STR_INSTANCE_DUNGEON_PARTY_MATCH_DESC',
+     'IDRaksha', '1', '56', '65', '0', '1', '6', '1'),
+    # Modeled verbatim after authentic 322 (IDTiamat_2_Instance_Match) for 12-player Alliance LFG.
+    # Referenced by client_npcs_npc.xml::730489 (<custom_match_maker>321</custom_match_maker>) and server auto_group.xml id=321.
+    (
+        '321',
+        'IDLDF4A_Raid_Instance_Match',
+        'IDLDF4A_Raid_INSTANCE_FORCEMATCH',
+        'STR_ZONE_NAME_IDLDF4A_Raid',
+        'STR_INSTANCE_DUNGEON_PARTY_MATCH_DESC',
+        'IDLDF4A_Raid',
+        '1',
+        '57',
+        '65',
+        '0',
+        '1',
+        '12',
+        '1',
+    ),
+]
+
+RAKSANG_QUEST_MIN_LEVELS = {
+    # The two unused Fate rows (18706/28706) were disabled even before the map was retired.
+    **{str(base + offset): '56' for base in (18700, 28700) for offset in range(37) if offset != 6},
+    '41121': '55', '41560': '60', '41561': '60',
+}
+
+MUADA_QUEST_MIN_LEVELS = {
+    '41119': '57',  # [Alliance] The Empress Must Die (Betios 205766)
+    '41125': '55',  # [Alliance] Murder Muada (Betios 205766)
+}
+
+ELEMENTAL_QUEST_MIN_LEVELS = {
+    **{str(q): '58' for q in (
+        30400, 30401, 30402, 30403, 30404, 30405, 30406, 30407, 30408, 30409,
+        30410, 30411, 30412, 30413, 30415, 30419, 30420, 30421,
+        30450, 30451, 30452, 30453, 30454, 30455, 30456, 30457, 30458, 30459,
+        30460, 30461, 30462, 30463, 30466, 30470, 30471, 30472,
+    )},
+    '41123': '55', '41124': '55',
+}
 
 WORLD_POI_SPECS = [
     ('600020000', 'ldf4a',       'STR_LDF4a_SZ_',       '600020000_Sarpan.xml',           3072, True,  18),
@@ -1418,7 +2003,7 @@ def update_instance_cooltimes(ct1_raw: bytes, ct2_raw: bytes, valid_str_keys: se
             ('max_member_dark', max_m),
             ('enter_min_level_light', min_lv),
             ('enter_min_level_dark', min_lv),
-            ('can_enter_mentor', 'TRUE'),
+            ('can_enter_mentor', COOLTIME_MENTOR_OVERRIDES.get(cid, 'TRUE')),
             ('coolt_tbl_id', tbl_id),
             ('f2p_coolt_tbl_id', f2p_id),
             ('coolt_sync_id', sync_id),
@@ -1939,7 +2524,7 @@ def update_hotspots_xml(raw: bytes, valid_str_keys: set[str], valid_worlds: set[
 
 
 def append_extra_teleporter_npc_infos(world_raw: bytes, repo: Path, sources: list[tuple[str, set[str]]]) -> tuple[bytes, int]:
-    """Append missing Siege/Base teleporter npc_infos without altering subzones or existing POIs."""
+    """Add missing spawn locations without altering subzones or existing POIs."""
     root = binary_xml(world_raw)
     ni_parent = root.find('npc_infos')
     if ni_parent is None:
@@ -2076,24 +2661,278 @@ def stage_hotspots_only(client: Path, repo: Path, stage: Path, preview_dir: Path
     }
 
 
+def update_zonemap_instances(raw: bytes, entries: list[tuple[str, str, str, str]]) -> tuple[bytes, dict]:
+    root = binary_xml(raw)
+    have_ids = {el.findtext('id') for el in root}
+    have_names = {(el.findtext('name') or '').lower() for el in root}
+    added = 0
+    for wid, name, ww, wh in entries:
+        if wid in have_ids or name.lower() in have_names:
+            continue
+        el = ET.SubElement(root, 'zonemap')
+        ET.SubElement(el, 'id').text = wid
+        ET.SubElement(el, 'name').text = name
+        ET.SubElement(el, 'world_width').text = ww
+        ET.SubElement(el, 'world_height').text = wh
+        have_ids.add(wid)
+        have_names.add(name.lower())
+        added += 1
+    ids = [el.findtext('id') for el in root]
+    assert len(ids) == len(set(ids)), 'Duplicate zonemap id'
+    return (encode_binary_xml(root) if added else raw), {'added': added, 'total': len(root)}
+
+
+def update_matchmakers(raw: bytes, valid_str_keys: set[str]) -> tuple[bytes, dict]:
+    root = binary_xml(raw)
+    have_ids = {el.findtext('id') for el in root}
+    added = 0
+    days = ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')
+    for mid, name, insname, desc, desc_info, worldname, mtype, min_lv, max_lv, reg_grp, reg_fast, max_u, sp in MISSING_MATCHMAKERS:
+        assert desc in valid_str_keys, f'Missing matchmaker desc key: {desc}'
+        assert desc_info in valid_str_keys, f'Missing matchmaker desc_info key: {desc_info}'
+        if mid in have_ids:
+            continue
+        el = ET.SubElement(root, 'client_matchmaker')
+        for tag, val in [
+            ('id', mid),
+            ('name', name),
+            ('insname', insname),
+            ('desc', desc),
+            ('desc_info', desc_info),
+            ('worldname', worldname),
+            ('matchmaker_type', mtype),
+            ('min_pc_lvl', min_lv),
+            ('max_pc_lvl', max_lv),
+            ('register_group', reg_grp),
+            ('register_fast', reg_fast),
+            ('max_user', max_u),
+            ('special_purpose', sp),
+        ]:
+            ET.SubElement(el, tag).text = val
+        for d in days:
+            for half in ('am', 'pm'):
+                for h in range(12):
+                    ET.SubElement(el, f'{d}_{half}{h}').text = '1'
+        have_ids.add(mid)
+        added += 1
+    ids = [el.findtext('id') for el in root]
+    assert len(ids) == len(set(ids)), 'Duplicate client_matchmaker id'
+    return (encode_binary_xml(root) if added else raw), {'added': added, 'total': len(root)}
+
+
+def patch_quest_pak_verbatim(src_pak: Path, dst_pak: Path, entry_name: str, quest_min_levels: dict[str, str]) -> dict:
+    sys.path.insert(0, str(HERE.parent / 'bundle-opening'))
+    from prepare_client import parts, rebuild  # noqa: E402
+    original = src_pak.read_bytes()
+    old_local, old_central, old_end, old_ver = parts(original)
+    with read_pak(src_pak) as zf:
+        infos = {entry.filename: entry for entry in zf.infolist()}
+        raw_entry = zf.read(entry_name)
+    root = binary_xml(raw_entry)
+    before_elems = [ET.tostring(q) for q in root]
+    changed = {}
+    for q in root:
+        qid = q.findtext('id') or ''
+        if qid not in quest_min_levels:
+            continue
+        ml = q.find('minlevel_permitted')
+        assert ml is not None, f'Missing minlevel_permitted on Q{qid}'
+        old_val = ml.text
+        new_val = quest_min_levels[qid]
+        ml.text = new_val
+        changed[qid] = {'old_minlevel': old_val, 'new_minlevel': new_val, 'maxlevel': q.findtext('maxlevel_permitted'), 'client_level': q.findtext('client_level')}
+    assert set(changed) == set(quest_min_levels), f'Missing quests in {src_pak}::{entry_name}: {set(quest_min_levels) - set(changed)}'
+    for idx, q in enumerate(root):
+        if (q.findtext('id') or '') not in quest_min_levels:
+            assert ET.tostring(q) == before_elems[idx], f'Unrelated quest changed: {q.findtext("id")}'
+    new_plain = encode_binary_xml(root)
+    assert ET.tostring(binary_xml(new_plain)) == ET.tostring(root), f'Binary XML roundtrip failed: {src_pak}::{entry_name}'
+    patched, _ = rebuild(original, {entry_name: new_plain}, infos)
+    new_local, new_central, new_end, new_ver = parts(patched)
+    assert old_ver == new_ver, f'PAK version changed on {src_pak}'
+    assert list(old_local) == list(new_local), f'PAK member order changed on {src_pak}'
+    assert old_end[8:12] == new_end[8:12], f'EOCD count changed on {src_pak}'
+    for name in old_local:
+        if name == entry_name:
+            continue
+        assert old_local[name][0] == new_local[name][0], f'Untouched member bytes changed: {name}'
+        assert old_central[name][:42] == new_central[name][:42], f'Untouched central metadata changed: {name}'
+        assert old_central[name][46:] == new_central[name][46:], f'Untouched central metadata changed: {name}'
+    dst_pak.parent.mkdir(parents=True, exist_ok=True)
+    dst_pak.write_bytes(patched)
+    with read_pak(dst_pak) as check_zf:
+        assert check_zf.testzip() is None, f'testzip failed on {dst_pak}'
+    return {
+        'size': len(patched),
+        'sha256': sha256_bytes(patched),
+        'entry': entry_name,
+        'untouched_members_verified': len(old_local) - 1,
+        'quests': changed,
+    }
+
+
+def stage_instance(client: Path, stage: Path, quest_levels: dict[str, str]) -> dict:
+    # Check CustomQuests isolation first.
+    cq_state = client / 'Mods/CustomQuests/installed.json'
+    if cq_state.is_file():
+        owned = {k[2:] for k in json.loads(cq_state.read_text(encoding='utf-8-sig')).get('Owned', {}) if k.startswith('q:')}
+        overlap = owned & set(quest_levels)
+        assert not overlap, f'Instance quests overlap CustomQuests: {sorted(overlap)}'
+
+    with read_pak(client / 'L10N/enu/data/data.pak') as lz:
+        valid_str_keys: set[str] = set()
+        for se in ('strings/client_strings_level.xml', 'strings/client_strings_ui.xml'):
+            for s in binary_xml(lz.read(se)).iter('string'):
+                nm = s.findtext('name')
+                if nm:
+                    valid_str_keys.add(nm)
+
+    # 1. Data/world/World.pak
+    world_src = client / 'Data/world/World.pak'
+    with read_pak(world_src) as wz:
+        wlow = {n.lower(): n for n in wz.namelist()}
+        new_wid = update_world_id_with_list(wz.read(wlow['worldid.xml']), RESTORED_WORLD_IDS + WORLD_ID_EXTRA_INSTANCES)
+        new_zm, zm_stats = update_zonemap_instances(wz.read(wlow['zonemap.xml']), MISSING_ZONEMAP_INSTANCES)
+        new_ct1, new_ct2, ct_stats = update_instance_cooltimes(
+            wz.read(wlow['client_instance_cooltime.xml']),
+            wz.read(wlow['client_instance_cooltime2.xml']),
+            valid_str_keys,
+        )
+        new_mm, mm_stats = update_matchmakers(wz.read(wlow['client_matchmaker.xml']), valid_str_keys)
+        instance_pois = {}
+        poi_sources = ()
+        if quest_levels == RAKSANG_QUEST_MIN_LEVELS:
+            poi_sources = (('client_world_idraksha.xml', '300310000_Raksang.xml'),)
+        elif quest_levels == ELEMENTAL_QUEST_MIN_LEVELS:
+            poi_sources = (
+                ('client_world_idelemental_1.xml', '300260000_Elementis_Forest.xml'),
+                ('client_world_idelemental_2.xml', '300270000_Argent_Manor.xml'),
+            )
+        spawn_root = Path(__file__).resolve().parents[2] / 'game-server/data/static_data/spawns/Instances'
+        for world_member, spawn_file in poi_sources:
+            world = wlow[world_member]
+            groups = ET.parse(spawn_root / spawn_file).findall('.//spawn')
+            wanted = {e.attrib['npc_id'] for e in groups}
+            level = binary_xml(wz.read(world))
+            infos = level.find('npc_infos')
+            if infos is None:
+                infos = ET.SubElement(level, 'npc_infos')
+            # Use server-owned spawn coordinates while retaining unrelated native locators.
+            infos[:] = [node for node in infos if node.findtext('nameid') not in wanted]
+            for group in groups:
+                for spot in group.findall('spot'):
+                    node = ET.SubElement(infos, 'npc_info')
+                    ET.SubElement(node, 'movetype').text = 'true' if spot.get('walker_id') else 'false'
+                    ET.SubElement(node, 'nameid').text = group.attrib['npc_id']
+                    pos = ET.SubElement(node, 'pos')
+                    for axis in 'xyz':
+                        ET.SubElement(pos, axis).text = spot.attrib[axis]
+            instance_pois[world] = encode_binary_xml(level)
+    entries = {
+        wlow['worldid.xml']: new_wid,
+        wlow['zonemap.xml']: new_zm,
+        wlow['client_instance_cooltime.xml']: new_ct1,
+        wlow['client_instance_cooltime2.xml']: new_ct2,
+        wlow['client_matchmaker.xml']: new_mm,
+    }
+    entries.update(instance_pois)
+    world_rep = replace_pak_entries(world_src, stage / 'Data/world/World.pak', entries)
+    print('OK: staged Data/world/World.pak', world_rep['sha256'], 'size=', world_rep['size'], 'ct=', ct_stats, 'zm=', zm_stats, 'mm=', mm_stats)
+
+    # 2. Data/USA/world/world.pak (shadows client_instance_cooltime*.xml & client_matchmaker.xml in NA client)
+    usa_src = client / 'Data/USA/world/world.pak'
+    with read_pak(usa_src) as uz:
+        ulow = {n.lower(): n for n in uz.namelist()}
+        u_ct1, u_ct2, u_ct_stats = update_instance_cooltimes(
+            uz.read(ulow['client_instance_cooltime.xml']),
+            uz.read(ulow['client_instance_cooltime2.xml']),
+            valid_str_keys,
+        )
+        u_mm, u_mm_stats = update_matchmakers(uz.read(ulow['client_matchmaker.xml']), valid_str_keys)
+    usa_rep = replace_pak_entries(usa_src, stage / 'Data/USA/world/world.pak', {
+        ulow['client_instance_cooltime.xml']: u_ct1,
+        ulow['client_instance_cooltime2.xml']: u_ct2,
+        ulow['client_matchmaker.xml']: u_mm,
+    })
+    print('OK: staged Data/USA/world/world.pak', usa_rep['sha256'], 'size=', usa_rep['size'], 'ct=', u_ct_stats, 'mm=', u_mm_stats)
+
+    # 3. Data/Quest/Quest.pak + Data/Special01/Quest/Quest.pak
+    q_rep = patch_quest_pak_verbatim(client / 'Data/Quest/Quest.pak', stage / 'Data/Quest/Quest.pak', 'quest.xml', quest_levels)
+    print('OK: staged Data/Quest/Quest.pak', q_rep['sha256'], 'size=', q_rep['size'], 'quests=', q_rep['quests'])
+    sq_rep = patch_quest_pak_verbatim(client / 'Data/Special01/Quest/Quest.pak', stage / 'Data/Special01/Quest/Quest.pak', 'quest_special01.xml', quest_levels)
+    print('OK: staged Data/Special01/Quest/Quest.pak', sq_rep['sha256'], 'size=', sq_rep['size'], 'quests=', sq_rep['quests'])
+
+    return {
+        'archives': {
+            'Data/world/World.pak': world_rep,
+            'Data/USA/world/world.pak': usa_rep,
+            'Data/Quest/Quest.pak': q_rep,
+            'Data/Special01/Quest/Quest.pak': sq_rep,
+        },
+        'cooltimes_world': ct_stats,
+        'cooltimes_usa': u_ct_stats,
+        'zonemap_instances': zm_stats,
+        'matchmakers_world': mm_stats,
+        'matchmakers_usa': u_mm_stats,
+        'quests': quest_levels,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--client', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--preview-dir', type=Path, default=None)
     parser.add_argument('--flypath-repo', type=Path, default=HERE.parents[1])
-    parser.add_argument('--flypath-commit', default='72e0fcadab')
+    parser.add_argument('--flypath-commit', default=None)
+    parser.add_argument('--flight-seqs-only', action='store_true',
+                        help='Stage only Data/FlightPath/FlightPath.pak rebuilding the 57 non-windstream restored flight .seq routes (10 authentic + 47 full soloself terrain-cleared).')
     parser.add_argument('--teleports-only', action='store_true',
                         help='Stage only Data/FlightPath/FlightPath.pak with restored 4.7.5 airports & airlines (preserving fly_path.xml).')
     parser.add_argument('--world-pois-only', action='store_true',
                         help='Stage Data/world/World.pak + Data/USA/world/world.pak with subzones, NPC POIs, cooltimes, and WorldId entries.')
     parser.add_argument('--hotspots-only', action='store_true',
                         help='Stage only Data/world/World.pak appending restored hotspots (87..142) and missing Siege/Base teleporter npc_infos.')
+    instances = parser.add_mutually_exclusive_group()
+    instances.add_argument('--raksang-only', action='store_true',
+                           help='Restore group Raksang (300310000) in both world and both quest archives.')
+    instances.add_argument('--muada-trencher-only', action='store_true',
+                        help='Stage World.pak, USA/world/world.pak, Quest.pak, and Special01/Quest/Quest.pak for Muada\'s Trencher (300380000).')
+    instances.add_argument('--elemental-only', action='store_true',
+                           help='Restore Elementis Forest and Argent Manor quest and world data.')
     args = parser.parse_args()
 
     client = args.client
     stage = args.output
     stage.mkdir(parents=True, exist_ok=True)
+
+    if args.muada_trencher_only or args.raksang_only or args.elemental_only:
+        if args.raksang_only:
+            mode, quest_levels = 'raksang-only', RAKSANG_QUEST_MIN_LEVELS
+        elif args.elemental_only:
+            mode, quest_levels = 'elemental-only', ELEMENTAL_QUEST_MIN_LEVELS
+        else:
+            mode, quest_levels = 'muada-trencher-only', MUADA_QUEST_MIN_LEVELS
+        res = stage_instance(client, stage, quest_levels)
+        manifest = {
+            'stage': str(stage),
+            'mode': mode,
+            **res,
+            'guards': {
+                'game_dll_untouched': True,
+                'pub_key_untouched': True,
+                'aetherfall_core_untouched': True,
+                'l10n_untouched': True,
+                'textures_untouched': True,
+                'flightpath_untouched': True,
+                'aetherfall_ui_untouched': True,
+                'graphics_menu_untouched': True,
+                'aion_ui_art_index_untouched': True,
+            },
+        }
+        (stage / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        print('OK: manifest written to', stage / 'manifest.json')
+        return
 
     if args.hotspots_only:
         res = stage_hotspots_only(client, args.flypath_repo, stage, args.preview_dir)
@@ -2132,6 +2971,27 @@ def main():
         print('OK: manifest written to', stage / 'manifest.json')
         return
 
+    if args.flight_seqs_only:
+        res = stage_flight_seqs_only(client, args.flypath_repo, stage, args.flypath_commit)
+        manifest = {
+            'stage': str(stage),
+            'mode': 'flight-seqs-only',
+            **res,
+            'guards': {
+                'game_dll_untouched': True,
+                'pub_key_untouched': True,
+                'l10n_untouched': True,
+                'textures_untouched': True,
+                'world_pak_untouched': True,
+                'windstreams_untouched': True,
+                'client_airports_untouched': True,
+                'client_airline_untouched': True,
+            },
+        }
+        (stage / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        print('OK: manifest written to', stage / 'manifest.json')
+        return
+
     if args.teleports_only:
         fp_src = client / 'Data/FlightPath/FlightPath.pak'
         with read_pak(fp_src) as z:
@@ -2139,7 +2999,7 @@ def main():
             al_raw = z.read('client_airline.xml')
             fp_raw = z.read('fly_path.xml')
         new_ap, new_al, tp_stats = update_flightpath_teleports(
-            client, args.flypath_repo, args.flypath_commit, ap_raw, al_raw, fp_raw
+            client, args.flypath_repo, args.flypath_commit or '72e0fcadab', ap_raw, al_raw, fp_raw
         )
         fp_rep = replace_pak_entries(fp_src, stage / 'Data/FlightPath/FlightPath.pak', {
             'client_airports.xml': new_ap,
@@ -2269,43 +3129,50 @@ def main():
 
     # 6. Data/FlightPath/FlightPath.pak (all 90 missing routes matching server flypath_template.xml)
     fp_src = client / 'Data/FlightPath/FlightPath.pak'
-    routes = load_git_flypaths(args.flypath_repo, args.flypath_commit)
+    routes = load_git_flypaths(args.flypath_repo, args.flypath_commit) if args.flypath_commit else load_live_flypaths(args.flypath_repo)
+    windpath_ids = _load_windpath_ids(args.flypath_repo)
+    hmaps = {
+        mid: load_flight_h32(client, ldir, wsize)
+        for mid, (_wn, ldir, wsize) in FLIGHT_WORLD_MAP.items()
+        if wsize == 3072
+    }
     with read_pak(fp_src) as z:
         fp_names = {n.lower(): n for n in z.namelist()}
         fp_root = binary_xml(z.read('fly_path.xml'))
         existing_fp_ids = {el.findtext('group_id') for el in fp_root}
-    fp_replacements = {}
-    added_fp = 0
-    for r in routes:
-        if r['id'] in existing_fp_ids:
-            continue
-        seq_name = f"af_{r['sworld'].lower()}_{r['id']}.seq"
-        if seq_name.lower() not in fp_names:
-            fp_replacements[seq_name] = make_trackview_seq(seq_name[:-4], r)
-        pg = ET.SubElement(fp_root, 'path_group')
-        ET.SubElement(pg, 'group_id').text = r['id']
-        ET.SubElement(pg, 'fixed_camera').text = 'false'
-        p = ET.SubElement(pg, 'path')
-        ET.SubElement(p, 'id').text = '1'
-        ET.SubElement(p, 'file').text = seq_name
-        st = ET.SubElement(pg, 'start')
-        ET.SubElement(st, 'x').text = f"{r['sx']:.2f}"
-        ET.SubElement(st, 'y').text = f"{r['sy']:.2f}"
-        ET.SubElement(st, 'z').text = f"{r['sz']:.2f}"
-        ET.SubElement(st, 'world').text = r['sworld']
-        en = ET.SubElement(pg, 'end')
-        ET.SubElement(en, 'x').text = f"{r['ex']:.2f}"
-        ET.SubElement(en, 'y').text = f"{r['ey']:.2f}"
-        ET.SubElement(en, 'z').text = f"{r['ez']:.2f}"
-        ET.SubElement(en, 'world').text = r['eworld']
-        ET.SubElement(pg, 'fly_time').text = f"{r['time']:.2f}"
-        added_fp += 1
-    fp_replacements['fly_path.xml'] = encode_binary_xml(fp_root)
-    with read_pak(fp_src) as z:
+        fp_replacements = {}
+        added_fp = 0
+        for r in routes:
+            if r['id'] in existing_fp_ids:
+                continue
+            pg = ET.SubElement(fp_root, 'path_group')
+            ET.SubElement(pg, 'group_id').text = r['id']
+            if r['id'] not in windpath_ids and r['id'] in AUTHENTIC_FLIGHT_SEQS:
+                auth_name = fp_names[AUTHENTIC_FLIGHT_SEQS[r['id']].lower()]
+                s_pos, e_pos, dur = _parse_seq_soloself_bounds(z.read(auth_name))
+                _set_path_group_fields(
+                    pg, auth_name,
+                    s_pos[0], s_pos[1], s_pos[2], r['sworld'],
+                    e_pos[0], e_pos[1], e_pos[2], r['eworld'],
+                    dur,
+                )
+            else:
+                seq_name = f"af_{r['sworld'].lower()}_{r['id']}.seq"
+                hfn = hmaps.get(r['sworld_id'])
+                if seq_name.lower() not in fp_names:
+                    fp_replacements[seq_name] = make_trackview_seq(seq_name[:-4], r, hfn)
+                _set_path_group_fields(
+                    pg, seq_name,
+                    r['sx'], r['sy'], r['sz'], r['sworld'],
+                    r['ex'], r['ey'], r['ez'], r['eworld'],
+                    r['time'],
+                )
+            added_fp += 1
+        fp_replacements['fly_path.xml'] = encode_binary_xml(fp_root)
         ap_raw = z.read('client_airports.xml')
         al_raw = z.read('client_airline.xml')
     new_ap, new_al, tp_stats = update_flightpath_teleports(
-        client, args.flypath_repo, args.flypath_commit, ap_raw, al_raw, fp_replacements['fly_path.xml']
+        client, args.flypath_repo, args.flypath_commit or '72e0fcadab', ap_raw, al_raw, fp_replacements['fly_path.xml']
     )
     fp_replacements['client_airports.xml'] = new_ap
     fp_replacements['client_airline.xml'] = new_al
